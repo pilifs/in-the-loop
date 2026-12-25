@@ -1360,6 +1360,22 @@
       "log_sha256": "f2049c7ea1e2be1dffd4ff2616e4cfe5d1b3350740bdb2d90ee969e0155499f4"
     },
     {
+      "change_id": "tywuskzxytmkqnqmxpvnvzpnzooxrtys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge S10.5 and bring VF-113 and VF-134 up to date",
+      "body": "Seven reviews of the backlog pilot can be published now (VF-134). They were frozen, prepared and rendered again on the line 1244d48c3109, in a scratch folder. S10 of Commons Lang #1758 brings one new result into the list of findings, a remaining defect. The first review of that pull request observed the same two results and they were judged harmless, so the case now holds the same judgment. After the publication nothing is left to judge there.\n\nVF-113 still said that 61 claims wait to be classified. In fact 138 of 139 results are judged since 2026-12-24, among them 56 of the 57 claims whose two revisions differ. The 139 'to-classify' in the summary of review_candidates.py say what was known before the judgments. The last open result, RC-f9513f7408, is the decoder that our own Example 341 gets wrong on purpose. Its decision is prepared outside the repository and waits for the integration writer.\n\nVerified: a scratch copy with the seven reviews published, the judgment recorded and the prepared decision applied lists 140 results and none to judge. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "048420be3d7a36b36e845e4188f389d22d02cc2ed0e28729f6d7df7d69c62cef"
+    },
+    {
+      "change_id": "xpxuyomwonsxywsuomxxsmuryomyvzkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say where the 35 reports for the user come from",
+      "body": "VF-113 read as if all 35 things the user can file came from its 138 judged results. 23 do. The other 12 were noticed beside the claims. VF-134 now says only what the seven publications add. Both points came from the review by in-r.\n\nVerified: counted again from factory upstream --json. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1"
+    },
+    {
       "change_id": "zrvotylvypnukrukmqsruurmnqmkqvyo",
       "commit_id": null,
       "immutable": false,
@@ -1409,6 +1425,33 @@
     }
   ],
   "logs": {
+    "0145be068772db6fb38ec4af74168abaa509b6b7706e9d2d98fb7fb083637531": {
+      "bytes": 15157911,
+      "lines": 12505,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e4daa3a2e720cd1bced2444f4071b0e86b88ae99749604a21e7e623836d1ffba",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a": {
+      "bytes": 15352119,
+      "lines": 12723,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9c4a2aff9f7b7cc9c77250b2667f98273f5517ab227f03e7221607a40521930f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "048420be3d7a36b36e845e4188f389d22d02cc2ed0e28729f6d7df7d69c62cef": {
+      "bytes": 15261452,
+      "lines": 12586,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3a8dd7949bce28c5ce18a3d17d13e91a1deb3ea750f8fa0a9b5a5db5cd6f942b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "0592b5acca617baa5ba08478d24a31315f29a0158ece2eb30a7a6cffc2ec7923": {
       "bytes": 739815,
       "lines": 345,
@@ -1796,6 +1839,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1": {
+      "bytes": 15293249,
+      "lines": 12629,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8d0f7c573681475f92144dbb8652440d727e12891ec01431a9a6a19242ff2160",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296": {
       "bytes": 5399212,
       "lines": 3877,
@@ -1910,6 +1962,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "40246a8b5fe0dce0b85ffd178cd3efe1e017f90db0bcbcee02d790f90c77c0e1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "a3afd17461e47cf8ffc5a92f7d95982274011ea90375cd1f3f49ee1ea0ff997f": {
+      "bytes": 14802126,
+      "lines": 12284,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2e354b4255631507f37eac910b2e90a725c0a730795454b41fbbcc57273b333b",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2306,33 +2367,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "a3afd17461e47cf8ffc5a92f7d95982274011ea90375cd1f3f49ee1ea0ff997f": {
-      "url": null,
-      "bytes": 14802126,
-      "lines": 12284,
-      "gzip_bytes": null,
-      "cutId": "2e354b4255631507f37eac910b2e90a725c0a730795454b41fbbcc57273b333b",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "0145be068772db6fb38ec4af74168abaa509b6b7706e9d2d98fb7fb083637531": {
-      "url": null,
-      "bytes": 15157911,
-      "lines": 12505,
-      "gzip_bytes": null,
-      "cutId": "e4daa3a2e720cd1bced2444f4071b0e86b88ae99749604a21e7e623836d1ffba",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a": {
-      "url": null,
-      "bytes": 15352119,
-      "lines": 12723,
-      "gzip_bytes": null,
-      "cutId": "9c4a2aff9f7b7cc9c77250b2667f98273f5517ab227f03e7221607a40521930f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
