@@ -1,0 +1,415 @@
+{
+ "checker": "0b24555ba2ba8251b93ea2f2dfcd4037a4d57f2362b7502858dca1b16494f57f",
+ "settings": {
+  "JVMCONTRACT_CHECK_STEPS": "1",
+  "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+  "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m"
+ },
+ "java": "JAVA_RUNTIME_VERSION=\"21.0.13+9-LTS\"",
+ "seconds": 5,
+ "unwind": null,
+ "jobs": 4,
+ "rows": [
+  {
+   "profile": "arrays pairs",
+   "seed": 4001,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 59.0,
+   "answers": {
+    "different: violation": 47,
+    "the same: verified": 53
+   },
+   "rules": {
+    "calls_drawn": 58,
+    "inputs_tried": 63,
+    "quotients": 96,
+    "step_checks": 100
+   },
+   "open": {}
+  },
+  {
+   "profile": "arrays pairs",
+   "seed": 4002,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 49.2,
+   "answers": {
+    "different: violation": 49,
+    "the same: verified": 51
+   },
+   "rules": {
+    "calls_drawn": 69,
+    "inputs_tried": 53,
+    "quotients": 94,
+    "step_checks": 100
+   },
+   "open": {}
+  },
+  {
+   "profile": "arrays pairs",
+   "seed": 4003,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 51.7,
+   "answers": {
+    "different: violation": 42,
+    "the same: verified": 58
+   },
+   "rules": {
+    "calls_drawn": 63,
+    "inputs_tried": 64,
+    "quotients": 93,
+    "step_checks": 100
+   },
+   "open": {}
+  },
+  {
+   "profile": "objects pairs",
+   "seed": 4001,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 43.7,
+   "answers": {
+    "different: violation": 34,
+    "the same: verified": 66
+   },
+   "rules": {
+    "calls_drawn": 27,
+    "common_divisors": 1,
+    "inputs_tried": 59,
+    "quotients": 70,
+    "step_checks": 100
+   },
+   "open": {}
+  },
+  {
+   "profile": "objects pairs",
+   "seed": 4002,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 42.4,
+   "answers": {
+    "different: violation": 42,
+    "the same: verified": 58
+   },
+   "rules": {
+    "calls_drawn": 33,
+    "inputs_tried": 63,
+    "quotients": 75,
+    "step_checks": 100
+   },
+   "open": {}
+  },
+  {
+   "profile": "objects pairs",
+   "seed": 4003,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 40.5,
+   "answers": {
+    "different: violation": 48,
+    "the same: verified": 52
+   },
+   "rules": {
+    "calls_drawn": 35,
+    "inputs_tried": 56,
+    "quotients": 62,
+    "step_checks": 100
+   },
+   "open": {}
+  },
+  {
+   "profile": "strings pairs",
+   "seed": 4001,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 47.4,
+   "answers": {
+    "different: unverifiable": 2,
+    "different: violation": 37,
+    "the same: verified": 61
+   },
+   "rules": {
+    "calls_drawn": 24,
+    "inputs_tried": 60,
+    "quotients": 35,
+    "step_checks": 100
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 2
+   }
+  },
+  {
+   "profile": "strings pairs",
+   "seed": 4002,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 48.8,
+   "answers": {
+    "different: unverifiable": 1,
+    "different: violation": 46,
+    "the same: unverifiable": 1,
+    "the same: verified": 52
+   },
+   "rules": {
+    "calls_drawn": 24,
+    "inputs_tried": 59,
+    "quotients": 25,
+    "step_checks": 100
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 2
+   }
+  },
+  {
+   "profile": "strings pairs",
+   "seed": 4003,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 44.8,
+   "answers": {
+    "different: unverifiable": 3,
+    "different: violation": 38,
+    "the same: verified": 59
+   },
+   "rules": {
+    "calls_drawn": 17,
+    "inputs_tried": 69,
+    "quotients": 26,
+    "step_checks": 100
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 3
+   }
+  },
+  {
+   "profile": "collections pairs",
+   "seed": 4001,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 50.0,
+   "answers": {
+    "different: unverifiable": 2,
+    "different: violation": 36,
+    "the same: unverifiable": 4,
+    "the same: verified": 58
+   },
+   "rules": {
+    "calls_drawn": 40,
+    "inputs_tried": 56,
+    "quotients": 47,
+    "step_checks": 97
+   },
+   "open": {
+    "the engine did not finish within the time limit": 3,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Enum.valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/": 3
+   }
+  },
+  {
+   "profile": "collections pairs",
+   "seed": 4002,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 44.5,
+   "answers": {
+    "different: violation": 41,
+    "the same: unverifiable": 1,
+    "the same: verified": 58
+   },
+   "rules": {
+    "calls_drawn": 35,
+    "inputs_tried": 63,
+    "quotients": 45,
+    "step_checks": 100
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Enum.valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/": 1
+   }
+  },
+  {
+   "profile": "collections pairs",
+   "seed": 4003,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 50.4,
+   "answers": {
+    "different: violation": 36,
+    "the same: unverifiable": 3,
+    "the same: verified": 61
+   },
+   "rules": {
+    "calls_drawn": 46,
+    "common_divisors": 1,
+    "inputs_tried": 53,
+    "quotients": 61,
+    "step_checks": 98
+   },
+   "open": {
+    "the engine did not finish within the time limit": 2,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Enum.valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/": 1
+   }
+  },
+  {
+   "profile": "inputs pairs",
+   "seed": 4001,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 46.6,
+   "answers": {
+    "different: unverifiable": 2,
+    "different: violation": 49,
+    "the same: unverifiable": 3,
+    "the same: verified": 46
+   },
+   "rules": {
+    "calls_drawn": 19,
+    "inputs_tried": 100,
+    "quotients": 6
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.parseInt(Ljava/lang/String;)I@jdk-N.N.N (java.l": 3,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.toLowerCase()Ljava/lang/String;@jdk-N.N.N (ja": 2
+   }
+  },
+  {
+   "profile": "inputs pairs",
+   "seed": 4002,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 49.8,
+   "answers": {
+    "different: violation": 43,
+    "the same: unverifiable": 2,
+    "the same: verified": 55
+   },
+   "rules": {
+    "calls_drawn": 20,
+    "inputs_tried": 100,
+    "quotients": 10
+   },
+   "open": {
+    "the engine did not finish within the time limit": 1,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.toLowerCase()Ljava/lang/String;@jdk-N.N.N (ja": 1
+   }
+  },
+  {
+   "profile": "inputs pairs",
+   "seed": 4003,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 44.9,
+   "answers": {
+    "different: violation": 50,
+    "the same: unverifiable": 1,
+    "the same: verified": 49
+   },
+   "rules": {
+    "calls_drawn": 21,
+    "inputs_tried": 100,
+    "quotients": 9
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.toLowerCase()Ljava/lang/String;@jdk-N.N.N (ja": 1
+   }
+  },
+  {
+   "profile": "loops pairs",
+   "seed": 4001,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 43.6,
+   "answers": {
+    "different: unverifiable": 10,
+    "different: violation": 39,
+    "the same: unverifiable": 15,
+    "the same: verified": 36
+   },
+   "rules": {
+    "calls_drawn": 26,
+    "decided past a loop": 19,
+    "inputs_tried": 62,
+    "loops": 44,
+    "quotients": 43,
+    "step_checks": 100
+   },
+   "open": {
+    "The tool's own checker's counterexample agree(a=N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own chec": 18,
+    "The tool's own checker's counterexample agree(a=N, b=-N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own che": 5,
+    "The tool's own checker's counterexample agree(a=-N, b=-N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own ch": 1,
+    "The tool's own checker's counterexample agree(a=-N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own che": 1
+   }
+  },
+  {
+   "profile": "loops pairs",
+   "seed": 4002,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 41.8,
+   "answers": {
+    "different: unverifiable": 15,
+    "different: violation": 33,
+    "the same: unverifiable": 10,
+    "the same: verified": 42
+   },
+   "rules": {
+    "calls_drawn": 29,
+    "decided past a loop": 21,
+    "inputs_tried": 61,
+    "loops": 46,
+    "quotients": 28,
+    "step_checks": 100
+   },
+   "open": {
+    "The tool's own checker's counterexample agree(a=N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own chec": 18,
+    "The tool's own checker's counterexample agree(a=N, b=-N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own che": 5,
+    "The tool's own checker's counterexample agree(a=-N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own che": 2
+   }
+  },
+  {
+   "profile": "loops pairs",
+   "seed": 4003,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 44.2,
+   "answers": {
+    "different: unverifiable": 12,
+    "different: violation": 38,
+    "the same: unverifiable": 18,
+    "the same: verified": 32
+   },
+   "rules": {
+    "calls_drawn": 40,
+    "decided past a loop": 21,
+    "inputs_tried": 50,
+    "loops": 51,
+    "quotients": 32,
+    "step_checks": 100
+   },
+   "open": {
+    "The tool's own checker's counterexample agree(a=N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own chec": 26,
+    "The tool's own checker's counterexample agree(a=N, b=-N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own che": 3,
+    "The tool's own checker's counterexample agree(a=-N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own che": 1
+   }
+  }
+ ],
+ "wrong": []
+}

@@ -1,0 +1,442 @@
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/checked/random-loops/summary.json
+@@ -0,0 +1,439 @@
++{
++ "checker": "0b24555ba2ba8251b93ea2f2dfcd4037a4d57f2362b7502858dca1b16494f57f",
++ "settings": {
++  "JVMCONTRACT_CHECK_STEPS": "1",
++  "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
++  "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m"
++ },
++ "java": "JAVA_RUNTIME_VERSION=\"21.0.13+9-LTS\"",
++ "seconds": 5,
++ "unwind": null,
++ "jobs": 4,
++ "rows": [
++  {
++   "profile": "loops",
++   "seed": 4001,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 730,
++   "seconds": 17.7,
++   "answers": {
++    "at least its least: unverifiable": 33,
++    "at least its least: verified": 67,
++    "at most its greatest: unverifiable": 31,
++    "at most its greatest: verified": 69,
++    "below its greatest: unverifiable": 14,
++    "below its greatest: violation": 32,
++    "between its ends: unverifiable": 34,
++    "between its ends: verified": 66,
++    "never absent last bits: unverifiable": 19,
++    "never absent last bits: verified": 65,
++    "never an absent one: unverifiable": 18,
++    "never an absent one: verified": 82,
++    "never its rarest last bits: unverifiable": 7,
++    "never its rarest last bits: violation": 93,
++    "never its rarest: unverifiable": 11,
++    "never its rarest: violation": 89
++   },
++   "rules": {
++    "calls_drawn": 199,
++    "decided past a loop": 151,
++    "inputs_tried": 456,
++    "loops": 318,
++    "quotients": 319,
++    "step_checks": 730
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 113,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 23,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 15,
++    "The tool's own checker's counterexample fN(a=-N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 5,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 5,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 4,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 1,
++    "the engine did not finish within the time limit": 1
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4002,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 736,
++   "seconds": 15.8,
++   "answers": {
++    "at least its least: unverifiable": 31,
++    "at least its least: verified": 69,
++    "at most its greatest: unverifiable": 33,
++    "at most its greatest: verified": 67,
++    "below its greatest: unverifiable": 13,
++    "below its greatest: violation": 35,
++    "between its ends: unverifiable": 34,
++    "between its ends: verified": 66,
++    "never absent last bits: unverifiable": 15,
++    "never absent last bits: verified": 73,
++    "never an absent one: unverifiable": 13,
++    "never an absent one: verified": 87,
++    "never its rarest last bits: unverifiable": 5,
++    "never its rarest last bits: violation": 95,
++    "never its rarest: unverifiable": 8,
++    "never its rarest: violation": 92
++   },
++   "rules": {
++    "calls_drawn": 217,
++    "common_divisors": 16,
++    "cycles": 2,
++    "decided past a loop": 197,
++    "inputs_tried": 452,
++    "loops": 349,
++    "quotients": 208,
++    "step_checks": 736
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 79,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 29,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 28,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 12,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 4
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4003,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 747,
++   "seconds": 19.5,
++   "answers": {
++    "at least its least: unverifiable": 32,
++    "at least its least: verified": 68,
++    "at most its greatest: unverifiable": 37,
++    "at most its greatest: verified": 63,
++    "below its greatest: unverifiable": 22,
++    "below its greatest: violation": 43,
++    "between its ends: unverifiable": 38,
++    "between its ends: verified": 62,
++    "never absent last bits: unverifiable": 15,
++    "never absent last bits: verified": 67,
++    "never an absent one: unverifiable": 14,
++    "never an absent one: verified": 86,
++    "never its rarest last bits: unverifiable": 7,
++    "never its rarest last bits: violation": 93,
++    "never its rarest: unverifiable": 16,
++    "never its rarest: violation": 84
++   },
++   "rules": {
++    "calls_drawn": 287,
++    "common_divisors": 8,
++    "decided past a loop": 206,
++    "inputs_tried": 378,
++    "loops": 387,
++    "quotients": 244,
++    "step_checks": 747
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 138,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 17,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 15,
++    "The tool's own checker's counterexample fN(a=-N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker": 6,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 5
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4004,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 740,
++   "seconds": 12.7,
++   "answers": {
++    "at least its least: unverifiable": 26,
++    "at least its least: verified": 74,
++    "at most its greatest: unverifiable": 25,
++    "at most its greatest: verified": 75,
++    "below its greatest: unverifiable": 12,
++    "below its greatest: violation": 46,
++    "between its ends: unverifiable": 27,
++    "between its ends: verified": 73,
++    "never absent last bits: unverifiable": 11,
++    "never absent last bits: verified": 71,
++    "never an absent one: unverifiable": 11,
++    "never an absent one: verified": 89,
++    "never its rarest last bits: unverifiable": 6,
++    "never its rarest last bits: violation": 94,
++    "never its rarest: unverifiable": 7,
++    "never its rarest: violation": 93
++   },
++   "rules": {
++    "calls_drawn": 188,
++    "common_divisors": 7,
++    "decided past a loop": 211,
++    "inputs_tried": 482,
++    "loops": 336,
++    "quotients": 200,
++    "step_checks": 740
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 68,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 20,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 14,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 14,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 9
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4005,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 747,
++   "seconds": 21.3,
++   "answers": {
++    "at least its least: unverifiable": 26,
++    "at least its least: verified": 74,
++    "at most its greatest: unverifiable": 29,
++    "at most its greatest: verified": 71,
++    "below its greatest: unverifiable": 14,
++    "below its greatest: violation": 44,
++    "between its ends: unverifiable": 29,
++    "between its ends: verified": 71,
++    "never absent last bits: unverifiable": 14,
++    "never absent last bits: verified": 75,
++    "never an absent one: unverifiable": 15,
++    "never an absent one: verified": 85,
++    "never its rarest last bits: unverifiable": 5,
++    "never its rarest last bits: violation": 95,
++    "never its rarest: unverifiable": 13,
++    "never its rarest: violation": 87
++   },
++   "rules": {
++    "calls_drawn": 221,
++    "decided past a loop": 143,
++    "inputs_tried": 452,
++    "loops": 288,
++    "quotients": 283,
++    "step_checks": 747
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 97,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 17,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 15,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 14,
++    "the engine did not finish within the time limit": 2
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4006,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 734,
++   "seconds": 10.3,
++   "answers": {
++    "at least its least: unverifiable": 20,
++    "at least its least: verified": 80,
++    "at most its greatest: unverifiable": 21,
++    "at most its greatest: verified": 79,
++    "below its greatest: unverifiable": 9,
++    "below its greatest: violation": 46,
++    "between its ends: unverifiable": 21,
++    "between its ends: verified": 79,
++    "never absent last bits: unverifiable": 10,
++    "never absent last bits: verified": 70,
++    "never an absent one: unverifiable": 10,
++    "never an absent one: verified": 89,
++    "never its rarest last bits: unverifiable": 8,
++    "never its rarest last bits: violation": 92,
++    "never its rarest: unverifiable": 8,
++    "never its rarest: violation": 92
++   },
++   "rules": {
++    "calls_drawn": 213,
++    "common_divisors": 8,
++    "decided past a loop": 121,
++    "inputs_tried": 428,
++    "loops": 228,
++    "quotients": 226,
++    "step_checks": 734
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 80,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 13,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 6,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 4,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 3,
++    "The tool's own checker's counterexample fN(a=-N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 1
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4007,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 734,
++   "seconds": 12.8,
++   "answers": {
++    "at least its least: unverifiable": 28,
++    "at least its least: verified": 72,
++    "at most its greatest: unverifiable": 29,
++    "at most its greatest: verified": 71,
++    "below its greatest: unverifiable": 15,
++    "below its greatest: violation": 34,
++    "between its ends: unverifiable": 31,
++    "between its ends: verified": 69,
++    "never absent last bits: unverifiable": 12,
++    "never absent last bits: verified": 73,
++    "never an absent one: unverifiable": 13,
++    "never an absent one: verified": 87,
++    "never its rarest last bits: unverifiable": 9,
++    "never its rarest last bits: violation": 91,
++    "never its rarest: unverifiable": 13,
++    "never its rarest: violation": 87
++   },
++   "rules": {
++    "calls_drawn": 236,
++    "decided past a loop": 166,
++    "inputs_tried": 387,
++    "loops": 316,
++    "quotients": 318,
++    "step_checks": 734
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 109,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 16,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 9,
++    "The tool's own checker's counterexample fN(a=-N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker": 7,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 6,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 3
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4008,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 737,
++   "seconds": 22.7,
++   "answers": {
++    "at least its least: unverifiable": 34,
++    "at least its least: verified": 66,
++    "at most its greatest: unverifiable": 34,
++    "at most its greatest: verified": 66,
++    "below its greatest: unverifiable": 20,
++    "below its greatest: violation": 34,
++    "between its ends: unverifiable": 35,
++    "between its ends: verified": 65,
++    "never absent last bits: unverifiable": 18,
++    "never absent last bits: verified": 65,
++    "never an absent one: unverifiable": 18,
++    "never an absent one: verified": 82,
++    "never its rarest last bits: unverifiable": 11,
++    "never its rarest last bits: violation": 89,
++    "never its rarest: unverifiable": 19,
++    "never its rarest: violation": 81
++   },
++   "rules": {
++    "calls_drawn": 182,
++    "common_divisors": 15,
++    "decided past a loop": 174,
++    "inputs_tried": 502,
++    "loops": 363,
++    "quotients": 248,
++    "step_checks": 737
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 136,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 24,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 8,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 7,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 6,
++    "the engine did not finish within the time limit": 5,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 3
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4009,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 739,
++   "seconds": 12.8,
++   "answers": {
++    "at least its least: unverifiable": 24,
++    "at least its least: verified": 76,
++    "at most its greatest: unverifiable": 27,
++    "at most its greatest: verified": 73,
++    "below its greatest: unverifiable": 9,
++    "below its greatest: violation": 48,
++    "between its ends: unverifiable": 28,
++    "between its ends: verified": 72,
++    "never absent last bits: unverifiable": 11,
++    "never absent last bits: verified": 71,
++    "never an absent one: unverifiable": 13,
++    "never an absent one: verified": 87,
++    "never its rarest last bits: unverifiable": 4,
++    "never its rarest last bits: violation": 96,
++    "never its rarest: unverifiable": 10,
++    "never its rarest: violation": 90
++   },
++   "rules": {
++    "calls_drawn": 230,
++    "common_divisors": 7,
++    "cycles": 8,
++    "decided past a loop": 187,
++    "inputs_tried": 430,
++    "loops": 313,
++    "quotients": 318,
++    "step_checks": 739
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 58,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 34,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 27,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 7
++   }
++  },
++  {
++   "profile": "loops",
++   "seed": 4010,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 733,
++   "seconds": 12.4,
++   "answers": {
++    "at least its least: unverifiable": 28,
++    "at least its least: verified": 72,
++    "at most its greatest: unverifiable": 27,
++    "at most its greatest: verified": 73,
++    "below its greatest: unverifiable": 17,
++    "below its greatest: violation": 35,
++    "between its ends: unverifiable": 29,
++    "between its ends: verified": 71,
++    "never absent last bits: unverifiable": 11,
++    "never absent last bits: verified": 70,
++    "never an absent one: unverifiable": 10,
++    "never an absent one: verified": 90,
++    "never its rarest last bits: unverifiable": 10,
++    "never its rarest last bits: violation": 90,
++    "never its rarest: unverifiable": 11,
++    "never its rarest: violation": 89
++   },
++   "rules": {
++    "calls_drawn": 223,
++    "common_divisors": 7,
++    "decided past a loop": 184,
++    "inputs_tried": 430,
++    "loops": 327,
++    "quotients": 235,
++    "step_checks": 733
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 78,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 29,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 20,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 16
++   }
++  }
++ ],
++ "wrong": []
++}
