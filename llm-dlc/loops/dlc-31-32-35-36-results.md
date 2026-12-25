@@ -1,6 +1,7 @@
 # Choosing and comparing tests
 
-Separate tasks on `cfb8c9d3baa97789d523df7f4ff54e9ef8518721`, one commit each. All trees, runs and times used here are made up.
+Separate tasks on `cfb8c9d3baa97789d523df7f4ff54e9ef8518721`, one commit each. The tests and the before and after
+tables use made-up trees, runs and times. Where a number was measured on this repository or this machine, the text says so.
 
 ## A history that can't be read is no success (C209)
 
@@ -101,7 +102,7 @@ the records alone are looked up as before.
 
 ## One run on the unchanged code for each test of a comparison (35)
 
-`replay.py break --only FILE --kept FILE` shows which changes only the tests to be removed notice. Each test first has to pass on the unchanged
+`replay.py break COMPONENT --tests FILE --kept FILE` shows which changes only the tests to be removed notice. Each test first has to pass on the unchanged
 code. The comparison ran that twice for every file, once to see which tests it has and once more before the changes. It now remembers the first run
 for the length of one comparison.
 
@@ -126,5 +127,15 @@ often as they occur.
 | `[1, 1]` → `[1]` | `rows: another order or count` | `rows: - 1` |
 | The same entries in another order | `rows: another order or count` | `rows: another order` |
 
+Where both sides would show the same text, a string gets its quotes: `null → "null"`.
+
 Two lists of 1,000 entries with nothing in common took 2,000,000 comparisons of entries, and 500 took 500,000. Now each entry is written out once, 2,000 and
 1,000 times. Only the explanation has changed. Whether an answer differs, the accepted answers and their digests stay as they were.
+
+## Leftovers (task 7)
+
+- `test_costs.py tag` put a second import of `cost` into a file whose own import is spelled another way. It now finds any import of `cost` from
+  `cost_tier`. Seven registered files have one of their own. The 35 files that already have it twice stay as they are.
+- `llm-dlc/tools/test_prune_workspaces.py` and `factory/test_dark_jobs.py` can be started directly, one path each. Of the 308 test files that end
+  in a plain `unittest.main()`, only `examples/tools/targets/test_case_pack.py` still can't, and it says how to start it.
+- The [benchmark's guide](../../lib/benchmark/README.md) now says 161 claims, as many as `conformance.json` has.

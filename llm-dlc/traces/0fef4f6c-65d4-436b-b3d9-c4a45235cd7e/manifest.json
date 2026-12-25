@@ -1435,6 +1435,14 @@
       "summary": "Tell a string from a number in a replay's difference",
       "body": "A finding of la-r's review. A changed answer from null to the string \"null\" was shown as 'null → null'. Where both sides would show the same text, a string now gets its quotes. All other lines stay as they are, and so does the verdict: 541,859 random pairs of values gave the same one before and after.\n\nThe quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "46eb48bf8cede5f0968998ec81c4cf8bdfe7ff6f1a134caaa9484def9ce32d25"
+    },
+    {
+      "change_id": "urpzpoxvsknzmxtzlorpwkspslouykos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tag a test file without importing cost twice",
+      "body": "test_costs.py tag added a second import of cost to a file whose own import is spelled another way. It now finds any import of cost from cost_tier. The 35 files that already have it twice stay as they are.\n\nAlso from the log review: test_prune_workspaces.py and test_dark_jobs.py can be started directly, and the benchmark's guide names the 161 claims that conformance.json has. The round's results page now says which numbers were measured on this machine, and names the options of replay.py break correctly.\n\nTested with made-up files. Both test files were started with -h, which imports them and runs nothing. The quick tests that this reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "46eb48bf8cede5f0968998ec81c4cf8bdfe7ff6f1a134caaa9484def9ce32d25"
     }
   ],
   "logs": {

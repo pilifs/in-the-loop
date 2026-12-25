@@ -546,6 +546,15 @@ class TaggingPython(unittest.TestCase):
                'class A(unittest.TestCase):\n    def test_a(self):\n        pass\n')
         self.assertEqual(ci.cost_decorators(src, "x/test_a.py", {"A.test_a": {"tier": "unit"}}), (src, 0))
 
+    def test_an_import_of_cost_spelled_another_way_is_not_doubled(self):
+        tagged, _ = ci.cost_decorators(self.SRC, "examples/tools/test_a.py", self.ROWS)
+        for own in ("from cost_tier import cost", "sys.path.insert(0, '../lib/tools')\nfrom cost_tier import cost  # noqa",
+                    "from cost_tier import (\n    cost,\n    other,\n)"):
+            src = tagged.replace(self.IMPORT, own)
+            self.assertEqual(ci.cost_decorators(src, "examples/tools/test_a.py", self.ROWS), (src, 0), own)
+        src = tagged.replace(self.IMPORT, "import cost_tier")  # that alone gives no `cost`
+        self.assertIn(self.IMPORT, ci.cost_decorators(src, "examples/tools/test_a.py", self.ROWS)[0])
+
     def test_a_file_without_sys_and_path_is_refused(self):
         src = "import unittest\n\n\nclass A(unittest.TestCase):\n    def test_spawns(self):\n        pass\n"
         with self.assertRaises(SystemExit):
