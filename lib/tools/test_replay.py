@@ -331,6 +331,28 @@ class Replays(unittest.TestCase):
         self.assertEqual(replay.difference({"rows": [{"state": "open"}, 2]}, {"rows": [{"state": "closed"}, 2]}), ["rows[0].state: open → closed"])
         self.assertEqual(json.loads(json.dumps(replay.plain({1: ("a",)}))), {"1": ["a"]})
 
+    def test_a_list_says_every_change_of_an_entry_s_type_or_number(self):
+        for old, new, says in (([1, {"a": True}, 2], [1, {"a": 1}, 3], ['rows: - {"a": true}', "rows: - 2", 'rows: + {"a": 1}', "rows: + 3"]),
+                               ([1, 1, 2], [1, 2, 3], ["rows[1]: 1 → 3"]), ([1, 1], [1], ["rows: - 1"]), ([None], [None, None], ["rows: + null"]),
+                               ([0, 5], [False, 5], ["rows[0]: 0 → false"]), ([7, 1], [7, 1.0], ["rows[1]: 1 → 1.0"]), ([None], [0], ["rows[0]: null → 0"]),
+                               ([4, {"a": 1, "b": [1, 2]}], [{"b": [1, True], "a": 1}, 4], ["rows[1].b[1]: 2 → true"]),
+                               ([[1], [2], [2]], [[2], [1], [2]], ["rows: another order"]), ([{"a": 1, "b": 2}], [{"b": 2, "a": 1}], []), ([], [], [])):
+            with self.subTest(old=old, new=new):
+                self.assertEqual(replay.difference({"rows": old}, {"rows": new}), says)
+        for size in (20, 40):  # the work grows with the lists, not with their product
+            compared = mock.Mock()
+
+            class Entry(int):
+                __hash__ = int.__hash__
+
+                def __eq__(self, other):
+                    compared()
+                    return int(self) == int(other)
+
+            with mock.patch.object(replay, "_written", wraps=replay._written) as written:
+                lines = replay.difference([Entry(i) for i in range(size)], [Entry(i + size) for i in range(size)])
+            self.assertEqual((len(lines), written.call_count, compared.call_count), (2 * size, 2 * size + 2, 0))
+
 
 class ExperimentLimits(unittest.TestCase):
     def setUp(self):

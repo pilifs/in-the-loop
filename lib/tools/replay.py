@@ -97,9 +97,13 @@ def plain(value):
     return json.loads(json.dumps(value))
 
 
+def _written(value):
+    return json.dumps(value, sort_keys=True)
+
+
 def same(a, b):
     """Whether two answers are one. 1, 1.0 and true are three."""
-    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+    return _written(a) == _written(b)
 
 
 def ask(component, given):
@@ -149,11 +153,23 @@ def difference(old, new, at=""):
         lines = [line for key in sorted({*old, *new}) for line in difference(old.get(key), new.get(key), f"{at}.{key}".lstrip("."))]
         return lines or [f"{at}: null or absent"]
     if isinstance(old, list) and isinstance(new, list):
-        gone, came = [x for x in old if x not in new], [x for x in new if x not in old]
+        before, after = [_written(x) for x in old], [_written(x) for x in new]
+        gone, came = _beyond(before, after), _beyond(after, before)
         if len(gone) == len(came) == 1:
-            return difference(gone[0], came[0], f"{at}[{old.index(gone[0])}]")
-        return [f"{at}: - {_short(x)}" for x in gone] + [f"{at}: + {_short(x)}" for x in came] or [f"{at}: another order or count"]
+            return difference(old[gone[0]], new[came[0]], f"{at}[{gone[0]}]")
+        return [f"{at}: - {_short(old[i])}" for i in gone] + [f"{at}: + {_short(new[i])}" for i in came] or [f"{at}: another order"]
     return [f"{at}: {_short(old)} → {_short(new)}".lstrip(": ")]
+
+
+def _beyond(some, other):
+    """The places in SOME of what OTHER doesn't hold, or holds fewer times. Of equal ones the last are too many."""
+    left, places = Counter(other), []
+    for place, one in enumerate(some):
+        if left[one]:
+            left[one] -= 1
+        else:
+            places.append(place)
+    return places
 
 
 def _short(value):

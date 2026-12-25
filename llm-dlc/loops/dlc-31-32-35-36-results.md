@@ -112,3 +112,19 @@ for the length of one comparison.
 - Every named test still has to run and pass on the unchanged code, also a kept one that has nothing left to notice.
 - A kept test isn't tried on a change that an earlier one has noticed. If nothing is left, the remaining kept tests aren't tried at all.
 - Nothing is remembered from one comparison to the next.
+
+## What changed in a list (36)
+
+When a replay gives another answer, it shows the places that differ. In lists it looked each entry up in the other list with Python's `in`. There `1`
+and `true` are the same, and `[1, 1, 2]` holds nothing that `[1, 2, 3]` lacks. The entries are now matched as the check itself compares them, as
+often as they occur.
+
+| Before the change → after it | Shown before | Shown now |
+| --- | --- | --- |
+| `[1, {"a": true}, 2]` → `[1, {"a": 1}, 3]` | `rows[2]: 2 → 3` | both: `- {"a": true}`, `- 2`, `+ {"a": 1}`, `+ 3` |
+| `[1, 1, 2]` → `[1, 2, 3]` | `rows: + 3` | `rows[1]: 1 → 3` |
+| `[1, 1]` → `[1]` | `rows: another order or count` | `rows: - 1` |
+| The same entries in another order | `rows: another order or count` | `rows: another order` |
+
+Two lists of 1,000 entries with nothing in common took 2,000,000 comparisons of entries, and 500 took 500,000. Now each entry is written out once, 2,000 and
+1,000 times. Only the explanation has changed. Whether an answer differs, the accepted answers and their digests stay as they were.

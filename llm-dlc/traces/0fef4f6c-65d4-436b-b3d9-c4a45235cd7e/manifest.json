@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:16:56.276Z",
-  "duration_seconds": 228010,
+  "ended": "2026-12-25T23:18:58.773Z",
+  "duration_seconds": 228132,
   "stats": {
     "turns": 81,
-    "api_calls": 1432,
-    "tool_calls": 1946,
+    "api_calls": 1436,
+    "tool_calls": 1950,
     "tool_errors": 30,
     "compactions": 14,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3016,
-      "output_tokens": 2233834,
-      "cache_read_input_tokens": 463599080,
-      "cache_creation_input_tokens": 7869352
+      "input_tokens": 3024,
+      "output_tokens": 2240240,
+      "cache_read_input_tokens": 464215025,
+      "cache_creation_input_tokens": 7883467
     }
   },
   "tools": {
-    "Bash": 1904,
+    "Bash": 1908,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -245,24 +245,24 @@
     {
       "index": 14,
       "started": "2026-12-25T23:14:27.101Z",
-      "ended": "2026-12-25T23:16:56.276Z",
+      "ended": "2026-12-25T23:18:58.773Z",
       "turns": 0,
-      "api_calls": 3,
+      "api_calls": 7,
       "usage": {
-        "input_tokens": 6,
-        "output_tokens": 4071,
-        "cache_read_input_tokens": 309802,
-        "cache_creation_input_tokens": 126849
+        "input_tokens": 14,
+        "output_tokens": 10477,
+        "cache_read_input_tokens": 925747,
+        "cache_creation_input_tokens": 140964
       },
-      "peak_context_tokens": 148400
+      "peak_context_tokens": 162515
     }
   ],
   "log": {
-    "sha256": "d22f91f8be7760b6537fc22afac5f4ca908f3dfef0f8ad84a9b3161f1c89c623",
-    "bytes": 16937897,
-    "lines": 15429,
+    "sha256": "7e94cf9f32a38288247b3c3f3145039a8ef2fd7e339eb10f836821f23ad14505",
+    "bytes": 16979294,
+    "lines": 15459,
     "gzip_bytes": null,
-    "cutId": "47065c42ad9931e70a940c47f7f0a2158ffffd570eed56562058da25345b6abb",
+    "cutId": "303b265fac1187125c8065481feb49f3586578ee2d03f8f064d4ab8c4228886d",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1419,6 +1419,14 @@
       "summary": "Run each compared test once on the unchanged code",
       "body": "replay.py break --only FILE --kept FILE ran every named test file twice on the unchanged code, once to see which tests it has and once more before the changes. It now remembers the first run for the length of one comparison. With four tests to remove and four to keep that makes 8 runs instead of 16.\n\nEvery named test still has to run and pass there, also a kept one with nothing left to notice. Once no change is left, the remaining kept tests aren't tried on changes.\n\nTested with stand-ins that count the runs. The test fails on the old code. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d22f91f8be7760b6537fc22afac5f4ca908f3dfef0f8ad84a9b3161f1c89c623"
+    },
+    {
+      "change_id": "smmnwznuzrustwqrxoxzqstmrvvqvzrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show every change of an entry in a replay's list",
+      "body": "When a replay gives another answer, it shows the places that differ. In lists it looked each entry up in the other list with Python's 'in', where 1 and true are the same and a repeated entry counts once. So some changes were missing from the explanation. Entries are now matched as the check itself compares them, as often as they occur.\n\nTwo lists of 1,000 entries with nothing in common took two million comparisons. Now each entry is written out once. Whether an answer differs, the accepted answers and their digests are unchanged: 456,252 random pairs of values gave the same verdict before and after.\n\nThe quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7e94cf9f32a38288247b3c3f3145039a8ef2fd7e339eb10f836821f23ad14505"
     }
   ],
   "logs": {
@@ -2580,6 +2588,15 @@
       "lines": 15429,
       "gzip_bytes": null,
       "cutId": "47065c42ad9931e70a940c47f7f0a2158ffffd570eed56562058da25345b6abb",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7e94cf9f32a38288247b3c3f3145039a8ef2fd7e339eb10f836821f23ad14505": {
+      "url": null,
+      "bytes": 16979294,
+      "lines": 15459,
+      "gzip_bytes": null,
+      "cutId": "303b265fac1187125c8065481feb49f3586578ee2d03f8f064d4ab8c4228886d",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
