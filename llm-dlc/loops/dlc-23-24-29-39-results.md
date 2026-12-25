@@ -98,8 +98,8 @@ checks the whole plan before it writes the first row. If something is wrong, it 
 | Cut off after the first row, then repeated | both in the log once | the same |
 
 - Until a person has looked at the plan, every command that changes the queue stops with the same message. Reading still works.
-- Plans from before 7 December 2026 have no field for names. They are carried out as before. An empty list is not such a plan, even if the
-  log already has the first row.
+- Plans from before 8 December 2026 have a place in the one log file instead of names. They are carried out as before. A plan with neither, or
+  with an empty list of names, is not such a plan, even if the log already has the first row.
 - A false stop would block the queue. 1,500 sound plans with 4,632 rows of odd text and numbers, cut off at random places, all went through
   and gave the same files as the old code.
 - A plan that lost a row together with its name can't be told from a sound one.

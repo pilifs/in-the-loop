@@ -307,6 +307,10 @@ class DurableQueue(unittest.TestCase):
             target.parent.symlink_to("nowhere")
             refused("no ordinary file", plan["files"])
             target.parent.unlink()
+            q.intent(root).write_text(json.dumps({k: v for k, v in plan.items() if k != "files"}))
+            with self.assertRaisesRegex(q.Problem, "names no file"):  # nor is it an older plan, which had an offset instead
+                q.recover_audit(root)
+            self.assertEqual(q.journal_rows(root), [])
             for rows in ([], None, [plan["rows"][0], 7]):
                 refused("has none, or something else", plan["files"][:len(rows or [])], rows=rows)
             target.parent.mkdir()

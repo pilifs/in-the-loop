@@ -1144,7 +1144,7 @@ def planned(root: Path, raws: list[bytes]) -> list[str]:
 def _agreed(root: Path, plan: dict) -> list[tuple[str, bytes]]:
     """The files that a plan names, each with its line. Names that `planned` can't have given, and anything else in the place of
     such a file, stop here, before the first line is written. Call with journal_lock held."""
-    rows, names = plan.get("rows"), plan["files"]
+    rows, names = plan.get("rows"), plan.get("files")
 
     def stop(why):
         return Problem(f"the queue is saved, but its last decisions can't be added to its log: {why}. Nothing was written. "
@@ -1220,11 +1220,11 @@ def recover_audit(root):
     current = digest(json.loads(path.read_bytes()) if path.exists() else {})
     if current == plan["after"]:
         with journal_lock(root):
-            if "files" in plan:
+            if "files" in plan or "offset" not in plan:
                 named = _agreed(root, plan)
             else:
-                # An intent written before the log was a folder: its rows the log does not have yet go into the
-                # folder, after everything in it.
+                # An intent written before the log was a folder, with a place in the one file (`offset`): its rows
+                # the log does not have yet go into the folder, after everything in it.
                 have = {row.get("id") for row in journal_rows(root)}
                 missing = [row_bytes(row) for row in plan["rows"] if row["id"] not in have]
                 named = list(zip(planned(root, missing), missing))

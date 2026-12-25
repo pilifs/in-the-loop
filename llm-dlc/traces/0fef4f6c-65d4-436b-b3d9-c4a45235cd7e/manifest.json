@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:09:46.716Z",
-  "duration_seconds": 223980,
+  "ended": "2026-12-25T22:11:46.712Z",
+  "duration_seconds": 224100,
   "stats": {
     "turns": 77,
-    "api_calls": 1361,
-    "tool_calls": 1860,
+    "api_calls": 1366,
+    "tool_calls": 1868,
     "tool_errors": 29,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2866,
-      "output_tokens": 2128170,
-      "cache_read_input_tokens": 433666208,
-      "cache_creation_input_tokens": 7456435
+      "input_tokens": 2876,
+      "output_tokens": 2135790,
+      "cache_read_input_tokens": 435102281,
+      "cache_creation_input_tokens": 7474829
     }
   },
   "tools": {
-    "Bash": 1821,
+    "Bash": 1829,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:09:46.716Z",
+      "ended": "2026-12-25T22:11:46.712Z",
       "turns": 1,
-      "api_calls": 35,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 72830,
-        "cache_read_input_tokens": 6464432,
-        "cache_creation_input_tokens": 258485
+        "input_tokens": 80,
+        "output_tokens": 80450,
+        "cache_read_input_tokens": 7900505,
+        "cache_creation_input_tokens": 276879
       },
-      "peak_context_tokens": 280036
+      "peak_context_tokens": 298430
     }
   ],
   "log": {
-    "sha256": "e9af76225c5cb53794cf4e29889c3a1eaec6eebd63de1232722f9ae8cdfe03e0",
-    "bytes": 16031040,
-    "lines": 14697,
+    "sha256": "67b85354f8c5b820a4066e454337e7aa55f5b017cbf51e24eaf668d5d6893040",
+    "bytes": 16093908,
+    "lines": 14756,
     "gzip_bytes": null,
-    "cutId": "af78c907f989b39b8a36a17b5d967272445e2dba7db0c3279349e453e4376a8e",
+    "cutId": "4627fcf22a011933d868208722dd6f93a99c04bfc511a3ed8ba3bf78ea8a39cf",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1285,6 +1285,14 @@
       "summary": "Check what a recovery plan holds and where it goes",
       "body": "Two findings of la-r's review. A link in the place of a planned file was replaced, and one in the place of its day stopped the recovery after the first row. Anything but an ordinary file in an ordinary folder now stops it before the first row.\n\nA plan without rows, or with something else among them, was deleted or written where no reader sees it. It now stays, and the message says so.\n\nThe 1,500 sound made-up plans still go through. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e9af76225c5cb53794cf4e29889c3a1eaec6eebd63de1232722f9ae8cdfe03e0"
+    },
+    {
+      "change_id": "mpxuqkqztpopukuzszouwvryxlrywytv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell an older recovery plan by its own field",
+      "body": "A finding of la-r's review. A plan that had lost its whole list of file names was taken for one from before the names were kept, so its decisions got new names and it was deleted. Every version that wrote no names wrote an offset, so only a plan with that field is carried out the old way.\n\nThe 1,500 sound made-up plans still go through. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "67b85354f8c5b820a4066e454337e7aa55f5b017cbf51e24eaf668d5d6893040"
     }
   ],
   "logs": {
@@ -2320,6 +2328,15 @@
       "lines": 14697,
       "gzip_bytes": null,
       "cutId": "af78c907f989b39b8a36a17b5d967272445e2dba7db0c3279349e453e4376a8e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "67b85354f8c5b820a4066e454337e7aa55f5b017cbf51e24eaf668d5d6893040": {
+      "url": null,
+      "bytes": 16093908,
+      "lines": 14756,
+      "gzip_bytes": null,
+      "cutId": "4627fcf22a011933d868208722dd6f93a99c04bfc511a3ed8ba3bf78ea8a39cf",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
