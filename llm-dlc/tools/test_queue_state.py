@@ -381,6 +381,18 @@ class DurableQueue(unittest.TestCase):
             self.assertEqual([p.read_bytes().count(b"\n") for p in q.journal_files(root)], [1, 1, 1], "a file holds one line")
             self.assertFalse(list((root / q.QUEUE).parent.glob(".journal.*")), "no partial file is left")
 
+    def test_a_decision_is_read_whole_whatever_its_text_holds(self):
+        rows = [{"action": "transition", "name": "sample", "reason": f"first{mark}second"}
+                for mark in ("\n", "\r\n", "\x0c", "\x1c", "\x85", "\u2028", "\u2029")]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for n, raw in enumerate(map(q.row_bytes, rows)):
+                file = root / q.journal_name(n, raw)
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(raw)
+            (root / q.JOURNAL).write_bytes(b"\r\n".join([*map(q.row_bytes, rows), b"cut off"]))
+            self.assertEqual(q.journal_rows(root), rows * 2)
+
     def test_old_removed_names_cannot_collapse_during_merge(self):
         gone = {**q.new_entry("sample"), "state": "removed"}
         with self.assertRaisesRegex(q.Problem, "duplicate"):

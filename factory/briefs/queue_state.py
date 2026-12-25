@@ -1074,7 +1074,8 @@ def journal_bytes(root: Path) -> bytes:
 
 
 def journal_lines(root: Path) -> list[str]:
-    return [line for line in journal_bytes(root).decode(errors="replace").splitlines() if line.strip()]
+    # Only a line break ends a record. splitlines would cut one whose text holds U+2028, and both parts would be passed over.
+    return [line for line in journal_bytes(root).decode(errors="replace").split("\n") if line.strip()]
 
 
 def parsed_rows(lines) -> list[dict]:
