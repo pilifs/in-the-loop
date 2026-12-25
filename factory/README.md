@@ -240,8 +240,11 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
   (`runner-notices`) and never silently agrees.
 - **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
 - **Looks are decided together,** at the latest ten minutes after the first of them, because reading the queue takes seconds. Until then
-  they're shown as waiting. Within one batch, committed result indexes are reused for consecutive looks with the exact same ordered
-  revisions (one entry, invalidated on any failed read); queue files, live machine state and decisions are always computed afresh.
+  they're shown as waiting. A batch reuses committed results only for consecutive looks at the same ordered revisions.
+  It also keeps up to 8,192 parsed job files with at most 24 MiB of source JSON, keyed by Git blob ID. Each look checks
+  types, eligibility, sources, priorities, claims, held results and runner notices again. If a listed blob cannot be read
+  or its contents differ from its ID, the comparison stops before recording an answer. A malformed file can still
+  give way to a valid version from a later commit.
 - **The keeper saves only looks that found something to do.** Each saved look includes all proposals for that view. If the keeper missed a
   task and proposed nothing, the comparison can detect the omission only if the task is still due at a later saved look.
 - **To see what a look rested on,** find its ID with `dark show jobs --json`. It's the SHA-256 of the row's line in `itl-decisions-YYYY-MM.jsonl`.

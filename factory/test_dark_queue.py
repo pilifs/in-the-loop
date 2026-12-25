@@ -17,7 +17,7 @@ from factory.base.problem import Problem  # noqa: E402
 from factory.base.refs import PREFIX  # noqa: E402
 from factory.briefs import queue_keeping  # noqa: E402
 from factory.services import dark_box, dark_jobs, dark_queue, dark_run  # noqa: E402
-from factory.test_dark_run import able, instead_of_itl  # noqa: E402
+from factory.test_dark_run import able, git, instead_of_itl  # noqa: E402
 import replay  # noqa: E402
 from test_formats import Repo  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
@@ -538,6 +538,275 @@ class CommittedResultsReuse(unittest.TestCase):
         self.assertEqual([id_ for id_, _, _ in emitted], ["id1", "id2", "id4", "id5"])
         self.assertEqual(results_calls, [("r1", "r2"), ("r1", "r2"), ("r2", "r1")])
         self.assertEqual(len(read_calls), 4)
+
+
+class ParsedJobSpecsReuse(unittest.TestCase):
+    def _git_repo(self) -> Path:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        subprocess.run(["git", "-C", root, "init", "-q"], check=True)
+        return root
+
+    def _commit(self, root: Path, files: dict[str, str], message: str = "commit") -> str:
+        for rel, content in files.items():
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        git(root, "add", "-A")
+        parent = git(root, "rev-parse", "--revs-only", "HEAD")
+        rev = git(root, "commit-tree", git(root, "write-tree"), *(["-p", parent] if parent else []), data=message)
+        git(root, "update-ref", "HEAD", rev)
+        return rev
+
+    def test_spec_cache_bounds_entries_bytes_eviction_and_mutation_isolation(self):
+        a, b, c = "a" * 40, "b" * 40, "c" * 40
+        cache = dark_queue._JobSpecs(max_entries=2, max_bytes=100)
+        # Non-OID keys and oversized specs are never cached.
+        cache.put("not-an-oid", {"id": "x"}, 10)
+        self.assertIsNone(cache.get("not-an-oid"))
+        spec_a = {"id": "a", "needs": [{"job": "dep"}], "labels": {"k": ["v"]}}
+        cache.put(a, spec_a, 40)
+        # Mutating the input or returned dict never corrupts the cached copy.
+        spec_a["needs"].append({"job": "mutated"})
+        got = cache.get(a)
+        self.assertEqual(got, {"id": "a", "needs": [{"job": "dep"}], "labels": {"k": ["v"]}})
+        got["labels"]["k"].append("mutated")
+        self.assertEqual(cache.get(a)["labels"]["k"], ["v"])
+        # Oversized spec (> max_bytes) does not evict valid entries.
+        cache.put(b, {"id": "huge"}, 101)
+        self.assertIsNone(cache.get(b))
+        self.assertIsNotNone(cache.get(a))
+        # LRU eviction by entry count and byte budget.
+        cache.put(b, {"id": "b"}, 40)
+        self.assertIsNotNone(cache.get(a))  # touch a so b is LRU
+        cache.put(c, {"id": "c"}, 40)       # evicts b (both entry and byte cap)
+        self.assertIsNone(cache.get(b))
+        self.assertIsNotNone(cache.get(a))
+        self.assertIsNotNone(cache.get(c))
+        self.assertLessEqual(len(cache._specs), 2)
+        self.assertLessEqual(cache._spec_bytes, 100)
+        cache.clear()
+        self.assertEqual((len(cache._specs), cache._spec_bytes), (0, 0))
+
+    @cost("tool")
+    def test_failed_or_malformed_blob_reads_are_never_cached_and_invalidate(self):
+        import pipeline
+        root = self._git_repo()
+        valid = {"id": "ok", "title": "Valid", "steps": [{"name": "s", "run": "true"}]}
+        rev = self._commit(root, {
+            "verification/jobs/ok.json": json.dumps(valid),
+            "verification/jobs/bad.json": "{not json",
+            "verification/jobs/list.json": "[]",
+            "verification/jobs/numid.json": json.dumps({"id": 123}),
+            "verification/jobs/empty.json": json.dumps({"id": ""}),
+            "verification/jobs/nested.json": json.dumps({"id": "nested", "submitted": {"at": 7}}),
+        })
+        specs = dark_queue._JobSpecs()
+        orig_show_many = pipeline.show_many
+        calls = []
+
+        def spy_show_many(commit, paths, blobs=None):
+            calls.append(list(paths))
+            return orig_show_many(commit, paths, blobs)
+
+        with mock.patch.object(pipeline, "ROOT", root), mock.patch.object(pipeline, "show_many", side_effect=spy_show_many):
+            diag1, diag2 = [], []
+            out1 = pipeline.queued_jobs([rev], lambda _: False, diag1, specs=specs)
+            out2 = pipeline.queued_jobs([rev], lambda _: False, diag2, specs=specs)
+            self.assertEqual(out1, out2)
+            # Only ok.json passed the job file type checks and could be cached.
+            invalid = [f"verification/jobs/{name}.json" for name in ("bad", "empty", "list", "nested", "numid")]
+            self.assertEqual([item["path"] for item in diag1], invalid)
+            self.assertIn("id is missing", diag1[1]["problem"])
+            self.assertIn("submitted/at", diag1[3]["problem"])
+            self.assertEqual(diag1, diag2)
+            self.assertEqual(calls, [[*invalid, "verification/jobs/ok.json"], invalid])
+
+        # No part of an incomplete response may enter the cache.
+        with mock.patch.object(pipeline, "ROOT", root), mock.patch.object(pipeline, "show_many", return_value={}):
+            with self.assertRaisesRegex(Problem, "cannot read job blob"):
+                pipeline.queued_jobs([rev], lambda _: False, [], specs=specs)
+            self.assertEqual(len(specs._specs), 0)
+        # Subsequent recovery re-reads cleanly and matches uncached output.
+        with mock.patch.object(pipeline, "ROOT", root):
+            recovered = pipeline.queued_jobs([rev], lambda _: False, [], specs=specs)
+            uncached = pipeline.queued_jobs([rev], lambda _: False, [])
+            self.assertEqual(recovered, uncached)
+
+    @cost("tool")
+    def test_a_failed_git_read_cannot_substitute_another_heads_job(self):
+        import pipeline
+        root = self._git_repo()
+        path = "verification/jobs/one.json"
+        original, other = (json.dumps({"id": "one", "title": title}) for title in ("first", "second"))
+        first = self._commit(root, {path: original})
+        second = self._commit(root, {path: other})
+        for response in (None, other.encode()):
+            specs = dark_queue._JobSpecs()
+            with self.subTest(response=response), dark_queue.commits_of(root, specs=specs):
+                with mock.patch.object(pipeline, "show_many", return_value={path: response}), self.assertRaisesRegex(Problem, "cannot read job blob"):
+                    pipeline.queued_jobs([first, second])
+                self.assertEqual(pipeline.queued_jobs([first, second]), [(json.loads(original), path, first)])
+                self.assertEqual(pipeline.queued_jobs([second, first]), [(json.loads(other), path, second)])
+
+    @cost("tool")
+    def test_wrong_types_allow_a_later_head_and_nested_replays_keep_their_own_specs(self):
+        import pipeline
+        from factory.test_dark_jobs import KEEPS
+
+        root = self._git_repo()
+        path = "verification/jobs/one.json"
+        bad = self._commit(root, {path: json.dumps({"id": "one", "priority": "high"})})
+        good = self._commit(root, {path: json.dumps({"id": "one", "priority": 1})})
+        outer, inner = dark_queue._JobSpecs(), dark_queue._JobSpecs()
+        original = pipeline.queued_jobs
+        revs = [bad, good]
+        diagnostics = []
+        with mock.patch.object(pipeline, "ROOT", root):
+            fresh = pipeline.queued_jobs(revs, diagnostics=diagnostics)
+        self.assertEqual(fresh, [({"id": "one", "priority": 1}, path, good)])
+        self.assertEqual([item["revision"] for item in diagnostics], [bad])
+
+        with dark_queue.commits_of(root, specs=outer):
+            for _ in range(2):
+                problems = []
+                self.assertEqual(pipeline.queued_jobs(revs, diagnostics=problems), fresh)
+                self.assertEqual(problems, diagnostics)
+            self.assertEqual(len(outer._specs), 1)
+            with dark_queue.commits_of(root, specs=inner):
+                self.assertEqual(pipeline.queued_jobs([good]), fresh)
+                self.assertEqual(len(inner._specs), 1)
+            # A held result can appear and disappear with identical Git inputs.
+            inner.clear()
+            with mock.patch.object(pipeline, "validate", return_value=[]), mock.patch.object(pipeline, "project_problems", return_value=[]):
+                for resting, expected in (({}, {"runner": ["one"]}), ({"one": "passed"}, {}), ({}, {"runner": ["one"]})):
+                    look = dark_jobs.keeper_saw({"look": dict(KEEPS, revs=[good], resting=resting)})
+                    given = dark_queue.asked("keeper", look, [], {}, specs=outer)
+                    self.assertEqual(dark_jobs.due(**given), expected)
+            self.assertFalse(inner._specs)
+        self.assertIs(pipeline.queued_jobs, original)
+
+    @cost("tool")
+    def test_eligibility_validation_claims_notices_and_reordered_heads_stay_fresh(self):
+        import pipeline
+        from factory.test_dark_jobs import KEEPS
+
+        root = self._git_repo()
+        j_one_v1 = {"id": "one", "format": 2, "title": "One v1", "steps": [{"name": "s", "run": "true"}]}
+        j_two = {"id": "two", "title": "Two", "steps": [{"name": "s", "run": "true"}]}
+        r1 = self._commit(root, {
+            "verification/jobs/one.json": json.dumps(j_one_v1),
+            "verification/jobs/two.json": json.dumps(j_two),
+        }, "first head")
+        # Second branch modifies one.json (different blob OID) and adds three.json.
+        git(root, "checkout", "-q", "-b", "other")
+        j_one_v2 = {"id": "one", "format": 2, "title": "One v2", "steps": [{"name": "s", "run": "true"}]}
+        j_three = {"id": "three", "title": "Three", "steps": [{"name": "s", "run": "true"}]}
+        r2 = self._commit(root, {
+            "verification/jobs/one.json": json.dumps(j_one_v2),
+            "verification/jobs/three.json": json.dumps(j_three),
+        }, "second head")
+        # Third branch has corrupt one.json on head 0 so head 1 must supply valid one.json (fallback check).
+        git(root, "checkout", "-q", "-b", "broken", r1)
+        r3 = self._commit(root, {"verification/jobs/one.json": "{corrupt"}, "corrupt head")
+
+        def keeper_look(revs, **extra):
+            return dark_jobs.keeper_saw({"look": {**KEEPS, "revs": list(revs), **extra}})
+
+        def notice_for(pid):
+            return {"local": {"status": "read", "expectedPid": 22, "pid": pid, "jobs": {"one": {"state": "deferred"}}},
+                    "away": {"status": "no-runner"}, "level": 1, "landedLevel": 1, "handsOver": False}
+
+        def starts_look(revs, **extra):
+            return {"revs": list(revs), "ids": [], "minPriority": None, "rehearsal": None, "permits": None,
+                    "drain": None, "handover": None, "watch": True, "settings": {"cpus": 2, "memory": 1024, "workers": 2},
+                    "level": 1, "running": [], "began": "2026-12-24T02:00:05.000+00:00", "ended": [],
+                    "since": "2026-12-24T02:00:00.000+00:00", "broken": [], "stagedAway": {}, "heard": None, "jobs": {}, **extra}
+
+        scenarios = [
+            # 1-2: Notice PID flip on identical commits (notice-validation control): validation must run afresh!
+            ("keeper", keeper_look([r1, r2], level=1, notices=notice_for(21)), {}),
+            ("keeper", keeper_look([r1, r2], level=1, notices=notice_for(22)), {}),
+            # 3: Level bump on identical commits: format_needed & validate run afresh.
+            ("keeper", keeper_look([r1, r2], level=2), {}),
+            # 4-5: Held/nearby result and eligibility change on identical commits.
+            ("keeper", keeper_look([r1, r2], level=2, uncommitted={"two": "passed"}), {"two": "passed"}),
+            ("keeper", keeper_look([r1, r2], level=2, uncommitted={"two": "cancelled"}), {"two": "cancelled"}),
+            # 6-7: scanClaims held vs released on identical commits.
+            ("starts", starts_look([r1, r2], scanClaims=["two"]), {"two": "cancelled"}),
+            ("starts", starts_look([r1, r2], scanClaims=[]), {"two": "cancelled"}),
+            # 8: Reordered heads change which blob supplies job 'one'.
+            ("keeper", keeper_look([r2, r1], level=2), {}),
+            # 9: Corrupt head 0 must fall back to full listing on head 1 and pick up valid 'one'.
+            ("keeper", keeper_look([r3, r1], level=2), {}),
+        ]
+
+        validate_stub = lambda job, schema: ["unsupported"] if job.get("format") == 2 else []
+        orig_show_many = pipeline.show_many
+        cached_blobs_read = 0
+
+        def count_show_many(commit, paths, blobs=None):
+            nonlocal cached_blobs_read
+            cached_blobs_read += len(paths)
+            return orig_show_many(commit, paths, blobs)
+
+        # Compute uncached reference inputs & decisions.
+        expected = []
+        with dark_queue.commits_of(root), mock.patch.object(pipeline, "validate", side_effect=validate_stub), \
+                mock.patch.object(pipeline, "project_problems", return_value=[]):
+            for part, look, statuses in scenarios:
+                files = dark_jobs.read(look, statuses)
+                said = dark_jobs.due(look, statuses, files) if part == "keeper" else dark_jobs.answer(look, statuses, {}, files)
+                expected.append((files, said))
+
+        # Verify notice-PID flip actually changed problems & decision in the reference itself!
+        self.assertEqual(expected[0][0]["problems"], {})
+        self.assertEqual(expected[1][0]["problems"], {"one": ["unsupported"]})
+        # Verify reordered heads picked up One v2 vs One v1!
+        self.assertEqual(dict((j, spec["title"]) for j, spec, _ in expected[2][0]["jobs"])["one"], "One v1")
+        self.assertEqual(dict((j, spec["title"]) for j, spec, _ in expected[7][0]["jobs"])["one"], "One v2")
+        # Verify corrupt head 0 fell back to head 1's valid 'one'!
+        self.assertEqual(dict((j, spec["title"]) for j, spec, _ in expected[8][0]["jobs"])["one"], "One v1")
+
+        # Now run the same 9 scenarios in one batch WITH _JobSpecs and assert 100% parity + reuse!
+        specs = dark_queue._JobSpecs()
+        val_calls = 0
+
+        def counting_validate(job, schema):
+            nonlocal val_calls
+            val_calls += 1
+            return validate_stub(job, schema)
+
+        actual = []
+        with dark_queue.commits_of(root, specs=specs), mock.patch.object(pipeline, "validate", side_effect=counting_validate), \
+                mock.patch.object(pipeline, "project_problems", return_value=[]), \
+                mock.patch.object(pipeline, "show_many", side_effect=count_show_many):
+            for part, look, statuses in scenarios:
+                files = dark_jobs.read(look, statuses)
+                said = dark_jobs.due(look, statuses, files) if part == "keeper" else dark_jobs.answer(look, statuses, {}, files)
+                actual.append((files, said))
+        self.assertEqual(actual, expected)
+        # Across 9 looks x 3 jobs = 27 job reads, only 4 unique valid blobs + 1 corrupt blob were read from Git!
+        self.assertEqual(cached_blobs_read, 5)
+        self.assertGreater(val_calls, 10)  # validation ran afresh on every eligible look
+
+    @cost("tool")
+    def test_nothing_late_passes_with_job_report_preloaded(self):
+        import importlib
+        from itertools import chain
+        import pipeline
+        for name in ("job_report", "project_inputs", "result_inputs", *chain(*dark_queue.RULES.values())):
+            importlib.import_module(name)
+        pipeline.workload("release_rehearsal")
+        self.enterContext(mock.patch.object(dark_box, "named", None))
+        dark_box.version(dark_queue.KINDS)
+        root = self._git_repo()
+        r1 = self._commit(root, {"verification/jobs/a.json": json.dumps({"id": "a"})})
+        r2 = self._commit(root, {"verification/jobs/b.json": json.dumps({"id": "b"})})
+        specs = dark_queue._JobSpecs()
+        with dark_queue.commits_of(root, specs=specs):
+            pipeline.queued_jobs([r1, r2], lambda _: False)
+            pipeline.queued_jobs([r1, r2], lambda _: False)
+        dark_box.nothing_late()
 
 
 if __name__ == "__main__":
