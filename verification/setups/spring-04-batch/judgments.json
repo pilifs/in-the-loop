@@ -145,5 +145,14 @@
     "case": "J10",
     "rely": "may-not",
     "at": "2026-12-14T23:59:41+00:00"
+  },
+  {
+    "by": "LAB (Claude Opus 5.6), closing VF-133",
+    "what": "J10 has no released input for its fix. J10's parent has one (4.2.0.RELEASE). J09 has them for both sides (fix: 4.3.0-M1, 4.3.0-M2, 4.2.2.RELEASE; parent: 4.2.0.RELEASE, 4.2.1.RELEASE).",
+    "why": "The four match jobs ran on 2026-12-25 with the same request, after the tool's fix (VF-133). FlatFileItemReaderBuilder.java of J10's fix is in none of the four candidates byte for byte (4.3.0-M1, 4.2.1.RELEASE, 4.2.2.RELEASE, 4.3.0). Other releases were not compared. The landed-tests of both cases stay withheld: their build needs spring-io-plugin 0.0.5.RELEASE, which no repository of the request serves. The domain run of spring-04-batch ended before these matches and did not use them.",
+    "case": "J10",
+    "rely": "may-not",
+    "supersedes": 15,
+    "at": "2026-12-25T02:17:53+00:00"
   }
 ]

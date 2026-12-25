@@ -112,6 +112,7 @@ import argparse
 import base64
 import binascii
 import datetime as dt
+import fcntl
 import hashlib
 import json
 import os
@@ -1903,6 +1904,24 @@ def batch_rows(name: str, view: dict) -> dict:
     return {r["row"]: jobs.get(r["job"]) or {"id": r["job"], "state": "missing"} for r in batch.view(document, jobs)["rows"]}
 
 
+def mark_wait(name: str, phase: str, ids: dict) -> None:
+    """Say which jobs the setup run at work in this checkout waits for. Its watcher continues it once they have settled.
+    The run's loop names itself and its leg in a file here, which it keeps locked while it runs (`setup_named`,
+    factory/briefs/single_run.py). Without that lock no setup is at work, and there is nobody to mark the wait for."""
+    state = ROOT / "verification/.state"
+    try:
+        with (state / "setup-run.json").open() as file:
+            try:
+                fcntl.flock(file, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                return
+            except BlockingIOError:
+                run = json.load(file)
+    except (OSError, ValueError):
+        return
+    write_json(state / "setup-waits" / (run["run"] + ".json"),
+               {"batch": name, "phase": phase, "leg": run["leg"], "rows": ids, "generation": run["generation"]})
+
+
 def setup_wait(request: dict, path: str, phase: str, timeout: float) -> tuple[int, dict]:
     """Wait for this submitted batch's outputs, including an immutable result on another head."""
     if not 0 <= timeout <= 86400:
@@ -1915,11 +1934,7 @@ def setup_wait(request: dict, path: str, phase: str, timeout: float) -> tuple[in
     if not document["rows"]:
         raise Problem(f"batch {name} has no current rows")
     ids = {row: r["current"] for row, r in document["rows"].items()}
-    loop, leg = os.environ.get("FEATURE_LOOP_RECORD_AS", ""), os.environ.get("FEATURE_LOOP_LEG", "")
-    if re.fullmatch(r"single-[a-z0-9][a-z0-9-]*", loop) and leg.isdecimal():
-        write_json(ROOT / "verification/.state/setup-waits" / (loop + ".json"),
-                   {"batch": name, "phase": phase, "leg": int(leg), "rows": ids,
-                    "generation": os.environ.get("FEATURE_LOOP_MEMBER_GENERATION", "0")})
+    mark_wait(name, phase, ids)
     deadline = time.monotonic() + timeout
     while True:
         try:

@@ -751,6 +751,86 @@
       "log_sha256": "d639bb9d1e5e290685f8522f2c19a585b024cc8d5760633eff4a24c0f1500c2c"
     },
     {
+      "change_id": "rkusxqlxwsslrqumyzstrnrquoxrlxtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark a setup's wait for its run on every client",
+      "body": "A setup agent that waits for its jobs marks the batch, so that its watcher continues it once those jobs have settled. The mark was written from the loop's own variables. The commands of a Codex or Antigravity agent don't get those, so the first three setups on Antigravity left no mark (VF-151). The watcher then waited for the whole queue, or would have continued the agent too early.\n\nWhile a setup run's loop is at work, single_run.py now keeps a small file in the agent's workspace that names the run, its leg and its generation, and setup.py wait reads it there. All clients take the same way. The file goes when the loop ends, and the next loop in that workspace replaces one that a killed loop left. The client wrapper is unchanged and still removes the variables.\n\nA test runs a stand-in setup on Claude Code, Codex and Antigravity and checks that the watcher's start refuses while the jobs are out and that its wait returns once that batch has settled. Without the fix it fails on Codex and Antigravity. Quick tests: 171 of 171 targets passed, 168 replays agree. The 1,639 slower tests that the change reaches haven't run. VF-151 stays open until a real setup on Codex or Antigravity has shown it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6b87a695f8932df8d44018f32af198b9aeb92d36fe13ed38e1a6b184eb5ae133"
+    },
+    {
+      "change_id": "twnrowvzkmwmpwsslqwmknxkkptkvqnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only a running loop vouch for a setup's wait",
+      "body": "The file that names the setup run in its workspace now counts only while the run's loop holds its lock. A loop that was killed used to leave the file behind. Another wait in the same workspace, for a batch that had settled, then took the mark over, and the watcher's start went through with the setup's own jobs still out. Nothing has to be cleaned up any more: the lock goes with the process.\n\nThe loop's variable with the run's generation is back. A private workspace that is continued on its older line still runs a setup.py that reads it, and without it the mark of a requeued brief's setup was ignored.\n\nLAB's reviewer la-r found both and reproduced them. The reproduction of the first now keeps the mark. Quick tests over the series: 171 of 171 targets passed, 168 replays agree, run 22d0341a9821. The 1,639 slower tests it reaches haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f39af86b6185c5e3635f0bc411fe72d5d2161833e0243fd126d84f86dc954a9f"
+    },
+    {
+      "change_id": "voyrpuzkxxolqmnyysporwwrnukllxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-135 and narrow VF-140 to its last two points",
+      "body": "VF-135 closes. In the trial of 2026-12-24 the landed tests of U16 and U18 ran with no network, from what setup had prepared: 281 and 112, none failed or set aside. The entry names both receipts, resolutions and jobs.\n\nVF-140 stays open for two things. A setup whose landing changed a test that needs a network hasn't happened yet, so nobody has seen it stop and report. And the user has to decide whether a test run with the network on may count as evidence. Two guides already say that it never does. That was taken from the principle in VF-135 and is not the user's decision, so the entry now says so.\n\nChecked against the receipts themselves. Links are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea"
+    },
+    {
+      "change_id": "plsqmyyxuqtlzuwqplltzkkzqwqzswku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the release matches of J09 and J10 again (verification pending)",
+      "body": "The four match jobs of the setup spring-04-batch failed on 2026-12-14 before they compared anything: their step looked for the git mirror in the job's empty home (VF-133). The runner has taken such a step for its own service since 2026-12-15, so the jobs go back into the queue with the same work and the same candidates. Each supersedes its failed job.\n\n20261225-020923-match-released-inputs-for-j09-of-the-set\n20261225-020924-match-released-inputs-for-j09-parent-rel\n20261225-020924-match-released-inputs-for-j10-of-the-set\n20261225-020925-match-released-inputs-for-j10-parent-rel\n\nVF-133 stays open until their results are in. A doubled import in test_single_run.py goes, as la-r pointed out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868"
+    },
+    {
+      "change_id": "lvmulwvskquqzrlsrkxztsxyqmyxswvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in both setup guides that needs-network is never retried",
+      "body": "The guide for setup agents still allowed two retries on any stuck case. A case withheld as needs-network now gets none: setting a test aside by itself is the only fallback, and what is left goes to the user with the test and what it lacks. The watcher's guide says to ask before the brief starts, and whether the case can go on without the test or should wait. Whether a run with the network on may count is the user's to decide (VF-140), so the sentences about it stay as they are.\n\nVF-140 now also says exactly what a withheld receipt lists: up to three tests, with what each lacked. la-r found both.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307"
+    },
+    {
+      "change_id": "rvuqrklrpzumkouqvropupumqzvvrwqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-133 with the release matches of J09 and J10",
+      "body": "The four match jobs ran with the same request, and each compared all its candidates. J09 has released inputs for both sides, and J10 for its parent. J10's fix has none: the one file it changed differs in all four releases that the request names. That is a reason in the releases themselves, so the finding closes. Other releases were not compared.\n\nThe lock and the record of spring-04-batch are written again by jobs/setup.py from these results. The old judgment that nothing had been compared is replaced by J21. The newer code also prints the record's details more briefly. They are all in setup-record.json. The domain run of that brief ended long before and used none of this.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "746a92d95a093ee3b5612d6a20919410a47f09f9a50a899d43c35c33e23a855d"
+    },
+    {
+      "change_id": "nzlypvzporruxvsrrkkvorlrkvmpqonn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave VF-133 to the user and keep a test off the real wait mark",
+      "body": "VF-133 is open again. Its closing condition says that the pins of J09 and J10 pass. Three of the four do. J10's fix matches none of the four releases that its request names, which is a true answer and not a fault of the tool. Whether that is enough is the user's to say, so the entry holds the four results and the question.\n\nA quick test of setup.py wait wrote the real mark if it ran in the workspace of a setup at work, and the watcher could then have continued that setup too early. The test no longer marks anything. la-r found both and reproduced the second. The reproduction now keeps the mark.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "780ace4c4ae95a1c46cdc0bdae589dc92ce0ee647cf1f9622a3083e401789a28"
+    },
+    {
+      "change_id": "xvouqymtsoxowywkxmwpqsxwsqtpuvot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the user's decision on test runs with a network",
+      "body": "On 2026-12-23 the user was asked whether a test run with the network on may count as evidence, and answered that it never does. The guides follow that decision. VF-140, and the messages of 117c5ba8c82d and 04c1c43b0104, wrongly said that the user hadn't decided. The entry now names the decision and its date. The user has asked to look at the question once more. Until then the decision stands.\n\nVF-140 stays open for one thing: a real setup with a case withheld as needs-network.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b"
+    },
+    {
+      "change_id": "pyykryvvomstuqzpvrqswwoxlvrxxqko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-133 and say why no release holds J10's fix",
+      "body": "The user closed VF-133 on 2026-12-25: the fault in the tool is gone, and J10's result is a true answer. The entry says that one part of its closing condition, that all pins pass, wasn't met.\n\nIt also explains the result, from the versions of the file in the local mirror. The 4.2 line went from the version before the fix (4.2.0) straight to one with a further change to the same feature (4.2.1). 4.2.2, 4.3.0-M1 and 4.3.0 share one later version. None of these jars can stand for the fix.\n\nVF-140 records that the user confirmed their decision of 2026-12-23: a test run with the network on never counts as evidence.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "481ea17ff4600e84856fc6f761a87661aba7472169b8b292a1a9181c372e4cfe"
+    },
+    {
+      "change_id": "rpplsvqtlzrrtkvunzsmqnvwmwyvnxro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line into the setup findings",
+      "body": "Both sides added a closed entry at the same place in findings.md. The merge keeps both. A comparison of all 156 entries shows that each one reads as the side that changed it wrote it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "de8cab6805a3fa2e63aab52c3762002e22580b44755e5d7faa86c4ec85450871"
+    },
+    {
       "change_id": "wuqtrkpvnouqrqtzmvxlzurpzynxnzul",
       "commit_id": null,
       "immutable": false,
@@ -859,6 +939,24 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "1d09ede5409ea609589dc2d8bc224e13fda3827348df0a8e00578e171196b0b3": {
+      "bytes": 11358244,
+      "lines": 10731,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3df6cfa1adaa203522b59c0c11e8c0c7ac1b7c32d48e1c131a9cc63a5be3deb5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868": {
+      "bytes": 12089368,
+      "lines": 11223,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13ed74c17326f0af24ff8253de01c4d0cb77949556fbe8bb5ba3ec537c73a611",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "23ef905f8b2e2334b7925436cbdc5920e5ced6135c71617d47a039a1cb36b030": {
       "bytes": 5206111,
       "lines": 4583,
@@ -928,6 +1026,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "481ea17ff4600e84856fc6f761a87661aba7472169b8b292a1a9181c372e4cfe": {
+      "bytes": 12398452,
+      "lines": 11577,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "111fe0ebfef005c190f6bea9a6e2de14fd82d3876d40a1d4d034f52332965b98",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1012,12 +1119,39 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "6b87a695f8932df8d44018f32af198b9aeb92d36fe13ed38e1a6b184eb5ae133": {
+      "bytes": 11795235,
+      "lines": 11038,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aa15d53338bbc9cc395df51f146511b09480b75579126151b68773a6f026924a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "70d66cc8b5725109c44ccdcc6d8bdfb454767646bc4fd36c28129f43662705da": {
+      "bytes": 11284588,
+      "lines": 10670,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6a981c97ec58981d7f10264b547c5b821e9590e0816d8a73ca836fb89693e2ee",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "714643045b11963d293c50c3e57f4819a240dc89e0406d3fbd289f35688b4b9b": {
       "bytes": 10693283,
       "lines": 9050,
       "gzip_bytes": null,
       "url": null,
       "cutId": "5d301f2e6257b67e44316f5154b638dd04ce0198433b2bc72a1fd541f499947d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "746a92d95a093ee3b5612d6a20919410a47f09f9a50a899d43c35c33e23a855d": {
+      "bytes": 12208636,
+      "lines": 11347,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c75799ada48bbaa38954b5b35f60eccc2312f84fbd8c104d6a15252e5f75b7ee",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1036,6 +1170,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "596e7273ccbedf543bd97902069d75fa3ab1e0d7d029ca693ca2aa703e85682e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "780ace4c4ae95a1c46cdc0bdae589dc92ce0ee647cf1f9622a3083e401789a28": {
+      "bytes": 12258891,
+      "lines": 11418,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5597157ac4af65384f8d5341cdbe53198d5facc109ccbc28a84d72a68a3db838",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7b6e4ff70e51ffbcd9fd77e5e3e1dff649ab73d7b0ac4788e87125e494be5059": {
+      "bytes": 12486866,
+      "lines": 11670,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d4097d78221ade5664a472cb62a14473a1fb6a2ba62e19a4d22eeb866d846efb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1117,6 +1269,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "20ff84cb2e1b4119fb266312aca7c97fbd56238bf81eded1c74de67397c59a7c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea": {
+      "bytes": 12051605,
+      "lines": 11188,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0f91379c63ef9cc5d6d3b684cfb03b535e385ceac2b541d8f33fe5335e4f4220",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1228,12 +1389,39 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "d639bb9d1e5e290685f8522f2c19a585b024cc8d5760633eff4a24c0f1500c2c": {
+      "bytes": 12193465,
+      "lines": 11335,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f2190121c375b53e45b4e4590785dc55128e542446837c0eb9aafe8abdef729b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072": {
       "bytes": 3276292,
       "lines": 2685,
       "gzip_bytes": null,
       "url": null,
       "cutId": "d4535a6e873db642718aa30380887c9bd2fb4f07d7939ff3b9ef92478000fc2a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "de8cab6805a3fa2e63aab52c3762002e22580b44755e5d7faa86c4ec85450871": {
+      "bytes": 12452572,
+      "lines": 11621,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "af101f0ffab7cba1659eb140ae5bab11900af8f74bc0a8a0b96cae160a32284d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307": {
+      "bytes": 12119257,
+      "lines": 11249,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d45ea17af2b1892345ecafab5607e9dd32e54e4194dff78dc0d2b5aa372259c2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1246,12 +1434,48 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370": {
+      "bytes": 11382267,
+      "lines": 10764,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e8164f163f9539889157a496396acdce37ddaeaf1bea93dc87a88121ff088c98": {
+      "bytes": 12151115,
+      "lines": 11301,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "78893d34c7479181fa35808c3f2f61b0f68151a8f5a6283f48f312ee328c40a9",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "e9c398838df42d24a2268fd60336649f3c568bce854057f76006a0dcd644f20a": {
       "bytes": 10265566,
       "lines": 8590,
       "gzip_bytes": null,
       "url": null,
       "cutId": "76c365d65c90359cd060ce0a25e7ff520689ea6b9c8207f90a8e232c15a217db",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f368b7d23ea9d0ed76d57cef9a5de9819cc110fb04bddc80f5f28bfade0fe750": {
+      "bytes": 12138609,
+      "lines": 11284,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1ba87a37e914b34a463750af0822d11ad6fd4b0a844372442dd9aa2b4cdb2732",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f39af86b6185c5e3635f0bc411fe72d5d2161833e0243fd126d84f86dc954a9f": {
+      "bytes": 11864182,
+      "lines": 11089,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8f509211e3e42ab67c372487239169065fc8a63f4e049311842de6e10db1c71d",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1282,66 +1506,12 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
-    "70d66cc8b5725109c44ccdcc6d8bdfb454767646bc4fd36c28129f43662705da": {
-      "url": null,
-      "bytes": 11284588,
-      "lines": 10670,
+    "ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b": {
+      "bytes": 12317957,
+      "lines": 11484,
       "gzip_bytes": null,
-      "cutId": "6a981c97ec58981d7f10264b547c5b821e9590e0816d8a73ca836fb89693e2ee",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "1d09ede5409ea609589dc2d8bc224e13fda3827348df0a8e00578e171196b0b3": {
       "url": null,
-      "bytes": 11358244,
-      "lines": 10731,
-      "gzip_bytes": null,
-      "cutId": "3df6cfa1adaa203522b59c0c11e8c0c7ac1b7c32d48e1c131a9cc63a5be3deb5",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370": {
-      "url": null,
-      "bytes": 11382267,
-      "lines": 10764,
-      "gzip_bytes": null,
-      "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "f368b7d23ea9d0ed76d57cef9a5de9819cc110fb04bddc80f5f28bfade0fe750": {
-      "url": null,
-      "bytes": 12138609,
-      "lines": 11284,
-      "gzip_bytes": null,
-      "cutId": "1ba87a37e914b34a463750af0822d11ad6fd4b0a844372442dd9aa2b4cdb2732",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "e8164f163f9539889157a496396acdce37ddaeaf1bea93dc87a88121ff088c98": {
-      "url": null,
-      "bytes": 12151115,
-      "lines": 11301,
-      "gzip_bytes": null,
-      "cutId": "78893d34c7479181fa35808c3f2f61b0f68151a8f5a6283f48f312ee328c40a9",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "d639bb9d1e5e290685f8522f2c19a585b024cc8d5760633eff4a24c0f1500c2c": {
-      "url": null,
-      "bytes": 12193465,
-      "lines": 11335,
-      "gzip_bytes": null,
-      "cutId": "f2190121c375b53e45b4e4590785dc55128e542446837c0eb9aafe8abdef729b",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "7b6e4ff70e51ffbcd9fd77e5e3e1dff649ab73d7b0ac4788e87125e494be5059": {
-      "url": null,
-      "bytes": 12486866,
-      "lines": 11670,
-      "gzip_bytes": null,
-      "cutId": "d4097d78221ade5664a472cb62a14473a1fb6a2ba62e19a4d22eeb866d846efb",
+      "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

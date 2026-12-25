@@ -97,14 +97,15 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-151: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
 
 - **Importance**: 3
-- **Status**: open. The watcher works around it, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py) or [`agent_client.py`](../factory/clients/agent_client.py). Not while a setup is running.
+- **Status**: open, fixed on 2026-12-25. It waits for a real setup on Codex or Antigravity to show it.
 - **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`), from the setups of `proof-01-arithmetic`, `proof-02-collections` and `proof-03-stateful-io`, the first ones on Antigravity.
 - **Found**: `setup.py wait` writes down which batch the agent waits for, in `verification/.state/setup-waits/`. It does so only if `FEATURE_LOOP_RECORD_AS` and `FEATURE_LOOP_LEG` are set. The wrapper that starts Codex and Antigravity removes all `FEATURE_LOOP_` variables on purpose (`child_env`), so that a worker doesn't take its own commands for the run's. All three agents ran `setup.py wait`, and none of their workspaces has the file. Every earlier setup ran on Claude Code, which keeps the variables.
 - **Effect**, once such a setup has stopped to wait for its jobs:
   - `single_run.py jobs RUN` waits for the whole queue and not for this batch. With jobs on hold, that can take for ever.
   - `single_run.py start RUN` doesn't notice that jobs are still out, and would continue the agent too early.
   - The list of upcoming work doesn't show what the setup waits for.
-- **Needs**: another way to tell `setup.py wait` its run, for example from the run's record for the workspace it is called in. Passing the variables on would undo the wrapper's protection.
+- **The fix**: while a setup run's loop is at work, [`single_run.py`](../factory/briefs/single_run.py) keeps a file in the agent's workspace that names the run and its leg (`verification/.state/setup-run.json`), and holds it locked. [`setup.py wait`](../jobs/setup.py) reads it there, on Claude Code too. A file whose lock is free is a finished or killed loop's and counts for nothing. The wrapper still removes the variables. A test runs a stand-in setup on each of the three clients. Without the fix it fails on Codex and Antigravity.
+- **Needs**: the watcher to look at the next such setup once it has stopped with jobs out. Its workspace should hold `verification/.state/setup-waits/single-RUN.json`, and `single_run.py start RUN` should refuse until that batch has settled.
 - **Closes when**: a setup on Antigravity or Codex stops with jobs out, and `single_run.py jobs RUN` returns when its own batch has settled.
 
 ### VF-150: a pin job that completes a shallow mirror writes a word the input lock refuses
@@ -178,7 +179,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
 - **Importance**: 3
-- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). No instruction has been changed yet.
+- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). Built on 2026-12-23 (`1163e09b491d`), and the rule in both pages completed on 2026-12-25. Left is one real case.
 - **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`), from the early setup of `boot-v01-v10-organic` (run `prep-boot-v01-v10-organic-7e07bfde013f`, Claude Opus 5.6).
 - **The user's point**: when network access would probably solve the problem, an agent should not spend much on getting round it. A person or the watcher can supply the access later, before the brief runs, or requeue the case.
 - **Found**:
@@ -188,35 +189,14 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **U16 and U18 cost more.** Their tests download libraries while they run. The setup went through a withheld task, a replacement task and a pin correction, and ended with jars alone ([VF-135](#vf-135-tests-that-download-their-own-dependencies-at-run-time-cannot-be-made-ready-so-their-cases-fall-back-to-jars-alone)).
   - **The instructions do not single this out.** `/run-setup` allows two retries on any stuck case, whatever the cause. It has no outcome for "this needs the network while the test runs", and names nobody to ask for it.
   - **The cause is hard to see.** V03's receipt and collected log say only "There were failing tests". They name neither the test nor the DNS error, so each agent has to dig for it.
-- **Needs**: a short rule in both pages, and a clearer receipt.
-  1. If a test fails for want of the network, at both revisions, the agent makes at most one cheap fallback, such as naming the tests that run offline or asking for the jars alone. It then records "needs network", with the test and the host, and goes on with the other cases.
-  2. The watcher puts such cases to the user before the brief starts. The choices are a run with the network on, the fallback as it stands, or a requeue.
-  3. A failed resolution names the failing tests and their root exception in its receipt.
-- **To decide (the user)**: whether a test run with the network on may count as evidence. VF-135 records the principle that tests run only on what setup prepared, and none of its options allows the network during a test. Such a run could be kept as a labelled check beside the offline evidence. Whether the network would have made V03's test pass has not been tried.
-- **Closes when**: the rule is in both pages, and a later setup that meets such a test stops after one fallback, reports "needs network" and leaves the choice to the user.
-
-### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
-
-- **Importance**: 3
-- **Status**: open. For a product brief: setup should provide every dependency a test needs before the test runs. The user's principle (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
-- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
-  - Resolutions `20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars` and `20261215-175019-resolve-46a2faa50008-u18-build-the-jars` were withheld at the consumer stage.
-  - The later resolutions `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars` were for `jars-offline` at level `builds`. They stopped before the build because the request hashed the files as written. Commit `6dc79e9d` corrected both pins to hash sorted JSON. Neither task retried the landed tests.
-- **Found**:
-  - **What the tests do.** The landed `Log4J2LoggingSystemTests` of U16 (spring-boot #50779) and U18 (#52434) carry `@ConfigureClasspathToPreferLog4j2`, a `@ClassPathOverrides` of `log4j-core` and `log4j-slf4j-impl` 2.24.3. U16's `LogbackLoggingSystemTests` has two `jbossLogging*` tests with `@ClassPathOverrides` too.
-  - **Why setup cannot serve them.** Spring Boot's `ModifiedClassPathClassLoader` resolves those artifacts inside the test JVM, from `~/.m2/repository` and then Maven Central directly. It never asks the build's repository door, so the fetch run cannot see the request and the bundle never holds the artifacts.
-    - Offline, all 112 such test results failed with `UnknownHostException`, already in the fetch run.
-    - `skipTests` drops only whole classes, so a retry fails the same way.
-  - **What the cases got instead.** Setup gave U16 and U18 a second task, `jars-offline`, at level `builds` (receipts `13cf9ce955c3`, `5163561cbb35`): the jars of both pins and the runtime closure of `core/spring-boot`, with no landed test run.
-  - **The watcher's acknowledgment.** Under the user's delegation, the watcher acknowledged both withheld landed-tests jobs for handoff only (`brief_queue.py preparation --acknowledge-withheld`, 2026-12-21). The domain agent must not count any U16 or U18 landed test as seen to run. The blocked jobs stay visible.
-  - **Same class as S19.** S19 of the setup-as-a-tool batch also needed the network while its test ran (`llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md`, *The whole batch*). [VF-076](#vf-076-a-domain-run-meets-offline-gaps-the-setup-never-resolved-and-only-a-job-that-fails-finds-each-one) covers the neighbouring problem: dependencies a domain run reaches that setup never resolved.
-- **Needs**: a way for setup to provide test-time dependencies, so the test runs with no network and no side effects. Options to explore:
-  1. **Static discovery.** Read `@ClassPathOverrides` (and similar annotations, such as Testcontainers image names) from the landed test sources at the pin. Add the coordinates to the readiness request, so the fetch run resolves them through the door. The offline run then serves them from a `~/.m2/repository` seeded from the bundle, which `ModifiedClassPathClassLoader` reads first.
-  2. **Route the test JVM's traffic through the door during the fetch run.** Use a proxy or a host override for `repo.maven.apache.org`, or the resolver's own settings, so the door sees and records what the test asks for and the bundle holds it.
-  3. **A container per test step** (Testcontainers or a network namespace). Its only egress is a recording cache or the door. A test's network use is then prepared in advance, recorded and replayable rather than refused, and anything that is not a dependency (S19's server) is reported as a side effect.
-  - All three keep the rule that a test run reads only what setup prepared. None allows the network while the test runs.
-- **Tracked in**: the setup record `llm-dlc/loops/boot-u16-u20-logging-setup.md` (J3, J4, J6, J8, on the setup's private line until Boot's turn lands it).
-- **Closes when**: U16's and U18's landed tests reach `tests-run` offline from prepared inputs, or a product change makes such tests ready by one of the options above and a rerun of their tasks shows it.
+- **Built**:
+  1. The setup step itself sets a test aside if it lacks a network at both revisions and the landing didn't change it. The agent no longer names tests by hand. That is the one fallback. If the landing changed the test, or no other test is left, the case is withheld as `needs-network`. [`/run-setup`](../.claude/skills/run-setup/SKILL.md) then allows no retry: the agent records it as waiting for the user and goes on with the other cases.
+  2. The watcher puts such a case to the user before the brief starts, with the test and what it lacks ([`setup.md`](../.claude/skills/orchestrate-run/setup.md)).
+  3. A withheld receipt names up to three of the tests. For `needs-network` it says what each lacked, with the host if the test's report gives one. For ordinary failures it gives the last exception of each.
+- **Seen in a real setup**: V03 ran again on 2026-12-24 (receipt `268fd9819b3a`). `protocolCanBeConfigured()` was set aside, the other 58 test runs passed, and it took one resolution and no way round. The receipt says that the test "needs a network". It doesn't name the host.
+- **Not seen yet**: a case withheld as `needs-network`. No receipt had that outcome on 2026-12-25.
+- **Decided (the user, 2026-12-23, confirmed 2026-12-25)**: a test run with the network on never counts as evidence. The other answers offered were a labelled extra beside the offline evidence, and a run that counts with the user's approval. [`jobs/README.md`](../jobs/README.md#tests-that-need-a-network) and `setup.md` say so.
+- **Closes when**: a later setup has a case withheld as `needs-network`, stops after that one fallback, reports the test and what it lacks, and leaves the choice to the user.
 
 ### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
 
@@ -244,20 +224,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 - **Tracked in**: [`llm-dlc/loops/proof-backlog-stages-2-3-results.md`](../llm-dlc/loops/proof-backlog-stages-2-3-results.md) (*Final scorecard*, its Delivery row) and the roster's `backlog-s01` to `backlog-s12` rows.
 - **Closes when**: the seven reviews are published with matching receipts, or recorded as superseded by later jobs.
-
-### VF-133: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
-
-- **Importance**: 4
-- **Status**: open. For main:2 or main:4: a fix in `jobs/` (the job sandbox or `setup.py released`), then rerun spring-04-batch's J09 and J10 pins unchanged.
-- **Raised**: 2026-12-14 by the watcher, from the spring-04-batch setup.
-  - Jobs: `20261214-210208-spring-04-batch-pin-released-j09-8294d25f` and `-cf469892`; the `released-j09-parent`, `released-j10` and `released-j10-parent` pins.
-  - Line: `2d2ec22de2be`.
-- **Found**:
-  - **Why the fallback was needed.** J09 and J10 (Spring Batch 4.x, Gradle) need `io.spring.gradle:spring-io-plugin:0.0.5.RELEASE`. Only `repo.spring.io/plugins-release` served it, and that now answers HTTP 401, so their resolutions were withheld at the fetch stage (`repository-unavailable`).
-  - **What failed.** Under the user's 2026-11-26 decision, the setup fell back to released Spring Batch jars (candidates 4.2.0–4.3.0) with `setup.py released` match jobs. Each crashed in under a second, before comparing anything. `git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff …` exited 128: the job sandbox gives an empty `HOME` (`/run/itl-home`), and the tool resolves the mirror under `~`, where nothing is.
-  - **Effect.** No request change can work around it. J09 and J10 stay withheld, and the spring-04-batch domain run goes ahead on the other cases.
-- **Needs**: `setup.py released` to read the mirror from a declared input (as `reads` does for other operations), or the sandbox to provide the mirror path. Then pin the two cases again; the same candidates should match.
-- **Closes when**: J09 and J10's released-match pins pass, and their tasks are ready or withheld for a reason in the releases themselves.
 
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
@@ -851,6 +817,66 @@ Streams that remember a failure and rethrow the same instance make the first cas
   - Point 3: a note in the guide that these statuses are unknown, or the retirement of the old hooks.
   - Point 4: the cheaper write that [`engine/local/README.md`](../engine/local/README.md#the-queue-for-agents) already asks for, before this repository moves to the new hooks.
 - **Closes when**: a test shows that a session whose hooks were disabled after its first event is no longer reported as fully recorded. Another drops events for two different causes and finds the marker in `itl agents` and a gap in the history. The old hooks are retired or their guide carries the note, and the cost of a write no longer grows with the whole history.
+
+### VF-133: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
+
+- **Importance**: 4
+- **Status**: closed 2026-12-25 by the user: the fault in the tool is gone, and J10's result is a true answer. The condition below says that all the pins pass, and J10's fix doesn't. The four match jobs ran again that day with the same request, and each compared all its candidates:
+
+  | Side | Result | Releases that hold the changed file | Job |
+  |---|---|---|---|
+  | J09, fix | passed | 4.3.0-M1, 4.3.0-M2, 4.2.2 | `20261225-020923-match-released-inputs-for-j09-of-the-set` |
+  | J09, parent | passed | 4.2.0, 4.2.1 | `20261225-020924-match-released-inputs-for-j09-parent-rel` |
+  | J10, fix | failed: no match | none of 4.3.0-M1, 4.2.1, 4.2.2 and 4.3.0 | `20261225-020924-match-released-inputs-for-j10-of-the-set` |
+  | J10, parent | passed | 4.2.0 | `20261225-020925-match-released-inputs-for-j10-parent-rel` |
+
+  - **Why J10's fix matches none of the four**: the 4.2 line went from the version before the fix straight to one with more on top of it. The fix changes one main source file, `FlatFileItemReaderBuilder.java` (blob `a9feb798bd`): the builder now always hands its list of comment prefixes to the reader, even an empty one.
+    - 4.2.0 still has the file from before the fix (`9f43f685aa`).
+    - 4.2.1 (`dd742d162d`) has the fix and a further change to the same feature: the list starts with the reader's default prefixes, and `comments(...)` replaces it where it used to add to it.
+    - 4.2.2, 4.3.0-M1 and 4.3.0 share one file (`d3222779bb`). It is 4.2.1's with two changed checks around the line tokenizer and a new copyright year.
+    - So none of these jars can stand for J10's fix. Without comment settings, the builder at the fix hands over an empty list, and from 4.2.1 on the default prefixes. Releases of older lines were not compared.
+  - The setup's [lock and record](setups/spring-04-batch/setup-record.md) are written again from these results. The domain run of `spring-04-batch` ended without them.
+- **Raised**: 2026-12-14 by the watcher, from the spring-04-batch setup.
+  - Jobs: `20261214-210208-spring-04-batch-pin-released-j09-8294d25f` and `-cf469892`; the `released-j09-parent`, `released-j10` and `released-j10-parent` pins.
+  - Line: `2d2ec22de2be`.
+- **Found**:
+  - **Why the fallback was needed.** J09 and J10 (Spring Batch 4.x, Gradle) need `io.spring.gradle:spring-io-plugin:0.0.5.RELEASE`. Only `repo.spring.io/plugins-release` served it, and that now answers HTTP 401, so their resolutions were withheld at the fetch stage (`repository-unavailable`).
+  - **What failed.** Under the user's 2026-11-26 decision, the setup fell back to released Spring Batch jars (candidates 4.2.0–4.3.0) with `setup.py released` match jobs. Each crashed in under a second, before comparing anything. `git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff …` exited 128: the job sandbox gives an empty `HOME` (`/run/itl-home`), and the tool resolves the mirror under `~`, where nothing is.
+  - **Effect.** No request change can work around it. J09 and J10 stay withheld, and the spring-04-batch domain run goes ahead on the other cases.
+- **The fix** (`28020cf491`, 2026-12-15): the runner now takes a release match for one of its own services, as it does the pin (`storage_service_step`, [`jobs/pipeline.py`](../jobs/pipeline.py)). The step runs the runner's own `setup.py` with the real home, and may read only the mirror, the keys and the files its request names. Two tests in [`jobs/test_setup.py`](../jobs/test_setup.py) hold that.
+- **Closes when**: J09 and J10's released-match pins pass, and their tasks are ready or withheld for a reason in the releases themselves.
+
+### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
+
+- **Importance**: 3
+- **Status**: closed 2026-12-25. U16 and U18 ran all their landed tests with no network, from what setup had prepared:
+
+  | Case | Tests run | Receipt | Resolution | Job |
+  |---|---|---|---|---|
+  | U16 | 281, none failed or set aside | `d23e379a2975` | `20261224-223019-resolve-d23e379a2975-u16-build-the-jars` | `20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282` |
+  | U18 | 112, none failed or set aside | `ef4ed2115b09` | `20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars` | `20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47` |
+
+  - It is option 2 below, built as `1163e09b491d`: the repository door also answers a test's own JVM, under the repositories' names ([tests that need a network](../jobs/README.md#tests-that-need-a-network)). The [setup record](setups/setup-three-builds-trial/setup-record.md) holds both cases.
+  - A test that needs something other than a repository, such as a DNS server, is [VF-140](#vf-140-setup-agents-work-around-tests-that-need-the-network-where-stopping-early-and-asking-would-be-simpler)'s.
+- **The user's principle** (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
+- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
+  - Resolutions `20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars` and `20261215-175019-resolve-46a2faa50008-u18-build-the-jars` were withheld at the consumer stage.
+  - The later resolutions `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars` were for `jars-offline` at level `builds`. They stopped before the build because the request hashed the files as written. Commit `6dc79e9d` corrected both pins to hash sorted JSON. Neither task retried the landed tests.
+- **Found**:
+  - **What the tests do.** The landed `Log4J2LoggingSystemTests` of U16 (spring-boot #50779) and U18 (#52434) carry `@ConfigureClasspathToPreferLog4j2`, a `@ClassPathOverrides` of `log4j-core` and `log4j-slf4j-impl` 2.24.3. U16's `LogbackLoggingSystemTests` has two `jbossLogging*` tests with `@ClassPathOverrides` too.
+  - **Why setup cannot serve them.** Spring Boot's `ModifiedClassPathClassLoader` resolves those artifacts inside the test JVM, from `~/.m2/repository` and then Maven Central directly. It never asks the build's repository door, so the fetch run cannot see the request and the bundle never holds the artifacts.
+    - Offline, all 112 such test results failed with `UnknownHostException`, already in the fetch run.
+    - `skipTests` drops only whole classes, so a retry fails the same way.
+  - **What the cases got instead.** Setup gave U16 and U18 a second task, `jars-offline`, at level `builds` (receipts `13cf9ce955c3`, `5163561cbb35`): the jars of both pins and the runtime closure of `core/spring-boot`, with no landed test run.
+  - **The watcher's acknowledgment.** Under the user's delegation, the watcher acknowledged both withheld landed-tests jobs for handoff only (`brief_queue.py preparation --acknowledge-withheld`, 2026-12-21). The domain agent must not count any U16 or U18 landed test as seen to run. The blocked jobs stay visible.
+  - **Same class as S19.** S19 of the setup-as-a-tool batch also needed the network while its test ran (`llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md`, *The whole batch*). [VF-076](#vf-076-a-domain-run-meets-offline-gaps-the-setup-never-resolved-and-only-a-job-that-fails-finds-each-one) covers the neighbouring problem: dependencies a domain run reaches that setup never resolved.
+- **Needs**: a way for setup to provide test-time dependencies, so the test runs with no network and no side effects. Options to explore:
+  1. **Static discovery.** Read `@ClassPathOverrides` (and similar annotations, such as Testcontainers image names) from the landed test sources at the pin. Add the coordinates to the readiness request, so the fetch run resolves them through the door. The offline run then serves them from a `~/.m2/repository` seeded from the bundle, which `ModifiedClassPathClassLoader` reads first.
+  2. **Route the test JVM's traffic through the door during the fetch run.** Use a proxy or a host override for `repo.maven.apache.org`, or the resolver's own settings, so the door sees and records what the test asks for and the bundle holds it.
+  3. **A container per test step** (Testcontainers or a network namespace). Its only egress is a recording cache or the door. A test's network use is then prepared in advance, recorded and replayable rather than refused, and anything that is not a dependency (S19's server) is reported as a side effect.
+  - All three keep the rule that a test run reads only what setup prepared. None allows the network while the test runs.
+- **Tracked in**: the setup record `llm-dlc/loops/boot-u16-u20-logging-setup.md` (J3, J4, J6, J8, on the setup's private line until Boot's turn lands it).
+- **Closes when**: U16's and U18's landed tests reach `tests-run` offline from prepared inputs, or a product change makes such tests ready by one of the options above and a rerun of their tasks shows it.
 
 ### VF-102: a second pin job forgets the unlisted sources the first one fetched from
 

@@ -877,6 +877,26 @@ def _loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
         return _locked_loop(run, observation, launch_env=launch_env, refused=refused)
 
 
+@contextlib.contextmanager
+def setup_named(run: Run, data: dict, folder: Path):
+    """While a setup run's loop is at work, a file in the agent's folder names the run and its leg. `jobs/setup.py wait`
+    marks the batch it waits for under that name (`setup_wait_gate`). The loop's own variables can't tell it: the commands
+    of a Codex or Antigravity agent don't get them (`agent_client.child_env`). The file counts only while this process
+    holds its lock, so one that a finished or killed loop left says nothing."""
+    if not (data.get("setup") or (data.get("queue") or {}).get("phase") == "setup"):
+        yield
+        return
+    path = folder / "verification/.state/setup-run.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as file:
+        fcntl.flock(file, fcntl.LOCK_EX)  # free: no second loop starts in a folder where one is at work (`ready_start_workspace`)
+        file.truncate(0)
+        file.write(json.dumps({"run": run.loop, "leg": len(data.get("legs") or []),
+                               "generation": str(data.get("memberGeneration") or 0)}) + "\n")
+        file.flush()
+        yield
+
+
 def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
     launch_env = os.environ if launch_env is None else launch_env
     data = run.read()
@@ -926,6 +946,7 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
     if single_parent(phase_owner):
         env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
     env["FEATURE_LOOP_LEG"] = str(len(data.get("legs") or []))
+    # Only a jobs/setup.py from before 2026-12-25 reads it, in a private workspace that is continued on its older line.
     env["FEATURE_LOOP_MEMBER_GENERATION"] = str(data.get("memberGeneration") or 0)
     if env.get("ITL_VIEWER_LIVE_SOCKET") or env.get("ITL_VIEWER_LIVE_SPOOL"):
         env.update(
@@ -958,8 +979,8 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
         print("single_run.py: required ITL start unconfirmed. No client dispatched.", file=sys.stderr)
         status = 2
     else:
-        p = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL)
-        status = p.wait()
+        with setup_named(run, data, folder):
+            status = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL).wait()
     records = sorted((folder / "llm-dlc" / "loop-summaries").glob(f"*-{run.loop}.md"))
     record = str(records[-1]) if records else None
     how = {0: "the run was ended by its watcher, by a stop, or its cycles ran out",

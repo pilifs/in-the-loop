@@ -1572,6 +1572,58 @@ class BriefNamed(unittest.TestCase):
             self.assertEqual(code2, 0)
             self.assertIn("6 tool calls", out_buf2.getvalue())
 
+    def test_a_setup_agent_on_any_client_marks_the_batch_it_waits_for(self):
+        """VF-151: the first setups on Antigravity waited for their jobs and left no mark, since the commands of a Codex or
+        Antigravity agent don't get the loop's variables. The watcher then waited for the whole queue, or for nothing."""
+        import setup
+        row = {"current": "job-1", "history": []}
+        out = {"idle": False, "jobs": [{"id": "job-1", "state": "running"}, {"id": "another-brief", "state": "running"}]}
+        settled = {**out, "jobs": [{"id": "job-1", "state": "collected", "result": {"status": "passed"}}, out["jobs"][1]]}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("signal.signal"), \
+                mock.patch.object(single_run.subprocess, "Popen") as launch, \
+                mock.patch.object(setup.batch, "read_map", return_value={"batch": "made-up", "title": "made-up", "rows": {"case": row}}), \
+                mock.patch.object(setup, "queue_view", return_value=out), mock.patch.object(setup, "ROOT", Path(tmp) / "workspace"), \
+                mock.patch.dict(os.environ, XDG_CACHE_HOME=tmp), mock.patch.object(single_run, "keeps_queue", return_value=False), \
+                mock.patch.object(single_run, "reconcile_capacity"), mock.patch.object(single_run.time, "sleep"):
+            state = setup.ROOT / "verification/.state"
+
+            def a_leg(name, client, **fields):
+                def agent(command, *, cwd, env, stdin):
+                    with mock.patch.dict(os.environ, env, clear=True):
+                        given = env if client == "claude" else single_run.agent_client.child_env()[0]
+                    self.assertEqual("FEATURE_LOOP_RECORD_AS" in given, client == "claude")
+                    with mock.patch.dict(os.environ, given, clear=True):
+                        self.assertEqual(setup.setup_wait({"batch": "made-up"}, "request.json", "tasks", 0)[0], 3)
+                    return mock.Mock(**{"wait.return_value": 0})
+                launch.side_effect = agent
+                run = single_run.Run(Path(tmp), name)
+                run.update(folder=str(setup.ROOT), session="test", client=client, model="model", effort="medium", memory="none",
+                           verdictWait=1, legs=[*(run.read().get("legs") or []), {}], **fields)
+                self.assertEqual(single_run._locked_loop(run), 0)
+                return run
+
+            for client in ("claude", "codex", "agy"):
+                with self.subTest(client):
+                    for leg in (1, 2):
+                        run = a_leg(f"s-{client}", client, setup={"record": "r.md"}, memberGeneration=3)
+                        with mock.patch.object(single_run.queue_keeping, "queue", return_value=out):
+                            self.assertEqual((single_run.setup_wait_gate(run)["left"], single_run.setup_wait_gate(run)["leg"]), (1, leg))
+                            with self.assertRaisesRegex(single_run.Problem, "still waits on 1 unsettled job"):
+                                single_run._start(run, mock.Mock(force=False))
+                            # Somebody else's wait in this workspace, with the loop gone, doesn't take the mark over.
+                            with mock.patch.dict(row, current="another-setup"):
+                                setup.setup_wait({"batch": "made-up"}, "request.json", "tasks", 0)
+                            self.assertEqual(single_run.setup_wait_gate(run)["jobs"][0]["job"], "job-1")
+                        # It returns once its own batch has settled, with another brief's job still out.
+                        with mock.patch.object(single_run.queue_keeping, "queue", side_effect=[out, settled]) as looked, \
+                                contextlib.redirect_stdout(io.StringIO()) as said:
+                            self.assertEqual(single_run.cmd_jobs(run, 3600), 0)
+                        self.assertEqual((looked.call_count, json.loads(said.getvalue())["left"]), (2, 0))
+
+            shutil.rmtree(state / "setup-waits")  # the domain agent works in the same workspace afterwards
+            a_leg("domain", "agy", queue={"phase": "domain"})
+            self.assertFalse((state / "setup-waits").exists())
+
     def test_setup_wait_gate_does_not_wait_on_a_job_nothing_will_settle(self):
         """A row whose job the queue cannot find, or that waits for an answer the user owes, never settles by itself:
         the gate that counted it waited for ever, and the setup agent was never continued to withhold the case."""

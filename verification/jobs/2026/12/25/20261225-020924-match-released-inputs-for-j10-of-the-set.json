@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-020924-match-released-inputs-for-j10-of-the-set",
+  "title": "Match released inputs for J10 of the setup spring-04-batch",
+  "description": "A released-input job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "spring-04-batch"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "J10",
+  "batch": {
+    "id": "spring-04-batch-pin",
+    "row": "released-J10",
+    "work": "4b9b72a6eb969aa86b8d27baab2ac6f26e5e517790947937e3367dc237ec33a4"
+  },
+  "submitted": {
+    "at": "2026-12-25T02:09:24+00:00",
+    "session": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
+  },
+  "needs": [
+    {
+      "job": "20261214-210208-spring-04-batch-pin-pin-58372473"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J10 --run --out verification/setups/spring-04-batch/released-J10.json --inputs 537aec857c535db13ac949502fef8d4b5f3133e8f8c4914984efb255f374444d"
+    }
+  ],
+  "outputs": [
+    "verification/setups/spring-04-batch/released-J10.json"
+  ],
+  "supersedes": "20261214-210208-spring-04-batch-pin-released-j10-4b9b72a6"
+}

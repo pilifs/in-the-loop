@@ -12,6 +12,7 @@ record, and then a domain agent's mid-proof ask for the same case, with no comma
 """
 
 import contextlib
+import fcntl
 import functools
 import hashlib
 import http.server
@@ -141,6 +142,7 @@ class TheRequestAndTheRecord(unittest.TestCase):
             with self.assertRaisesRegex(setup.Problem, "recorded no digest"):
                 setup.output_of(job, path, historical=True)
 
+    @unittest.mock.patch.object(setup, "mark_wait", new=lambda *args: None)  # a setup agent may run this in its own workspace
     def test_transfer_10_short_pin_rounds_return_in_the_same_cycle(self):
         # Replay D003–D007. The two long batches were still out; the three pins already had results on another line.
         source = HERE / "fixtures/transfer-10-waits.json"
@@ -167,6 +169,24 @@ class TheRequestAndTheRecord(unittest.TestCase):
             code, report = setup.setup_wait({"batch": "concurrency-transfer-10"}, request_path, "tasks", 0)
             self.assertEqual((code, report["rows"][0]["status"]), (0, "passed"))
             self.assertNotIn("merge", report["rows"][0]["why"])
+
+    def test_a_wait_is_marked_for_the_setup_run_at_work_in_this_checkout_and_for_nobody_else(self):
+        document = {"batch": "made-up", "title": "made-up", "rows": {"case": {"current": "job-1", "history": []}}}
+        status = {"idle": False, "jobs": [{"id": "job-1", "state": "running"}]}
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(setup, "ROOT", Path(tmp)), \
+             unittest.mock.patch.object(setup.batch, "read_map", return_value=document), \
+             unittest.mock.patch.object(setup, "queue_view", return_value=status):
+            state = Path(tmp) / "verification/.state"
+            wait = functools.partial(setup.setup_wait, {"batch": "made-up"}, "request.json", "tasks", 0)
+            self.assertEqual((wait()[0], state.exists()), (3, False))
+            state.mkdir(parents=True)
+            (state / "setup-run.json").write_text('{"run": "single-made-up-setup", "leg": 2, "generation": "1"}')
+            self.assertEqual((wait()[0], (state / "setup-waits").exists()), (3, False))  # its loop is gone
+            with (state / "setup-run.json").open() as held:
+                fcntl.flock(held, fcntl.LOCK_EX)
+                self.assertEqual(wait()[0], 3)
+            self.assertEqual(json.loads((state / "setup-waits/single-made-up-setup.json").read_bytes()),
+                             {"batch": "made-up", "phase": "tasks", "leg": 2, "rows": {"case": "job-1"}, "generation": "1"})
 
     def test_a_request_says_everything_that_is_wrong_with_it_before_anything_is_written(self):
         self.assertEqual(setup.problems(request()), [])
