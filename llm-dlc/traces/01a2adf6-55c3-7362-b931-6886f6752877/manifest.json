@@ -12,30 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T16:49:02.554Z",
-  "duration_seconds": 2410,
+  "ended": "2026-12-25T16:56:31.038Z",
+  "duration_seconds": 2859,
   "stats": {
     "turns": 3,
-    "api_calls": 230,
-    "tool_calls": 444,
+    "api_calls": 271,
+    "tool_calls": 521,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 601876,
-      "output_tokens": 70196,
-      "cache_read_input_tokens": 47490738,
+      "input_tokens": 695093,
+      "output_tokens": 82898,
+      "cache_read_input_tokens": 58137718,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 227,
-    "Bash": 204,
-    "apply_patch": 13
+    "exec": 268,
+    "Bash": 234,
+    "apply_patch": 19
   },
   "files_touched": [
     "lib/README.md",
     "lib/src/bmc/fills.rs",
+    "lib/src/bmc/linear.rs",
+    "lib/src/bmc/loops.rs",
+    "lib/src/bmc/loops/heaps.rs",
+    "lib/src/bmc/loops/stated.rs",
+    "lib/src/bmc/mod.rs",
     "llm-dlc/loops/proof-03-stateful-io-results.md",
     "verification/experiments/proof-03-stateful-io/measure.py",
     "verification/experiments/proof-03-stateful-io/report.py",
@@ -60,24 +65,24 @@
     {
       "index": 1,
       "started": "2026-12-25T16:35:48.035Z",
-      "ended": "2026-12-25T16:49:02.554Z",
+      "ended": "2026-12-25T16:56:31.038Z",
       "turns": 2,
-      "api_calls": 77,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 213205,
-        "output_tokens": 22304,
-        "cache_read_input_tokens": 7374043,
+        "input_tokens": 306422,
+        "output_tokens": 35006,
+        "cache_read_input_tokens": 18021023,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 195700
+      "peak_context_tokens": 288607
     }
   ],
   "log": {
-    "sha256": "896c6a3597ff1b305852e00e28892d5856ff7fb9506daebc9a175ded9001ae24",
-    "bytes": 4661948,
-    "lines": 1835,
+    "sha256": "986c9f2b21ee251286b022b8403b4073ca631404dda28a5443ecb4fc4b9e120e",
+    "bytes": 5417260,
+    "lines": 2148,
     "gzip_bytes": null,
-    "cutId": "5a6b691d5c4cd0e76bace87a88cf8f4da04e3de2a2c333cde672bd487bec057a",
+    "cutId": "e70ceb153933c62b7868b606c85225173d6e71c192c74ea64d15de2a2cc80d85",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -130,6 +135,14 @@
       "summary": "Check the old stream decisions against later records and JVMs",
       "body": "Matched the 96 coupled rows by frozen statement, caller, deployment and side. All 54 decisions recur after both fixes and four open rows changed in settled. Checked 2,267 archived outputs against their digests and gap modes, examined the benchmark assumptions and compared the 471 any-length rows with JVM observations. The registration, link check, 27 quick checks and 70 saved replays passed.",
       "log_sha256": "896c6a3597ff1b305852e00e28892d5856ff7fb9506daebc9a175ded9001ae24"
+    },
+    {
+      "change_id": "nkqzqyvzqqwtwxyuxttkmzolxsnppuop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck weakened loop conditions and keep heap names unique",
+      "body": "An entry condition can weaken without changing the number of candidates. Require the same statements before reusing an iteration. A heap join now keeps paths apart if it would append two objects with one allocation number. Loop comparisons retain thread-local keys and refuse untracked first writes. Leave arithmetic outside JVM word widths to the bit solver. Eleven targeted Rust unit tests, 72 affected Python checks, 70 saved replays, link checks and test inventory lint passed. JVM and solver comparisons are reserved for the queue.",
+      "log_sha256": "986c9f2b21ee251286b022b8403b4073ca631404dda28a5443ecb4fc4b9e120e"
     }
   ],
   "logs": {
@@ -184,6 +197,15 @@
       "lines": 1835,
       "gzip_bytes": null,
       "cutId": "5a6b691d5c4cd0e76bace87a88cf8f4da04e3de2a2c333cde672bd487bec057a",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "986c9f2b21ee251286b022b8403b4073ca631404dda28a5443ecb4fc4b9e120e": {
+      "url": null,
+      "bytes": 5417260,
+      "lines": 2148,
+      "gzip_bytes": null,
+      "cutId": "e70ceb153933c62b7868b606c85225173d6e71c192c74ea64d15de2a2cc80d85",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

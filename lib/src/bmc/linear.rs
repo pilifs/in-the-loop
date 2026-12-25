@@ -126,7 +126,9 @@ impl Made {
 
     /// Notes that `out` was made so.
     pub(super) fn number(&mut self, out: &Bits, of: impl FnOnce() -> Of) {
-        if out.len() < self.least || out.iter().all(|&l| known(l)) {
+        // The arithmetic encoding uses signed i128 powers of two for wraparound.
+        // Only JVM-sized words enter it. Wider intermediate circuits stay with SAT.
+        if out.len() > 64 || out.len() < self.least || out.iter().all(|&l| known(l)) {
             return;
         }
         let key = stripped(out);
@@ -149,7 +151,7 @@ impl Made {
 
     /// Notes what `lit` says.
     pub(super) fn says(&mut self, lit: Lit, says: Says, a: &Bits, b: &Bits) {
-        if a.len() < self.least || known(lit) || self.says.contains_key(&lit) {
+        if a.len() > 64 || a.len() != b.len() || a.len() < self.least || known(lit) || self.says.contains_key(&lit) {
             return;
         }
         if says == Says::Less && a.last() == Some(&lit) && b.iter().all(|&bit| bit == FALSE) {
@@ -554,6 +556,9 @@ impl Question<'_> {
 
     /// The unknown that is the number of these bits, signed, or the number that they are.
     fn unknown(&mut self, bits: &[Lit]) -> Result<Result<usize, i128>, Stop> {
+        if !(1..=64).contains(&bits.len()) {
+            return Err(Stop::Enough);
+        }
         let key = stripped(bits);
         let top = key.len() - 1;
         if let Some(number) = number(key) {
@@ -1536,6 +1541,19 @@ fn sum(one: &[(u32, Times)], other: &[(u32, Times)], times: Times, out: &mut Row
 mod tests {
     use super::super::bits::{Blaster, ByNumbers};
     use super::*;
+
+    #[test]
+    fn a_wide_intermediate_is_left_to_the_bit_solver() {
+        let mut made = Made::of_width(1);
+        let wide = (2..130).collect::<Bits>();
+        made.number(&wide, || Of::Sum(wide.clone(), wide.clone()));
+        made.says(200, Says::Under, &wide, &wide);
+        assert!(made.numbers.is_empty() && made.says.is_empty());
+        let word = wide[..64].to_vec();
+        made.number(&word, || Of::Low(wide.clone()));
+        made.says(201, Says::Same, &word, &vec![FALSE; 64]);
+        assert!(matches!(ask(&mut None, &made, &|_| Gate::Other, &[201], FIRST_STEPS), Answer::Open));
+    }
 
     /// Numbers of a few bits, made of one another at random, and what is said of them: small enough that sums overflow all the time.
     struct Random {

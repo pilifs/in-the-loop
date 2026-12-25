@@ -3216,7 +3216,7 @@ impl Engine<'_> {
                     continue;
                 }
             }
-            let settled = |candidates: &[Candidate]| candidates.len() == granted.len() && candidates.iter().zip(&granted).all(|(c, g)| c.says(g));
+            let settled = |candidates: &[Candidate]| Candidate::unchanged(&granted, candidates);
             // What three numbers come to, and what the samples say of two that the code asks about, is stated once nothing else is broken.
             // Much of it is wrong, and by then the search has the states that show it.
             if self.any_length && self.previous.is_none() && !read_off && round < LEARNING_ROUNDS && settled(&candidates) {
@@ -3235,9 +3235,10 @@ impl Engine<'_> {
             // What an iteration keeps holds from here on if it holds now: of every input that takes the path.
             let mut broke = Vec::new();
             let (borne, asked): (Vec<Candidate>, Vec<Candidate>) = candidates.into_iter().partition(|c| borne_out.contains(&(c.of.clone(), c.form.clone())));
-            let count = asked.len();
-            candidates = self.shown(&base, &numbers, &failed, asked, &mut broke)?;
-            let kept_all = candidates.len() == count;
+            candidates = self.shown(&base, &numbers, &failed, asked.clone(), &mut broke)?;
+            // A weaker entry condition admits new iterations. Even the statements implied
+            // by the old conditions must be reconsidered before using this round's exits.
+            let kept_all = Candidate::unchanged(&asked, &candidates);
             candidates.extend(borne.into_iter().map(|c| Candidate { shown: kept_all || c.shown, ..c }));
             if !kept_all {
                 self.put_back(noted);

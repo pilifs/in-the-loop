@@ -249,6 +249,12 @@ pub(super) struct Candidate {
 }
 
 impl Candidate {
+    /// An iteration was checked under exactly these statements. Checking their entry values
+    /// can replace a failed statement with a weaker one without changing the count.
+    pub(super) fn unchanged(before: &[Candidate], after: &[Candidate]) -> bool {
+        before.len() == after.len() && before.iter().zip(after).all(|(x, y)| x.says(y))
+    }
+
     /// Whether the two say the same, whatever is shown of them.
     pub(super) fn says(&self, other: &Candidate) -> bool {
         self.of == other.of && self.form == other.form
@@ -629,6 +635,19 @@ mod tests {
 
     fn either(form: Form, slot: usize, excuse: Form) -> (Scalar, Form) {
         (Scalar::Local(0), Form::Either(Box::new(form), Scalar::Local(slot), Box::new(excuse)))
+    }
+
+    #[test]
+    fn weakening_one_entry_condition_requires_another_iteration() {
+        let claim = Candidate { of: Scalar::Local(0), form: apart(1), shown: false };
+        let proved = Candidate { shown: true, ..claim.clone() };
+        let weaker = Candidate { form: Form::AtMostOf(Scalar::Local(1)), ..proved.clone() };
+        let other = Candidate { of: Scalar::Local(2), ..proved.clone() };
+        let before = std::slice::from_ref(&claim);
+        assert!(Candidate::unchanged(before, &[proved]));
+        assert!(!Candidate::unchanged(before, &[weaker]));
+        assert!(!Candidate::unchanged(before, &[other]));
+        assert!(!Candidate::unchanged(before, &[]));
     }
 
     /// A wrapper's count (0) is its source's position (1), but in the last sample, where the source has ended: a flag (2) says so,

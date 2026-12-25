@@ -39,6 +39,7 @@ pub(in crate::bmc) fn reachable(path: &Path) -> HashSet<u64> {
         }
     };
     for frame in &path.frames {
+        reach(&Val::R(frame.thread_local_key), &mut seen, &mut queue);
         frame.locals.iter().flatten().chain(&frame.stack).for_each(|v| reach(v, &mut seen, &mut queue));
     }
     path.statics.values().for_each(|v| reach(v, &mut seen, &mut queue));
@@ -257,7 +258,7 @@ pub(super) fn differences(start: &Path, back: &Path, replaced: bool, defaulted: 
     while let Some((x, y, held)) = pairing.met.get(next).cloned() {
         next += 1;
         let (o, q) = (&start.objects[x], &back.objects[y]);
-        if o.made != q.made && !(replaced && interchangeable(o, q)) {
+        if (!replaced && o.made != q.made) || !interchangeable(o, q) {
             return Err(reference(told(&held)));
         }
         let class = || o.class.replace('/', ".");
@@ -271,9 +272,9 @@ pub(super) fn differences(start: &Path, back: &Path, replaced: bool, defaulted: 
                     None => return Err(reference(told(&held))),
                 },
                 None => match kind(y) {
-                    Some(kind) => out.push((place(), kind)),
+                    Some(kind) if defaulted(o, key) => out.push((place(), kind)),
                     None if matches!(y, Val::R(None)) && defaulted(o, key) => {}
-                    None => return Err(reference(told(&held))),
+                    _ => return Err(format!("an iteration first writes {} whose previous value is unknown", told(&held))),
                 },
             }
         }

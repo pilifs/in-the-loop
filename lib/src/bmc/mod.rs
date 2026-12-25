@@ -851,7 +851,7 @@ struct Obj {
     /// Metadata of a copy returned by a qualified reflective lookup on this path.
     member: Option<Rc<reflection::Member>>,
     /// Which allocation made the object: the copies of it on the paths that split after it was made share the
-    /// number, and no other object has it. Only [`align`] reads it, to pair an object with itself.
+    /// number. Within a heap the number is unique: loop summaries use it to name fields and array cells.
     made: u64,
     /// Whether the object was there when the method a summary is proved of was entered ([`Engine::in_summary`]).
     given: bool,
@@ -1351,16 +1351,12 @@ fn align(into: &Path, other: &Path) -> Option<Vec<usize>> {
         (map[j], taken[i]) = (Some(i), true);
         paired.push_back((i, j));
     }
-    // More than one object may have a number: a merged heap keeps both of two copies that were not alike.
-    let mut made: HashMap<u64, Vec<usize>> = HashMap::new();
-    for (i, o) in into.objects.iter().enumerate() {
-        made.entry(o.made).or_default().push(i);
-    }
+    let made: HashMap<u64, usize> = into.objects.iter().enumerate().map(|(i, o)| (o.made, i)).collect();
     for (j, q) in other.objects.iter().enumerate() {
         if map[j].is_some() {
             continue;
         }
-        if let Some(&i) = made.get(&q.made).and_then(|copies| copies.iter().find(|&&i| !taken[i] && alike(&into.objects[i], q))) {
+        if let Some(&i) = made.get(&q.made).filter(|&&i| !taken[i] && alike(&into.objects[i], q)) {
             (map[j], taken[i]) = (Some(i), true);
             paired.push_back((i, j));
         }
@@ -1401,6 +1397,11 @@ fn align(into: &Path, other: &Path) -> Option<Vec<usize>> {
         if let Some(key) = right.thread_local_key {
             if map[key] != left.thread_local_key { return None; }
         }
+    }
+    // Appending a second copy under the same allocation number would make by_allocation
+    // forget one of them. Keep the paths separate if the copies could not be paired.
+    if map.iter().zip(&other.objects).any(|(place, object)| place.is_none() && made.contains_key(&object.made)) {
+        return None;
     }
     let mut next = into.objects.len();
     Some(
@@ -7937,6 +7938,25 @@ pub(crate) mod tests {
     use super::*;
     use crate::classfile::flags;
     use crate::classfile::writer::{ClassWriter, CodeBuilder, MethodWriter};
+
+    #[test]
+    fn a_join_cannot_give_two_live_objects_one_loop_allocation_number() {
+        let key = Obj::new("java/lang/ThreadLocal");
+        let first = Path {
+            frames: Vec::new(), cond: Vec::new(), models: Vec::new(), undecided: false, resumed: false, objects: vec![key],
+            literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(),
+            statics: BTreeMap::from([(("Caller".into(), "key".into()), Val::R(Some(0)))]),
+            probing: None, due: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(),
+        };
+        let mut second = first.clone();
+        assert_eq!(align(&first, &second), Some(vec![0]));
+        second.objects[0].fields.insert(thread_locals::BINDING.into(), Val::R(None));
+        assert!(align(&first, &second).is_none());
+        assert!(align(&second, &first).is_none());
+        // Different keys really are different allocations and can coexist.
+        second.objects[0].made = Obj::new("java/lang/ThreadLocal").made;
+        assert_eq!(align(&first, &second), Some(vec![1]));
+    }
 
     /// A call's record names its result by the object's number ([`ties::Call`]), and a later call of the same code
     /// on equal inputs takes that object's cells or the object itself. When a merge drops the objects the state
