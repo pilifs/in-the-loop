@@ -34,7 +34,9 @@ when several share a VF or guard. A small fix needs no VF.
 Use short public facts and repository-relative references. Check IDs, original answers, explanations and errors
 as carefully as inputs. [Replay](../../lib/README.md#replays) can retain an original answer even when its input
 was sanitized. Never copy raw traces, private observations, host paths, job payloads or sensitive material here.
-Use [protected evidence](../publication-guard.md#rehearsal-and-selection) and a safe reference when necessary.
+Keep restricted evidence in [private custody](../specification.md#original-outputs).
+For a potentially sensitive case use `python3 factory result hold --help` and the private hold procedure.
+Only add a safe reference here.
 
 ## Reconcile and protect
 

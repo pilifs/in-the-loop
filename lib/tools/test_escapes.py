@@ -13,7 +13,7 @@ from uuid import uuid4
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
 import escapes
 import replay
-from factory.commands import tests
+from factory.commands import changes, tests
 from factory.landing import finding_numbers
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -96,6 +96,26 @@ class Escapes(unittest.TestCase):
         path.parent.write_text("misplaced file")
         with self.assertRaises(tests.Refused):
             tests.escapes(patterns=True)
+
+    def test_handoff_uses_the_existing_diff_and_keeps_the_check_verdict(self):
+        record = capture(self.root, owner="reader", next="Ask about the first real delivery")
+        file = f"{escapes.FOLDER}/{record['id']}.json"
+        result = tests.Said(0, 'ITL test evidence {"run":"r1","suites":[]}\ndefault tier: 1 passed', Path("log"))
+        with (mock.patch("test_costs.changed_paths", return_value=[file]) as changed,
+              mock.patch.object(changes, "tool", return_value=result)):
+            check = changes.check(from_="base")
+            changed.assert_called_once()
+            self.assertEqual(check.code, 0)
+            self.assertEqual(check.data["tests"]["run"], "r1")
+            self.assertEqual(check.data["tests"]["related"], [record["id"]])
+            self.assertIn(record["next"], "\n".join(check.lines))
+            self.assertIn("guard health not checked", "\n".join(check.lines))
+            (self.root / file).write_text("{")
+            check = changes.check()
+            self.assertEqual(check.code, 0)
+            self.assertIn("lessons unavailable", "\n".join(check.lines))
+            with mock.patch.object(changes, "tool", return_value=tests.Said(1, "failed", Path("log"))):
+                self.assertEqual(changes.check().code, 1)
 
     @cost("tool")
     def test_two_independent_captures_survive_merge_numbering_and_replay_maintenance(self):

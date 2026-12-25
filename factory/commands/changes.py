@@ -105,7 +105,9 @@ def said_check(name: str, run: Said) -> list[str]:
 
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
 def check(*, from_: "REV" = None):
-    """What would stop a commit: quick tests, links, retired names and the test register."""
+    """Check the quick tests, links, retired names and register, and show related defects.
+
+    Related escape records are advisory. The quick run receipt does not establish individual guard health."""
     # A clean merge can have no resolutions and still bring in tests from both parents.
     # Use the runner's selection, which also includes both sides of a rename.
     try:
@@ -118,8 +120,12 @@ def check(*, from_: "REV" = None):
     with ThreadPoolExecutor(len(asked)) as side_by_side:
         done = dict(zip(asked, side_by_side.map(lambda words: tool(*words), asked.values())))
     stop = [name for name, run in done.items() if run.code]
-    return Answer([line for name, run in done.items() for line in said_check(name, run)],
-                  {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}, code=NO if stop else 0,
+    lines = [line for name, run in done.items() for line in said_check(name, run)]
+    data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
+    lessons, evidence = tests.handoff(files, from_, done["tests"].text)
+    if evidence:
+        data["tests"].update(evidence)
+    return Answer([*lines, *lessons], data, code=NO if stop else 0,
                   next="test add FILE ..." if stop == ["test register"] else "" if stop else "change commit -m SUMMARY -m PARAGRAPH")
 
 

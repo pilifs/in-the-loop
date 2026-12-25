@@ -37,6 +37,21 @@ def account(text: str) -> dict:
     return json.loads(line.partition("evidence ")[2]) if line else {}
 
 
+def handoff(files, since, output):
+    """Reuse the quick check's file list and run receipt. An advisory can never fail a check."""
+    try:
+        log = load("escapes")
+        records = log.lookup(ROOT, files=files)
+        if not records:
+            return [], {}
+        run = account(output).get("run")
+        see = "python3 factory test escapes --changed" + (" --from " + since if since else "")
+        lines = [f"Quick run  {run or 'no receipt'} · details with {see}", *log.summary(records, files)]
+        return lines, {"run": run, "related": [r["id"] for r in records], "guardHealth": "not checked"}
+    except Exception:
+        return ["Related lessons unavailable. Check llm-dlc/regressions/."], {"guardHealth": "not checked"}
+
+
 def said(run: Said, seconds: float) -> list[str]:
     rows, data = run.text.strip().splitlines(), account(run.text)
     if not data:

@@ -135,6 +135,8 @@ and for Rust sources that can contain tests.
 guard selectors and gaps. Use an ID, VF or exact test selector instead of PATH, or `--search TEXT` for symptoms
 and invariants. `--changed [--from REV]` reads the diff. `--patterns` counts defects and sightings separately.
 These views report recorded evidence with guard health marked `not checked`.
+`python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick
+run ID. This advice never changes the check result. Use `--full` to see every related selector.
 
 `python3 factory test escapes VF-150` also shows the defect found after the worker's final handoff, its exact tests,
 the original and fixed outcomes and the remaining field check. It asks the current lock reader about the

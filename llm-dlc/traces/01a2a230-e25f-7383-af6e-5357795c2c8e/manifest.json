@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T19:38:02.678Z",
-  "duration_seconds": 209982,
+  "ended": "2026-12-25T19:39:59.527Z",
+  "duration_seconds": 210099,
   "stats": {
     "turns": 29,
-    "api_calls": 4793,
-    "tool_calls": 10085,
+    "api_calls": 4807,
+    "tool_calls": 10110,
     "tool_errors": 125,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5644906,
-      "output_tokens": 1502834,
-      "cache_read_input_tokens": 1326789295,
+      "input_tokens": 5652998,
+      "output_tokens": 1506519,
+      "cache_read_input_tokens": 1330266200,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5035,
-    "exec": 4558,
-    "apply_patch": 293,
+    "Bash": 5045,
+    "exec": 4572,
+    "apply_patch": 294,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -259,6 +259,7 @@
     "~/code/in-the-loop-u33-keeper/factory/briefs/brief_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/briefs/final_review.py",
     "~/code/in-the-loop-u33-keeper/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-u33-keeper/factory/commands/changes.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
@@ -424,24 +425,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T19:38:02.678Z",
+      "ended": "2026-12-25T19:39:59.527Z",
       "turns": 2,
-      "api_calls": 158,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 236060,
-        "output_tokens": 57834,
-        "cache_read_input_tokens": 24312396,
+        "input_tokens": 244152,
+        "output_tokens": 61519,
+        "cache_read_input_tokens": 27789301,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 244528
+      "peak_context_tokens": 252441
     }
   ],
   "log": {
-    "sha256": "78768142d63dcf270f547ad558c0bdf65f3ea3cc4d2f8cdd8284c0e3cf967e9b",
-    "bytes": 47006758,
-    "lines": 39386,
+    "sha256": "f057f9ba352f42f5a3c802950fbc26e3c538c3be39fb0a119391d6f73c1f3c49",
+    "bytes": 47080731,
+    "lines": 39503,
     "gzip_bytes": null,
-    "cutId": "a842290708e21df07822dfa8b698f198e55563647797ae1c4eee33f01a37220c",
+    "cutId": "bd1518e0bb9c8b75089a0e527d920c418cbc26ffbb8f14e7ae4c9ea4dec083a4",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1166,6 +1167,14 @@
       "summary": "Carry an escape disposition through brief and pair handoffs",
       "body": "Use one line in the existing notes and reports. Compare the exact ordinary brief section or the current reviewer annotation on a durable brief. Surface an unclassified substantive change without changing the skip decision, the one final pass or admission. Failed and skipped reviews remain unknown. Quick run 1f579cd1b60249158728153cd87cdc4e passed 1787 tests and 197 saved cases. A bounded stand-in pair recorded the first historical VF-150 failure, checked the fix and found the guard by path on the next change. No slow tests or live trials ran.",
       "log_sha256": "78768142d63dcf270f547ad558c0bdf65f3ea3cc4d2f8cdd8284c0e3cf967e9b"
+    },
+    {
+      "change_id": "rlxmkvwllyosnrxxvvntvnwonvzytpsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show related escape records beside the existing quick check",
+      "body": "Reuse the paths already selected and the quick run receipt to show changed records, exact guard selectors and remaining work. Keep the check result independent of the advice. A passing run alone cannot tell whether a named guard was exercised. Tests cover both a failing and a passing check with an unreadable record. Quick run 8633527bde264b8dabf85c347606851c passed 1747 tests and 197 saved cases. No slow tests ran.",
+      "log_sha256": "f057f9ba352f42f5a3c802950fbc26e3c538c3be39fb0a119391d6f73c1f3c49"
     }
   ],
   "logs": {
@@ -1904,6 +1913,15 @@
       "lines": 39386,
       "gzip_bytes": null,
       "cutId": "a842290708e21df07822dfa8b698f198e55563647797ae1c4eee33f01a37220c",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "f057f9ba352f42f5a3c802950fbc26e3c538c3be39fb0a119391d6f73c1f3c49": {
+      "url": null,
+      "bytes": 47080731,
+      "lines": 39503,
+      "gzip_bytes": null,
+      "cutId": "bd1518e0bb9c8b75089a0e527d920c418cbc26ffbb8f14e7ae4c9ea4dec083a4",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
