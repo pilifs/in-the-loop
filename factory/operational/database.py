@@ -9,6 +9,7 @@ import pwd
 import re
 import sqlite3
 import stat
+import tempfile
 import tomllib
 import uuid
 from contextlib import closing, contextmanager
@@ -165,15 +166,28 @@ def _open(path, write=False):
         yield db
 
 
+@contextmanager
+def _whole(path):
+    """Build beside PATH and rename the closed file. Being stopped halfway leaves nothing that a later init would refuse."""
+    with tempfile.TemporaryDirectory(prefix=".new-", dir=path.parent) as folder:
+        new = Path(folder) / path.name
+        os.close(os.open(new, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600))
+        yield new
+        if os.listdir(folder) != [path.name]:  # a WAL left behind would hold part of the database
+            raise Error("unavailable")
+        held = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX)  # a rename replaces its target, so check again for another init's store
+            _check(path, create=True)
+            new.rename(path)
+        finally:
+            os.close(held)
+
+
 def init(cfg: Config):
     with _errors():
         _check(cfg.path, create=True)
-        try:
-            fd = os.open(cfg.path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        except FileExistsError:
-            raise Error("exists") from None
-        os.close(fd)
-        with _open(cfg.path, write=True) as db:
+        with _whole(cfg.path) as new, _open(new, write=True) as db:
             if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
                 raise Error("unavailable")
             db.execute("BEGIN IMMEDIATE")

@@ -12,28 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-24T23:09:06.203Z",
-  "duration_seconds": 21597,
+  "ended": "2026-12-25T00:07:55.837Z",
+  "duration_seconds": 25127,
   "stats": {
-    "turns": 59,
-    "api_calls": 342,
-    "tool_calls": 466,
-    "tool_errors": 6,
-    "compactions": 3,
+    "turns": 70,
+    "api_calls": 395,
+    "tool_calls": 543,
+    "tool_errors": 10,
+    "compactions": 4,
     "peak_context_tokens": 481469,
     "usage": {
-      "input_tokens": 796,
-      "output_tokens": 351050,
-      "cache_read_input_tokens": 85998721,
-      "cache_creation_input_tokens": 1160773
+      "input_tokens": 920,
+      "output_tokens": 432110,
+      "cache_read_input_tokens": 94840915,
+      "cache_creation_input_tokens": 1424873
     }
   },
   "tools": {
-    "Bash": 429,
-    "Monitor": 13,
-    "TaskStop": 11,
+    "Bash": 500,
+    "Monitor": 14,
+    "TaskStop": 13,
     "SendMessage": 7,
-    "ToolSearch": 5,
+    "ToolSearch": 7,
+    "CronCreate": 1,
     "Write": 1
   },
   "files_touched": [
@@ -85,24 +86,38 @@
     {
       "index": 3,
       "started": "2026-12-24T23:00:35.924Z",
-      "ended": "2026-12-24T23:09:06.203Z",
-      "turns": 6,
-      "api_calls": 23,
+      "ended": "2026-12-24T23:23:17.053Z",
+      "turns": 12,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 25226,
-        "cache_read_input_tokens": 2553481,
-        "cache_creation_input_tokens": 123802
+        "input_tokens": 110,
+        "output_tokens": 47966,
+        "cache_read_input_tokens": 6489852,
+        "cache_creation_input_tokens": 170596
       },
-      "peak_context_tokens": 145353
+      "peak_context_tokens": 192147
+    },
+    {
+      "index": 4,
+      "started": "2026-12-24T23:23:55.628Z",
+      "ended": "2026-12-25T00:07:55.837Z",
+      "turns": 5,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 58320,
+        "cache_read_input_tokens": 4905823,
+        "cache_creation_input_tokens": 217306
+      },
+      "peak_context_tokens": 238857
     }
   ],
   "log": {
-    "sha256": "c628c10faf22be20f6cd667d88b13ef63282b3a1f916dda271937f05fedc3a61",
-    "bytes": 3516000,
-    "lines": 3928,
+    "sha256": "b9e2b494038d76cacbed42c29ee71d8c477f858bb37e5633330512e0d734b34b",
+    "bytes": 4188889,
+    "lines": 4569,
     "gzip_bytes": null,
-    "cutId": "b4becfc9c95b3ee068f6da13c0cae8f08c20aaf5ca29e92aa8705e28618dd2ce",
+    "cutId": "7df245630b3b6136d27f177260c5da75aa88ce977b7ae9817efe92852bed6a22",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -355,6 +370,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "c628c10faf22be20f6cd667d88b13ef63282b3a1f916dda271937f05fedc3a61"
+    },
+    {
+      "change_id": "wpvvtynostuksvlqkqxslmqmoxuuvxps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let an interrupted store init be repeated and end --follow quietly",
+      "body": "A store init that was stopped after creating its file left an empty database. Status then said empty, init said exists, and neither named a next step. Build the store in a private folder beside its place and rename the closed file. A second init that finishes first is still never replaced.\n\nCtrl-C is the normal way to end a command that keeps answering, such as store changes --follow. It now ends with exit code 130 and without a traceback. Every other command still shows where it was cut off.\n\nThe new init test fails on the earlier code. 20 real stops during init left 18 stores to create again and two finished ones. Quick tests 174 of 174 and 164 replays passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b9e2b494038d76cacbed42c29ee71d8c477f858bb37e5633330512e0d734b34b"
     }
   ],
   "logs": {
@@ -562,6 +585,15 @@
       "lines": 3928,
       "gzip_bytes": null,
       "cutId": "b4becfc9c95b3ee068f6da13c0cae8f08c20aaf5ca29e92aa8705e28618dd2ce",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "b9e2b494038d76cacbed42c29ee71d8c477f858bb37e5633330512e0d734b34b": {
+      "url": null,
+      "bytes": 4188889,
+      "lines": 4569,
+      "gzip_bytes": null,
+      "cutId": "7df245630b3b6136d27f177260c5da75aa88ce977b7ae9817efe92852bed6a22",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

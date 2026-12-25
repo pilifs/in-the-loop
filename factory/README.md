@@ -55,6 +55,7 @@ Run `python3 factory pairs` to see interactive assignments and `python3 factory 
 | 2 | The command doesn't know these words |
 | 3 | Not now: something else has to happen first |
 | 4 | Only a person may do this |
+| 130 | Ctrl-C ended a command that keeps answering |
 
 - **What only a person may do is listed, with the line to type, and never run from here.** The tools behind those lines check for a person themselves.
 - **The call log** in `~/.local/state/in-the-loop/factory/` records the command name, client, duration, exit code and answer length. It omits arguments and answers. Help, unknown commands and the store group skip this log so a cold check creates nothing.

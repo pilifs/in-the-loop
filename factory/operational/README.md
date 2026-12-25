@@ -69,6 +69,7 @@ Use the same state home as the held results. Use a local Linux filesystem and an
 with 0600 files. Redirects, checkout paths, shared writable ancestors and linked files are refused. Different
 checkouts can request different ages and sources. This version consumes only `writer`. Unsupported sources are
 listed separately. An incompatible writer cannot change the store. Initialization never overwrites a database.
+An interrupted one can be repeated. At worst it leaves a small `.new-` folder beside the store.
 
 ## Recover and verify
 
