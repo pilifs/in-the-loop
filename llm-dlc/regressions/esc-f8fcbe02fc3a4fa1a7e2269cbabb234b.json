@@ -1,0 +1,31 @@
+{
+  "id": "esc-f8fcbe02fc3a4fa1a7e2269cbabb234b",
+  "paths": ["factory/test_commands.py", "factory/commands/tests.py", "llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json"],
+  "date": "2026-12-25",
+  "stage": "review",
+  "classification": "escape",
+  "head": "c8bae69968468f0ea62e510121ff3cae45880ee7",
+  "originalRun": "axe/tests-4",
+  "detectingRun": "axe/tests-4 review",
+  "symptom": "Checks.test_only_the_exact_pin_failure_reproduces_vf_150 expected Refused for VF-151. The lookup returned the newly backfilled record.",
+  "evidence": "llm-dlc/loops/itl-test-strategy-4-results.md#after-handoff",
+  "invariant": "A missing-finding control must remain absent when the public record grows.",
+  "component": "escape lookup",
+  "cause": "The test borrowed a real finding number for its negative control.",
+  "miss": "test left out",
+  "whyMissed": "The quick selection omitted the unedited command test even though its input directory changed.",
+  "lesson": "Exercise a known and unknown lookup against the same private fixture.",
+  "strategy": "strategy-discovery",
+  "guards": [
+    {
+      "selector": "factory/test_commands.py::Checks.test_only_the_exact_pin_failure_reproduces_vf_150",
+      "claim": "A finding absent from an isolated directory is refused regardless of public backfills.",
+      "control": "Adding the record to that directory makes the same lookup return exactly that record.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/itl-test-strategy-4-results.md#after-handoff"
+      }
+    }
+  ],
+  "next": "Keep both outcomes together when changing finding lookup or its test data."
+}

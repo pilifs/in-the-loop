@@ -447,6 +447,7 @@ def test_run(last, *suites, code=0, more=""):
 
 
 class Checks(unittest.TestCase):
+    # guards: esc-f8fcbe02fc3a4fa1a7e2269cbabb234b
     def test_only_the_exact_pin_failure_reproduces_vf_150(self):
         import replay
 
@@ -462,8 +463,16 @@ class Checks(unittest.TestCase):
                 shown = tests.escapes("VF-150")
                 self.assertEqual((shown.code, shown.data["status"]), (0 if status == "matched" else 1, status))
                 self.assertIn("replays/setups/made-up-vf-150.json", "\n".join(shown.lines))
-        with self.assertRaises(Refused):
-            tests.escapes("VF-151")
+        # The same number can become known as soon as a record is added.
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(tests, "ROOT", Path(tmp)):
+            with self.assertRaisesRegex(Refused, "no escape record for VF-151"):
+                tests.escapes("VF-151")
+            record = dict(id="esc-" + "a" * 32, vf="VF-151", paths=["check.py"], stage="review",
+                          symptom="Missing entry", evidence="check.md", next="Check the reader")
+            folder = Path(tmp) / tests.load("escapes").FOLDER
+            folder.mkdir(parents=True)
+            (folder / (record["id"] + ".json")).write_text(json.dumps(record))
+            self.assertEqual(tests.escapes("VF-151").data["records"], [record])
 
     def test_no_validator_and_a_cached_reader_from_another_checkout_leave_the_guard_unverified(self):
         foreign = mock.Mock(__file__="/another/jobs/setup.py")

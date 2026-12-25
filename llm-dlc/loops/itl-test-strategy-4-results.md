@@ -14,8 +14,8 @@ so it could not flag the combination.
 | `3ae48b279dff` | Flag independent defects with a shared invariant and missed check |
 | `a178f85aad31` | Preserve unknown counts on a missing observation |
 
-`python3 factory test strategy --json` resolves 14 behaviors, 38 distinct inventory tests
-and 12 saved cases on this series. It leaves 6,555 inventory tests unreviewed. These numbers
+`python3 factory test strategy --json` resolves 14 behaviors, 39 distinct inventory tests
+and 12 saved cases on this series. It leaves 6,554 inventory tests unreviewed. These numbers
 describe the declarations, without claiming that the tests ran. Source discovery now reads
 test definitions without estimating their cost a second time. In one local comparison the
 proof lookup went from 1.68 s to 0.54 s. These are individual observations.
@@ -47,8 +47,8 @@ argument preserves old callers. The command, stored marker and watcher protocol 
 
 ## Repeated mistakes
 
-`python3 factory test escapes --patterns` found 15 independent escapes and five additional
-sightings on this series. Eighteen guards resolve and seven have recorded demonstrations.
+`python3 factory test escapes --patterns` found 16 independent escapes and five additional
+sightings on this series. Nineteen guards resolve and eight have recorded demonstrations.
 The only family meeting the two-defect threshold was
 [VF-144](../../verification/findings.md#vf-144-a-hard-kill-in-the-middle-of-a-landing-could-block-every-later-one).
 Both fixtures had missed a competing owner. [One defect](../regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json)
@@ -74,6 +74,16 @@ The JBMC and auto test was left out, so the [live claim](../regressions/strategi
 remained unverified. Replacing the proxy with a same-name test in another target or with the
 saved-call test failed validation. Replays can cover requests, scheduling and verdict handling.
 An actual verdict requires qualified solver and JVM execution for the stated corpus and bounds.
+
+## After handoff
+
+The reviewer ran `factory.test_commands.Checks.test_only_the_exact_pin_failure_reproduces_vf_150`
+on the submitted guide and code at `c8bae6996846`. The [test](../../factory/test_commands.py)
+expected a refusal for VF-151 after this series had added its record. The first series run
+(`1f4e314d86b34f1daa155b232ec928b5`) omitted the unchanged method under its quick cutoff.
+The [escape](../regressions/esc-f8fcbe02fc3a4fa1a7e2269cbabb234b.json) reproduced in 0.416 s.
+The corrected test passed in 0.452 s. It queries the same number in a temporary folder before
+and after adding a record. New entries in the public directory cannot break that control.
 
 ## Checks and remaining work
 

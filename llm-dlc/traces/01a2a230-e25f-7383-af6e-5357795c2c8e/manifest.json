@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T23:22:00.958Z",
-  "duration_seconds": 223420,
+  "ended": "2026-12-25T23:27:32.593Z",
+  "duration_seconds": 223752,
   "stats": {
     "turns": 31,
-    "api_calls": 5223,
-    "tool_calls": 10854,
+    "api_calls": 5254,
+    "tool_calls": 10913,
     "tool_errors": 132,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6033077,
-      "output_tokens": 1642294,
-      "cache_read_input_tokens": 1481577487,
+      "input_tokens": 6055068,
+      "output_tokens": 1648509,
+      "cache_read_input_tokens": 1484397469,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5339,
-    "exec": 4982,
-    "apply_patch": 331,
+    "Bash": 5364,
+    "exec": 5013,
+    "apply_patch": 334,
     "sleep": 184,
     "send_message_to_user_async": 17,
     "request_user_input_async": 1
@@ -300,6 +300,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-f8fcbe02fc3a4fa1a7e2269cbabb234b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/archive-commits.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/checker-conformance.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/child-cleanup.json",
@@ -480,24 +481,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-25T23:22:00.958Z",
+      "ended": "2026-12-25T23:27:32.593Z",
       "turns": 0,
-      "api_calls": 45,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 79191,
-        "output_tokens": 10108,
-        "cache_read_input_tokens": 2742163,
+        "input_tokens": 101182,
+        "output_tokens": 16323,
+        "cache_read_input_tokens": 5562145,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 82647
+      "peak_context_tokens": 104358
     }
   ],
   "log": {
-    "sha256": "38d12166b4870681128c1d63a74505bef2be056ffbd80815b2f434f976af78dc",
-    "bytes": 50442100,
-    "lines": 42798,
+    "sha256": "80a7ee118ca191ed80e78d87525c6f77ade917d14553a38f0d0c59a63c174cc6",
+    "bytes": 50663659,
+    "lines": 43035,
     "gzip_bytes": null,
-    "cutId": "2c67b83d5be590760fa6fcb0ffc41af287fe37499ee8064d868995f3fe948c35",
+    "cutId": "10eb76a9b932ec3c781aa1c04a5b42faf83218ec7132d5e775fdba5229c0ec0d",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1350,6 +1351,14 @@
       "summary": "Guide test authors and reviewers through replay and its limits",
       "body": "Link the operating guide from test and review instructions. Document the historical controls, proxy limits, separate lock mistakes and remaining evidence in the round 4 results. Series run 1f4e314d86b34f1daa155b232ec928b5 passed 1,667 quick tests and 209 saved cases. Guide checks, inventory and retired names passed. Slow tests and live proofs were excluded.",
       "log_sha256": "38d12166b4870681128c1d63a74505bef2be056ffbd80815b2f434f976af78dc"
+    },
+    {
+      "change_id": "pqurtwoorrqmukwxppltxmvlpovykswr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate the missing finding check from future backfills",
+      "body": "The first handoff c8bae6996846 failed its VF-150 command test after VF-151 gained a record. Check the same lookup before and after adding a private fixture. Record the escaped test defect and its exact guard. Run df3d06ad91dc4061b70482dc24bd850a passed 1,661 quick tests including the named guard and all 209 saved cases. Slow tests were excluded.",
+      "log_sha256": "80a7ee118ca191ed80e78d87525c6f77ade917d14553a38f0d0c59a63c174cc6"
     }
   ],
   "logs": {
@@ -2232,6 +2241,15 @@
       "lines": 42798,
       "gzip_bytes": null,
       "cutId": "2c67b83d5be590760fa6fcb0ffc41af287fe37499ee8064d868995f3fe948c35",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "80a7ee118ca191ed80e78d87525c6f77ade917d14553a38f0d0c59a63c174cc6": {
+      "url": null,
+      "bytes": 50663659,
+      "lines": 43035,
+      "gzip_bytes": null,
+      "cutId": "10eb76a9b932ec3c781aa1c04a5b42faf83218ec7132d5e775fdba5229c0ec0d",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
