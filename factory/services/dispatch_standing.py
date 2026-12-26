@@ -72,16 +72,22 @@ def reservation(d, ref, name, batch):
     old, generation = d.work.value(name)
     if old:
         row = d.work.show(old)
-        require(row and row["event"]["kind"] == history.APPROVAL, "entry already assigned")
+        require(row and row["event"]["kind"] in (history.APPROVAL, "DispatchApproval", "DispatchChatApproval"),
+                "entry already assigned")
         m = rules.decode(d.vault.read(row["event"]["data"]["manifest"]))
         states = [r["command"]["state"] for r in d.work.ask(*(
             {"show": s["delivery"]} for s in m["recipients"]))["answers"]]
-        retired = (ref != m["standing"]["grant"] or m["expires"] <= d.clock()
-                   or d.work.value(slot(m["draft"]))[0] != old or all(s == "withdrawn" for s in states))
+        standing = m.get("standing")
+        revoked = standing and ref != standing["grant"]
+        expired = m["expires"] <= d.clock()
         unread = all(s in ("pending", "withdrawn", "accepted", "offered", "unknown", "attempting")
                      for s in states)
         unoffered = all(s in ("pending", "withdrawn") for s in states)
-        require(retired and unread and (unoffered or ref != m["standing"]["grant"]),
+        retired = (expired or revoked or d.work.value(slot(m["draft"]))[0] != old
+                   or all(s == "withdrawn" for s in states))
+        if not retired and standing and unoffered:
+            retired = any(r["batch"] == old and r["lapsed"] for r in history.observations(d, ref))
+        require(retired and unread and (unoffered or revoked or not standing and expired),
                 "entry, pair or close already assigned")
     return itl.put(name, batch, generation)
 
@@ -269,6 +275,8 @@ def blocked(d, m, batch):
     rows = history.observations(d, ref)
     if history.problem(d, ref, rows):
         return "standing stopped", set()
+    if any(row["batch"] == batch and row["lapsed"] for row in rows):
+        return "pair has other work", set()
     try:
         progress(d, book, info)
     except Problem:

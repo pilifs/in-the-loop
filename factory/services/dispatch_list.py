@@ -225,6 +225,13 @@ def authorize(d, number, hours):
     from . import dispatch_approval as terminal
     terminal.foreground()
     require(d.programs and type(hours) is int and 1 <= hours <= 72, "open standing work for 1 to 72 hours")
+    from .dispatch_history import APPROVAL
+    try:
+        next(d.work.events(kind=APPROVAL, limit=1, data=False), None)
+    except itl.Refused as exc:
+        if exc.reason != "undeclared":
+            raise
+        raise Problem(f"register {APPROVAL} first · check itl work kinds in the main checkout") from None
     book = frozen(d, number)
     who, _ = check_book(d, book)
     previous, generation = d.work.value(GRANT)

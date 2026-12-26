@@ -141,6 +141,69 @@
       ],
       "alternative": "factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy",
       "shrink": "One temporary page, one later edit and a stand-in for journal submission."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "With the same owners, the obsolete entry can be scheduled for another eligible team.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_round_change_only_lapses_its_pending_message"
+      ],
+      "reason": "A new owner still halts every automatic offer. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unread expired ordinary entry can be assigned again.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_expired_ordinary_claim"
+      ],
+      "reason": "Any recorded read keeps it reserved. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An undeclared event stops opening before the signer is used.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_open_needs_a_declared_kind"
+      ],
+      "reason": "A declared kind with no messages is ready. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Distinguish a healthy relay, an unknown outcome and a paste waiting for a person.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_relay_grace_and_waiting_paste"
+      ],
+      "reason": "Vary the clock and one command state. The idle replay assumes a delivered offer.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Rebuild the approved contents even when the advisor has endorsed a selection.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_verify_rebuilds_the_packet_and_pages"
+      ],
+      "reason": "Use a complete derived message as a control and independently vary the common text and page list. Signature verification is separate.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Stop or a changed page at offer time prevents an automatic attempt.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_offer_rechecks_active_grant_and_page"
+      ],
+      "reason": "The time replay assumes permission and frozen content. Substitute the two checks independently at the last gate.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Report an answer and a stop exactly once across repeated waits.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_wait_claims_each_fact_and_the_stop_once"
+      ],
+      "reason": "An idle timer alone cannot demonstrate the stored cursor. Repeat the operation with an in-memory journal and inspect the returned lines.",
+      "alternative": "replay:standing:made-up/busy"
     }
   ]
 }

@@ -59,7 +59,9 @@ def answer(d, session, command):
         if action == "close":
             permission.close_both(d, guards(snapshot))
             return "Chat and standing permissions closed. Nothing sent."
-        return "\n".join(lists.describe(d, lists.frozen(d, word)))
+        lines = lists.describe(d, lists.frozen(d, word), full=False)
+        lines.append(f"Full frozen pages in your terminal · {executable(d)} show {word}")
+        return "\n".join(lines)
     check_sender(d, session, word)
     if action == "show":
         return "\n".join(groups.listing(d, word))

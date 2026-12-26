@@ -1,0 +1,42 @@
+{
+  "id": "esc-c4dc88d938594191bc647d3cf9bdf22a",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_history.py",
+    "factory/test_dispatch_standing.py"
+  ],
+  "head": "b19e5cc8bb31af253449a13a9ac4c911eedcce44",
+  "originalRun": "992b810f31dc42a8a10245e27bb0f6a6",
+  "detectingRun": "jet-7 review · same-session-round-change",
+  "expected": "Only the pending work for that pair should lapse. A replacement session stops automatic sending.",
+  "symptom": "A different round for the same sessions stopped all automatic messages.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#same-session-round-change",
+  "invariant": "Only the pending work for that pair should lapse. A replacement session stops automatic sending.",
+  "cause": "The history projection treated the assignment identifier as the session owner.",
+  "miss": "missing scenario",
+  "whyMissed": "The previous switch test replaced a session, rather than assigning its owner a different round.",
+  "lesson": "Test assignment and ownership changes independently.",
+  "next": "Keep this boundary check with the standing dispatcher.",
+  "strategy": "dispatch-standing",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Boundaries.test_round_change_only_lapses_its_pending_message",
+      "strategy": "unit",
+      "claim": "With the same owners, the obsolete entry can be scheduled for another eligible team.",
+      "control": "A new owner still halts every automatic offer.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#same-session-round-change"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A different round for the same sessions stopped all automatic messages.",
+    "fixed": "With the same owners, the obsolete entry can be scheduled for another eligible team.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#same-session-round-change"
+  }
+}

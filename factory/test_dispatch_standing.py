@@ -212,3 +212,144 @@ class Decisions(unittest.TestCase):
                 [copy] = fallback.pages
                 self.assertEqual(copy["members"], names)
                 self.assertEqual(d.vault.read(copy["digest"]), b"replacement")
+
+
+class Boundaries(unittest.TestCase):
+    def setUp(self):
+        from factory.rules.pair_dispatch import canonical
+        self.d = Mock(scope=key("scope"))
+        self.d.clock.return_value = 4000
+        self.ref = key("grant")
+        self.batch = key("batch")
+        self.recipient = dict(name="A", assignment="first", owner="owner", delivery="notice")
+        self.msg = dict(draft=key("draft"), recipients=[self.recipient], expires=6000,
+                        standing=dict(at=50, grant=self.ref, request=dict(kind="start", team="Tree", queue="Q7")))
+        self.d.vault.read.return_value = canonical(self.msg)
+        self.d.work.value.return_value = (None, 1)
+
+    def observation(self, state, *, stamp=100, owner="owner", active="first"):
+        from factory.services import dispatch_history as history
+        event = dict(id=self.batch, data=dict(manifest=key(1)))
+        self.d.work.events.side_effect = lambda **k: iter([dict(event=event)]) if k["kind"] == history.APPROVAL else iter([])
+        self.d.work.ask.return_value = dict(answers=[
+            dict(value=self.batch), dict(command=dict(state=state)), dict(value=stamp),
+            dict(value="pairs/session/" + owner), dict(value=active)])
+        with patch.object(history, "stamps", return_value=[(0, True)]):
+            return history.observations(self.d, self.ref)[0]
+
+    # guards: esc-c4dc88d938594191bc647d3cf9bdf22a
+    def test_round_change_only_lapses_its_pending_message(self):
+        from factory.services import dispatch_standing as standing
+        row = self.observation("pending", active="second", stamp=None)
+        self.assertFalse(row["problem"])
+        self.assertEqual(row["members"][0]["detail"], "pair has other work")
+        self.d.work.value.return_value = (self.batch, 2)
+        self.d.work.show.return_value = dict(event=dict(kind="DispatchStandingApproval", data=dict(manifest=key(1))))
+        self.d.work.ask.return_value = dict(answers=[dict(command=dict(state="pending"))])
+        with patch("factory.services.dispatch_history.observations", return_value=[row]):
+            self.assertTrue(standing.reservation(self.d, self.ref, "queue", "next"))
+        self.assertIn("recipient changed", self.observation("pending", active="second", owner="another")["problem"])
+
+    # guards: esc-f559665b5ef047efb5fdd8347f8aa1c7
+    def test_expired_ordinary_claim(self):
+        from factory.services import dispatch_standing as standing
+        self.d.work.value.return_value = (self.batch, 1)
+        self.d.work.show.return_value = dict(event=dict(kind="DispatchApproval", data=dict(manifest=key(1))))
+        self.d.vault.read.return_value = canonical(dict(draft=key(1), expires=4000, recipients=[self.recipient]))
+        self.d.work.ask.return_value = dict(answers=[dict(command=dict(state="pending"))])
+        self.assertTrue(standing.reservation(self.d, self.ref, "queue", "next"))
+        self.d.work.ask.return_value = dict(answers=[dict(command=dict(state="read"))])
+        with self.assertRaises(Problem):
+            standing.reservation(self.d, self.ref, "queue", "next")
+
+    # guards: esc-a891863b8c11407f9101e933e0295a59
+    def test_open_needs_a_declared_kind(self):
+        from engine.python import itl_work as itl
+        from factory.services import dispatch_approval as terminal
+        with (patch.object(terminal, "foreground"), patch.object(lists, "frozen"),
+              patch.object(lists, "check_book", return_value=({}, [])),
+              patch.object(lists.permission, "signer", side_effect=RuntimeError("key step")) as signer):
+            self.d.work.events.side_effect = itl.Refused("undeclared", "missing kind")
+            with self.assertRaisesRegex(Problem, "DispatchStandingApproval"):
+                lists.authorize(self.d, "L1", 24)
+            signer.assert_not_called()
+            self.d.work.events.side_effect = lambda **kw: iter([])
+            with self.assertRaisesRegex(RuntimeError, "key step"):
+                lists.authorize(self.d, "L1", 24)
+
+    def test_relay_grace_and_waiting_paste(self):
+        self.assertFalse(self.observation("attempting", stamp=3999)["problem"])
+        self.assertIn("unknown", self.observation("attempting", stamp=3400)["problem"])
+        self.assertIn("unknown", self.observation("unknown")["problem"])
+        self.assertFalse(self.observation("offered")["late"])
+        self.assertTrue(self.observation("accepted")["late"])
+
+    def test_verify_rebuilds_the_packet_and_pages(self):
+        from factory.rules import pair_dispatch as rules, standing as policy
+        from factory.services import dispatch_standing as standing
+        team = dict(worker=dict(name="A"), reviewer=dict(name="B"))
+        book = dict(number="L1", entries=dict(Q7=dict(title="Leaves", pages=[], pairs=["Tree"])),
+                    teams=dict(Tree=team))
+        info = dict(self.msg["standing"], revision=None, until=5000, members=dict(A="first", B="second"), pages=[])
+        info["request"]["list"] = "L1"
+        expiry = info["at"] + 86400
+        packet, _ = policy.packet(book, info, expiry)
+        doc = dict(origin={}, packet=packet, draft=key(0), source=rules.digest(canonical(packet)),
+                   recipients=[dict(name="A", assignment="first", role="worker", client="codex"),
+                               dict(name="B", assignment="second", role="reviewer", client="claude")],
+                   scope=key("scope"), author="Sketch", standing=info)
+        def verify(proposal):
+            standing.validate(self.d, dict(start=1, until=5000, origin={}), book, proposal, rules.select(proposal, expiry))
+        verify(doc)
+        with self.assertRaises(Problem):
+            verify(dict(doc, packet=dict(packet, everybody="Different work.")))
+        with self.assertRaises(Problem):
+            verify(dict(doc, standing=dict(info, pages=[dict(path="other.md")])))
+
+    def test_offer_rechecks_active_grant_and_page(self):
+        from factory.services import dispatch_standing as standing, dispatch_history as history
+        grant = dict(generation=1, until=5000)
+        book = dict(entries=dict(Q7=dict(pages=[])))
+        self.msg["standing"].update(members=dict(A="first", B="second"))
+        self.d.work.value.side_effect = lambda k: (self.ref if k == lists.GRANT else self.batch, 1)
+        with (patch.object(lists, "verify", return_value=(grant, book)), patch.object(history, "admission", return_value=[]),
+              patch.object(standing, "checked_pair", return_value=[]), patch.object(standing, "progress", return_value=[]),
+              patch.object(lists, "active", side_effect=Problem("stopped")) as active,
+              patch.object(lists, "intact", side_effect=Problem("page changed")) as pages):
+            with self.assertRaisesRegex(Problem, "stopped"):
+                standing.gate(self.d, self.msg, self.batch, self.recipient, "pending")
+            pages.assert_not_called()
+            active.side_effect = None
+            active.return_value = ({}, [])
+            with self.assertRaisesRegex(Problem, "page changed"):
+                standing.gate(self.d, self.msg, self.batch, self.recipient, "pending")
+
+    def test_wait_claims_each_fact_and_the_stop_once(self):
+        from factory.services import dispatch_wait as watch, dispatch_history as history
+        actor = dict(kind="agent", client="claude", id="helper")
+        grant = dict(origin=dict(assignment="actions"))
+        book = dict(teams={})
+        data = dict(topic="answer-7")
+        row = dict(seq=2, event=dict(data=data))
+        values = {lists.GRANT: (self.ref, 1), lists.CURSOR: (1, 1)}
+        self.d.work.value.side_effect = lambda name: values.get(name, (None, 0))
+        self.d.work.ask.return_value = dict(seq=2)
+        self.d.work.events.side_effect = lambda kind, after, **kw: iter(
+            [row] if kind == "PairAdvice" and after < row["seq"] else [])
+        def remember(*commands):
+            for command in commands:
+                saved = command["put"]
+                values[saved["name"]] = (saved["value"], 2)
+        self.d.work.apply.side_effect = remember
+        def wait():
+            self.d.vault.folder = Path("trial")
+            return str(watch.wait(Mock(d=self.d, work=self.d.work), actor, 0)[0])
+        with (patch.object(lists, "verify", return_value=(grant, book)), patch.object(lists, "active", return_value=(actor, [])),
+              patch.object(history, "observations", return_value=[]), patch.object(watch, "batches", return_value=[]),
+              patch.object(watch.line, "tip", return_value=None), patch.object(watch, "drain", side_effect=lambda *a, **kw: ([], [], False))):
+            self.assertIn("reply", wait())
+            self.assertNotIn("reply", wait())
+            values[history.halted(self.ref)] = (key(1), 1)
+            self.d.vault.read.return_value = canonical("uncertain")
+            self.assertIn("uncertain", wait())
+            self.assertNotIn("uncertain", wait())

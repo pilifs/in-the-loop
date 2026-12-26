@@ -415,8 +415,8 @@ the string `"any"` for every eligible pair at the time the list is frozen.
 {"entries":[{"queue":"Q24","title":"Tests with fixed inputs","pages":["tests.md"],"pairs":["Birch"]}]}
 ```
 
-The person checks the complete frozen list with `dispatch show L1` or
-`/dispatch-show L1` in the actions window. Only the person's own foreground terminal
+The person checks the entries and page digests with `/dispatch-show L1` in
+the actions window. Use `dispatch show L1` in the terminal for the complete frozen pages. Only the person's own foreground terminal
 can run `/usr/local/lib/itl-pairs/dispatch open --standing L1`. Check every entry,
 the session and pairs, then enter the key password. The default is 24 hours.
 Use `--hours N` for 1 to 72. A new list needs a fresh signature. Signing ends the
@@ -454,7 +454,9 @@ Use one JSON object per file. Each example below is a separate request.
 
 - The start names the round from the team and queue number, here `Birch-q24`.
   The previous round must have closed or have a matching worker handoff and review
-  on the line. The close uses the pair's own handoff. The advisor cannot supply
+  on the line. Before a close, read the review report. The state `reviewed`
+  records that the review finished and can still accompany a negative verdict.
+  The close uses the pair's own handoff. The advisor cannot supply
   replacement instructions or a different revision. The reader separates a short
   file overlap note from the work the person signed.
 - Each request may also include `"after":{"landed":["FULL_COMMIT_ID"]}`. The

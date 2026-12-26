@@ -31,9 +31,11 @@ def dispatch():
 def work_list(desk, actor, file):
     """Freeze an unsigned list of queue entries, work pages and eligible pairs."""
     from ..services.dispatch_list import freeze
+    from ..services.dispatch_approval import executable
+    program = executable(desk.d)
     number = freeze(desk.d, actor, file)
-    return Answer([f"Work list {number} frozen. Review with dispatch show {number}.",
-                   f"Only the person may sign it in a terminal with dispatch open --standing {number}."],
+    return Answer([f"Work list {number} frozen. Review with {program} show {number}.",
+                   f"Only the person may sign it in a terminal with {program} open --standing {number}."],
                   dict(list=number))
 
 

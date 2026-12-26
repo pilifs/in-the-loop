@@ -42,3 +42,32 @@ last observation gives the same decision.
 
 The journal observes reported activity. A stalled client that never reports a stop
 can remain busy indefinitely. The daily view flags long waits for inspection.
+
+### Same session round change
+
+On `b19e5cc8bb31` both seats of a team joined a different round while a start
+waited for a commit. Neither owner changed. The daily view reported a recipient
+change and the wait stopped automatic sends to every team.
+
+### Expired ordinary work
+
+On `b19e5cc8bb31` an ordinary approval for an excluded team expired before either
+seat read it. An eligible team under a new grant could not take the entry. Its
+status still showed the previous team and zero acknowledgments.
+
+### Missing event declaration
+
+On `b19e5cc8bb31` a separate journal still using the previous declarations
+accepted a standing signature. Its first query for `DispatchStandingApproval`
+reported that the kind was undeclared.
+
+The declaration check now stops before reaching the key. An empty journal with
+the right declaration reaches the signing step.
+
+### Results of the corrections
+
+The same-session guard now reports “pair has other work” for both pending seats.
+The private trial reassigned the entry to the other eligible team, with no new
+signature. A changed owner still stops automatic offers. In the ordinary case,
+an expired entry with zero reads could be scheduled, and a read kept the work
+reserved. Each focused guard failed on the first handoff and passed after repair.

@@ -71,7 +71,7 @@ def observations(d, current, *, today=False):
             name, delivery = seat["name"], seat["delivery"]
             requests.extend([{"show": delivery}, {"value": offered(delivery)},
                              {"value": "pairs/owner/" + name}, {"value": pairing.active(name)}])
-    result, answers = [], []
+    result, answers, last = [], [], {}
     for offset in range(0, len(requests), 128):
         answers.extend(d.work.ask(*requests[offset:offset+128])["answers"])
     replies = iter(answers)
@@ -81,7 +81,7 @@ def observations(d, current, *, today=False):
         live = current == info["grant"]
         selected = next(replies)["value"] == batch
         msg = dict(batch=batch, at=info["at"], request=req, members=[], live=live,
-                   problem="", late=False, offered=False, confirmed=True, sent=None, expires=m["expires"])
+                   problem="", lapsed=False, late=False, offered=False, confirmed=True, sent=None, expires=m["expires"])
         for seat in m["recipients"]:
             row, stamp, owner, active = [next(replies) for _ in range(4)]
             name = seat["name"]
@@ -90,10 +90,17 @@ def observations(d, current, *, today=False):
             if when is not None:
                 msg["sent"] = min(when, msg["sent"] if msg["sent"] is not None else when)
             pending = state == "pending"
-            changed = (owner["value"] != "pairs/session/" + seat["owner"] or
-                       active["value"] not in (None, seat["assignment"]) and state != "read")
+            changed = owner["value"] != "pairs/session/" + seat["owner"]
             valid = selected and m["expires"] > now and (live or not pending)
             waiting = valid and state not in ("completed", "withdrawn")
+            assignment = active["value"]
+            if live and waiting and not changed and not assignment and state != "read":
+                # A closed seat can also have joined and closed a later round.
+                if name not in last:
+                    newest = next(d.work.events(kind="PairAssigned", seat=name, newest=True, limit=1), None)
+                    require(newest, "missing recipient assignment")
+                    last[name] = newest["event"]["id"]
+                assignment = last[name]
             detail = {"completed": "acknowledged", "offered": "needs paste", "pending": "not sent yet"}.get(state, state)
             if state in ("withdrawn", "completed"):
                 pass
@@ -106,6 +113,9 @@ def observations(d, current, *, today=False):
             elif live and waiting and changed:
                 detail = "recipient changed"
                 msg["problem"] = f"{name} · recipient changed"
+            elif live and waiting and state != "read" and assignment != seat["assignment"]:
+                detail = "pair has other work"
+                msg["lapsed"] = True
             elif not live and state not in ("read", "unknown"):
                 detail = "permission ended · " + detail
             elif now >= m["expires"]:
@@ -122,6 +132,11 @@ def observations(d, current, *, today=False):
                         detail += " · check activity"
             msg["members"].append(dict(name=name, delivery=seat["delivery"], state=state, detail=detail,
                                        at=when, outstanding=waiting and not pending and (live or state == "read")))
+        if msg["lapsed"]:
+            msg["offered"] = msg["late"] = False
+            for member in msg["members"]:
+                if member["state"] == "pending":
+                    member.update(detail="pair has other work", outstanding=False)
         if not today or max(msg["at"], msg["sent"] or 0) > now - DAY:
             result.append(msg)
     return sorted(result, key=lambda row: row["sent"] if row["sent"] is not None else row["at"])
@@ -154,7 +169,9 @@ def admission(d, ref, names=(), *, batch=None, schedule=False):
         require(len(recent) < LIMITS["messages"], "40 standing messages in 24 hours")
         return [itl.check(name=halted(ref), generation=0), itl.put(SERIAL, generation+1, generation)]
     for m in rows:
-        if m["batch"] != batch:
+        if m["batch"] == batch:
+            require(not m.get("lapsed"), "pair has other work")
+        else:
             for member in m["members"]:
                 require(not (member["outstanding"] and member["name"] in names),
                         f"{member['name']} has an unconfirmed message")

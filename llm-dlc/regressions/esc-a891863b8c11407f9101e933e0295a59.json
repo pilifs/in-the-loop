@@ -1,0 +1,42 @@
+{
+  "id": "esc-a891863b8c11407f9101e933e0295a59",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_list.py",
+    "factory/test_dispatch_standing.py"
+  ],
+  "head": "b19e5cc8bb31af253449a13a9ac4c911eedcce44",
+  "originalRun": "992b810f31dc42a8a10245e27bb0f6a6",
+  "detectingRun": "jet-7 review · missing-event-declaration",
+  "expected": "Check the standing declaration before asking the user to sign.",
+  "symptom": "A new standing permission was signed even though the journal could not record a standing approval.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#missing-event-declaration",
+  "invariant": "Check the standing declaration before asking the user to sign.",
+  "cause": "The declaration was first needed by a later send.",
+  "miss": "missing scenario",
+  "whyMissed": "All installation trials registered the event before opening the permission.",
+  "lesson": "Check the upgrade from an earlier journal before and after registering the kind.",
+  "next": "Keep this boundary check with the standing dispatcher.",
+  "strategy": "dispatch-standing",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Boundaries.test_open_needs_a_declared_kind",
+      "strategy": "unit",
+      "claim": "An undeclared event stops opening before the signer is used.",
+      "control": "A declared kind with no messages is ready.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#missing-event-declaration"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A new standing permission was signed even though the journal could not record a standing approval.",
+    "fixed": "An undeclared event stops opening before the signer is used.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#missing-event-declaration"
+  }
+}
