@@ -157,13 +157,14 @@ generation change. Effective read-only and refreshable representations must use
 separate authorization epochs when their bytes differ. Re-pairing with the same
 authorization can recover recent status in that epoch.
 
-`selectionRevision` binds the eligible roster, current assignment, seat owner generations,
-role and window mappings, interpreter and supported target set. Replace it on a binding
-change, even without an event. Do not rotate it for ordinary reports. Clear old selections.
-Only a fresh view with a known roster, a ready interpreter and an effective grant may
-say `canRefresh=true`. Partial coverage does not block a review. A target whose evidence
-cannot be read ends as `unavailable`. The flag is a hint. A client also needs both capabilities and a
-live session. No inference about authority follows from an ID, timestamp or status.
+`selectionRevision` binds the eligible roster, current assignment, seat owner
+generations, role and window mappings, interpreter and supported target set. Replace it
+on a binding change, even without an event. Do not rotate it for ordinary reports. Clear
+old selections. Only a fresh view with a known roster, a ready interpreter and an
+effective grant may say `canRefresh=true`. Partial coverage does not block a review. A
+target whose evidence cannot be read ends as `unavailable`. The flag is a hint. A client
+also needs both capabilities and a live session. No inference about authority follows
+from an ID, timestamp or status.
 
 **Coverage.** Complete refers to the expressly declared inputs. It says nothing about
 unregistered work, correctness, reviews, capacity or whether there are outstanding

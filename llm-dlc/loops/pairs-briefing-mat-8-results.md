@@ -35,3 +35,21 @@ Guard is `factory/test_pairs_briefing.py::Briefing.test_a_repeated_report_keeps_
 A mutation ending in an array index raised TypeError before checking the proposed body. A replacement at the first selected target is evaluated as a negative example. The original selected target stays unchanged in the accepted corpus.
 
 Guard is `factory/test_pairs_briefing.py::Briefing.test_a_vector_can_replace_a_single_array_member`.
+
+## A gap that blocked every refresh
+
+[esc-40b10433b84e8ec0cb1289cdb5a72bc1](../regressions/esc-40b10433b84e8ec0cb1289cdb5a72bc1.json)
+
+Partial coverage never allowed a refresh. One seat without an owner or one unreadable source stopped the review of all pairs for as long as it lasted. A known roster and a ready interpreter allow a refresh. A target whose evidence cannot be read ends as unavailable. Without a roster the flag stays refused.
+The first handoff and `025a6b020bbaa55d3f2c959c05bc1d1166add961` gave the wrong verdicts. `594b305598add8784e8aa90e1880f0625203c6b2` gives the right ones.
+
+Guard is `factory/test_pairs_briefing.py::Briefing.test_a_gap_in_one_place_never_blocks_the_review_of_the_others`.
+
+## Forbidden words
+
+[esc-cc055e06c92d58c3a996f1ec6f43f165](../regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json)
+
+Eight forbidden words refused ordinary sentences such as “Fixing the paste step.” and let the selection 16-all pass, which a person types to approve a group of messages. Ordinary sentences are accepted. A group selection and the dispatcher's prompt commands are refused in every displayed text. Rounds 2-3 and group 16 stay ordinary text.
+The first handoff and `025a6b020bbaa55d3f2c959c05bc1d1166add961` gave the wrong verdicts. `594b305598add8784e8aa90e1880f0625203c6b2` gives the right ones.
+
+Guard is `factory/test_pairs_briefing.py::Briefing.test_only_a_copyable_approval_is_refused_and_not_an_ordinary_word`.

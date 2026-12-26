@@ -17,7 +17,7 @@ from factory.operational.test_pairs_wire import check_bundle
 from factory.services import pairs_provider
 
 BUNDLE = ROOT / "factory/contracts/pairs_briefing_v1"
-PIN = "7f27caf91f131ede7535555063e23f4f9e30a2005689f3dd36ae030b14554089"
+PIN = "c2a46ead2308953b7cc72c463ebba297db5b69ba79b4e2ee2c1c9b5e9dd8bc71"
 
 
 @cache
@@ -149,6 +149,7 @@ class Briefing(unittest.TestCase):
         values = checker()["examples"](vectors)
         self.assertEqual(values["02-refresh-selected"], sample("02-refresh-selected"))
 
+    # guards: esc-40b10433b84e8ec0cb1289cdb5a72bc1
     def test_a_gap_in_one_place_never_blocks_the_review_of_the_others(self):
         ref = checker()
         view, request, receipt = map(sample, ("source-missing", "02-refresh-selected", "03-queued"))
@@ -158,6 +159,7 @@ class Briefing(unittest.TestCase):
         unknown = dict(sample("missing-roster"), canRefresh=True, interpreter=dict(label="Advisor", state="ready"))
         self.assertRaises(ValueError, ref["validate"], "briefing", ref["encode"](unknown))
 
+    # guards: esc-cc055e06c92d58c3a996f1ec6f43f165
     def test_only_a_copyable_approval_is_refused_and_not_an_ordinary_word(self):
         ref = checker()
         doc = sample("01-briefing")
