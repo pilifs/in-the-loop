@@ -373,8 +373,8 @@ class Window(unittest.TestCase):
 class Boundaries(unittest.TestCase):
     def test_time_owner_and_both_generations_are_required(self):
         from factory.services import dispatch_blanket as window
-        grant = dict(origin=dict(name="Sketch", owner="owner"), generation=3, control=2, start=100, until=200)
-        d = Mock()
+        grant = dict(origin=dict(name="Sketch", owner="owner"), generation=3, control=2, start=100, until=200, scope="here")
+        d = Mock(scope="here")
         current = {window.GRANT: ("window", 3), window.CONTROL: (None, 2)}
         d.work.value.side_effect = current.__getitem__
         with patch.object(window.permission, "origin") as origin:
@@ -620,7 +620,7 @@ class Boundaries(unittest.TestCase):
             dict(answers=[dict(value="batch", generation=2), control, dict(command=dict(state="read")),
                           dict(command=dict(state="pending"))]), dict(answers=[state, control, dict(events=[])]),
             dict(seq=6, answers=[dict(paused=True), control])]
-        with patch.object(audit.window, "verify", return_value=dict(hold=True, number="B1")):
+        with patch.object(audit.window, "verify", return_value=dict(hold=True, number="B1", scope=d.scope)):
             self.assertEqual(audit.holds(desk), [dict(window="B1", team="birch", round="birch-2", batch="batch")])
             with self.assertRaisesRegex(Problem, "paused"):
                 audit.holds(desk)
@@ -723,3 +723,40 @@ class Boundaries(unittest.TestCase):
                 limits.available(*args, releasing=True)
             pending.return_value = False
             self.assertTrue(limits.available(*args, releasing=True))
+
+    def test_new_activation_can_verify_the_old_report_without_reviving_a_send(self):
+        from factory.services import dispatch_blanket as window, dispatch_blanket_audit as audit
+        from factory.services.dispatch_delivery import Deliveries
+        d = Mock(scope="a"*64)
+        d.verifier.rehearsal = True
+        signed = dict(scope="b"*64, format=rules.FORMAT, authority=window.SCOPE, number="B1",
+                      origin=dict(name="Sketch", role="actions"), start=20, until=200, hold=True, limits=rules.LIMITS)
+        d.work.value.return_value = ("grant", 1)
+        with patch.object(window, "read_signed", return_value=signed):
+            with self.assertRaisesRegex(Problem, "activation"):
+                window.verify(d, "grant")
+            self.assertEqual(window.verify(d, "grant", historical=True), signed)
+            view = audit.archive(Deliveries(d), signed)
+            self.assertIsNone(view.d.programs)
+            self.assertEqual(view.d.scope, signed["scope"])
+            self.assertEqual(window.verify(view.d, "grant"), signed)
+            self.assertEqual(audit.state(d, signed, "grant"), (False, "ended · previous activation"))
+            for service in (d, view.d):
+                with self.assertRaisesRegex(Problem, "expired"):
+                    window.active(service, "grant", signed)
+            d.work.value.return_value = ("other", 1)
+            with self.assertRaises(Problem):
+                window.verify(d, "grant", historical=True)
+
+    def test_an_incomplete_hold_report_preserves_known_holds_and_refuses_the_landing(self):
+        from factory.services import dispatch_blanket_audit as audit
+        desk = Mock()
+        desk.d.work.ask.return_value = dict(seq=3, answers=[dict(paused=False), {}])
+        desk.d.work.events.return_value = [dict(event=dict(id="unavailable")), dict(event=dict(id="known"))]
+        good = dict(window="B2", team="birch", round="birch-3", batch="known")
+        with patch.object(audit, "hold_entries", side_effect=[Problem("unavailable"), [good]]):
+            with self.assertRaises(Problem) as caught:
+                audit.holds(desk)
+            for phrase in ("HOLD · B2 · birch · birch-3", "Do not land", "Cannot verify unavailable"):
+                self.assertIn(phrase, str(caught.exception))
+        desk.d.work.apply.assert_not_called()

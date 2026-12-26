@@ -8,7 +8,7 @@ from factory.rules.pair_dispatch import decode, label, require
 from . import dispatch_blanket as window, dispatch_blanket_limits as limits, dispatch_line as line
 from . import dispatch_groups as groups, dispatch_permission as permission, dispatch_sources as sources
 from .dispatch_terminal import quoted
-from .pair_dispatch import CONTROL, slot
+from .pair_dispatch import CONTROL, Dispatch, slot
 
 LIFT = "pairs.dispatch.lift/1"
 
@@ -27,6 +27,15 @@ def held(d, batch, grant, team, number):
     return False
 
 
+def archive(desk, grant):
+    """Verify old signatures with the original scope. This reader has no transport."""
+    from .dispatch_delivery import Deliveries
+    d = desk.d
+    if grant["scope"] == d.scope:
+        return desk
+    return Deliveries(Dispatch(d.work, d.vault, grant["scope"], d.verifier, clock=d.clock))
+
+
 def unstarted(d, batch, m, part):
     """An expired reservation without even one offer cannot hold another channel's later start."""
     ref = m["blanket"]["grant"]
@@ -37,44 +46,56 @@ def unstarted(d, batch, m, part):
     if not all(row["command"]["state"] in ("pending", "withdrawn") for row in rows):
         return False
     return (all(row["command"]["state"] == "withdrawn" for row in rows)
+            or d.programs is None or m.get("scope", d.scope) != d.scope
             or (selected["value"], selected["generation"]) != (batch, 2)
             or grant["value"] != ref
             or now >= min(m["expires"], m["blanket"]["until"]))
 
 
-def holds(desk):
+def hold_entries(desk, event):
+    d = desk.d
+    ref, batch = event["data"]["grant"], event["id"]
+    grant = window.verify(d, ref, historical=True)
+    if not grant["hold"]:
+        return
+    reader = archive(desk, grant)
+    m = reader.manifest(batch)
+    for part in m["group"]["checked"]["sections"]:
+        team, number = part["team"], part["round"]
+        if part["category"] not in policy.WORK or not held(reader.d, batch, ref, team, number):
+            continue
+        if unstarted(d, batch, m, part):
+            continue
+        item = dict(window=grant["number"], team=team, round=number, batch=batch)
+        # Show discrepancies without transferring a hold to an unrelated round.
+        for seat in m["recipients"]:
+            if seat["team"] == team and seat["role"] == "worker":
+                member = d.work.value(pairing.active(seat["name"]))[0]
+                if member:
+                    assigned = pairing.event(d.work, member, "PairAssigned")
+                    item["current"] = assigned["data"]["round"]
+                    last = next(d.work.events(kind="PairHandoff", member=member, newest=True, limit=1), None)
+                    if last:
+                        item["revision"] = last["event"]["data"].get("revision")
+        yield item
+
+
+def holds(desk, *, grant=None):
     """Fail closed on unavailable evidence, even after the author has gone away."""
     d = desk.d
     before = d.work.ask({"status": {}}, {"value": CONTROL})
     status, control = before["answers"]
     require(not status["paused"], "no landing answer while the journal is paused")
-    result = []
-    for row in d.work.events(kind=policy.APPROVAL):
-        event = row["event"]
-        ref = event["data"]["grant"]
-        batch = event["id"]
-        grant = window.verify(d, ref)
-        if not grant["hold"]:
-            continue
-        m = desk.manifest(batch)
-        for part in m["group"]["checked"]["sections"]:
-            team, number = part["team"], part["round"]
-            if part["category"] in policy.WORK and held(d, batch, ref, team, number):
-                if unstarted(d, batch, m, part):
-                    continue
-                item = dict(window=grant["number"], team=team, round=number, batch=batch)
-                # A spelling discrepancy must be apparent before the watcher
-                # considers the actual handoff. Do not put a hold on other channels.
-                for seat in m["recipients"]:
-                    if seat["team"] == team and seat["role"] == "worker":
-                        member = d.work.value(pairing.active(seat["name"]))[0]
-                        if member:
-                            assigned = pairing.event(d.work, member, "PairAssigned")
-                            item["current"] = assigned["data"]["round"]
-                            last = next(d.work.events(kind="PairHandoff", member=member, newest=True, limit=1), None)
-                            if last:
-                                item["revision"] = last["event"]["data"].get("revision")
-                result.append(item)
+    result, missing = [], []
+    for row in d.work.events(kind=policy.APPROVAL, **({"grant": grant} if grant else {})):
+        try:
+            result.extend(hold_entries(desk, row["event"]))
+        except (Problem, KeyError, ValueError, TypeError, OSError):
+            missing.append(row["event"]["id"])
+    if missing:
+        known = [f"HOLD · {r['window']} · {r['team']} · {r['round']}" for r in result]
+        raise Problem("\n".join([*known, "Incomplete landing evidence. Do not land. Ask the user.",
+                                 *("Cannot verify " + batch for batch in missing)]))
     # A concurrent new start cannot silently disappear from the answer.
     latest = d.work.ask({"status": {}}, {"value": CONTROL},
                         {"list": {"keys": {"kind": policy.APPROVAL}, "after": before["seq"], "limit": 1}})
@@ -87,13 +108,15 @@ def lift(desk, name, team, number):
     from . import dispatch_approval as terminal
     terminal.foreground()
     d = desk.d
-    matches = [r for r in holds(desk) if (r["window"], r["team"], r["round"]) == (name, team, number)]
+    grant, _ = d.work.value(window.window(name))
+    require(grant, "unknown blanket window")
+    scope = window.verify(d, grant, historical=True)["scope"]
+    matches = [r for r in holds(desk, grant=grant) if (r["window"], r["team"], r["round"]) == (name, team, number)]
     require(len(matches) == 1, "no unique held start for this window, team and round")
     batch = matches[0]["batch"]
-    grant, _ = d.work.value(window.window(name))
     terminal.display(f"Remove the landing hold for {name} · {team}/{number} · {batch}\n"
                      "This leaves review and window 0's ordinary checks in place. Ctrl-C cancels.")
-    ref = permission.signed(d, dict(format=LIFT, scope=d.scope, batch=batch, grant=grant,
+    ref = permission.signed(d, dict(format=LIFT, scope=scope, batch=batch, grant=grant,
                                    team=label(team), round=label(number)))
     d.work.apply(itl.put(lift_key(batch, team, number), ref, 0))
     terminal.display("Hold released for " + team + "/" + number)
@@ -109,6 +132,8 @@ def access(d, actor):
 
 
 def state(d, g, ref, *, latch=False):
+    if g["scope"] != d.scope:
+        return False, "ended · previous activation"
     try:
         window.active(d, ref, g)
     except Problem:
@@ -163,7 +188,7 @@ def updates(d, actor):
     ref = d.work.value(window.LAST)[0]
     if not ref:
         return [], None, []
-    grant = window.verify(d, ref)
+    grant = window.verify(d, ref, historical=True)
     access(d, actor)
     running, text = state(d, grant, ref, latch=True)
     marker = limits.lock(ref, "notice")
@@ -236,15 +261,19 @@ def report(desk, actor, name="blanket"):
     ref = d.work.value(window.LAST if name == "blanket" else window.window(name))[0]
     if not ref:
         return ["No blanket window recorded."]
-    grant = window.verify(d, ref)
+    grant = window.verify(d, ref, historical=True)
     _, status = state(d, grant, ref)
     waiting, log = [], []
+    readers = {ref: archive(desk, grant)}
     total = d.work.value(groups.COUNTER)[0] or 0
     kept = limits.snapshot(d.work, [{"value": window.keep(n)} for n in range(1, total+1)])
     for n, row in enumerate(kept, 1):
         if not row["value"] or (row["value"] != ref and name != "blanket"):
             continue
-        group, docs = groups.frozen(d, n)
+        if row["value"] not in readers:
+            readers[row["value"]] = archive(desk, window.verify(d, row["value"], historical=True))
+        reader = readers[row["value"]]
+        group, docs = groups.frozen(reader.d, n)
         own = row["value"] == ref
         for word in group["yours"]:
             if own:
@@ -255,10 +284,14 @@ def report(desk, actor, name="blanket"):
             targets = ", ".join(doc["packet"]["seats"])
             selected = d.work.value(slot(draft))[0]
             if selected == "open":
-                until = window.deferred(d, doc)
+                until = window.deferred(reader.d, doc)
                 if until <= d.clock():
                     if own:
                         log.append(f"{code} · {targets} · expired unsigned draft")
+                    continue
+                if reader is not desk:
+                    waiting.append(f"{code} · {targets} · previous activation · ask for a fresh draft\n"
+                                   + quoted(doc["packet"]["message"]))
                     continue
                 why = window.review_reason(d, doc)
                 note, available = groups.personal_status(d, doc)
@@ -277,22 +310,23 @@ def report(desk, actor, name="blanket"):
             if selected == "withdrawn":
                 log.append(f"{code} · {targets} · withdrawn")
                 continue
-            m = desk.manifest(selected)
+            m = reader.manifest(selected)
             event = d.work.show(selected)
             when = permission.utc(event["recorded"]["at"] // 1000)
             if "blanket" not in m:
                 log.append(f"{code} · {when} · {targets} · ordinary approval")
                 continue
             require(m["blanket"]["grant"] == ref, "window mismatch")
-            rows = desk.status(selected)
+            rows = reader.status(selected)
+            where = f"dispatch show {n}" if reader is desk else "previous activation"
             states = {r["name"]: r["state"] + (" · " + r["availability"] if r["availability"] != "open" else "")
                       for r in rows}
             for r in rows:
                 if r["state"] == "waiting" and r["availability"] in (
                         "source changed", "pair stopped", "blanket stopped", "permission closed",
                         "recipient changed", "sender changed", "stale", "expired"):
-                    waiting.append(f"{code} · {r['name']} · {r['availability']} · check /dispatch-show {n} before a fresh draft")
-            log += [f"{code} · {permission.utc(m['blanket']['at'])} · dispatch show {n}",
+                    waiting.append(f"{code} · {r['name']} · {r['availability']} · check {where} before a fresh draft")
+            log += [f"{code} · {permission.utc(m['blanket']['at'])} · {where}",
                     quoted(doc["packet"]["message"]), quoted(doc["packet"]["everybody"])]
             for part, section in zip(info["checked"]["sections"], m["sections"], strict=True):
                 log += [f"{part['team']}/{part['round']} · " + ", ".join(f"{p} {states[p]}" for p in section["members"]),
@@ -300,7 +334,7 @@ def report(desk, actor, name="blanket"):
                 if part.get("authorizedBy"):
                     log.append("Started by batch " + part["authorizedBy"])
                 if part["category"] in policy.WORK:
-                    log.append(landing(d, m, selected, part))
+                    log.append(landing(reader.d, m, selected, part))
                 for page in part["pages"]:
                     log.append(excerpt(d, part, page))
     return [f"Blanket {grant['number']} · {status}", "Waiting for you", *(waiting or ["None."]),

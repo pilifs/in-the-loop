@@ -1,0 +1,32 @@
+{
+  "id": "esc-934615ce60e34e1c8f73ca20b39c6842",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_history.py",
+    "factory/services/dispatch_list.py"
+  ],
+  "symbols": [
+    "factory/services/dispatch_history.py::updates",
+    "factory/services/dispatch_list.py::verify"
+  ],
+  "head": "6fd53fcf0522069a79e3f6b9cec99845e8baaf40",
+  "firstFailure": "6fd53fcf0522069a79e3f6b9cec99845e8baaf40",
+  "originalRun": "unknown",
+  "detectingRun": "jet-10 reviewer standing list reactivation rehearsal",
+  "expected": "A new activation does not send from a previous signed list. The advisor can still wait for current approvals.",
+  "symptom": "With a standing list from a previous activation, the landing wait returned 'not a standing permission' before inspecting other approvals.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-10-results.md#an-earlier-standing-list",
+  "invariant": "A retired standing list cannot prevent waiting on current delivery work.",
+  "cause": "Standing updates verify the current scope before checking whether the list is still active.",
+  "miss": "missing scenario",
+  "whyMissed": "Restarting the journal stop preserved the activation. Replacing the activation exercises another path.",
+  "lesson": "Run a landing wait after changing the disposable activation with a standing list still selected.",
+  "guards": [],
+  "gap": "The standing list recovery path is outside the blanket approval change.",
+  "owner": "Pairs standing work maintainers",
+  "next": "Cover the inactive standing list alongside a new approval in a disposable journal.",
+  "settledBy": "After a change of activation the wait handles current approvals and issues nothing from the earlier list."
+}

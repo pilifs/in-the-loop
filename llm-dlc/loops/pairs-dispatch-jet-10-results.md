@@ -52,3 +52,20 @@ advanced two rounds and passed the original deadline. Chat and terminal
 approvals each reached the original owners in their current round. A new
 session or a change during signing left the selection open. Earlier closes
 and answers did not transfer.
+
+## A new activation
+
+Changing the disposable activation used to make the earlier blanket holds and
+report unreadable. The read-only view now verifies earlier signatures in the
+scope recorded at opening. An earlier selection still cannot deliver or be
+collected. Two changes of activation preserved a held start. After a separate
+signature released that hold, only the second window's hold remained. A new
+opening excluded the old pending group.
+
+## An earlier standing list
+
+A separate reviewer exercise on `6fd53fcf0522` kept a standing list selected and
+changed the disposable activation. The landing wait stopped with “not a standing
+permission” before it could process other work. The old list correctly ceased
+to authorize delivery. Waiting for independent approvals should remain possible.
+This earlier standing-list issue is recorded for separate work.

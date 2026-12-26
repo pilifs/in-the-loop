@@ -583,6 +583,11 @@ Use `dispatch-close` in the actions chat or `dispatch close` in the person's
 terminal to end all three permissions. For an immediate global stop the person
 uses `dispatch stop`. The switch and the existing emergency procedures remain
 available. Restarting never reopens approvals.
+After a new activation of the protected switch, the earlier window and its
+holds remain visible. Verify old work with `dispatch show B1` and `dispatch holds`.
+Earlier selections cannot send. An unsigned message from that activation
+needs a fresh draft. If evidence is incomplete, even a partial list of holds
+is insufficient to proceed with a landing.
 
 ### Sign a standing work list
 

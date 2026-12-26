@@ -39,9 +39,10 @@ def read_signed(d, ref):
     return d.verifier.verify(d.vault.read(signed["payload"]), d.vault.read(signed["signature"]))
 
 
-def verify(d, ref):
+def verify(d, ref, *, historical=False):
     g = read_signed(d, ref)
-    require(g.get("format") == policy.FORMAT and g["authority"] == SCOPE and g["scope"] == d.scope
+    require(g.get("format") == policy.FORMAT and g["authority"] == SCOPE and identity(g["scope"])
+            and (historical or g["scope"] == d.scope)
             and g["origin"]["name"] == permission.advisor(d) and g["origin"]["role"] == "actions"
             and 0 < g["until"] - g["start"] <= 86400 and type(g["hold"]) is bool
             and d.work.value(window(g["number"])) == (ref, 1), "invalid blanket window or activation")
@@ -50,6 +51,7 @@ def verify(d, ref):
 
 
 def active(d, ref, g):
+    require(d.programs is not None and g["scope"] == d.scope, ENDED)
     sender, who, snap = permission.origin(d)
     still_current(sender, g["origin"])
     require(d.work.value(GRANT) == (ref, g["generation"])
@@ -99,7 +101,7 @@ def opening(d, grant, book, waiting, previous=None):
     if previous:
         from .dispatch_blanket_audit import state
         from .dispatch_blanket_limits import approvals
-        old = verify(d, previous)
+        old = verify(d, previous, historical=True)
         _, why = state(d, old, previous)
         count = 0
         for batch, message in approvals(d, previous):
@@ -125,6 +127,8 @@ def waiting_group(d, origin):
     from . import dispatch_groups as groups
     number, generation = d.work.value(groups.latest(origin["name"]))
     if number and not d.work.value(keep(number))[0]:
+        if pairing.event(d.work, groups.group_id(number), "DispatchGroup")["data"]["scope"] != d.scope:
+            return None, generation, []
         group, docs = groups.frozen(d, number)
         if group["origin"] == origin and any(d.work.value(slot(doc["draft"]))[0] == "open" for doc in docs):
             return number, generation, groups.listing(d, number)

@@ -203,8 +203,12 @@ def personal_status(d, doc):
         if not updates:
             return "", True
         rules.current_rounds(rules.select(doc, rules.deadline(doc["packet"])), updates)
+        rounds = {(s["team"], updates[s["name"]]["round"]) for s in doc["recipients"] if s["name"] in updates}
+        if len(rounds) == 1 and len(updates) == len(doc["recipients"]) == 2:
+            team, number = rounds.pop()
+            return f"{team} is in {number} now. Your approval reaches the pair there.", True
         people = ", ".join(name + " now in " + row["round"] for name, row in updates.items())
-        return "New personal approval only · " + people, True
+        return "Your approval uses the current round · " + people, True
     except Problem as exc:
         return f"{exc} · check the pair before a fresh draft", False
 
