@@ -8,7 +8,7 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
-from factory.rules.pair_dispatch import SCOPE, canonical, decode, identity, label, require
+from factory.rules.pair_dispatch import MAX_SEATS, SCOPE, canonical, decode, identity, label, require
 from . import dispatch_list as lists, dispatch_permission as permission, dispatch_sources as sources
 from .pair_dispatch import CONTROL, guards, roster, slot, still_current
 from .dispatch_permission import utc
@@ -137,11 +137,17 @@ def waiting_group(d, origin):
 
 def targets(d, requested):
     names = permission.seats(d, requested)
-    entries, snap = roster(d.work, names)
+    # A grant can cover several messages. Pin all the pages of the roster
+    # together in the single activation write.
+    entries, checks = [], []
+    for start in range(0, len(names), MAX_SEATS):
+        seats, snap = roster(d.work, names[start:start + MAX_SEATS])
+        entries.extend(seats)
+        checks.extend(guards(snap))
     result = {s["name"]: {k: s[k] for k in ("team", "role", "client", "owner")}
               for s, _, _ in entries if s["role"] in pairing.EDITORS}
     require(result and (not requested or len(result) == len(names)), "select only enrolled editor seats")
-    return result, guards(snap)
+    return result, checks
 
 
 def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=()):

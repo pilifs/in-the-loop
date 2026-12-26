@@ -760,3 +760,20 @@ class Boundaries(unittest.TestCase):
             for phrase in ("HOLD · B2 · birch · birch-3", "Do not land", "Cannot verify unavailable"):
                 self.assertIn(phrase, str(caught.exception))
         desk.d.work.apply.assert_not_called()
+
+    def test_window_checks_every_roster_page_without_enlarging_one_message(self):
+        from factory.rules import pair_dispatch as packets
+        from factory.services import dispatch_blanket as window
+        names = ["Seat" + str(n) for n in range(34)]
+        def read(work, page):
+            self.assertLessEqual(len(page), packets.MAX_SEATS)
+            entries = [(dict(name=n, role="worker", team=n, client="codex", owner=n), None, None) for n in page]
+            snapshot = dict(answers=[{}, *[dict(name=n, generation=2) for n in page]])
+            return entries, snapshot
+        with (patch.object(window.permission, "seats", return_value=names),
+              patch.object(window, "roster", side_effect=read)):
+            approved, checks = window.targets(Mock(), None)
+            self.assertEqual(list(approved), names)
+            self.assertEqual(checks, [itl.check(name=n, generation=2) for n in names])
+        with self.assertRaises(Problem):
+            packets.names(names)

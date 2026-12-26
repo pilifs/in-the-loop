@@ -464,6 +464,7 @@ The duration is 1 to 24 hours, default 12. Limit recipients with `--seats NAME .
 and leave out held entries with `--hold-queue Q2 Q3`. The person may lower
 `--messages 60`, `--rounds 3` per pair or `--per-source 2` sections. Check the exact
 sender, seats, end, list, waiting group and limits on screen before signing.
+The window may cover more than 32 seats. Each message can reach at most 32.
 Replacing a window ends its pending offers. It never extends a prior decision.
 
 By default window 0's existing landing procedure applies. With `--hold-landings`,
