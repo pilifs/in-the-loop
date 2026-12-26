@@ -360,6 +360,15 @@
       "tests": [
         "factory/test_dispatch_blanket.py::Boundaries.test_window_checks_every_roster_page_without_enlarging_one_message"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_incomplete_group_names_the_message_section_and_missing_field"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Incomplete group files identify the exact missing key before any draft or journal write.",
+      "reason": "Drop each of the required text and audience fields before the reserved operation check, with a complete request for the direct channel as the control.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_incomplete_group_names_the_message_section_and_missing_field"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
     }
   ]

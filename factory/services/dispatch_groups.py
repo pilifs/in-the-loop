@@ -69,6 +69,20 @@ class Fallback:
     generation: int
 
 
+def required_fields(packets):
+    """The watcher and direct-command checks need an audience and text before full validation."""
+    for i, packet in enumerate(packets, 1):
+        require(isinstance(packet, dict), f"message {i} must be an object")
+        for name in ("seats", "message", "everybody", "sections"):
+            require(name in packet, f"message {i} needs {name}")
+        require(isinstance(packet["sections"], list) and packet["sections"],
+                f"message {i} needs a nonempty list of sections")
+        for j, section in enumerate(packet["sections"], 1):
+            require(isinstance(section, dict), f"section {j} of message {i} must be an object")
+            for name in ("members", "text"):
+                require(name in section, f"section {j} of message {i} needs {name}")
+
+
 def submit(d, actor, file, *, single=False, fallback=None):
     from . import dispatch_blanket as blanket, dispatch_sources as sources
     from factory.rules import blanket as policy
@@ -79,6 +93,7 @@ def submit(d, actor, file, *, single=False, fallback=None):
     packets, windows = data["messages"], data["windows"]
     require(isinstance(windows, dict) and isinstance(packets, list) and 1 <= len(packets) <= MAX_MESSAGES)
     require(not single or len(packets) == 1, "submit one message with --single")
+    required_fields(packets)
     require(isinstance(data.get("yours", []), list))
     manual = [rules.prose(text) for text in data.get("yours", [])]
     author = d.work.value(pairing.session(actor))[0]
@@ -101,7 +116,6 @@ def submit(d, actor, file, *, single=False, fallback=None):
         changes.extend([itl.check(name=blanket.GRANT, generation=grant["generation"]),
                         itl.put(blanket.keep(number), window, 0)])
     for packet in packets:
-        require(isinstance(packet, dict) and isinstance(packet.get("sections"), list))
         packet, requests = policy.split(packet)
         if reserved(d.work, packet):
             manual.append(", ".join(packet["seats"]) + " · " + "\n".join(text for text, _ in locations(packet)))

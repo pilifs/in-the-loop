@@ -69,3 +69,17 @@ changed the disposable activation. The landing wait stopped with “not a standi
 permission” before it could process other work. The old list correctly ceased
 to authorize delivery. Waiting for independent approvals should remain possible.
 This earlier standing-list issue is recorded for separate work.
+
+## Incomplete group
+
+In an isolated client trial on `7bce16ed9d3e`, an exercise omitted the
+`everybody` field. The answer “dispatch evidence unavailable, check status
+before continuing” led the sender to check the line and retry the same input.
+The missing field became apparent only by comparing with the guide.
+
+The historical check removed each of six fields in turn. On the earlier
+`df46263ebcd5` group reader all six raised a key error. On `7bce16ed9d3e`
+and `90af64a72202` five keys raised errors and an absent sections array
+gave a generic refusal. The revised reader names the message, the section
+when applicable and the missing field without saving a draft or touching the
+journal. A structurally complete push request still stays outside delivery.

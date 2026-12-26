@@ -1,0 +1,45 @@
+{
+  "id": "esc-d5ffcd4a05324b39b42cbcda8014e27d",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Pairs numbered groups",
+  "paths": [
+    "factory/services/dispatch_groups.py"
+  ],
+  "symbols": [
+    "factory/services/dispatch_groups.py::submit"
+  ],
+  "head": "7bce16ed9d3eeaadf0783346d32f94401eca7cd8",
+  "firstFailure": "7bce16ed9d3eeaadf0783346d32f94401eca7cd8",
+  "originalRun": "unknown",
+  "detectingRun": "jet-10 second disposable live night",
+  "expected": "A missing field identifies the message, section if applicable and field before any draft or offer.",
+  "symptom": "The sender saw unavailable evidence and repeated the same group with the everybody field missing.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-10-results.md#incomplete-group",
+  "invariant": "An incomplete group needs a correction to its input and leaves the journal untouched.",
+  "cause": "The reserved operation check traversed the text and audience before the shape check.",
+  "miss": "missing scenario",
+  "whyMissed": "Complete example groups and controls for invalid values omitted a missing key on the initial traversal.",
+  "lesson": "Drop each required field in turn before the first interaction with the journal.",
+  "next": "Keep the group field check beside the dispatcher source tests.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::Boundaries.test_incomplete_group_names_the_message_section_and_missing_field",
+      "strategy": "unit",
+      "claim": "A missing audience or text field names the message and section before any journal or vault write.",
+      "control": "The complete push request is still routed outside the numbered deliveries.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-10-results.md#incomplete-group"
+      }
+    }
+  ],
+  "strategy": "dispatch-blanket",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-10-results.md#incomplete-group",
+    "failure": "The original reader raised a key error on six missing fields. The first handoff still raised five and gave a generic refusal for missing sections.",
+    "fixed": "The reader identifies the message, section where relevant and missing field for all six variants. No draft or journal write occurs."
+  }
+}

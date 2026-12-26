@@ -777,3 +777,29 @@ class Boundaries(unittest.TestCase):
             self.assertEqual(checks, [itl.check(name=n, generation=2) for n in names])
         with self.assertRaises(Problem):
             packets.names(names)
+
+    # guards: esc-d5ffcd4a05324b39b42cbcda8014e27d
+    def test_incomplete_group_names_the_message_section_and_missing_field(self):
+        from factory.rules.pair_dispatch import canonical
+        from factory.services import dispatch_groups as groups
+        actor = itl.agent("claude", "trial")
+        d = Mock(programs=None, scope="trial")
+        d.work.value.side_effect = lambda k: ("Sketch", 1) if k.startswith("pairs/session/") else (None, 0)
+        roster = ([(dict(name="Sketch", role="actions", owner="owner"), {}, actor)], dict(answers=[{}]))
+        packet = dict(seats=["W"], message="Count leaves.", everybody="Quick tests only.",
+                      sections=[dict(members=["W"], text="Check green.")])
+        with (patch.object(groups, "read_file") as read, patch.object(groups, "roster", return_value=roster)):
+            for field in ("everybody", "message", "seats", "sections", "members", "text"):
+                incomplete = dict(packet, sections=[dict(packet["sections"][0])])
+                nested = field in ("members", "text")
+                del (incomplete["sections"][0] if nested else incomplete)[field]
+                read.return_value = canonical(dict(messages=[incomplete], windows={"W": 1}))
+                problem = ("section 1 of " if nested else "") + "message 1 needs " + field
+                with self.subTest(field=field), self.assertRaisesRegex(Problem, problem):
+                    groups.submit(d, actor, "trial.json")
+            d.work.apply.assert_not_called()
+            d.vault.save.assert_not_called()
+            read.return_value = canonical(dict(messages=[dict(packet, message="Push the result.")], windows={"W": 1}))
+            d.vault.save.return_value = "1"*64
+            self.assertEqual(groups.submit(d, actor, "trial.json"), 1)
+            d.work.apply.assert_called_once()
