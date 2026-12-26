@@ -95,6 +95,7 @@ class RustTools(unittest.TestCase):
         self.runner.state, self.runner.wrapper = self.home / "state", self.home / "wrapper"
         self.entry.update(steps=[], alone=self.home / "attempt")
         self.entry["attempt"].bulk = self.home / "attempt"
+        (self.home / "attempt/logs").mkdir(parents=True)
         with mock.patch.object(pipeline, "git", return_value=SimpleNamespace(stdout="tree")), \
                 mock.patch.object(pipeline.sandbox, "prefix", return_value=["box", "--"]), \
                 mock.patch.object(pipeline.Step, "run", side_effect=StopIteration) as run, self.assertRaises(StopIteration):

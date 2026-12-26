@@ -4,10 +4,12 @@
   python3 jobs/test_evidence.py
 """
 
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -77,6 +79,26 @@ class WhichTestsExecuted(unittest.TestCase):
         stale = evidence.tests({"reports": ["build/test-results/**/*.xml"]}, self.work, self.log, since=written + 60)
         self.assertEqual((stale["source"], stale["executed"]), ("none", 0))          # an earlier step's, or one committed with the source
         self.assertEqual(evidence.tests({"reports": ["build/test-results/**/*.xml"]}, self.work, self.log, since=written - 60)["executed"], 3)
+
+    # guards: esc-4a42201c1312459b89f34985792f679c
+    def test_a_step_starts_after_every_file_from_before_and_before_every_later_one(self):
+        """Files get the time in steps of their file system. One written just before the step has the time that the next one gets."""
+        def around(n):
+            files = [self.work / f"{when}-{n}" for when in ("before", "after")]
+            files[0].touch()
+            began = evidence.started(self.work / f"{n}.log")
+            files[1].touch()
+            return files[0].stat().st_mtime, began, files[1].stat().st_mtime
+        for n in range(8):
+            before, began, after = around(n)
+            self.assertTrue(before < began <= after, (n, before, began, after))
+        clock = [1001.98]
+
+        def touch(path):
+            path.open("a").close()
+            os.utime(path, (clock[0] // 2 * 2,) * 2)
+        with mock.patch.object(Path, "touch", touch), mock.patch.object(evidence.time, "sleep", lambda s: clock.append(clock.pop() + s)):
+            self.assertEqual(around("two seconds at a time"), (1000, 1002, 1002))
 
     def test_a_step_that_ran_no_test_has_not_kept_its_promise_whatever_it_exited_with(self):
         """VF-070, item 11: the build stopped at the test compile and the script around it exited 0."""

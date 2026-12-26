@@ -27,6 +27,7 @@ import json
 import glob
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -53,6 +54,19 @@ LOG_SUMMARIES = [
 def _count(text: str, word: str) -> int:
     m = re.search(rf"(\d+) {word}", text)
     return int(m[1]) if m else 0
+
+
+def started(log: Path) -> float:
+    """When a step starts, in the time that its file system gives to files, which lags behind the clock. The step's LOG, still
+    empty, is touched until its time moves on. Every file from before is older than the answer then, and no later one is."""
+    log.touch()
+    before = log.stat().st_mtime_ns
+    for _ in range(3000):       # the coarsest file systems count in two seconds
+        time.sleep(.001)
+        log.touch()
+        if log.stat().st_mtime_ns != before:
+            break
+    return log.stat().st_mtime
 
 
 def from_reports(root: Path, patterns: list[str], since: float | None = None, population=None, *, set_aside=()) -> dict | None:

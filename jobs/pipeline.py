@@ -2981,7 +2981,7 @@ class Runner:
             # After its children stop, keep that directory with this attempt's private logs.
             diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
-            step_started = time.time()
+            step_started = evidence.started(log)
             outcome = step.run(run, cwd, step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
             if diagnostics.exists():
@@ -3023,8 +3023,7 @@ class Runner:
                 # The exit code went as expected; what the step promised besides is read from its reports or its log.
                 # Reports written since the step began, and no older: an earlier step's, or ones committed with the
                 # source, are not tests this step ran.
-                since = (dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else
-                         step_started - (0 if "population" in promise else 2))
+                since = dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else step_started
                 tests = evidence.tests(promise, work, log, since=since)
                 record["evidence"] = [tests]
                 if tests["unmet"]:

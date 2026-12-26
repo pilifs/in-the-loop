@@ -69,8 +69,9 @@ it reads the clock after one step has ended and before the next one starts. The 
 
 ## A report less than two seconds old
 
-This is open and recorded as [esc-4a42201c1312459b89f34985792f679c](../regressions/esc-4a42201c1312459b89f34985792f679c.json).
-Unless a promise names its tests, the runner takes two seconds off the step's start. The [guide](../../jobs/README.md) says that
+Recorded as [esc-4a42201c1312459b89f34985792f679c](../regressions/esc-4a42201c1312459b89f34985792f679c.json) and
+[repaired](#the-repair-a-start-that-the-file-system-tells) on the same day.
+Unless a promise named its tests, the runner took two seconds off the step's start. The [guide](../../jobs/README.md) says that
 only reports since the start count. Four made-up pairs of steps on `767597632e2d`, the second right after the first:
 
 | Second step | Outcome |
@@ -86,6 +87,26 @@ the earlier step wrote outside its own pattern would not show.
 
 Some margin may be needed, but a far shorter one. Of 20,000 files that were written on this machine right after the clock was
 read, four had an earlier time, by less than a millisecond.
+
+### The repair: a start that the file system tells
+
+Round spy-q40, 26 December, on `665fa90888f3`. A file's time lags behind the clock by as much as its file system counts in, so
+no margin on the clock fits everywhere. The runner no longer asks the clock. It touches the step's log, still empty, until the
+file's time moves on, and takes that time. Every file from before is older then, and no later one is. In 3,000 tries on two
+file systems of this machine neither was ever wrong. A step starts about a millisecond later, and up to two seconds later on a
+file system that counts in two seconds.
+
+This is what counts for the second of two steps. The first one writes its report as the last thing it does:
+
+| Second step | Before, tests not named | Before, tests named | Now, both |
+|---|---|---|---|
+| Writes no report | **Passed**, with the first step's test | Failed, no test | Failed, no test |
+| Its report has exactly the time of its start | Passed, with **both** steps' tests | **Failed**, no test | Passed, with its own test |
+| Its report is a second younger | Passed, with **both** steps' tests | Passed, with its own test | Passed, with its own test |
+
+`WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it` now holds this with real files instead of a clock that it sets.
+`jobs/test_evidence.py::WhichTestsExecuted.test_a_step_starts_after_every_file_from_before_and_before_every_later_one` checks the
+start itself, also on a simulated file system that counts in two seconds. Fifteen planted faults were all noticed.
 
 ## Home of a release match
 

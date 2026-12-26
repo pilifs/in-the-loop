@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:35:30.064Z",
-  "duration_seconds": 417347,
+  "ended": "2026-12-26T17:24:19.981Z",
+  "duration_seconds": 420277,
   "stats": {
-    "turns": 127,
-    "api_calls": 3621,
-    "tool_calls": 5656,
+    "turns": 129,
+    "api_calls": 3657,
+    "tool_calls": 5693,
     "tool_errors": 76,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7472,
-      "output_tokens": 8022135,
-      "cache_read_input_tokens": 1217650759,
-      "cache_creation_input_tokens": 24648935
+      "input_tokens": 7550,
+      "output_tokens": 8086312,
+      "cache_read_input_tokens": 1234548955,
+      "cache_creation_input_tokens": 24760793
     }
   },
   "tools": {
-    "Bash": 5483,
+    "Bash": 5520,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:35:30.064Z",
-      "turns": 0,
-      "api_calls": 96,
+      "ended": "2026-12-26T17:24:19.981Z",
+      "turns": 2,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 132637,
-        "cache_read_input_tokens": 26297111,
-        "cache_creation_input_tokens": 400599
+        "input_tokens": 272,
+        "output_tokens": 196814,
+        "cache_read_input_tokens": 43195307,
+        "cache_creation_input_tokens": 512457
       },
-      "peak_context_tokens": 422150
+      "peak_context_tokens": 535844
     }
   ],
   "log": {
-    "sha256": "885f18a88d115b1428fcde6138c31226c801e545b08f719b195b02ed02882ffe",
-    "bytes": 52224401,
-    "lines": 43653,
+    "sha256": "95ec735381cfac0f6780fa19c654bf2558b959bf000e71d38e13bbaa35bae960",
+    "bytes": 52537447,
+    "lines": 43963,
     "gzip_bytes": null,
-    "cutId": "d07b1ec7a480540298647e82756e5f8e0faed12ca7ac6f658b0168aaa1ce066d",
+    "cutId": "75c700d22b414c37e62d8165cabfc2a3dac3475cb79363729a53043f8155a682",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3204,6 +3204,14 @@
       "summary": "Tidy the admission tests and two sentences of the results page",
       "body": "A helper kept an argument that no test uses any more. On the page, one sentence said that a test fixes the order of two resolutions, which could be read as a repair, and another said product where it meant project.\n\nVerified by the quick run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "885f18a88d115b1428fcde6138c31226c801e545b08f719b195b02ed02882ffe"
+    },
+    {
+      "change_id": "tsmzkvrpslmkyzrwswqpmmponptvqkpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a step only to test reports written since it began",
+      "body": "A job step can promise to run tests, and the runner checks that against the step's reports. It took two seconds off the start of the step, because a file's time can lag behind the clock. So a step that ran no test passed if the step before it had written a report less than two seconds earlier. Steps with named tests had no such margin, and there a report with exactly the file time of the start was refused.\n\nThe runner now takes the start from the file system. It touches the step's log, still empty, until the file's time moves on. Every report from before is older then, however recent it is, and no later one is. That takes about a millisecond for each step.\n\nThe test for two steps in a row works with real files now. It fails on 665fa90888f3 and passes here. Another one checks the start itself, also on a simulated file system that counts in two seconds. Fifteen faults planted one at a time in a copy were all noticed, and the start was right in 3,000 tries on two file systems. This repairs esc-4a42201c1312459b89f34985792f679c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "95ec735381cfac0f6780fa19c654bf2558b959bf000e71d38e13bbaa35bae960"
     }
   ],
   "logs": {
@@ -5076,6 +5084,15 @@
       "lines": 43653,
       "gzip_bytes": null,
       "cutId": "d07b1ec7a480540298647e82756e5f8e0faed12ca7ac6f658b0168aaa1ce066d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "95ec735381cfac0f6780fa19c654bf2558b959bf000e71d38e13bbaa35bae960": {
+      "url": null,
+      "bytes": 52537447,
+      "lines": 43963,
+      "gzip_bytes": null,
+      "cutId": "75c700d22b414c37e62d8165cabfc2a3dac3475cb79363729a53043f8155a682",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
