@@ -96,6 +96,15 @@ class WhoseReports(unittest.TestCase):
         self.assertEqual(self.second(min=0), ("passed", 0, []))      # a step may promise that none need run
         self.assertEqual(self.second(1, aggregate=True), ("passed", 2, ["first", "second"]))      # or count the whole job's
 
+    def test_only_a_step_whose_own_reports_are_read_waits_for_its_start(self):
+        reports = {"min": 1, "reports": ["*.xml"]}
+        promises = {"none": None, "log": {"min": 1}, "log alone": {**reports, "reader": "repository-test-runner"},
+                    "whole job": {**reports, "aggregate": True}, "own reports": reports}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pipeline.evidence, "started", return_value=0) as started:
+            run_steps({"steps": [{"name": name, "run": name, **({"promises": {"tests": promise}} if promise else {})} for name, promise in promises.items()],
+                       "stopOnFailure": False}, Path(folder), lambda *_: 0)
+        self.assertEqual([call.args[0].name for call in started.call_args_list], ["5-own-reports.log"])
+
 
 class TheTreeOfAJob(unittest.TestCase):
     def setUp(self):

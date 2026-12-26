@@ -2983,7 +2983,7 @@ class Runner:
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
             promise = (spec.get("promises") or {}).get("tests")
             since = None
-            if promise and promise.get("reports"):
+            if promise and evidence.by_reports(promise):
                 # Reports written since the step began, and no older: an earlier step's, or ones committed with the
                 # source, are not tests this step ran.
                 since = dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else evidence.started(log)

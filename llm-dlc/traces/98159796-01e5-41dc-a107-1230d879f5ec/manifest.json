@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T17:40:14.856Z",
-  "duration_seconds": 421231,
+  "ended": "2026-12-26T17:43:11.635Z",
+  "duration_seconds": 421408,
   "stats": {
     "turns": 129,
-    "api_calls": 3690,
-    "tool_calls": 5733,
+    "api_calls": 3695,
+    "tool_calls": 5738,
     "tool_errors": 77,
     "compactions": 50,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7616,
-      "output_tokens": 8152935,
-      "cache_read_input_tokens": 1244111753,
-      "cache_creation_input_tokens": 24992351
+      "input_tokens": 7626,
+      "output_tokens": 8165983,
+      "cache_read_input_tokens": 1245268452,
+      "cache_creation_input_tokens": 25010179
     }
   },
   "tools": {
-    "Bash": 5560,
+    "Bash": 5565,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -794,24 +794,24 @@
     {
       "index": 50,
       "started": "2026-12-26T17:29:47.528Z",
-      "ended": "2026-12-26T17:40:14.856Z",
+      "ended": "2026-12-26T17:43:11.635Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 28,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 45405,
-        "cache_read_input_tokens": 4071028,
-        "cache_creation_input_tokens": 201258
+        "input_tokens": 56,
+        "output_tokens": 58453,
+        "cache_read_input_tokens": 5227727,
+        "cache_creation_input_tokens": 219086
       },
-      "peak_context_tokens": 222809
+      "peak_context_tokens": 240637
     }
   ],
   "log": {
-    "sha256": "bee653b780e6ddab6db3179024b7f091c3dff028006fee0aa997900815e0c0a2",
-    "bytes": 52887753,
-    "lines": 44309,
+    "sha256": "5f29887ccb4613c7246f23098ff6fd2503d243f45e5d59f950dc3b838b46a1b1",
+    "bytes": 52937443,
+    "lines": 44351,
     "gzip_bytes": null,
-    "cutId": "840b85a0ab26adaf2560e8e62f3e8e5ec8342b61630fbfaaf541ea5c502d02f0",
+    "cutId": "2f9bc882474f94f98dac4ec978da446c35e901e7a799a4eb2c3c8d8e7a8ce0ff",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3242,6 +3242,14 @@
       "summary": "Start a step without a time only if its reports aren't read",
       "body": "The runner takes the start of a step from the file system, by touching the step's log until the file's time moves on. Three things about that were not good yet.\n\nIt took the last time even if that was no later than the first one. With a clock that stands still or is set back meanwhile, a report of the step before could count again. The start must now be later, compared as the reports are compared. If there is no later time within four seconds, the step doesn't start and the job ends with an error instead of a verdict.\n\nEvery step waited, although only the reports of a step are compared with its start. Steps without test reports, and those that count the reports of the whole job, no longer wait.\n\nThe waits also double now, from a millisecond on. So one touch is enough here, and twelve cover a file system that counts in two seconds.\n\nThe two tests got made-up clocks and a step that counts the whole job's reports. Twenty-one faults planted one at a time in a copy were all noticed, and the start was right in 3,000 more tries on two file systems. Both points came from the review of 4258db63d1c6 and belong to esc-4a42201c1312459b89f34985792f679c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bee653b780e6ddab6db3179024b7f091c3dff028006fee0aa997900815e0c0a2"
+    },
+    {
+      "change_id": "xnlpxyzyztozyxlwmrymzvvpmxkrnpvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start a step without a wait if its log says which tests ran",
+      "body": "A job may name test reports and still ask for the summary of this repository's own test runner. The reports aren't read then, but the step waited for its file time all the same. With a clock that stands still, it would have been refused for reports that nobody reads.\n\nThe runner and the reader of the reports now ask the same question. A new test takes one step of each kind and holds that only the one whose own reports are read waits. Five faults planted one at a time in a copy were all noticed. The point came from the review and belongs to esc-4a42201c1312459b89f34985792f679c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5f29887ccb4613c7246f23098ff6fd2503d243f45e5d59f950dc3b838b46a1b1"
     }
   ],
   "logs": {
@@ -5141,6 +5149,15 @@
       "lines": 44309,
       "gzip_bytes": null,
       "cutId": "840b85a0ab26adaf2560e8e62f3e8e5ec8342b61630fbfaaf541ea5c502d02f0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5f29887ccb4613c7246f23098ff6fd2503d243f45e5d59f950dc3b838b46a1b1": {
+      "url": null,
+      "bytes": 52937443,
+      "lines": 44351,
+      "gzip_bytes": null,
+      "cutId": "2f9bc882474f94f98dac4ec978da446c35e901e7a799a4eb2c3c8d8e7a8ce0ff",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
