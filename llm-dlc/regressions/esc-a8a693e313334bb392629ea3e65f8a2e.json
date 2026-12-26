@@ -61,6 +61,16 @@
         "kind": "reconstruction",
         "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
       }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_of_two_commits_at_once_neither_settles_what_the_other_could_not_archive",
+      "strategy": "unit",
+      "claim": "Two commits at once in one workspace: what one of them couldn't archive stays owed when the other succeeds.",
+      "control": "If a commit also removes notes that were made after it listed the files, the newer file is owed by nobody.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
+      }
     }
   ],
   "related": [
@@ -77,5 +87,5 @@
     "fixed": "All five exits have archived it.",
     "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
   },
-  "fix": "4f7f3f5c9c1a84602f3b29f382879dd5b6919254"
+  "fix": "4383bbdf95c86dcc15dbeae0746e83e5c4818545"
 }

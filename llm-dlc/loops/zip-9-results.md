@@ -41,11 +41,12 @@ The archiving now comes directly after the commit, before the workspace is refre
 
 **When it fails,** the commit, its receipt and its exit status stay as they are, even if the hook log can't be written either. One file that fails no longer holds back the others. The failure is counted on stderr, and in the answer of a plain commit's hook, whose stderr nobody sees. Both give only the number and kind of errors, because session logs become public. The private hook log has the details. Antigravity's hook still gets an empty answer.
 
-**What is owed** is noted in the archive before the first file is read, and the note goes away once everything is archived. So a killed commit leaves it too. The next commit or sync of any workspace tries again, which also covers a workspace's last commit. `python3 llm-dlc/tools/artifacts.py status` names the folders.
+**What is owed** is noted in the archive before the first file is archived, and the note goes away once everything is. So a killed commit leaves it too. The next commit or sync of any workspace tries again, which also covers a workspace's last commit. `python3 llm-dlc/tools/artifacts.py status` names the folders.
 
+- Each commit makes a note of its own and removes only those that were there before it listed the files. Otherwise one of two commits at once would remove the note of a newer file that the other couldn't archive.
 - The note names the folder by its real path, device and inode. If it is gone, a link or another folder by then, nothing is read there, and the status says so.
 - A commit elsewhere skips a folder while a commit there is archiving it. Otherwise both would store the same part.
 
-Twenty-three deliberate faults, each put in alone and only in memory, were noticed: twenty in this part and three in the question for a session's commits.
+Twenty-four deliberate faults, each put in alone and only in memory, were noticed: twenty-one in this part and three in the question for a session's commits.
 
 **What stays:** a file that can't be archived and is rewritten or deleted before the next try is lost to the archive. The failure was said at the time. The clients' display of the hook's answer was not tried with a real client, and the whole rehearsal job has not run.

@@ -170,17 +170,25 @@ def run_records_id(folder: Path) -> list | None:
     return [str(folder.resolve()), st.st_dev, st.st_ino] if stat_.S_ISDIR(st.st_mode) else None
 
 
-def run_records_note(which: list) -> Path:
-    return home() / "run-records-owed" / (hashlib.sha256(json.dumps(which).encode()).hexdigest() + ".json")
+def note_run_records(which: list) -> Path:
+    """Note that this archive waits for a folder's run records (sync.seal_run_records). Each commit has a note of its own."""
+    text = json.dumps(which).encode()
+    note = home() / "run-records-owed" / f"{hashlib.sha256(text).hexdigest()}-{secrets.token_hex(8)}.json"
+    write_durably(note, text)
+    return note
+
+
+def run_records_notes(which: list) -> list[Path]:
+    return list((home() / "run-records-owed").glob(hashlib.sha256(json.dumps(which).encode()).hexdigest() + "-*.json"))
 
 
 def run_records_owed() -> list[list]:
-    """The folders whose run records this archive still waits for (sync.seal_run_records)."""
-    owed = []
+    """The folders that are noted, each once."""
+    owed = {}
     for note in sorted((home() / "run-records-owed").glob("*.json")):
         with contextlib.suppress(FileNotFoundError, ValueError):  # settled meanwhile, or damaged
-            owed.append(json.loads(note.read_bytes()))
-    return owed
+            owed[note.name.split("-")[0]] = json.loads(note.read_bytes())
+    return list(owed.values())
 
 
 def cache_home() -> Path:

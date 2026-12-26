@@ -2313,7 +2313,7 @@ def seal_run_records(folder: Path | None = None, missed: list[str] | None = None
             if each and artifacts.run_records_id(Path(each[0])) == each:  # not gone, replaced or a link since then
                 with _alone_in(each[0]) as alone:
                     if alone or each == own:  # a commit elsewhere leaves it to the one at work there
-                        sealed += _seal_records_in(each, "" if each == own else " in another workspace", failed, details)
+                        sealed += _seal_records_in(each, each == own, failed, details)
     except Exception as exc:
         failed[type(exc).__name__] += 1
         details.append(traceback.format_exc())
@@ -2344,24 +2344,22 @@ def _alone_in(folder):
         os.close(held)
 
 
-def _seal_records_in(which: list, where: str, failed: Counter, details: list[str]) -> int:
+def _seal_records_in(which: list, own: bool, failed: Counter, details: list[str]) -> int:
     folder, memo_path, todo = Path(which[0]), artifacts.home() / "run-records-sealed.json", []
     workspace = folder.parents[1].name
     try:
         memo = json.loads(memo_path.read_text())
     except (OSError, ValueError):
         memo = {}
+    notes = artifacts.run_records_notes(which)  # a later one is of a commit that can know of newer files: it stays
     for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
         with contextlib.suppress(FileNotFoundError):  # gone since it was listed
             rel, st = path.relative_to(folder).as_posix(), path.stat()
             if memo.get(f"{workspace}/{rel}") != [st.st_size, st.st_mtime_ns]:
                 todo.append((rel, path, [st.st_size, st.st_mtime_ns]))
-    note, before = artifacts.run_records_note(which), failed.total()
-    if not todo:
-        note.unlink(missing_ok=True)
-        return 0
-    artifacts.write_durably(note, json.dumps(which).encode())  # owed from here on, also when this process is killed
-    sealed, archive = 0, artifacts.Archive()
+    if todo and own:  # owed from here on, also when this process is killed
+        notes.append(artifacts.note_run_records(which))
+    sealed, before, archive = 0, failed.total(), artifacts.Archive() if todo else None
     try:
         for rel, path, mark in todo:
             try:
@@ -2371,14 +2369,13 @@ def _seal_records_in(which: list, where: str, failed: Counter, details: list[str
                 memo[f"{workspace}/{rel}"] = mark
             except Exception as exc:  # the other files don't wait for this one
                 if path.exists():
-                    failed[type(exc).__name__ + where] += 1
+                    failed[type(exc).__name__ + ("" if own else " in another workspace")] += 1
                     details.append(f"{path}\n{traceback.format_exc()}")
     finally:
-        archive.close()
-        artifacts.write_durably(memo_path, json.dumps(memo, indent=1, sort_keys=True).encode())
-    if failed.total() > before:
-        artifacts.write_durably(note, json.dumps(which).encode())  # another commit here can have settled it meanwhile
-    else:
+        if archive:
+            archive.close()
+            artifacts.write_durably(memo_path, json.dumps(memo, indent=1, sort_keys=True).encode())
+    for note in notes if failed.total() == before else ():
         note.unlink(missing_ok=True)
     perf.count("run record segments sealed", sealed)
     if sealed:

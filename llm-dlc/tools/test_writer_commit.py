@@ -296,6 +296,26 @@ class Archiving(Committed):
         self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
 
     # guards: esc-a8a693e313334bb392629ea3e65f8a2e
+    def test_of_two_commits_at_once_neither_settles_what_the_other_could_not_archive(self):
+        capture = artifacts.Archive.capture_stream
+
+        def overlapping(archive, path, *args, **how):
+            """While the first commit archives its file, a second one in the same workspace fails on a newer file."""
+            if path.name == "newer.md":
+                raise OSError("made up: no space left")
+            if not (path.parent / "newer.md").exists():
+                self.write("newer\n", "newer.md")
+                self.commit()
+            return capture(archive, path, *args, **how)
+
+        self.write("older\n")
+        with mock.patch.object(artifacts.Archive, "capture_stream", overlapping):
+            self.commit()
+        self.assertEqual(self.waiting(), ["own"])
+        self.work_in("another")
+        self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
+
+    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
     def test_only_the_very_folder_that_is_owed_is_caught_up(self):
         """Another one in its place, or a link to one, is not this workspace's. What was owed stays visible."""
         self.cut_off()
