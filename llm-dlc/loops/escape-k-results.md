@@ -58,8 +58,8 @@ the runner's own loop. Both look for reports in the same folders, on a clock tha
 
 The second step's own report counts once, even if two patterns find it. A step that promises no test passes without one.
 
-**A tie goes to the step that starts.** The runner reads the clock after one step has ended and before the next one starts.
-So a report with exactly that time is the next step's own.
+**A tie counts for the step that starts.** That is the rule of the [reader](../../jobs/evidence.py), and it fits the runner's order:
+it reads the clock after one step has ended and before the next one starts. The time alone doesn't prove who wrote a report.
 
 ## A report less than two seconds old
 
@@ -74,9 +74,12 @@ only reports since the start count. Four made-up pairs of steps on `767597632e2d
 | Writes no report, and the first one's is 2.2 s old | Failed, no test |
 | Writes no report, and names its tests | Failed, no test |
 
-No result in this repository is affected. Of 433 steps that were counted by their reports, 96 came after another such step
-of the same job, always with reports in another folder. This machine doesn't need the margin either. Of 20,000 files that were
-written right after the clock was read, four had an earlier time, by less than a millisecond.
+The 5,643 results in this repository show no such case. They hold 433 steps that were counted by their reports, and 96 of them
+came after another step of the same job. In none of these pairs can the two search patterns find the same file. A report that
+the earlier step wrote outside its own pattern would not show.
+
+Some margin may be needed, but a far shorter one. Of 20,000 files that were written on this machine right after the clock was
+read, four had an earlier time, by less than a millisecond.
 
 ## Home of a release match
 

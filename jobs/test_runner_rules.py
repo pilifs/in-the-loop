@@ -90,7 +90,7 @@ class WhoseReports(unittest.TestCase):
 
     def test_a_report_counts_only_for_the_step_that_wrote_it(self):
         # The runner reads the clock after the step before has ended and before it starts the next one. So a report with
-        # exactly that time is the next step's own.
+        # exactly that time counts for the next one, as the reader has it.
         own, none = ("passed", 1, ["second"]), ("failed", 0, [])
         named = {"population": ["made.Up.works"], "changed": ["made.Up.works"]}
         # Without names a report under two seconds old still counts. That is open: esc-4a42201c1312459b89f34985792f679c.
