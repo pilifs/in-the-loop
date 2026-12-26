@@ -2716,7 +2716,7 @@ def stopped_review(root: Path, data: dict, e: dict) -> dict:
         raise no("no round of it is committed in its workspace")
     if authority := configured(root):
         try:
-            writer_runs.check_finished_review(authority, root, e)
+            writer_runs.check_finished_review(authority, root, e, look_only=True)
         except (ValueError, OSError, sqlite3.Error) as exc:
             raise no(f"its record does not fit the queue ({exc})") from exc
     return {"run": run, "finished": len(finished), "planned": record.get("cycles"), "base": base, "head": head[0], "stop": blocker["why"]}

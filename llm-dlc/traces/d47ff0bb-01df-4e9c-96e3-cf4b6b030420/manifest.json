@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T00:04:30.862Z",
-  "duration_seconds": 230925,
+  "ended": "2026-12-26T00:05:26.600Z",
+  "duration_seconds": 230981,
   "stats": {
     "turns": 75,
-    "api_calls": 1492,
-    "tool_calls": 2074,
+    "api_calls": 1496,
+    "tool_calls": 2079,
     "tool_errors": 25,
     "compactions": 16,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3146,
-      "output_tokens": 2723217,
-      "cache_read_input_tokens": 499437770,
-      "cache_creation_input_tokens": 8745114
+      "input_tokens": 3154,
+      "output_tokens": 2731402,
+      "cache_read_input_tokens": 500272393,
+      "cache_creation_input_tokens": 8759049
     }
   },
   "tools": {
-    "Bash": 1999,
+    "Bash": 2004,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -282,24 +282,24 @@
     {
       "index": 16,
       "started": "2026-12-25T23:55:27.081Z",
-      "ended": "2026-12-26T00:04:30.862Z",
+      "ended": "2026-12-26T00:05:26.600Z",
       "turns": 0,
-      "api_calls": 18,
+      "api_calls": 22,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 32670,
-        "cache_read_input_tokens": 2895358,
-        "cache_creation_input_tokens": 182418
+        "input_tokens": 44,
+        "output_tokens": 40855,
+        "cache_read_input_tokens": 3729981,
+        "cache_creation_input_tokens": 196353
       },
-      "peak_context_tokens": 203969
+      "peak_context_tokens": 217904
     }
   ],
   "log": {
-    "sha256": "f28b1eb00849382af5d954454aecc1c02850677d0b741f0630bb68e90cdfb49e",
-    "bytes": 20045232,
-    "lines": 16427,
+    "sha256": "60566494b623ade2ea5a7c41b15a01d81e59e17de0e3259771da6c4a799724a0",
+    "bytes": 20091115,
+    "lines": 16460,
     "gzip_bytes": null,
-    "cutId": "756476532b129d781f889c14f0309d99e82de7e11e28a779727e1a944ff19af7",
+    "cutId": "774e9fde1001b44f5830e104aa37a4d8f1266a0413d9ea98e8aca24b57c1bd31",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1847,6 +1847,14 @@
       "summary": "Send every review ended early to its author, and check old tickets",
       "body": "in-r's review of the first commit found three faults, each recorded with a guard that fails on that commit.\n\nThe queue skips the author's final pass after a review that only wrote notes. That is the state of proof-01's round 1, so its landing would have started right after the review was ended. A review that a person ended early now always goes to its author.\n\nA review could be ended although none of its finished rounds had made a commit, because a commit of the stopped round was taken for one. The rounds' own events now decide.\n\nA start ticket from before the stop, for a run with another name, could still have started the flagged session. The launch now checks the session and the review in the input that it launches, from the same read of the queue as its other checks.\n\nThe unit tests are split up and take 0.2 s together, so every commit runs them. Tested on made-up queues only. The quick tests pass, with both new end-to-end tests. Other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f28b1eb00849382af5d954454aecc1c02850677d0b741f0630bb68e90cdfb49e"
+    },
+    {
+      "change_id": "uwsszvpwynumuvukyrwzlsrrspvrlytm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the trial run of ending a review store nothing",
+      "body": "With a commit writer, release NAME --end-review --dry-run looked up the brief as a launch does. That lookup makes up for gaps: it stores the brief's text again or records its approval. in-r found it with a stand-in writer. The trial run now only reads, and refuses with the name of what is missing. The command itself asks the same way, so both give the same answer.\n\nThe fault is recorded with a guard that fails on the first commit of this series. The records of the three earlier faults name their fix. Made-up queues only. The quick tests pass, other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "60566494b623ade2ea5a7c41b15a01d81e59e17de0e3259771da6c4a799724a0"
     }
   ],
   "logs": {
@@ -3134,6 +3142,15 @@
       "lines": 16427,
       "gzip_bytes": null,
       "cutId": "756476532b129d781f889c14f0309d99e82de7e11e28a779727e1a944ff19af7",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "60566494b623ade2ea5a7c41b15a01d81e59e17de0e3259771da6c4a799724a0": {
+      "url": null,
+      "bytes": 20091115,
+      "lines": 16460,
+      "gzip_bytes": null,
+      "cutId": "774e9fde1001b44f5830e104aa37a4d8f1266a0413d9ea98e8aca24b57c1bd31",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

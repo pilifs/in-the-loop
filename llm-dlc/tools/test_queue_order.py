@@ -366,6 +366,32 @@ class EndedReview(QueueFile):
             else:
                 self.cannot("no round that it finished made a commit")
 
+    # guards: esc-785c1f015d844705b0e278ed63bd3628
+    def test_a_trial_run_stores_nothing_with_the_writer_either(self):
+        import hashlib
+        from factory.briefs import writer_runs
+        text, folder = b"# First\n", self.root / "run-inputs"
+        (self.root / "first-copy.md").write_bytes(text)
+        folder.mkdir()
+        digest, chosen = hashlib.sha256(text).hexdigest(), {"command": None, "generation": 0}
+        ledger = SimpleNamespace(selected=lambda group: chosen, command=lambda _: {"payload": {"digest": digest}}, issue=mock.Mock(side_effect=AssertionError("it wrote")))
+        self.writer.return_value = SimpleNamespace(directory=folder.parent, ledger=lambda: contextlib.nullcontext(ledger))
+        self.enterContext(mock.patch.object(writer_runs, "_finished_review", lambda *a: {"initialHead": self.BASE, "brief": a[-1]}))
+        data = self.data()
+        data["deadLetter"][0]["copy"] = "first-copy.md"
+        for approved, stored, command, why in (({"digest": digest}, False, None, "the text of its approved brief is missing"), (None, False, None, "approval of its brief is not on record"),
+                                               (None, False, "approved", None), ({"digest": digest}, True, None, None)):
+            data["deadLetter"][0].update(approvedBrief=approved) if approved else data["deadLetter"][0].pop("approvedBrief", None)
+            chosen["command"] = command
+            if stored:
+                (folder / digest).write_bytes(text)
+            before = sorted(folder.iterdir())
+            if why:
+                self.cannot(why, data)
+            else:
+                self.assertEqual(queue.stopped_review(self.root, data, data["deadLetter"][0])["finished"], 1)
+            self.assertEqual(sorted(folder.iterdir()), before)
+
     def test_the_record_says_for_good_what_happened_and_it_can_be_taken_back(self):
         self.person, before = True, self.data()
         out = self.run_queue(*self.END)

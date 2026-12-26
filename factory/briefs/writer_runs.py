@@ -340,12 +340,28 @@ def _finished_review(ledger, root, entry, workspace, generation, brief):
     return {**origin, "reviewReceipt": selected["answer"]["id"], "reviewStart": prior["head"], "initialHead": start}
 
 
-def check_finished_review(authority, root, entry):
-    """A skip or advisory failure needs the same predecessor receipts as a final launch."""
+def _recorded_brief(authority, ledger, entry):
+    """What `brief_at` gives for a brief on record. It stores nothing and refuses where `brief_at` would make up for a gap."""
+    if not entry.get("copy"):
+        return None
+    if selected := entry.get("approvedBrief"):
+        if not (authority.directory / "run-inputs" / selected["digest"]).is_file():
+            raise WriterError("the text of its approved brief is missing")
+        retained_input(authority, selected["digest"])
+        return selected
+    if not (command := ledger.selected("brief/" + entry["name"])["command"]):
+        raise WriterError("the approval of its brief is not on record")
+    return ledger.command(command)["payload"]
+
+
+def check_finished_review(authority, root, entry, *, look_only=False):
+    """A skip or advisory failure needs the same predecessor receipts as a final launch. LOOK_ONLY stores nothing."""
     generation = entry.get("generation") or 0
-    brief = brief_at(authority, root, entry, generation)
+    brief = None if look_only else brief_at(authority, root, entry, generation)
     workspace = Run(root, entry["runs"]["domain"]).read().get("workspace")
     with authority.ledger() as ledger:
+        if look_only:
+            brief = _recorded_brief(authority, ledger, entry)
         return _finished_review(ledger, root, entry, workspace, generation, brief)["initialHead"]
 
 
