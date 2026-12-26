@@ -77,3 +77,25 @@ only reports since the start count. Four made-up pairs of steps on `767597632e2d
 No result in this repository is affected. Of 433 steps that were counted by their reports, 96 came after another such step
 of the same job, always with reports in another folder. This machine doesn't need the margin either. Of 20,000 files that were
 written right after the clock was read, four had an earlier time, by less than a millisecond.
+
+## Home of a release match
+
+[VF-133](../../verification/findings.md#vf-133-setuppy-released-looks-for-the-git-mirror-under-the-jobs-empty-home-so-a-released-inputs-fallback-cannot-run)
+was seen in use on 14 December. A setup fell back to released jars, and all eight match jobs ended in under a second. The runner
+had given the step an empty home, and Git found no mirror there. Two tests cover the rule for the step and the match itself.
+Neither goes through the runner's choice of a home.
+
+`jobs/test_setup.py::WhatThePinJobFinds.test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one`
+connects them. It takes the row that a setup generates, sends it through the runner's step loop, looks into the step's real box
+and runs the match with the home that it finds there.
+
+| Code | Home of the generated match | Outcome |
+|---|---|---|
+| `2d2ec22de2be`, 14 December | Empty | Git ends with 128, as in the finding |
+| `28020cf491b1`, 15 December, the fix | The runner's | The release matches |
+| Today | The runner's | The release matches |
+
+The first row is exactly the code of the failed jobs. Their results hold its digest, `1cc34a2bf9ee`. An ordinary task and a row
+for another case still get an empty home, and a home that the job names changes nothing.
+
+The two earlier tests last took 0.5 and 1 s. The quick run leaves them out, so they did not run in this round.

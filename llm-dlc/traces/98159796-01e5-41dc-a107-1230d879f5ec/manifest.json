@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:10:10.877Z",
-  "duration_seconds": 415827,
+  "ended": "2026-12-26T16:13:45.935Z",
+  "duration_seconds": 416042,
   "stats": {
     "turns": 127,
-    "api_calls": 3564,
-    "tool_calls": 5595,
-    "tool_errors": 74,
+    "api_calls": 3574,
+    "tool_calls": 5606,
+    "tool_errors": 75,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7358,
-      "output_tokens": 7927359,
-      "cache_read_input_tokens": 1198755265,
-      "cache_creation_input_tokens": 24473240
+      "input_tokens": 7378,
+      "output_tokens": 7943454,
+      "cache_read_input_tokens": 1201364388,
+      "cache_creation_input_tokens": 24504287
     }
   },
   "tools": {
-    "Bash": 5422,
+    "Bash": 5433,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:10:10.877Z",
+      "ended": "2026-12-26T16:13:45.935Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 80,
-        "output_tokens": 37861,
-        "cache_read_input_tokens": 7401617,
-        "cache_creation_input_tokens": 224904
+        "input_tokens": 100,
+        "output_tokens": 53956,
+        "cache_read_input_tokens": 10010740,
+        "cache_creation_input_tokens": 255951
       },
-      "peak_context_tokens": 246455
+      "peak_context_tokens": 277502
     }
   ],
   "log": {
-    "sha256": "8b52bd2fb3da8579e4418773a27f81ea6bd848b137f0a1e2285b0d88214253b4",
-    "bytes": 51679520,
-    "lines": 43174,
+    "sha256": "a001b9e3e53bb88fda01f77d87053f10dcb0ac6ed227eb452fa181fa23172cfe",
+    "bytes": 51772317,
+    "lines": 43259,
     "gzip_bytes": null,
-    "cutId": "bfc2f13349a420aea6f6b47f3667e673edf12a1524ee4a113084833d25509c90",
+    "cutId": "5a5b5df3abaee91a3e21b40c97b65af1acd8bea9051ff9631a5a6d5df883904e",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3132,6 +3132,14 @@
       "summary": "Hold the composed lock to the mirror entry that the pin job wrote",
       "body": "The guard for the first pin of a shallow mirror (VF-150) asked only whether the composed lock was readable. A lock without that entry is readable too, so a composer that dropped or rewrote it would have passed. The test now expects the pin job's own entry in the lock, and another word in it has to be refused. Without jsonschema it is skipped, because the reader then checks no words at all.\n\nThe reviewer found this. The test still fails at aca4df77ca7b and passes at da185afa0a32. A composer that drops the entry, one that rewrites it and a reader without the schema are each noticed in a copy. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8b52bd2fb3da8579e4418773a27f81ea6bd848b137f0a1e2285b0d88214253b4"
+    },
+    {
+      "change_id": "yxyzpnnrtxnkruoxmnxzptvuzxlsnuwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow a release match from the setup's row to the mirror it reads",
+      "body": "On 14 December a setup fell back to released jars, and all eight match jobs ended in under a second (VF-133). The runner had given the step an empty home, so Git found no mirror there. The two tests that came with the fix check the rule for the step and the match itself, and neither goes through the runner's choice of a home.\n\nA quick test now does. It takes the row that a setup generates, sends it through the runner's step loop, looks into the step's real box and runs the match with the home that it finds. An ordinary task and a row for another case still find an empty home. On the code of the failed jobs the test ends as they did, with Git's exit code 128. Their results name that code by its digest. It passes on the fix 28020cf491b1.\n\nThe defect has a record now, esc-76957f5e1d654eaa966e70b12e7606eb. The record also says that the two earlier tests are left out of the quick run, so they did not run here.\n\nVerified by the quick run and by nine faults planted one at a time in a copy. The new test noticed all nine, and the quick tests from before noticed one. No product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a001b9e3e53bb88fda01f77d87053f10dcb0ac6ed227eb452fa181fa23172cfe"
     }
   ],
   "logs": {
@@ -4923,6 +4931,15 @@
       "lines": 43174,
       "gzip_bytes": null,
       "cutId": "bfc2f13349a420aea6f6b47f3667e673edf12a1524ee4a113084833d25509c90",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a001b9e3e53bb88fda01f77d87053f10dcb0ac6ed227eb452fa181fa23172cfe": {
+      "url": null,
+      "bytes": 51772317,
+      "lines": 43259,
+      "gzip_bytes": null,
+      "cutId": "5a5b5df3abaee91a3e21b40c97b65af1acd8bea9051ff9631a5a6d5df883904e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

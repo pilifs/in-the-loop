@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,7 @@ import test_formats  # noqa: E402
 import test_readiness  # noqa: E402
 from test_formats import Repo  # noqa: E402
 from test_readiness import BUILD, Quiet  # noqa: E402
+from test_runner_rules import run_steps  # noqa: E402
 
 del test_formats, test_readiness   # their tests are their own: only the helpers are used here
 
@@ -1402,6 +1404,58 @@ class WhatThePinJobFinds(Fixture):
         self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "name": "other"}))
         self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "run": rel_step["run"].replace("made-up/released-S48.json", "other/released-S48.json")}))
         self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "run": rel_step["run"].replace("verification/setups/made-up/request.json", "verification/setups/../made-up/request.json")}))
+
+    # guards: esc-76957f5e1d654eaa966e70b12e7606eb
+    @cost("tool")
+    def test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one(self):
+        """VF-133: the match ran in the job's empty home, where git found no mirror, and ended before it compared anything.
+        From the generated row through the runner's step loop to the match itself, which is called in this process with the
+        environment that the runner gives it and the home that a process in its box finds."""
+        import pipeline
+        if not (box := sandbox.prefix()) or subprocess.run([*box, "true"], capture_output=True).returncode:
+            self.skipTest("this host cannot take a step's network away (bubblewrap)")
+        releases = self.dir / "releases"
+        releases.mkdir()
+        with zipfile.ZipFile(releases / "sources.jar", "w") as z:
+            z.writestr("a/B.java", "class B { int answer() { return 42; } }\n")
+        (releases / "classes.jar").write_bytes(b"the released classes\n")
+        asked = self.request(sources=[{"name": "made-up", "mirror": "~/mirrors/made-up.git"}])
+        asked["cases"][0]["released"] = {"candidates": [{"coordinates": "g:made-up:1.1", "sources": str(releases / "sources.jar"), "jar": str(releases / "classes.jar")}]}
+        where = "verification/setups/made-up/request.json"
+
+        def match(**over):
+            """The generated row, with fields changed: whose program ran, the home it had and whether that was empty, what it
+            found (the release that matches, or where git saw no mirror), what it first told the storage volume that it reads, and how the step ended."""
+            def play(command, cwd, env, box):
+                program, _, arguments = command.partition("jobs/setup.py ")
+                home, *there = subprocess.run([*box, "sh", "-c", "echo ~; ls -A ~"], env=env, check=True, capture_output=True, text=True).stdout.splitlines()
+                seen.update(program=program, home=home, empty=not there)
+                with unittest.mock.patch.dict(os.environ, {**env, "HOME": home}, clear=True), contextlib.chdir(cwd), contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        code = setup.main(shlex.split(arguments))
+                        seen["found"] = [e["coordinates"] for e in json.loads(Path(where).with_name("released-S48.json").read_text())["entries"]]
+                        return code
+                    except subprocess.CalledProcessError as error:
+                        seen["found"] = (error.returncode, error.cmd[error.cmd.index("-C") + 1])
+                        return 1
+            seen, folder = {}, Path(tempfile.mkdtemp(dir=self.dir))
+            setup.write_json(folder / "work" / where, asked)
+            with unittest.mock.patch.dict(os.environ, {"HOME": str(self.dir)}), unittest.mock.patch.object(setup.storage, "configured") as volume:
+                manifest = setup.pin_manifest(asked, where)
+                row, = (r["override"] for r in manifest["rows"] if r["row"] == "released-S48")
+                step, = run_steps({**manifest["template"], **row, **over}, folder, play, storageLease="a lease", alone=folder / "box")
+            declared = [call.args[0] for call in volume.return_value.declared_read.call_args_list][:1]
+            return {**seen, "declared": declared, "status": step["status"]}
+
+        # The runner's own program in the runner's own home. One that the job names doesn't count.
+        self.assertEqual(match(environment={"network": "none", "variables": {"HOME": "/named/by/the/job"}}),
+                         {"program": f"{sys.executable} -I {pipeline.CODE}/", "home": str(self.dir), "empty": False, "found": ["g:made-up:1.1"],
+                          "declared": ["~/mirrors/made-up.git"], "status": "passed"})
+        # An ordinary task and a row for another case keep the empty home. Git ends with 128 there, as it did in the finding.
+        for over in ({"purpose": "build"}, {"case": "S49"}):
+            with self.subTest(over):
+                self.assertEqual(match(**over), {"program": "python3 ", "home": "/run/itl-home", "empty": True, "found": (128, "/run/itl-home/mirrors/made-up.git"),
+                                                 "declared": [], "status": "failed"})
 
     @cost("tool")
     def test_released_enforces_declared_read_when_storage_volume_is_active(self):
