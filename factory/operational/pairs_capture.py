@@ -36,9 +36,9 @@ def capture(work, authority, repository, previous=None, *, pause=None):
     when it has already grown past the old sequence. Other kinds can follow
     the last pair event. Never skip past the event we can actually check.
 
-    Without a writer observation the result is an unfinished prefix. Both an
-    earlier position and an unfinished prefix go on while the journal grows.
-    Only a journal that no longer holds what was read makes them start over.
+    A move within this attempt can keep immutable events. Without a writer
+    observation the result has no head, so it cannot supply a board. The
+    child records the current position separately for the next attempt.
     """
     last = previous.events[-1:] if previous else ()
     known = len(previous.events) if previous else 0
@@ -114,6 +114,11 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
             # same sequence, but installs a fresh directory. Pin the inode
             # across requests so even inode reuse cannot disguise a restore.
             home = pairs_policy.journal_home(cfg, access.work)
+            work = itl_work.Work(root, timeout=5, attempts=1)
+
+            def position():
+                return evidence.ask(work, [{"status": {}}])[:2]
+
             starting = directory is None
             if starting:
                 directory = os.open(home, os.O_DIRECTORY | os.O_PATH | os.O_NOFOLLOW)
@@ -121,9 +126,8 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
                     files = pairs_checkpoint.identity(directory)
                     origin = key([files, selection()])
                     code = pairs_checkpoint.implementation()
-                    previous = pairs_checkpoint.resume(checkpoint, access.work, origin, code=code)
+                    previous = pairs_checkpoint.resume(checkpoint, access.work, origin, code=code, position=position)
             evidence.require(os.path.samestat(os.fstat(directory), home.lstat()))
-            work = itl_work.Work(root, timeout=5, attempts=1)
             authority = evidence.LocalAuthority(root)
             try:
                 cut, line = capture(work, authority, access.work, previous, pause=pause)
@@ -142,7 +146,10 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
                 evidence.require(pairs_checkpoint.identity(directory) == files)
                 if starting or line is None:
                     evidence.require(code == pairs_checkpoint.implementation())
-                pairs_checkpoint.send(checkpoint, origin, previous, cut, partial_code=code if line is None else None)
+                if line is None:
+                    pairs_checkpoint.send(checkpoint, origin, previous, cut, partial_code=code, target=position())
+                else:
+                    pairs_checkpoint.send(checkpoint, origin, previous, cut)
             os.ftruncate(target, 0)
             if line is None:
                 # The parent will start a fresh child with the committed prefix.

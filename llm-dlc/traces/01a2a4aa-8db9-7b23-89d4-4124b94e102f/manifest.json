@@ -12,33 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T17:36:48.625Z",
-  "duration_seconds": 247552,
+  "ended": "2026-12-26T18:10:49.016Z",
+  "duration_seconds": 249592,
   "stats": {
     "turns": 47,
-    "api_calls": 3060,
-    "tool_calls": 5280,
+    "api_calls": 3163,
+    "tool_calls": 5467,
     "tool_errors": 81,
-    "compactions": 8,
-    "peak_context_tokens": 550114,
+    "compactions": 9,
+    "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4745153,
-      "output_tokens": 962305,
-      "cache_read_input_tokens": 823284003,
+      "input_tokens": 4858247,
+      "output_tokens": 987540,
+      "cache_read_input_tokens": 841233187,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2644,
-    "Bash": 2254,
-    "apply_patch": 184,
-    "followup_task": 79,
-    "send_message": 70,
+    "exec": 2736,
+    "Bash": 2335,
+    "apply_patch": 190,
+    "followup_task": 82,
+    "send_message": 71,
     "spawn_agent": 32,
+    "list_agents": 6,
+    "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
-    "list_agents": 4,
-    "request_user_input_async": 4
+    "wait_agent": 1
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
@@ -117,10 +118,14 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-q41-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-6fda19d16b7d46c79d1c02404924b977.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-restart.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
@@ -291,24 +296,38 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T17:36:48.625Z",
+      "ended": "2026-12-26T17:49:16.344Z",
       "turns": 6,
-      "api_calls": 522,
+      "api_calls": 544,
       "usage": {
-        "input_tokens": 903987,
-        "output_tokens": 164650,
-        "cache_read_input_tokens": 161284418,
+        "input_tokens": 913882,
+        "output_tokens": 174190,
+        "cache_read_input_tokens": 173287669,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 540541
+      "peak_context_tokens": 550161
+    },
+    {
+      "index": 9,
+      "started": "2026-12-26T17:49:16.367Z",
+      "ended": "2026-12-26T18:10:49.016Z",
+      "turns": 0,
+      "api_calls": 81,
+      "usage": {
+        "input_tokens": 103199,
+        "output_tokens": 15695,
+        "cache_read_input_tokens": 5945933,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 105326
     }
   ],
   "log": {
-    "sha256": "a6d30588bf6189c1e1df6783cbba6d97bf038f44d434e18ca476bbbc491022fb",
-    "bytes": 31154682,
-    "lines": 24423,
+    "sha256": "ca4f331fdb8b10b18a476f96fef2f57e20c5664e704be9059bb7ac43928add78",
+    "bytes": 31979475,
+    "lines": 25204,
     "gzip_bytes": null,
-    "cutId": "8462098489546d0ac0e126b305a824b4379abac0efe1f0053e0e82a1a7f31925",
+    "cutId": "e9fecb456984cdfbe0e0a62b0fc99122d7411e9af35a8086464aafe949d60422",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -953,6 +972,14 @@
       "summary": "Verify recovery through kills and damage at ten times the history",
       "body": "Record the failure on a 102,510-event installation and the guarded first board after three saved positions. Check that a completed prefix still survives an unrelated code change, unlike an unfinished read. The combined series passed 227 quick test targets, 213 saved cases, guide links and inventory checks.",
       "log_sha256": "a6d30588bf6189c1e1df6783cbba6d97bf038f44d434e18ca476bbbc491022fb"
+    },
+    {
+      "change_id": "vttlpxsnwovspppuwnxppqqsnvmqvtrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restart unfinished pairs reads on changes between attempts",
+      "body": "Keep checked events through journal movement inside a bounded reading. Seal its final journal head and sequence separately from the last event safe to page from. Check that position before decoding an unfinished checkpoint on the next attempt. Completed checkpoints still follow new events as before.\n\nThe restart test caught reuse after a new event on the preceding revision. With the check restored, a synthetic 102,510-event history and reports every five seconds produced a complete board at 102,512 in 14.02 seconds, with no partial publication. The quick series passed 227 targets and 213 saved cases. Record an existing temporary-file cleanup issue separately.",
+      "log_sha256": "ca4f331fdb8b10b18a476f96fef2f57e20c5664e704be9059bb7ac43928add78"
     }
   ],
   "logs": {
@@ -1565,6 +1592,15 @@
       "lines": 24423,
       "gzip_bytes": null,
       "cutId": "8462098489546d0ac0e126b305a824b4379abac0efe1f0053e0e82a1a7f31925",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ca4f331fdb8b10b18a476f96fef2f57e20c5664e704be9059bb7ac43928add78": {
+      "url": null,
+      "bytes": 31979475,
+      "lines": 25204,
+      "gzip_bytes": null,
+      "cutId": "e9fecb456984cdfbe0e0a62b0fc99122d7411e9af35a8086464aafe949d60422",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
