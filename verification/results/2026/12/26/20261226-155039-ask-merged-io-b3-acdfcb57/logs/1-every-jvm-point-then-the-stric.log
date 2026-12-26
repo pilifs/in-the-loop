@@ -1,0 +1,21 @@
+B3.coded-skips    fix    want refute     jvm broken ok 15/1800 | strict refuted     4.857s 0.0.0.0,1,1.0,0,2
+B3.coded-skips-farfix    want refute     jvm broken ok 15/1848 | strict refuted     3.838s 0.0.0.0.0.0.0.0,12,1.0.3,0,5
+B3.coded-skips-steadyfix    want establish  jvm holds  ok 0/1800 | strict established 57.411s 
+B3.coded-skips-steady-farfix    want establish  jvm holds  ok 0/1848 | strict established 26.826s 
+B3.coded-takes    fix    want establish  jvm holds  ok 0/4500 | strict open        241.212s a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. The last attempt, to cover the loop
+B3.coded-takes-farfix    want establish  jvm holds  ok 0/4548 | strict open        222.486s a loop was not fully unwound with --unwind 1 (com.google.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks at pc 8; no invar
+B3.coded-history  fix    want establish  jvm holds  ok 0/18000 | strict open        240.391s a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. The last attempt, to cover the loop
+B3.coded-history-farfix    want establish  jvm holds  ok 0/18048 | strict open        240.39s a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. The last attempt, to cover the loop
+B3.coded-limits   fix    want establish  jvm holds  ok 0/5400 | strict established 183.75s 
+B3.coded-limits-farfix    want establish  jvm holds  ok 0/5448 | strict open        240.29s a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. The last attempt, to cover the loop
+B3.latin-empties  fix    want establish  jvm holds  ok 0/300 | strict established 21.741s 
+B3.latin-empties-farfix    want establish  jvm holds  ok 0/348 | strict established 2.015s 
+B3.latin-skips    fix    want establish  jvm holds  ok 0/2100 | strict established 51.359s 
+B3.latin-skips-farfix    want establish  jvm holds  ok 0/2148 | strict open        102.49s The tool's own checker's counterexample latinSkips(text=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+B3.latin-history  fix    want establish  jvm holds  ok 0/13500 | strict open        240.326s the engine did not finish within the time limit
+B3.latin-history-farfix    want establish  jvm holds  ok 0/13548 | strict open        300.385s the engine did not finish within the time limit
+B3.latin-slices   fix    want establish  jvm holds  ok 0/1200 | strict established 24.231s 
+B3.latin-slices-farfix    want establish  jvm holds  ok 0/1248 | strict open        16.578s The tool's own checker's counterexample latinSlices(text=[-1, -1, 0, 0], room=2, pace=[], p=3, into=['翿', '\u0000', '\u0000'], off=1, len=2, cell=0) d
+B3.control        fix    want establish  jvm holds  ok 0/1 | strict established 0.11s 
+B3.false          fix    want refute     jvm broken ok 1/1 | strict refuted     2.699s 9
+705 s in all, /srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-io-b3-acdfcb57/20261226-155039-ask-merged-io-b3-acdfcb57.001.7e10c2/work/verification/experiments/proof-03-stateful-io/runs/merged
