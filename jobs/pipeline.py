@@ -119,6 +119,8 @@ import storage
 import storage_cli
 import storage_review
 import storage_capacity
+import claim_owner
+import staged_workspaces
 import source_grants
 import project_inputs
 import step_tools
@@ -440,7 +442,7 @@ def runner_record(state, pid):
         said = json.loads((Path(state) / "runner.json").read_text())
     except (OSError, ValueError):
         return None
-    return said if pid and said.get("pid") == pid else None
+    return said if pid and isinstance(said, dict) and said.get("pid") == pid else None
 
 
 def starting_checkout():
@@ -2110,6 +2112,9 @@ class Runner:
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
         self.stopping = False
         self.told_elsewhere = set()
+        self.staging_missing = {}
+        self.staging_holds = {}
+        self.shared_lock = None
         self.told_broken = {}  # what was said of a file of the queue that is no job, by the id its path gives
         # The free-disk floor (disk_look): since when admission is held for disk and by which job, what was said of
         # each job, and how many admissions were reported or deferred, for `status`.
@@ -2121,7 +2126,16 @@ class Runner:
 
     # Claims keep two runners on the same state directory from taking the same job.
     def claim(self, job_id, resources=None, *, assignment=None):
-        claim = dict(pid=os.getpid(), host=socket.gethostname(), at=iso(now()), generation=uuid.uuid4().hex)
+        if getattr(self, "shared_lock", None) is not None:
+            # An inaccessible workspace can then be bounded by what could have run there.
+            try:
+                staged_workspaces.reserve(Path(self.shared_lock.name).parent, ROOT, job_id)
+            except (ValueError, OSError) as exc:
+                self.shared_lock.staging_ready = False
+                print(f"note  {job_id}: cannot reserve space in the staging index: {exc}. Admission held", flush=True)
+                return False
+        claim = dict(pid=os.getpid(), host=socket.gethostname(), at=iso(now()), generation=uuid.uuid4().hex,
+                     processIdentity=claim_owner.identity(os.getpid()))
         if resources:
             claim["resources"] = resources
         if assignment:
@@ -2140,21 +2154,23 @@ class Runner:
             self._release_dead_owners()
 
     def _release_dead_owners(self):
+        self.uncertain_claims = False
         for path in (self.state / "claims").iterdir():
             try:
                 claim = json.loads(path.read_text())
-                if claim.get("host") == socket.gethostname():
-                    os.kill(claim["pid"], 0)
-            except ProcessLookupError:
-                print(f"note  {path.name}: claimed by a runner that is gone (pid {claim.get('pid')}); released")
-                path.unlink(missing_ok=True)
+                owner = claim_owner.claim(claim)
+                if owner.alive is False:
+                    path.unlink(missing_ok=True)
+                    print(f"note  {path.name}: claimed by a runner that is gone (pid {claim['pid']}, {owner.reason}); released")
+                elif owner.alive is None:
+                    self.uncertain_claims = True
             except (ValueError, OSError):
-                pass
+                self.uncertain_claims = True
 
     def done_ids(self):
         # A job the runner was stopped in the middle of counts as not run, and runs again.
-        done = {p.name for p in (self.state / "results").iterdir() if (p / "result.json").exists()
-                and json.loads((p / "result.json").read_text()).get("status") != "cancelled"}
+        local = staged_workspaces.scan(self.state)
+        done = {name for name, row in (local or {}).items() if row is not None}
         done |= set(layout.results(ROOT))
         # A result committed on a head this working copy isn't on: done all the same, and said once, since it is
         # missing here until that commit is merged.
@@ -2166,17 +2182,24 @@ class Runner:
             done.add(job_id)
         # A result staged in another workspace of this repository and not collected there yet: done as well. Its
         # collect is made there, and running the job here would give it a second result.
-        self.staged_away = (workspace_elsewhere() or {}).get("finished") or {}
+        there = workspace_elsewhere()
+        self.staged_away = (there or {}).get("finished") or {}
         for job_id, row in sorted(self.staged_away.items()):
             if job_id not in done and job_id not in self.told_elsewhere:
                 self.told_elsewhere.add(job_id)
                 print(f"note  {job_id}: its result is staged in the workspace {row.get('root') or 'of another runner'} and not collected "
                       f"there yet; not run again. A collect in that workspace brings it", flush=True)
             done.add(job_id)
+        self.staging_missing = staged_workspaces.unresolved(there, done, local, ROOT)
         return done
 
     def pending(self, revs, wanted=None, min_priority=None):
         """The jobs to run from these commits (queue_revs), in priority order; the priorities are the first commit's."""
+        if getattr(self, "uncertain_claims", False):
+            with assembly_capacity.locked(self.state):
+                self._release_dead_owners()
+        if getattr(self, "shared_lock", None) is not None and not self.shared_lock.staging_ready:
+            keep_staged_pointers(self.shared_lock, self.state)
         done, claimed = self.done_ids(), {p.name for p in (self.state / "claims").iterdir()}
         self.scan_claims = claimed    # Already read for this scan. A finishing worker can release one before the pass is recorded.
         priorities = load_priorities(revs[0])
@@ -2184,6 +2207,13 @@ class Runner:
         broken = []
         found = queued_jobs(revs, lambda job_id: not settled(job_id), broken)
         self.specs = {job.get("id") or Path(path).stem: job for job, path, _ in found}    # every job's file as this scan read it
+        held = staged_workspaces.holds(getattr(self, "staging_missing", {}), self.specs)
+        if getattr(self, "shared_lock", None) is not None and not self.shared_lock.staging_ready:
+            held = dict.fromkeys(self.specs, self.shared_lock.name)
+        for root in sorted(set(held.values()) - set(getattr(self, "staging_holds", {}).values())):
+            print(f"note  {staging_reason(root)}", flush=True)
+        self.staging_holds = held
+        done.update(held)
         for item in invalid_files(broken, self.specs):
             if self.told_broken.get(item["id"]) != item["problem"]:     # said once, not at every scan
                 self.told_broken[item["id"]] = item["problem"]
@@ -3316,12 +3346,28 @@ def nudge_time(state):
         return 0
 
 
+def runner_process(state, pid):
+    if not claim_owner.valid_pid(pid):
+        return False
+    record = runner_record(state, pid)
+    if record:
+        owner = claim_owner.check(pid, record.get("host"), record.get("startedAt"), record.get("processIdentity", ...))
+        if owner.alive is not None:
+            return owner.alive
+    # Older locks do not always have a runner record. A status command is not a runner.
+    try:
+        words = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        return any(arg.rsplit(b"/", 1)[-1] == b"pipeline.py" and nxt == b"run" for arg, nxt in zip(words, words[1:]))
+    except OSError:
+        return False
+
+
 def runner_pid(state):
     """The pid of the runner at work on this state directory, or None. Read from what the runner wrote into its lock
     file, not by trying the lock: a lock taken to look would turn away a runner starting at that moment."""
     try:
         pid = int((state / "runner.lock").read_text().strip() or 0)
-        if pid and b"pipeline.py" in Path(f"/proc/{pid}/cmdline").read_bytes():
+        if runner_process(state, pid):
             return pid
     except (OSError, ValueError):
         pass
@@ -3484,20 +3530,28 @@ def cmd_wait(args):
     state = load_config(args)["runner"]["state_dir"]
     start = time.monotonic()
     while True:
-        ready, pid = uncollected(state), runner_pid(state)
+        local = staged_workspaces.scan(state, optional=True)
+        ready = sorted(k for k, row in (local or {}).items() if row is not None)
+        pid = runner_pid(state)
         # A result can be read before the runner releases its claim. Count each job once.
         claims = len({p.name for p in (state / "claims").iterdir()}.difference(ready)) if (state / "claims").exists() else 0
-        other = None if pid else runner_elsewhere()
+        there = workspace_elsewhere()
+        other = {k: there[k] for k in ("pid", "root", "running")} if not pid and there and there["pid"] else None
+        missing = staged_workspaces.unresolved(there, set(ready), local, ROOT)
         at_work = f"the runner (pid {pid}) is at work, {claims} job(s) running" if pid else "no runner is at work" + (
             f" here (the runner of {other['root']}, pid {other['pid']}, is: what it finishes is collected there)" if other else "")
         # As data for whoever waits by program: the outcome is one word, and the exit code goes with it.
         said = lambda outcome: print(json.dumps({"schema": "itl-job-wait/v1", "outcome": outcome, "finished": ready,
+                                                 **({"stagingUnreadable": missing} if missing else {}),
                                                  "runner": {"pid": pid, "atWork": bool(pid), "elsewhere": other}, "running": claims}))
         if ready:
             said("finished") if args.json else print(f"finished, not collected: {' '.join(ready)}\n{at_work}")
             return 0
         # A runner started a moment ago may not have written its pid yet.
         if not pid and time.monotonic() - start >= min(5, args.timeout):
+            if missing:
+                said("unknown") if args.json else print(staging_reason(staged_workspaces.locations(missing)))
+                return 4
             said("no-runner") if args.json else print(f"{at_work}, and nothing waits to be collected")
             return 0
         if time.monotonic() - start >= args.timeout:
@@ -3526,35 +3580,33 @@ def repo_store(root: Path = None) -> Path | None:
 
 
 COLLECT_THROUGH = "verification-collect-through"  # shared, advisory wake for cross-workspace waits
-STAGED_ELSEWHERE = "verification-staged.json"   # in the shared store, beside the lock: see carried_workspaces
+STAGED_ELSEWHERE = staged_workspaces.ROOTS
 
 
 def staged_results(root):
-    """The results staged in a workspace's state and not collected, by job id, each with its status, summary and
-    end (a cancelled one runs again, and is none). None when that state cannot be read."""
-    try:
-        finished = {}
-        for path in sorted((Path(root) / "verification" / ".state" / "results").iterdir()):
-            try:
-                result = json.loads((path / "result.json").read_text())
-            except (OSError, ValueError):
-                continue        # not written yet
-            if result.get("status") != "cancelled":     # a cancelled job runs again: it is not a result to collect
-                finished[path.name] = {k: result.get(k) for k in ("status", "summary", "finishedAt")}
-        return finished
-    except OSError:
-        return None
+    """The default state's receipts, including an explicit unknown for an unreadable one."""
+    return staged_workspaces.scan(staged_workspaces.state_for(root))
 
 
 def carried_workspaces(store):
-    """The workspaces of this repository, beside the one the lock names, where results are staged and not
-    collected. The lock names one workspace, the last whose runner started; a runner that starts in another one
-    takes the lock, and what the first left staged would then be known to nobody here: the view would say queued,
-    and the new runner would run the job a second time. So the runner that takes the lock keeps the way to it."""
+    """The legacy root list and the index agree after a completed handover."""
+    last = staged_workspaces.named(store)
+    return [Path(root) for root in staged_workspaces.entries(store) if not last or root != last[1]]
+
+
+def staging_reason(where):
+    return (f"cannot read staged results from {where}. Holding possible duplicates until access returns. "
+            "Only a person can give up a retained workspace with pipeline.py forget-staged")
+
+
+def keep_staged_pointers(lock, state):
+    lock.staging_ready = False
     try:
-        return [Path(r) for r in json.loads((store / STAGED_ELSEWHERE).read_text())["roots"] if isinstance(r, str)]
-    except (OSError, ValueError, KeyError, TypeError):
-        return []
+        staged_workspaces.handover(Path(lock.name).parent, ROOT, state, lock)
+        lock.staging_ready = True
+    except (OSError, ValueError) as error:
+        # Keep the previous lock text and both pointer files on read errors. Retry at the next scan.
+        print(f"note  staging index unavailable at {Path(lock.name).parent}: {error}. Admission held", flush=True)
 
 
 def take_repo_lock(state: Path):
@@ -3573,68 +3625,52 @@ def take_repo_lock(state: Path):
         holder = lock.read().strip() or "another workspace"
         sys.exit(f"another workspace's runner is at work in this repository ({holder}): run the queue from there, "
                  f"or stop that runner first; a runner per repository, since two run the same jobs")
-    # The workspace the lock named until now, and the ones carried before it: each is kept for as long as it holds
-    # a staged result nobody collected, since this runner must not run those jobs again and a view must find them.
-    lock.seek(0)
-    said = re.fullmatch(r"pid (\d+), (.+)", lock.read().strip())
-    keep = []
-    for root in [*([Path(said.group(2))] if said else []), *carried_workspaces(store)]:
-        if root.resolve() != ROOT.resolve() and str(root) not in keep and staged_results(root):
-            keep.append(str(root))
-    if keep:
-        partial = store / (STAGED_ELSEWHERE + ".partial")
-        partial.write_text(json.dumps({"roots": keep}) + "\n")
-        os.replace(partial, store / STAGED_ELSEWHERE)
-    else:
-        (store / STAGED_ELSEWHERE).unlink(missing_ok=True)
-    lock.truncate(0)
-    lock.write(f"pid {os.getpid()}, {ROOT}\n")
-    lock.flush()
+    keep_staged_pointers(lock, state)
     return lock
 
 
 def workspace_elsewhere():
-    """The other workspace of this repository whose runner ran last, read from the lock all its workspaces share
-    (VF-051; read, never taken), with what its state says of jobs: `pid`, its runner's while it is at work and None
-    once it has ended; `running`, the jobs that runner has claimed; `finished`, the results staged there and not
-    collected, each with its status. None when the lock names no workspace, or this one. An agent that submits from
-    a workspace is in this case all the time: the runner that runs its jobs is the watcher's, in the default
-    workspace, and without this its job reads as `queued` with no runner at work while it runs there, and again
-    between its end and the collect. `running` and `finished` are None when that workspace keeps its state somewhere
-    other than the default place: what it runs is then not seen, and that is said."""
+    """Use one snapshot for the runner and the view. An unread pointer file cannot certify an empty queue."""
     store = repo_store()
     if store is None:
         return None
-    named = None
     try:
-        said = re.fullmatch(r"pid (\d+), (.+)", (store / "verification-runner.lock").read_text().strip())
-        if said and Path(said.group(2)).resolve() != ROOT.resolve():
-            named = (int(said.group(1)), Path(said.group(2)))
-    except (OSError, ValueError):
-        pass
-    # Workspaces the lock named before, which still hold a staged result (carried_workspaces): each of its results
-    # says which workspace it is in. They are read whoever holds the lock now, this workspace's own runner included.
-    carried = {}
-    for root in carried_workspaces(store):
-        if root.resolve() != ROOT.resolve() and (named is None or root.resolve() != named[1].resolve()):
-            for job_id, row in (staged_results(root) or {}).items():
-                carried.setdefault(job_id, {**row, "root": str(root)})
-    if named is None:
-        return {"pid": None, "root": next(iter(carried.values()))["root"], "running": [], "finished": carried} if carried else None
-    pid, root = named
+        last, book, finished, unknown, missing = staged_workspaces.inspect(store, ROOT)
+    except (OSError, ValueError) as exc:
+        location = str(getattr(exc, "filename", None) or f"{store} ({exc})")
+        return {"pid": None, "root": location, "running": [], "finished": {},
+                "unreadable": {"workspaces": [location], "jobs": {}}}
+    pid, root, running = None, None, []
+    if last and last[1] != str(ROOT):
+        candidate, root = last
+        state = Path(book[root]["state"])
+        if runner_process(state, candidate):
+            pid = candidate
+            try:
+                running = sorted(path.name for path in (state / "claims").iterdir())
+            except OSError:
+                running = None
+    if not root and not (finished or unknown or missing):
+        return None
+    root = root or next((v["root"] for v in finished.values()), None) or next(iter(unknown.values()), None) or missing[0]
+    return {"pid": pid, "root": root, "running": running, "finished": finished,
+            **({"unreadable": {"jobs": unknown, "workspaces": missing}} if unknown or missing else {})}
+
+
+def cmd_forget_staged(args):
+    """A person retires one unreachable workspace pointer, retaining an account of the decision."""
+    if not person_at_terminal():
+        print("Only a person at their terminal may give up a staging workspace.", file=sys.stderr)
+        return 1
+    store = repo_store()
+    if store is None:
+        sys.exit("no shared repository store")
     try:
-        at_work = b"pipeline.py" in Path(f"/proc/{pid}/cmdline").read_bytes()
-    except OSError:
-        at_work = False
-    try:
-        # A claim outlives a runner that was killed, until the next one clears it: only a runner at work is running a job.
-        running = sorted(path.name for path in (root / "verification" / ".state" / "claims").iterdir()) if at_work else []
-    except OSError:
-        running = None
-    finished = staged_results(root)
-    if carried:
-        finished = {**carried, **(finished or {})}
-    return {"pid": pid if at_work else None, "root": str(root), "running": running, "finished": finished}
+        staged_workspaces.retire(store, args.workspace, args.reason, iso(now()))
+    except (OSError, ValueError) as exc:
+        sys.exit(f"cannot give up the workspace: {exc}")
+    print("Staging pointer retired. The next runner scan rechecks admission. No results were deleted.")
+    return 0
 
 
 def runner_elsewhere():
@@ -4083,7 +4119,7 @@ def cmd_run(args):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         sys.exit(f"another runner is using {runner.state}")
-    shared = take_repo_lock(runner.state)  # noqa: F841  (held until the runner exits)
+    runner.shared_lock = take_repo_lock(runner.state)  # held until the runner exits
     # Whose code this runner is: the views compare it with what a job needs and with what has landed since, and
     # each result repeats it. (A runner used to say nothing of the line it was started on.) Written before the pid
     # is: a view never finds a runner at work with no record of its own.
@@ -4092,6 +4128,7 @@ def cmd_run(args):
     began = dt.datetime.now(dt.timezone.utc)
     runner.since = began.isoformat(timespec="milliseconds")
     write_json(runner.state / "runner.json", {"schema": "itl-job-runner/v1", "pid": os.getpid(), "host": socket.gethostname(),
+                                              "processIdentity": claim_owner.identity(os.getpid()),
                                               "startedAt": iso(began.replace(microsecond=0)),
                                               "root": str(ROOT), "code": runner.code, "handover": config["runner"].get("handover", "landed")})
     lock.truncate(0)
@@ -4447,19 +4484,24 @@ def result_view(result, where, path=None):
             "collection": result.get("collected")}
 
 
-def live_claims(directory):
+def live_claims(directory, *, retain_unreadable=False):
     """Read the claim listing before the spool. A runner can finish between those reads."""
     claims = {}
     if directory.exists():
         for path in directory.iterdir():
             try:
-                claims[path.name] = json.loads(path.read_text() or "{}")
+                value = json.loads(path.read_text() or "{}")
+                claims[path.name] = value if isinstance(value, dict) else {}
             except FileNotFoundError:
                 # A released claim disappears after its result becomes visible.
                 # Still report a missing state directory or a broken link.
                 if not directory.is_dir() or path.is_symlink():
                     raise
             except ValueError:
+                claims[path.name] = {}
+            except OSError:
+                if not retain_unreadable:
+                    raise
                 claims[path.name] = {}
     return claims
 
@@ -4488,14 +4530,11 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
     rev = revs[0]
     diagnostics, available = [], {"queue": "available", "live": "available", "collected": "available", "otherHeads": "available"}
     claims, staged, has_attempts = {}, {}, set()
+    local = {}
     try:
-        claims = live_claims(state / "claims")
-        if (state / "results").exists():
-            for path in sorted((state / "results").iterdir()):
-                try:
-                    staged[path.name] = json.loads((path / "result.json").read_text())
-                except (OSError, ValueError):
-                    continue  # not written yet
+        claims = live_claims(state / "claims", retain_unreadable=True)
+        local = staged_workspaces.scan(state, full=True, optional=True)
+        staged = {key: result for key, result in (local or {}).items() if result is not None}
         # Briefings need the live attempt metadata. The local projection reads retained attempts separately.
         read_attempts = attempts.of
         if observer is None and (state / "attempts").exists():
@@ -4559,6 +4598,10 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
     priorities = (load_priorities(rev, strict=True) if observer is not None else
                   load_priorities(rev) if available["queue"] == "available" else {})
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
+    missing = staged_workspaces.unresolved(there, {*collected, *finished, *heads, *staged_away}, local, ROOT)
+    if missing:
+        available["staging"] = "unavailable: " + staged_workspaces.locations(missing)
+    staging_holds = staged_workspaces.holds(missing, specs)
     statuses = Statuses(state)
     if for_now and available["otherHeads"] == "available":
         # Use the same result locations for prerequisites as for the queue above.
@@ -4627,15 +4670,21 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
             row.update(state="finished", result=result_view(staged[job_id], "staged"))
         elif job_id in claims:
             claim = claims[job_id]
-            alive = bool(claim.get("pid")) and Path(f"/proc/{claim.get('pid')}").exists()
-            row["claim"] = {"at": claim.get("at"), "pid": claim.get("pid"), "host": claim.get("host"), "alive": alive}
-            if alive or pid or claim.get("host") != socket.gethostname():
+            owner = claim_owner.claim(claim)
+            row["claim"] = claim_view(claim, owner)
+            if owner.alive is None:
+                reason_code = "claim-uncertain"
+                row.update(state="running", why=row["claim"]["why"])
+            elif owner.alive or pid:
                 row["state"] = "running"
+            elif job_id in staging_holds:
+                reason_code = "staging-unreadable"
+                row.update(state="held", why=staging_reason(staging_holds[job_id]), stagingWorkspace=staging_holds[job_id])
             else:
                 # The runner that claimed it is gone (killed, a reboot) and none is at work: it is not running, and
                 # saying so for ever would keep every keeper waiting. The next runner clears the claim and runs it.
                 reason_code = "claim-lost"
-                row.update(state="queued", why=f"claimed by a runner that is gone (pid {claim.get('pid')}, {claim.get('at')}), with nothing "
+                row.update(state="queued", why=f"claimed by a runner that is gone (pid {claim.get('pid')}, {claim.get('at')}, {owner.reason}), with nothing "
                                                "recorded of how it ended: the next runner clears the claim and runs it again")
         elif job_id in away:
             # Claimed by the one runner of this repository, which is at work in another workspace. Its attempt and its
@@ -4653,6 +4702,9 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
         elif later := known.closed_by(job_id):
             row.update(state="superseded", closedBy=later, why=f"{later} asked again for its work and passed")
+        elif job_id in staging_holds:
+            reason_code = "staging-unreadable"
+            row.update(state="held", why=staging_reason(staging_holds[job_id]), stagingWorkspace=staging_holds[job_id])
         elif brief_source.requested(job) and not source:
             row.update(state="invalid" if brief_source.problem(job) else "waiting", why=brief_source.waiting(job))
             reason_code = "invalid-brief" if row["state"] == "invalid" else "brief-wait"
@@ -4749,10 +4801,12 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                      "why": f"its job file is no longer in {rev[:12]}", "result": result_view(staged[job_id], "staged"), "attempts": []})
     for job_id in sorted(set(claims) - seen - finished):
         claim = claims[job_id]            # at work on a job whose file is in no commit of the queue: still work, and the queue is not clear
-        if claim.get("pid") and Path(f"/proc/{claim.get('pid')}").exists():
+        owner = claim_owner.claim(claim)
+        if owner.alive is not False:
+            detail = claim_view(claim, owner)
             rows.append({"id": job_id, "title": None, "path": None, "state": "running", "attempts": [], "result": None,
-                         "why": f"claimed by a runner at work (pid {claim.get('pid')}), and its job file is not in {rev[:12]}",
-                         "claim": {"at": claim.get("at"), "pid": claim.get("pid"), "host": claim.get("host"), "alive": True}})
+                         "why": detail.get("why") or f"claimed by a runner at work (pid {claim.get('pid')}), and its job file is not in {rev[:12]}",
+                         "claim": detail})
     for item in invalid_files(diagnostics, seen):
         rows.append({"id": item["id"], "title": None, "path": item["path"], "revision": item["revision"], "state": "invalid",
                      "why": f"{item['path']} at {item['revision'][:12]}: {item['problem']}", "attempts": [], "result": None})
@@ -4863,7 +4917,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                       stagedForRelease=sorted(i for i in staged if (state / "results" / i / AWAITING_ADMISSION).is_file()))
         return report
     idle = None
-    if all(v == "available" for k, v in available.items() if k in ("queue", "live")):
+    if not missing and all(v == "available" for k, v in available.items() if k in ("queue", "live")):
         # Nothing running, nothing that could start, nothing to collect. Unknown when the queue or the state could not be read.
         idle = not any(counts.get(s) for s in ("queued", "deferred", "waiting", "running", "finished"))
     return {
@@ -4885,6 +4939,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
         "setupPermits": permits,
         **({"earlySetup": early_setup} if early_setup else {}),
         "storageWait": storage_wait,    # why no job can start as long as the proof storage isn't usable, or null
+        **({"stagingUnreadable": missing} if missing else {}),
         # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
         # about it since it started (null counts when none is at work here).
         "disk": disk_view(config, disk_said),
@@ -4972,9 +5027,18 @@ def submitted_note(job_id, submitted):
     return note
 
 
+def claim_view(claim, owner):
+    pid = claim.get("pid")
+    result = {"at": claim.get("at"), "pid": pid if claim_owner.valid_pid(pid) else None,
+              "host": claim.get("host"), "alive": owner.alive}
+    if owner.alive is None:
+        result["why"] = "claim retained because ownership is uncertain: " + owner.reason
+    return result
+
+
 def where_running(claim: dict) -> str:
     """Where a claimed job runs, as `status` says it on the job's line."""
-    return (f"in the runner of {claim['root']}, pid {claim.get('pid')}" if claim.get("where") else
+    return claim.get("why") or (f"in the runner of {claim['root']}, pid {claim.get('pid')}" if claim.get("where") else
             f"since {claim.get('at')}, pid {claim.get('pid')}")
 
 
@@ -5121,6 +5185,19 @@ def request_collection():
     return False
 
 
+def wait_rows_known(view, ids):
+    """A staging outage alone does not invalidate an observation of independent work."""
+    if view["idle"] is not None:
+        return True
+    if not view.get("stagingUnreadable"):
+        return False
+    sources = view["snapshot"]["views"]
+    if any(sources.get(key) != "available" for key in ("queue", "live")):
+        return False
+    known = {r["id"] for r in view["jobs"] if not r.get("stagingWorkspace")}
+    return all(job in known for job in ids)
+
+
 def wait_for_collection(args):
     import math
     if not math.isfinite(args.timeout) or args.timeout < 0:
@@ -5133,7 +5210,7 @@ def wait_for_collection(args):
             view = view_of(args)
             rows = collection_states(view, args.ids)
             states = {r["state"] for r in rows}
-            if view["idle"] is None or "unknown" in states:
+            if not wait_rows_known(view, args.ids) or "unknown" in states:
                 outcome = "unknown"
             elif states == {"collected"}:
                 outcome = "collected"
@@ -5279,6 +5356,8 @@ def batch_view(args, name):
     view = view_of(args)
     seen = batch.view(document, {job["id"]: job for job in view["jobs"]}, drain_why(view["drain"]) if view.get("drain") else None)
     seen["snapshot"], seen["idle"], seen["runner"] = view["snapshot"], view["idle"], view["runner"]
+    if view.get("stagingUnreadable"):
+        seen["rowsKnown"] = wait_rows_known(view, (row["job"] for row in seen["rows"]))
     return seen
 
 
@@ -5316,14 +5395,15 @@ def wait_for_batch(args):
     requested = None
     while True:
         seen = batch_view(args, args.batch)
+        known = seen.get("rowsKnown", seen["idle"] is not None)
         # Only a real waiter that can progress by collecting needs an early flush.
         # Use one shared timestamp. No paths or content from a sibling are trusted.
         awaits = tuple(sorted(r["job"] for r in seen["rows"] if r.get("awaitsCollect")))
-        if (awaits and awaits != requested and seen["idle"] is not None
+        if (awaits and awaits != requested and known
                 and all(r["state"] in batch.SETTLED or r.get("held") for r in seen["rows"])
                 and request_collection()):
             requested = awaits
-        outcome = "unknown" if seen["idle"] is None else "settled" if seen["settled"] else "held" if seen["allHeld"] else \
+        outcome = "unknown" if not known else "settled" if seen["settled"] else "held" if seen["allHeld"] else \
             "timeout" if time.monotonic() - start >= args.timeout else None
         if outcome:
             if args.json:
@@ -7189,6 +7269,12 @@ def main(argv=None):
     p.add_argument("--clear", action="store_true", help="drop these jobs' entries, back to their own priority")
     p.set_defaults(func=cmd_prioritize)
 
+    p = sub.add_parser("forget-staged", help="person only: retire an inaccessible workspace's staging pointer. "
+                       "Its work could run again. No result is deleted")
+    p.add_argument("workspace", metavar="ABSOLUTE_PATH", help="the exact workspace named by the view")
+    p.add_argument("--reason", required=True, help="why it is safe to stop waiting for that workspace")
+    p.set_defaults(func=cmd_forget_staged)
+
     p = sub.add_parser("nudge", help="say that the queue changed: a runner, or a loop waiting for work, looks at once")
     p.add_argument("--state-dir")
     p.add_argument("--where", action="store_true", help="print the file a nudge touches, and touch nothing")
@@ -7210,7 +7296,7 @@ def main(argv=None):
     p = sub.add_parser("wait", help="block until a job has finished and waits to be collected, or no runner is at work")
     p.add_argument("--state-dir")
     p.add_argument("--timeout", type=float, default=540, help="seconds (default 540); exit 3 when nothing happened")
-    p.add_argument("--json", action="store_true", help="say it as data (itl-job-wait/v1): outcome finished, no-runner or timeout")
+    p.add_argument("--json", action="store_true", help="say it as data (itl-job-wait/v1): finished, no-runner, timeout or unknown (exit 4)")
     wait_mode = p.add_mutually_exclusive_group()
     wait_mode.add_argument("--collected", nargs="+", metavar="ID",
                            help="wait for matching admitted receipts for all exact IDs (0), timeout (3), unknown (4), held (5)")

@@ -9,6 +9,7 @@
   "originalRun": "unknown",
   "detectingRun": "set-4 independent review",
   "head": "224688f36c1a741a3efb0dddc7fb49aaafca1baf",
+  "fix": "86591fafd605435b10f31525e69c23a0eeb08183",
   "expected": "A job with a demonstrably dead local owner becomes eligible once. An active owner or an owner on another host keeps its claim.",
   "symptom": "An unrelated process with the old owner's process number kept a job running in the view and blocked recovery across a runner restart.",
   "evidence": "llm-dlc/loops/job-recovery-set-4-results.md#a-reused-process-number",
@@ -17,9 +18,21 @@
   "miss": "missing scenario",
   "whyMissed": "The local liveness controls use either the current process or an absent number. Neither represents a different process born after the claim.",
   "lesson": "Keep the process number fixed and vary its lifetime relative to the claim when testing restart decisions.",
-  "guards": [],
-  "gap": "The view and cleanup still retain this claim. Product changes are outside the recovery test round.",
-  "owner": "Job runner maintainer",
-  "next": "Check owner identity in the view and cleanup together and agree how to handle unavailable identity evidence.",
-  "settledBy": "With one older local claim and a different process using its number, both readers permit one replacement. Live and remote claims remain intact."
+  "strategy": "job-recovery",
+  "next": "Keep claim cleanup, attempts and the keeper on the same ownership test when changing the claim format.",
+  "guards": [
+    {
+      "selector": "factory/test_dark_jobs.py::RunnerNoticeObservations.test_a_new_process_with_the_old_number_does_not_own_the_claim",
+      "strategy": "unit",
+      "claim": "A local process born after the claim cannot keep the job running. The runner can replace the claim exactly once.",
+      "control": "The live owner keeps its current claim and the keeper proposes no replacement.",
+      "demonstration": {"kind": "historical", "evidence": "llm-dlc/loops/job-recovery-set-5-results.md#a-different-process"}
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": {"state": "running", "plans": {}},
+    "fixed": {"state": "queued", "plans": {"runner": ["a"]}},
+    "evidence": "llm-dlc/loops/job-recovery-set-5-results.md#a-different-process"
+  }
 }

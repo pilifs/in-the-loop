@@ -22,7 +22,7 @@ ASIDE = ("invalid", "unschedulable", "blocked", "held")
 
 def seen(basis: dict) -> dict:
     # Earlier passes didn't record which claims the runner saw at its last scan.
-    return {**{key: basis[key] for key in SEEN}, **({"scanClaims": basis["scanClaims"]} if "scanClaims" in basis else {}),
+    return {**{key: basis[key] for key in SEEN}, **{k: basis[k] for k in ("scanClaims", "stagingHolds") if k in basis},
             "jobs": {job: {key: read[key] for key in OF_A_JOB if key in read} for job, read in basis["jobs"].items()}}
 
 
@@ -68,7 +68,7 @@ def settled(look: dict, statuses: dict) -> set:
     # A cancelled job is eligible again only at a scan that no longer sees its claim.
     # A claim alone says nothing about a job still running or satisfying a prerequisite.
     return {*(job for job, status in statuses.items() if status != "cancelled"), *(row[0] for row in look["running"]),
-            *look.get("scanClaims", ()), *look["broken"], *look["stagedAway"]}
+            *look.get("scanClaims", ()), *look.get("stagingHolds", ()), *look["broken"], *look["stagedAway"]}
 
 
 def results(revs: list) -> dict:

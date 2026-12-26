@@ -41,8 +41,14 @@ import secrets
 import shutil
 import socket
 import stat
+import sys
 from pathlib import Path
 import traceback
+
+# The compatibility entry point loads this file directly, before jobs is on sys.path.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.append(str(Path(__file__).resolve().parent))
+import claim_owner
 
 SCHEMA = "itl-job-attempt/v1"
 FOLDER = "attempts"
@@ -163,15 +169,10 @@ class Attempt:
         """Whether the runner that started the attempt is still there (on this host: another host's is not known)."""
         if self.record.get("state") != "running":
             return False
-        if self.record.get("runnerHost") not in (None, socket.gethostname()):
-            return True
-        try:
-            os.kill(int(self.record.get("pid") or 0), 0)
-        except (ProcessLookupError, ValueError):
-            return False
-        except PermissionError:
-            return True
-        return bool(self.record.get("pid"))
+        row = self.record
+        owner = claim_owner.check(row.get("pid"), row.get("runnerHost", socket.gethostname()),
+                                  row.get("startedAt"), row.get("processIdentity", ...))
+        return owner.alive is not False
 
     def state(self) -> str:
         """`running`, `finished`, or `interrupted`: started, never finished, and its runner is gone."""
@@ -238,6 +239,7 @@ def begin(state_dir: Path, job_id: str, source: str | None, host: str, at_least:
     (folder / "run" / "logs").mkdir(parents=True)
     record = {"schema": SCHEMA, "id": f"{job_id}.{number:03d}.{token}", "job": job_id, "number": number, "token": token,
               "host": host, "runnerHost": socket.gethostname(), "pid": os.getpid(), "source": source,
+              "processIdentity": claim_owner.identity(os.getpid()),
               "startedAt": now(), "state": "running", "status": None, "finishedAt": None,
               "previous": earlier[-1].id if earlier else None,
               "capture": {"state": "pending"}, "released": []}

@@ -19,6 +19,7 @@ from factory.operational.test_admissions import AdmissionFixture
 from factory.operational.test_observe import ONE, TWO, THREE, put, spec
 from factory.operational.test_source import fixture
 import attempts
+import claim_owner
 import held_results
 from records import layout
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -105,14 +106,15 @@ class Workspace(AdmissionFixture, unittest.TestCase):
     def test_runner_loss_attempt_history_and_workspace_isolation(self):
         attempts.begin(self.state, ONE, self.head, "private-host").finished("failed")
         attempts.begin(self.state, ONE, self.head, "private-host").finished("cancelled")
-        put(self.state / "claims" / ONE, dict(at="2026-01-01T00:00:00Z", pid=os.getpid(), host=socket.gethostname()))
+        put(self.state / "claims" / ONE, dict(at="2026-01-01T00:00:00Z", pid=os.getpid(), host=socket.gethostname(),
+                                             processIdentity=claim_owner.identity(os.getpid())))
         self.ask("ingest", "--local")
         running = self.ask("open", ONE)
         self.assertTrue(running["items"][0]["claim"]["alive"])
         self.assertEqual(running["attempts"][0]["status"], "cancelled")
         self.assertTrue(self.ask("open", ONE, "--limit", "1")["attempts_truncated"])
         self.assertNotIn("private-host", json.dumps(running))
-        put(self.state / "claims" / ONE, dict(at="2026-01-01T00:00:00Z", pid=2**32, host=socket.gethostname()))
+        put(self.state / "claims" / ONE, dict(at="2026-01-01T00:00:00Z", pid=2**31 - 1, host=socket.gethostname()))
         self.ask("ingest", "--local")
         self.assertEqual(self.ask("open", ONE)["items"][0]["reason"], "claim-lost")
         with patch.object(local, "scope_of", return_value="fixture:" + "0"*64):

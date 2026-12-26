@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-26T19:54:28.304Z",
-  "duration_seconds": 181372,
+  "ended": "2026-12-26T20:07:45.012Z",
+  "duration_seconds": 182169,
   "stats": {
     "turns": 18,
-    "api_calls": 1744,
-    "tool_calls": 3343,
-    "tool_errors": 30,
+    "api_calls": 1824,
+    "tool_calls": 3505,
+    "tool_errors": 36,
     "compactions": 5,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 3100655,
-      "output_tokens": 645061,
-      "cache_read_input_tokens": 426013792,
+      "input_tokens": 3164549,
+      "output_tokens": 669473,
+      "cache_read_input_tokens": 448297846,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1699,
-    "Bash": 1489,
-    "apply_patch": 130,
-    "send_message_to_user_async": 9,
+    "exec": 1778,
+    "Bash": 1558,
+    "apply_patch": 143,
+    "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
     "request_user_input_async": 3
@@ -99,6 +99,7 @@
     "~/code/in-the-loop-set/llm-dlc/tools/test_delegation.py",
     "~/code/in-the-loop-set/replays/keeper/made-up-interrupted-collection.json",
     "~/code/in-the-loop-set/replays/keeper/made-up-staging-outage.json",
+    "~/code/in-the-loop-set/verification/README.md",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/README.md",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/compare.py",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/proof_evidence.py",
@@ -197,24 +198,24 @@
     {
       "index": 5,
       "started": "2026-12-26T19:33:04.015Z",
-      "ended": "2026-12-26T19:54:28.304Z",
+      "ended": "2026-12-26T20:07:45.012Z",
       "turns": 0,
-      "api_calls": 128,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 244539,
-        "output_tokens": 47414,
-        "cache_read_input_tokens": 20867045,
+        "input_tokens": 308433,
+        "output_tokens": 71826,
+        "cache_read_input_tokens": 43151099,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 246717
+      "peak_context_tokens": 309926
     }
   ],
   "log": {
-    "sha256": "f6b65b6aac108d07598ad0c4cf3fd26bf174c70800e1f8e0bbfc0b382162fe3b",
-    "bytes": 18754327,
-    "lines": 13848,
+    "sha256": "50d4ae03772b689530178a48773ccf495e983a5c9154c5061f25890b2101d7e2",
+    "bytes": 19389098,
+    "lines": 14499,
     "gzip_bytes": null,
-    "cutId": "abd7e62068a2bcf748ed27697ae0e6151cd3a096ecd6fe726cf41c8a66b778c5",
+    "cutId": "5ebcb01a14a360dc75a08d14a2fb1364f0a33af61389a9f6f24a1818f3042dbe",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -523,6 +524,22 @@
       "summary": "Clarify the historical timing behind the lost stream proof",
       "body": "Distinguish the informal timing on 5482ea1a9ffc from the recorded result that reached the limit. Keep the stream summary tied to its table and remove a misleading count of proposed arithmetic improvements.\n\nBoth pages regenerated identically. The documentation change passed 30 quick tests, 214 replays and guide checks.",
       "log_sha256": "f6b65b6aac108d07598ad0c4cf3fd26bf174c70800e1f8e0bbfc0b382162fe3b"
+    },
+    {
+      "change_id": "mrkmuonylvurnmptrlnmsmqlyxnvsvpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify claim owners and preserve inaccessible staging workspaces",
+      "body": "A recycled local PID could keep a job running forever. Record the boot and process start, check the same identity in cleanup and the view, and keep uncertain claims with an explanation. Use the claim time with a margin for earlier formats.\n\nA failed directory read could lose a staged result at a workspace handover. Preserve its location and reserve job IDs before starting work. Hold possible duplicates through failed reads, including superseded predecessors. Allow a person to retire one inaccessible pointer with an audited reason. Independent waits can continue.\n\nBoth regression tests failed before the changes. Quick file selection passed 2,446 tests and both guards on temporary data. All 215 saved replays agreed. Link, register and retired-name checks passed. Slow tests remain for the integrated line. Land only while no job is running.",
+      "log_sha256": "013c5bbbd5f40522be7d585e3ab95ecbff0c979ab19a4cfc01b777d015557432"
+    },
+    {
+      "change_id": "mtputoussuttpkoortrtnyzyoxsuyvws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both job recovery regressions to their repair",
+      "body": "Record the verified implementation at 86591fafd605 without changing either original failure or the historical demonstrations. The quick checks for the records and all 215 replays passed. The final series check covers the linked tests.",
+      "log_sha256": "50d4ae03772b689530178a48773ccf495e983a5c9154c5061f25890b2101d7e2"
     }
   ],
   "logs": {
@@ -820,6 +837,24 @@
       "lines": 13848,
       "gzip_bytes": null,
       "cutId": "abd7e62068a2bcf748ed27697ae0e6151cd3a096ecd6fe726cf41c8a66b778c5",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "013c5bbbd5f40522be7d585e3ab95ecbff0c979ab19a4cfc01b777d015557432": {
+      "url": null,
+      "bytes": 19354245,
+      "lines": 14438,
+      "gzip_bytes": null,
+      "cutId": "c6575673c79337c49c30de874c4c4caae8bf59fe0eff867d729b2c6c5b56f25a",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "50d4ae03772b689530178a48773ccf495e983a5c9154c5061f25890b2101d7e2": {
+      "url": null,
+      "bytes": 19389098,
+      "lines": 14499,
+      "gzip_bytes": null,
+      "cutId": "5ebcb01a14a360dc75a08d14a2fb1364f0a33af61389a9f6f24a1818f3042dbe",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import socket
 import subprocess
 import sys
 import time
@@ -17,6 +18,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import batch as job_batch
+import claim_owner
 import held_back
 
 from factory.briefs import conductor
@@ -347,6 +349,15 @@ def runnable_jobs(status: dict, looked=None) -> list[str]:
     return waiting
 
 
+def _saved_runner_alive(saved):
+    """A saved watcher PID alone cannot vouch for a later process with that number."""
+    pid = saved.get("pid")
+    if not claim_owner.valid_pid(pid) or not alive(pid):
+        return False
+    return claim_owner.check(pid, saved.get("host", socket.gethostname()), saved.get("started"),
+                             saved.get("processIdentity", ...)).alive is not False
+
+
 def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict | None:
     """A shared start and nudge record covers both watchers and maintenance."""
     if not status or status.get("drain"):
@@ -364,11 +375,12 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
             run.update(nudged=[])
         return None
     runner = status.get("runner") or {}
-    at_work = (alive(saved.get("pid")) or alive((data.get("runner") or {}).get("pid"))
+    saved_alive = _saved_runner_alive(saved)
+    at_work = (saved_alive or _saved_runner_alive(data.get("runner") or {})
                or runner.get("atWork") or (runner.get("elsewhere") or {}).get("pid"))
     if at_work:
         if set(waiting).difference(saved.get("nudged", [])):
-            if (saved.get("restricted") and alive(saved.get("pid"))
+            if (saved.get("restricted") and saved_alive
                     and set(waiting).difference(saved.get("jobs", []))):
                 if operation:
                     operation.update(scopedRunner=True)
@@ -400,7 +412,8 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
     started = {"pid": pid, "started": conductor.now(), "jobs": waiting, "restricted": bool(selected)}
     if owners:
         started["owners"] = owners
-    _write_watch_runner(root, {**started, "nudged": waiting})
+    _write_watch_runner(root, {**started, "nudged": waiting, "host": socket.gethostname(),
+                               "processIdentity": claim_owner.identity(pid)})
     if run:
         run.update(runner=started, nudged=waiting)
     return {"kind": "verification", "pid": pid, "jobs": waiting, **({"owners": owners} if owners else {}),
@@ -498,6 +511,7 @@ def _look(status, automatic, looked):
             **({"otherResults": other} if other else {}),
             "storage": status.get("storageWait"), "level": reads.get("landedLevel" if reads.get("handsOver") else "level"),
             "running": [job for job, row in rows.items() if row["state"] == "running"],
+            **({"stagingHolds": sorted(held)} if (held := [i for i, row in rows.items() if row.get("stagingWorkspace")]) else {}),
             "finished": {job: [r.get("status"), r.get("finishedAt"), bool(r.get("attention") or r.get("pipelineError"))] for job, r in finished.items()},
             "away": ended(job for job, row in rows.items() if row["state"] == "finished" and job not in finished and not row.get("heldBack")),
             "uncommitted": ended(status.get("collectedNotCommitted")), "toRelease": ended(status.get("stagedForRelease")),
@@ -600,7 +614,7 @@ def _outcome(plan, state, reason, **extra):
 
 def _runner_active(root, status):
     runner = status.get("runner") or {}
-    return bool(alive(_read_watch_runner(root).get("pid")) or runner.get("atWork") or (runner.get("elsewhere") or {}).get("pid"))
+    return bool(_saved_runner_alive(_read_watch_runner(root)) or runner.get("atWork") or (runner.get("elsewhere") or {}).get("pid"))
 
 
 def _reconcile(operation, status, done):

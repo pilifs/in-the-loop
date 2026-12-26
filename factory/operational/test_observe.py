@@ -97,7 +97,7 @@ class Observer(unittest.TestCase):
             self.assertTrue(view["runner"]["stale"])
             self.assertEqual(view["jobs"][0]["reason_code"], "runner-notice")
         claim = self.state / "claims" / ONE
-        put(claim, {"pid": 2**32, "host": socket.gethostname()})
+        put(claim, {"pid": 2**31 - 1, "host": socket.gethostname()})
         self.assertEqual(self.view()["jobs"][0]["reason_code"], "claim-lost")
         put(claim, {"pid": os.getpid(), "host": socket.gethostname()})
         (self.state / "attempts" / ONE).mkdir(parents=True)
