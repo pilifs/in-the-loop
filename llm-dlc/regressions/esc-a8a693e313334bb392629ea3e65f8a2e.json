@@ -1,0 +1,30 @@
+{
+  "id": "esc-a8a693e313334bb392629ea3e65f8a2e",
+  "vf": "VF-141",
+  "date": "2026-12-26",
+  "stage": "review",
+  "classification": "pre-existing",
+  "head": "224688f36c1a741a3efb0dddc7fb49aaafca1baf",
+  "originalRun": "unknown",
+  "detectingRun": "round zip-8",
+  "component": "writer archive",
+  "paths": [
+    "factory/landing/writer_commit.py"
+  ],
+  "evidence": "llm-dlc/loops/escape-c-results.md#a-commit-that-leaves-early-archives-nothing",
+  "symptom": "A plain jj commit was made and its run records were not archived, because the working copy had changed meanwhile. A retry that finds its receipt archives nothing either.",
+  "expected": "Once a commit is made, its workspace's run records are archived.",
+  "invariant": "Every successful commit route archives its own workspace's private run records.",
+  "cause": "side effect behind an early exit",
+  "miss": "missing scenario",
+  "whyMissed": "The tests let every commit reach its last line.",
+  "lesson": "Try each exit after the commit is made, not only the last one.",
+  "guards": [],
+  "related": [
+    "esc-7b89a88a0c5c4265983281e64ad632ae"
+  ],
+  "gap": "Not repaired in this round. The next commit of the workspace archives what is owed, so only its last commit can leave something out.",
+  "owner": "Archive maintainer",
+  "next": "Decide whether each route archives as soon as its commit is made.",
+  "settledBy": "Both exits archive the workspace's run records in the quick test."
+}

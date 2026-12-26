@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T01:35:42.691Z",
-  "duration_seconds": 359113,
+  "ended": "2026-12-26T01:36:36.240Z",
+  "duration_seconds": 359167,
   "stats": {
     "turns": 141,
-    "api_calls": 2390,
-    "tool_calls": 3782,
+    "api_calls": 2391,
+    "tool_calls": 3783,
     "tool_errors": 54,
     "compactions": 36,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5048,
-      "output_tokens": 4257242,
-      "cache_read_input_tokens": 707389553,
-      "cache_creation_input_tokens": 17779650
+      "input_tokens": 5050,
+      "output_tokens": 4258595,
+      "cache_read_input_tokens": 707741137,
+      "cache_creation_input_tokens": 17785800
     }
   },
   "tools": {
-    "Bash": 3674,
+    "Bash": 3675,
     "Read": 30,
     "Write": 22,
     "TaskStop": 15,
@@ -573,24 +573,24 @@
     {
       "index": 36,
       "started": "2026-12-26T00:13:34.575Z",
-      "ended": "2026-12-26T01:35:42.691Z",
+      "ended": "2026-12-26T01:36:36.240Z",
       "turns": 1,
-      "api_calls": 44,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 92,
-        "output_tokens": 89154,
-        "cache_read_input_tokens": 9274467,
-        "cache_creation_input_tokens": 398064
+        "input_tokens": 94,
+        "output_tokens": 90507,
+        "cache_read_input_tokens": 9626051,
+        "cache_creation_input_tokens": 404214
       },
-      "peak_context_tokens": 351586
+      "peak_context_tokens": 357736
     }
   ],
   "log": {
-    "sha256": "4b4cef0ebbe7ba4156c607c9b514117b72576a78e12c9468c43635213328dbc8",
-    "bytes": 38461628,
-    "lines": 29275,
+    "sha256": "3a4f930d788a4b24f01dda6bc47c6d92e6a0cb764be6336679ab76d2cebf4725",
+    "bytes": 38477577,
+    "lines": 29283,
     "gzip_bytes": null,
-    "cutId": "f669454c6e9fec4b78125390d056432a30a5cacd1d5f71a66967e3c712a8e555",
+    "cutId": "76a8ae94987b3efb05cabcb07e0207925fbdbc20f04ba41c333c75a95543a36b",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1869,6 +1869,14 @@
       "summary": "Test the ledger's locks during a copy in the quick run",
       "body": "The test that guards VF-142 takes just over 0.2 s, so a commit's quick run leaves it out. A quick one stands beside it now and takes about 50 ms. A second process asks for two locks before, during and after a copy of a made-up ledger: the one that keeps it from writing into an open change, and the one that keeps it from taking the ledger over.\n\nWith the ledger code from before the fix the second process can take the ledger over during the copy. With the fix it can't until the ledger is closed. VF-142 has its own record now. It leaves open what damaged the live ledger on 21 and 22 December, because that can't be proven afterwards. The slower test did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4b4cef0ebbe7ba4156c607c9b514117b72576a78e12c9468c43635213328dbc8"
+    },
+    {
+      "change_id": "wqpopmtytumrlouznsvzwurmzrpkmkxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the archive after both ways to commit in the quick run",
+      "body": "The test that guards VF-141 takes about nine seconds, so a commit's quick run leaves it out. A quick one stands beside it now, at about 70 ms. It runs both ways to commit with stand-ins around them and reads a real throwaway archive afterwards, by the stream of each workspace, the file's digest and the access class. It also makes each commit without the archive step, as in December: the commit succeeds and the archive lacks the last version.\n\nThe test found that both ways archive in their last line. A plain jj commit whose working copy changes meanwhile, or a retry that finds its receipt, archives nothing until the workspace's next commit. That is recorded as a fault of its own and not repaired here.\n\nThe results page of the round says what each quick test showed on the earlier code, and what is known about the slower tests, which did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3a4f930d788a4b24f01dda6bc47c6d92e6a0cb764be6336679ab76d2cebf4725"
     }
   ],
   "logs": {
@@ -2841,6 +2849,15 @@
       "lines": 29275,
       "gzip_bytes": null,
       "cutId": "f669454c6e9fec4b78125390d056432a30a5cacd1d5f71a66967e3c712a8e555",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "3a4f930d788a4b24f01dda6bc47c6d92e6a0cb764be6336679ab76d2cebf4725": {
+      "url": null,
+      "bytes": 38477577,
+      "lines": 29283,
+      "gzip_bytes": null,
+      "cutId": "76a8ae94987b3efb05cabcb07e0207925fbdbc20f04ba41c333c75a95543a36b",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

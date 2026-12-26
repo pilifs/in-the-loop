@@ -51,6 +51,27 @@ after a copy of a made-up ledger.
 
 This shows that the old copy dropped a lock. It doesn't prove what damaged the live ledger on 21 and 22 December.
 
+## Run records after a commit
+
+[`test_writer_commit.py`](../tools/test_writer_commit.py), class `Archiving`, VF-141. Both ways to commit run against a real throwaway archive, and the test reads the archive.
+
+- With the fault of December both commits succeed and the archive lacks the last version. With the seal it holds every version, restricted.
+- Another workspace's records stay out.
+- A reconstruction, not the old code: the seal was taken out of `sync.py commit`, out of the plain commit, or pointed at another workspace. Each is noticed.
+- Not covered: a running installation that stops archiving. That stays with the archive's maintainer, from approved totals only.
+
+### A commit that leaves early archives nothing
+
+Found here, recorded and not repaired. Both ways seal the records in their last line, so an exit after the commit is made skips it:
+
+| Tried with stand-ins | Commit | Records archived |
+| --- | --- | --- |
+| `sync.py commit`, the working copy changed meanwhile | made | yes |
+| a plain `jj commit`, the working copy changed meanwhile | made | **no** |
+| a retry that finds its receipt | made before | **no** |
+
+The next commit of the workspace archives what is owed. Only a workspace's last commit can leave something out.
+
 ## The slower tests
 
 None of them ran in this round. What their authors recorded when they fixed the faults, and whether the test still has the same text:
@@ -65,3 +86,16 @@ None of them ran in this round. What their authors recorded when they fixed the 
 | `test_a_copy_beside_a_merge_is_a_file_of_its_own_…` | fails on the old code | one more case at its end |
 
 So five count as demonstrated by their author. The second one doesn't.
+
+## Checks
+
+- Thirteen deliberate faults, one at a time: each is noticed by the one test that should, and the unchanged code passes.
+- The six quick tests take 2 to 70 ms. One starts processes.
+- The quick tests and the replays passed for the whole series. The slower tests haven't run.
+
+- Escapes none
+
+## Stopping point
+
+Every fault of this part has a quick test that fails on the old behavior, or a named gap. Open for the user: whether both ways to commit should
+archive right after the commit is made.

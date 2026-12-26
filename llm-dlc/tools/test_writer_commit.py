@@ -1,16 +1,21 @@
-"""What a commit takes and holds back, with a stand-in for jj and Git. It is quick, so it runs with every change.
+"""What a commit takes, holds back and archives, with a stand-in for jj and Git. It is quick, so it runs with every change.
 
-test_writer_merges.py has the same with real repositories. Those take seconds, so a commit leaves them out."""
+test_writer_merges.py and test_writer_unblock.py have the same with real repositories. They take seconds, so a commit leaves them out."""
 import contextlib
+import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 from unittest import mock
 
+import artifacts
 from factory.landing import commit_writer
 from factory.landing import writer_commit
+from factory.older import sync
 
 
 class Merging:
@@ -145,6 +150,50 @@ class BesideAMerge(Committed):
         self.assertEqual(self.made("added"), ("no path named after --only has a change that a commit could take", [], ["added"]))
         self.assertEqual(self.made(), (0, ["both", "other"], []))
         self.assertEqual(self.repo.trees["mine"], disk)
+
+
+class Unhurried(sqlite3.Connection):
+    """The archive's journal without its waits for the disk. They only matter if the power fails."""
+
+    def execute(self, sql, *values):
+        return super().execute(sql.replace("synchronous=FULL", "synchronous=OFF"), *values)
+
+
+class Archiving(Committed):
+    # guards: esc-7b89a88a0c5c4265983281e64ad632ae
+    def test_both_ways_to_commit_archive_the_run_records_of_their_workspace(self):
+        """Commits succeeded and archived nothing from 13 to 23 December 2026. So this reads the archive, not the status."""
+        connect = sqlite3.connect
+        for change in (mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.root / "archive"), "ITL_ORIGINALS_OFF": "",
+                                                    "ITL_ORIGINALS_RESERVE": "0", "ITL_ORIGINALS_UPLOAD": "manual"}),
+                       mock.patch.object(sqlite3, "connect", lambda *args, **how: connect(*args, **how, factory=Unhurried)),
+                       mock.patch.object(os, "fsync"), mock.patch.object(writer_commit, "jj", return_value="disk mine"),
+                       mock.patch.object(writer_commit, "changed_in", return_value=["a"]),
+                       mock.patch.object(writer_commit, "prepare", return_value=("made", "change", []))):
+            self.enterContext(change)
+        self.authority.root, self.authority.call.return_value = self.root / "own", b"mine"
+
+        def plain():
+            writer_commit.after_plain_commit(self.services, self.authority, Path("me.jsonl"),
+                                             {"commit_id": "disk", "description": "Mine"}, {"commit_id": "later"})
+            return 0
+
+        def archived():
+            with contextlib.closing(artifacts.Archive()) as archive:
+                return {(row["stream"]["key"], row["raw"]["sha256"], row["access"]) for row in archive.rows(kind="run-record")}
+
+        owed = set()
+        for route in (lambda: self.commit()[0], plain):
+            for workspace in ("another", "own"):
+                record = self.root / workspace / "llm-dlc/loop-summaries/run/events.jsonl"
+                record.parent.mkdir(parents=True, exist_ok=True)
+                record.write_text(f"cycle {len(owed)} of {workspace}\n")
+            with self.subTest(cycle=len(owed)):
+                self.services.traces.seal_run_records = lambda folder: 0  # the old fault: the commit is made all the same
+                self.assertEqual((route(), archived()), (0, owed))
+                owed.add(("run-records/own/run/events.jsonl", hashlib.sha256(record.read_bytes()).hexdigest(), "restricted"))
+                self.services.traces.seal_run_records = sync.seal_run_records
+                self.assertEqual((route(), archived()), (0, owed))
 
 
 if __name__ == "__main__":
