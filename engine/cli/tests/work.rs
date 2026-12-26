@@ -9,6 +9,7 @@ fn checkouts_share_work_and_every_failure_stops_the_caller() {
     assert!(status.success());
 }
 
+// guards: esc-847a50f0cd5d484cba3e21677b4e5454
 #[test]
 fn why_can_find_a_full_commit_only_the_shared_journal_knows() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
@@ -66,11 +67,13 @@ keys = { commit = "line" }
     assert_eq!(report["shared"]["events"][0]["event"]["id"], "prepare");
     let v2 = ask(&["why", &id, "--json=v2"], true).stdout;
     let snapshot: Value = serde_json::from_slice(&v2).unwrap();
-    assert!(snapshot["git"].is_null());
+    // A missing Git object leaves the local facts explicitly unknown.
+    assert_eq!(snapshot.get("git"), Some(&Value::Null));
     assert_eq!(snapshot["landings"][0]["shared"]["id"], "prepare");
     assert_eq!(snapshot["landings"][1]["shared"]["id"], "land");
     assert_eq!(snapshot["landings"][1]["shared"]["in"], snapshot["snapshot"]["shared"]["id"]);
-    assert_eq!(snapshot["gaps"][0]["reason"], "object-unavailable");
+    assert!(snapshot["gaps"].as_array().unwrap().iter().any(|gap|
+        gap["scope"] == "git" && gap["id"] == id && gap["reason"] == "object-unavailable"), "{snapshot}");
     fs::write(root.join("saved.json"), &v2).unwrap();
     assert_eq!(ask(&["why", &id, "--as-of", "saved.json"], true).stdout, v2);
     ask(&["why", &id[..12]], false);

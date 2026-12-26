@@ -1,0 +1,57 @@
+{
+  "id": "esc-6fa9dd18d28d47a8a02a5797b7f04d62",
+  "vf": "VF-154",
+  "strategy": "backup-prefix",
+  "date": "2026-12-24",
+  "classification": "escape",
+  "stage": "use",
+  "component": "Continuity of a shared backup",
+  "paths": [
+    "factory/services/backup.py"
+  ],
+  "head": "unknown",
+  "submitted": "019e13e8e4035bbec2634b4c9b81afb0a8867419",
+  "integrated": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "firstFailure": "unknown",
+  "landedAtDetection": "unknown",
+  "landingEvidence": "llm-dlc/loops/age-7-results.md#first-observation",
+  "fix": "8f3a94725f5620c4cbdd63a19198b061c6bc005d",
+  "originalRun": "unknown",
+  "detectingRun": "VF-154 point 4",
+  "expected": "A packed append becomes the next baseline while a changed prefix preserves the last good copy on both disks.",
+  "symptom": "A different shared history could replace the last good copy after reaching the same number of entries.",
+  "evidence": "llm-dlc/loops/age-7-results.md#backup-prefix",
+  "invariant": "A packed append becomes the next baseline while a changed prefix preserves the last good copy on both disks.",
+  "cause": "Presence and later entry counts failed to bind the old history to the new copy.",
+  "miss": "missing scenario",
+  "whyMissed": "Removing an entry exposes a shorter journal but does not exercise a replacement of equal or greater length.",
+  "lesson": "Change the last entry after a valid append and make its digest straddle a pack boundary.",
+  "guards": [
+    {
+      "selector": "factory/test_backup.py::Copies.test_a_shared_journal_that_was_replaced_is_a_problem_however_many_entries_it_has",
+      "strategy": "unit",
+      "claim": "A packed append becomes the next baseline while a changed prefix preserves the last good copy on both disks.",
+      "control": "The intact append is accepted. Equal and longer replacements with the same first three entries are marked as problems.",
+      "reason": "The reader seeks between compressed and growing files and the saver selects real archive names. Replaying a digest would assume both effects.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/age-7-results.md#backup-prefix"
+      }
+    }
+  ],
+  "next": "Check the same guard whenever this behavior changes.",
+  "sightings": [
+    {
+      "run": "count-only backup comparison",
+      "stage": "review",
+      "evidence": "llm-dlc/loops/age-7-results.md#backup-prefix",
+      "head": "6434719c47121f2c2894d6c39ddc014604b916f7"
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "The comparisons in 61bfa4b848a5 and 6434719c4712 accepted a changed prefix of equal or greater length.",
+    "fixed": "8f3a94725f56 accepted only the append. The current saver retained that archive on both disks after both replacements.",
+    "evidence": "llm-dlc/loops/age-7-results.md#backup-prefix"
+  }
+}

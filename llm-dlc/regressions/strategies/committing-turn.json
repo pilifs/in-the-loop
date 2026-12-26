@@ -1,0 +1,21 @@
+{
+  "id": "committing-turn",
+  "behavior": "Attributing a commit across checkouts",
+  "paths": [
+    "engine/cli/src/named.rs",
+    "engine/cli/src/events/hooks.rs"
+  ],
+  "blocker": "A saved answer cannot test which journal the CLI opens first or how it binds the Git receipt to that journal.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Both checkouts select the recorded committing turn and leave a genuine tie unresolved.",
+      "tests": [
+        "engine/cli/tests/agents.rs::same_session_in_two_checkouts_leads_to_the_committing_turn_from_either"
+      ],
+      "reason": "A saved answer cannot test which journal the CLI opens first or how it binds the Git receipt to that journal.",
+      "alternative": "engine/cli/tests/agents.rs::recorded_commit_origins_stop_at_their_own_call",
+      "shrink": "Use two small histories in each order with scripted hooks and no sleep."
+    }
+  ]
+}

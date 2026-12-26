@@ -905,6 +905,7 @@ keys = {{ commit = "label" }}
     assert!(!shown.contains("itl why --help"), "{shown}");
 }
 
+// guards: esc-e5515bfbb4874edd8309c3e3582822f5
 #[test]
 fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
@@ -940,8 +941,13 @@ fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it
     assert!(!why().contains("tool call pending"));
     hook(&foreign, "Stop");
     assert!(!why().contains("itl events inspect"));
+    let unrelated = machine.json(&reader, &["why", &commit, "--json=v2"]);
+    assert_eq!(unrelated["calls"].as_array().unwrap().len(), 1);
+    assert_eq!(unrelated["calls"][0]["state"], "unresolved");
+    assert!(unrelated["calls"][0].get("journal").is_none());
     hook(&producer, "PreToolUse");
-    let queue = PathBuf::from(machine.read(&producer, &["path"]).trim()).join("queue");
+    let journal = PathBuf::from(machine.read(&producer, &["path"]).trim());
+    let queue = journal.join("queue");
     let before = machine.files(&queue);
     assert_eq!(before.len(), 1);
     let waiting = why();
@@ -951,7 +957,11 @@ fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it
     let first = live();
     fs::write(&saved, &first).unwrap();
     let report: Value = serde_json::from_str(&first).unwrap();
+    assert_eq!(report["calls"].as_array().unwrap().len(), 1);
     assert_eq!(report["calls"][0]["state"], "pending", "{report}");
+    assert_eq!(report["calls"][0]["journal"], journal.file_name().unwrap().to_str().unwrap());
+    assert!(report["calls"][0]["id"].is_string());
+    assert_eq!(report["calls"][0]["id"], unrelated["calls"][0]["id"]);
     assert_eq!(report["coverage"]["freshness"], "incomplete");
     assert_eq!(live(), first);
     assert_eq!(machine.files(&queue), before);
@@ -961,6 +971,7 @@ fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it
     let recorded: Value = serde_json::from_str(&live()).unwrap();
     assert_eq!(recorded["calls"].as_array().unwrap().len(), 1);
     assert_eq!(recorded["calls"][0]["state"], "recorded", "{recorded}");
+    assert_eq!(recorded["calls"][0]["id"], report["calls"][0]["id"]);
     assert_eq!(recorded["calls"][0]["journal"], report["calls"][0]["journal"]);
     // Advance the shared journal too. The saved observation stays provisional.
     let later = json!({"id":"unrelated", "by":actor,"changes":[{"put":{"name":"later","value":true,"expect":0}}]});
@@ -1368,11 +1379,18 @@ fn linked_commands_find_their_hooks_despite_another_sessions_backlog() {
     assert_eq!(agy("here")["gap"], "session-unconfirmed");
 }
 
+// guards: esc-0ffe4faad3094a1bbfcce8161d3c8311
 /// VF-154.3. The first checkout has an interrupted turn with four calls.
 /// The same session resumes and commits during its first call in the second.
 #[test]
 fn same_session_in_two_checkouts_leads_to_the_committing_turn_from_either() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    for interrupted_first in [true, false] {
+        committing_turn_from_either(interrupted_first);
+    }
+}
+
+fn committing_turn_from_either(interrupted_first: bool) {
     let machine = machine();
     let (a, b) = (machine.repository("old"), machine.path("continued"));
     machine.git(&a, &["worktree", "add", "-q", "--detach", b.to_str().unwrap()]);
@@ -1384,12 +1402,17 @@ fn same_session_in_two_checkouts_leads_to_the_committing_turn_from_either() {
                              "source":if root == a { "startup" } else { "resume" }, "tool_use_id":call});
         machine.call(&mut machine.command(root, "sh"), "itl hook codex", message, json!({}));
     };
-    for name in ["SessionStart", "UserPromptSubmit"] { hook(&a, name, "old", ""); }
-    for call in ["a", "b", "c", "commit"] { hook(&a, "PreToolUse", "old", call); }
-    hook(&a, "Interrupt", "old", "");
+    // The checkout histories can arrive in either order. The writer names
+    // the committing journal even though both calls use the same tool ID.
+    let interrupted = || {
+        for name in ["SessionStart", "UserPromptSubmit"] { hook(&a, name, "old", ""); }
+        for call in ["a", "b", "c", "commit"] { hook(&a, "PreToolUse", "old", call); }
+        hook(&a, "Interrupt", "old", "");
+    };
+    if interrupted_first { interrupted(); }
     for name in ["SessionStart", "UserPromptSubmit"] { hook(&b, name, "new", ""); }
-    // Even the tool ID can be reused. Its journal distinguishes it.
     hook(&b, "PreToolUse", "new", "commit");
+    if !interrupted_first { interrupted(); }
     let out = machine.command(&b, "codex").env("CODEX_SESSION_ID", who).env("CODEX_TOOL_CALL_ID", "commit")
         .args(["run", "itl", "events", "origin"]).output().unwrap();
     let caller: Value = serde_json::from_str(&good(out)).unwrap();

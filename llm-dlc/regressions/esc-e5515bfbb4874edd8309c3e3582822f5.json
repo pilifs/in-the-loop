@@ -1,0 +1,65 @@
+{
+  "id": "esc-e5515bfbb4874edd8309c3e3582822f5",
+  "vf": "VF-154",
+  "strategy": "pending-call",
+  "date": "2026-12-24",
+  "classification": "escape",
+  "stage": "use",
+  "component": "A call queued in another checkout",
+  "paths": [
+    "engine/cli/src/shared.rs",
+    "engine/cli/src/events/hooks/pending.rs",
+    "engine/cli/src/provenance/live.rs"
+  ],
+  "head": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "submitted": "7d7f7b3682d75bfd696df518147ef28aff823573",
+  "integrated": "6f9a7c2a5a7767bb08aa587be341d885b8479046",
+  "firstFailure": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/age-7-results.md#first-observation",
+  "fix": "f885426614c776ec4a8b1a3b9651c39572ba062d",
+  "originalRun": "unknown",
+  "detectingRun": "VF-154 point 2",
+  "expected": "A lookup sees a sibling checkout's queued call as pending without writing its queue. Only the producer can finish capture.",
+  "symptom": "A queued call in a linked checkout was reported missing until that checkout saved the turn.",
+  "evidence": "llm-dlc/loops/age-7-results.md#pending-call",
+  "invariant": "A lookup sees a sibling checkout's queued call as pending without writing its queue. Only the producer can finish capture.",
+  "cause": "The reader searched durable records after flushing its own queue and missed another checkout's pending start.",
+  "miss": "missing scenario",
+  "whyMissed": "A lookup in the producer flushes the very queue the reader needs to observe.",
+  "lesson": "Read twice from a sibling, compare queue bytes and flush only through the producer's stop hook.",
+  "guards": [
+    {
+      "selector": "engine/cli/tests/agents.rs::a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it",
+      "strategy": "tool",
+      "claim": "A lookup sees a sibling checkout's queued call as pending without writing its queue. Only the producer can finish capture.",
+      "control": "A matching foreign event leaves the call unresolved. After capture the same ID and producer journal identify one recorded call. The saved view stays pending.",
+      "reason": "Replaying the pending flag would assume repository membership, remote queue discovery and the absence of writes to that queue.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/age-7-results.md#pending-call"
+      }
+    }
+  ],
+  "next": "Check the same guard whenever this behavior changes.",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "471939673256 offered the foreign call. Omitting only the foreign hooks exposed its missing-call answer.",
+    "fixed": "f885426614c7 added pending lookup. f3771e5d6f59 also handled an earlier service event naming the session.",
+    "evidence": "llm-dlc/loops/age-7-results.md#pending-call"
+  },
+  "sightings": [
+    {
+      "run": "VF-154 check of the faster write path with review edits",
+      "stage": "use",
+      "head": "unknown",
+      "evidence": "llm-dlc/loops/age-7-results.md#first-observation"
+    },
+    {
+      "run": "VF-154 reproduction before the reader fix",
+      "stage": "use",
+      "head": "4719396732561a945bed2676fbea0bab0e2744fc",
+      "evidence": "llm-dlc/loops/age-7-results.md#pending-call"
+    }
+  ]
+}

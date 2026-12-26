@@ -1,0 +1,58 @@
+{
+  "id": "esc-0ffe4faad3094a1bbfcce8161d3c8311",
+  "vf": "VF-154",
+  "strategy": "committing-turn",
+  "date": "2026-12-24",
+  "classification": "escape",
+  "stage": "use",
+  "component": "Attributing a commit across checkouts",
+  "paths": [
+    "engine/cli/src/named.rs",
+    "engine/cli/src/events/hooks.rs"
+  ],
+  "head": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "submitted": "019e13e8e4035bbec2634b4c9b81afb0a8867419",
+  "integrated": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "firstFailure": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/age-7-results.md#first-observation",
+  "fix": "225746ee2c6d0a10134a8429dd9da0270f049bd1",
+  "originalRun": "unknown",
+  "detectingRun": "VF-154 point 3",
+  "expected": "Both checkouts select the recorded committing turn and leave a genuine tie unresolved.",
+  "symptom": "A lookup in the interrupted checkout credited its four-call turn for a commit made by the resumed session elsewhere.",
+  "evidence": "llm-dlc/loops/age-7-results.md#committing-turn",
+  "invariant": "Both checkouts select the recorded committing turn and leave a genuine tie unresolved.",
+  "cause": "The first journal mentioning the session removed it from the search.",
+  "miss": "missing scenario",
+  "whyMissed": "One recording per session cannot distinguish a local match from the committing call.",
+  "lesson": "Reverse the order of the recordings, reuse a call ID and ask from both checkouts.",
+  "guards": [
+    {
+      "selector": "engine/cli/tests/agents.rs::same_session_in_two_checkouts_leads_to_the_committing_turn_from_either",
+      "strategy": "tool",
+      "claim": "Both checkouts select the recorded committing turn and leave a genuine tie unresolved.",
+      "control": "A one-call receipt wins over an interrupted four-call turn. Without a receipt, two plausible turns select neither journal.",
+      "reason": "A saved answer cannot test which journal the CLI opens first or how it binds the Git receipt to that journal.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/age-7-results.md#committing-turn"
+      }
+    }
+  ],
+  "next": "Check the same guard whenever this behavior changes.",
+  "differential": {
+    "kind": "historical",
+    "failure": "1244d48c3109 returned no call count for the committing turn from the interrupted checkout.",
+    "fixed": "225746ee2c6d identified the one-call turn and its receipt from both checkouts in both orders.",
+    "evidence": "llm-dlc/loops/age-7-results.md#committing-turn"
+  },
+  "sightings": [
+    {
+      "run": "VF-154 check of the faster write path with review edits",
+      "stage": "use",
+      "head": "unknown",
+      "evidence": "llm-dlc/loops/age-7-results.md#first-observation"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "pending-call",
+  "behavior": "A call queued in another checkout",
+  "paths": [
+    "engine/cli/src/shared.rs",
+    "engine/cli/src/events/hooks/pending.rs",
+    "engine/cli/src/provenance/live.rs"
+  ],
+  "blocker": "Replaying the pending flag would assume repository membership, remote queue discovery and the absence of writes to that queue.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "A lookup sees a sibling checkout's queued call as pending without writing its queue. Only the producer can finish capture.",
+      "tests": [
+        "engine/cli/tests/agents.rs::a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it"
+      ],
+      "reason": "Replaying the pending flag would assume repository membership, remote queue discovery and the absence of writes to that queue.",
+      "alternative": "engine/cli/tests/agents.rs::a_review_call_in_another_checkout_is_pending_until_its_hook_finishes",
+      "shrink": "Use one linked worktree and one foreign repository with the same scripted hook IDs. Drive capture explicitly."
+    }
+  ]
+}
