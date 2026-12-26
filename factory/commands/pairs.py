@@ -80,7 +80,8 @@ def briefing(operation, fixture):
     stream = sys.stdin.buffer if operation in ("record", "observe") else None
     result = pair_briefing.execute(operation, fixture, stream=stream)
     if result.get("state") == "interrupted":
-        return Answer(["Interrupted write. Repeat the exact input or rebuild to keep only committed entries."],
+        return Answer(["Interrupted write. Run ingest first. If this answer stays, repeat the exact input,",
+                       "or rebuild to keep only committed entries."],
                       result, code=LATER)
     if "code" in result or "state" in result:
         return Answer(["Pairs briefing · " + (result.get("code") or result["state"])], result,

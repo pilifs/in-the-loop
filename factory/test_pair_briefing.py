@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.refs import encoded
@@ -269,6 +269,66 @@ class Projection(unittest.TestCase):
         self.assertEqual(self.read()["selectionRevision"], doc["selectionRevision"])
         self.add(source("job", dict(kind="retire", subject="amber", ref="first"), after=3))
         self.assertEqual(self.read()["subjects"][0]["freshness"], "changed")
+    def test_an_expired_assignment_or_slot_ends_the_claim_even_when_a_later_report_is_valid(self):
+        self.add(source("journal", event("amber", until=150), event("amber", "report"), after=3))
+        self.add(record(slot("general"), review("amber"), dict(slot("lime"), until=150), review("lime", "unassigned")))
+        self.assertEqual({self.read()["subjects"][i]["freshness"] for i in (0, 3)}, {"current"})
+        self.at = 150
+        for i in (0, 3):
+            row = self.read()["subjects"][i]
+            self.assertEqual((row["freshness"], row["seats"], row["reasons"][1]["kind"]), ("unknown", [], "assignment"))
+            quiet(row, self)
+
+    def test_a_headline_needs_every_subject_and_not_only_its_own(self):
+        self.add(record(item("top", "amber", kind="headline"), review("amber")))
+        self.assertEqual(self.read()["items"][-1]["title"], "Tile samples")
+        self.add(source("queue", event("blue", "queue", "missing"), after=1))
+        doc = self.read()
+        self.assertEqual((doc["subjects"][0]["freshness"], doc["items"][-1]["freshness"]), ("current", "unknown"))
+        quiet(doc["items"][-1], self)
+
+    def test_earlier_words_and_reports_stop_at_a_link_and_at_a_new_owner(self):
+        words = dict(review("blue"), descriptive=True, reviewBy=300)
+        self.add(record(words, dict(words, key="amber")))
+        self.assertEqual(self.read()["expiresAtMs"], 300)
+        self.add(source("journal", event("amber", "report"), after=3))
+        self.assertEqual([r["earlier"] for r in self.read()["subjects"][:2]], [words["summary"], None])
+        self.add(source("journal", event("amber", owner="later"), after=4))
+        self.add(record(slot("amber", owner="later")))
+        self.assertEqual([r["kind"] for r in self.read()["subjects"][0]["reasons"]], ["assignment"])
+
+    def test_assignment_and_group_come_first_among_at_most_eight_reasons(self):
+        sources = ["journal", "writer", "job", "watcher", "queue", "group", "metric"]
+        self.add(record(slot("amber", sources=sources), *(review(s) for s in ("amber", "blue"))))
+        self.add(source("group", event("amber", "group")))
+        self.add(source("journal", event("amber", active=False), *(dict(event("amber", k), role=r)
+                 for k in ("report", "advice") for r in ("worker", "reviewer")), after=3))
+        for name in ("writer", "job", "watcher", "queue", "metric"):
+            self.add(source(name, event("amber", name), after=1 if name in ("watcher", "queue") else 0))
+        kinds = [r["kind"] for r in self.read()["subjects"][0]["reasons"]]
+        self.assertEqual((len(kinds), set(kinds[:2])), (8, {"assignment", "group"}))
+
+    def test_actions_only_contribute_and_a_withdrawn_slot_takes_its_review_along(self):
+        def refused(*changes, author="actions"):
+            with self.assertRaises(ValueError):
+                rules.apply(deepcopy(self.state), record(*changes, base=self.revision, author=author), self.revision+1, self.at)
+
+        refused(item("extra", "amber"))
+        refused(item("other", "lime", kind="hold"))
+        refused(dict(kind="withdraw", target="item", key="other", ref="removed"))
+        self.add(record(dict(item("side", "amber", kind="note"), until=150)))
+        self.at = 150
+        refused(dict(kind="confirm", key="side", ref="again"), author="advisor")
+        self.add(record(*(dict(kind="withdraw", target=t, key=k, ref="removed") for t, k in (("item", "other"), ("slot", "lime")))))
+        self.assertEqual(len(self.read()["subjects"]), 3)
+
+    def test_nothing_leaves_without_the_contract_or_with_a_claimed_capability(self):
+        view = rules.project(self.state, "1"*32, "2"*32, self.revision, self.at)
+        self.assertEqual(service.checked(view, self.at), view)
+        for bad in (dict(view, canRefresh=True), dict(view, note="More."),
+                    dict(view, interpreter=dict(view["interpreter"], state="ready"))):
+            self.assertRaises(ValueError, service.checked, bad, self.at)
+
 
 class Rehearsal(unittest.TestCase):
     def test_inputs_do_not_open_any_real_source_and_reads_never_publish(self):
@@ -320,3 +380,34 @@ class Rehearsal(unittest.TestCase):
         self.assertNotEqual(call("status")["epoch"], restored["epoch"])
         call("rebuild")
         self.assertEqual(call("read", code=3), store.WITHHELD)
+
+    def test_the_printed_advice_reopens_an_interrupted_register_on_both_sides_of_commit(self):
+        from factory import run
+        from factory import commands  # noqa: F401  Register the CLI for this in-process exercise.
+
+        home = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, HOME=home))
+        batch = record(dict(slot("general"), until=4102444800000), base=0)
+        seal = store._seal
+
+        def say(operation, name):
+            output = []
+            with patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(encoded(batch).encode()))):
+                run.run(["pairs", "briefing", operation, name], out=output.append)
+            return " ".join(output)
+
+        def stop(path, value):
+            if len(value) == 64:
+                raise OSError()
+            seal(path, value)
+
+        for name, committed, kill in (("before", False, dict(_publish=OSError)), ("after", True, dict(_seal=stop))):
+            say("init", name)
+            with patch.multiple(store, **{k: Mock(side_effect=v) for k, v in kill.items()}):
+                say("record", name)
+            advice = say("status", name)
+            self.assertLess(advice.index("ingest"), advice.index("repeat"))
+            first = say("ingest", name)
+            self.assertEqual("Interrupted" in first, not committed, first)
+            self.assertIn("conflict" if committed else "revision 1", say("record", name))
+            self.assertIn("revision 1", say("status", name))

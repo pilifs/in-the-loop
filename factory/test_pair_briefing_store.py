@@ -173,3 +173,23 @@ class FixtureStore(unittest.TestCase):
             db.execute("DELETE FROM advisor_register WHERE key='1/000'")
         self.assertEqual(self.read()["sample"], "second")
         self.assertRaises(database.Error, self.update, rebuild=True)
+
+    def test_changed_rows_are_refused_although_each_one_is_well_formed(self):
+        for value in ("first", "second"):
+            self.update(dict(base=int(value == "second"), value=value))
+
+        def swap(table, name, change):
+            with database.writer(self.cfg, "local", False) as db, db:
+                doc = store._load(db, table, name, store.STATE)
+                db.execute(f"DELETE FROM {table} WHERE key LIKE ?", (name + "/%",))
+                store._save(db, table, name, change(doc), store.STATE)
+
+        for name, at in (("state", dict(times=[1])), ("view", dict(sample="other"))):
+            swap("advisor_projection", name, lambda doc: dict(doc, **at))
+            self.assertRaises(database.Error, self.update)
+            if name == "view":
+                self.assertEqual(self.read(), store.UNAVAILABLE)
+            self.update(rebuild=True)
+            self.assertEqual(self.read()["sample"], "second")
+        swap("advisor_register", "2", lambda doc: dict(doc, batch=dict(base=1, value="other")))
+        self.assertRaises(database.Error, self.update, rebuild=True)

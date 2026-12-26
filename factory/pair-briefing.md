@@ -75,8 +75,10 @@ each concurrent assignment. Keep worker and reviewer ownership generations separ
 from labels and window hints. A slot with an unknown or replaced owner loses the
 unverified seat and cannot make a claim. The projection never routes to a window.
 
-There can be 128 items, including at most one headline. Titles, answers and notes
-become notes, questions, recommendations and work holds become actions, later items
+There can be 128 items, including at most one headline. A document over the contract's
+262,144 bytes is unavailable as a whole, so keep the texts short.
+
+Titles, answers and notes become notes, questions, recommendations and work holds become actions, later items
 and tasks become upcoming unless a task has a Q label. Items do not command work.
 The actions role may contribute questions, answers, holds or later items and
 withdraw its own. An advisor must explicitly confirm a contribution before its text
@@ -160,10 +162,11 @@ The interpreter is unknown and `canRefresh` is always false.
 `read NAME` returns a valid document for at most 60 seconds and never beyond an
 input expiry. After expiry, ingest again. A failed read exits 3 with the contract's
 withheld or unavailable answer. A private witness is checked on both sides of the
-snapshot. An interruption keeps the read closed. Repeat the same input to recover,
-or explicitly use `rebuild NAME` to abandon uncommitted input and replay only the
-accepted register at its original times into a new epoch. A committed interruption
-can also finish with `ingest`. A database-only rollback or corrupted register cannot
+snapshot. An interruption keeps the read closed. Run `ingest NAME` first. It finishes
+an input that was already committed, which would only conflict if repeated. If the
+answer is still `interrupted`, the input was not accepted. Repeat it exactly, or
+explicitly use `rebuild NAME` to abandon it and replay only the accepted register at
+its original times into a new epoch. A database-only rollback or corrupted register cannot
 be trusted for recovery. Use a fresh fixture in that case. Never restore the witness
 and store together. This design does not defend against a program with access to
 both private files. No live use or authority is granted.

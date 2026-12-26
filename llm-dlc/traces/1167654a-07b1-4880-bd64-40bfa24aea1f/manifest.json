@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-26T20:59:36.835Z",
-  "duration_seconds": 186628,
+  "ended": "2026-12-26T22:28:40.364Z",
+  "duration_seconds": 191971,
   "stats": {
-    "turns": 165,
-    "api_calls": 1276,
-    "tool_calls": 1707,
-    "tool_errors": 24,
-    "compactions": 13,
+    "turns": 171,
+    "api_calls": 1331,
+    "tool_calls": 1773,
+    "tool_errors": 25,
+    "compactions": 14,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 2878,
-      "output_tokens": 1571933,
-      "cache_read_input_tokens": 337264472,
-      "cache_creation_input_tokens": 5747435
+      "input_tokens": 3002,
+      "output_tokens": 1648477,
+      "cache_read_input_tokens": 360252863,
+      "cache_creation_input_tokens": 6050175
     }
   },
   "tools": {
-    "Bash": 1627,
+    "Bash": 1693,
     "Monitor": 23,
     "TaskStop": 20,
     "ToolSearch": 12,
@@ -232,24 +232,38 @@
     {
       "index": 13,
       "started": "2026-12-26T19:19:01.009Z",
-      "ended": "2026-12-26T20:59:36.835Z",
-      "turns": 4,
-      "api_calls": 88,
+      "ended": "2026-12-26T22:20:14.251Z",
+      "turns": 10,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 190,
-        "output_tokens": 113290,
-        "cache_read_input_tokens": 21091640,
-        "cache_creation_input_tokens": 398968
+        "input_tokens": 292,
+        "output_tokens": 164736,
+        "cache_read_input_tokens": 42428183,
+        "cache_creation_input_tokens": 541591
       },
-      "peak_context_tokens": 420519
+      "peak_context_tokens": 563380
+    },
+    {
+      "index": 14,
+      "started": "2026-12-26T22:20:55.014Z",
+      "ended": "2026-12-26T22:28:40.364Z",
+      "turns": 0,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 25098,
+        "cache_read_input_tokens": 1651848,
+        "cache_creation_input_tokens": 160117
+      },
+      "peak_context_tokens": 181668
     }
   ],
   "log": {
-    "sha256": "6b54ac6642b8da31d2bdfb338909a383fae32eabbfa11c6f307638d114a0c5b5",
-    "bytes": 14495299,
-    "lines": 14224,
+    "sha256": "ee8d380307dff10cb042cb6bbada5e27c1a23aa32b60fc7f48308d16f21dcbce",
+    "bytes": 15102078,
+    "lines": 14781,
     "gzip_bytes": null,
-    "cutId": "a0c08383daba6d06bd5cf09b75a7b5ee465222fa2025f327688cf87032f2cc0a",
+    "cutId": "3db9aa3d82076cac61c85a54f68eb4c18b44b2f1cef0c1785dedfc256314e452",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -1102,6 +1116,14 @@
       "summary": "Record the two over-wide rules of the briefing contract",
       "body": "Two records with their tests as guards, for the gap that blocked every refresh and for the list of forbidden words. The first handoff 07c9c760f90e and 025a6b020bba give the wrong verdict for both inputs, 594b305598ad the right one. One paragraph of the contract is wrapped anew, so the digest changes. No rule changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6b54ac6642b8da31d2bdfb338909a383fae32eabbfa11c6f307638d114a0c5b5"
+    },
+    {
+      "change_id": "smtvlrsvznxslpqyxktmtmuzpksqturl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name ingest first after an interrupted briefing entry",
+      "body": "An entry can be interrupted after its transaction was committed. Repeating it then answers conflict, and the status said again to repeat it. The answer and the guide now name ingest first, which finishes such an entry and changes nothing when the entry was not accepted. A new test follows the printed advice on both sides of the commit and fails with the earlier words.\n\nSeven more tests cover protections that the first series did not notice when they were taken out: an expired assignment or slot under a valid later report, a headline over an incomplete view, earlier words after a linked change, the order and number of reasons, what the actions role may contribute, the contract check itself, and changed rows in the store. Of 55 planted faults 35 were noticed before and 52 now. A second check covers the other three. The guide also names the size limit of a document.\n\nChecked with invented data only: 38 new quick tests, 238 quick targets and 215 replays. No slow test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ee8d380307dff10cb042cb6bbada5e27c1a23aa32b60fc7f48308d16f21dcbce"
     }
   ],
   "logs": {
@@ -1858,6 +1880,15 @@
       "lines": 14224,
       "gzip_bytes": null,
       "cutId": "a0c08383daba6d06bd5cf09b75a7b5ee465222fa2025f327688cf87032f2cc0a",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "ee8d380307dff10cb042cb6bbada5e27c1a23aa32b60fc7f48308d16f21dcbce": {
+      "url": null,
+      "bytes": 15102078,
+      "lines": 14781,
+      "gzip_bytes": null,
+      "cutId": "3db9aa3d82076cac61c85a54f68eb4c18b44b2f1cef0c1785dedfc256314e452",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
