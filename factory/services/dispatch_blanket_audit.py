@@ -261,8 +261,10 @@ def report(desk, actor, name="blanket"):
                         log.append(f"{code} · {targets} · expired unsigned draft")
                     continue
                 why = window.review_reason(d, doc)
+                note, available = groups.personal_status(d, doc)
+                action = f" · /dispatch-approve {code}" if available else ""
                 waiting.append(f"{code} · {targets} · {why or 'not released'} · {permission.utc(until)}\n"
-                               f"  /dispatch-show {n} · /dispatch-approve {code}")
+                               f"  /dispatch-show {n}{action}" + ("\n  " + note if note else ""))
                 continue
             if not own:
                 continue
@@ -302,4 +304,4 @@ def report(desk, actor, name="blanket"):
                 for page in part["pages"]:
                     log.append(excerpt(d, part, page))
     return [f"Blanket {grant['number']} · {status}", "Waiting for you", *(waiting or ["None."]),
-            "Decisions and delivery", *(log or ["None."]), "Waiting reports", *questions(d, grant)]
+            "Decisions and delivery", *(log or ["None."]), "Waiting reports", *(list(questions(d, grant)) or ["None."])]

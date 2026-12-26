@@ -172,7 +172,44 @@ def label(doc):
     return f"{doc['group']['number']}-{doc['group']['index']}"
 
 
-def describe(d, doc):
+def personal_rounds(d, doc, checks=None):
+    """For retained drafts only, pin today's assignments before spending a personal approval."""
+    from .dispatch_blanket import keep
+    marker = keep(doc["group"]["number"])
+    ref, generation = d.work.value(marker)
+    if not ref:
+        return {}
+    people, snapshot = roster(d.work, [s["name"] for s in doc["recipients"]])
+    updates = {}
+    for seat, (now, _, who) in zip(doc["recipients"], people, strict=True):
+        if now == seat:
+            continue
+        name = seat["name"]
+        update = {k: now[k] for k in ("round", "assignment", "binding")}
+        require(dict(seat, **update) == now and seat["round"] != now["round"],
+                f"{name} · session, role or team changed")
+        old, new = (pairing.event(d.work, s["assignment"], "PairAssigned") for s in (seat, now))
+        require(old["actor"] == new["actor"] == who and dict(old["data"], round=now["round"]) == new["data"],
+                f"{name} · owner or workspace changed")
+        updates[name] = update
+    if checks is not None:
+        checks.extend([itl.check(name=marker, generation=generation), *guards(snapshot)])
+    return updates
+
+
+def personal_status(d, doc):
+    try:
+        updates = personal_rounds(d, doc)
+        if not updates:
+            return "", True
+        rules.current_rounds(rules.select(doc, rules.deadline(doc["packet"])), updates)
+        people = ", ".join(name + " now in " + row["round"] for name, row in updates.items())
+        return "New personal approval only · " + people, True
+    except Problem as exc:
+        return f"{exc} · check the pair before a fresh draft", False
+
+
+def describe(d, doc, *, personal=None):
     from .dispatch_blanket import review_reason
     from .dispatch_line import review
     info, packet = doc["group"], doc["packet"]
@@ -198,6 +235,10 @@ def describe(d, doc):
         until = deferred(d, doc)
         if until > d.clock():
             lines.append("Expired unsigned draft. Personal approval now sets the deadline to " + utc(until))
+    if d.work.value(slot(doc["draft"]))[0] == "open":
+        note, _ = personal if personal is not None else personal_status(d, doc)
+        if note:
+            lines.append(note)
     for section in packet["sections"]:
         lines.extend([", ".join(section["members"]), *review(d, section), quoted(section["text"])])
     for page in info["pages"]:
@@ -220,12 +261,16 @@ def listing(d, number):
         old = d.work.value(taken(group["queue"]))[0]
         if old:
             lines.append(f"Earlier assignment of {group['queue']} · " + assignment(d, old))
-    pending = []
+    pending, unavailable = [], False
     for doc in docs:
-        lines.extend(describe(d, doc))
         state = d.work.value(slot(doc["draft"]))[0]
+        personal = personal_status(d, doc) if state == "open" else None
+        lines.extend(describe(d, doc, personal=personal))
         if state == "open":
-            pending.append(label(doc))
+            if personal[1]:
+                pending.append(label(doc))
+            else:
+                unavailable = True
         elif state not in ("withdrawn", "cancelled") and d.work.show(state)["event"]["kind"] == APPROVAL:
             grant = blanket.verify(d, d.work.show(state)["event"]["data"]["grant"])
             lines.append(f"Released by main:18 under {grant['number']} · no personal approval")
@@ -242,7 +287,7 @@ def listing(d, number):
             grant, ref = blanket.current(d)
             if grant and d.work.value(blanket.keep(int(number)))[0] == ref:
                 lines.append(f"main:18 · release checked messages with {executable(d)} release {number}-all")
-            for word in [f"{number}-all", *pending]:
+            for word in pending if unavailable else [f"{number}-all", *pending]:
                 lines.extend([f"/dispatch-approve {word}", f"{executable(d)} approve {word}"])
     return lines
 
@@ -260,7 +305,7 @@ class Cancelled:
         return batches[0] if len(batches) == 1 else "cancelled"
 
 
-def prepare(d, selector):
+def prepare(d, selector, *, checks=None):
     from .dispatch_blanket import deferred
     number, indices = parse(selector)
     group, docs = frozen(d, number)
@@ -289,6 +334,9 @@ def prepare(d, selector):
         d.check_source(doc, doc["recipients"])
         original = rules.deadline(doc["packet"])
         selected_message = rules.select(doc, original)
+        updates = personal_rounds(d, doc, checks)
+        if updates:
+            rules.current_rounds(selected_message, updates)
         if expires != original:
             selected_message.update(expires=expires, renewed=original)
         messages.append(selected_message)
@@ -301,12 +349,13 @@ def release(d, selector, payload, signature):
     """Validate again after signing. Publish every command and its selector guard in one apply."""
     from . import dispatch_permission as permission
     envelope = permission.verify(d, payload, signature)
-    docs, _, rebuilt = prepare(d, selector)
     actor, checks = None, []
+    docs, _, rebuilt = prepare(d, selector, checks=checks)
     if "chat" in envelope and rebuilt:
         chat = envelope["chat"]
         rebuilt = permission.bind(rebuilt, chat)
-        actor, checks = permission.active(d, chat)
+        actor, active = permission.active(d, chat)
+        checks.extend(active)
         checks.append(itl.put("dispatch/prompt/" + rules.identity(chat["prompt"]), key(envelope), 0))
     require(payload == rebuilt, "approval changed, check the group again")
     number, _ = parse(selector)
@@ -344,6 +393,9 @@ def verify(d, payload, proof):
     group, docs = frozen(d, number)
     manifest = decode(payload)
     info = manifest["group"]
+    if "currentRounds" in manifest:
+        from .dispatch_blanket import keep
+        require(d.work.value(keep(number))[0], "only a retained message can follow a later round")
     require(envelope["group"] == key(group) and envelope["scope"] == d.scope
             and envelope["authority"] == rules.SCOPE and info["number"] == number
             and 1 <= info["index"] <= len(docs) and (not indices or info["index"] in indices)

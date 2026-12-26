@@ -171,6 +171,13 @@ def origin(d, req, raw, grant, ref, head):
     return started(d, members, ref)
 
 
+def wording(text, where="the message text", *, source=False):
+    try:
+        policy.check_text(text, source=source)
+    except Problem as exc:
+        raise Problem(f"{exc} in {where}") from None
+
+
 def evidence(d, req, info, seats, grant, ref, save):
     cat, value = req["category"], req["reference"]
     pages = []
@@ -189,7 +196,7 @@ def evidence(d, req, info, seats, grant, ref, save):
             from .dispatch_standing import reservation
             reservation(d, d.work.value(lists.GRANT)[0], history.taken(value), None)
         lists.intact(d, item)
-        policy.check_text(item["title"], source=True)
+        wording(item["title"], "the queue title", source=True)
         pages.extend((page["path"], d.vault.read(page["digest"])) for page in item["pages"])
         info["title"] = item["title"]
         info["list"] = number
@@ -235,8 +242,8 @@ def evidence(d, req, info, seats, grant, ref, save):
         require(0 < len(raw) <= PACKET, "source exceeds the page limit")
         if cat == "queue" or cat == "answer" and name != "Question":
             continue  # Exact bytes approved at opening or read from the writer line.
-        policy.check_text(name, source=True)
-        policy.check_text(raw.decode(), source=True)
+        wording(name, "the source name", source=True)
+        wording(raw.decode(), "the source " + name, source=True)
     return [dict(name=name, digest=d.vault.save(raw) if save else digest(raw)) for name, raw in pages]
 
 
@@ -268,8 +275,8 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
     """Reconstruct every source. An ineligible section leaves the whole message for ordinary approval."""
     group = doc["group"]
     pkt = doc["packet"]
-    policy.check_text(pkt["message"])
-    policy.check_text(pkt["everybody"])
+    wording(pkt["message"])
+    wording(pkt["everybody"], "the common text")
     targets = []
     for page in group["pages"]:
         policy.check_text(page["path"])
@@ -277,12 +284,12 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
             targets.append((tracked_page(d, page), page["members"]))
             continue
         lists.intact(d, dict(pages=[page]))
-        policy.check_text(d.vault.read(page["digest"]).decode())
+        wording(d.vault.read(page["digest"]).decode(), "the attachment " + page["path"])
     details = []
     for section, req in zip(pkt["sections"], group["requests"], strict=True):
         if member and member not in section["members"]:
             continue
-        policy.check_text(section["text"])
+        wording(section["text"], "the section for " + ", ".join(section["members"]))
         if req.get("category") in ("answer", "close"):
             for text in (pkt["message"], pkt["everybody"], section["text"]):
                 policy.context(text)

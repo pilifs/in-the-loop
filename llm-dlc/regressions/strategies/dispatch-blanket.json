@@ -306,6 +306,33 @@
       "tests": [
         "factory/test_dispatch_blanket.py::Boundaries.test_withdrawal_hint_only_for_a_completely_untouched_conditional_section"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_only_a_new_personal_signature_can_follow_the_same_team_to_a_later_round"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A retained personal approval can follow the same team across rounds without changing the text, owners or workspace.",
+      "reason": "Repeat the selection with a new assignment and deadline. Change one bound field, approval route, category or workspace at a time, and inspect the commit checks.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_only_a_new_personal_signature_can_follow_the_same_team_to_a_later_round"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_close_cannot_turn_common_text_into_a_new_assignment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close cannot hide an assignment in its common text, and source refusals identify where the issue occurs.",
+      "reason": "Compare the same close with ordinary and task-bearing common text. The wording helper records which source claimed a user decision.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_close_cannot_turn_common_text_into_a_new_assignment"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_unconfirmed_offer_of_a_previous_window_stops_the_next_release"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unconfirmed notice from an earlier window still stops the next release.",
+      "reason": "Hold the new window and its counters constant and change only the earlier offer.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_unconfirmed_offer_of_a_previous_window_stops_the_next_release"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
     }
   ]

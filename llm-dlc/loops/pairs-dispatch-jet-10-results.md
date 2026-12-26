@@ -43,3 +43,12 @@ by a merge before the wait began. The wait now checks the current reports and th
 writer line together, even with no new journal entry. It reports a matching landed
 revision, a waiting question, a note for the advisor and closure of both members
 once each. Closing early and later reaching the deadline gives one end notice.
+
+In a second disposable exercise the advisor assigned six tasks across two
+pairs without a person and refused to take a reviewer's assertion as a waiver.
+The following morning an approval for an older unsigned message was consumed
+without reaching the pair. Both members had moved on. The corrected exercise
+advanced two rounds and passed the original deadline. Chat and terminal
+approvals each reached the original owners in their current round. A new
+session or a change during signing left the selection open. Earlier closes
+and answers did not transfer.

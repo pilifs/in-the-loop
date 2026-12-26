@@ -573,6 +573,11 @@ including those waiting on a landing. Previously delivered instructions remain
 readable until their own deadlines subject to ownership and global checks.
 A pending unsigned message survives later groups. If it expires, only a new
 personal approval can sign a fresh displayed deadline through the next day.
+If the same people have since joined another round of the same team, check
+the new round shown in the report and group. A personal approval signs the
+current assignments. The text, sessions, roles, clients and workspaces stay
+fixed. A replacement, a different team or a close or answer addressed to a
+previous round needs a fresh draft. No existing approval moves to another round.
 
 Use `dispatch-close` in the actions chat or `dispatch close` in the person's
 terminal to end all three permissions. For an immediate global stop the person

@@ -654,3 +654,72 @@ class Boundaries(unittest.TestCase):
                 self.assertEqual("dispatch withdraw 7-2 --section 2" in text, state == "pending")
             del section["after"]
             self.assertNotIn("withdraw", limits.unconfirmed(d, "window", "batch", "Birch-W"))
+
+    def test_only_a_new_personal_signature_can_follow_the_same_team_to_a_later_round(self):
+        from factory.base.refs import key
+        from factory.rules import pair_dispatch as packets
+        from factory.services import dispatch_groups as groups
+        d = Mock()
+        d.work.value.return_value = ("retained", 1)
+        seat = dict(seats()[0], owner=key("session"), client="codex", binding=key("old"), assignment=key("before"))
+        name = seat["name"]
+        current = dict(seat, round="birch-3", assignment=key(["assignment", name, "birch", "birch-3"]), binding=key("now"))
+        actor = itl.agent("codex", "worker")
+        data = dict(round="birch-1", folder="one", workspace="one")
+        events = {seat["assignment"]: dict(actor=actor, data=data),
+                  current["assignment"]: dict(actor=actor, data=dict(data, round="birch-3"))}
+        d.work.show.side_effect = lambda ref: dict(event=dict(events[ref], kind="PairAssigned"))
+        pkt = dict(message="Review green", everybody="Leaves", seats=[name],
+                   expires="1970-01-01T00:05:00Z", sections=[dict(members=[name], text="Count the leaves.")])
+        doc = dict(scope="scope", draft="0"*64, author="Sketch", packet=pkt, recipients=[seat],
+                   group=dict(number=1, requests=[{}]))
+        snap = dict(answers=[{}, dict(name="current", generation=5)])
+        checks = []
+        with patch.object(groups, "roster", return_value=([(current, None, actor)], snap)):
+            updates = groups.personal_rounds(d, doc, checks)
+            self.assertIn(itl.check(name="current", generation=5), checks)
+            self.assertIn("birch-3", groups.personal_status(d, doc)[0])
+            with patch.dict(current, owner=key("changed")), self.assertRaises(Problem):
+                groups.personal_rounds(d, doc)
+            with patch.dict(data, folder="other"), self.assertRaises(Problem):
+                groups.personal_rounds(d, doc)
+            d.work.value.return_value = (None, 0)
+            self.assertEqual(groups.personal_rounds(d, doc), {})
+        message = packets.select(doc, 300)
+        packets.current_rounds(message, updates)
+        message.update(expires=500, renewed=300)
+        packets.verify_selection(doc, message)
+        self.assertEqual(message["recipients"][0]["assignment"], current["assignment"])
+        self.assertEqual(doc["recipients"][0]["round"], "birch-1")
+        for changes in (dict(blanket={}), dict(standing={}), dict(message="Different")):
+            with self.assertRaises(Problem):
+                packets.verify_selection(doc, dict(message, **changes))
+        for cat in ("answer", "close"):
+            with patch.dict(doc["group"]["requests"][0], category=cat), self.assertRaises(Problem):
+                packets.current_rounds(packets.select(doc, 300), updates)
+
+    def test_close_cannot_turn_common_text_into_a_new_assignment(self):
+        req = dict(category="close", reference=dict(team="birch", round="birch-1"), sensitive="no")
+        packet = dict(message="Check the leaves", everybody="Then start a new round.",
+                      sections=[dict(members=["Birch-W", "Birch-R"], text="Close the old round.")])
+        doc = dict(group=dict(requests=[req], pages=[]), recipients=seats(), packet=packet)
+        with patch.object(sources, "evidence", return_value=[]):
+            with self.assertRaisesRegex(Problem, "separate"):
+                sources.check(None, doc)
+            packet["everybody"] = "Keep the workspace."
+            self.assertEqual(sources.check(None, doc)[0]["category"], "close")
+        with self.assertRaisesRegex(Problem, "in the source Review"):
+            sources.wording("The user is fine with that.", "the source Review Birch-R", source=True)
+
+    def test_unconfirmed_offer_of_a_previous_window_stops_the_next_release(self):
+        from factory.services import dispatch_blanket_limits as limits
+        d = Mock()
+        d.work.value.return_value = (None, 0)
+        old = dict(name="W", owner="owner", team="birch")
+        args = (d, dict(limits=rules.LIMITS), "new", [rules.describe(work(), seats())], [old])
+        with (patch.object(limits, "inspect", return_value=({}, None, {}, [])),
+              patch.object(limits, "earlier_offer", return_value=True) as pending):
+            with self.assertRaisesRegex(Problem, "earlier window"):
+                limits.available(*args, releasing=True)
+            pending.return_value = False
+            self.assertTrue(limits.available(*args, releasing=True))
