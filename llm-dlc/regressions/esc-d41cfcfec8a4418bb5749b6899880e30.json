@@ -1,0 +1,68 @@
+{
+  "id": "esc-d41cfcfec8a4418bb5749b6899880e30",
+  "strategy": "refused-pages",
+  "date": "2026-12-26",
+  "stage": "use",
+  "classification": "escape",
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "originalRun": "unknown",
+  "detectingRun": "the writer's renderings after landings",
+  "component": "trace pages",
+  "paths": [
+    "factory/landing/held_line.py",
+    "llm-dlc/tools/promotion.py",
+    "llm-dlc/tools/trace_publisher.py",
+    "llm-dlc/tools/writer_projections.py"
+  ],
+  "evidence": "llm-dlc/loops/zip-q38-results.md#one-page-held-up-all-of-them",
+  "symptom": "One generated summary with refused text kept all trace pages back, and each attempt rendered everything again.",
+  "expected": "Leave the text out. Publish all other pages. Don't render a refused input again.",
+  "invariant": "A page that may not go out holds up only itself.",
+  "cause": "All generated pages go out in one commit, and the guard judges the commit as a whole.",
+  "miss": "missing scenario",
+  "whyMissed": "Allowing exact places was tested for landings. Nobody asked what a later rendering makes of the allowed text.",
+  "lesson": "When a place may go out by exception, follow it into every file that is generated from it.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_trace_pages.py::TracePages.test_refused_text_is_left_out_and_is_back_once_the_writer_accepts_it",
+      "strategy": "unit",
+      "claim": "Only the refused parts are left out, and they come back.",
+      "control": "All other pages equal a rendering without a hold.",
+      "reason": "The repository and the writer's commit are stand-ins. The renderer, the page check and the ledger are real.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-q38-results.md#one-page-held-up-all-of-them"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_trace_pages.py::TracePages.test_a_page_that_is_refused_all_the_same_keeps_its_version_and_the_others_go_out",
+      "strategy": "unit",
+      "claim": "Only refused pages keep their earlier version.",
+      "control": "The new pages of the other sessions go out.",
+      "reason": "The stand-in for the writer searches the files by itself.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-q38-results.md#one-page-held-up-all-of-them"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_trace_pages.py::TracePages.test_a_refused_input_is_not_rendered_again_until_the_line_or_the_hold_has_changed",
+      "strategy": "unit",
+      "claim": "The same input is rendered once.",
+      "control": "Another line or another state is rendered.",
+      "reason": "The refusal is made up, because the page check leaves none.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-q38-results.md#one-page-held-up-all-of-them"
+      }
+    }
+  ],
+  "next": "Look at the first rendering after the landing: all pages move, and the log names how many stayed behind.",
+  "differential": {
+    "kind": "historical",
+    "failure": "All three ended in the writer's refusal.",
+    "fixed": "All three pass.",
+    "evidence": "llm-dlc/loops/zip-q38-results.md#one-page-held-up-all-of-them"
+  },
+  "fix": "14b41e26cf29946310a1ca03555544761a9bdb63"
+}

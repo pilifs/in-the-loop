@@ -1,0 +1,36 @@
+{
+  "id": "refused-pages",
+  "behavior": "What happens to generated trace pages with text that the writer refuses?",
+  "paths": [
+    "factory/landing/held_line.py",
+    "llm-dlc/tools/promotion.py",
+    "llm-dlc/tools/trace_publisher.py",
+    "llm-dlc/tools/writer_projections.py"
+  ],
+  "blocker": "The words of a real hold are private. No saved input may contain them.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Refused text is left out, a page that is still refused stays behind alone, and a refused input is rendered once.",
+      "tests": [
+        "llm-dlc/tools/test_trace_pages.py::TracePages.test_refused_text_is_left_out_and_is_back_once_the_writer_accepts_it",
+        "llm-dlc/tools/test_trace_pages.py::TracePages.test_an_approved_version_of_a_page_stays_whole_in_its_place",
+        "llm-dlc/tools/test_trace_pages.py::TracePages.test_a_page_that_is_refused_all_the_same_keeps_its_version_and_the_others_go_out",
+        "llm-dlc/tools/test_trace_pages.py::TracePages.test_a_refused_input_is_not_rendered_again_until_the_line_or_the_hold_has_changed"
+      ],
+      "reason": "The real renderer and ledger run on three made-up sessions. The repository and the commit are stand-ins.",
+      "alternative": "llm-dlc/tools/test_projection_history.py::MetricsHistory.test_a_late_request_labels_the_actual_input_once_and_a_noop_creates_no_commit"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The page check gives the answer that the guard gives to a commit with that page.",
+      "tests": [
+        "llm-dlc/tools/test_held_line.py::LetGo.test_a_generated_page_is_refused_like_its_commit",
+        "llm-dlc/tools/test_held_line.py::LetGo.test_a_generated_page_passes_only_as_the_listed_version_in_its_place",
+        "llm-dlc/tools/test_held_line.py::LetGo.test_the_state_of_the_page_check_changes_with_each_decision"
+      ],
+      "reason": "Each made-up page is also committed alone in a real repository, and the real guard is asked.",
+      "alternative": "llm-dlc/tools/test_held_line.py::Replacement.test_visible_retired_commits_and_copied_messages_are_excluded_even_after_another_pause"
+    }
+  ]
+}

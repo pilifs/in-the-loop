@@ -201,11 +201,8 @@ def trees(writer, changes):
     return replace
 
 
-def verify(writer, base, tip, forbidden, markers, *, active=None, free=()):
-    """Every new file version, including merge parents, containers, paths and whole commit messages. Only the exact places in
-    FREE are left out. The same bytes under another path and another version of the same file are places of their own."""
-    service = SimpleNamespace(repo=SimpleNamespace(REPO=writer.root))
-    places = [(oid, path) for oid, path in checkpoint.placements(service, tip, [base]) if (path, oid) not in free]
+def cleanliness(forbidden, markers):
+    """The check of one text. It raises an error if a private identifier is in it."""
     case, job = [s.encode() for s in forbidden]
     # A sibling with a longer name is independent of this case.
     inside = re.compile(re.escape(case) + rb"(?![\w.-])")
@@ -218,7 +215,50 @@ def verify(writer, base, tip, forbidden, markers, *, active=None, free=()):
         require(job not in data and not (case in data and inside.search(data))
                 and not any(m in data and rule.search(data) for m, rule in patterns),
                 "a private identifier remains in the proposed history")
+    return clean
 
+
+def check_file(clean, raw):
+    """One file version, and what is inside a container."""
+    clean(raw)
+    if b"\0" in raw or checkpoint._kind_of(raw):
+        content, error = checkpoint.opened_or_why(raw)
+        require(not error, "a file version could not be checked")
+        clean(content)
+
+
+def page_check(authority, mode):
+    """What `refuse` would say to one generated page, so that a refused one doesn't keep the others back. The answer is a function
+    refused(data, path), or None if nothing is excluded. DATA alone stands for a part of a page. The second value changes whenever
+    the answers can. This only sorts pages out: `refuse` still checks the commit that is made of the rest."""
+    excluded = mode.get("excluded")
+    if not excluded:
+        return None, key([])
+    rules, states = [], [excluded]
+    for row, items in inventories(authority, mode):
+        free = let_go(row["id"], items)
+        rules.append((free, cleanliness(items[:2], items[2])))
+        states.append([row["id"], row["state"], LET_GO.get(row["id"]), bool(free)])
+
+    def refused(data, path=""):
+        for free, clean in rules:
+            if free and (path, git_objects.git_blob_id(data, len(excluded[0]))) in free:
+                continue
+            try:
+                clean(path.encode())
+                check_file(clean, data)
+            except WriterError:
+                return True
+        return False
+    return refused, key(states)
+
+
+def verify(writer, base, tip, forbidden, markers, *, active=None, free=()):
+    """Every new file version, including merge parents, containers, paths and whole commit messages. Only the exact places in
+    FREE are left out. The same bytes under another path and another version of the same file are places of their own."""
+    service = SimpleNamespace(repo=SimpleNamespace(REPO=writer.root))
+    places = [(oid, path) for oid, path in checkpoint.placements(service, tip, [base]) if (path, oid) not in free]
+    clean = cleanliness(forbidden, markers)
     for _, path in places:
         clean(path.encode())
     if active is None:
@@ -226,13 +266,9 @@ def verify(writer, base, tip, forbidden, markers, *, active=None, free=()):
     require(not held_results._stopped(active, [p for _, p in places]), "a held path remains")
     records = {oid for oid, p in places if held_results.RESULT.fullmatch(p)}
     for oid, _, raw in git_objects.blobs(writer.root, [(oid, None) for oid in dict.fromkeys(o for o, _ in places)]):
-        clean(raw)
+        check_file(clean, raw)
         if oid in records:
             require(not held_results._in_record(active, raw), "a record still refers to a private result")
-        if b"\0" in raw or checkpoint._kind_of(raw):
-            content, error = checkpoint.opened_or_why(raw)
-            require(not error, "a file version could not be checked")
-            clean(content)
     commits = writer.call("rev-list", tip, "^" + base).decode().split()
     for commit, header, message in git_objects.commit_objects(writer.command, commits, 500):
         if ("commit", commit) not in free:

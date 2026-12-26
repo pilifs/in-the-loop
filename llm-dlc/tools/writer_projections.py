@@ -267,6 +267,28 @@ def metric_scope(authority, ledger, original, before):
     return {"sessions": metric_sessions(authority.changes(since, before))}
 
 
+PAGES = "metrics-pages"    # its row in the ledger's `progress`
+
+
+def _checked_before(ledger):
+    """The state of the writer's page check at the last render that was published, and the state and input of one that was refused since."""
+    row = ledger.db.execute("SELECT value FROM progress WHERE name=?", (PAGES,)).fetchone()
+    return json.loads(row[0]) if row else (None, None)
+
+
+def _note_check(ledger, published, refused=None):
+    ledger.db.execute("INSERT OR REPLACE INTO progress VALUES (?,?)", (PAGES, json.dumps([published, refused])))
+
+
+def _leave_behind(files, refused):
+    """Take each page that the writer would refuse out of FILES. It keeps its version on the line, and the others can go out."""
+    behind = [path for path, data in files.items() if refused and refused(data, path)]
+    for path in behind:
+        del files[path]
+    if behind:
+        print(f"writer: {len(behind)} generated page(s) keep their earlier version", file=sys.stderr)
+
+
 def _awaiting_private_transfer(services, authority, ledger, before, sessions, *, dependency=False):
     """Ensure every cut needed by this metrics delta has been assembled into the ordinary archive."""
     import artifacts
@@ -320,9 +342,13 @@ def render(services, authority, event, acts=lambda: True):
                 raise WriterError("waiting for the test-cost projection for " + original)
         sparse = ()
         if name == "metrics":
-            scope = metric_scope(authority, ledger, source, before)
+            (refused, state), (earlier, stuck) = authority.page_check(), _checked_before(ledger)
+            # With another state each page may get back what was left out, or lose it. So it isn't covered, whatever the request.
+            scope = metric_scope(authority, ledger, source, before) if earlier in (None, state) else {"sessions": None}
             if scope.get("state") == "covered":
                 return scope
+            if stuck == [state, before]:
+                raise WriterError("awaiting another line: these pages were refused, and the same input would give them again")
             if waiting := _awaiting_private_transfer(services, authority, ledger, before, scope["sessions"], dependency=True):
                 upstream, cut = waiting
                 error = WriterError("waiting for private-transfer for " + cut)
@@ -371,14 +397,21 @@ def render(services, authority, event, acts=lambda: True):
                     or (n.startswith("llm-dlc/traces/") and not n.endswith("/manifest.json"))
                 ]
                 files = {str(path): (folder / path).read_bytes() for path in outputs}
+                _leave_behind(files, refused)
         else:
             raise WriterError("unknown projection " + name)
         digests = {p: hashlib.sha256(v).hexdigest() for p, v in files.items()}
         submission = _submission(name, original, before, digests)
-        result = writer_outputs.publish(
-            authority, services, submission, before, files, "Render " + name.replace("-", " "), projection=name,
-            because={original},
-        )
+        try:
+            result = writer_outputs.publish(
+                authority, services, submission, before, files, "Render " + name.replace("-", " "), projection=name,
+                because={original},
+            )
+        except WriterError as exc:
+            if name == "metrics" and "candidate refused: " in str(exc):
+                with ledger.transaction():
+                    _note_check(ledger, earlier, [state, before])
+            raise
         payload = {
             "revision": result["after"],
             "input": before,
@@ -397,6 +430,8 @@ def render(services, authority, event, acts=lambda: True):
             covered = [identity for identity, revision in pending if authority.ancestor(mapping.get(revision, revision), before)]
         with ledger.transaction():
             ledger.fact(event["repository"], "ViewPublished", "projection/" + name, submission, payload)
+            if name == "metrics":
+                _note_check(ledger, state)
             for identity in covered:
                 ledger.cover(identity, name, {"state": "covered", "revision": before})
         return payload

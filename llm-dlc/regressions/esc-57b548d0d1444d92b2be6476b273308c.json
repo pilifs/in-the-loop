@@ -1,0 +1,18 @@
+{
+  "id": "esc-57b548d0d1444d92b2be6476b273308c",
+  "date": "2026-12-26",
+  "paths": [
+    "factory/landing/held_line.py",
+    "llm-dlc/tools/held_results.py"
+  ],
+  "stage": "review",
+  "classification": "unknown",
+  "component": "held results",
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "symptom": "After a hold is cleared, the writer still refuses the text of a case whose collection was replaced on the line.",
+  "evidence": "llm-dlc/loops/zip-q38-results.md#clearing-a-hold-does-not-end-the-guards-refusal",
+  "gap": "No test asks the guard about a cleared case after its collection was replaced.",
+  "owner": "watcher",
+  "next": "Ask a person whether a cleared case should pass the guard.",
+  "settledBy": "A decision, and a test of the guard for a cleared case."
+}

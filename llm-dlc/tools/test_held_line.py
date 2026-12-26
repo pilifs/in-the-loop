@@ -222,6 +222,7 @@ class LetGo(unittest.TestCase):
         cls.inventory = cls.writer.directory / "private-line" / key(cls.items)
         cls.inventory.parent.mkdir(parents=True)
         cls.inventory.write_text(json.dumps(cls.items))
+        cls.mode = {"excluded": [cls.replaced], "replacements": ["one"]}
 
     def setUp(self):
         hold = {"id": "H1", "state": held_results.KEPT, "case": self.CASE, "decided": {}}
@@ -244,7 +245,7 @@ class LetGo(unittest.TestCase):
     def refused(self, candidate):
         """None if the guard lets CANDIDATE pass, and otherwise which hold it names."""
         try:
-            return held_line.refuse(self.writer, {"excluded": [self.replaced], "replacements": ["one"]}, candidate, self.base)
+            return held_line.refuse(self.writer, self.mode, candidate, self.base)
         except writer.WriterError as error:
             return error.args[0].partition("(")[2].partition(")")[0]
 
@@ -286,3 +287,41 @@ class LetGo(unittest.TestCase):
         self.decide(self.places)
         held_line.LET_GO["H2"] = held_line.LET_GO.pop("H1")
         self.assertEqual(self.refused(self.tip), "H1")
+
+    def answers(self, pages):
+        """What the page check says to each of PAGES, once the guard has said the same to a commit with that page alone."""
+        self.decide(self.places)
+        refused, _ = held_line.page_check(self.writer, self.mode)
+        for path, text in pages:
+            with self.subTest(path=path, text=text):
+                self.assertEqual(refused(text.encode(), path), bool(self.refused(self.commit("Later", {path: text}, self.tip))))
+        return [refused(text.encode(), path) for path, text in pages]
+
+    @cost("tool")
+    def test_a_generated_page_is_refused_like_its_commit(self):
+        escaped, wide = json.dumps({"path": self.CASE}).replace("/", "\\/"), "\0".join(self.CLAIM)
+        self.assertEqual(self.answers([("copy", escaped + wide), (self.CASE + "/x", "x")]), [True, True])
+        refused, _ = held_line.page_check(self.writer, self.mode)
+        self.assertEqual([refused(escaped.encode()), refused(wide.encode()), refused(b"x\0y")], [True, True, False])
+
+    @cost("tool")
+    def test_a_generated_page_passes_only_as_the_listed_version_in_its_place(self):
+        listed = self.files["notes"]
+        self.assertEqual(self.answers([("notes", listed + "more\n"), ("copy", listed)]), [True, True])
+        refused, _ = held_line.page_check(self.writer, self.mode)
+        self.assertEqual([refused(text, path) for path, text in (("notes", listed.encode()), ("copy", b"x"), (self.CLAIM + "/x", b"x"))],
+                         [False, False, True])
+
+    @cost("tool")
+    def test_the_state_of_the_page_check_changes_with_each_decision(self):
+        self.decide(self.places)
+        state = held_line.page_check(self.writer, self.mode)[1]
+        self.assertEqual(held_line.page_check(self.writer, self.mode)[1], state)
+        self.decide(self.places[1:])
+        self.assertNotEqual(held_line.page_check(self.writer, self.mode)[1], state)
+        self.decide(self.places)
+        self.list.unlink()
+        self.assertNotEqual(held_line.page_check(self.writer, self.mode)[1], state, "the list is missing")
+        nothing, other = held_line.page_check(self.writer, {"mode": "active"})
+        self.assertIsNone(nothing)
+        self.assertNotEqual(other, state)
