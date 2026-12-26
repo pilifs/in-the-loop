@@ -1,0 +1,40 @@
+{
+  "id": "esc-594cd58fce2e493986ebe5c78d7debac",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory pairs follower",
+  "paths": [
+    "factory/operational/pairs_capture.py",
+    "factory/operational/pairs_checkpoint.py",
+    "factory/services/pair_evidence.py"
+  ],
+  "head": "bfcc64a91eb6e779096d62d8eb9f8e40b625d64f",
+  "fix": "62b8d796de6c075d8f160bbfc8ce242b73cd7a24",
+  "originalRun": "mat-q41",
+  "detectingRun": "mat-q41",
+  "symptom": "With one invented report every 20 seconds a full reading of 105,633 events started over again and again. With one every 5 seconds it stayed at 750 saved events. No board came within 55 seconds. Without reports it came after 25.3 seconds.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#a-journal-that-keeps-growing",
+  "next": "Keep the covered events through moves within one attempt and check for changes between attempts separately.",
+  "strategy": "pairs-moving-journal",
+  "expected": "A move during an attempt can preserve the checked events. A journal change between attempts still starts an unfinished reading over.",
+  "invariant": "A retry at the deadline cannot replace a verified prefix with its first page.",
+  "cause": "The saved part was valid only at the same head and sequence. Within an attempt a move after the last page read everything again, and as time was up the first page replaced the part just read.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests moved the journal between attempts but left it still during each long reading.",
+  "lesson": "Let the source grow at the pace of a working day whenever a result needs more than one attempt.",
+  "owner": "Factory pairs provider",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_board.py::Mapping.test_a_long_reading_keeps_what_it_covered_while_the_journal_grows",
+      "strategy": "unit",
+      "claim": "A retry reads only what came after the covered part. A result resumed from an eligible prefix equals one from zero.",
+      "control": "A short suffix is always finished. A journal that never stands still long enough and has nothing worth keeping is refused as before.",
+      "reason": "Invented events arrive exactly between the last page and the look at the owners, which no trial with a real clock can place.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#a-journal-that-keeps-growing"
+      }
+    }
+  ]
+}

@@ -93,6 +93,20 @@ class Provider(SocketFixture, unittest.TestCase):
         self.assertGreaterEqual(self.totals["totalUs"], self.totals["maxUs"])
         self.assertFalse(self.path.exists())
 
+    def test_only_the_guarded_reading_reply_signals_progress(self):
+        from factory.operational import pairs_read
+
+        for result in (pairs_read.READING, pairs_read.UNAVAILABLE, pairs_read.WITHHELD):
+            with self.subTest(status=result[0]), patch.object(provider, "_request", return_value=True):
+                client = Mock()
+                client.getsockopt.return_value = provider._PEER.pack(1, os.geteuid(), 0)
+                status, body = provider._answer(client, lambda: result, 0)
+                provider._send(client, status, body)
+                head, raw = client.sendall.call_args.args[0].split(b"\r\n\r\n")
+                self.assertEqual(b"Pairs-Progress: reading" in head, result is pairs_read.READING)
+                self.assertEqual(raw, result[1])
+                self.assertTrue(head.startswith(f"HTTP/1.1 {int(result[0])} ".encode()))
+
     @cost("tool")
     def test_only_one_bodyless_request_reaches_the_reader(self):
         read = Mock(return_value=(200, BOARD))

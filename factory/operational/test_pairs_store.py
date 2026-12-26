@@ -285,6 +285,11 @@ class Publication(unittest.TestCase):
         work.head = "b"*64
         self.assertEqual(restart()["integration"], "accepted")
         self.assertEqual(set(work.cursors), {1})
+        # An update outside selection invalidates a partial read, but the
+        # completed publication already established these immutable facts.
+        with patch.object(pairs_checkpoint, "implementation", return_value="other-code"):
+            self.assertEqual(restart()["integration"], "accepted")
+            self.assertEqual(set(work.cursors), {2})
         authority.receipt.return_value = None
         authority.ancestor.return_value = False
         self.assertEqual(restart()["integration"], "outside")
@@ -337,6 +342,112 @@ class Publication(unittest.TestCase):
         self.assertEqual(moving.call_count, pairs_capture.ATTEMPTS)  # Reading everything would not calm the journal.
         with patch.object(pairs_checkpoint, "identity", side_effect=["before", "after"]):
             self.assertRaises(ValueError, restart)
+
+    # guards: esc-6fda19d16b7d46c79d1c02404924b977
+    def test_a_full_read_yields_an_unservable_prefix_and_resumes_at_the_safe_event(self):
+        from factory.operational import source
+        from factory.operational.test_pairs_board import JournalReader, desk, evidence
+
+        home = self.base / "journal"
+        home.mkdir()
+        for name in ("home", "ends"):
+            (home / name).touch()
+        work = JournalReader()
+        work.append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
+        for state in ("working", "testing", "working", "testing", "waiting"):
+            work.append("PairHandoff", member=work.member, phase="one", state=state)
+        work.append("PairBoundary", member=work.member, point="checkpoint")
+        timer = Mock()
+        self.enterContext(patch.object(pairs_checkpoint, "implementation", return_value="initial-code"))
+        self.enterContext(patch.object(pairs_capture, "selection", return_value="initial-reader"))
+
+        def attempt(pause):
+            work.cursors.clear()
+            timer.monotonic.return_value = 0
+            def ask(*questions):
+                if pause:
+                    timer.monotonic.return_value = 7
+                return work.ask(*questions)
+
+            with (patch.object(database, "config", return_value=self.cfg),
+                  patch.object(policy, "journal_home", return_value=home), patch.object(policy, "permit", return_value=ACCESS),
+                  patch.object(policy, "tool", return_value="fixture"), patch.object(source, "repository", return_value=ACCESS.writer),
+                  patch.object(evidence.itl_work, "Work", return_value=Mock(**{"ask.side_effect": ask})),
+                  patch.object(evidence, "LocalAuthority", return_value=desk.authority()), patch.object(evidence, "PAGE", 2),
+                  patch.object(pairs_capture, "time", timer), patch.object(pairs_capture.signal, "setitimer"),
+                  patch.object(sys, "stdin", Mock(buffer=[b"1 1000 10\n"])), patch.object(os, "write") as ack,
+                  os.fdopen(os.memfd_create("fixture"), "w+b") as target):
+                epoch, serial = pairs.next_version(self.db, self.cfg, ACCESS)
+                store = pairs_checkpoint.Checkpoint(self.db, self.cfg, ACCESS)
+                with store.file:
+                    pairs_capture._serve(self.base, ACCESS.stamp, epoch, target.fileno(), store.fd)
+                    if pause:
+                        self.assertEqual(os.fstat(target.fileno()).st_size, 0)
+                        ack.assert_called_once_with(1, b"~")
+                        pairs.reading(self.db, self.cfg, ACCESS, self.instance, epoch, serial, store.update(None))
+                        self.assertRaises(ValueError, self.read)
+                        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM pair_fragment").fetchone(), (0,))
+                    else:
+                        ack.assert_called_once_with(1, b"+")
+                        payload = target.read()
+                        pairs.publish(self.db, self.cfg, ACCESS, self.instance, payload, checkpoint=store.update(wire.decode(payload)))
+                        board = self.read()
+                        self.assertEqual((board["version"], board["rounds"][0]["seats"][0]["progress"]), (1, "waiting"))
+                        self.assertEqual(board["rounds"][0]["seats"][0]["boundary"], "checkpoint")
+
+        def kept():
+            return pairs.sealed(self.db, self.cfg)["reading"]["count"]
+
+        attempt(True)
+        # The boundary at 7 was in the first reply, but the second page of handoffs still has event 4.
+        self.assertEqual(set(work.cursors), {0})
+        first = pairs.sealed(self.db, self.cfg)
+        self.assertEqual((first["serial"], kept()), (0, 3))
+        current = first["reading"]["implementation"]
+        with patch.object(pairs_checkpoint, "implementation", side_effect=[current, "replaced"]):
+            self.assertRaises(ValueError, attempt, True)
+        self.assertEqual(pairs.sealed(self.db, self.cfg), first)
+        # Changed code, a changed reader, damage and a journal without the last event that was read all start over.
+        event = work.events[2]["event"]
+        for change in (patch.object(pairs_checkpoint, "implementation", return_value="other-code"),
+                       patch.object(pairs_capture, "selection", return_value="new-reader"),
+                       patch.object(pairs_checkpoint, "identity", return_value="restored"),
+                       patch.dict(event, id="f"*64), patch.dict(event["data"], state="blocked")):
+            with change:
+                attempt(True)
+                self.assertEqual((min(work.cursors), kept()), (0, 3))
+            attempt(True)
+            self.assertEqual((min(work.cursors), kept()), (0, 3))
+        self.db.execute("UPDATE pair_checkpoint SET doc=replace(doc,'ink-4','ink-5')")
+        attempt(True)
+        self.assertEqual((set(work.cursors), kept()), ({0}, 3))
+        # A different head between attempts, even at equal sequence, starts over.
+        work.append("Other")
+        work.head = "2"*64
+        attempt(True)
+        self.assertEqual((set(work.cursors), kept()), ({0}, 3))
+        work.head = "3"*64
+        attempt(True)
+        self.assertEqual((set(work.cursors), kept()), ({0}, 3))
+
+        # A move during this attempt is covered by the final head check.
+        # The new head is a restart condition, never a cursor past unread events.
+        ask = work.ask
+        def growing(*questions):
+            if "list" in questions[-1]:
+                work.append("Other")
+                work.head = "4"*64
+            return ask(*questions)
+
+        with patch.object(work, "ask", side_effect=growing):
+            attempt(True)
+        self.assertEqual((set(work.cursors), kept()), ({3}, 5))
+        saved = pairs.sealed(self.db, self.cfg)["reading"]
+        self.assertEqual(saved["target"], [work.head, len(work.events)])
+        attempt(False)
+        self.assertEqual(set(work.cursors), {5})
+        self.assertNotIn("reading", pairs.sealed(self.db, self.cfg))
+        self.assertEqual(self.read()["epoch"], first["epoch"])
 
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
         from factory.operational.test_pairs_board import PAIR, desk
@@ -416,6 +527,36 @@ class Publication(unittest.TestCase):
             self.assertEqual([tick(1), tick(20), tick(26), tick(0, 1), tick(1), tick(0, 1)],
                              [("published", 15), ("published", 15), ("unavailable", 2), ("unavailable", 15),
                               ("published", 15), ("unavailable", 2)])
+
+    def test_a_saved_part_hides_the_board_and_the_next_attempt_follows_at_once(self):
+        from factory.operational.test_pairs_board import PAIR
+
+        def tick(answer):
+            def child(args, **_):
+                # A reading from zero has begun, so the board from before is gone already.
+                self.assertRaises(ValueError, self.read)
+                if answer:
+                    pairs_checkpoint.send(int(args[-2]), "source", None, PAIR, partial_code="code",
+                                          target=(PAIR.head, PAIR.seq))
+                out, into = os.pipe()
+                os.write(into, answer)
+                os.close(into)
+                return Mock(stdin=Mock(write=len), stdout=os.fdopen(out, "rb", 0), **{"poll.return_value": 0})
+
+            refresh.due = 0
+            with patch.object(pairs_refresh.subprocess, "Popen", side_effect=child):
+                refresh.tick(self.db, once=True)
+            self.assertRaises(ValueError, self.read)
+            self.assertIsNone(refresh.child)
+            return refresh.state, round(refresh.wait_time(60))
+
+        self.publish(example("01-open"))
+        self.read()
+        refresh = pairs_refresh.Refresh(self.base, self.cfg, ACCESS.writer)
+        with patch.object(policy, "permit", return_value=ACCESS):
+            # A failure gets one early repeat, and again one after progress. It doesn't cost what was saved.
+            self.assertEqual([tick(b""), tick(b"~"), tick(b"")], [("unavailable", 2), ("reading", 0), ("unavailable", 2)])
+        self.assertEqual(pairs.sealed(self.db, self.cfg)["reading"]["count"], len(PAIR.events))
 
 
 class Collection(unittest.TestCase):

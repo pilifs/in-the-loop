@@ -2,10 +2,11 @@
 import time
 
 from factory.base.refs import key
-from . import database, pairs, pairs_policy as policy
+from . import database, pairs, pairs_policy as policy, pairs_wire
 
 WITHHELD = 403, b'{"schema":"pairs.board/2","state":"withheld"}'
 UNAVAILABLE = 503, b'{"schema":"pairs.board/2","state":"unavailable"}'
+READING = pairs_wire.Progress.READING, UNAVAILABLE[1]
 
 
 def _allowed(root):
@@ -17,6 +18,13 @@ def _read(cfg, permit):
     with database.reader(cfg) as db:
         db.execute("BEGIN")
         try:
+            if database.has_pairs(db):
+                attempt = pairs._current(db, "pair_attempt")
+                if attempt["state"] == "reading":
+                    if attempt["binding"] != permit.stamp:
+                        raise policy.Denied()
+                    # An abandoned read must not keep the page waiting indefinitely.
+                    return READING if 0 <= pairs.now() - attempt["at"] < 30_000 else None
             doc, payload, seal = pairs.snapshot(db, cfg, permit)
         finally:
             db.rollback()
@@ -55,6 +63,8 @@ def read(root):
         return WITHHELD
     if not result or time.monotonic() - start > 1:
         return UNAVAILABLE
+    if result is READING:
+        return READING
     doc, payload = result
     now = pairs.now()
     if not doc["checkedAtMs"] <= now < doc["expiresAtMs"] or doc["expiresAtMs"] - now < 20_000:

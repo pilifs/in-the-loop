@@ -22,6 +22,7 @@ class Refresh:
         self.root, self.cfg, self.repo = root, cfg, repo
         self.child = self.buffer = None
         self.checkpoint = None
+        self.reading = False
         self.pending = False
         self.due = 0
         self.state = None
@@ -69,6 +70,7 @@ class Refresh:
         return progress
 
     def start(self, db):
+        self.reading = False
         self.start_time = time.monotonic()
         self.due = self.start_time + PERIOD
         self.checked = pairs.now()
@@ -83,6 +85,8 @@ class Refresh:
         if not self.child:
             self.identity = identity
             self.checkpoint = pairs_checkpoint.Checkpoint(db, self.cfg, self.access)
+            if self.checkpoint.reading or not self.checkpoint.count:
+                pairs.starting(db, self.cfg, self.access)
             self.buffer = os.fdopen(os.memfd_create("pairs-board"), "w+b")
             fd = self.buffer.fileno()
             self.child = subprocess.Popen(
@@ -101,7 +105,9 @@ class Refresh:
         poll.register(self.child.stdout, select.POLLIN)
         remaining = max(0, self.start_time + BUDGET - time.monotonic())
         if poll.poll(remaining * 1000 if once else 0):
-            pairs.require(self.child.stdout.read(1) == b"+" and self.child.poll() is None)
+            response = self.child.stdout.read(1)
+            self.reading = response == b"~"
+            pairs.require(self.reading or response == b"+" and self.child.poll() is None)
             return True
         pairs.require(not once and time.monotonic() < self.start_time + BUDGET)
         return False
@@ -115,15 +121,24 @@ class Refresh:
             if not self.ready(once):
                 return
             payload = os.pread(self.buffer.fileno(), pairs_wire.MAX_BYTES+1, 0)
-            doc = pairs_wire.decode(payload)
-            pairs.require((self.epoch, self.serial, self.checked) == (doc["epoch"], doc["version"], doc["checkedAtMs"]))
+            if self.reading:
+                pairs.require(not payload)
+                doc = None
+            else:
+                doc = pairs_wire.decode(payload)
+                pairs.require((self.epoch, self.serial, self.checked) == (doc["epoch"], doc["version"], doc["checkedAtMs"]))
             update = self.checkpoint.update(doc) if self.checkpoint else None
             check()
             pairs.require(policy.permit(self.root, self.cfg) == self.access)
             elapsed = time.monotonic() - self.start_time
             now = pairs.now()
-            pairs.require(elapsed < LATE and abs(elapsed*1000 - (now-self.checked)) < 1000
-                          and self.checked <= now < doc["expiresAtMs"])
+            pairs.require(elapsed < LATE and abs(elapsed*1000 - (now-self.checked)) < 1000 and self.checked <= now)
+            if self.reading:
+                pairs.reading(db, self.cfg, self.access, self.instance, self.epoch, self.serial, update)
+                self.close()
+                self.state, self.retry, self.due = "reading", True, time.monotonic()
+                return
+            pairs.require(now < doc["expiresAtMs"])
             pairs.publish(db, self.cfg, self.access, self.instance, payload, checkpoint=update)
             self.pending = False
             self.state, self.retry = "published", True

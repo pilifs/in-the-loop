@@ -1,0 +1,44 @@
+{
+  "id": "pairs-full-read",
+  "behavior": "Can a full pairs read survive its deadline without publishing partial data?",
+  "paths": [
+    "factory/operational/pairs_capture.py",
+    "factory/operational/pairs_checkpoint.py",
+    "factory/operational/pairs_refresh.py",
+    "factory/services/pair_evidence.py",
+    "factory/operational/pairs.py",
+    "factory/operational/pairs_read.py",
+    "factory/services/pairs_provider.py"
+  ],
+  "blocker": "A published board omits intermediate cursor positions, the per-attempt deadline, rejected state and the permission decisions. These require a controlled clock and independent reads of the temporary store.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "An interrupted first read cannot expose a board or skip earlier handoffs on resumption.",
+      "tests": [
+        "factory/operational/test_pairs_store.py::Publication.test_a_full_read_yields_an_unservable_prefix_and_resumes_at_the_safe_event"
+      ],
+      "alternative": "factory/operational/test_pairs_read.py::Access.test_reading_progress_hides_the_old_board_and_yields_to_revocation",
+      "reason": "Each kind is paged independently. The final boundary arrives before the preceding handoff, so a cursor inferred from the last returned event would lose evidence. The clock cannot establish real throughput."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A recent progress marker hides a previous board. Expiry or revoked access cannot show progress as a successful read.",
+      "tests": [
+        "factory/operational/test_pairs_read.py::Access.test_reading_progress_hides_the_old_board_and_yields_to_revocation"
+      ],
+      "alternative": "factory/test_pairs_provider.py::Provider.test_only_the_guarded_reading_reply_signals_progress",
+      "reason": "A pure projection cannot detect a missed permit check or a stale SQLite read.",
+      "shrink": "Observe a temporary publication through the same guarded CLI and socket after changing only the attempt or permission."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a guarded reading indication changes the response header. The v2 error body stays canonical.",
+      "tests": [
+        "factory/test_pairs_provider.py::Provider.test_only_the_guarded_reading_reply_signals_progress"
+      ],
+      "alternative": "factory/operational/test_pairs_read.py::Access.test_reading_progress_hides_the_old_board_and_yields_to_revocation",
+      "reason": "A socket stand-in fixes the result and captures every response byte. It cannot show whether the reader rechecked access."
+    }
+  ]
+}

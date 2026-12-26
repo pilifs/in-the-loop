@@ -29,38 +29,65 @@ def selection():
                 OID, *map(inspect.getsource, parts)])
 
 
-def capture(work, authority, repository, previous=None):
+def capture(work, authority, repository, previous=None, *, pause=None):
     """Bracket the writer observation with the same work head, even without a new event.
 
     ITL appends in place. Detect a copy restored over this directory even
     when it has already grown past the old sequence. Other kinds can follow
     the last pair event. Never skip past the event we can actually check.
+
+    A move within this attempt can keep immutable events. Without a writer
+    observation the result has no head, so it cannot supply a board. The
+    child records the current position separately for the next attempt.
     """
     last = previous.events[-1:] if previous else ()
+    known = len(previous.events) if previous else 0
     prefix = previous
     if previous:
         after = last[0].seq if last else 0
         if after < previous.seq:
             prefix = replace(previous, head="", seq=after)
+
+    def anchors(cut):
+        # The last event of the earlier position and of what this attempt has added to it.
+        return tuple(dict.fromkeys((*last, *(cut.events[-1:] if cut else ()))))
+
+    def held(rows, events):
+        evidence.require(all(row and evidence.select(row, e.kind) == e for row, e in zip(rows, events, strict=True)))
+
+    def unfinished(cut):
+        events = anchors(cut)
+        held(evidence.ask(work, [{"show": e.id} for e in events])[2], events)
+        return replace(cut, head=""), None
+
+    def long():
+        return pause and prefix and len(prefix.events) - known > evidence.PAGE
+
     for left in reversed(range(ATTEMPTS)):
         try:
-            cut, consumers = evidence.history(work, repository, prefix)
+            cut, consumers = evidence.history(work, repository, prefix, pause=pause)
             if previous:
-                evidence.require(cut.seq >= previous.seq and (cut.head != previous.head or cut.seq == previous.seq))
+                evidence.require(cut.seq >= previous.seq and (not cut.head or cut.head != previous.head or cut.seq == previous.seq))
                 # A pair fact in a range previously occupied by other kinds
                 # invalidates the whole prefix. The retry starts cold.
-                if len(cut.events) > len(previous.events):
-                    evidence.require(cut.events[len(previous.events)].seq > previous.seq)
+                if len(cut.events) > known:
+                    evidence.require(cut.events[known].seq > previous.seq)
+            if consumers is None:
+                return unfinished(cut)
+            # A move from here on repeats only what came after this position.
+            before, prefix = anchors(prefix), cut
             cut = replace(cut, bindings=tuple(evidence.bindings(work, cut, consumers)))
             line = evidence.writer(authority, *pairs_board.writer_inputs(cut))
-            _, _, (status, *known) = evidence.ask(work, [{"status": {}}, *({"show": e.id} for e in last)], cut)
+            _, _, (status, *rows) = evidence.ask(work, [{"status": {}}, *({"show": e.id} for e in before)], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
-            evidence.require(all(row and evidence.select(row, e.kind) == e for row, e in zip(known, last)))
+            held(rows, before)
             if left and line.problem == "writer-moved":
-                continue
+                raise evidence.Moved
             return cut, line
         except evidence.Moved:
-            continue
+            # A long reading keeps what it has covered, even if the journal never stands still for its end.
+            if long() and (pause() or not left):
+                return unfinished(prefix)
     raise Unstable("unstable work position")
 
 
@@ -76,6 +103,10 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
             remaining = float(deadline) - time.monotonic()
             evidence.require(remaining > 0)
             signal.setitimer(signal.ITIMER_REAL, remaining)
+            # Leave time to validate, hand off the prefix and stop before the
+            # hard alarm. No slice extends the observation's original deadline.
+            stop = float(deadline) - remaining / 2
+            pause = (lambda: time.monotonic() >= stop) if checkpoint is not None else None
             cfg = database.config(root)
             access = pairs_policy.permit(root, cfg)
             evidence.require(access.stamp == stamp and source.repository(root) == access.writer)
@@ -83,18 +114,23 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
             # same sequence, but installs a fresh directory. Pin the inode
             # across requests so even inode reuse cannot disguise a restore.
             home = pairs_policy.journal_home(cfg, access.work)
+            work = itl_work.Work(root, timeout=5, attempts=1)
+
+            def position():
+                return evidence.ask(work, [{"status": {}}])[:2]
+
             starting = directory is None
             if starting:
                 directory = os.open(home, os.O_DIRECTORY | os.O_PATH | os.O_NOFOLLOW)
                 if checkpoint is not None:
                     files = pairs_checkpoint.identity(directory)
                     origin = key([files, selection()])
-                    previous = pairs_checkpoint.resume(checkpoint, access.work, origin)
+                    code = pairs_checkpoint.implementation()
+                    previous = pairs_checkpoint.resume(checkpoint, access.work, origin, code=code, position=position)
             evidence.require(os.path.samestat(os.fstat(directory), home.lstat()))
-            work = itl_work.Work(root, timeout=5, attempts=1)
             authority = evidence.LocalAuthority(root)
             try:
-                cut, line = capture(work, authority, access.work, previous)
+                cut, line = capture(work, authority, access.work, previous, pause=pause)
             except Unstable:
                 raise
             except (ValueError, KeyError, IndexError, TypeError):
@@ -103,16 +139,26 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
                 # The saved anchor or its suffix no longer fits. Only a fresh
                 # full reading can establish a new position, within the same deadline.
                 previous = None
-                cut, line = capture(work, authority, access.work, None)
+                cut, line = capture(work, authority, access.work, None, pause=pause)
             evidence.require(os.path.samestat(os.fstat(directory), home.lstat()))
             evidence.require(source.repository(root) == access.writer and pairs_policy.permit(root, cfg) == access)
+            if checkpoint is not None:
+                evidence.require(pairs_checkpoint.identity(directory) == files)
+                if starting or line is None:
+                    evidence.require(code == pairs_checkpoint.implementation())
+                if line is None:
+                    pairs_checkpoint.send(checkpoint, origin, previous, cut, partial_code=code, target=position())
+                else:
+                    pairs_checkpoint.send(checkpoint, origin, previous, cut)
+            os.ftruncate(target, 0)
+            if line is None:
+                # The parent will start a fresh child with the committed prefix.
+                signal.setitimer(signal.ITIMER_REAL, 0)
+                os.write(1, b"~")
+                return
             board = pairs_board.board(cut, line, scope=access.scope, epoch=epoch, version=int(version),
                                       checked=int(checked), expires=int(checked) + min(60, cfg.max_age_seconds)*1000)
             payload = pairs_wire.encode(board)
-            if checkpoint is not None:
-                evidence.require(pairs_checkpoint.identity(directory) == files)
-                pairs_checkpoint.send(checkpoint, origin, previous, cut)
-            os.ftruncate(target, 0)
             evidence.require(os.pwrite(target, payload, 0) == len(payload))
             previous = replace(cut, bindings=())
             del cut, line, board, payload

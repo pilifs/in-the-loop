@@ -1034,6 +1034,14 @@
       "log_sha256": "8fbabd53bab1230676a1770bb80a84a8b1352b2da6a93124456f7374c0864ba2"
     },
     {
+      "change_id": "rovppkvszozxtktxpkwouxsqoysxskkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep what a long pairs reading covered while the journal grows",
+      "body": "The first version tied an unfinished reading to the exact journal head. Every new event moves the head, so with one invented report every 20 seconds a reading of 105,633 events started over again and again. With one every 5 seconds it stayed at 750 saved events, because a repeated look inside an attempt read everything again and the first page replaced the part just saved.\n\nAn unfinished part now ends at the last event before which nothing is missing. It has no head, so no board can be made from it, and it goes on like a finished saved position: same journal files, same selecting code, last event still there, no pair event inside the covered range. A repeated look inside an attempt reads only what came later. At most one page of new events is always finished instead of saved in part, so a busy machine doesn't hide a board for a short suffix.\n\nWith the normal follower the first board now comes after 21 to 27 seconds at 105,600 invented events, also with a report every second, and equals a reading from zero. 18 kinds of damage or change between two attempts, 14 sudden kills and two restored journals gave no early or wrong board. Quick series 5800c069849b4b1a903b3a9747b88f00 passed 227 of 227 targets and 213 replays. No slow tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "760767f847a6adf88f2ef25cbc123c0d7271b56ba60a081b00dbd41c781624bf"
+    },
+    {
       "change_id": "mlvoxmmwkkywkqntvymprrnvrmulkuvp",
       "commit_id": null,
       "immutable": false,
@@ -1327,6 +1335,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3b3793daed5448320be12bb9187538370213f256a2e9be8cb160b2c3bedbea86",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "760767f847a6adf88f2ef25cbc123c0d7271b56ba60a081b00dbd41c781624bf": {
+      "bytes": 13263586,
+      "lines": 13172,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f668ea46450c1c5223723bd13bc9b37fb1cbf38c5af81e32798722e93e62b360",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -1663,6 +1680,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "e4b5b7d5a77fef6e2b3a40d7da69e0d404e7769946e8af4ec76850fc05441d1d": {
+      "bytes": 13413731,
+      "lines": 13338,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "638e69596ac5f184ed524d660b1f91e0e4c0cd63f52a3165099a093d88b365c1",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "e7447d3f12959a608968bdfeb55198bb3395b8f193282a1d1a4f671f63f247a3": {
       "bytes": 6342240,
       "lines": 6564,
@@ -1750,15 +1776,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "1d3d2d54c3327fa2238b6bfd09d971d600e4df8a8759e6b833f3b7bf41dbdcf8",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "e4b5b7d5a77fef6e2b3a40d7da69e0d404e7769946e8af4ec76850fc05441d1d": {
-      "url": null,
-      "bytes": 13413731,
-      "lines": 13338,
-      "gzip_bytes": null,
-      "cutId": "638e69596ac5f184ed524d660b1f91e0e4c0cd63f52a3165099a093d88b365c1",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

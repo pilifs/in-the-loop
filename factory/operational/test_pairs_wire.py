@@ -67,6 +67,8 @@ def response(raw):
     head, _, body = raw.partition(b"\r\n\r\n")
     board = reference()["validate"](body)
     status = {"withheld": "403 Forbidden", "unavailable": "503 Service Unavailable"}.get(board["state"], "200 OK")
+    if status.startswith("503") and b"Pairs-Progress: reading\r\n" in head:
+        status += "\r\nPairs-Progress: reading"
     if head != (f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {len(body)}"
                 "\r\nCache-Control: no-store\r\nConnection: close").encode():
         raise ValueError("response disagrees with v2")

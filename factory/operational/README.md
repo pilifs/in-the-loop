@@ -214,6 +214,8 @@ It reads new pair events after its last sequence while rechecking mutable eviden
 It retains the checked immutable facts in memory and adds new ones to a private
 [restart checkpoint](pairs.md#restart-with-the-same-store) in this database. No new grant or
 manual migration is needed. A missing or invalid checkpoint requires a full journal read.
+The follower can [continue a long read across attempts](pairs.md#while-reading-a-long-history).
+An unfinished reading cannot supply a board.
 The ingester alone replaces the manifest and fragments in a short transaction. The independent publication
 digest prevents an old database from silently serving a retired version. A failed verification invalidates
 the previous publication. The next success goes on in the same epoch. A rebuild, a changed permit or a lost

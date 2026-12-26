@@ -1,0 +1,16 @@
+{
+  "id": "esc-49d1b8e54f1044bf81d1cc9809e574c0",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Factory pairs publication",
+  "paths": ["factory/operational/pairs_policy.py"],
+  "head": "62b8d796de6c075d8f160bbfc8ce242b73cd7a24",
+  "originalRun": "unknown",
+  "detectingRun": "mat-q41",
+  "symptom": "One of fourteen abrupt stops during synthetic recovery left a temporary file beside the publication witness.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#interruption-and-damage",
+  "cause": "A kill before replacement can bypass cleanup of the named temporary file.",
+  "owner": "Factory pairs provider",
+  "next": "Investigate interruption during witness replacement separately. Account for any other live writer before considering cleanup."
+}

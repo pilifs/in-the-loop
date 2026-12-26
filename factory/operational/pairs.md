@@ -164,6 +164,7 @@ closed rounds are outside the terminal's selection.
 * `check` means the shared facts match but the terminal has a concern. Use `python3 factory pairs updates`
   to see why. The count of concerns also appears alongside any differences.
 * `moved` means the pins or publication changed. Wait for a fresh observation and compare again.
+* `reading` means the follower is checking the history. Wait for it to finish.
 * `incomplete`, `unavailable` or `withheld` means the evidence does not support a comparison.
   Check the terminal and access decision. Only `agrees` exits zero.
 
@@ -217,6 +218,32 @@ eight recent closures. It refuses overflow above 64 open rounds, 12 seats or 48 
 999999 per count or 262144 bytes in total. Reusing seat names cannot bypass the seat limit.
 Running the desk by hand and repairing a source remain separate operations.
 
+## While reading a long history
+
+The reader checks its time between batches. About halfway to the ten-second deadline it can
+stop paging and use the remaining time to validate and save the covered events. Separate
+event types can be on different pages. Only the range covered by all of them is retained.
+The follower continues automatically. If a one-shot `store ingest --pairs` says `pairs-reading`,
+start the usual follower or repeat the one-shot with the follower stopped.
+
+During recovery `python3 factory store pairs` reports `still reading` and exits 3.
+The v2 JSON remains `unavailable`. A guarded HTTP 503 with `Pairs-Progress: reading` means
+the page should clear all board data and show “Still reading”. Consumers that ignore this header
+show the usual unavailable state. Refusal wins over progress. A progress indication expires
+after 30 seconds without another attempt or checkpoint.
+
+An unfinished read has no board fragments and consumes no publication version. Reports
+arriving during an attempt can leave the checked events intact. The reader saves the
+journal head and sequence at the end of the attempt separately from the safe paging
+position. If the head or sequence changed before the next attempt, even through an
+ordinary append, the reader starts over. Repeated changes in this interval can delay
+completion indefinitely.
+
+A restored journal, a changed or missing anchor event, changed reader code, a different
+installed `itl` or damaged saved data also force a new start. The final attempt rechecks
+the source and all mutable evidence before publishing. The reader tries to finish a
+suffix of at most one page without pausing.
+
 ## Restart with the same store
 
 Keep the existing commands, grant and viewer scope. The first successful observation with pair
@@ -247,5 +274,6 @@ Never delete the history to shorten a reading.
 Every observation reads current owners, queues, pause state, open bases and writer evidence,
 including receipts for rounds that can appear. It reevaluates the desk at the new time even
 without a new event. A failed publication stays unavailable. A valid prefix from the last
-success can still help the next attempt. A full read or a sufficiently large checkpoint can
-still exhaust the ten-second budget. Investigate repeated 503 responses.
+success can still help the next attempt. Restoring the prefix, checking current evidence and
+constructing the final board still have to fit within an attempt. Investigate repeated 503
+responses without progress.

@@ -59,14 +59,20 @@ def compare(board, terminal):
                 matched=matched, missing=len(updates), extra=extra, different=different, support_only=other, checks=checks)
 
 
+def _refusal(status):
+    if status is pairs_wire.Progress.READING:
+        return {"state": "reading"}
+    return {"state": "withheld" if status == 403 else "unavailable"}
+
+
 def read(root):
     """The terminal read can outlast a grant, a version or the whole validity window."""
     status, first = pairs_read.read(root)
     if status != 200:
-        return {"state": "withheld" if status == 403 else "unavailable"}
+        return _refusal(status)
     board = pairs_wire.decode(first)
     result = compare(board, pair_updates.read(root))
     status, last = pairs_read.read(root)
     if status != 200:
-        return {"state": "withheld" if status == 403 else "unavailable"}
+        return _refusal(status)
     return result if first == last else {"state": "moved"}

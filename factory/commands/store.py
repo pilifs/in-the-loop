@@ -147,6 +147,7 @@ def ingest(*, follow=False, local=False, briefing=False, pairs=False):
     --local also observes this checkout's queue, attempts, claims and runner. Use store open to read it.
     --briefing includes --local plus briefs and runs. Use store compare --briefing to check the preview.
     --pairs also observes the pairs desk every 15 seconds while following, with a separate private permit.
+    If a one-shot says pairs-reading, repeat it or start the follower to finish the history.
     The follower spaces out full local readings and warns after three consecutive discarded readings.
     One foreground process owns ingestion at a time. Restart a follower when its code changes."""
     from ..operational import follow as stream
@@ -171,12 +172,13 @@ def pairs():
     """Check the status, validity and two source pins of the permitted pairs board.
 
     Use --json for the complete guarded answer. No reading starts ingestion.
+    Still reading means the follower needs another attempt to finish. The JSON remains unavailable.
     A refusal or unavailable observation returns 3 and carries no private diagnostic."""
     import json
     from ..operational import pairs_read
     status, payload = pairs_read.read(ROOT)
     data = json.loads(payload)
-    lines = [f"Pairs · {data['state']}"]
+    lines = ["Pairs · still reading" if status is pairs_read.READING[0] else f"Pairs · {data['state']}"]
     if status == 200:
         lines += [f"Scope {data['scope']} · epoch {data['epoch']} · version {data['version']}",
                   f"Checked {data['checkedAtMs']} · expires {data['expiresAtMs']} (UTC milliseconds)",
