@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:25:56.867Z",
-  "duration_seconds": 416773,
+  "ended": "2026-12-26T16:27:09.529Z",
+  "duration_seconds": 416846,
   "stats": {
     "turns": 127,
-    "api_calls": 3602,
-    "tool_calls": 5635,
+    "api_calls": 3605,
+    "tool_calls": 5638,
     "tool_errors": 75,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7434,
-      "output_tokens": 7997242,
-      "cache_read_input_tokens": 1210299431,
-      "cache_creation_input_tokens": 24592107
+      "input_tokens": 7440,
+      "output_tokens": 8000927,
+      "cache_read_input_tokens": 1211404301,
+      "cache_creation_input_tokens": 24601501
     }
   },
   "tools": {
-    "Bash": 5462,
+    "Bash": 5465,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:25:56.867Z",
+      "ended": "2026-12-26T16:27:09.529Z",
       "turns": 0,
-      "api_calls": 77,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 107744,
-        "cache_read_input_tokens": 18945783,
-        "cache_creation_input_tokens": 343771
+        "input_tokens": 162,
+        "output_tokens": 111429,
+        "cache_read_input_tokens": 20050653,
+        "cache_creation_input_tokens": 353165
       },
-      "peak_context_tokens": 365322
+      "peak_context_tokens": 374716
     }
   ],
   "log": {
-    "sha256": "5940e3f8e85c4629dcdadffa1e712405725f117b436f93b80be8c7db3d3f04e7",
-    "bytes": 52033180,
-    "lines": 43489,
+    "sha256": "f7f6b4a4f9c75f110a755db459464436ba21e398f3c2b3734732608c7b5b965a",
+    "bytes": 52060481,
+    "lines": 43513,
     "gzip_bytes": null,
-    "cutId": "e4b9400fd246fb46a4622de5e148fc8585173d6c4ce148fea5dc10864b8dc1b6",
+    "cutId": "b9bfdf5a51f68416a458d58306084d0280d7cf0ce2a4e47b46714d79f4a14956",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3164,6 +3164,14 @@
       "summary": "Name the commit whose runner failed the release matches",
       "body": "The page said that the first compared revision is exactly the code of the failed jobs, and gave its digest. A digest fits any commit with that code. The results of the eight jobs also name the commit of the runner's checkout, 176a09160042, and that is what the record takes as its head. The page now keeps the two apart.\n\nIt also says what the new test leaves to an earlier one: whether the storage volume refuses a file that the request doesn't name.\n\nThe reviewer found this. Only words changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5940e3f8e85c4629dcdadffa1e712405725f117b436f93b80be8c7db3d3f04e7"
+    },
+    {
+      "change_id": "sykklpkqyvxsxmnyrkrnwmxorumxxqut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix the order in which two resolutions of one request meet",
+      "body": "Two resolutions of one request can run at the same time. Before each request had a lock of its own, one that failed late could write its receipt over a ready one (R2 of the review of 28 November). The earlier test starts two of them, but nothing fixes their order. It also takes about a second, so ordinary commits leave it out.\n\nA new test takes 7 ms. The first resolution is at work until the second one has come and a request with another key is ready. The second one's task would fail, if it ever ran. The lock, the store and the receipts are real, only the task is played. On 236ed48fbae4 the failed receipt stays. From c37eda3d12ff on the second one finds the ready receipt and runs nothing.\n\nVerified by the quick run and by four faults planted one at a time in a copy, all noticed. The quick tests from before noticed none. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f7f6b4a4f9c75f110a755db459464436ba21e398f3c2b3734732608c7b5b965a"
     }
   ],
   "logs": {
@@ -4991,6 +4999,15 @@
       "lines": 43489,
       "gzip_bytes": null,
       "cutId": "e4b9400fd246fb46a4622de5e148fc8585173d6c4ce148fea5dc10864b8dc1b6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "f7f6b4a4f9c75f110a755db459464436ba21e398f3c2b3734732608c7b5b965a": {
+      "url": null,
+      "bytes": 52060481,
+      "lines": 43513,
+      "gzip_bytes": null,
+      "cutId": "b9bfdf5a51f68416a458d58306084d0280d7cf0ce2a4e47b46714d79f4a14956",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

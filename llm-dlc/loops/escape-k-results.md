@@ -151,6 +151,18 @@ a quick test in `jobs/test_delayed_setup.py`:
 | `b211acef85bf`, the fix | Says that one is written and not committed | Names the job on its way |
 | Today | Says that one is written and not committed | Names the job on its way |
 
+The second part was two resolutions of one request at the same time: a late failure could write its receipt over a ready one.
+An earlier test starts two of them, but nothing fixes their order, and it takes about a second.
+`jobs/test_readiness.py::TwoResolutionsAtOnce.test_the_second_finds_the_first_ones_receipt_and_another_key_does_not_wait_for_either`
+takes 7 ms and fixes it. The first resolution is at work until the second one has come and a request with another key is ready.
+The second one's task would then fail, if it ever ran.
+
+| Code | Receipt that stays | The second one |
+|---|---|---|
+| `236ed48fbae4`, 28 November | Failed | Runs its task and fails |
+| `c37eda3d12ff`, a lock for each key | Ready | Finds the ready receipt and runs nothing |
+| Today | Ready | Finds the ready receipt and runs nothing |
+
 ## A source that nobody asked for
 
 This is open and recorded as [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json).

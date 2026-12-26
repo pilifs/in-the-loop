@@ -10,6 +10,7 @@ namespace, cannot reach. That it cannot is part of what the consumer checks.
 
 import contextlib
 import errno
+import fcntl
 import functools
 import hashlib
 import http.server
@@ -299,6 +300,58 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
         self.assertEqual((again["state"], again.get("reused"), [a["state"] for a in again["attempts"]]), ("ready", None, ["ready"]))
         self.assertEqual(self.store.check(receipt["key"])["state"], "satisfied")
         self.assertEqual(tampered.read_bytes(), b"<project><packaging>pom</packaging></project>\n")
+
+
+class TwoResolutionsAtOnce(unittest.TestCase):
+    """R2: a late failure wrote its receipt over a ready one. The lock, the store and the receipts are real, the task is played."""
+
+    def test_the_second_finds_the_first_ones_receipt_and_another_key_does_not_wait_for_either(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("base", "checkout"):
+            (folder / name).mkdir()
+        store, ran, receipts = readiness.Store(folder / "store"), [], {}
+        first_works, second_came, other_is_ready, first_is_ready = (threading.Event() for _ in range(4))
+
+        def resolve(name, task="one"):
+            operation = {"schema": readiness.OPERATION, "title": task, "describes": {"task": task}, "level": "builds", "base": {"path": str(folder / "base")},
+                         "repositories": [], "task": {"steps": [{"name": "build", "run": "played"}]}, "outputs": [{"path": "built.txt"}]}
+            receipts[name] = readiness.resolve(operation, store, folder / "checkout", folder / name, [])
+
+        def lock(file, how, flock=fcntl.flock):
+            if threading.current_thread().name == "second":
+                second_came.set()
+            flock(file, how)
+
+        def played(operation, view, out, cwd, log, *_, **__):
+            name = threading.current_thread().name
+            ran.append(name)
+            log.write_text("")
+            if name == "first":
+                first_works.set()
+                ran.append(("the second came", second_came.wait(5), "the other is ready", other_is_ready.wait(5)))
+            if name == "second":      # without the lock it gets here, and fails once the first one's receipt is there
+                second_came.set()
+                first_is_ready.wait(5)
+            else:
+                (out / "built.txt").write_text("built")
+            return name != "second", [{"name": "build", "run": "played", "exitCode": int(name == "second"), "logStart": 0, "logEnd": 0}], {}
+
+        with unittest.mock.patch.object(readiness, "run_consumer", played), unittest.mock.patch.object(fcntl, "flock", lock):
+            first, second = (threading.Thread(target=resolve, args=(name,), name=name) for name in ("first", "second"))
+            first.start()
+            first_works.wait(5)
+            second.start()
+            second_came.wait(5)
+            resolve("other", "another")
+            other_is_ready.set()
+            first.join(10)
+            first_is_ready.set()
+            second.join(10)
+        kept = store.receipt(receipts["first"]["key"])
+        self.assertEqual((kept["state"], kept["attempts"], store.verify(kept["key"])), ("ready", [], []))
+        self.assertEqual({name: (receipt["state"], receipt.get("reused", False)) for name, receipt in receipts.items()},
+                         {"other": ("ready", False), "first": ("ready", False), "second": ("ready", True)})
+        self.assertEqual(ran, ["first", "MainThread", ("the second came", True, "the other is ready", True)])
 
 
 class WhatARealGraphAsksFor(NestedBuild):
