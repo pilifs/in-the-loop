@@ -1,0 +1,44 @@
+{
+  "id": "esc-467860701f054355a096b8432e744fa8",
+  "date": "2026-12-26",
+  "stage": "automated checks",
+  "classification": "escape",
+  "head": "e5685dd52a351848e947fa0724779abe47cb9766",
+  "originalRun": "unknown",
+  "detectingRun": "slower tests on the integrated line",
+  "component": "publication rehearsal job",
+  "paths": [
+    "verification/experiments/event-driven-commits/rehearse.py",
+    "lib/tools/rust_test_run.py",
+    "lib/tools/test_costs.py"
+  ],
+  "firstFailure": "7a50a15543cb958596399c20dc8d903364f89461",
+  "evidence": "llm-dlc/loops/zip-9-results.md#the-rehearsals-test-runner-did-not-start",
+  "symptom": "The test runner that the rehearsal copies into its own repository stopped at its start. First a module was missing, behind it a folder.",
+  "expected": "The copied runner starts without this checkout.",
+  "invariant": "The rehearsal copies everything that its test runner needs to start.",
+  "cause": "a list of files that nobody updates with the code",
+  "miss": "test left out",
+  "whyMissed": "Only a slower test starts the copy. Its first failure hid the second one.",
+  "lesson": "After a missing file, start the copy again. The next one can be hidden behind it.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_rehearsal.py::Runner.test_the_rehearsals_own_test_runner_starts_without_this_checkout",
+      "strategy": "tool",
+      "claim": "The copied runner starts in an empty folder and names the rehearsal's test.",
+      "control": "Without the module and without the folder it stops, each with its own error.",
+      "reason": "A folder that the runner reads isn't visible in its imports, so the test starts it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-9-results.md#the-rehearsals-test-runner-did-not-start"
+      }
+    }
+  ],
+  "next": "Nothing is open. The quick test starts the copy whenever one of these files changes.",
+  "differential": {
+    "kind": "historical",
+    "failure": "ModuleNotFoundError, and with the module FileNotFoundError.",
+    "fixed": "The runner starts.",
+    "evidence": "llm-dlc/loops/zip-9-results.md#the-rehearsals-test-runner-did-not-start"
+  }
+}

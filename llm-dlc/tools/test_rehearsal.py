@@ -33,6 +33,27 @@ from cost_tier import cost  # noqa: E402
 NO_NETWORK = mock.patch.object(urllib.request, "urlopen", side_effect=AssertionError("a request went to the network"))
 
 
+def rehearsal_job():
+    location = Path(__file__).resolve().parents[2] / "verification/experiments/event-driven-commits/rehearse.py"
+    spec = importlib.util.spec_from_file_location("rehearse_job", location)
+    job = importlib.util.module_from_spec(spec)
+    with mock.patch.object(sys, "path", sys.path.copy()):
+        spec.loader.exec_module(job)
+    return job
+
+
+def start_runner(test, job, tiny):
+    """Start the rehearsal's own runner without access to modules from the surrounding checkout."""
+    for name, data in job.suite().items():
+        path = tiny / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data if isinstance(data, bytes) else data.encode())
+    preview = subprocess.run([sys.executable, "-EB", "lib/tools/test_costs.py", "run", "--dry-run"],
+                             cwd=tiny, capture_output=True, text=True, timeout=10)
+    test.assertEqual(preview.returncode, 0, preview.stderr)
+    test.assertIn("test_slice", preview.stdout)
+
+
 class StandInCdn(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -306,21 +327,8 @@ class Rehearsal(Promotion):
 
     @cost("tool")
     def test_rehearsal_job_checks_tools_before_launch_and_afterward_and_forwards_progress(self):
-        location = Path(__file__).resolve().parents[2] / "verification/experiments/event-driven-commits/rehearse.py"
-        spec = importlib.util.spec_from_file_location("rehearse_job", location)
-        job = importlib.util.module_from_spec(spec)
-        with mock.patch.object(sys, "path", sys.path.copy()):
-            spec.loader.exec_module(job)
-        # Start the rehearsal's own runner without access to modules from the surrounding checkout.
-        tiny = self.root.parent / "tiny"
-        for name, data in job.suite().items():
-            path = tiny / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data if isinstance(data, bytes) else data.encode())
-        preview = subprocess.run([sys.executable, "-EB", "lib/tools/test_costs.py", "run", "--dry-run"],
-                                 cwd=tiny, capture_output=True, text=True, timeout=10)
-        self.assertEqual(preview.returncode, 0, preview.stderr)
-        self.assertIn("test_slice", preview.stdout)
+        job = rehearsal_job()
+        start_runner(self, job, self.root.parent / "tiny")
         job.ROOT = self.root.parent / "export"
         old = {f"llm-dlc/tools/{name.replace('.', '/')}.py" for name in borders.moved()}
         self.assertEqual([path for path in job.WRITER_TOOLS if path in old or not (Path(__file__).resolve().parents[2] / path).is_file()], [],
@@ -567,6 +575,14 @@ class Rehearsal(Promotion):
             os.environ.pop("ITL_REHEARSAL", None)
             self.assertIn("not the rehearsal it belongs to", release()[1])
         self.assertEqual((self.remote_ref("main"), self.puts if hasattr(self, "puts") else []), (base, []))
+
+
+class Runner(unittest.TestCase):
+    # guards: esc-467860701f054355a096b8432e744fa8
+    @cost("tool")
+    def test_the_rehearsals_own_test_runner_starts_without_this_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            start_runner(self, rehearsal_job(), Path(folder))
 
 
 if __name__ == "__main__":

@@ -41,12 +41,14 @@ def suite():
         "replay",
         "run_evidence",
         "rust_test_run",
+        "javac_cache",
         "unittest_evidence",
         "default_run",
         "cost_tier",
     )
     sources = (*(f"lib/tools/{name}.py" for name in tools), "jobs/immutable.py", "jobs/factory/__init__.py",
-               "factory/base/__init__.py", "factory/base/person.py")
+               "factory/base/__init__.py", "factory/base/person.py",
+               *(f"lib/tools/test_guards/{path.name}" for path in (ROOT / "lib/tools/test_guards").iterdir()))
     files = {name: (ROOT / name).read_bytes() for name in sources}
     files.update(
         {

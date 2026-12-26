@@ -420,9 +420,7 @@ def restart_domain(api, root, data, args, entry, changes, confirming):
                 or (api._review_parents(folder) if confirming else run_common.working_parents(folder)) != [origin["base"]]
                 or not authority.ancestor(origin["base"], authority.ref(writer_workspace.LINE))):
             raise Problem("the stopped workspace must be clean and still at its admitted launch base")
-        if authority.call("rev-list", "--max-count=1", "--fixed-strings", "--grep=LLM-Trace: " + record["session"],
-                          authority.ref(writer_workspace.LINE), "--glob=" + writer_runs.PREFIX + "prepared/*",
-                          "--not", origin["base"]):
+        if writer_workspace.has_commits(authority, record["session"], origin["base"]):
             raise Problem("the stopped session has commits. Preserve its work and continue the existing run")
     except (ValueError, OSError, run_common.Problem, sqlite3.Error) as exc:
         raise Problem(f"cannot restart the stopped domain: {exc}") from None

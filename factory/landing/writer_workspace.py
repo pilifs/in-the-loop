@@ -7,7 +7,7 @@ from contextvars import ContextVar
 import json
 from pathlib import PurePosixPath, Path
 
-from factory.landing.commit_writer import Authority, BASE, LINE, WriterError
+from factory.landing.commit_writer import Authority, BASE, LINE, PREFIX, WriterError
 import run_common
 
 
@@ -118,6 +118,12 @@ def pinned_heads(authority):
     for row in refs.decode().splitlines():
         oid, name = row.split()
         yield oid if "/prepared/" in name else name.split("/")[-2]
+
+
+def has_commits(authority, session, base):
+    """Whether a session made a commit after BASE that is on the line, or prepared and not landed."""
+    return bool(authority.call("rev-list", "--max-count=1", "--fixed-strings", "--grep=LLM-Trace: " + session, authority.ref(LINE),
+                               "--glob=" + PREFIX + "prepared/*", "--not", base))
 
 
 def abandon_candidate(root, revision, *, failed=False):

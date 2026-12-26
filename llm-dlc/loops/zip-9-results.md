@@ -1,0 +1,26 @@
+# Three repairs from the slower tests
+
+Round zip-9, 26 December 2026, on `e5685dd52a351848e947fa0724779abe47cb9766`. The slower tests had run on the integrated line and three of them failed. Everything here uses made-up repositories.
+
+## A stopped domain could not be restarted
+
+`brief_intake.py` read the prefix of the writer's refs through `writer_runs`. `a83d3c1e34d2` removed that import there, so each confirmed or previewed restart ended in an `AttributeError`. No work was lost, since it ended before anything changed.
+
+The queue asks the same question before it lends a parked domain's workspace, with a copy of the same Git command. Both now call [`has_commits`](../../factory/landing/writer_workspace.py). The quick test asks a real, tiny repository:
+
+| The session's commit | Before | Now |
+| --- | --- | --- |
+| none, or only one from before the launch | `AttributeError` | starts anew |
+| another session's, prepared or on the line | `AttributeError` | starts anew |
+| its own, prepared | `AttributeError` | refused |
+| its own, on the line | `AttributeError` | refused |
+
+A look through the product code for other names read from a module that no longer has them found none.
+
+## The rehearsal's test runner did not start
+
+The rehearsal copies a list of files into a repository of its own and runs the tests there. `7a50a15543cb` gave the runner a new module, `javac_cache`, that the list lacked. Behind that failure was a second one: since `10c224b13f34` the runner also reads the folder `lib/tools/test_guards`. Both are in the list now. The quick test starts the copied runner in an empty folder, because a folder that is read doesn't show in the imports.
+
+## The word that left a message
+
+`test_a_log_closes_while_the_writer_is_measuring_the_session` expected the word "stale" in a refusal. `36ee549d3eaf` moved the check into one function for a session's metrics and its summary, so "stale metrics" would be wrong for half of its uses. The new message, "more logs closed during rendering", says what happened in both. No code reads the text. Only the test changed, and it now expects those words with the session's name.

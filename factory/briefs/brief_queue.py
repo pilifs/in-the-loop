@@ -1107,8 +1107,7 @@ def parked_domain_receipt(root: Path, entry: dict, name: str) -> str | None:
     the run is continued later as it is. None for any other run."""
     import sqlite3
     from factory.briefs import writer_runs
-    from factory.landing.writer_workspace import LINE, configured, jj
-    from factory.landing.commit_writer import PREFIX
+    from factory.landing.writer_workspace import configured, has_commits, jj
 
     try:
         run = single_run.Run(root, name)
@@ -1126,10 +1125,8 @@ def parked_domain_receipt(root: Path, entry: dict, name: str) -> str | None:
         head, = _review_parents(folder)
         if not authority.ancestor(base, head) or not landing.merged_in(root, workspace):
             return None
-        # A later tenant can have advanced this checkout. Check the stopped session's
-        # own history, including private writer candidates still pinned off the line.
-        if authority.call("rev-list", "--max-count=1", "--fixed-strings", "--grep=LLM-Trace: " + record["session"],
-                          authority.ref(LINE), "--glob=" + PREFIX + "prepared/*", "--not", base):
+        # A later tenant can have advanced this checkout, so ask for the stopped session's own commits.
+        if has_commits(authority, record["session"], base):
             return None
         return record["endedLegReceipt"]
     except (Problem, OSError, ValueError, sqlite3.Error):

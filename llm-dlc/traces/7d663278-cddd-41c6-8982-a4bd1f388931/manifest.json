@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T13:15:47.043Z",
-  "duration_seconds": 401118,
+  "ended": "2026-12-26T15:02:27.165Z",
+  "duration_seconds": 407518,
   "stats": {
     "turns": 146,
-    "api_calls": 2430,
-    "tool_calls": 3835,
-    "tool_errors": 54,
-    "compactions": 37,
+    "api_calls": 2477,
+    "tool_calls": 3901,
+    "tool_errors": 55,
+    "compactions": 38,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5136,
-      "output_tokens": 4314453,
-      "cache_read_input_tokens": 718413212,
-      "cache_creation_input_tokens": 18010538
+      "input_tokens": 5230,
+      "output_tokens": 4401715,
+      "cache_read_input_tokens": 728044972,
+      "cache_creation_input_tokens": 18298373
     }
   },
   "tools": {
-    "Bash": 3726,
+    "Bash": 3792,
     "Read": 30,
     "Write": 23,
     "TaskStop": 15,
@@ -588,24 +588,38 @@
     {
       "index": 37,
       "started": "2026-12-26T03:04:12.933Z",
-      "ended": "2026-12-26T13:15:47.043Z",
+      "ended": "2026-12-26T13:19:00.314Z",
       "turns": 1,
-      "api_calls": 18,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 38070,
-        "cache_read_input_tokens": 2646772,
-        "cache_creation_input_tokens": 181626
+        "input_tokens": 54,
+        "output_tokens": 44415,
+        "cache_read_input_tokens": 4535441,
+        "cache_creation_input_tokens": 194867
       },
-      "peak_context_tokens": 203177
+      "peak_context_tokens": 216418
+    },
+    {
+      "index": 38,
+      "started": "2026-12-26T14:14:19.313Z",
+      "ended": "2026-12-26T15:02:27.165Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 80917,
+        "cache_read_input_tokens": 7743091,
+        "cache_creation_input_tokens": 274594
+      },
+      "peak_context_tokens": 296145
     }
   ],
   "log": {
-    "sha256": "af6fcfc7f02bfe478b4c01fa990cf9e746150523b6993ccb379055269a2f6292",
-    "bytes": 38978877,
-    "lines": 29729,
+    "sha256": "071975c3e4a271e2f1bb653d7024cb780189977730de2c5ae2192f38db387100",
+    "bytes": 39641505,
+    "lines": 30240,
     "gzip_bytes": null,
-    "cutId": "d8c23a73dbdf7506cc92681a690d7602ff6f6ad3cfe1d3af00c954f21be7fae7",
+    "cutId": "7b2fef08c4582c8fc7c6322e6c03cf11a9a2d30348908d04610c302d86343255",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1924,6 +1938,14 @@
       "summary": "Let exact, decided places of a kept result go out",
       "body": "The user decided that listed places of H2 may go out as they are. The guard now leaves out exactly those: one version of a file at one path, or the message of one commit. The list stays private and outside the repository. The code has only the hold's number and a digest of the list together with the hold's private inventory, so nobody can add a place without a reviewed change or test a guess against it.\n\nEverything else is still refused: a new place in a listed file, any other version of it, the same bytes in another file, and the same message on another commit. If the list is missing or differs, nothing passes.\n\nFour quick tests with made-up values. Nine deliberate faults, each noticed. The quick run passes (run 1f0cdf2a118f48c484199595e0a5bae5). The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "af6fcfc7f02bfe478b4c01fa990cf9e746150523b6993ccb379055269a2f6292"
+    },
+    {
+      "change_id": "kpvxopwvwkurkkpowtstmurymuzzqorq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restart stopped domains again and let the rehearsal start its tests",
+      "body": "Three slower tests failed on the integrated line. Restarting a stopped domain read a prefix through a module that no longer imports it, and ended in an AttributeError. The restart and the queue's check of a parked domain now ask one function whether a session left commits, prepared or on the line. A quick test asks it on a real, tiny repository.\n\nThe rehearsal copies its test runner into a repository of its own. The list of files lacked javac_cache, and behind that the folder test_guards. A quick test now starts the copy.\n\nThe third test expected the word stale. The new message is right, since it also covers summaries, so only the test changed.\n\nEach of the three named tests passes by itself. 232 quick targets and 212 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "071975c3e4a271e2f1bb653d7024cb780189977730de2c5ae2192f38db387100"
     }
   ],
   "logs": {
@@ -2941,6 +2963,15 @@
       "lines": 29729,
       "gzip_bytes": null,
       "cutId": "d8c23a73dbdf7506cc92681a690d7602ff6f6ad3cfe1d3af00c954f21be7fae7",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "071975c3e4a271e2f1bb653d7024cb780189977730de2c5ae2192f38db387100": {
+      "url": null,
+      "bytes": 39641505,
+      "lines": 30240,
+      "gzip_bytes": null,
+      "cutId": "7b2fef08c4582c8fc7c6322e6c03cf11a9a2d30348908d04610c302d86343255",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
