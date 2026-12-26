@@ -67,25 +67,25 @@ def _manifest(db, cfg):
     return manifest
 
 
-def previous(db, cfg, permit):
-    """A retired publication cannot be served. Its version and immutable input prefix still stand."""
-    try:
-        old = _current(db, "pair_manifest")
-        seal = key(old).encode()
-        require(policy.read(witness(cfg), 72, private=True) in (seal, RETIRED + seal))
-        require(old["instance"] == database.instance(db) and old["contract"] == wire.CONTRACT and old["format"] == FORMAT)
-        if (old["binding"] == permit.stamp and old["scope"] == permit.scope and
-                type(old["serial"]) is int and 0 < old["serial"] < wire.MAX_INTEGER
-                and re.fullmatch("[a-f0-9]{32}", old["epoch"])):
-            return old
-    except (ValueError, TypeError, KeyError, RecursionError, OSError, policy.Denied):
-        pass
+def sealed(db, cfg):
+    """The last commit of this store. It may be retired or belong to an earlier permit, so never serve it."""
+    old = _current(db, "pair_manifest")
+    seal = key(old).encode()
+    require(policy.read(witness(cfg), 72, private=True) in (seal, RETIRED + seal))
+    require(old["instance"] == database.instance(db) and old["contract"] == wire.CONTRACT and old["format"] == FORMAT)
+    return old
 
 
 def next_version(db, cfg, permit):
-    old = previous(db, cfg, permit)
-    if old:
-        return old["epoch"], old["serial"] + 1
+    """A failed refresh hides its version and loses none, so the same epoch goes on afterwards."""
+    try:
+        old = sealed(db, cfg)
+        if (old["binding"] == permit.stamp and old["scope"] == permit.scope and
+                type(old["serial"]) is int and 0 < old["serial"] < wire.MAX_INTEGER
+                and re.fullmatch("[a-f0-9]{32}", old["epoch"])):
+            return old["epoch"], old["serial"] + 1
+    except (ValueError, TypeError, KeyError, RecursionError, OSError, policy.Denied):
+        pass
     return uuid.uuid4().hex, 1
 
 

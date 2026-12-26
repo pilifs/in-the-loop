@@ -82,7 +82,7 @@ class Refresh:
             self.close()
         if not self.child:
             self.identity = identity
-            self.checkpoint = pairs_checkpoint.Checkpoint(db, self.cfg, self.access, self.epoch)
+            self.checkpoint = pairs_checkpoint.Checkpoint(db, self.cfg, self.access)
             self.buffer = os.fdopen(os.memfd_create("pairs-board"), "w+b")
             fd = self.buffer.fileno()
             self.child = subprocess.Popen(

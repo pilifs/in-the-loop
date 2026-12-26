@@ -4,6 +4,7 @@ The writer passes a verified prefix to a new child once. The child replaces that
 anonymous file with just the new facts after each successful observation. Only
 the writer touches SQLite. No saved bytes are ever a publishable response.
 """
+from dataclasses import fields
 import hashlib
 import json
 import os
@@ -15,11 +16,8 @@ from factory.rules.pairs import Fact, Journal
 from . import database, pairs, pairs_board, pairs_policy
 
 
-# Explicit positional format. Bump it on a change to selection or interpretation.
-FORMAT = 1
-FACT = attrgetter("seq", "id", "kind", "member", "at", "actor", "workspace", "seat",
-                  "role", "team", "round", "state", "phase", "base", "revision",
-                  "report", "point", "topic", "advice", "boundary", "deferred_from")
+FORMAT = 1  # How rows are stored. The reader's `selection` notices by itself when a fact's fields or meaning change.
+FACT = attrgetter(*(field.name for field in fields(Fact)))
 MAX_APPEND = 64 << 20  # Bound a single handover, not the lifetime of a growing journal.
 CHUNK = 7500  # Even doubled by JSON escaping, a document fits the store's 16 KiB limit.
 INVALID = (KeyError, ValueError, TypeError, IndexError, OverflowError, RecursionError, OSError)
@@ -78,15 +76,19 @@ def _pin(board, repository, header):
 
 
 class Checkpoint:
-    """One per child. Extend the digest in memory without rereading historical chunks."""
-    def __init__(self, db, cfg, permit, epoch):
+    """One per child. Extend the digest in memory without rereading historical chunks.
+
+    A new grant or a changed hold starts another epoch, but neither changes a recorded event. The
+    reader decides under the present permit whether the prefix still fits this journal.
+    """
+    def __init__(self, db, cfg, permit):
         self.file = os.fdopen(os.memfd_create("pairs-checkpoint"), "w+b", buffering=0)
         self.fd = self.file.fileno()
         self.repository = permit.work
         self.reset()
         try:
-            manifest = pairs.previous(db, cfg, permit)
-            if manifest and manifest["epoch"] == epoch and "checkpoint" in manifest:
+            manifest = pairs.sealed(db, cfg)
+            if "checkpoint" in manifest:
                 self._restore(db, manifest)
         except (*INVALID, sqlite3.Error, pairs_policy.Denied, database.Error):
             self.reset()

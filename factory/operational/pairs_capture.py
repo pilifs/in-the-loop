@@ -1,10 +1,14 @@
 """One isolated reader remembers only immutable, selected facts from the same journal."""
 from dataclasses import replace
+import inspect
 import os
 import signal
 import sys
 import time
 
+from factory.base import pairing
+from factory.base.refs import key
+from factory.rules.pairs import Fact
 from factory.services import pair_evidence as evidence
 from . import pairs_board, pairs_checkpoint
 
@@ -13,6 +17,15 @@ ATTEMPTS = 5  # Absorb short bursts of appends within the child's single deadlin
 
 class Unstable(ValueError):
     """All attempts saw changes. Discarding a saved prefix cannot help."""
+
+
+def selection():
+    """What turned an event into a fact, itl and this code. Saved facts of any other are read again."""
+    from . import pairs_policy
+
+    parts = (Fact, evidence.select, evidence.identity, evidence.choice, evidence.slot, evidence.address,
+             evidence.full_sha, pairing.word, pairing.session)
+    return key([pairs_policy.tool(), evidence.KINDS, *map(inspect.getsource, parts)])
 
 
 def capture(work, authority, repository, previous=None):
@@ -73,7 +86,8 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
             if starting:
                 directory = os.open(home, os.O_DIRECTORY | os.O_PATH | os.O_NOFOLLOW)
                 if checkpoint is not None:
-                    origin = pairs_checkpoint.identity(directory)
+                    files = pairs_checkpoint.identity(directory)
+                    origin = key([files, selection()])
                     previous = pairs_checkpoint.resume(checkpoint, access.work, origin)
             evidence.require(os.path.samestat(os.fstat(directory), home.lstat()))
             work = itl_work.Work(root, timeout=5, attempts=1)
@@ -95,7 +109,7 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
                                       checked=int(checked), expires=int(checked) + min(60, cfg.max_age_seconds)*1000)
             payload = pairs_wire.encode(board)
             if checkpoint is not None:
-                evidence.require(pairs_checkpoint.identity(directory) == origin)
+                evidence.require(pairs_checkpoint.identity(directory) == files)
                 pairs_checkpoint.send(checkpoint, origin, previous, cut)
             os.ftruncate(target, 0)
             evidence.require(os.pwrite(target, payload, 0) == len(payload))

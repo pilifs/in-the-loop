@@ -198,13 +198,13 @@ class Publication(unittest.TestCase):
     def test_checkpoint_is_optional_bound_to_its_publication_and_appended_atomically(self):
         from factory.operational.test_pairs_board import PAIR, desk, pairs_board
 
-        def open_checkpoint(epoch, permit=ACCESS):
-            checkpoint = pairs_checkpoint.Checkpoint(self.db, self.cfg, permit, epoch)
+        def open_checkpoint(permit=ACCESS):
+            checkpoint = pairs_checkpoint.Checkpoint(self.db, self.cfg, permit)
             self.enterContext(checkpoint.file)
             return checkpoint
 
         def restored(permit=ACCESS):
-            return pairs_checkpoint.resume(open_checkpoint(epoch, permit).fd, permit.work, "source")
+            return pairs_checkpoint.resume(open_checkpoint(permit).fd, permit.work, "source")
 
         def observe(reader, previous, cut):
             _, version = pairs.next_version(self.db, self.cfg, ACCESS)
@@ -221,18 +221,20 @@ class Publication(unittest.TestCase):
         self.assertIsNone(restored())
         cut = replace(PAIR, repository=ACCESS.work)
         prefix = replace(cut, bindings=())
-        board = observe(open_checkpoint(epoch), None, cut)
+        board = observe(open_checkpoint(), None, cut)
         self.assertEqual((board["epoch"], board["version"]), (epoch, version))
         self.assertEqual(restored(), prefix)
-        self.assertIsNone(restored(replace(ACCESS, stamp="6"*64)))
-        self.assertIsNone(pairs_checkpoint.resume(open_checkpoint("7"*32).fd, ACCESS.work, "source"))
-        self.assertIsNone(pairs_checkpoint.resume(open_checkpoint(epoch).fd, ACCESS.work, "restored"))
+        granted = replace(ACCESS, stamp="6"*64, scope="7"*32)  # A new grant or a changed hold.
+        self.assertEqual(restored(granted), prefix)
+        self.assertNotEqual(pairs.next_version(self.db, self.cfg, granted)[0], epoch)
+        self.assertIsNone(restored(replace(ACCESS, work="8"*32)))
+        self.assertIsNone(pairs_checkpoint.resume(open_checkpoint().fd, ACCESS.work, "restored"))
 
         def chunks():
             return self.db.execute("SELECT * FROM pair_checkpoint ORDER BY key").fetchall()
 
         first = chunks()
-        reader = open_checkpoint(epoch)
+        reader = open_checkpoint()
         observe(reader, prefix, cut)
         self.assertEqual(chunks(), first)
         more = replace(cut, seq=5, head="c"*64, events=cut.events+(desk.status(5, state="working"),))
@@ -256,11 +258,12 @@ class Publication(unittest.TestCase):
         for name in ("home", "ends"):
             (home / name).touch()
         work, authority = JournalReader(), desk.authority()
+        installed = self.enterContext(patch.object(policy, "tool", return_value="one"))
 
         def restart():
             work.cursors.clear()
             epoch, version = pairs.next_version(self.db, self.cfg, ACCESS)
-            checkpoint = pairs_checkpoint.Checkpoint(self.db, self.cfg, ACCESS, epoch)
+            checkpoint = pairs_checkpoint.Checkpoint(self.db, self.cfg, ACCESS)
             request = f"{version} 1000 {time.monotonic()+10}\n".encode()
             with (checkpoint.file, patch.object(database, "config", return_value=self.cfg),
                   patch.object(policy, "journal_home", return_value=home), patch.object(policy, "permit", return_value=ACCESS),
@@ -293,6 +296,22 @@ class Publication(unittest.TestCase):
         work.events[-1]["event"]["data"]["state"] = "working"
         self.assertIsNone(restart()["incoming"])
         self.assertEqual(set(work.cursors), {0, 2})  # The anchor differed. Retry from the beginning.
+        def later(row, kind, select=evidence.select):
+            fact = select(row, kind)
+            return replace(fact, state="blocked") if kind == "PairHandoff" else fact
+
+        work.append("PairBoundary", member=work.member, point="checkpoint")  # The anchor itself stays the same.
+        work.head = "e"*64
+        with patch.object(evidence, "select", later):  # A landing changes what a report means.
+            self.assertEqual(restart()["seats"][0]["progress"], "blocked")
+            self.assertEqual(set(work.cursors), {0})
+        restart()
+        self.assertEqual(set(work.cursors), {0})
+        restart()
+        self.assertEqual(set(work.cursors), {3})
+        installed.return_value = "two"
+        restart()
+        self.assertEqual(set(work.cursors), {0})
         for damage in ("DELETE FROM pair_checkpoint", "UPDATE pair_checkpoint SET doc=json_set(doc,'$.data',42)",
                        "UPDATE pair_checkpoint SET doc=replace(doc,'ink-4','ink-5')",
                        "UPDATE pair_checkpoint SET doc=replace(doc,'working','waiting')", "DROP TABLE pair_checkpoint"):
@@ -306,7 +325,12 @@ class Publication(unittest.TestCase):
         self.assertEqual(set(work.cursors), {0})
         work.events.pop()
         self.assertIsNone(restart()["incoming"])
-        self.assertEqual(set(work.cursors), {0, 2})
+        self.assertEqual(set(work.cursors), {0, 3})
+        with patch.object(evidence, "history", side_effect=evidence.Moved) as moving:
+            self.assertRaises(pairs_capture.Unstable, restart)
+        self.assertEqual(moving.call_count, pairs_capture.ATTEMPTS)  # Reading everything would not calm the journal.
+        with patch.object(pairs_checkpoint, "identity", side_effect=["before", "after"]):
+            self.assertRaises(ValueError, restart)
 
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
         from factory.operational.test_pairs_board import PAIR, desk

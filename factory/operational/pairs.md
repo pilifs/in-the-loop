@@ -233,9 +233,16 @@ digest to the independent publication witness. The socket never reads the checkp
 
 The journal appends in place. Restore replaces the directory and its files. The reader pins
 the directory, checks the identity of the journal files and rechecks the last pair event.
-It checks that no pair event appeared among previously observed unrelated events. A missing,
-damaged or incompatible checkpoint, a new grant or a rebuild requires a full read. Restoring
-an installation still needs a fresh grant. Never delete the history to shorten a reading.
+It checks that no pair event appeared among previously observed unrelated events. A new grant or
+a changed hold starts a new epoch and keeps the checkpoint, because neither changes a recorded
+event. These need a full read of the history
+
+* a missing or damaged checkpoint, or one whose last event is no longer in the journal,
+* a rebuild of the store, or a restored journal, which still needs a fresh grant too,
+* a replaced `itl`, or a landing that changes how a fact is selected from an event. The reader
+  notices the second by [the code itself](pairs_capture.py), so nobody has to raise a version.
+
+Never delete the history to shorten a reading.
 
 Every observation reads current owners, queues, pause state, open bases and writer evidence,
 including receipts for rounds that can appear. It reevaluates the desk at the new time even
