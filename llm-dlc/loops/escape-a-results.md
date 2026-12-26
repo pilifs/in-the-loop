@@ -69,13 +69,20 @@ reconcile. This proposal adds no admission veto and this round changes no writer
 
 ## Landing preview
 
-On 26 December the approved follow-up added the [advisory](../specification.md) to the planned
+On 26 December the approved follow-up added the [advisory](../specification.md#local-commit-writer) to the planned
 preview. On `a9502fa5cfe7`, [the disposable tests](../tools/test_guard_preview.py) failed
 because the reply had no `guardAdvice` (run `2eb235e2d82e4791bba6f606489461e9`).
 The corrected preview reports seven missing markers, then one, then none as the markers
 are restored. It also identifies a guard removed only relative to the second parent. Reopening
 an owned gap clears the replacement warning. The preview stays planned in every case.
 The fixture includes code that would leave a file if it ran. The file stays absent.
+
+At `9a5dea028fe7`, the guard query for run `769b0330013041358abd6c38ef2fde1f` confirmed
+both the combined-tree fixture and the underlying reader control. A stale preview discarded
+the first result and an unavailable reader left the second preview planned. On a separate
+synthetic tree with 3,271 files and 35 linked guards, one run took 1.53 seconds and identified
+the single missing marker. The larger fixture used repeated filler blobs. No real landing
+or production preview was part of the check.
 
 ## This round's handoff
 
