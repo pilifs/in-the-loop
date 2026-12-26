@@ -75,6 +75,73 @@ class APersonsAnswer(unittest.TestCase):
         self.assertEqual((at_terminal, with_each, without), (True, [False] * len(marks), [False] * 3))
 
 
+class RequestFiles(unittest.TestCase):
+    """What may lie in a request's file, in this working copy and at the commits of the jobs that ask for it. Commits and view
+    are made up, so that no process runs. `AnAdmission` reads real ones."""
+
+    DAMAGED = ("", "{", "[1]", '{"storage": {"version": 1}}', '{"describes": ["draft"]}')
+
+    def setUp(self):
+        import pipeline
+        self.pipeline, self.commits = pipeline, {}
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(pipeline, "ROOT", self.root))
+        self.enterContext(mock.patch.object(pipeline, "show", lambda commit, path: self.commits.get((commit, path))))
+        self.enterContext(mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": ""}, clear=True))
+
+    def request(self, name):
+        """The operation NAME, the key that names its file, and that file here."""
+        operation = {"schema": readiness.OPERATION, "title": f"Build {name}", "describes": {"task": name}, "level": "builds", "base": {"path": "/nowhere"},
+                     "task": {"steps": [{"name": "build", "run": "true"}]}, "outputs": [{"path": "built.txt"}]}
+        key = readiness.key(operation)
+        path = self.root / readiness.FOLDER / f"{key}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return operation, key, path
+
+    # guards: esc-6a59ca9f506542caaf494f764585fc6c
+    def test_a_request_is_read_only_where_the_file_fits_its_name(self):
+        wanted, key, here = self.request("wanted")
+        name, wrong = here.relative_to(self.root).as_posix(), (*self.DAMAGED, json.dumps(self.request("another")[0]))
+        read = lambda: self.pipeline.request_operation(key, ["older", "newer"])
+        self.assertIsNone(read())
+        for held in wrong:
+            here.write_text(held)
+            self.commits = {("older", name): held}
+            self.assertIsNone(read(), held)
+            self.commits["newer", name] = json.dumps(wanted)
+            self.assertEqual(read(), wanted, held)
+        here.write_text(json.dumps({**wanted, "title": "In other words"}))
+        self.assertEqual(read()["title"], "In other words")
+
+    # guards: esc-7b9fd59a29b04835a096209489918b3e
+    def test_resolve_takes_what_is_no_operation_for_a_damaged_file_and_answers_the_other_requests(self):
+        """An object that is no operation ended it, here or at an asking commit, and nobody got an answer."""
+        older, newer = "a" * 40, "b" * 40
+        requests = {name: self.request(name) for name in ("here", "there", "healthy")}
+        ids = {name: [f"20261226-00000{n}-{name}" for n in (1, 2)] for name in requests}
+        view = {"snapshot": {"queueHeads": []},
+                "jobs": [{"id": job, "state": "waiting", "source": commit} for asking in ids.values() for job, commit in zip(asking, (older, newer))],
+                "readiness": [{"key": key, "state": "waiting", "unanswered": True, "wantedBy": ids[name], "resolvers": []} for name, (_, key, _) in requests.items()]}
+        texts = lambda: [path.read_text() for _, _, path in requests.values()]
+        for held in (*self.DAMAGED, json.dumps(self.request("another")[0])):
+            for name, (operation, _, path) in requests.items():
+                path.write_text(json.dumps({**operation, "title": f"The {name} one in other words"}))
+                self.commits.update({(commit, path.relative_to(self.root).as_posix()): json.dumps(operation) for commit in (older, newer)})
+            before, (committed, _, here), (_, _, there) = texts(), requests["here"], requests["there"]
+            here.write_text(held)
+            self.commits[newer, there.relative_to(self.root).as_posix()] = held
+            with self.subTest(held=held), mock.patch.object(self.pipeline, "view_of", return_value=view), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(self.pipeline.main(["resolve", "--json"]), 0)
+                said = json.loads(out.getvalue())
+                runs_on = [json.loads((self.root / row["path"]).read_text())["source"]["revision"] for row in said["written"]]
+                self.assertEqual(texts()[1:], before[1:])
+                if held in self.DAMAGED:      # each request on the latest asking commit that has it, and the damaged file is written again
+                    self.assertEqual((runs_on, said["skipped"], json.loads(here.read_text())), ([newer, older, newer], [], committed))
+                else:                         # whoever admits the job would commit this file with it
+                    self.assertEqual((runs_on, here.read_text()), ([older, newer], held))
+                    self.assertIn("is not the operation of that key", said["skipped"][0]["why"])
+
+
 class AnAdmission(unittest.TestCase):
     """The real `resolve` in this process, on a repository that holds jobs and what they ask for. Nothing runs."""
 

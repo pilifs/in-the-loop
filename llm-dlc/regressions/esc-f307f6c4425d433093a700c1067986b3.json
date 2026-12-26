@@ -1,0 +1,30 @@
+{
+  "id": "esc-f307f6c4425d433093a700c1067986b3",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Job format",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_submit",
+    "jobs/pipeline.py::stamp_format"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-11",
+  "head": "35a039f0d1513e6d26db46ced324c98cc89ee30c",
+  "expected": "submit writes the format level that a job's request needs into the job.",
+  "symptom": "A made-up request used a word of level 7. The first job that asked for it stated no level, and the second one stated level 7.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#a-first-job-without-its-level",
+  "invariant": "A job states the highest level that its own words or its request's need.",
+  "cause": "submit works out the level from the request's file before it has written that file.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests of the level write the request's file first.",
+  "lesson": "Try a command that reads what it writes itself in an empty folder too.",
+  "guards": [],
+  "gap": "The first job still states no level, so a runner of an earlier line could start it instead of holding it. The round was limited to two other repairs.",
+  "owner": "Job runner maintainer",
+  "next": "Work out the level from the operations that submit was given, and test the first job that asks for a new request.",
+  "settledBy": "The first and the second job for a new request of level 7 both state that level."
+}

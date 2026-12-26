@@ -24,9 +24,45 @@
   "miss": "missing scenario",
   "whyMissed": "The tests submit into an empty folder or beside a file that submit has just written.",
   "lesson": "Before leaving a file alone because of its name, check that its content fits.",
-  "guards": [],
-  "gap": "submit still leaves the file. The round was limited to two other repairs. setup.py tasks has the same rule, which was read and not tried.",
-  "owner": "Job runner maintainer",
-  "next": "Compare the key of the file that is there before the job is written, and replace it or refuse. Do the same in setup.py tasks.",
-  "settledBy": "With another operation or a damaged file in the request's place, submit refuses, or the commit carries the job's own request."
+  "next": "Ask the same question wherever another command writes a request or trusts its file. resubmit writes a job without looking at it.",
+  "guards": [
+    {
+      "selector": "jobs/test_formats.py::Submission.test_no_job_is_written_while_another_file_has_its_requests_name",
+      "strategy": "unit",
+      "claim": "submit refuses and writes nothing if another operation or a damaged file has its request's name. That also holds for a dry run and for a job file that names the request by its key.",
+      "control": "Without that file, the job and its own request are written.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#the-repair-a-requests-file-has-to-fit-its-name"
+      }
+    },
+    {
+      "selector": "jobs/test_batch.py::AManifestBecomesOrdinaryJobs.test_no_row_is_written_while_another_file_has_the_name_of_its_request",
+      "strategy": "unit",
+      "claim": "A manifest is refused with the row whose request has such a file, and none of its jobs is written.",
+      "control": "Once the file fits, all rows are written.",
+      "reason": "A manifest goes its own way to the job files.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#the-repair-a-requests-file-has-to-fit-its-name"
+      }
+    },
+    {
+      "selector": "jobs/test_setup_hardening.py::Hardening.test_tasks_writes_nothing_while_another_file_has_the_name_of_an_operation",
+      "strategy": "unit",
+      "claim": "setup.py tasks refuses before it writes any operation, whichever of two has such a file.",
+      "control": "Once the file is gone, everything is written as before. The same request in other words stays as it is.",
+      "reason": "tasks writes the operations itself, before any job asks for them.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#the-repair-a-requests-file-has-to-fit-its-name"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 35a039f0d151 submit accepts all eight cases and a manifest its row. tasks leaves the file and writes its manifest.",
+    "fixed": "All of them refuse, name the file and write nothing.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#the-repair-a-requests-file-has-to-fit-its-name"
+  }
 }

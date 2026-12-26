@@ -4056,8 +4056,10 @@ def cmd_tasks(args) -> int:
     plan, waiting = planned(request, lock), waiting_tasks(request, lock)
     if not plan:
         raise Problem("the request names no task to make ready")
-    for item in plan:
-        target = ROOT / readiness.FOLDER / f"{item['key']}.json"
+    targets = [ROOT / readiness.FOLDER / f"{item['key']}.json" for item in plan]
+    if misplaced := sorted({why for target in targets if (why := readiness.misplaced(target))}):
+        raise Problem("nothing was written:\n  " + "\n  ".join(misplaced))
+    for item, target in zip(plan, targets):
         if not target.exists():                       # the same key is the same request: the first file stays
             write_json(target, item["operation"])
     target = ROOT / folder_of(request) / "tasks.manifest.json"

@@ -8,7 +8,7 @@ This round checked whether the tests around setup and test evidence notice the f
 - Two new defects were found. [A test report less than two seconds old](#a-report-less-than-two-seconds-old) counted for the
   next step too, and the user could be asked to allow [a source that nobody asked for](#a-source-that-nobody-asked-for).
 - Only tests and records changed here. Round spy-q40 repaired both defects on the same day, as described below them. It
-  [found two more](#found-on-the-way), which are still open.
+  [found two more](#found-on-the-way), which round spy-11 repaired.
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -228,15 +228,48 @@ table with one view of six requests. Eight planted faults were all noticed, in t
 
 ### Found on the way
 
-Round spy-q40 found two more defects around a request's file, both on `665fa90888f3`, and left them as they are. They need a
-file whose content doesn't fit its name, for example one with conflict marks or edited by hand.
+Round spy-q40 found two more defects around a request's file, both on `665fa90888f3`. They need a file whose content doesn't
+fit its name, for example one with conflict marks or edited by hand.
 
 | In the file with the request's name | What happens |
 |---|---|
 | Another operation or a damaged file, before `submit` | `submit` accepts the job without a word and leaves the file. The commit then lacks the job's request, and `resolve` refuses it until somebody replaces the file. [esc-690c8dc551074234a9b20f4f534e24e3](../regressions/esc-690c8dc551074234a9b20f4f534e24e3.json) |
 | A JSON object that is no operation | `resolve` fails as a whole, so other requests get no answer either. [esc-7b9fd59a29b04835a096209489918b3e](../regressions/esc-7b9fd59a29b04835a096209489918b3e.json) |
 
-`setup.py tasks` leaves an existing file by the same rule as `submit`. That was read in the code and not tried.
+`setup.py tasks` left an existing file by the same rule as `submit`.
+
+### The repair: a request's file has to fit its name
+
+Round spy-11, 26 December, on `35a039f0d151`. `submit` and `setup.py tasks` compare the file with its name before they write
+anything. `submit` does so for each request of a job, also if a manifest or a job file names it by its key.
+
+| In the file with the request's name | Before | Now |
+|---|---|---|
+| Another operation, a damaged file or no operation, before `submit` | The job was written | Refused with the file's name, and nothing is written |
+| The same, before `setup.py tasks` | The manifest was written | Refused with the file's name, and nothing is written |
+| An object that is no operation, before `resolve` | An error, and nobody got an answer | The committed request is resolved, like for any damaged file. The others get their answer |
+
+`resolve` reads the file here and at the commits of the jobs that ask. Both could end it.
+
+These tests hold it, and each fails on `35a039f0d151`:
+
+- `jobs/test_formats.py::Submission.test_no_job_is_written_while_another_file_has_its_requests_name`
+- `jobs/test_batch.py::AManifestBecomesOrdinaryJobs.test_no_row_is_written_while_another_file_has_the_name_of_its_request`
+- `jobs/test_setup_hardening.py::Hardening.test_tasks_writes_nothing_while_another_file_has_the_name_of_an_operation`
+- `jobs/test_delayed_setup.py::RequestFiles.test_resolve_takes_what_is_no_operation_for_a_damaged_file_and_answers_the_other_requests`
+
+None of them starts a process. `jobs/test_delayed_setup.py::RequestFiles.test_a_request_is_read_only_where_the_file_fits_its_name`
+does the same for the [repair before](#the-repair-only-the-operation-that-the-key-names), because the quick run leaves out
+the test with real commits on a busy machine. It fails on `665fa90888f3`. Thirty planted faults were all noticed.
+
+`resubmit` still writes its job without a look at the request's file.
+
+### A first job without its level
+
+`submit` writes into a job the [format level](../../jobs/README.md#the-job-format-has-levels-and-the-runner-records-its-code)
+that its request needs, so that a runner of an earlier line holds the job. It reads that from the request's file, before it has
+written the file. The first job that asked for a made-up request of level 7 stated no level, and the second one stated 7. This
+is recorded as [esc-f307f6c4425d433093a700c1067986b3](../regressions/esc-f307f6c4425d433093a700c1067986b3.json) and still open.
 
 ## Planted faults
 
@@ -260,8 +293,7 @@ C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were see
 | A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
 | A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
 | Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
-| `submit` leaves another file in place of a request | Job runner maintainer | [esc-690c8dc551074234a9b20f4f534e24e3](../regressions/esc-690c8dc551074234a9b20f4f534e24e3.json) |
-| `resolve` fails on a file that holds no operation | Job runner maintainer | [esc-7b9fd59a29b04835a096209489918b3e](../regressions/esc-7b9fd59a29b04835a096209489918b3e.json) |
+| The first job for a new request states no format level | Job runner maintainer | [esc-f307f6c4425d433093a700c1067986b3](../regressions/esc-f307f6c4425d433093a700c1067986b3.json) |
 
 The slower tests did not run in this round. One exception was a mistake: the old test of the shallow mirror was started three times by its
 name, 0.3 s each, to see where its time went. No project was fetched, and no run or job was started.

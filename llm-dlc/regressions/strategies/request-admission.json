@@ -1,19 +1,35 @@
 {
   "id": "request-admission",
-  "behavior": "Which request becomes a resolution job, how often, and what does it ask the user for?",
+  "behavior": "What is committed as a request, which one becomes a resolution job, how often, and what does it ask the user for?",
   "paths": [
-    "jobs/pipeline.py"
+    "jobs/pipeline.py",
+    "jobs/readiness.py",
+    "jobs/batch.py",
+    "jobs/setup.py"
   ],
   "blocker": "The answer depends on several commits and on the files of one checkout. A saved case would assume which of them was read.",
   "claims": [
     {
-      "strategy": "real boundary",
-      "claim": "If this checkout holds the committed operation, no file or a JSON list in its place, the committed one is admitted and runs on the asking commit. Another one in its file, or none anywhere, is refused, and no job is written.",
+      "strategy": "deterministic test",
+      "claim": "No job, manifest or operation is written while another operation or a damaged file has the name of a request that it needs. The refusal names the file.",
       "tests": [
+        "jobs/test_formats.py::Submission.test_no_job_is_written_while_another_file_has_its_requests_name",
+        "jobs/test_batch.py::AManifestBecomesOrdinaryJobs.test_no_row_is_written_while_another_file_has_the_name_of_its_request",
+        "jobs/test_setup_hardening.py::Hardening.test_tasks_writes_nothing_while_another_file_has_the_name_of_an_operation"
+      ],
+      "reason": "Each command goes its own way to the files. The tests compare every file before and after a refusal.",
+      "alternative": "jobs/test_delayed_setup.py::RequestFiles.test_resolve_takes_what_is_no_operation_for_a_damaged_file_and_answers_the_other_requests"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "If this checkout holds the committed operation, no file, or a list or object that is no operation in its place, the committed one is admitted and runs on the latest asking commit that has it. Another one in its file, or none anywhere, is refused, and no job is written.",
+      "tests": [
+        "jobs/test_delayed_setup.py::RequestFiles.test_a_request_is_read_only_where_the_file_fits_its_name",
         "jobs/test_delayed_setup.py::AnAdmission.test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds",
+        "jobs/test_delayed_setup.py::RequestFiles.test_resolve_takes_what_is_no_operation_for_a_damaged_file_and_answers_the_other_requests",
         "jobs/test_delayed_setup.py::AnAdmission.test_the_runner_takes_a_job_on_the_commit_that_it_names_and_any_other_on_its_own"
       ],
-      "reason": "Only Git can say which bytes belong to which commit.",
+      "reason": "Only Git can say which bytes belong to which commit. The first and the third test play the commits, so the quick run always has them.",
       "alternative": "jobs/test_delayed_setup.py::DelayedSetup.test_a_request_for_a_source_the_machine_has_not_allowed_waits_for_a_person_and_is_admitted_once_they_allow_it",
       "shrink": "One look at five requests in a repository of two commits. Nothing runs."
     },

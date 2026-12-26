@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T17:44:15.005Z",
-  "duration_seconds": 421472,
+  "ended": "2026-12-26T19:34:26.939Z",
+  "duration_seconds": 428083,
   "stats": {
-    "turns": 129,
-    "api_calls": 3698,
-    "tool_calls": 5742,
-    "tool_errors": 77,
+    "turns": 130,
+    "api_calls": 3750,
+    "tool_calls": 5801,
+    "tool_errors": 78,
     "compactions": 50,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7632,
-      "output_tokens": 8169297,
-      "cache_read_input_tokens": 1246003620,
-      "cache_creation_input_tokens": 25022317
+      "input_tokens": 7742,
+      "output_tokens": 8271700,
+      "cache_read_input_tokens": 1263562771,
+      "cache_creation_input_tokens": 25209755
     }
   },
   "tools": {
-    "Bash": 5569,
+    "Bash": 5628,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -794,24 +794,24 @@
     {
       "index": 50,
       "started": "2026-12-26T17:29:47.528Z",
-      "ended": "2026-12-26T17:44:15.005Z",
-      "turns": 0,
-      "api_calls": 31,
+      "ended": "2026-12-26T19:34:26.939Z",
+      "turns": 1,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 62,
-        "output_tokens": 61767,
-        "cache_read_input_tokens": 5962895,
-        "cache_creation_input_tokens": 231224
+        "input_tokens": 172,
+        "output_tokens": 164170,
+        "cache_read_input_tokens": 23522046,
+        "cache_creation_input_tokens": 418662
       },
-      "peak_context_tokens": 252775
+      "peak_context_tokens": 440918
     }
   ],
   "log": {
-    "sha256": "8dae3a728be4a7af8eaad775ec65a391b693242179b0aa245ca0fa2a2f49d90a",
-    "bytes": 52973546,
-    "lines": 44381,
+    "sha256": "c51effca5bb4e2c6d4263d8060aa610812a46eb57d7f9d976562d86cbffdc9bc",
+    "bytes": 53524175,
+    "lines": 44858,
     "gzip_bytes": null,
-    "cutId": "cdef2e93623b62299e5f9deaebcb66a61ba01f0063e776d68227908ea8e90a89",
+    "cutId": "97654ea9b8188e1c0d60bf8aee003ea120067ab3eb2b689fd6c9eb32270466c2",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3258,6 +3258,14 @@
       "summary": "Name the two repairs in their records and record two more defects",
       "body": "The records of the two repaired faults now name their fix. The page of the round before tells the repairs, with what counted before and what counts now.\n\nTwo more defects turned up around the file of a setup request. They are recorded and left as they are, because the round was limited to the two repairs. The submit command accepts a job even if another operation or a damaged file has its request's name, and leaves that file. The commit then lacks the request (esc-690c8dc551074234a9b20f4f534e24e3). The resolve command ends with an error if such a file holds a JSON object that is no operation, and then other requests get no answer either (esc-7b9fd59a29b04835a096209489918b3e). The review found the second one. Both were seen in made-up repositories on 665fa90888f3 too.\n\nThe strategy for requests now claims only the damaged files that its test tries. The page no longer mentions a count over the repository's own requests, because this work uses made-up data only.\n\nVerified by the quick run and the link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8dae3a728be4a7af8eaad775ec65a391b693242179b0aa245ca0fa2a2f49d90a"
+    },
+    {
+      "change_id": "orvkywvkozvszlvplvtnoptwulvmnnnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a job while something else has its request's name",
+      "body": "A job can ask for a setup request, and the request's file is named after its content. submit and setup.py tasks left whatever had that name and said nothing. If it was another operation or a damaged file, the job's commit lacked the request, and the job waited until somebody replaced the file. Both commands now compare the file with its name before they write anything. If it doesn't fit, they refuse and say how to put it right. That also holds for a manifest or a job file that names a request by its key.\n\nresolve ended with an error if such a file held an object that is no operation, and then the other requests got no answer either. It counts as a damaged file now, both in this checkout and at the commit of a job that asks.\n\nEach of the four tests fails on 35a039f0d151 and passes here. They start no process, so the quick run always has them. A fifth one does the same for the repair before (esc-6a59ca9f506542caaf494f764585fc6c), because the quick run leaves out its test with real commits on a busy machine. Thirty faults planted one at a time in a copy were all noticed. This repairs esc-690c8dc551074234a9b20f4f534e24e3 and esc-7b9fd59a29b04835a096209489918b3e.\n\nOne more small defect turned up and is only recorded. The first job for a new request doesn't state the format level that the request needs (esc-f307f6c4425d433093a700c1067986b3).\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c51effca5bb4e2c6d4263d8060aa610812a46eb57d7f9d976562d86cbffdc9bc"
     }
   ],
   "logs": {
@@ -5175,6 +5183,15 @@
       "lines": 44381,
       "gzip_bytes": null,
       "cutId": "cdef2e93623b62299e5f9deaebcb66a61ba01f0063e776d68227908ea8e90a89",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c51effca5bb4e2c6d4263d8060aa610812a46eb57d7f9d976562d86cbffdc9bc": {
+      "url": null,
+      "bytes": 53524175,
+      "lines": 44858,
+      "gzip_bytes": null,
+      "cutId": "97654ea9b8188e1c0d60bf8aee003ea120067ab3eb2b689fd6c9eb32270466c2",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
