@@ -24,8 +24,13 @@
     {
       "selector": "llm-dlc/tools/test_capture_store.py::Cuts.test_full_render_rechecks_before_writing_or_caching",
       "strategy": "unit",
-      "claim": "A closed parent cannot produce a new page or cache entry.",
-      "control": "An unchanged input writes and caches both pages."
+      "claim": "Withdrawing the parent during preparation preserves the prior output and cache entry in each full renderer.",
+      "control": "A withdrawn child is marked on the new page. Unchanged inputs still replace both pages and cache entries.",
+      "reason": "A final manifest cannot tell whether the renderer rechecked after preparing the page.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#withdrawal-during-preparation"
+      }
     }
   ],
   "next": "Keep the same final check when adding another renderer.",

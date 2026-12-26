@@ -1,0 +1,74 @@
+{
+  "id": "esc-31335f812ab343af99b14951de760b34",
+  "strategy": "queued-review",
+  "date": "2026-12-04",
+  "classification": "escape",
+  "stage": "use",
+  "component": "Project review publication",
+  "paths": [
+    "llm-dlc/tools/project_pr.py",
+    "llm-dlc/tools/project_review.py"
+  ],
+  "symbols": [
+    "llm-dlc/tools/project_pr.py::public_reason",
+    "llm-dlc/tools/project_review.py::collect"
+  ],
+  "vf": "VF-111",
+  "originalRun": "unknown",
+  "detectingRun": "pr-jsoup-2615-cc9e90192da1-brief",
+  "head": "unknown",
+  "fix": "ecf0e9251cf4d56bb1aa9875856660e85f9a5ce0",
+  "expected": "A queued job without a reason shows why the claim remains open.",
+  "symptom": "The first attempt to publish the review failed while formatting a queued job. Publication succeeded after collection.",
+  "evidence": "verification/findings.md#vf-111-a-reviews-publication-fails-to-format-a-queued-job-that-has-no-status-reason",
+  "invariant": "A missing or null status reason must not prevent a queued review from rendering.",
+  "cause": "A default on a missing key still passed an explicit null to the text formatter.",
+  "miss": "missing scenario",
+  "whyMissed": "A job that already has a receipt skips the reason formatter. An absent key alone also bypassed the failure.",
+  "lesson": "Read the pending row both with an absent reason and with null before collecting the same job.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_project_routing.py::Routes.test_public_reason_accepts_none_and_strips_signed_queries",
+      "strategy": "unit",
+      "claim": "The formatter accepts null and removes signed query strings.",
+      "control": "Ordinary diagnostic text around the URL survives.",
+      "reason": "The collector now normalizes the value before formatting, so its check alone cannot catch a broken formatter.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_project_routing.py::Routes.test_a_job_without_a_receipt_leaves_both_sides_open_and_says_why",
+      "strategy": "unit",
+      "claim": "A job without a receipt leaves both sides open with a visible reason, whether its own is missing, null or empty.",
+      "control": "A supplied reason survives without its signed query. A staged result does not count as collected.",
+      "reason": "The complete review can drop out of ordinary commits. This asks the collector and the page directly.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_review_preparation.py::ReviewPreparation.test_queued_null_then_collected_receipt_and_retried_private_render",
+      "strategy": "unit",
+      "claim": "Both open sides show the pending reason and the exact attempt until the receipt replaces it.",
+      "control": "A collected job with no execution record keeps both sides open for that new reason.",
+      "reason": "A formatter alone cannot observe the saved report, the change of evidence or a stopped render.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Explicit null raised TypeError in the pending review and in the formatter. A missing key and an ordinary reason passed.",
+    "fixed": "The caller handled null at ecf0e9251cf4. The formatter independently handled it at a9a3653bb6ae.",
+    "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
+  },
+  "next": "Retain the distinction between a missing status reason and missing execution evidence when changing the collector.",
+  "gap": "Three slow starts on a busy host can drop the complete review from ordinary commits, as they had before this round. The two other guards stay.",
+  "owner": "Integrated test operator",
+  "settledBy": "The quick selection no longer drops a fast test for good, or the complete review passes in the user's next run of the slower tests on the line."
+}

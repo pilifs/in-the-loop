@@ -1,0 +1,30 @@
+{
+  "id": "esc-c31b58c80e764430acb5762472fd30e8",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Quick test selection",
+  "paths": [
+    "lib/tools/quick_tests.py",
+    "lib/tools/unittest_evidence.py"
+  ],
+  "symbols": [
+    "lib/tools/quick_tests.py::only",
+    "lib/tools/unittest_evidence.py::main"
+  ],
+  "head": "224688f36c1a741a3efb0dddc7fb49aaafca1baf",
+  "originalRun": "unknown",
+  "detectingRun": "mat-4",
+  "symptom": "A test of 23 to 32 ms had three recorded times of 0.48 to 0.61 s, so later quick runs would have left it out until its text changed.",
+  "expected": "A test that is quick by itself runs with each commit that reaches it.",
+  "evidence": "llm-dlc/loops/escape-g-results.md#quick-tests-left-out-on-a-busy-host",
+  "invariant": "The load of the host must not decide for good which tests an ordinary commit runs.",
+  "cause": "Each test's time includes its share of a slow import. In a file with few tests that share alone can pass the limit, and a test left out gets no new time.",
+  "miss": "missing scenario",
+  "whyMissed": "The three samples guard against one slow start. All three can come from the same busy hours.",
+  "lesson": "Check which guards a later commit will run, not only that they ran in the commit that changed them.",
+  "gap": "Recorded only. This round changes no product behavior, so no guard exists yet.",
+  "owner": "Test selection maintainer",
+  "next": "Decide whether a test left out gets a new time now and then, or whether the import share counts at all.",
+  "settledBy": "A quick test with three samples from a busy host returns to the quick run without a change to its text."
+}

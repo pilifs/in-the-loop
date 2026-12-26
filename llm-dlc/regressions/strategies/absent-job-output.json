@@ -1,0 +1,30 @@
+{
+  "id": "absent-job-output",
+  "behavior": "When does an absent output count as a loss?",
+  "paths": [
+    "llm-dlc/tools/promotion_records.py",
+    "llm-dlc/tools/promotion.py"
+  ],
+  "blocker": "The inventory combines a live archive query, verification of compressed bytes and counting. A saved custody state alone does not say which attempt supplied the explanation.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the same attempt's failure without outputs explains the gap, in the promoted commits and in the archive.",
+      "tests": [
+        "llm-dlc/tools/test_artifacts.py::EmptyFailures.test_a_promotion_counts_an_output_as_never_produced_only_by_that_attempts_own_failure"
+      ],
+      "reason": "Each case differs from the control in one recorded fact. The archive states are set by hand, so upload and damaged bytes stay with the complete inventory.",
+      "alternative": "llm-dlc/tools/test_writer_publication.py::Transfers.test_a_source_only_job_needs_verified_evidence_of_the_same_empty_failure"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The same attempt must account for the missing output in the row, the count and the evidence saved for reuse.",
+      "tests": [
+        "llm-dlc/tools/test_writer_publication.py::Transfers.test_a_source_only_job_needs_verified_evidence_of_the_same_empty_failure"
+      ],
+      "reason": "An invented final count cannot show that the query, receipt bytes and output ID agree. A store read alone cannot justify recorded absence.",
+      "alternative": "llm-dlc/tools/test_artifacts.py::EmptyFailures.test_a_promotion_counts_an_output_as_never_produced_only_by_that_attempts_own_failure",
+      "shrink": "Use one temporary inventory for a matching and mismatched attempt. Corrupt only the matching result and read again."
+    }
+  ]
+}

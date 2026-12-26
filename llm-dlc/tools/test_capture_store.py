@@ -900,9 +900,18 @@ class Cuts(unittest.TestCase):
         m = {**sync.summarize([], "/fixture"), "schema": sync.SCHEMA, "workspace": "/fixture", "status": "open",
              "log": log, "logs": {parent: log, child: {}}, "subagents": [
                  {"agent": "helper", "log": {"sha256": child}, "stats": {"turns": 0, "tool_calls": 0}}]}
-        for render in (trace_publisher.refresh_metrics, trace_publisher.render_elsewhere):
+        for render, name, key in ((trace_publisher.refresh_metrics, "metrics.json", "metrics:one"),
+                                  (trace_publisher.render_elsewhere, "summary.md", "summary:one")):
+            path = self.source.parent / "one" / name
+            path.parent.mkdir(exist_ok=True)
             for close in (parent, child, None):
-                closed, pages = set(), {}
+                path.write_text("earlier page")
+                def save(target, text):
+                    self.assertEqual(target, path)
+                    return path.write_text(text) > 0
+
+                write = mock.Mock(side_effect=save)
+                closed = set()
                 reader = mock.Mock()
                 reader.withheld.side_effect = lambda sid, sha, logs: "closed" if sha in closed else None
                 reader.read.return_value = (b"", 1)
@@ -920,15 +929,20 @@ class Cuts(unittest.TestCase):
                                  SUMMARY_TEMPLATE=template, load_log=lambda *_: None, log_entries=lambda _: [],
                                  session_metrics=lambda sid, page, *_: preparing(page["logs"][child].get("withdrawn", "open")))
                 services = replace(services, traces=traces, repo=replace(services.repo, repo_web_url=lambda: None),
-                                   state=replace(services.state, write_if_changed=lambda p, text: pages.setdefault(p, text)))
-                cache = mock.Mock(entries={})
+                                   state=replace(services.state, write_if_changed=write))
+                cache = mock.Mock(entries={key: "earlier key"})
                 with self.subTest(page=render.__name__, close=close):
                     changed = render(services, set(), self.policy, cache, complete=True)
+                    self.assertEqual(closed, {close} if close else set())
                     if close == parent:
-                        self.assertEqual((changed, pages, cache.entries), (0, {}, {}))
+                        write.assert_not_called()
+                        self.assertEqual((changed, path.read_text(), cache.entries), (0, "earlier page", {key: "earlier key"}))
                     else:
-                        self.assertEqual((changed, len(pages), len(cache.entries)), (1, 1, 1))
-                        text, = pages.values()
+                        write.assert_called_once()
+                        self.assertEqual(changed, 1)
+                        self.assertNotEqual(cache.entries[key], "earlier key")
+                        text = path.read_text()
+                        self.assertNotEqual(text, "earlier page")
                         self.assertEqual("closed" in text or "log withdrawn" in text, close == child)
                     self.assertEqual(m["logs"][child], {})
 

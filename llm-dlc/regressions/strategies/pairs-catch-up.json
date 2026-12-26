@@ -1,0 +1,20 @@
+{
+  "id": "pairs-catch-up",
+  "behavior": "Does the follower keep publishing while another history advances?",
+  "paths": [
+    "factory/operational/follow.py",
+    "factory/operational/pairs_refresh.py"
+  ],
+  "blocker": "The last saved board lacks the intervening publication times and the order of event checks across the two catch-up loops.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Both writer and briefing checkpoints service the next scheduled publication and preserve per-event code checks.",
+      "tests": [
+        "factory/operational/test_pairs_store.py::Publication.test_follow_services_pairs_between_writer_transitions"
+      ],
+      "reason": "A clock advancing one second per event gives four expected publications on the 15-second schedule. It cannot measure live contention or a stalled transaction.",
+      "alternative": "factory/operational/test_pairs_store.py::Publication.test_child_deadline_and_last_instant_to_publish_a_finished_capture"
+    }
+  ]
+}

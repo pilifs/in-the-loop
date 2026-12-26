@@ -426,6 +426,7 @@ class Transfers(unittest.TestCase):
             self.assertEqual(ledger.command(event["command"])["state"], "completed")
         self.assertEqual(len(run.fixture.puts), 1)
 
+    # guards: esc-e9b87a7122e64eacbba88a39004beb1e
     @cost("tool")
     def test_a_source_only_job_needs_verified_evidence_of_the_same_empty_failure(self):
         run = Outage(self, initialize=False)
@@ -435,31 +436,55 @@ class Transfers(unittest.TestCase):
         run.authority.initialize(head, "later-job")
         base = self.remote_main(run)
         s = sync.services()
-        record = Path(fixture.tmp.name) / "result.json"
-        meta = {"job": "later", "attempt": 1, "source": {"commit": head}}
-        with contextlib.closing(artifacts.Archive()) as archive:
-            missing = archive.missing("job-outputs", "later/outputs", "no output", notes={"attemptId": "first"}, **meta)
-            data = {"id": "later", "status": "failed", "outputs": [], "sourceCommit": head,
-                    "attempt": {"id": "first"}, "originals": {"attempt": 1, "occurrences": {"outputs": missing["id"]}}}
+
+        def empty_failure(job, attempt_id):
+            meta = {"job": job, "attempt": 1, "source": {"commit": head}}
+            missing = archive.missing("job-outputs", f"{job}/outputs", "no output", notes={"attemptId": "first"}, **meta)
+            data = {"id": job, "status": "failed", "outputs": [], "sourceCommit": head,
+                    "attempt": {"id": attempt_id}, "originals": {"attempt": 1, "occurrences": {"outputs": missing["id"]}}}
+            record = Path(fixture.tmp.name) / f"{job}.json"
             record.write_text(json.dumps(data))
-            receipt = archive.capture(record, "job-result", "later/result.json", **meta)
-            self.assertIsNone(promotion.promotion_records._failed_attempt(archive, missing["id"]))
+            return missing["id"], archive.capture(record, "job-result", f"{job}/result.json", **meta)
+
+        with contextlib.closing(artifacts.Archive()) as archive:
+            # Both receipts name their own output and attempt number. Only one matches its attempt ID.
+            wrong, other = empty_failure("another", "second")
+            missing, receipt = empty_failure("later", "first")
+            self.assertIsNone(promotion.promotion_records._failed_attempt(archive, missing))
             archive.upload()
             spool = archive.object_path("ordinary", receipt["raw"]["sha256"], "gzip")
+
+        def member(doc, oid):
+            return next(o for o in doc["members"]["originals"] if o["occurrence"] == oid)
+
+        def unexplained(doc, oid):
+            row = member(doc, oid)
+            self.assertEqual((row["custody"], row["bytes"]), ("missing_input", "open"))
+            self.assertNotIn("absence", row)
+            self.assertNotIn("absenceReceipt", row)
+            self.assertIn(f"original {oid} (job-outputs, unexplained missing input)", doc["open"])
+
         doc = promotion.inventory(s, base, head)
-        item = next(o for o in doc["members"]["originals"] if o["occurrence"] == missing["id"])
-        self.assertEqual((item["bytes"], item["absenceReceipt"]), ("recorded-absent", receipt["id"]))
+        self.assertEqual(member(doc, other["id"])["bytes"], "verified")
+        unexplained(doc, wrong)
+        item = member(doc, missing)
+        self.assertEqual((item["custody"], item["bytes"], item["absence"], item["absenceReceipt"]),
+                         ("missing_input", "recorded-absent", "failed job reported no outputs", receipt["id"]))
+        self.assertFalse(any(f"original {missing} " in reason for reason in doc["open"]))
+        self.assertEqual(doc["held"]["originals_by_kind"]["job-outputs"], {"not_produced": 1, "missing_input": 1})
         seed = Path(fixture.tmp.name) / "seed"
         originals = promotion.promotion_records.originals(s, promotion.promotion_records.frozen(s, base, head),
                                                          head, traces=[], seed_spool=seed)
-        self.assertFalse(originals["unverified"])
-        self.assertEqual(originals["by_kind"]["job-outputs"], {"not_produced": 1})
-        self.assertEqual(gzip.decompress(next(seed.rglob("*.gz")).read_bytes()), record.read_bytes())
+        self.assertEqual(originals["unverified"], [f"{wrong} (job-outputs, unexplained missing input)"])
+        self.assertEqual(originals["by_kind"]["job-outputs"], {"not_produced": 1, "missing_input": 1})
+        seeded, = seed.rglob("*.gz")
+        self.assertEqual(hashlib.sha256(gzip.decompress(seeded.read_bytes())).hexdigest(), receipt["raw"]["sha256"])
         spool.chmod(0o600)
         spool.write_bytes(gzip.compress(b"{}"))
         damaged = promotion.inventory(s, base, head)
-        self.assertTrue(any("unexplained missing input" in p for p in damaged["open"]))
-        self.assertEqual(damaged["held"]["originals_by_kind"]["job-outputs"], {"missing_input": 1})
+        unexplained(damaged, missing)
+        unexplained(damaged, wrong)
+        self.assertEqual(damaged["held"]["originals_by_kind"]["job-outputs"], {"missing_input": 2})
 
     @cost("tool")
     def test_a_fence_during_the_test_gate_stops_a_previously_verified_delivery(self):

@@ -19,6 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 import artifacts
+import promotion_records
 from factory.base import person  # noqa: E402
 from artifacts import Archive, DirStore, Reader, StoreError, Unavailable
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -494,6 +495,68 @@ class Draining(Case):
             ended = sleeper.result(timeout=15)
         self.assertEqual((ended["objects"], ended["receipts"], ended["passes"]), ({"retryable_error": 3}, 0, 2))
         self.assertEqual(self.archive.db.execute("SELECT SUM(attempts) FROM objects").fetchone()[0], 6)
+
+
+class EmptyFailures(Case):
+    def setUp(self):
+        # As in Draining: real files and transactions, without waiting for the disk.
+        self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))
+        self.enterContext(mock.patch.object(artifacts, "SCHEMA_SQL", "PRAGMA synchronous=OFF;\n" + artifacts.SCHEMA_SQL))
+        super().setUp()
+
+    # guards: esc-e9b87a7122e64eacbba88a39004beb1e
+    def test_a_promotion_counts_an_output_as_never_produced_only_by_that_attempts_own_failure(self):
+        """Each job lacks one output. The promoted commits hold its result ("range") or only the archive does ("archive")."""
+        head, none = "a" * 40, "no output"
+        cases = {  # what differs from a failure without outputs, and whether each path may take the result as the reason
+            "failed": ({}, True, True),
+            "memory": ({"status": "out-of-memory"}, True, True),
+            "passed": ({"status": "passed"}, False, False),
+            "partial": ({"outputs": [{"path": "one"}]}, False, False),
+            "other-output": ({"originals": {"attempt": 1, "occurrences": {"outputs": "f" * 32}}}, False, False),
+            "lost": ({}, False, False),
+            # The archive finds a result by its job. So it has to compare what a result in the commits is trusted for.
+            "other-attempt": ({"attempt": {"id": "second"}}, None, False),
+            "other-number": ({"originals": {"attempt": 2}}, None, False),
+            "other-source": ({"sourceCommit": "b" * 40}, None, False),
+            "other-job": ({"id": "another"}, None, False),
+            "unsent": ({}, None, False),
+        }
+        committed, expected, receipts, jobs = {}, {}, {}, []
+        for path, column in (("range", 1), ("archive", 2)):
+            for case, row in cases.items():
+                if row[column] is None:
+                    continue
+                job = f"20261211-000000-{path}-{case}"
+                meta = {"job": job, "attempt": 1, "source": {"commit": head}}
+                gone = self.archive.missing("job-outputs", f"{job}/outputs", none, lost=case == "lost", notes={"attemptId": "first"}, **meta)["id"]
+                data = {"id": job, "status": "failed", "outputs": [], "sourceCommit": head, "attempt": {"id": "first"}, **row[0]}
+                data["originals"] = {"attempt": 1, "occurrences": {"outputs": gone}, **data.get("originals", {})}
+                expected[gone] = job, row[column]
+                if path == "range":
+                    jobs.append(job)
+                    committed[job] = json.dumps(data).encode()
+                else:
+                    record = self.dir / f"{job}.json"
+                    record.write_text(json.dumps(data))
+                    receipts[job] = self.archive.capture(record, "job-result", f"{job}/result.json", **meta)["id"]
+        db = self.archive.db
+        db.execute("UPDATE objects SET state='remote_verified'")
+        db.execute("UPDATE occurrences SET state='remote_verified' WHERE kind='job-result' AND job NOT LIKE '%unsent'")
+        repo = mock.Mock(**{"tree_files.side_effect": lambda wanted: {
+            key: committed[Path(key[1]).parent.name] for key in wanted if Path(key[1]).parent.name in committed}})
+
+        found = promotion_records.originals(mock.Mock(repo=repo), [{"commit": head, "jobs": jobs, "trailers": []}], head, traces=[])
+
+        rows = {row["id"]: row for row in found["occurrences"] if row["kind"] == "job-outputs"}
+        self.assertEqual(set(rows), set(expected))
+        for gone, (job, explained) in expected.items():
+            with self.subTest(job=job):
+                self.assertEqual(rows[gone]["state"], "missing_input")  # The archive's own answer stays.
+                self.assertEqual(rows[gone].get("absence"), "failed job reported no outputs" if explained else None)
+                self.assertEqual(rows[gone].get("absenceReceipt"), receipts.get(job) if explained else None)
+                self.assertEqual(f"{gone} (job-outputs, unexplained missing input)" in found["unverified"], not explained)
+        self.assertEqual(found["by_kind"]["job-outputs"], {"not_produced": 4, "missing_input": len(expected) - 4})
 
 
 class Uploads(Case):

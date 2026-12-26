@@ -37,10 +37,39 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    # guards: esc-31335f812ab343af99b14951de760b34
     def test_public_reason_accepts_none_and_strips_signed_queries(self):
         self.assertEqual(project_pr.public_reason(None), "")
         self.assertEqual(project_pr.public_reason("fetched https://example.com/a.jar?sig=secret ok"),
                          "fetched https://example.com/a.jar ok")
+
+    # guards: esc-31335f812ab343af99b14951de760b34
+    def test_a_job_without_a_receipt_leaves_both_sides_open_and_says_why(self):
+        pair, job, waiting = {**PAIR, "entry": "waiting"}, "20261207-000000-fixture", "awaiting a collected job receipt"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            case = root / project_pr.folder(pair)
+            write = project_evidence.write
+            write(case / "comparison.json", pair)
+            write(case / "plan.json", {"schema": "project-review-plan/v1", "url": URL, "summary": "One open claim",
+                                       "revisions": {"parent": pair["before"], "fix": pair["after"]},
+                                       "claims": [{"id": "Q", "statement": "Observe the original", "role": "Control",
+                                                   "basis": "Independent fixture", "domain": "one sample"}]})
+            write(root / "verification/batches/waiting-proof.json", {"rows": {"review": {"history": [{"job": job}]}}})
+            for row, reason in (({}, waiting), ({"why": None}, waiting), ({"why": ""}, waiting),
+                                ({"why": "waiting for a worker"}, "waiting for a worker"),
+                                ({"why": "fetched https://example.com/a.jar?sig=made-up twice"}, "fetched https://example.com/a.jar twice"),
+                                ({"why": None, "state": "collected", "result": {"where": "staged"}}, waiting), (None, waiting)):
+                with self.subTest(row=row):
+                    view = {"jobs": [] if row is None else [{"id": job, "state": "queued", **row}]}
+                    review = project_review.collect(root, pair, view)
+                    state = view["jobs"][0]["state"] if view["jobs"] else "unknown"
+                    self.assertEqual(review["state"], "waiting for jobs")
+                    self.assertEqual(review["attempts"], [{"job": job, "state": state, "blocker": reason}])
+                    text = project_review.render(review, case)
+                    for side in ("parent", "fix"):
+                        self.assertEqual(review["claims"][0]["sides"][side], {"kind": "open", "conclusion": "open", "blocker": reason})
+                        self.assertIn(f"- **{side}** · open · open. {reason}\n", text)
 
     def test_release_notes_and_changelogs_classify_as_documentation_unless_executable(self):
         for path in ("release-notes/VERSION", "release-notes/VERSION-2.x", "release-notes/CREDITS",

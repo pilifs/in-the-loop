@@ -1,0 +1,39 @@
+{
+  "id": "queued-review",
+  "behavior": "What can a review say about a claim before and after collection?",
+  "paths": [
+    "llm-dlc/tools/project_pr.py",
+    "llm-dlc/tools/project_review.py"
+  ],
+  "blocker": "The public finding gives the symptom without the entire pending view. The production collector reads a plan and job history from the comparison directory.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Null supplies no diagnostic text and removing a signed query preserves the surrounding text.",
+      "tests": [
+        "llm-dlc/tools/test_project_routing.py::Routes.test_public_reason_accepts_none_and_strips_signed_queries"
+      ],
+      "reason": "The expected strings are literal. The collector normalizes null itself, so this check isolates the formatter and cannot establish what reached the page.",
+      "alternative": "llm-dlc/tools/test_review_preparation.py::ReviewPreparation.test_queued_null_then_collected_receipt_and_retried_private_render"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Both sides stay open with a visible reason until a receipt is collected.",
+      "tests": [
+        "llm-dlc/tools/test_project_routing.py::Routes.test_a_job_without_a_receipt_leaves_both_sides_open_and_says_why"
+      ],
+      "reason": "The expected reasons are literal. The check stops before a receipt exists, so it says nothing about collection or a stopped render.",
+      "alternative": "llm-dlc/tools/test_review_preparation.py::ReviewPreparation.test_queued_null_then_collected_receipt_and_retried_private_render"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Both sides and the installed page explain why the claim is open even when a passed job has no execution record.",
+      "tests": [
+        "llm-dlc/tools/test_review_preparation.py::ReviewPreparation.test_queued_null_then_collected_receipt_and_retried_private_render"
+      ],
+      "reason": "A saved row cannot establish which files survived the failed render or replaced the queued page on retry.",
+      "alternative": "llm-dlc/tools/test_project_routing.py::Routes.test_a_job_without_a_receipt_leaves_both_sides_open_and_says_why",
+      "shrink": "Keep a single temporary review for null, collection and retry. The reasons themselves are checked without it."
+    }
+  ]
+}

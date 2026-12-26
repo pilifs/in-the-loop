@@ -1,5 +1,6 @@
 {
   "id": "esc-f34d871877c048079cac7676f42746e3",
+  "strategy": "pairs-catch-up",
   "date": "2026-12-25",
   "classification": "escape",
   "stage": "review",
@@ -28,7 +29,12 @@
       "selector": "factory/operational/test_pairs_store.py::Publication.test_follow_services_pairs_between_writer_transitions",
       "strategy": "unit",
       "claim": "A busy follower keeps observing pairs during writer and briefing catch-up without a reader request and checks its code at each event.",
-      "control": "A one-shot ingest still takes just one observation."
+      "control": "A one-shot ingest still takes just one observation.",
+      "reason": "An idle reader misses both busy paths. The fake clock reaches the second publication while each catch-up is still advancing.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#pairs-catch-up"
+      }
     }
   ],
   "differential": {
