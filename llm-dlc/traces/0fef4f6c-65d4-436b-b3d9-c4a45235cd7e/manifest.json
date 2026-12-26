@@ -1623,6 +1623,14 @@
       "summary": "Measure again only what was quick once",
       "body": "The second for tests that are left out was open to every test under a second, so truly slow ones ran now and then too. la-r's review showed that. Each run now remembers which tests took at most 0.2 seconds, and only those are drawn. A command learns the earlier ones from the recorded runs. It is needed once on this machine after the landing: python3 lib/tools/quick_tests.py, 11 seconds.\n\nReplayed on paper over the quick runs since 23 December, 447 of the 489 tests that had once been quick would have been measured again within three days, half of them within 11 hours. A new test that was never quick in a recorded run still waits for a change of its text or for --slow.\n\nThe test fails with the old rule and with the version before this one, and notices eleven deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771"
+    },
+    {
+      "change_id": "nspkvsuknqznwlluwputnvrwnprkpuyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final fix of the test selection in its escape record",
+      "body": "The record named the commit before the last one, which still drew tests that were never quick.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771"
     }
   ],
   "logs": {
