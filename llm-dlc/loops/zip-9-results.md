@@ -19,7 +19,7 @@ A look through the product code for other names read from a module that no longe
 
 ## The rehearsal's test runner did not start
 
-The rehearsal copies a list of files into a repository of its own and runs the tests there. `7a50a15543cb` gave the runner a new module, `javac_cache`, that the list lacked. Behind that failure was a second one: since `10c224b13f34` the runner also reads the folder `lib/tools/test_guards`. Both are in the list now. The quick test starts the copied runner in an empty folder, because a folder that is read doesn't show in the imports.
+The rehearsal copies a list of files into a repository of its own and runs the tests there. `7a50a15543cb` gave the runner a new module, `javac_cache`, that the list lacked. Behind that failure was a second one: since `10c224b13f34` the runner also reads the folder `lib/tools/test_guards`. Both are in the list now, and the files are copied with their mode. The folder's scripts keep tests away from live clients, and without the mode they wouldn't start. The quick test starts the copied runner in an empty folder, because a folder that is read doesn't show in the imports.
 
 ## The word that left a message
 
@@ -39,10 +39,13 @@ Both ways to commit archived the workspace's private run records in their last l
 
 The archiving now comes directly after the commit, before the workspace is refreshed. In the test, the file is rewritten at that very moment and the committed version is still in the archive.
 
-**When it fails,** the commit, its receipt and its exit status stay as they are, even if the hook log can't be written either. One file that fails no longer holds back the others. The failure is said on stderr, and in the answer of a plain commit's hook, whose stderr nobody sees. Antigravity's hook still gets an empty answer, so there it is only in the status.
+**When it fails,** the commit, its receipt and its exit status stay as they are, even if the hook log can't be written either. One file that fails no longer holds back the others. The failure is counted on stderr, and in the answer of a plain commit's hook, whose stderr nobody sees. Both give only the number and kind of errors, because session logs become public. The private hook log has the details. Antigravity's hook still gets an empty answer.
 
-**What is owed** is noted in the archive before the first file is read, as an empty file named after the workspace's folder. The note goes away once everything is archived, so a killed commit leaves it too. The next commit or sync of any workspace tries again, which also covers a workspace's last commit. `python3 llm-dlc/tools/artifacts.py status` names the folders. A commit elsewhere skips a folder while a commit there is at work on it. Without that, both would store the same part.
+**What is owed** is noted in the archive before the first file is read, and the note goes away once everything is archived. So a killed commit leaves it too. The next commit or sync of any workspace tries again, which also covers a workspace's last commit. `python3 llm-dlc/tools/artifacts.py status` names the folders.
 
-Nineteen deliberate faults, each put in alone and only in memory, were noticed: sixteen in this part and three in the question for a session's commits.
+- The note names the folder by its real path, device and inode. If it is gone, a link or another folder by then, nothing is read there, and the status says so.
+- A commit elsewhere skips a folder while a commit there is archiving it. Otherwise both would store the same part.
 
-**What stays:** if archiving fails and the file is rewritten before the next try, that version is lost. The clients' display of the hook's answer was not tried with a real client.
+Twenty-three deliberate faults, each put in alone and only in memory, were noticed: twenty in this part and three in the question for a session's commits.
+
+**What stays:** a file that can't be archived and is rewritten or deleted before the next try is lost to the archive. The failure was said at the time. The clients' display of the hook's answer was not tried with a real client, and the whole rehearsal job has not run.

@@ -161,13 +161,26 @@ def home() -> Path:
     return Path(os.environ.get("ITL_ORIGINALS_HOME") or Path.home() / ".local/share/in-the-loop/originals")
 
 
-def run_records_mark(folder: Path) -> Path:
-    """The empty file that says a workspace's run records are owed to this archive (sync.seal_run_records). Its name is the folder."""
-    return home() / "run-records-owed" / urllib.parse.quote(str(folder), safe="")
+def run_records_id(folder: Path) -> list | None:
+    """A workspace's folder of run records: its real path, and the device and inode that tell it from a later one there."""
+    try:
+        st = folder.stat()
+    except FileNotFoundError:
+        return None
+    return [str(folder.resolve()), st.st_dev, st.st_ino] if stat_.S_ISDIR(st.st_mode) else None
 
 
-def run_records_owed() -> list[Path]:
-    return [Path(urllib.parse.unquote(mark.name)) for mark in sorted((home() / "run-records-owed").glob("*"))]
+def run_records_note(which: list) -> Path:
+    return home() / "run-records-owed" / (hashlib.sha256(json.dumps(which).encode()).hexdigest() + ".json")
+
+
+def run_records_owed() -> list[list]:
+    """The folders whose run records this archive still waits for (sync.seal_run_records)."""
+    owed = []
+    for note in sorted((home() / "run-records-owed").glob("*.json")):
+        with contextlib.suppress(FileNotFoundError, ValueError):  # settled meanwhile, or damaged
+            owed.append(json.loads(note.read_bytes()))
+    return owed
 
 
 def cache_home() -> Path:
@@ -2062,7 +2075,7 @@ class Archive:
                 "disk": {"free_bytes": usage.free, "reserve_bytes": int(os.environ.get("ITL_ORIGINALS_RESERVE", RESERVE))},
                 "unverified_runs": [{"run": r["run"], "job": r["job"], "occurrences": r["n"]} for r in unverified],
                 "marks_waiting": self.marks_waiting(),
-                "run_records_owed": [str(folder) for folder in run_records_owed()],
+                "run_records_owed": {which[0]: run_records_id(Path(which[0])) == which for which in run_records_owed()},
                 # Until an occurrence is remote_verified its only copies are on this machine: the source and the spool.
                 "exposure": f"{local_only:,} original bytes are on this machine only" if local_only else "none: every sealed original is remote_verified",
                 "errors": [dict(r) for r in self.db.execute(
@@ -3261,8 +3274,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  exposure to the loss of this machine: {status['exposure']}")
                 if status["marks_waiting"]:
                     print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
-                for folder in status["run_records_owed"]:
-                    print(f"  run records not archived yet, the next commit or sync tries again: {folder}")
+                for folder, there in status["run_records_owed"].items():
+                    print(f"  run records not archived yet: {folder}, " + ("the next commit or sync tries again" if there else "gone or replaced since"))
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":

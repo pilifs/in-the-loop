@@ -66,5 +66,4 @@ def run(services: Services) -> None:
         if is_agy:
             print("{}")
         elif missed:  # a hook's stderr is shown to nobody
-            told = f"The commit is made. Run records aren't archived yet ({missed[0][:300]}). The next commit or sync tries again."
-            print(json.dumps({"systemMessage": told, "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": told}}))
+            print(json.dumps({"systemMessage": missed[0], "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": missed[0]}}))

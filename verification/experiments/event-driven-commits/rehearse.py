@@ -48,8 +48,8 @@ def suite():
     )
     sources = (*(f"lib/tools/{name}.py" for name in tools), "jobs/immutable.py", "jobs/factory/__init__.py",
                "factory/base/__init__.py", "factory/base/person.py",
-               *(f"lib/tools/test_guards/{path.name}" for path in (ROOT / "lib/tools/test_guards").iterdir()))
-    files = {name: (ROOT / name).read_bytes() for name in sources}
+               *(f"lib/tools/test_guards/{path.name}" for path in (ROOT / "lib/tools/test_guards").iterdir() if path.is_file()))
+    files = {name: ROOT / name for name in sources}
     files.update(
         {
             ".gitignore": "llm-dlc/traces/*/logs/\nllm-dlc/loop-summaries/\n__pycache__/\n/lib/target/\n/lib/Cargo.lock\n",

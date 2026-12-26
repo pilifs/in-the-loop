@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T15:03:13.237Z",
-  "duration_seconds": 407564,
+  "ended": "2026-12-26T15:07:07.831Z",
+  "duration_seconds": 407798,
   "stats": {
     "turns": 146,
-    "api_calls": 2480,
-    "tool_calls": 3904,
+    "api_calls": 2487,
+    "tool_calls": 3912,
     "tool_errors": 55,
     "compactions": 38,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5236,
-      "output_tokens": 4404318,
-      "cache_read_input_tokens": 728938013,
-      "cache_creation_input_tokens": 18303573
+      "input_tokens": 5250,
+      "output_tokens": 4426676,
+      "cache_read_input_tokens": 731156516,
+      "cache_creation_input_tokens": 18335375
     }
   },
   "tools": {
-    "Bash": 3795,
+    "Bash": 3803,
     "Read": 30,
     "Write": 23,
     "TaskStop": 15,
@@ -602,24 +602,24 @@
     {
       "index": 38,
       "started": "2026-12-26T14:14:19.313Z",
-      "ended": "2026-12-26T15:03:13.237Z",
+      "ended": "2026-12-26T15:07:07.831Z",
       "turns": 0,
-      "api_calls": 41,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 83520,
-        "cache_read_input_tokens": 8636132,
-        "cache_creation_input_tokens": 279794
+        "input_tokens": 96,
+        "output_tokens": 105878,
+        "cache_read_input_tokens": 10854635,
+        "cache_creation_input_tokens": 311596
       },
-      "peak_context_tokens": 301345
+      "peak_context_tokens": 333147
     }
   ],
   "log": {
-    "sha256": "d0197a30db830f504c4e75c5c2e6161469c689348d70a6cd77dc8593ea1b172e",
-    "bytes": 39662695,
-    "lines": 30264,
+    "sha256": "c601423752830b6edff564a9d7e56ae32465ad4ece90badf1930c1dbab448f82",
+    "bytes": 39744805,
+    "lines": 30324,
     "gzip_bytes": null,
-    "cutId": "7f8624c8368a886ebc3821bdc874ed5a3109b78bf9958cba491a72a61661708e",
+    "cutId": "93c357aab12a9ca75cfe45ba59f38c26b20a8b67b120ddac705df5e52abd382b",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1962,6 +1962,14 @@
       "summary": "Name the commit that repaired the archiving",
       "body": "The record of the archiving fault now has its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d0197a30db830f504c4e75c5c2e6161469c689348d70a6cd77dc8593ea1b172e"
+    },
+    {
+      "change_id": "lztkkwrxxyrnozttqyrkzroxmsoywwtk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Catch up only the very folder that is owed, and keep names private",
+      "body": "Review of the two commits before. The note of what is owed now names the workspace's folder by its real path, device and inode. If it is gone, a link or another folder by the next commit, nothing is read there and the status says so. The folder itself is the lock.\n\nThe message about a failure gives only the number and kind of errors, because session logs become public. The private hook log has the details.\n\nThe rehearsal copies its files with their mode. Without it the scripts that keep tests away from live clients would not start. The quick test of a restart ignores an inherited GIT_DIR.\n\nTwenty-three deliberate faults are each noticed. 235 quick targets and 212 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c601423752830b6edff564a9d7e56ae32465ad4ece90badf1930c1dbab448f82"
     }
   ],
   "logs": {
@@ -3006,6 +3014,15 @@
       "lines": 30264,
       "gzip_bytes": null,
       "cutId": "7f8624c8368a886ebc3821bdc874ed5a3109b78bf9958cba491a72a61661708e",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "c601423752830b6edff564a9d7e56ae32465ad4ece90badf1930c1dbab448f82": {
+      "url": null,
+      "bytes": 39744805,
+      "lines": 30324,
+      "gzip_bytes": null,
+      "cutId": "93c357aab12a9ca75cfe45ba59f38c26b20a8b67b120ddac705df5e52abd382b",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

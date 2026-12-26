@@ -2,7 +2,6 @@
 
 test_writer_merges.py and test_writer_unblock.py have the same with real repositories. They take seconds, so a commit leaves them out."""
 import contextlib
-import fcntl
 import hashlib
 import io
 import json
@@ -196,6 +195,9 @@ class Archiving(Committed):
         self.assertEqual(len(rows), len(set(rows)), "archived twice")
         return set(rows)
 
+    def waiting(self):
+        return [Path(folder).parents[1].name for folder, *_ in artifacts.run_records_owed()]
+
     def plain(self):
         with contextlib.redirect_stderr(io.StringIO()) as self.said:
             writer_commit.after_plain_commit(self.services, self.authority, Path("me.jsonl"), {"commit_id": "disk", "description": "Mine"},
@@ -266,35 +268,58 @@ class Archiving(Committed):
                 with (mock.patch.object(artifacts.Archive, "capture_stream", full),
                       mock.patch.object(sync, "log", side_effect=OSError("made up: nor for the log"))):
                     self.assertEqual(route(), 0)
-                self.assertRegex(self.said.getvalue(), r"\Arun records NOT archived yet \(1\): own/run/events.jsonl: OSError: made up: no space left\. .*\n\Z")
-                self.assertEqual((self.archived(), artifacts.run_records_owed()), (beside, [self.record.parents[1].resolve()]))
+                self.assertRegex(self.said.getvalue(), r"\Arun records NOT archived yet \(1 OSError\)\. What is committed stands\. .*\n\Z")
+                self.assertEqual((self.archived(), self.waiting()), (beside, ["own"]))
                 self.work_in("another")
+                with mock.patch.object(artifacts.Archive, "capture_stream", full):
+                    self.assertEqual(self.plain(), 0)
+                self.assertIn("(1 OSError in another workspace)", self.said.getvalue())
                 for _ in range(2):  # the second has nothing left to do, and says nothing
                     self.assertEqual((self.plain(), self.said.getvalue()), (0, ""))
-                    self.assertEqual((self.archived(), artifacts.run_records_owed()), (self.owed, []))
+                    self.assertEqual((self.archived(), self.waiting()), (self.owed, []))
         self.services.traces.seal_run_records = None  # not even a broken seal undoes a commit
         self.assertEqual((self.commit()[0], self.plain()), (0, 0))
 
-    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
-    def test_what_a_killed_commit_left_is_caught_up_but_never_beside_a_commit_at_work_there(self):
+    def cut_off(self):
+        """A commit in this workspace that is killed while it archives."""
         self.write("cut off\n")
         with mock.patch.object(artifacts.Archive, "capture_stream", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
             self.commit()
-        left, = artifacts.run_records_owed()
+
+    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
+    def test_what_a_killed_commit_left_is_caught_up_but_never_beside_a_commit_at_work_there(self):
+        self.cut_off()
+        theirs = self.record.parents[1]
         self.work_in("another")
-        with artifacts.run_records_mark(left).open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            self.assertEqual((self.plain(), self.archived(), artifacts.run_records_owed()), (0, set(), [left]))
-        self.assertEqual((self.plain(), self.archived(), artifacts.run_records_owed()), (0, self.owed, []))
+        with sync._alone_in(theirs):
+            self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, set(), ["own"]))
+        self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
+
+    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
+    def test_only_the_very_folder_that_is_owed_is_caught_up(self):
+        """Another one in its place, or a link to one, is not this workspace's. What was owed stays visible."""
+        self.cut_off()
+        theirs, unrelated = self.record.parents[1], self.place / "unrelated"
+        (unrelated / "private").mkdir(parents=True)
+        (unrelated / "private/notes.md").write_text("made up, and nobody's run record\n")
+        theirs.rename(self.place / "aside")
+        self.work_in("another")
+        for name, put in (("gone", lambda: None), ("a link", lambda: theirs.symlink_to(unrelated)),
+                          ("another folder", lambda: (theirs.unlink(), unrelated.rename(theirs)))):
+            with self.subTest(name):
+                put()
+                self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, set(), ["own"]))
+                with contextlib.closing(artifacts.Archive()) as archive:
+                    self.assertEqual(list(archive.status()["run_records_owed"].values()), [False])
 
     def test_the_hook_of_a_plain_commit_tells_the_agent_what_is_not_archived(self):
         services = mock.Mock(**{"repo.jj_commits.return_value": [{"immutable": False, "description": "Mine"}], "repo.session_trailers.return_value": []})
 
         def made(*args):
-            args[-1].append("own/run/events.jsonl: OSError: no space left")
+            args[-1].append("run records NOT archived yet (1 OSError)")
             raise commit_writer.WriterError("the working copy changed")
 
-        for call, answer in ({"transcript_path": "me.jsonl"}, "aren't archived yet (own/run/events.jsonl"), ({"transcriptPath": "me.jsonl"}, None):
+        for call, answer in ({"transcript_path": "me.jsonl"}, "NOT archived yet"), ({"transcriptPath": "me.jsonl"}, None):
             with (mock.patch.object(sys, "stdin", io.StringIO(json.dumps(call))), contextlib.redirect_stdout(io.StringIO()) as out,
                   mock.patch("factory.landing.writer_workspace.configured"), mock.patch.object(writer_commit, "after_plain_commit", made)):
                 hook_commit.run(services)

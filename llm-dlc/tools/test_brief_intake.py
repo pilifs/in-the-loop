@@ -1027,7 +1027,8 @@ class Restart(unittest.TestCase):
         """The writer's refs and Git's answer are real. Only the checks before the question for commits are stand-ins."""
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         who = {f"GIT_{role}_{what}": "made-up" for role in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}
-        git = lambda *args: subprocess.check_output(["git", *args], cwd=root, env=os.environ | who)
+        alone = who | dict(PATH=os.environ["PATH"], HOME=str(root), GIT_CONFIG_NOSYSTEM="1")  # an inherited GIT_DIR would lead to another repository
+        git = lambda *args: subprocess.check_output(["git", *args], cwd=root, env=alone)
         git("init", "-q")
         tree = git("write-tree").decode().strip()
         made = lambda session, *parent: git("commit-tree", tree, *parent, "-m", f"Work\n\nLLM-Trace: {session} sha256:0").decode().strip()

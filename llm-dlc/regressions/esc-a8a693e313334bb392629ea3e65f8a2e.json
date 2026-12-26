@@ -10,7 +10,8 @@
   "component": "writer archive",
   "paths": [
     "factory/landing/writer_commit.py",
-    "factory/older/sync.py"
+    "factory/older/sync.py",
+    "llm-dlc/tools/artifacts.py"
   ],
   "evidence": "llm-dlc/loops/escape-c-results.md#a-commit-that-leaves-early-archives-nothing",
   "symptom": "A plain jj commit was made and its run records were not archived, because the working copy had changed meanwhile. A repeated sync.py commit --submission that finds its receipt archives nothing either.",
@@ -34,7 +35,7 @@
     {
       "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_a_commit_stands_when_archiving_fails_and_any_later_commit_catches_up",
       "strategy": "unit",
-      "claim": "When archiving fails the commit, its answer and its exit status stay. The failure is said, the other files are archived, and a commit in another workspace catches up.",
+      "claim": "When archiving fails the commit, its answer and its exit status stay. The failure is counted without a name, the other files are archived, and a commit in another workspace catches up.",
       "control": "With the failure swallowed, not noted or noted as done the test fails. A commit with nothing left to archive says nothing.",
       "demonstration": {
         "kind": "reconstruction",
@@ -46,6 +47,16 @@
       "strategy": "unit",
       "claim": "What a killed commit left is owed and archived by a later one.",
       "control": "A commit elsewhere leaves the folder alone while one there is at work, so nothing is archived twice.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_only_the_very_folder_that_is_owed_is_caught_up",
+      "strategy": "unit",
+      "claim": "Only the very folder that is owed is caught up. If it is gone, a link or another folder, nothing is read there and it stays visible.",
+      "control": "With the folder told by its path alone, or not checked at all, somebody else's files are archived.",
       "demonstration": {
         "kind": "reconstruction",
         "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
@@ -65,6 +76,5 @@
     "failure": "With the archiving in the last line the version is missing at the exits that leave before it.",
     "fixed": "All five exits have archived it.",
     "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
-  },
-  "fix": "4383bbdf95c86dcc15dbeae0746e83e5c4818545"
+  }
 }

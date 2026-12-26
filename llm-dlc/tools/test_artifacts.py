@@ -346,7 +346,7 @@ class Transcripts(Case):
               contextlib.redirect_stderr(io.StringIO()) as shown):
             self.assertEqual(sync.seal_run_records(folder), 0)            # and it never fails a sync
         self.assertIn("made up", said.call_args[0][0])
-        self.assertIn("NOT archived yet (1): RuntimeError: made up", shown.getvalue())
+        self.assertIn("NOT archived yet (1 RuntimeError)", shown.getvalue())
 
     def test_sealing_never_fails_a_sync(self):
         from factory.older import sync

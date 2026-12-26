@@ -442,9 +442,9 @@ def archive_run_records(services, root, missed=None):
     try:
         services.traces.seal_run_records(root / "llm-dlc/loop-summaries", missed)
     except Exception as exc:
-        missed.append(f"{type(exc).__name__}: {exc}")
+        missed.append(f"run records NOT archived yet ({type(exc).__name__}). What is committed stands")
         with contextlib.suppress(OSError):
-            print("run records NOT archived yet: " + missed[-1], file=sys.stderr)
+            print(missed[-1], file=sys.stderr)
 
 
 def commit(services, authority, only, message, explicit=None):

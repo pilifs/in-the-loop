@@ -12,6 +12,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,7 @@ import promotion
 from factory.landing import rehearsal
 from factory import borders
 from factory.older import sync
+from test_checkpoint import write_files
 from test_promotion_records import LOG, LOG_BYTES, SESSION, Promotion, paths
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -44,14 +46,13 @@ def rehearsal_job():
 
 def start_runner(test, job, tiny):
     """Start the rehearsal's own runner without access to modules from the surrounding checkout."""
-    for name, data in job.suite().items():
-        path = tiny / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data if isinstance(data, bytes) else data.encode())
+    write_files(tiny, job.suite())
     preview = subprocess.run([sys.executable, "-EB", "lib/tools/test_costs.py", "run", "--dry-run"],
                              cwd=tiny, capture_output=True, text=True, timeout=10)
     test.assertEqual(preview.returncode, 0, preview.stderr)
     test.assertIn("test_slice", preview.stdout)
+    guards = "lib/tools/test_guards"  # a guard that can't be started would let a test through to a live client
+    test.assertEqual({guard.name for guard in (job.ROOT / guards).iterdir() if not shutil.which(guard.name, path=str(tiny / guards))}, set())
 
 
 class StandInCdn(unittest.TestCase):
