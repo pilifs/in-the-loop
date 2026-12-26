@@ -381,6 +381,7 @@ class Rehearsal(unittest.TestCase):
         call("rebuild")
         self.assertEqual(call("read", code=3), store.WITHHELD)
 
+    # guards: esc-cfdd1750ae5b40408a11f91f81066270
     def test_the_printed_advice_reopens_an_interrupted_register_on_both_sides_of_commit(self):
         from factory import run
         from factory import commands  # noqa: F401  Register the CLI for this in-process exercise.

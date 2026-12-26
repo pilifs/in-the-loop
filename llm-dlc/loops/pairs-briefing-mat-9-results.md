@@ -87,3 +87,46 @@ preserved owner warnings through later reports, and let a side note age independ
 Only explicitly descriptive earlier context with an eligible review and unchanged owner
 can remain. No case used real permissions. The separate source and reader tests are
 listed in the [test strategy](../regressions/strategies/pair-briefing-read.json).
+
+## Review by ma-r
+
+### Interrupted entry
+
+The reviewer killed the writer at each of 431 lines while it withdrew a text, then followed
+the printed advice. The withdrawn text never came back. At eleven places behind the commit
+the advice at `07a2ab8f3092` did not reopen the register. It said to repeat the input, which
+answered `conflict`, and the status then gave the same advice again. The answer now names
+`ingest` first. With that order all 431 places reopened.
+
+### Random histories
+
+On `2727a66aae38`, 27,000 random steps over 450 histories (seeds 9 to 11) gave documents that the
+pinned checker accepted. A separate recount found no text, current or earlier, over a missing,
+expired or unknown source, a changed owner or a later occurrence. The register and the contract
+agreed on 24,000 invented texts and names.
+
+### Planted faults
+
+Of 55 protections taken out one at a time the first series noticed 35. With eight more tests
+it notices 52. The other three have a second check that still holds the claim back.
+
+### Today's board, measured again
+
+A follower ran for 60 seconds per line, with an invented report every second, on 12,000 and on
+108,000 facts. The old code (`df46263ebcd5`) and the new code (`07a2ab8f3092`) took turns. Busy
+means a briefing of 64 linked pairs under constant writing and reading in the same home. Damaged
+means that all five files of a briefing were overwritten with 20 MB of zeros each.
+
+| Facts | Condition | Answers 200 | Median ms | p95 ms | Max ms | New board every | Host load |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 12,000 | Old | 1,141/1,141 | 4.4 and 4.2 | 5.9 and 5.9 | 42.9 | 15.0 s | 7 and 8 |
+| 12,000 | New, unused | 1,117/1,117 | 5.0 and 4.6 | 7.4 and 6.1 | 20.0 | 15.0 s | 10 and 5 |
+| 12,000 | New, busy | 1,116/1,116 | 4.1 and 4.6 | 5.7 and 6.6 | 40.2 | 15.0 s | 8 and 9 |
+| 12,000 | New, damaged | 539/539 | 4.6 | 6.7 | 9.7 | 15.0 s | 8 |
+| 108,000 | Old | 1,088/1,088 | 4.6 and 4.4 | 6.2 and 6.1 | 12.1 | 15.0 and 15.2 s | 6 and 4 |
+| 108,000 | New, unused | 1,027/1,027 | 4.6 and 5.0 | 6.5 and 7.1 | 10.2 | 15.1 and 14.7 s | 6 and 7 |
+| 108,000 | New, busy | 1,008/1,008 | 4.4 and 5.6 | 6.2 and 8.6 | 38.7 | 15.0 s | 5 and 16 |
+| 108,000 | New, damaged | 461/461 | 5.7 | 7.8 | 40.1 | 15.0 s | 15 |
+
+Memory and the size of the store stayed equal. The two slowest lines fell into a time when the
+host itself was twice as busy. The follower runs the same files before and after this change.
