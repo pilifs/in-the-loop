@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261226-155039-ask-merged-io-t2-14cc18cd",
+  "title": "Registered stateful questions · T2 · merged",
+  "description": "Repeat all registered sides and JVM sweeps with the merged checker. Repeat each counterexample on the JVM.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "ask-merged-io",
+    "row": "T2",
+    "work": "14cc18cd1822d70b5142d4ba430e9672c6a52ca4295379e396a208fade4c2e39"
+  },
+  "submitted": {
+    "at": "2026-12-26T15:50:39+00:00"
+  },
+  "source": {
+    "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+  },
+  "needs": [
+    {
+      "readiness": "106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py merged --case T2 --workers 4 --seconds 240"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/merged/T2"
+  ]
+}

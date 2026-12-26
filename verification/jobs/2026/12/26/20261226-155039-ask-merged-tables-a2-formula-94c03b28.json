@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261226-155039-ask-merged-tables-a2-formula-94c03b28",
+  "title": "A2 formula · A faster division by 1,000",
+  "description": "Repeat the registered arithmetic claims on the original inputs and bounds. Replay each counterexample on the JVM.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A2",
+  "batch": {
+    "id": "ask-merged-tables",
+    "row": "A2-formula",
+    "work": "94c03b289525a63e84ef4e40f9e699bfa56f2e95966586ee619c346950b4d1b9"
+  },
+  "submitted": {
+    "at": "2026-12-26T15:50:39+00:00"
+  },
+  "source": {
+    "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+  },
+  "needs": [
+    {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "3m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 merged --part formula --only A2.1,A2.2,A2.2-value,A2.exact,A2.short-range,A2.n-short-range,A2.n-shift-small,A2.n-shift-large,A2.n-multiplier,A2.n-tail,A2.no-advantage --no-table"
+    },
+    {
+      "name": "check steps",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A2 merged-steps --part formula --only A2.1,A2.2,A2.2-value,A2.exact,A2.short-range,A2.n-short-range,A2.n-shift-small,A2.n-shift-large,A2.n-multiplier,A2.n-tail,A2.no-advantage --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/merged/A2-formula",
+    "verification/experiments/proof-01-arithmetic/runs/merged-steps/A2-formula"
+  ],
+  "format": 4
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261226-155039-ask-merged-io-u5-7df3c763",
+  "title": "Registered stateful questions · U5 · merged",
+  "description": "Repeat all registered sides and JVM sweeps with the merged checker. Repeat each counterexample on the JVM.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "ask-merged-io",
+    "row": "U5",
+    "work": "7df3c763c8e54261fac8421f50ad3f05ac6adcd8c21aecd79afa1782f36c4a1c"
+  },
+  "submitted": {
+    "at": "2026-12-26T15:50:39+00:00"
+  },
+  "source": {
+    "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+  },
+  "needs": [
+    {
+      "readiness": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045"
+    },
+    {
+      "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py merged --case U5 --workers 4 --seconds 240"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/merged/U5"
+  ]
+}

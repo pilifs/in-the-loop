@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261226-155039-ask-merged-tables-a7-int-c218e88a",
+  "title": "A7 int · Confine the change to the minimum representable power",
+  "description": "Repeat the registered arithmetic claims on the original inputs and bounds. Replay each counterexample on the JVM.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A7",
+  "batch": {
+    "id": "ask-merged-tables",
+    "row": "A7-int",
+    "work": "c218e88a41c68ef05d7e9dd7f7d0bcdcedeb0299f1e083888baddc33e4cbe58c"
+  },
+  "submitted": {
+    "at": "2026-12-26T15:50:39+00:00"
+  },
+  "source": {
+    "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+  },
+  "needs": [
+    {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 merged --part int --only A7.int,A7.int-everywhere,A7.jar --no-table --registration verification/experiments/proof-01-arithmetic/registration.overloads.json"
+    },
+    {
+      "name": "check steps",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A7 merged-steps --part int --only A7.int,A7.int-everywhere,A7.jar --registration verification/experiments/proof-01-arithmetic/registration.overloads.json --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/merged/A7-int",
+    "verification/experiments/proof-01-arithmetic/runs/merged-steps/A7-int"
+  ]
+}

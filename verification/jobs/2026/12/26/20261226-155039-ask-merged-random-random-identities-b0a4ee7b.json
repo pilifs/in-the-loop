@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261226-155039-ask-merged-random-random-identities-b0a4ee7b",
+  "title": "Random methods · Two ways to compute one number",
+  "description": "Repeat the same generated arithmetic programs and seeds against Java with step checks.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+  "case": "random-identities",
+  "batch": {
+    "id": "ask-merged-random",
+    "row": "random-identities",
+    "work": "b0a4ee7b0627c2fa437767a0281a20a8c737b298ae1007546d39aaa08da8ad33"
+  },
+  "submitted": {
+    "at": "2026-12-26T15:50:39+00:00"
+  },
+  "source": {
+    "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+  },
+  "needs": [
+    {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "6m",
+    "timeout": "4h",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "compare",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 lib/tools/random_arithmetic.py --profile identities --seeds 4001-4010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/merged/random-identities"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/merged/random-identities"
+  ]
+}
