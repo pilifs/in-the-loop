@@ -154,16 +154,18 @@ def origin(d, req, raw, grant, ref, head):
     require(line.git(d, "merge-base", "--is-ancestor", revision, head) is not None
             and line.git(d, "merge-base", "--is-ancestor", base, revision) is not None
             and record(d, cat, ident, revision) == raw, "source outside the reviewed revision on the line")
-    try:
-        before = record(d, cat, ident, base)
-    except Problem:
-        before = None
-    require(before != raw, "source predates this assignment's change")
-    # The initial working report fixes the base before either final report.
-    first = next(d.work.events(kind="PairHandoff", member=members["worker"]["event"]["id"]), None)
-    require(first and first["event"]["actor"] == members["worker"]["event"]["actor"]
-            and first["event"]["data"].get("base") == base and first["event"]["data"]["state"] == "working",
-            "cannot establish the original base of this assignment")
+    merge = line.bringing_merge(d, revision)
+    require(merge and record(d, cat, ident, merge[0]) == raw, "no verified bringing merge for the source")
+    if cat == "defect":
+        path = "llm-dlc/regressions/" + ident + ".json"
+        previous = line.git(d, "ls-tree", merge[1], "--", path)
+        require(previous is not None and (not previous or blob(d, merge[1], path) != raw),
+                "defect predates this landing")
+    else:
+        # A number assigned only during integration cannot prove which pair originated it.
+        before = blob(d, merge[1], "verification/findings.md").decode()
+        require(not re.search(r"^### " + re.escape(ident) + r"\b", before, re.M),
+                "cannot trace this finding to the reviewed revision")
     return started(d, members, ref)
 
 
@@ -176,12 +178,13 @@ def evidence(d, req, info, seats, grant, ref, save):
         book = lists.frozen(d, number)
         if grant:
             require(grant["list"] == number and grant["book"] == key(book), "not the signed queue")
+            require(value not in grant["excluded"], "held queue item")
         item = book["entries"].get(value)
         require(item and info["team"] in item["pairs"], "entry or pair outside the queue shown at opening")
         require(not d.work.value(history.taken(value))[0] or info.get("issued") == d.work.value(history.taken(value))[0],
                 "queue entry already started")
         lists.intact(d, item)
-        policy.check_text(item["title"])
+        policy.check_text(item["title"], source=True)
         pages.extend((page["path"], d.vault.read(page["digest"])) for page in item["pages"])
         info["title"] = item["title"]
         info["list"] = number
@@ -206,7 +209,7 @@ def evidence(d, req, info, seats, grant, ref, save):
     elif cat == "answer":
         question = d.work.show(value["question"])
         require(question and question["event"]["kind"] == "PairHandoff"
-                and question["event"]["data"]["state"] == "waiting", "no waiting question")
+                and question["event"]["data"]["state"] in ("waiting", "blocked"), "no waiting question")
         pair = assignment(d, info["team"], info["round"])
         member = next((m for m in pair.values() if m["event"]["id"] == question["event"]["data"]["member"]), None)
         require(member and member["event"]["data"]["seat"] in {s["name"] for s in seats}
@@ -214,15 +217,14 @@ def evidence(d, req, info, seats, grant, ref, save):
                 and d.work.value(pairing.active(member["event"]["data"]["seat"]))[0] == member["event"]["id"],
                 "the member is no longer waiting")
         text = report(d, question)
-        require(b"?" in text, "waiting report has no question")
         path = value["page"]
         require(re.fullmatch(r"[\w./-]{1,500}\.(?:md|txt)", path) and not path.startswith("/")
                 and all(p not in (".", "..", "") for p in path.split("/")), "name a text page on the line")
         pages.extend([("Question", text), (path, blob(d, tip(d), path))])
     for name, raw in pages:
         require(0 < len(raw) <= PACKET, "source exceeds the page limit")
-        policy.check_text(name)
-        policy.check_text(raw.decode())
+        policy.check_text(name, source=True)
+        policy.check_text(raw.decode(), source=True)
     return [dict(name=name, digest=d.vault.save(raw) if save else digest(raw)) for name, raw in pages]
 
 

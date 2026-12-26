@@ -78,6 +78,7 @@ class Sources(unittest.TestCase):
             d.work.events.side_effect = lambda **kw: iter([dict(event=dict(actor=actor, data=dict(base="1"*40, state="working")))])
             with (patch.object(sources, "reviewed", return_value=(members, handoff)),
                   patch.object(sources.line, "git", return_value=b""),
+                  patch.object(sources.line, "bringing_merge", return_value=("3"*40, "1"*40, 50)),
                   patch.object(sources, "started", side_effect=Problem("missing start")) as start):
                 read.side_effect = lambda d, cat, ident, rev: raw if rev == "3"*40 else b"old"
                 with self.assertRaisesRegex(Problem, "missing start"):
@@ -96,3 +97,88 @@ class Sources(unittest.TestCase):
         for extra in (dict(messages=61), dict(rounds=True), dict(perSource=0), dict(idle=1)):
             with self.assertRaises(Problem):
                 rules.limits(dict(rules.LIMITS, **extra))
+
+
+class Window(unittest.TestCase):
+    def test_terminal_screen_states_both_boundaries_without_a_queue(self):
+        from factory.services import dispatch_blanket as b
+        g = dict(number="B1", limits=rules.LIMITS, origin=dict(name="Sketch", owner="session"),
+                 until=3600, seats={}, line="a"*40, seq=30, hold=True)
+        screen = "\n".join(b.opening(None, g, None, ["2-1 · Blue"]))
+        for text in ("Later sources need a verified start", "Otherwise they wait", "blanket starts only",
+                     "Typed approvals and signed lists", "No queue entries", "2-1 · Blue", "30 idle minutes"):
+            self.assertIn(text, screen)
+        self.assertIn("normal develop", "\n".join(b.opening(None, dict(g, hold=False), None, [])))
+
+    def test_only_eligible_unsigned_expiry_can_be_extended_by_a_person(self):
+        from factory.services import dispatch_blanket as b
+        d = Mock()
+        d.clock.return_value = 600
+        d.work.value.return_value = ("grant", 1)
+        doc = dict(group=dict(number=1), packet=dict(expires="1970-01-01T00:05:00Z"))
+        with patch.object(b, "verify", return_value=dict(start=301, until=500)):
+            self.assertEqual(b.deferred(d, doc), 300)
+        with patch.object(b, "verify", return_value=dict(start=250, until=500)):
+            self.assertEqual(b.deferred(d, doc), 86900)
+        d.work.value.return_value = (None, 0)
+        self.assertEqual(b.deferred(d, doc), 300)
+
+    def test_unknown_is_durable_and_three_pairs_stop_the_whole_window(self):
+        from factory.services import dispatch_blanket_limits as limits
+        from factory.base.refs import key
+        people = {str(n): dict(team=str(n), owner=key(n)) for n in range(4)}
+        g = dict(seats=people, limits=rules.LIMITS)
+        d = Mock()
+        d.work.events.return_value = []
+        d.work.value.return_value = (None, 0)
+        occupied = [dict(value="pairs/session/" + s["owner"]) for s in people.values()]
+        for count in (1, 2, 3):
+            states = [dict(value="unknown" if n < count else None) for n in range(4)]
+            d.work.ask.return_value = dict(answers=states + occupied)
+            blocked, stop, _, _ = limits.inspect(d, g, "one")
+            self.assertEqual(len(blocked), count)
+            self.assertEqual(bool(stop), count == 3)
+        d.work.ask.return_value = dict(answers=[dict(value=None)]*4 + [dict(value=None)] + occupied[1:])
+        blocked, stop, _, _ = limits.inspect(d, g, "one")
+        self.assertEqual(blocked, {"0": "changed"})
+        self.assertFalse(stop)
+
+    def test_release_refuses_an_invented_or_replaced_source(self):
+        from factory.services import dispatch_blanket as b
+        doc = dict(group=dict(checked=dict(why="unverified")))
+        with self.assertRaisesRegex(Problem, "unverified"):
+            b.check_sections(None, doc, {}, "")
+        doc["group"]["checked"] = dict(sections=[dict(source="defect one")])
+        doc["packet"] = dict(sections=[dict(members=["A"])])
+        with patch.object(sources, "check", return_value=[dict(source="defect two")]):
+            with self.assertRaisesRegex(Problem, "changed"):
+                b.check_sections(None, doc, {}, "")
+
+    def test_header_names_the_advisor_and_grants_no_decisions(self):
+        from factory.services import dispatch_blanket as b
+        seat = dict(name="A", delivery="d")
+        part = dict(team="birch", round="green", source="queue Q5", category="queue", pages=[])
+        m = dict(blanket=dict(until=200, at=100, hold=True), group=dict(checked=dict(sections=[part])),
+                 message="Leaf album", everybody="Colors", sections=[dict(members=["A"], text="Blue\nGreen")])
+        text = b.reader(None, m, seat, "", [])
+        self.assertTrue(text.startswith("From main:18 · under Filip's blanket approval until "))
+        self.assertIn("Filip has not read this", text)
+        self.assertIn("Source: queue Q5", text)
+        self.assertIn("Landing waits", text)
+        self.assertIn("  | Green", text)
+        self.assertNotIn("From Filip · via Pairs", text)
+        self.assertIn("From main:18 · under Filip's blanket approval", (Path(__file__).resolve().parents[1] / "CLAUDE.md").read_text())
+
+    def test_hold_query_fails_if_the_journal_moves_or_pauses(self):
+        from factory.services import dispatch_blanket_audit as audit
+        desk = Mock()
+        desk.d.work.events.return_value = []
+        control = dict(value=None, generation=0)
+        before = dict(seq=2, answers=[dict(paused=False), control])
+        for paused, events in [(True, []), (False, ["new start"]), (False, [])]:
+            desk.d.work.ask.side_effect = [before, dict(answers=[dict(paused=paused), control, dict(events=events)])]
+            if paused or events:
+                with self.assertRaises(Problem):
+                    audit.holds(desk)
+            else:
+                self.assertEqual(audit.holds(desk), [])

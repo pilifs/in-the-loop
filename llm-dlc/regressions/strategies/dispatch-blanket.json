@@ -4,7 +4,10 @@
   "paths": [
     "factory/rules/blanket.py",
     "factory/services/dispatch_sources.py",
-    "factory/test_dispatch_blanket.py"
+    "factory/test_dispatch_blanket.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/services/dispatch_blanket_limits.py"
   ],
   "blocker": "A successful release omits refused sources, an intervening change of line, caller or slot, and the losing concurrent decision. Synthetic checks supply those observations. Disposable journals and keys cover storage and signature behavior.",
   "claims": [
@@ -59,6 +62,60 @@
       "reason": "Cross each bound independently and reject booleans. A separate race checks atomic admission.",
       "tests": [
         "factory/test_dispatch_blanket.py::Sources.test_limits_count_sections_per_source_and_new_rounds_per_pair"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_terminal_screen_states_both_boundaries_without_a_queue"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The opening screen distinguishes the approval channels and later evidence.",
+      "reason": "Read the two hold variants with a fixed opening and no queue. Terminal signing is exercised separately.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_terminal_screen_states_both_boundaries_without_a_queue"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_only_eligible_unsigned_expiry_can_be_extended_by_a_person"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a live, unsigned draft at opening can receive a new personal deadline.",
+      "reason": "Compare expiries on the two sides of the opening using a simulated marker. The operator signature is a separate check.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_only_eligible_unsigned_expiry_can_be_extended_by_a_person"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_unknown_is_durable_and_three_pairs_stop_the_whole_window"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Unknown delivery or replacement stops that pair and a third block stops the window.",
+      "reason": "Vary real ownership answers and durable halt markers under a fixed grant. Late receipts are exercised separately.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_unknown_is_durable_and_three_pairs_stop_the_whole_window"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_release_refuses_an_invented_or_replaced_source"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The same verified source must still apply when signing.",
+      "reason": "Vary the source key with the draft held fixed. Real source loading is another boundary.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_release_refuses_an_invented_or_replaced_source"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_header_names_the_advisor_and_grants_no_decisions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The recipient header matches the standing instructions and identifies the actual author.",
+      "reason": "Compare the header with the checked-in text and inspect multiline quotation. This cannot prove how a model interprets it.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_header_names_the_advisor_and_grants_no_decisions"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_hold_query_fails_if_the_journal_moves_or_pauses"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A landing check requires a consistent available journal.",
+      "reason": "Interpose a new start and a pause separately. A disposable trial verifies persistence and signed release.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_hold_query_fails_if_the_journal_moves_or_pauses"
       ],
       "alternative": "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
     }

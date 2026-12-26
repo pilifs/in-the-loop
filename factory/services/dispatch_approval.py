@@ -119,16 +119,39 @@ def operator(args):
             import argparse
             from .dispatch_permission import open_channel
             cli = argparse.ArgumentParser(prog="dispatch open", allow_abbrev=False)
-            cli.add_argument("--hours", type=int, help="1 to 72, default 24 for standing work or 72 for chat")
-            cli.add_argument("--standing", metavar="LIST", help="sign a work list such as L1, separate from chat")
+            cli.add_argument("--hours", type=int, help="blanket 1–24 (default 12), standing 1–72 (24), chat 1–72 (72)")
+            modes = cli.add_mutually_exclusive_group()
+            modes.add_argument("--standing", metavar="LIST", help="sign a work list such as L1, separate from chat")
+            modes.add_argument("--blanket", action="store_true", help="approve checked assignments for a fixed time")
+            cli.add_argument("--list", metavar="L1", help="queue snapshot for --blanket")
+            cli.add_argument("--hold-queue", nargs="+", default=[], metavar="Q1", help="exclude listed entries from blanket release")
+            cli.add_argument("--hold-landings", action="store_true", help="wait for your release of each blanket start")
+            cli.add_argument("--messages", type=int, help="blanket message cap, at most 60")
+            cli.add_argument("--rounds", type=int, help="new rounds per pair, at most 3")
+            cli.add_argument("--per-source", type=int, help="sections per source, at most 2")
             cli.add_argument("--seats", nargs="+")
             selected = cli.parse_args(words)
-            if selected.standing is not None:
+            overrides = {k: v for k, v in dict(messages=selected.messages, rounds=selected.rounds,
+                                               perSource=selected.per_source).items() if v is not None}
+            require(selected.blanket or not (selected.list is not None or selected.hold_landings or selected.hold_queue or overrides),
+                    "these options require --blanket")
+            if selected.blanket:
+                from . import dispatch_blanket as blanket
+                from factory.rules.blanket import LIMITS
+                blanket.authorize(connect(), selected.hours if selected.hours is not None else 12, selected.seats,
+                                  number=selected.list, hold=selected.hold_landings, limits=dict(LIMITS, **overrides),
+                                  excluded=selected.hold_queue)
+            elif selected.standing is not None:
                 from .dispatch_list import authorize
                 require(selected.seats is None, "standing seats come from the list")
                 authorize(connect(), selected.standing, selected.hours if selected.hours is not None else 24)
             else:
                 open_channel(connect(), selected.hours if selected.hours is not None else 72, selected.seats)
+            return 0
+        if action == "lift":
+            from .dispatch_blanket_audit import lift
+            require(len(words) == 3, "use lift B1 TEAM ROUND in your own terminal")
+            lift(Deliveries(connect()), *words)
             return 0
         require(len(words) == (1 if action in ("approve", "cancel", "continue") else 0), "wrong number of arguments")
         desk = Deliveries(connect())
@@ -137,7 +160,7 @@ def operator(args):
         elif action == "close":
             from .dispatch_permission import close_channel
             close_channel(desk.d)
-            display("Chat and standing permissions closed.")
+            display("Chat, standing and blanket permissions closed.")
         elif action == "continue":
             remaining(desk, identity(words[0]))
         elif action == "cancel":

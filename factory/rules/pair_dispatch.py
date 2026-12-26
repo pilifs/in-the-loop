@@ -195,7 +195,14 @@ def verify_selection(draft, manifest):
     try:
         chosen = names([s["name"] for s in manifest["recipients"]])
         omitted = set(draft["packet"]["seats"]) - set(chosen)
-        expected = select(draft, manifest["expires"], exclude=omitted, edit=manifest["message"])
+        expected = select(draft, manifest.get("renewed", manifest["expires"]), exclude=omitted, edit=manifest["message"])
+        if "renewed" in manifest:
+            require("group" in draft and "blanket" not in manifest and
+                    manifest["renewed"] == deadline(draft["packet"]) < manifest["expires"])
+            expected.update(expires=manifest["expires"], renewed=manifest["renewed"])
+        if "blanket" in manifest:
+            require("group" in draft and not omitted and "chat" not in manifest)
+            expected["blanket"] = manifest["blanket"]
         if "group" in draft and "chat" in manifest:
             expected["chat"] = manifest["chat"]  # Verified by the signed group and permission.
         require(canonical(expected) == canonical(manifest), "selection no longer matches the draft")

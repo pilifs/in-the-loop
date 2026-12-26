@@ -266,7 +266,12 @@ def wait(desk, actor, seconds, *, submit=None):
         try:
             pending = list(batches(desk.work, pending=True, since=desk.d.clock() - 2 * 86400))
             from .dispatch_history import updates
+            from .dispatch_blanket_audit import updates as window_updates
             facts, standing, advance = updates(desk.d, actor)
+            window_facts, running, changes = window_updates(desk.d, actor)
+            facts += window_facts
+            advance += changes
+            standing |= running
             seen = (pending, line.tip(desk.d), standing)
             if advance or seen != previous or monotonic() >= min(revisit, end):
                 lines, issues, more = drain(desk, actor, pending, submit=submit)

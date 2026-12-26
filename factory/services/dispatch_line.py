@@ -160,7 +160,7 @@ def withdraw(desk, batch, index, actor):
     return withdrawn, untouched
 
 
-def introduction(d, revision):
+def bringing_merge(d, revision):
     """Date of the bringing merge. Git history alone cannot date a fast-forward of a ref."""
     head = tip(d)
     if not head:
@@ -179,10 +179,17 @@ def introduction(d, revision):
         if oid in later:
             if len(parents) < 2 or parents[0] == revision.encode():
                 return None
-            try:
-                return datetime.fromtimestamp(int(at), timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-            except (ValueError, OverflowError, OSError):
-                return None
+            return oid.decode(), parents[0].decode(), int(at)
+    return None
+
+
+def introduction(d, revision):
+    merge = bringing_merge(d, revision)
+    if merge:
+        try:
+            return datetime.fromtimestamp(merge[2], timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        except (ValueError, OverflowError, OSError):
+            return None
     return None
 
 

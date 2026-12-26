@@ -148,11 +148,13 @@ def close_channel(d):
 
 def close_both(d, checks=()):
     from .dispatch_list import GRANT
-    chat, standing = pairing.values(d.work, PERMISSION, GRANT)
-    if chat["value"] or standing["value"]:
-        d.work.apply(*checks, *(itl.put(row["name"], None, row["generation"]) for row in (chat, standing)))
+    from . import dispatch_blanket as blanket
+    chat, standing, window = pairing.values(d.work, PERMISSION, GRANT, blanket.GRANT)
+    if chat["value"] or standing["value"] or window["value"]:
+        d.work.apply(*checks, *(itl.put(row["name"], None, row["generation"]) for row in (chat, standing, window)))
         retire(d, chat["value"])
         retire(d, standing["value"], standing=True)
+        blanket.retire(d, window["value"])
 
 
 def current(d, ref, grant):

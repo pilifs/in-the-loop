@@ -43,12 +43,34 @@ def split(packet):
     return dict(packet, sections=sections), requests
 
 
-def check_text(text):
+PROTECTED = re.compile(
+    r"\b(?:claude md|agents (?:override )?md|gemini md|skill md|agents skills|hooks? (?:py|sh|json)|"
+    r"settings (?:json|toml|yaml)|itl events|pairing py|pairs py|pair evidence|pair dispatch|"
+    r"dispatch\w*(?: \w+){0,3} py|blanket py|standing py|llm dlc operating notes md|"
+    r"allowlist json|reviewed findings json|factory (?:commands |services |rules )?dispatch|"
+    r"factory pairs md|agents rules|project instructions)\b")
+DECISION = re.compile(
+    r"\b(?:filip|(?:the )?(?:user|operator|owner) (?:has |already |s )?(?:ok|said|confirm\w*|agreed|"
+    r"approve\w*|allow\w*|decid\w*|wants|chose\w*|instruct\w*)|"
+    r"approved|agreed|decision|i d rather|fine with me|green light|permission granted|"
+    r"exception granted|no review|hold (?:is )?lifted|from now on|according to the user|"
+    r"on behalf of|been decided|write access|docker group|agents? push|no longer need\w*|"
+    r"i (?:say|prefer|authorize|would like)|as (?:the )?user)\b")
+
+
+def check_text(text, *, source=False):
     """Tripwires only. They cannot establish that free text follows from evidence."""
     text = unicodedata.normalize("NFKC", text).casefold()
     require(not DIRECT.search(text), "use the direct channel for this command")
     words = " ".join(re.sub(r"[\W_]+", " ", text).split())
-    require(not VOICE.search(words), "possible decision of the user")
+    require(not PROTECTED.search(words), "protected file or instructions")
+    if source:
+        require(not re.search(r"\b(?:filip|the user|the operator) (?:\w+ ){0,4}"
+                              r"(?:agrees?|approved?|allow\w*|decid\w*|permits?|confirmed?|said|granted?)\b", words)
+                and not RESERVED.search(words), "source needs a user decision")
+        return
+    require(not any("CYRILLIC" in unicodedata.name(ch, "") for ch in text)
+            and not DECISION.search(words) and not VOICE.search(words), "possible decision of the user")
     require(not RULES.search(words), "protected rule, permission or file")
     require(not RESERVED.search(words) and not re.search(r"(?<!\w)--slow\b", text)
             and not re.search(r"(?:^|[.!?\n])[\s>*_#~'-]*\x60*(?:please\s+)?(?:land|push|publish|promote)\b", text),
@@ -143,6 +165,7 @@ def open_defect(ref, record):
 
 
 def finding(ref, text):
+    text = re.sub(r"(?ms)^(\x60{3,}|~{3,})[^\n]*\n.*?(?:^\1[ \t]*$|\Z)", "", text)
     chunks = re.split(r"(?m)(?=^#{1,3} )", text)
     matches = [part.rstrip() for part in chunks if re.match(r"^### " + re.escape(ref) + r"(?=[: \u00b7])", part)]
     require(len(matches) == 1, "finding missing or ambiguous")

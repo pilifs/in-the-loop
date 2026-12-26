@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T22:35:14.192Z",
-  "duration_seconds": 177092,
+  "ended": "2026-12-26T22:49:40.536Z",
+  "duration_seconds": 177958,
   "stats": {
     "turns": 31,
-    "api_calls": 2472,
-    "tool_calls": 4413,
-    "tool_errors": 66,
+    "api_calls": 2517,
+    "tool_calls": 4501,
+    "tool_errors": 69,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4215119,
-      "output_tokens": 1008755,
-      "cache_read_input_tokens": 675618095,
+      "input_tokens": 4268852,
+      "output_tokens": 1042343,
+      "cache_read_input_tokens": 696672186,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2427,
-    "Bash": 1947,
-    "apply_patch": 28,
+    "exec": 2472,
+    "Bash": 1984,
+    "apply_patch": 34,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -42,11 +42,17 @@
     "factory/commands/pairs.py",
     "factory/dispatch_bundle.py",
     "factory/pairs.md",
+    "factory/rules/pair_dispatch.py",
     "factory/services/dispatch_approval.py",
+    "factory/services/dispatch_blanket.py",
     "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_entry.py",
     "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_permission.py",
+    "factory/services/dispatch_prompt.py",
     "factory/services/dispatch_recipient.py",
     "factory/services/dispatch_routes.py",
+    "factory/services/dispatch_sources.py",
     "factory/services/dispatch_terminal.py",
     "factory/services/dispatch_wait.py",
     "factory/services/pair_dispatch.py",
@@ -145,24 +151,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T22:35:14.192Z",
+      "ended": "2026-12-26T22:49:40.536Z",
       "turns": 6,
-      "api_calls": 340,
+      "api_calls": 385,
       "usage": {
-        "input_tokens": 616054,
-        "output_tokens": 146919,
-        "cache_read_input_tokens": 85952863,
+        "input_tokens": 669787,
+        "output_tokens": 180507,
+        "cache_read_input_tokens": 107006954,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 438545
+      "peak_context_tokens": 491906
     }
   ],
   "log": {
-    "sha256": "54c1bc57f173570caa339b92cfbc9c81239eaa9a72cb1d4de9eeda3fefa0f4ea",
-    "bytes": 25707402,
-    "lines": 19863,
+    "sha256": "91d5e12be107b364c1a7490aa01b9184e6109ea16d41c59757c15cbc4eb499d7",
+    "bytes": 26166857,
+    "lines": 20240,
     "gzip_bytes": null,
-    "cutId": "153b9abb1b1eb46d495ff4d979d93f4ac8c4959b58d65d8f5a1dcc39a63a7cad",
+    "cutId": "9a9cf2fb340eaf203e0d238788398d6e6f3b809bba1989638696c7dca4d2b760",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -839,6 +845,14 @@
       "summary": "Resolve Pairs assignment sources against the writer line and journal",
       "body": "Separate source declarations from instruction text. Look up open records and precise pair evidence rather than trusting a supplied summary. For later material require a matching signed start and check the reviewed change. Untraceable sources wait for the user. This first slice adds no command or live permission.\n\nQuick run ab09d1ea82f84094850d3813b730efa2 passed 2,460 checks and 215 replays. Six deterministic checks cover source identity, eligibility, categories, decision wording and caps. Inventory and guide links passed.",
       "log_sha256": "54c1bc57f173570caa339b92cfbc9c81239eaa9a72cb1d4de9eeda3fefa0f4ea"
+    },
+    {
+      "change_id": "tmnwowpvmuusnxuwqkszpmzyynlnkxxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release source-checked Pairs groups within a signed window",
+      "body": "Keep this terminal grant and key separate from typed and listed work. Capture the writer line, journal sequence, queue, audience and caps. Verify the source again around signing and before an offer. The original group slot serializes competing approvals. Keep unapproved messages reviewable through later refreshes.\n\nIntroduce distinct journal evidence, an advisor header, the morning view and a read-only landing hold check. Only a signed terminal decision can clear a specific blanket hold. Typed and listed starts keep their original rules.\n\nQuick run 54f6dc27cdd94a70b72aa7629687a924 passed 238 targets, 215 replays and 15 guard checks. Disposable trials covered delayed delivery, refusal, expiry, isolation of blocked pairs, concurrent approvals, hold retention and release. Nothing was installed or opened on the real journal.",
+      "log_sha256": "91d5e12be107b364c1a7490aa01b9184e6109ea16d41c59757c15cbc4eb499d7"
     }
   ],
   "logs": {
@@ -1568,6 +1582,15 @@
       "lines": 19863,
       "gzip_bytes": null,
       "cutId": "153b9abb1b1eb46d495ff4d979d93f4ac8c4959b58d65d8f5a1dcc39a63a7cad",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "91d5e12be107b364c1a7490aa01b9184e6109ea16d41c59757c15cbc4eb499d7": {
+      "url": null,
+      "bytes": 26166857,
+      "lines": 20240,
+      "gzip_bytes": null,
+      "cutId": "9a9cf2fb340eaf203e0d238788398d6e6f3b809bba1989638696c7dca4d2b760",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
