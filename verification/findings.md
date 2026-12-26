@@ -773,7 +773,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 
 ## Decided and closed
 
-### VF-NEW-proof-03-array-and-list-replay: replay could lose the caller's array or list observation
+### VF-172: replay could lose the caller's array or list observation
 
 - **Status** closed on the prepared checker `7bd6130eef4c` by the [interpreter and stream regressions](jobs/2026/12/25/20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf.json).
 - **Raised** on 2026-12-25 from direct interpreter comparisons at `e2de711ce3e4` with JDK 21 and 25.
@@ -781,28 +781,28 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Correction** [Array and number observations](../lib/tests/fixtures/claims/claims/ReplayChecks.java) exercise the four overload refusals, primitive equality and hashing, and narrowing. [List searches](../lib/tests/fixtures/claims/claims/ListSearch.java) exercise the query's callbacks, reverse search and removal. Structural changes during a search now stop replay.
 - **Scope** These faults could change witness replay and interpreter-derived contracts. Recheck older contracts that relied on these operations. The registered stream refutations have independent JVM checks.
 
-### VF-NEW-proof-03-unknown-bytes: Base64 could encode stale bytes
+### VF-171: Base64 could encode stale bytes
 
 - **Status** closed by `607d996928cc`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** A loop or a computed store after an unrelated allocation marked a 66-byte array unknown. The encoder read old zeroes and proved both claims about the encoded text. A JVM refuted the loop claim for every length from 30 to 60 and the store claim for each index from 0 to 5. The encoder now requires current bytes. The loop gives a counterexample and the computed store leaves the claim open.
 - **Scope** Check older proofs of the basic encoder after an array summary. The [regression](../lib/tests/fixtures/claims/claims/Encoded.java) exercises both ways to lose the bytes.
 
-### VF-NEW-proof-03-loop-interval: a labelled continue could hide the rest of an iteration
+### VF-170: a labelled continue could hide the rest of an iteration
 
 - **Status** closed by `7ae4ca51bb2e`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** The outer loop's last back edge can precede the code that changes a local and jumps back into the loop. The checker accepted result zero at both bounds. On a JVM the value became one at 5,000. The search now declines crossing intervals and exceptional re-entry before using an invariant.
 - **Scope** The [countermodels](../lib/tests/fixtures/loop-countermodels/lo/L.java) also cover a late exception and restarting a scan after a repair.
 
-### VF-NEW-proof-03-branch-exit: one covered back edge could discard a loop exit
+### VF-169: one covered back edge could discard a loop exit
 
 - **Status** closed by `8e500075b2f6`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** The checker verified a zero result when it explored only a jump to a covered head. The JVM returned one on three zero inputs. The jump now executes on its own path, including a switch target. The other path still has to justify its result.
 - **Scope** The [test](../lib/src/bmc/mod.rs) forces unanswered branch probes on a conditional and a switch. The measurement includes the original product 68,988,439,549 and a control using 6.
 
-### VF-NEW-proof-03-memory-size: configured heap limits could be mistaken for usable memory
+### VF-168: configured heap limits could be mistaken for usable memory
 
 - **Status** closed by `89bae68e7385`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
@@ -810,7 +810,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Scope** The [platform control](../lib/tests/fixtures/claims/claims/Platform.java) checks the small heap. In the [CPIO diagnostic](jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json), five proofs reopened and five refutations repeated.
 - **Final pass** From `5482ea1a9ffc` on, the total and the maximum are taken to be at least 64 KiB, and a result that asked for them states this. JDK 8, 17, 21 and 25 reported no less than 1,048,576 bytes in total and 1,507,328 at most, with the smallest heap that each of their collectors accepts. The five proofs hold again in tries, and the claim about 2 MiB stays open.
 
-### VF-NEW-proof-03-default-charset: an unnamed UTF-8 default could determine a proof
+### VF-167: an unnamed UTF-8 default could determine a proof
 
 - **Status** closed by `c12fd6ed837f`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
@@ -818,35 +818,35 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Scope** Recheck callers relying on an implicit encoding. The [controls](../lib/tests/fixtures/claims/claims/Defaults.java) cover both paths.
 - **Final pass** The fix also refused code that only keeps the default until its caller names a charset, as the stream builders of Commons IO do. Beside ten CPIO sides this lost 20 recorded answers. From `5482ea1a9ffc` on, the checker carries the default as a reference that it knows nothing of, and refuses whatever depends on which charset it is. The controls hold eleven such ways and four that do not depend on it. All 30 answers came back in tries.
 
-### VF-NEW-proof-03-signed-zero: equivalence could hide the sign of a floating zero
+### VF-166: equivalence could hide the sign of a floating zero
 
 - **Status** closed by `45fbc1e9c687`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** The JVM exposed different bits for both widths, yet the harness accepted equality of positive and negative zero. Default comparisons now use canonical bits for scalar results, array cells and fields. Two NaNs still agree.
 - **Scope** The generated code also used integer loads on floating arrays. `3faa65e6fef1` corrects the loads and stores. Recheck older equivalence proofs with floating-point observations. The [paired test](../lib/tests/pairing.rs) also compares distinct NaN payloads.
 
-### VF-NEW-proof-03-length-model: shortening a large array witness could abort the checker
+### VF-165: shortening a large array witness could abort the checker
 
 - **Status** closed by `4af140cf348a`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** The length search read a SAT model after arithmetic alone had answered. At a bound of 100,000 the process aborted. At 2,147,483,647 it reported 1,073,807,360 elements. The search now obtains a satisfying SAT model before reading its lengths.
 - **Scope** The [CLI regression](../lib/tests/claims.rs) requires exit 1 and an open result naming 70,001 elements at both bounds. An abort provided no verdict.
 
-### VF-NEW-proof-03-second-loop: a later loop could keep two changed arrays equal
+### VF-164: a later loop could keep two changed arrays equal
 
 - **Status** closed by `c7c38a930f11`. The paired checker now records a write when a named array’s contents change or lose their name.
 - **Raised** on 2026-12-25 on vm-1. [The first comparison](jobs/2026/12/25/20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4.json) used `6c7153f3e345`. [The repeat](jobs/2026/12/25/20261225-173212-compare-the-corrected-array-summaries-wi-19d40416eaec.json) used `30374af398da`.
 - **Found** in a synthetic pair. Both versions fill a table of 256 integers in the same loop. In a second loop at index 50, one stores 1 and the other stores 2 into cell zero. The JVM returned those different values for x = 0. The first checker verified equality in strict mode. It reused the name for the contents of the first loop because the individual cells were already unknown. The corrected checker refuted equality at x = 0.
 - **Scope** covers paired comparisons past the unwind bound. The 2,267 stateful I/O measurements are single-side properties. None used the paired rule. Recheck an older paired proof if a later loop can change an array whose contents were shared after an earlier summary. The checker from before the brief, `0dad3736c209`, has the same error, and so has proof-01's at `33ad3c1a1011`. The regression is in [pairing.rs](../lib/tests/pairing.rs).
 
-### VF-NEW-proof-03-boolean-arrays: a boolean array could pass for a byte array
+### VF-163: a boolean array could pass for a byte array
 
 - **Status** closed by `9871ab90a1b8`. The [repeat on the corrected checker](jobs/2026/12/25/20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472.json) refuted both this claim and the two-loop claim in strict mode.
 - **Raised** on 2026-12-25 on vm-1. [The earlier checker](jobs/2026/12/25/20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1.json) at `30374af398da` verified that `System.arraycopy` from a freshly allocated boolean array to a byte array could complete normally for every length from 0 through 100,000. JDK 21 and 25 threw `ArrayStoreException` at 0, 1 and 100,000. The repeat refuted the claim at zero.
 - **Found** in the [decoder](../lib/src/classfile/bytecode.rs). The arrays use the same load and store instructions, but `newarray` operands 4 and 8 denote different component types. Both the native checker and interpreter now retain that distinction. [Lengths.java](../lib/tests/fixtures/claims/claims/Lengths.java) covers a valid boolean copy and a rejected mixed copy.
 - **Scope** includes code that observes the type or representation of a newly allocated boolean array, including through callees. Recheck older proofs on this route. The registered stream callers contain no direct boolean array allocation. That check alone cannot exclude allocations in library or JDK code.
 
-### VF-NEW-proof-03-assumed-objects: a proof under `--gaps assume` could take a returned object for one of exactly its declared class
+### VF-162: a proof under `--gaps assume` could take a returned object for one of exactly its declared class
 
 - **Status**: closed 2026-12-24 by `7ca240dcf7cb`. No recorded answer rests on it.
 - **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), while looking for relatives of an error in its own new code.
@@ -856,7 +856,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Fixed by**: two objects are joined only if both classes are known or both are assumed. [`tests/heap.rs`](../lib/tests/heap.rs) has the returned object in both orders, next to what a JVM says. [`random_programs.rs`](../lib/tests/random_programs.rs) now holds the checker to small generated programs whose answers a JVM gave.
 - **Not covered**: the random programs don't use `--gaps assume`.
 
-### VF-NEW-proof-03-replay-answers: the checker's own interpreter could confirm or reject a counterexample that a JVM treats otherwise
+### VF-161: the checker's own interpreter could confirm or reject a counterexample that a JVM treats otherwise
 
 - **Status**: closed 2026-12-24 by `143bf1214e08`.
 - **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md).
@@ -867,7 +867,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Fixed by**: the interpreter leaves both to a JVM where it can't know the answer: arrays over 2^24 elements, and characters from U+0100 on. Below that it gives the JDK's answers. If the statement assumes that there is enough memory, a JVM that runs out of it during a replay shows nothing. Tests in [`claims.rs`](../lib/tests/claims.rs) compare with a JVM.
 - **Not checked**: whether an older derived contract covers characters from U+0100 on. Deriving it again now says so by stopping there.
 
-### VF-NEW-proof-03-listed-order: the checker's own interpreter could confirm a false counterexample about a set or a sorted map
+### VF-160: the checker's own interpreter could confirm a false counterexample about a set or a sorted map
 
 - **Status**: closed 2026-12-24 by the commit that adds this entry. No recorded answer rests on it.
 - **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), while it admitted the JDK's own `TreeMap`.
@@ -879,7 +879,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Fixed by**: `TreeSet` and `TreeMap` run as the JDK's own bytecode, as `HashMap` already did. Of the others the interpreter refuses to list two or more elements, and a JVM is asked instead. What doesn't depend on the order is still answered. For the comparison, a set's elements are put in one order. [`values.rs`](../lib/tests/values.rs) compares 18 calls with a JVM, and the texts of equal sets. The four pairs that were reported as changed no longer are.
 - **Not covered**: a behaviour contract still shows a returned `HashSet` in the order its elements came. It would report a change if only that order changes.
 
-### VF-NEW-proof-03-shrunk-input: a counterexample made smaller could be an input on which the claim holds
+### VF-159: a counterexample made smaller could be an input on which the claim holds
 
 - **Status**: closed 2026-12-24 by the commit that adds this entry. No recorded input is affected.
 - **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), from a test of its own.
