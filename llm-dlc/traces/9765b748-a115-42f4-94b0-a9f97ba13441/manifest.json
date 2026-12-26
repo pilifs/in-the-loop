@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-26T23:56:25.268Z",
-  "duration_seconds": 103231,
+  "ended": "2026-12-26T23:57:31.092Z",
+  "duration_seconds": 103297,
   "stats": {
     "turns": 31,
-    "api_calls": 1205,
-    "tool_calls": 1216,
+    "api_calls": 1210,
+    "tool_calls": 1221,
     "tool_errors": 14,
     "compactions": 6,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2470,
-      "output_tokens": 1281002,
-      "cache_read_input_tokens": 354161328,
-      "cache_creation_input_tokens": 3177333
+      "input_tokens": 2480,
+      "output_tokens": 1283881,
+      "cache_read_input_tokens": 356777853,
+      "cache_creation_input_tokens": 3181721
     }
   },
   "tools": {
-    "Bash": 1179,
+    "Bash": 1184,
     "Read": 23,
     "Write": 13,
     "Edit": 1
@@ -136,24 +136,24 @@
     {
       "index": 6,
       "started": "2026-12-26T20:15:44.065Z",
-      "ended": "2026-12-26T23:56:25.268Z",
+      "ended": "2026-12-26T23:57:31.092Z",
       "turns": 7,
-      "api_calls": 231,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 478,
-        "output_tokens": 216987,
-        "cache_read_input_tokens": 70704485,
-        "cache_creation_input_tokens": 501673
+        "input_tokens": 488,
+        "output_tokens": 219866,
+        "cache_read_input_tokens": 73321010,
+        "cache_creation_input_tokens": 506061
       },
-      "peak_context_tokens": 521409
+      "peak_context_tokens": 525797
     }
   ],
   "log": {
-    "sha256": "8e24cfe7691299ffc230139be012c79d428ecf500cd97eefb524a2e0e120af8a",
-    "bytes": 8470247,
-    "lines": 9000,
+    "sha256": "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f",
+    "bytes": 8492137,
+    "lines": 9035,
     "gzip_bytes": null,
-    "cutId": "369eb4a747948d143fd26d3d48622987dc07dc4aee6519f414387f06c2753a84",
+    "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -310,6 +310,14 @@
       "summary": "Give the JARs step only to rows whose example pins JARs",
       "body": "VF-055, round prf-4, from pr-r's review. A released row beside the route got the step that lays pinned JARs from the cache, and --jars on its scripts, whatever its example was. Example 307 compiles a slice of a commit: it pins no JARs and its scripts take no such option, so the ready check with --listed stopped at a KeyError and not at 307's real reason. The step is now added only where target.json pins JARs, and the check matches a job's steps to their outcomes by position. The results page says that the quick tests ran, names the branch of the compared commit and says that single writes the two jobs of VF-002 in the second job format.\n\nThe ready check ran again over all 108 rows on this code: 84 ready, 24 not, as inputs.json lists them, and 307 now stops at its fetch from github.com. The tool's 22 tests and the quick tests for the change passed. No job ran and the checker was not asked.",
       "log_sha256": "8e24cfe7691299ffc230139be012c79d428ecf500cd97eefb524a2e0e120af8a"
+    },
+    {
+      "change_id": "rntswsonopqkvzkwtpvsopqtspxyrxvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final repairing commit in the record of the recheck's jobs",
+      "body": "From pr-r's review: the escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4 names 09201450fd3d as its fix, the last commit that changes the repair. A second change note holds the digests of the corrected results page and record, since a note is never rewritten. Quick tests for the change ran clean.",
+      "log_sha256": "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f"
     }
   ],
   "logs": {
@@ -481,6 +489,15 @@
       "lines": 9000,
       "gzip_bytes": null,
       "cutId": "369eb4a747948d143fd26d3d48622987dc07dc4aee6519f414387f06c2753a84",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f": {
+      "url": null,
+      "bytes": 8492137,
+      "lines": 9035,
+      "gzip_bytes": null,
+      "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
