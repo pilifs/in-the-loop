@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-26T18:24:05.018Z",
-  "duration_seconds": 3545798,
+  "ended": "2026-12-26T18:24:38.029Z",
+  "duration_seconds": 3545831,
   "stats": {
     "turns": 5126,
-    "api_calls": 24509,
-    "tool_calls": 23233,
+    "api_calls": 24510,
+    "tool_calls": 23235,
     "tool_errors": 255,
     "compactions": 81,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 59848,
-      "output_tokens": 12010775,
-      "cache_read_input_tokens": 7639839318,
-      "cache_creation_input_tokens": 48904297
+      "input_tokens": 59850,
+      "output_tokens": 12011780,
+      "cache_read_input_tokens": 7640149627,
+      "cache_creation_input_tokens": 48906080
     }
   },
   "tools": {
-    "Bash": 22353,
+    "Bash": 22355,
     "SendMessage": 346,
     "Edit": 120,
     "TaskStop": 91,
@@ -1275,24 +1275,24 @@
     {
       "index": 81,
       "started": "2026-12-26T17:28:11.286Z",
-      "ended": "2026-12-26T18:24:05.018Z",
+      "ended": "2026-12-26T18:24:38.029Z",
       "turns": 10,
-      "api_calls": 54,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 43076,
-        "cache_read_input_tokens": 13478888,
-        "cache_creation_input_tokens": 295933
+        "input_tokens": 130,
+        "output_tokens": 44081,
+        "cache_read_input_tokens": 13789197,
+        "cache_creation_input_tokens": 297716
       },
-      "peak_context_tokens": 310311
+      "peak_context_tokens": 312094
     }
   ],
   "log": {
-    "sha256": "3f86870d1d0bfe12c0f7897f839f558117215f44df6d7030b1d7c4fb33284668",
-    "bytes": 113441075,
-    "lines": 141584,
+    "sha256": "ff5465c247cc9bdc897316c0d135b532656fb972f182a2e36316e22cb05b3637",
+    "bytes": 113449298,
+    "lines": 141596,
     "gzip_bytes": null,
-    "cutId": "71c98c6b31611ea1239f4bb994a508bd018ec9a7ae3bf8bd569e05f6510ca465",
+    "cutId": "4e977407ebd651b2c79f7ef92010fd8481243a423b841129c9d77b819b5a76d5",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -60428,6 +60428,14 @@
       "summary": "Correct the months measurement folder (verification pending)",
       "body": "Job 20261226-155039-ask-merged-months-a5-months-e60fff47 replaces 20261226-155039-ask-merged-months-a5-months-57ccda79 on the same checker. Preserve the months part when the output label changes.\n\nThe first job finished its measurement but wrote it to another folder than the one it had promised, because its command named the wrong part. Only that argument differs. The dry run gave one superseding job and nothing withdrawn, and the quick tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3f86870d1d0bfe12c0f7897f839f558117215f44df6d7030b1d7c4fb33284668"
+    },
+    {
+      "change_id": "mlvoxmmwkkywkqntvymprrnvrmulkuvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release the corrected months job",
+      "body": "Release 20261226-155039-ask-merged-months-a5-months-e60fff47 for the merged checker comparison.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ff5465c247cc9bdc897316c0d135b532656fb972f182a2e36316e22cb05b3637"
     }
   ],
   "logs": {
@@ -86000,6 +86008,15 @@
       "lines": 141584,
       "gzip_bytes": null,
       "cutId": "71c98c6b31611ea1239f4bb994a508bd018ec9a7ae3bf8bd569e05f6510ca465",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "ff5465c247cc9bdc897316c0d135b532656fb972f182a2e36316e22cb05b3637": {
+      "url": null,
+      "bytes": 113449298,
+      "lines": 141596,
+      "gzip_bytes": null,
+      "cutId": "4e977407ebd651b2c79f7ef92010fd8481243a423b841129c9d77b819b5a76d5",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
