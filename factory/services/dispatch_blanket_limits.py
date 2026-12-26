@@ -112,6 +112,22 @@ def inspect(d, g, ref, *, latch=False):
     return blocked, stopped, outstanding, [m["group"]["checked"]["sections"] for _, m in decisions]
 
 
+def earlier_offer(d, ref, seat):
+    """A new window cannot forget a delivered notice that still needs confirmation."""
+    for row in d.work.events(kind="DispatchDelivery", owner=seat["owner"], newest=True,
+                             command_state=["read", "accepted", "offered", "attempting", "unknown"]):
+        if row["recorded"]["at"] < (d.clock() - 86400) * 1000:
+            break
+        batch = row["event"]["data"]["batch"]
+        decision = d.work.show(batch)["event"]
+        if decision["kind"] != policy.APPROVAL or decision["data"]["grant"] == ref:
+            continue
+        m = decode(d.vault.read(decision["data"]["manifest"]))
+        if m["expires"] > d.clock() and m["scope"] == d.scope and d.work.value(slot(m["draft"])) == (batch, 2):
+            return True
+    return False
+
+
 def available(d, g, ref, parts, people, *, releasing):
     serial = lock(ref, "serial")
     _, version = d.work.value(serial)
@@ -123,7 +139,8 @@ def available(d, g, ref, parts, people, *, releasing):
         checks.append(itl.check(name=lock(ref, ["pair", team]), generation=0))
     if releasing:
         for target in people:
-            require(target["name"] not in outstanding, target["name"] + " has an unconfirmed message")
+            require(target["name"] not in outstanding and not earlier_offer(d, ref, target),
+                    target["name"] + " has an unconfirmed message")
         policy.budget(g["limits"], earlier, parts)
         checks.append(itl.put(serial, version+1, version))
         for part in parts:

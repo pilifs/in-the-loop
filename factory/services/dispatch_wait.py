@@ -268,10 +268,10 @@ def wait(desk, actor, seconds, *, submit=None):
             from .dispatch_history import updates
             from .dispatch_blanket_audit import updates as window_updates
             facts, standing, advance = updates(desk.d, actor)
-            window_facts, running, changes = window_updates(desk.d, actor)
+            window_facts, window_status, changes = window_updates(desk.d, actor)
             facts += window_facts
             advance += changes
-            standing |= running
+            standing |= bool(window_status)
             seen = (pending, line.tip(desk.d), standing)
             if advance or seen != previous or monotonic() >= min(revisit, end):
                 lines, issues, more = drain(desk, actor, pending, submit=submit)
@@ -284,6 +284,8 @@ def wait(desk, actor, seconds, *, submit=None):
                 more |= standing
                 previous, revisit = seen, monotonic() + 60
                 if lines or not more or monotonic() >= end:
+                    if window_status and not any(text.startswith(window_status) for text in lines):
+                        lines.append(window_status)
                     lines.extend(issues)
                     break
         except itl.WorkError:

@@ -27,6 +27,21 @@ def held(d, batch, grant, team, number):
     return False
 
 
+def unstarted(d, batch, m, part):
+    """An expired reservation without even one offer cannot hold another channel's later start."""
+    ref = m["blanket"]["grant"]
+    seats = [s for s in m["recipients"] if s["team"] == part["team"]]
+    now = d.clock()
+    selected, grant, *rows = d.work.ask({"value": slot(m["draft"])}, {"value": window.GRANT},
+                                         *({"show": s["delivery"]} for s in seats))["answers"]
+    if not all(row["command"]["state"] in ("pending", "withdrawn") for row in rows):
+        return False
+    return (all(row["command"]["state"] == "withdrawn" for row in rows)
+            or (selected["value"], selected["generation"]) != (batch, 2)
+            or grant["value"] != ref
+            or now >= min(m["expires"], m["blanket"]["until"]))
+
+
 def holds(desk):
     """Fail closed on unavailable evidence, even after the author has gone away."""
     d = desk.d
@@ -45,6 +60,8 @@ def holds(desk):
         for part in m["group"]["checked"]["sections"]:
             team, number = part["team"], part["round"]
             if part["category"] in policy.WORK and held(d, batch, ref, team, number):
+                if unstarted(d, batch, m, part):
+                    continue
                 item = dict(window=grant["number"], team=team, round=number, batch=batch)
                 # A spelling discrepancy must be apparent before the watcher
                 # considers the actual handoff. Do not put a hold on other channels.
@@ -103,25 +120,75 @@ def state(d, g, ref, *, latch=False):
     return True, "open until " + permission.utc(g["until"]) + suffix
 
 
+def milestones(d, grant, ref):
+    """Revisit current reports even if the merge occurred after the last journal event."""
+    targets = {}
+    for _, m in limits.approvals(d, ref):
+        for part, section in zip(m["group"]["checked"]["sections"], m["sections"], strict=True):
+            if part["category"] in policy.WORK:
+                for name in section["members"]:
+                    member = key(["assignment", name, part["team"], part["round"]])
+                    targets[member] = (part["team"], part["round"], name)
+    requests = [{"list": dict(keys=dict(kind="PairHandoff", member=member), newest=True, limit=1)}
+                for member in targets]
+    rounds = {}
+    for member, row in zip(targets, limits.snapshot(d.work, requests), strict=True):
+        if not row["events"]:
+            continue
+        event = row["events"][0]["event"]
+        team, number, name = targets[member]
+        seat = grant["seats"][name]
+        if event["inputs"] != [member] or pairing.session(event["actor"]) != "pairs/session/" + seat["owner"]:
+            continue
+        data = event["data"]
+        rounds.setdefault((team, number), {})[seat["role"]] = data
+        if data["state"] in ("waiting", "blocked"):
+            yield event["id"], f"{team}/{number} · {name} {data['state']} · question {event['id']} · dispatch show blanket"
+    for (team, number), reports in rounds.items():
+        if not all(role in reports for role in pairing.EDITORS):
+            continue
+        work, review = reports["worker"], reports["reviewer"]
+        revision = work.get("revision")
+        if work["state"] == review["state"] == "closed":
+            yield [team, number, "closed"], f"{team}/{number} · both closed · check availability for the next start"
+        elif (work["state"] == "handoff" and review["state"] == "reviewed" and revision
+              and work.get("base") and work["base"] != revision and revision == review.get("revision")
+              and not line.missing(d, [revision])):
+            yield [team, number, revision], f"{team}/{number} · reviewed and landed {revision} · check review before close"
+    for row in d.work.events(kind="PairAdvice", recipient=grant["origin"]["assignment"], after=grant["seq"]):
+        yield row["event"]["id"], "A Pairs note for the actions advisor is held until the next Pairs stop."
+
+
 def updates(d, actor):
     ref = d.work.value(window.LAST)[0]
     if not ref:
-        return [], False, []
+        return [], None, []
     grant = window.verify(d, ref)
     access(d, actor)
     running, text = state(d, grant, ref, latch=True)
     marker = limits.lock(ref, "notice")
     old, version = d.work.value(marker)
     current = key(text)
-    if current == old:
-        return [], running, []
-    return [f"Blanket {grant['number']} · {text} · check dispatch show blanket"], running, [
-        itl.put(marker, current, version)]
+    status = f"Blanket {grant['number']} · {text}"
+    lines, changes = [], []
+    if current != old and (not running or "blocked" in text):
+        lines.append(status + " · check dispatch show blanket")
+        changes.append(itl.put(marker, current, version))
+    if running:
+        notices = {limits.lock(ref, ["notice", token]): line for token, line in milestones(d, grant, ref)}
+        seen = limits.snapshot(d.work, [{"value": k} for k in notices])
+        for name, row in zip(notices, seen, strict=True):
+            if not row["value"]:
+                lines.append(notices[name])
+                changes.append(itl.put(name, True, 0))
+    return lines, status if running else None, changes
 
 
 def landing(d, m, batch, part):
     team, number = part["team"], part["round"]
     if m["blanket"]["hold"] and held(d, batch, m["blanket"]["grant"], team, number):
+        if unstarted(d, batch, m, part):
+            return "never offered"
         return "landing waits for the user"
     try:
         _, review = sources.reviewed(d, dict(team=team, round=number))

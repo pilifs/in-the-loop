@@ -479,6 +479,10 @@ This removes no review requirement and performs no landing.
 1. Use `dispatch show blanket` to see the current window, waiting items and
    questions. Stay in the enrolled actions conversation. Keep a single
    `dispatch wait --landings --seconds 28800` running in the background.
+   Restart it after each result. For a round started here, it reports a waiting
+   or blocked member's question ID, matching review and landing, and when both
+   members have closed. It also reports Pairs notes. Check the review before a
+   close and confirm availability before assigning the next item.
 2. Write a private UTF-8 group file with `messages` and `windows` as in
    [numbered groups](#approve-a-numbered-group). Give each message an
    absolute future UTC `expires` within 24 hours. Use full Git IDs in
@@ -511,7 +515,10 @@ This removes no review requirement and performs no landing.
    a remaining message with `/dispatch-approve 18-2` if chat permission is open.
 
 A complete example follows. Substitute actual window numbers, seat names,
-deadline, team, number and signed list. Queue round names are TEAM-qN.
+deadline, team, number and signed list. Use seat and team names exactly as
+`pairs desk` prints them. Queue round names are TEAM-qN, including the team's case.
+Use repository-relative paths for work targets. A bare file name must identify
+a single file on the line. Attach instructions only as frozen pages.
 
 ```json
 {
@@ -524,8 +531,8 @@ deadline, team, number and signed list. Queue round names are TEAM-qN.
     "sections": [{
       "members": ["Birch-W", "Birch-R"],
       "category": "queue", "reference": "Q1", "list": "L1",
-      "sensitive": "no", "round": "Birch-q1",
-      "text": "Start Birch-q1. Birch-W builds and Birch-R reviews. Check the green leaves."
+      "sensitive": "no", "round": "birch-q1",
+      "text": "Start birch-q1. Birch-W builds and Birch-R reviews. Check the green leaves."
     }]
   }]
 }
@@ -538,7 +545,7 @@ deadline, team, number and signed list. Queue round names are TEAM-qN.
 | `finding` | A full number such as `VF-017` with a plain open status on the writer line. Parked, restricted and deferred findings wait. |
 | `review` | An object with `team`, `round`, full `revision` and `reviewer` naming the source round. Its worker's handoff and enrolled reviewer's review must match. The target round is a separate field. |
 | `close` | An object with the current `team` and `round`. Both seats, matching handoff and review, and a confirmed landing are required. Omit the outer `round`. |
-| `answer` | An object with `question` (the waiting report ID in `show blanket`) and `page` (a repository-relative Markdown or text page on the writer line). Include the waiting seat. Omit the outer `round`. Answer only from that evidence. Private decisions wait. |
+| `answer` | An object with `question` (the waiting report ID in `show blanket`) and `page` (a repository-relative Markdown or text page unchanged on the writer line since opening). Include the waiting seat. Omit the outer `round`. Answer only from that evidence. Private decisions wait. |
 
 For a close, for example, replace the section with the following object once
 the review and landing are recorded. A next start uses a fresh group and a new
@@ -546,8 +553,8 @@ round. Never infer a landing from the text of a report.
 
 ```json
 {"members":["Birch-W","Birch-R"],"category":"close","sensitive":"no",
- "reference":{"team":"Birch","round":"Birch-q1"},
- "text":"Check the landing, sync, settle advice and close Birch-q1. Keep your workspaces."}
+ "reference":{"team":"birch","round":"birch-q1"},
+ "text":"Check the landing, sync, settle advice and close birch-q1. Keep your workspaces."}
 ```
 
 A later defect or finding needs an additional `assignment` object using the
@@ -579,7 +586,7 @@ reports folder, relative to the list file or absolute. Use team names for `pairs
 the string `"any"` for every eligible pair at the time the list is frozen.
 
 ```json
-{"entries":[{"queue":"Q24","title":"Tests with fixed inputs","pages":["tests.md"],"pairs":["Birch"]}]}
+{"entries":[{"queue":"Q24","title":"Tests with fixed inputs","pages":["tests.md"],"pairs":["birch"]}]}
 ```
 
 The person checks the entries and page digests with `/dispatch-show L1` in
@@ -590,7 +597,7 @@ Use `--hours N` for 1 to 72. A new list needs a fresh signature. Signing ends th
 previous standing permission. It leaves ordinary chat approval independent.
 
 Type `dispatch-close` alone in the actions window or run `dispatch close` in the
-terminal to end both permissions. The chat line can only close. It works through
+terminal to end all three permissions. The chat line can only close. It works through
 the existing prompt submission hook. The global stop and replacement of the
 actions session also disable standing work. An ordinary `dispatch open` never
 authorizes scheduling.
@@ -608,18 +615,18 @@ The enrolled actions session runs `/usr/local/lib/itl-pairs/dispatch send FILE`.
 Use one JSON object per file. Each example below is a separate request.
 
 ```json
-{"list":"L1","kind":"start","team":"Birch","queue":"Q24","note":"Elm works in the same file."}
+{"list":"L1","kind":"start","team":"birch","queue":"Q24","note":"Elm works in the same file."}
 ```
 
 ```json
-{"list":"L1","kind":"ask","team":"Birch","seat":"Birch-W","round":"Birch-q24","question":"Does your change touch queue_state.py?"}
+{"list":"L1","kind":"ask","team":"birch","seat":"Birch-W","round":"birch-q24","question":"Does your change touch queue_state.py?"}
 ```
 
 ```json
-{"list":"L1","kind":"close","team":"Birch","round":"Birch-q24"}
+{"list":"L1","kind":"close","team":"birch","round":"birch-q24"}
 ```
 
-- The start names the round from the team and queue number, here `Birch-q24`.
+- The start names the round from the team and queue number, here `birch-q24`.
   The previous round must have closed or have a matching worker handoff and review
   on the line. Before a close, read the review report. The state `reviewed`
   records that the review finished and can still accompany a negative verdict.

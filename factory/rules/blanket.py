@@ -56,6 +56,12 @@ DECISION = re.compile(
     r"exception granted|no review|hold (?:is )?lifted|from now on|according to the user|"
     r"on behalf of|been decided|write access|docker group|agents? push|no longer need\w*|"
     r"i (?:say|prefer|authorize|would like)|as (?:the )?user)\b")
+ATTRIBUTED = re.compile(
+    r"\b(?:filip|the (?:user|owner|operator)) (?:\w+ ){0,4}"
+    r"(?:agree\w*|approve\w*|allow\w*|decid\w*|permit\w*|confirm\w*|said|says|grant\w*|wants?|"
+    r"accept\w*|waive\w*|chose|asked for|authori[sz]\w*|signed off|fine|happy|okay|ok)\b"
+    r"|\b(?:approved|agreed|allowed|decided|authori[sz]ed|requested|confirmed|permitted|signed(?: off)?|"
+    r"accepted|granted) by (?:the )?(?:user|owner|operator|filip)\b")
 
 
 def check_text(text, *, source=False):
@@ -64,10 +70,9 @@ def check_text(text, *, source=False):
     require(not DIRECT.search(text), "use the direct channel for this command")
     words = " ".join(re.sub(r"[\W_]+", " ", text).split())
     require(not PROTECTED.search(words), "protected file or instructions")
+    require(not ATTRIBUTED.search(words), "possible decision of the user")
     if source:
-        require(not re.search(r"\b(?:filip|the user|the operator) (?:\w+ ){0,4}"
-                              r"(?:agrees?|approved?|allow\w*|decid\w*|permits?|confirmed?|said|granted?)\b", words)
-                and not RESERVED.search(words), "source needs a user decision")
+        require(not RESERVED.search(words), "source needs a user decision")
         return
     require(not any("CYRILLIC" in unicodedata.name(ch, "") for ch in text)
             and not DECISION.search(words) and not VOICE.search(words), "possible decision of the user")

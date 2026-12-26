@@ -227,7 +227,10 @@ def evidence(d, req, info, seats, grant, ref, save):
         path = value["page"]
         require(re.fullmatch(r"[\w./-]{1,500}\.(?:md|txt)", path) and not path.startswith("/")
                 and all(p not in (".", "..", "") for p in path.split("/")), "name a text page on the line")
-        pages.extend([("Question", text), (path, blob(d, tip(d), path))])
+        policy.check_text(path)
+        supporting = blob(d, tip(d), path)
+        require(not grant or blob(d, grant["line"], path) == supporting, "answer page changed since opening")
+        pages.extend([("Question", text), (path, supporting)])
     for name, raw in pages:
         require(0 < len(raw) <= PACKET, "source exceeds the page limit")
         if cat == "queue" or cat == "answer" and name != "Question":
@@ -237,15 +240,39 @@ def evidence(d, req, info, seats, grant, ref, save):
     return [dict(name=name, digest=d.vault.save(raw) if save else digest(raw)) for name, raw in pages]
 
 
+def tracked_page(d, page):
+    """A repository filename is a work target. Never import instructions from its namesake on disk."""
+    name = page["path"]
+    path = name.removeprefix("./")
+    why = "unfrozen page " + name
+    require(page.get("reason") == "not in the reports folder" and not name.startswith(("/", "~/"))
+            and all(p not in ("", ".", "..") for p in path.split("/")), why)
+    head = tip(d)
+    entry = line.git(d, "ls-tree", "-z", head, "--", path)
+    if not entry and "/" not in name:
+        files = line.git(d, "ls-tree", "-rz", "--name-only", head)
+        matches = [f for f in (files or b"").split(b"\0") if f.endswith(b"/" + name.encode())]
+        require(len(matches) == 1, why)
+        path = matches[0].decode()
+        policy.check_text(path)
+        entry = line.git(d, "ls-tree", "-z", head, "--", path)
+    require(entry and entry.startswith((b"100644 blob ", b"100755 blob "))
+            and entry.endswith(b"\t" + path.encode() + b"\0"), why)
+    return dict(path=path, blob=entry.partition(b"\t")[0].split()[-1].decode())
+
+
 def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False):
     """Reconstruct every source. An ineligible section leaves the whole message for ordinary approval."""
     group = doc["group"]
     pkt = doc["packet"]
     policy.check_text(pkt["message"])
     policy.check_text(pkt["everybody"])
+    targets = []
     for page in group["pages"]:
         policy.check_text(page["path"])
-        require(page["digest"], "unfrozen page " + page["path"])
+        if not page["digest"]:
+            targets.append(tracked_page(d, page))
+            continue
         lists.intact(d, dict(pages=[page]))
         policy.check_text(d.vault.read(page["digest"]).decode())
     details = []
@@ -259,10 +286,12 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
                 if req["category"] == "answer":
                     policy.check_answer(text)
             for page in group["pages"]:
-                if set(page["members"]).intersection(section["members"]):
+                if page["digest"] and set(page["members"]).intersection(section["members"]):
                     policy.context(d.vault.read(page["digest"]).decode())
         seats = [s for s in doc["recipients"] if s["name"] in section["members"]]
         info = policy.describe(req, seats)
+        if targets:
+            info["targets"] = targets
         if issued:
             info["issued"] = issued
         if info["category"] in policy.WORK and not issued:

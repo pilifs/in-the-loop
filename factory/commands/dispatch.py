@@ -35,7 +35,8 @@ def work_list(desk, actor, file):
     program = executable(desk.d)
     number = freeze(desk.d, actor, file)
     return Answer([f"Work list {number} frozen. Review with {program} show {number}.",
-                   f"Only the person may sign it in a terminal with {program} open --standing {number}."],
+                   f"Only the person can sign in a terminal. For a standing list use {program} open --standing {number}.",
+                   f"For a blanket window with this queue use {program} open --blanket --list {number}."],
                   dict(list=number))
 
 
