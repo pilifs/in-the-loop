@@ -14,6 +14,7 @@ import sys
 
 import artifacts
 from factory.landing.commit_writer import LINE, WriterError, full_sha, identifier, key
+from factory.briefs import dead_letter
 from factory.briefs import planned_hold
 from factory.briefs import queue_order
 from factory.briefs import queue_state
@@ -339,12 +340,28 @@ def _finished_review(ledger, root, entry, workspace, generation, brief):
     return {**origin, "reviewReceipt": selected["answer"]["id"], "reviewStart": prior["head"], "initialHead": start}
 
 
-def check_finished_review(authority, root, entry):
-    """A skip or advisory failure needs the same predecessor receipts as a final launch."""
+def _recorded_brief(authority, ledger, entry):
+    """What `brief_at` gives for a brief on record. It stores nothing and refuses where `brief_at` would make up for a gap."""
+    if not entry.get("copy"):
+        return None
+    if selected := entry.get("approvedBrief"):
+        if not (authority.directory / "run-inputs" / selected["digest"]).is_file():
+            raise WriterError("the text of its approved brief is missing")
+        retained_input(authority, selected["digest"])
+        return selected
+    if not (command := ledger.selected("brief/" + entry["name"])["command"]):
+        raise WriterError("the approval of its brief is not on record")
+    return ledger.command(command)["payload"]
+
+
+def check_finished_review(authority, root, entry, *, look_only=False):
+    """A skip or advisory failure needs the same predecessor receipts as a final launch. LOOK_ONLY stores nothing."""
     generation = entry.get("generation") or 0
-    brief = brief_at(authority, root, entry, generation)
+    brief = None if look_only else brief_at(authority, root, entry, generation)
     workspace = Run(root, entry["runs"]["domain"]).read().get("workspace")
     with authority.ledger() as ledger:
+        if look_only:
+            brief = _recorded_brief(authority, ledger, entry)
         return _finished_review(ledger, root, entry, workspace, generation, brief)["initialHead"]
 
 
@@ -458,7 +475,9 @@ def _register(authority, services, run, args, record, data, queue, *, extra, gen
     if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
         raise WriterError("the final review must keep its original handover")
     entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
-    if why := _out_of_turn(data, entry, run, queue.get("phase")):
+    stopped = dead_letter.start_refusal(data, run.name, getattr(args, "session", None) or record.get("session"), queue,
+                                        (extra or {}).get("review") or record.get("review"), getattr(args, "workspace", None) or record.get("workspace"))
+    if why := stopped or _out_of_turn(data, entry, run, queue.get("phase")):
         raise WriterError(why)
     final = queue.get("phase") == "final"
     if final and not entry:
@@ -742,7 +761,9 @@ def blocked(authority, ledger, run, command, *, seen=None):
     if seen is not None:
         seen["queue"] = data
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
-    if why := _out_of_turn(data, entry, run, payload.get("phase")):
+    reviews = {"domainRun": payload["review"].get("domain")} if payload.get("review") else None
+    if why := (dead_letter.start_refusal(data, run.name, run.read().get("session"), payload, reviews, None)
+               or _out_of_turn(data, entry, run, payload.get("phase"))):
         return why
     if entry and entry.get("state") == "removed":
         return "queue held or prerequisite not met"
@@ -1305,6 +1326,11 @@ def _drive(services, authority, command):
             digest = path.name
         if digest:
             data["args"][field] = str(retained_input(authority, digest))
+    # A run that never started has no record yet. What it would start with is in this input.
+    asked, extra = data["args"], data.get("extra") or {}
+    if why := dead_letter.start_refusal(seen.get("queue") or {}, run.name, asked.get("session") or run.read().get("session"), command["payload"],
+                                        extra.get("review"), asked.get("workspace")):
+        raise WriterError(why)
     args = argparse.Namespace(**data["args"])
     out = io.StringIO()
     with contextlib.redirect_stdout(out):

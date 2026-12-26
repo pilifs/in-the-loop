@@ -811,6 +811,37 @@ class ThePlannedHold(TwoWorkspaces):
                 self.assertEqual("queueHeld" in answer, command[0] == "hold")
                 (self.root / brief_queue.QUEUE).write_bytes(before)
 
+    def _aside_by_policy(self):
+        """Brief a waits for its final pass, set aside by policy, and the plan names a and b."""
+        self.queue("hold", "--after", "a", "b")
+        with brief_queue.locked(self.root) as data:
+            data["entries"][0].update(state="review", done=["domain-start", "review-start"], runs={"domain": "a", "review": "a-review"})
+        self.queue("hold", "a", "--policy", "provider-filter-stop", "--reason", "made up")
+        self.enterContext(mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: True))
+        self.enterContext(mock.patch.object(brief_queue.person, "actor", lambda: {"kind": "person", "known": "terminal"}))
+        self.enterContext(mock.patch.object(brief_queue, "stopped_review", lambda *a: {"run": "a-review", "finished": 1, "planned": 3}))
+        return lambda: self.queue("release", "a", "--end-review", "--reason", "an exception")
+
+    def test_a_stopped_review_that_a_person_ends_is_waited_for_again(self):
+        release = self._aside_by_policy()
+        self.assertEqual(planned_hold.awaited(brief_queue.read(self.root)), ["b"])
+        self.assertIn("takes effect when b has landed (a already is over)", self.queue("status"))
+        release()
+        self.assertEqual(planned_hold.awaited(brief_queue.read(self.root)), ["a", "b"])
+        self.assertIn("takes effect when a and b have landed", self.queue("status"))
+        self.assertIsNone(self.stops("a", "final"), "the plan stops neither its final pass")
+        self.assertEqual(self.queue("next", "--finished", "b")["done"], ["b"])
+        self.assertNotIn("hold", brief_queue.read(self.root), "nor its landing, when the other one lands first")
+        self.assertIsNone(self.stops("a", "final"))
+
+    def test_a_stopped_review_ended_after_the_hold_took_effect_waits_for_resume(self):
+        release = self._aside_by_policy()
+        self.assertEqual(self.queue("next", "--finished", "b")["heldAfter"], "a, b")
+        release()
+        self.assertEqual(self.stops("a", "final"), "queue held")
+        self.queue("resume")
+        self.assertIsNone(self.stops("a", "final"))
+
     def test_a_hold_by_hand_is_as_strict_as_ever_and_leaves_the_plan_standing(self):
         self.queue("hold", "--after", "a")
         answer = self.queue("hold", "--reason", "now")

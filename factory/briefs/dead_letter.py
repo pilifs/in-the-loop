@@ -11,15 +11,17 @@ With the queue's alone, two briefs that stood side by side would name the same b
 the wrong order.
 
 A blocker is of the kind `person`, or of the kind `policy` when a provider's filter stopped the brief's run. A policy
-stop is never released: the brief is neither retried nor sent to another model. It can be archived, which takes it off
-the list a watcher sees and keeps its record. Until December 2026 the queue also set entries aside by itself and asked
+stop is not released: the brief is neither retried nor sent to another model. It can be archived, which takes it off
+the list a watcher sees and keeps its record. The one way back is a person's (`release NAME --end-review`): it ends a
+stopped review after the rounds that it finished, and the brief goes on without the rest. The entry's history keeps the
+stop and who ended the review. Until December 2026 the queue also set entries aside by itself and asked
 them again after each landing (llm-dlc/retired.md). Archived entries with other kinds of blocker are from that time.
 
 Standard library only.
 """
 from __future__ import annotations
 
-from factory.briefs import queue_state
+from factory.briefs import queue_order, queue_state
 
 from factory.briefs.queue_state import everywhere, transition  # noqa: F401  (`everywhere` is read through this module)
 from factory.briefs.queue_settings import Problem
@@ -105,6 +107,41 @@ def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> d
     entries.insert(at_index, entry)
     history(entry, "unblocked", at, commit=commit, why=why, blocker=mark["blocker"], blockedAt=mark.get("commit"))
     return mark
+
+
+def ended_review(entry: dict, run: str) -> dict | None:
+    """How a person ended the review RUN of this brief after a provider's filter had stopped it, or None."""
+    return next((row for row in reversed(entry.get("history") or []) if row.get("action") == "review-ended" and row.get("run") == run), None)
+
+
+def start_refusal(data: dict, run: str, session: str | None, queue: dict, review: dict | None, workspace: str | None) -> str | None:
+    """Why RUN does not start after a provider's filter stop, or None. It would go on with the stopped session, or it would be
+    another review of the work whose review was stopped, by whatever name, client or model. QUEUE is the queue's record of the
+    run, REVIEW what it reviews. The author's final pass is no review."""
+    if why := queue_state.flag_refusal(data, session, run):
+        return why
+    if queue.get("phase") == "final" or not review and queue.get("phase") != "review":
+        return None
+    for entry in everywhere(data):
+        if entry.get("state") in ("done", "removed"):
+            continue
+        runs, aside = entry.get("runs") or {}, entry.get(LIST) or {}
+        ended = ended_review(entry, runs.get("review"))
+        stopped = (aside.get("blocker") or {}).get("policy") in POLICIES and entry.get("state") == "review"
+        # While it has the turn, whatever is reviewed in its workspace is its work, also under another domain run's name.
+        there = ended and not aside and workspace and workspace == queue_order.workspace(data, entry)
+        if (ended or stopped) and (entry["name"] == queue.get("entry") or there or runs.get("domain") and runs["domain"] == (review or {}).get("domainRun")):
+            return (f"{run} does not start: a provider's filter stopped the review of {entry['name']}"
+                    + (", and a person ended it there" if ended else "") + f". The work gets no other review: {POLICY_NOTE}")
+    return None
+
+
+def told_of(ended: dict) -> str:
+    """The same in a sentence, for the author's final pass, the landing's report and the queue's log."""
+    n, planned = ended["finished"], ended.get("planned")
+    left = f"round {n + 1}" if planned == n + 1 else f"rounds {n + 1} to {planned}" if planned else "the rounds after that"
+    return (f"a provider's filter stopped {ended['run']} in round {n + 1}" + (f" of {planned}" if planned else "")
+            + f". {ended['by'][:1].upper()}{ended['by'][1:]} ended the review there, so {left} never finished")
 
 
 def archive(data, decisions, *, at, by):

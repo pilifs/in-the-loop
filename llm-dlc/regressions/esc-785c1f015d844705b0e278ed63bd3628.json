@@ -1,0 +1,37 @@
+{
+  "id": "esc-785c1f015d844705b0e278ed63bd3628",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "ending a stopped review",
+  "head": "3c5af090fe26624869daa25a3d8bcd8667d747d9",
+  "originalRun": "unknown",
+  "detectingRun": "review of round door-1",
+  "paths": [
+    "factory/briefs/brief_queue.py",
+    "factory/briefs/writer_runs.py"
+  ],
+  "symptom": "The trial run of ending a review could store the brief's text again, or record its approval, when either was missing.",
+  "expected": "The trial run changes nothing and names what is missing.",
+  "invariant": "A dry run writes nothing.",
+  "cause": "It shared a lookup that repairs what is missing.",
+  "miss": "missing scenario",
+  "whyMissed": "The trial run was tested without a writer.",
+  "lesson": "Give a preview a lookup of its own that only reads.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_a_trial_run_stores_nothing_with_the_writer_either",
+      "strategy": "unit",
+      "claim": "A missing text or approval is refused and nothing is stored.",
+      "control": "With both on record the trial run answers."
+    }
+  ],
+  "evidence": "llm-dlc/tools/test_queue_order.py",
+  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The missing text was stored again.",
+    "fixed": "The trial run refuses, and the folder is as it was.",
+    "evidence": "llm-dlc/tools/test_queue_order.py"
+  }
+}

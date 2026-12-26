@@ -1,0 +1,37 @@
+{
+  "id": "esc-a026763c19504d218c43e18b7106257e",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "ending a stopped review",
+  "head": "3c5af090fe26624869daa25a3d8bcd8667d747d9",
+  "originalRun": "unknown",
+  "detectingRun": "review of round door-1",
+  "paths": [
+    "factory/briefs/writer_runs.py"
+  ],
+  "symptom": "A start ticket issued before the stop, for a run with another name, would have started the flagged session.",
+  "expected": "Refuse the ticket when it is launched.",
+  "invariant": "No run starts with a flagged session.",
+  "cause": "The launch asked the run's own record for its session. A run that never started has none, and its ticket's input names it.",
+  "miss": "missing scenario",
+  "whyMissed": "The test's ticket belonged to a run that already had its session on record.",
+  "lesson": "Check the input that is launched, not only the record of the run.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_an_old_ticket_of_another_run_does_not_start_the_flagged_session",
+      "strategy": "unit",
+      "claim": "The session and the review in the ticket's input are checked.",
+      "control": "The same ticket with a clean session starts."
+    }
+  ],
+  "evidence": "llm-dlc/tools/test_queue_order.py",
+  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The launch went ahead with the flagged session.",
+    "fixed": "The launch is refused, and a clean session still starts.",
+    "evidence": "llm-dlc/tools/test_queue_order.py"
+  },
+  "fix": "3fc4f3c56aa1745a3cbf32cc0b5fc45addf30b78"
+}

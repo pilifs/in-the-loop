@@ -269,6 +269,230 @@ class QueueFile(unittest.TestCase):
         return json.loads(out.getvalue()) if out.getvalue().lstrip().startswith(("{", "[")) else out.getvalue() + err.getvalue()
 
 
+class EndedReview(QueueFile):
+    """A review that a provider's filter stopped in round 2 of 3, and the person who ends it there (VF-061)."""
+    BASE, HEAD, SESSION, RUN = "a" * 40, "b" * 40, "0a0a0a0a-1111-4222-8333-444455556666", "first-review"
+    EVENTS = [{"type": "cycle-start", "cycle": 1}, {"type": "run", "cycle": 1, "commit": "madeupchange"}, {"type": "decided", "cycle": 1, "committed": "yes"},
+              {"type": "cycle-start", "cycle": 2}, {"type": "ended"}]
+    END = ("release", "first", "--end-review", "--reason", "my exception")
+
+    def setUp(self):
+        super().setUp()
+        self.record = queue.single_run.Run(self.root, self.RUN)
+        self.record.dir.mkdir(parents=True)
+        self.record.update(session=self.SESSION, workspace="ws", cycles=3, review={"head": self.BASE, "domainRun": "first"})
+        self.said(self.EVENTS)
+        blocker = {"kind": "policy", "policy": "provider-filter-stop", "stage": "review", "step": None, "why": "stopped in round 2 of 3"}
+        hold = {"since": "2026-12-25T16:00:00Z", "by": "a session", "reason": blocker["why"], "policy": blocker["policy"]}
+        aside = {"blocker": blocker, "since": hold["since"], "commit": "line-1", "position": {"index": 0, "after": None, "before": "second"}, "hold": hold}
+        self.write([brief("second")], version=1, flaggedSessions={self.SESSION: {"entry": "first", "at": hold["since"], "why": blocker["why"]}}, deadLetter=[
+            brief("first", "review", done=["domain-start", "review-start"], runs={"domain": "first", "review": self.RUN}, deadLetter=aside,
+                  history=[{"at": hold["since"], "action": "dead-lettered", "blocker": blocker, "commit": "line-1", "hold": hold}])])
+        self.states, self.parents, self.writer = {"first": "stopped", self.RUN: "stopped"}, [self.HEAD], mock.Mock(return_value=None)
+        for p in (mock.patch.object(queue, "run_state", lambda root, run: self.states.get(run, "none")),
+                  mock.patch.object(queue.run_common, "workspaces", lambda root: {"ws": self.root}),
+                  mock.patch.object(queue.run_common, "working_parents", lambda folder: list(self.parents)),
+                  mock.patch.object(queue.landing, "is_ancestor", lambda folder, a, b: (a, b) == (self.BASE, self.HEAD)),
+                  mock.patch("factory.base.person.actor", lambda: {"kind": "person", "known": "terminal"}),
+                  mock.patch("factory.landing.writer_workspace.configured", self.writer)):
+            self.enterContext(p)
+
+    def said(self, rows):
+        (self.record.dir / "events.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    def refused(self, why, *command):
+        before = (self.root / queue.QUEUE).read_bytes()
+        self.assertIn(why, self.run_queue(*(command or self.END), status=1))
+        self.assertEqual(((self.root / queue.QUEUE).read_bytes(), self.logged(), self.commits), (before, [], []))
+
+    def test_only_a_person_at_an_ordinary_terminal_ends_it(self):
+        self.refused("a person's call")
+        self.refused("neither retried nor rerouted", "release", "first")
+        before = (self.root / queue.QUEUE).read_bytes()
+        would = self.run_queue(*self.END, "--dry-run")["wouldEndReview"]
+        self.assertEqual((would["run"], would["finished"], would["planned"], would["head"]), (self.RUN, 1, 3, self.HEAD))
+        self.assertEqual(((self.root / queue.QUEUE).read_bytes(), self.logged(), self.commits), (before, [], []))
+        self.person = True  # a service, an agent or a run with a terminal of its own
+        for asks in ("service", "agent", "unknown"):
+            with mock.patch("factory.base.person.actor", lambda: {"kind": asks}):
+                self.refused("and this is " + asks)
+        with mock.patch.object(queue.run_common, "enclosing_loop", lambda *a: "a-loop"), mock.patch.dict(os.environ, {queue.run_common.NESTED_RUN_OK: "allow"}):
+            self.refused("inside the loop a-loop")
+
+    def test_the_plain_release_and_other_holds_know_no_exception(self):
+        self.person = True
+        self.refused("neither retried nor rerouted", "release", "first")
+        for command in (("release", "first", "--end-review"), ("release", "first", "--reason", "x"), ("release", "first", "--dry-run")):
+            self.refused("belong to it alone", *command)
+
+    def cannot(self, why, data=None):
+        with self.assertRaisesRegex(queue.Problem, why):
+            data = data or self.data()
+            queue.stopped_review(self.root, data, data["deadLetter"][0])
+
+    def test_every_condition_is_asked_for(self):
+        self.assertEqual(queue.stopped_review(self.root, self.data(), self.data()["deadLetter"][0])["finished"], 1)
+        for why, change in (("no provider's filter stopped it", lambda data, e: e["deadLetter"].update(blocker={"kind": "person", "stage": "review", "why": "x"})),
+                            ("not in its review", lambda data, e: e["deadLetter"]["blocker"].update(stage="domain")), ("not in its review", lambda data, e: e.update(state="domain")),
+                            ("not flagged", lambda data, e: data.pop("flaggedSessions")), ("final pass has begun", lambda data, e: e["runs"].update(final="first-final"))):
+            data = self.data()
+            change(data, data["deadLetter"][0])
+            self.cannot(why, data)
+        for why, change, back in (("final pass has begun", lambda: self.states.update({"first-final": "stopped"}), lambda: self.states.pop("first-final")),
+                                  ("is running, not stopped", lambda: self.states.update({self.RUN: "running"}), lambda: self.states.update({self.RUN: "stopped"})),
+                                  ("finished no round", lambda: self.said(self.EVENTS[3:]), lambda: self.said(self.EVENTS)),
+                                  ("no round of it is committed", lambda: self.parents.__setitem__(0, self.BASE), lambda: self.parents.__setitem__(0, self.HEAD)),
+                                  ("no round of it is committed", lambda: self.parents.append(self.BASE), lambda: self.parents.pop()),
+                                  ("no round of it is committed", lambda: self.record.update(workspace="gone"), lambda: self.record.update(workspace="ws"))):
+            change()
+            self.cannot(why)
+            back()
+        self.writer.return_value = object()
+        with mock.patch("factory.briefs.writer_runs.check_finished_review", side_effect=ValueError("made up")):
+            self.cannot("its record does not fit the queue .made up.")
+        data = self.data()
+        data["deadLetter"][0]["deadLetter"]["archive"] = {"outcome": "policy-held", "reason": "x", "at": "then", "by": "a test"}
+        (self.root / queue.QUEUE).write_text(json.dumps(data))
+        self.refused("it is archived", *self.END, "--dry-run")
+
+    # guards: esc-20ee44dc96364e64835beeadbf12ca5b
+    def test_a_round_that_finished_must_have_made_a_commit(self):
+        start, stopped = {"type": "cycle-start", "cycle": 1}, self.EVENTS[3:]
+        for commit, committed, counts in (("none", "no", False), ("madeupchange", "yes", True), (None, "yes", True), ("madeupchange", None, True)):
+            rows = [start, *([{"type": "run", "cycle": 1, "commit": commit}] if commit else []), *([{"type": "decided", "cycle": 1, "committed": committed}] if committed else [])]
+            self.said(rows + stopped)  # the workspace's head has a commit in each case: the stopped round may have made it
+            if counts:
+                self.assertEqual(queue.stopped_review(self.root, self.data(), self.data()["deadLetter"][0])["finished"], 1)
+            else:
+                self.cannot("no round that it finished made a commit")
+
+    # guards: esc-785c1f015d844705b0e278ed63bd3628
+    def test_a_trial_run_stores_nothing_with_the_writer_either(self):
+        import hashlib
+        from factory.briefs import writer_runs
+        text, folder = b"# First\n", self.root / "run-inputs"
+        (self.root / "first-copy.md").write_bytes(text)
+        folder.mkdir()
+        digest, chosen = hashlib.sha256(text).hexdigest(), {"command": None, "generation": 0}
+        ledger = SimpleNamespace(selected=lambda group: chosen, command=lambda _: {"payload": {"digest": digest}}, issue=mock.Mock(side_effect=AssertionError("it wrote")))
+        self.writer.return_value = SimpleNamespace(directory=folder.parent, ledger=lambda: contextlib.nullcontext(ledger))
+        self.enterContext(mock.patch.object(writer_runs, "_finished_review", lambda *a: {"initialHead": self.BASE, "brief": a[-1]}))
+        data = self.data()
+        data["deadLetter"][0]["copy"] = "first-copy.md"
+        for approved, stored, command, why in (({"digest": digest}, False, None, "the text of its approved brief is missing"), (None, False, None, "approval of its brief is not on record"),
+                                               (None, False, "approved", None), ({"digest": digest}, True, None, None)):
+            data["deadLetter"][0].update(approvedBrief=approved) if approved else data["deadLetter"][0].pop("approvedBrief", None)
+            chosen["command"] = command
+            if stored:
+                (folder / digest).write_bytes(text)
+            before = sorted(folder.iterdir())
+            if why:
+                self.cannot(why, data)
+            else:
+                self.assertEqual(queue.stopped_review(self.root, data, data["deadLetter"][0])["finished"], 1)
+            self.assertEqual(sorted(folder.iterdir()), before)
+
+    def test_the_record_says_for_good_what_happened_and_it_can_be_taken_back(self):
+        self.person, before = True, self.data()
+        out = self.run_queue(*self.END)
+        self.assertIn(f"next --finished {self.RUN}", out["next"])
+        entry = self.data()["entries"][0]
+        self.assertEqual((entry["name"], entry["state"], "deadLetter" in entry, entry["settings"]), ("first", "review", False, before["deadLetter"][0]["settings"]))
+        stop, ended = entry["history"][-2:]
+        self.assertEqual((stop["action"], stop["blocker"]["policy"], stop["blocker"]["why"]), ("unblocked", "provider-filter-stop", "stopped in round 2 of 3"))
+        self.assertEqual({k: ended[k] for k in ("action", "run", "finished", "planned", "reason", "stop")},
+                         {"action": "review-ended", "run": self.RUN, "finished": 1, "planned": 3, "reason": "my exception", "stop": "stopped in round 2 of 3"})
+        self.assertIn("person", ended["by"])
+        self.assertRegex(dead_letter.told_of(ended), f"stopped {self.RUN} in round 2 of 3. A person.* ended the review there, so rounds 2 to 3 never finished")
+        self.assertEqual(self.data()["flaggedSessions"], before["flaggedSessions"], "the stopped session stays flagged")
+        self.assertEqual(self.logged()[-1]["reviewEnded"]["reason"], "my exception")
+        self.person = False
+        self.run_queue("hold", "first", "--policy", "provider-filter-stop", "--reason", "taken back")
+        self.assertIn("neither retried nor rerouted", self.run_queue("release", "first", status=1))
+        self.assertIn("review-ended", [row["action"] for row in self.data()["deadLetter"][0]["history"]], "a later hold erases nothing")
+
+    # guards: esc-a1150f8d8e694f489149a7594e72f875
+    def test_the_author_gets_the_final_pass_even_if_the_review_only_wrote_notes(self):
+        run = {"first": {"workspace": "ws"}, self.RUN: {"workspace": "ws", "review": {"head": self.BASE, "domainRun": "first"}}}
+        for ended, starts in (([], 0), ([{"action": "review-ended", "run": self.RUN}], 1)):
+            entry = {**brief("first", "review", runs={"domain": "first", "review": self.RUN}), "copy": "brief.md", "history": ended,
+                     "reviewNote": {"status": "warning", "run": self.RUN}}
+            with (mock.patch.object(queue.single_run, "Run", lambda root, name: SimpleNamespace(name=name, read=lambda: run.get(name, {}))),
+                  mock.patch.object(queue, "_review_parents", return_value=[self.HEAD]),
+                  mock.patch.object(queue.final_review, "reason_to_skip", return_value="the reviewer changed only review notes"),
+                  mock.patch.object(queue.final_review, "escape_summary", return_value="none"), mock.patch.object(queue, "_bind_final"),
+                  mock.patch.object(queue, "_launch_final") as start, mock.patch.object(queue, "_final_note") as skip):
+                queue._start_final_step(self.root, {}, entry, True)
+            self.assertEqual((start.call_count, [call.args[2] for call in skip.call_args_list]), (starts, [] if starts else ["skipped"]), skip.call_args)
+
+    # guards: esc-a026763c19504d218c43e18b7106257e
+    def test_an_old_ticket_of_another_run_does_not_start_the_flagged_session(self):
+        import hashlib
+        from factory.briefs import writer_runs
+        folder = self.root / "run-inputs"
+        folder.mkdir()
+        for args, extra, starts in (({"session": self.SESSION}, None, False), ({"session": None}, {"review": {"domainRun": "first"}}, False), ({"session": "clean"}, None, True)):
+            raw = json.dumps({"args": args, "extra": extra, "inputs": {}}).encode()
+            digest = hashlib.sha256(raw).hexdigest()
+            (folder / digest).write_bytes(raw)
+            ticket = {"id": "old", "state": "recorded", "answer": None, "payload": {"run": "another", "phase": "domain", "envelope": digest}}
+            ledger = contextlib.nullcontext(SimpleNamespace(command=lambda _: ticket))
+            blocked = lambda *a, seen: seen.update(queue=self.data())  # its record names no session, so nothing speaks against it
+            with (mock.patch.object(writer_runs, "blocked", blocked), mock.patch.object(writer_runs.launch_look, "look"),
+                  mock.patch.object(writer_runs.launch_look, "kept", lambda *a: contextlib.nullcontext({})),
+                  mock.patch.object(queue.single_run, "_start", return_value=1) as start):
+                with self.assertRaisesRegex(ValueError, "controller refused" if starts else "never continued|gets no other review"):
+                    writer_runs._drive(None, SimpleNamespace(root=self.root, directory=self.root, ledger=lambda: ledger), ticket)
+            self.assertEqual(start.call_count, int(starts))
+
+    def test_a_flagged_session_starts_nothing_whoever_asks(self):
+        from factory.briefs import writer_runs
+        data = {"entries": [], "flaggedSessions": {"bad": {"entry": "stopped", "at": "then", "why": "filter stop"}}}
+        run = queue.single_run.Run(self.root, "stopped-review")
+        for record, args in (({"session": "bad"}, {}), ({}, {"session": "bad"}), ({"session": "clean"}, {"session": "bad"})):
+            with self.assertRaisesRegex(ValueError, "never continued, retried or given to another"):
+                writer_runs._register(None, None, run, SimpleNamespace(**args), record, data, {"phase": "review"}, extra=None, generation=None, dependency=None)
+        run.dir.mkdir(parents=True)
+        run.update(session="bad", launchIntent="old")
+        ledger = SimpleNamespace(selected=lambda what: {"command": "ticket" if what == "run/stopped-review" else None, "generation": 0})
+        ticket = {"id": "ticket", "aggregate": "run/stopped-review", "payload": {"phase": "review", "entry": "stopped"}}
+        with mock.patch.object(queue.queue_state, "read", return_value=data):
+            self.assertIn("never continued", writer_runs.blocked(SimpleNamespace(mode=lambda: {"mode": "active"}), ledger, run, ticket), "nor a ticket from before the stop")
+            with mock.patch.object(queue.single_run, "_start", side_effect=AssertionError("it started")), mock.patch("factory.landing.writer_workspace.configured", return_value=None):
+                self.assertIn("never continued", self.start("stopped-review"))
+        self.assertIsNone(queue.queue_state.flag_refusal(data, "clean", "x"))
+        self.assertIsNone(queue.queue_state.flag_refusal(data, None, "x"))
+        run.update(loop={"status": 1})
+        advice = queue.ended_run(self.root, "stopped-review", "the usual", data)["next"]
+        self.assertNotIn("single_run.py start", advice)
+        self.assertIn("next --finished stopped-review", advice)
+
+    def test_no_other_review_of_the_stopped_work_starts_until_it_has_landed(self):
+        ended = {"action": "review-ended", "run": "first-review", "finished": 1, "planned": 3, "by": "a person", "at": "then"}
+        aside = {"blocker": {"kind": "policy", "policy": "provider-filter-stop", "stage": "review", "why": "x"}}
+        entry = lambda **more: brief("first", "review", runs={"domain": "first", "review": "first-review"}, settings={"workspace": "ws"}, **more)
+        other = brief("other", "domain", runs={"domain": "other"}, settings={"workspace": "ws-2"})
+        ask = lambda row, queue={}, review=None, workspace=None: dead_letter.start_refusal(
+            {"defaults": {}, "entries": [other] + [row] * ("deadLetter" not in row), "deadLetter": [row] * ("deadLetter" in row)}, "fresh", None, queue, review, workspace)
+        by_domain, by_entry = dict(review={"domainRun": "first"}), dict(queue={"phase": "review", "entry": "first"})
+        for row in (entry(history=[ended]), entry(deadLetter=aside), entry(deadLetter=aside, history=[ended])):
+            for asked in (by_domain, by_entry):
+                self.assertIn("The work gets no other review", ask(row, **asked))
+        released = entry(history=[ended])
+        self.assertIn("a person ended it there", ask(released, review={"domainRun": "a made-up name"}, workspace="ws"), "its workspace has its work")
+        for asked in (dict(queue={"phase": "final", "entry": "first"}, workspace="ws"), dict(queue={"phase": "domain", "entry": "first"}, workspace="ws"),
+                      dict(review={"domainRun": "other"}, workspace="ws-2"), dict(queue={"phase": "review", "entry": "other"})):
+            self.assertIsNone(ask(released, **asked), asked)
+        self.assertIsNone(ask(entry(deadLetter=aside), review={"domainRun": "another"}, workspace="ws"), "set aside, it doesn't keep its workspace")
+        for row in (entry(), {**released, "state": "done"}):
+            self.assertIsNone(ask(row, **by_domain, workspace="ws"))
+
+    def start(self, name):
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(queue.single_run.main(["start", name], root=self.root), 1)
+        return said.getvalue()
+
+
 class Commands(QueueFile):
     def test_a_begun_brief_moves_back_with_all_it_has_and_takes_its_turn_again_in_order(self):
         self.running = {"first-setup"}

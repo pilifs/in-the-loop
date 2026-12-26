@@ -512,6 +512,10 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                 print(f"temporary review launch failure: {exc}", file=sys.stderr)
                 return os.EX_TEMPFAIL
             raise Problem(str(exc)) from exc
+    from factory.briefs import dead_letter
+    if why := dead_letter.start_refusal(queue_state.read(run.root), run.name, a.session or previous.get("session"), start_queue_record(a, previous) or {},
+                                        (extra or {}).get("review") or previous.get("review"), a.workspace or previous.get("workspace")):
+        raise Problem(why)
     return _start(run,a,extra)
 
 
@@ -1190,6 +1194,22 @@ def latest(events: list[dict], kind: str, *since: str) -> dict | None:
     """The last event of this kind, unless one of the kinds in SINCE came after it."""
     last = next((e for e in reversed(events) if e.get("type") in (kind, *since)), None)
     return last if last and last["type"] == kind else None
+
+
+def finished_cycles(events: list[dict]) -> list[bool]:
+    """For each cycle that ended well, whether it made a commit. The loop asks or decides after each, and says nothing after
+    one that was stopped."""
+    done, under_way = [], False
+    for event in events:
+        kind = event.get("type")
+        if kind in ("run", "decided"):
+            if under_way:
+                done.append(False)
+            if done:
+                done[-1] |= event.get("committed") == "yes" or event.get("commit", "none") != "none"
+        if kind in ("cycle-start", "run", "decided", "ended"):
+            under_way = kind == "cycle-start"
+    return done
 
 
 def open_cycle(events: list[dict]) -> dict | None:

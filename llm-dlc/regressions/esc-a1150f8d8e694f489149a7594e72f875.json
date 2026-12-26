@@ -1,0 +1,38 @@
+{
+  "id": "esc-a1150f8d8e694f489149a7594e72f875",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "ending a stopped review",
+  "head": "3c5af090fe26624869daa25a3d8bcd8667d747d9",
+  "originalRun": "unknown",
+  "detectingRun": "review of round door-1",
+  "paths": [
+    "factory/briefs/brief_queue.py",
+    "factory/briefs/final_review.py"
+  ],
+  "symptom": "After a person ended a stopped review whose finished round changed only its notes, the brief would have gone to its landing without the author's final pass.",
+  "expected": "Start the author's final pass.",
+  "invariant": "The author sees every review that a person ended early.",
+  "cause": "The rule that skips the final pass after a review that only wrote notes was applied to an unfinished review.",
+  "miss": "missing scenario",
+  "whyMissed": "Every made-up review changed a file.",
+  "lesson": "A shortcut for a finished phase needs a second look when the phase can end early.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_the_author_gets_the_final_pass_even_if_the_review_only_wrote_notes",
+      "strategy": "unit",
+      "claim": "An ended review always starts the final pass.",
+      "control": "A finished review that only wrote notes still skips it."
+    }
+  ],
+  "evidence": "llm-dlc/tools/test_queue_order.py",
+  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The final pass was skipped.",
+    "fixed": "The final pass starts, and a finished review that only wrote notes still skips it.",
+    "evidence": "llm-dlc/tools/test_queue_order.py"
+  },
+  "fix": "3fc4f3c56aa1745a3cbf32cc0b5fc45addf30b78"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "esc-20ee44dc96364e64835beeadbf12ca5b",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "ending a stopped review",
+  "head": "3c5af090fe26624869daa25a3d8bcd8667d747d9",
+  "originalRun": "unknown",
+  "detectingRun": "review of round door-1",
+  "paths": [
+    "factory/briefs/brief_queue.py",
+    "factory/briefs/single_run.py"
+  ],
+  "symptom": "A review could be ended although no finished round had made a commit. A commit of the stopped round was taken for one.",
+  "expected": "Refuse unless a round that finished made a commit.",
+  "invariant": "Only finished review work lets a stopped review end.",
+  "cause": "The check looked at the workspace head and counted finished rounds separately.",
+  "miss": "missing scenario",
+  "whyMissed": "Every made-up review had its commit in round 1.",
+  "lesson": "Take the commit from the round's own record, not from the head.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_a_round_that_finished_must_have_made_a_commit",
+      "strategy": "unit",
+      "claim": "A stopped round's commit doesn't count.",
+      "control": "The same review with a commit in round 1 can be ended."
+    }
+  ],
+  "evidence": "llm-dlc/tools/test_queue_order.py",
+  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The review was accepted as one that could be ended.",
+    "fixed": "It is refused, and the same review with a commit in round 1 is accepted.",
+    "evidence": "llm-dlc/tools/test_queue_order.py"
+  },
+  "fix": "3fc4f3c56aa1745a3cbf32cc0b5fc45addf30b78"
+}
