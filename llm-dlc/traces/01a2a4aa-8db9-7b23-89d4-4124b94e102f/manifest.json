@@ -12,33 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T15:32:17.981Z",
-  "duration_seconds": 240081,
+  "ended": "2026-12-26T18:23:59.942Z",
+  "duration_seconds": 250383,
   "stats": {
-    "turns": 45,
-    "api_calls": 2964,
-    "tool_calls": 5129,
-    "tool_errors": 79,
-    "compactions": 8,
-    "peak_context_tokens": 550114,
+    "turns": 47,
+    "api_calls": 3179,
+    "tool_calls": 5495,
+    "tool_errors": 81,
+    "compactions": 9,
+    "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4640692,
-      "output_tokens": 924338,
-      "cache_read_input_tokens": 774769621,
+      "input_tokens": 4867142,
+      "output_tokens": 990094,
+      "cache_read_input_tokens": 842978325,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2569,
-    "Bash": 2195,
-    "apply_patch": 175,
-    "followup_task": 75,
-    "send_message": 69,
-    "spawn_agent": 30,
+    "exec": 2751,
+    "Bash": 2348,
+    "apply_patch": 190,
+    "followup_task": 82,
+    "send_message": 71,
+    "spawn_agent": 32,
+    "list_agents": 6,
+    "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
-    "list_agents": 4,
-    "request_user_input_async": 3
+    "wait_agent": 1
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
@@ -103,6 +104,7 @@
     "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
@@ -116,9 +118,14 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-q41-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-6fda19d16b7d46c79d1c02404924b977.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-restart.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
@@ -289,24 +296,38 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T15:32:17.981Z",
-      "turns": 4,
-      "api_calls": 426,
+      "ended": "2026-12-26T17:49:16.344Z",
+      "turns": 6,
+      "api_calls": 544,
       "usage": {
-        "input_tokens": 799526,
-        "output_tokens": 126683,
-        "cache_read_input_tokens": 112770036,
+        "input_tokens": 913882,
+        "output_tokens": 174190,
+        "cache_read_input_tokens": 173287669,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 458474
+      "peak_context_tokens": 550161
+    },
+    {
+      "index": 9,
+      "started": "2026-12-26T17:49:16.367Z",
+      "ended": "2026-12-26T18:23:59.942Z",
+      "turns": 0,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 112094,
+        "output_tokens": 18249,
+        "cache_read_input_tokens": 7691071,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 113913
     }
   ],
   "log": {
-    "sha256": "8946f867004b1038c0717569099257878589082527df0425f6b5e053274607e8",
-    "bytes": 30498033,
-    "lines": 23630,
+    "sha256": "e14677e7383b1ad88e370fa552d5061684566f01131bfc41459d2af3f99c21ad",
+    "bytes": 32063589,
+    "lines": 25335,
     "gzip_bytes": null,
-    "cutId": "cf929b04b49271a02503ecc3d819af083ea54f09b12677f760aa8ce7ed26ed18",
+    "cutId": "4b6770f7fe2dc594e12508454971494762ff79fe31b388741ee42ce97693cf04",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -935,6 +956,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "8946f867004b1038c0717569099257878589082527df0425f6b5e053274607e8"
+    },
+    {
+      "change_id": "qwllzkulrvrmxvvmonllxwmlyoooyvkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct the months measurement folder (verification pending)",
+      "body": "Job 20261226-155039-ask-merged-months-a5-months-e60fff47 replaces 20261226-155039-ask-merged-months-a5-months-57ccda79 on the same checker. Preserve the months part when the output label changes.\n\nThe first job finished its measurement but wrote it to another folder than the one it had promised, because its command named the wrong part. Only that argument differs. The dry run gave one superseding job and nothing withdrawn, and the quick tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e14677e7383b1ad88e370fa552d5061684566f01131bfc41459d2af3f99c21ad"
     }
   ],
   "logs": {
@@ -1529,6 +1558,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "e14677e7383b1ad88e370fa552d5061684566f01131bfc41459d2af3f99c21ad": {
+      "url": null,
+      "bytes": 32063589,
+      "lines": 25335,
+      "gzip_bytes": null,
+      "cutId": "4b6770f7fe2dc594e12508454971494762ff79fe31b388741ee42ce97693cf04",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
