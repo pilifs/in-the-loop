@@ -217,15 +217,28 @@ eight recent closures. It refuses overflow above 64 open rounds, 12 seats or 48 
 999999 per count or 262144 bytes in total. Reusing seat names cannot bypass the seat limit.
 Running the desk by hand and repairing a source remain separate operations.
 
-The child checks writer receipts only for rounds that can appear. Its first observation reads
-all pair events. While following, it retains their selected facts in memory and requests only events
-after the last pair event, using the kind indexes to skip unrelated work. Every observation rereads current owners, queues, pause state, open bases
-and writer evidence, even if no event was appended. It reevaluates the desk at the new observation time.
-No event history is copied into SQLite or sent to the viewer.
+## Restart with the same store
 
-The child holds the journal directory open to detect replacement even if a restore used the same ID.
-It checks that the last remembered pair event still matches and that no pair event has appeared
-in a sequence range previously occupied by other kinds. A mismatch discards the remembered facts.
-A failed reading, a new permit or epoch, a restart or an independent one-shot starts again from the
-beginning. A restored installation needs a fresh grant. A long history can still exhaust the first
-reading's ten-second budget. Keep the history intact and investigate repeated 503 responses.
+Keep the existing commands, grant and viewer scope. The first successful observation with pair
+events adds a private `pair_checkpoint` table in the same SQLite database. It reads the whole
+history once. Subsequent starts, including one-shot ingestion, can resume from the last checked
+pair event. A code update can still require restarting the follower in its terminal.
+
+The [checkpoint](pairs_checkpoint.py) contains the journal position and the immutable fields
+[selected from pair events](../services/pair_evidence.py). These include internal names,
+revisions and opaque owner and topic keys. They exclude raw events, advice text, reports,
+current bindings and writer receipts. Keep the database and sidecars private. The reader
+passes back just the new facts. The ingester commits them with the board and binds their
+digest to the independent publication witness. The socket never reads the checkpoint.
+
+The journal appends in place. Restore replaces the directory and its files. The reader pins
+the directory, checks the identity of the journal files and rechecks the last pair event.
+It checks that no pair event appeared among previously observed unrelated events. A missing,
+damaged or incompatible checkpoint, a new grant or a rebuild requires a full read. Restoring
+an installation still needs a fresh grant. Never delete the history to shorten a reading.
+
+Every observation reads current owners, queues, pause state, open bases and writer evidence,
+including receipts for rounds that can appear. It reevaluates the desk at the new time even
+without a new event. A failed publication stays unavailable. A valid prefix from the last
+success can still help the next attempt. A full read or a sufficiently large checkpoint can
+still exhaust the ten-second budget. Investigate repeated 503 responses.

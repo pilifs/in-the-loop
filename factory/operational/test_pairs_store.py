@@ -1,6 +1,7 @@
 """Invented data in temporary stores. Nothing here uses an operator's source."""
 from contextlib import closing
 from copy import deepcopy
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT
 from factory.base.refs import encoded
-from factory.operational import database, follow, maintenance, pairs, pairs_capture, pairs_policy as policy, pairs_refresh
+from factory.operational import database, follow, maintenance, pairs, pairs_capture, pairs_checkpoint, pairs_policy as policy, pairs_refresh
 from factory.operational import pairs_wire as wire
 from factory.operational.test_pairs_wire import example
 from factory.operational.test_source import fixture
@@ -194,10 +195,122 @@ class Publication(unittest.TestCase):
                     else:
                         self.assertEqual(publications, [(1, 1000)] * 4)
 
+    def test_checkpoint_is_optional_bound_to_its_publication_and_appended_atomically(self):
+        from factory.operational.test_pairs_board import PAIR, desk, pairs_board
+
+        def open_checkpoint(epoch, permit=ACCESS):
+            checkpoint = pairs_checkpoint.Checkpoint(self.db, self.cfg, permit, epoch)
+            self.enterContext(checkpoint.file)
+            return checkpoint
+
+        def restored(permit=ACCESS):
+            return pairs_checkpoint.resume(open_checkpoint(epoch, permit).fd, permit.work, "source")
+
+        def observe(reader, previous, cut):
+            _, version = pairs.next_version(self.db, self.cfg, ACCESS)
+            board = pairs_board.board(cut, desk.LINE_OUTSIDE, scope=SCOPE, epoch=epoch, version=version,
+                                      checked=1000, expires=61000)
+            pairs_checkpoint.send(reader.fd, "source", previous, cut)
+            update = reader.update(board)
+            pairs.publish(self.db, self.cfg, ACCESS, self.instance, wire.encode(board), checkpoint=update)
+            return self.read()
+
+        # A board made by the previous version has no checkpoint. Keep its grant and epoch.
+        self.publish(example("06-empty"))
+        epoch, version = pairs.next_version(self.db, self.cfg, ACCESS)
+        self.assertIsNone(restored())
+        cut = replace(PAIR, repository=ACCESS.work)
+        prefix = replace(cut, bindings=())
+        board = observe(open_checkpoint(epoch), None, cut)
+        self.assertEqual((board["epoch"], board["version"]), (epoch, version))
+        self.assertEqual(restored(), prefix)
+        self.assertIsNone(restored(replace(ACCESS, stamp="6"*64)))
+        self.assertIsNone(pairs_checkpoint.resume(open_checkpoint("7"*32).fd, ACCESS.work, "source"))
+        self.assertIsNone(pairs_checkpoint.resume(open_checkpoint(epoch).fd, ACCESS.work, "restored"))
+
+        def chunks():
+            return self.db.execute("SELECT * FROM pair_checkpoint ORDER BY key").fetchall()
+
+        first = chunks()
+        reader = open_checkpoint(epoch)
+        observe(reader, prefix, cut)
+        self.assertEqual(chunks(), first)
+        more = replace(cut, seq=5, head="c"*64, events=cut.events+(desk.status(5, state="working"),))
+        observe(reader, prefix, more)
+        self.assertEqual(chunks()[:-1], first)
+        self.assertEqual(restored(), replace(more, bindings=()))
+        before = chunks()
+        self.db.execute("CREATE TEMP TRIGGER stop BEFORE INSERT ON pair_fragment BEGIN SELECT RAISE(ABORT,'stop'); END")
+        later = replace(more, seq=6, head="d"*64, events=more.events+(desk.status(6, state="waiting"),))
+        self.assertRaises(sqlite3.IntegrityError, observe, reader, more, later)
+        self.assertEqual(chunks(), before)
+        self.assertIsNone(restored())  # The independent witness no longer matches.
+        self.assertRaises(ValueError, self.read)
+
+    def test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board(self):
+        from factory.operational import source
+        from factory.operational.test_pairs_board import JournalReader, desk, evidence
+
+        home = self.base / "journal"
+        home.mkdir()
+        for name in ("home", "ends"):
+            (home / name).touch()
+        work, authority = JournalReader(), desk.authority()
+
+        def restart():
+            work.cursors.clear()
+            epoch, version = pairs.next_version(self.db, self.cfg, ACCESS)
+            checkpoint = pairs_checkpoint.Checkpoint(self.db, self.cfg, ACCESS, epoch)
+            request = f"{version} 1000 {time.monotonic()+10}\n".encode()
+            with (checkpoint.file, patch.object(database, "config", return_value=self.cfg),
+                  patch.object(policy, "journal_home", return_value=home), patch.object(policy, "permit", return_value=ACCESS),
+                  patch.object(source, "repository", return_value=ACCESS.writer),
+                  patch.object(evidence.itl_work, "Work", return_value=work),
+                  patch.object(evidence, "LocalAuthority", return_value=authority),
+                  patch.object(pairs_capture.signal, "setitimer"), patch.object(sys, "stdin", Mock(buffer=[request])),
+                  patch.object(os, "write"), os.fdopen(os.memfd_create("fixture"), "w+b") as target):
+                pairs_capture._serve(self.base, ACCESS.stamp, epoch, target.fileno(), checkpoint.fd)
+                payload = target.read()
+                pairs.publish(self.db, self.cfg, ACCESS, self.instance, payload, checkpoint=checkpoint.update(wire.decode(payload)))
+            return self.read()["rounds"][0]
+
+        work.append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
+        self.assertEqual(restart()["integration"], "unreported")
+        self.assertEqual(set(work.cursors), {0})
+        work.append("PairHandoff", member=work.member, phase="one", state="handoff", base=desk.BASE, revision=desk.REV)
+        work.head = "b"*64
+        self.assertEqual(restart()["integration"], "accepted")
+        self.assertEqual(set(work.cursors), {1})
+        authority.receipt.return_value = None
+        authority.ancestor.return_value = False
+        self.assertEqual(restart()["integration"], "outside")
+        self.assertEqual(set(work.cursors), {2})
+        old = work.owner
+        work.owner, work.head = "pairs/session/"+"b"*64, "c"*64
+        self.assertIsNone(restart()["incoming"])
+        self.assertEqual(set(work.cursors), {2})
+        work.owner, work.head = old, "d"*64
+        work.events[-1]["event"]["data"]["state"] = "working"
+        self.assertIsNone(restart()["incoming"])
+        self.assertEqual(set(work.cursors), {0, 2})  # The anchor differed. Retry from the beginning.
+        for damage in ("DELETE FROM pair_checkpoint", "UPDATE pair_checkpoint SET doc=json_set(doc,'$.data',42)",
+                       "UPDATE pair_checkpoint SET doc=replace(doc,'ink-4','ink-5')",
+                       "UPDATE pair_checkpoint SET doc=replace(doc,'working','waiting')", "DROP TABLE pair_checkpoint"):
+            self.db.execute(damage)
+            row = restart()
+            self.assertEqual((row["label"], row["seats"][0]["progress"]), ("ink-4", "working"))
+            self.assertEqual(set(work.cursors), {0})
+        (home / "ends").rename(home / "old-ends")
+        (home / "ends").touch()
+        self.assertIsNone(restart()["incoming"])
+        self.assertEqual(set(work.cursors), {0})
+        work.events.pop()
+        self.assertIsNone(restart()["incoming"])
+        self.assertEqual(set(work.cursors), {0, 2})
+
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
         from factory.operational.test_pairs_board import PAIR, desk
         from factory.operational import source
-        from dataclasses import replace
 
         home = self.base / "journal"
         home.mkdir()

@@ -8,7 +8,7 @@ import sys
 import time
 
 from factory import ROOT
-from . import database, pairs, pairs_policy as policy, pairs_wire
+from . import database, pairs, pairs_checkpoint, pairs_policy as policy, pairs_wire
 
 PERIOD = 15
 BUDGET = 10
@@ -21,6 +21,7 @@ class Refresh:
     def __init__(self, root, cfg, repo):
         self.root, self.cfg, self.repo = root, cfg, repo
         self.child = self.buffer = None
+        self.checkpoint = None
         self.pending = False
         self.due = 0
         self.state = None
@@ -44,6 +45,9 @@ class Refresh:
             self.child.stdout.close()
         if self.buffer:
             self.buffer.close()
+        if self.checkpoint:
+            self.checkpoint.file.close()
+            self.checkpoint = None
         self.child = self.buffer = None
         self.pending = False
 
@@ -78,11 +82,13 @@ class Refresh:
             self.close()
         if not self.child:
             self.identity = identity
+            self.checkpoint = pairs_checkpoint.Checkpoint(db, self.cfg, self.access, self.epoch)
             self.buffer = os.fdopen(os.memfd_create("pairs-board"), "w+b")
             fd = self.buffer.fileno()
             self.child = subprocess.Popen(
                 [sys.executable, "-B", "-m", "factory.operational.pairs_capture", str(self.root),
-                 self.access.stamp, self.epoch, str(fd)], cwd=ROOT, pass_fds=(fd,), start_new_session=True,
+                 self.access.stamp, self.epoch, str(self.checkpoint.fd), str(fd)],
+                cwd=ROOT, pass_fds=(self.checkpoint.fd, fd), start_new_session=True,
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, stderr=subprocess.DEVNULL)
         # A short line out, one byte back. Even a maximum-sized board can
         # finish in anonymous memory while the writer is busy elsewhere.
@@ -111,13 +117,14 @@ class Refresh:
             payload = os.pread(self.buffer.fileno(), pairs_wire.MAX_BYTES+1, 0)
             doc = pairs_wire.decode(payload)
             pairs.require((self.epoch, self.serial, self.checked) == (doc["epoch"], doc["version"], doc["checkedAtMs"]))
+            update = self.checkpoint.update(doc) if self.checkpoint else None
             check()
             pairs.require(policy.permit(self.root, self.cfg) == self.access)
             elapsed = time.monotonic() - self.start_time
             now = pairs.now()
             pairs.require(elapsed < LATE and abs(elapsed*1000 - (now-self.checked)) < 1000
                           and self.checked <= now < doc["expiresAtMs"])
-            pairs.publish(db, self.cfg, self.access, self.instance, payload)
+            pairs.publish(db, self.cfg, self.access, self.instance, payload, checkpoint=update)
             self.pending = False
             self.state, self.retry = "published", True
         except (database.Error, *FAILED) as error:

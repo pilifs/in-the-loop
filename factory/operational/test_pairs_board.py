@@ -34,6 +34,39 @@ def histories(count, *, close=False):
     return replace(PAIR, seq=len(events), events=tuple(events), bindings=tuple(bindings))
 
 
+class JournalReader:
+    """A paged ITL reader with separately mutable ownership and recorded history."""
+    def __init__(self):
+        self.actor = evidence.itl_work.agent("codex", "fixture")
+        self.member = "a"*64
+        self.events, self.cursors = [], []
+        self.owner = evidence.pairing.session(self.actor)
+        self.head = "1"*64
+
+    def append(self, kind, **data):
+        seq = len(self.events)+1
+        event = dict(kind=kind, version=1, id=self.member if seq == 1 else f"{seq:064x}", actor=self.actor, data=data)
+        self.events.append(dict(seq=seq, event=event, recorded=dict(at=seq)))
+
+    def ask(self, *questions):
+        names = {"pairs/active/INK": self.member, "pairs/owner/INK": self.owner, self.owner: "INK"}
+        answers = []
+        for q in questions:
+            if "status" in q:
+                answers.append(dict(events=len(self.events), paused=False, consumers=[]))
+            elif "value" in q:
+                answers.append(dict(name=q["value"], value=names.get(q["value"]), generation=1))
+            elif "show" in q:
+                answers.append(next((e for e in self.events if e["event"]["id"] == q["show"]), None))
+            else:
+                query = q["list"]
+                self.cursors.append(query["after"])
+                rows = [e for e in self.events[query["after"]:] if e["event"]["kind"] == query["keys"]["kind"]]
+                rows = rows[:query["limit"]]
+                answers.append(dict(events=rows, after=rows[-1]["seq"] if len(rows)==query["limit"] else None))
+        return dict(head=self.head, seq=len(self.events), answers=answers)
+
+
 class Mapping(unittest.TestCase):
     def test_closing_only_the_worker_preserves_verified_inclusion(self):
         line = evidence.writer(desk.authority(), [desk.REV])
@@ -313,35 +346,8 @@ class Mapping(unittest.TestCase):
                 self.assertEqual(writer.call_count, passes)
 
     def test_suffix_matches_full_history_with_new_events_and_same_sequence_changes(self):
-        work, authority = Mock(), desk.authority()
-        actor = evidence.itl_work.agent("codex", "fixture")
-        member = "a"*64
-        events, cursors = [], []
-        owner = evidence.pairing.session(actor)
-        head = "1"*64
-
-        def append(kind, **data):
-            seq = len(events)+1
-            event = dict(kind=kind, version=1, id=member if seq == 1 else f"{seq:064x}", actor=actor, data=data)
-            events.append(dict(seq=seq, event=event, recorded=dict(at=seq)))
-
-        def ask(*questions):
-            names = {"pairs/active/INK": member, "pairs/owner/INK": owner, owner: "INK"}
-            answers = []
-            for q in questions:
-                if "status" in q:
-                    answers.append(dict(events=len(events), paused=False, consumers=[]))
-                elif "value" in q:
-                    answers.append(dict(name=q["value"], value=names.get(q["value"]), generation=1))
-                elif "show" in q:
-                    answers.append(next((e for e in events if e["event"]["id"] == q["show"]), None))
-                else:
-                    query = q["list"]
-                    cursors.append(query["after"])
-                    rows = [e for e in events[query["after"]:] if e["event"]["kind"] == query["keys"]["kind"]]
-                    rows = rows[:query["limit"]]
-                    answers.append(dict(events=rows, after=rows[-1]["seq"] if len(rows)==query["limit"] else None))
-            return dict(head=head, seq=len(events), answers=answers)
+        work, authority = JournalReader(), desk.authority()
+        events, cursors, member, append = work.events, work.cursors, work.member, work.append
 
         def read(previous=None):
             cursors.clear()
@@ -349,12 +355,11 @@ class Mapping(unittest.TestCase):
             self.assertEqual(min(cursors), previous.events[-1].seq if previous and previous.events else 0)
             return cut, pairs_board.board(cut, line, **INFO)
 
-        work.ask.side_effect = ask
         append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
         first, _ = read()
         append("PairHandoff", member=member, phase="one", state="working")
         append("PairHandoff", member=member, phase="two", state="handoff", base=desk.BASE, revision=desk.REV)
-        head = "2"*64
+        work.head = "2"*64
         with patch.object(evidence, "PAGE", 1):
             latest, board = read(first)
             self.assertEqual((latest, board), read())
@@ -362,7 +367,7 @@ class Mapping(unittest.TestCase):
         again, moved = read(latest)
         self.assertEqual(again, latest)
         self.assertNotEqual(moved["writerPin"], board["writerPin"])
-        owner, head = "pairs/session/"+"b"*64, "3"*64
+        work.owner, work.head = "pairs/session/"+"b"*64, "3"*64
         changed, replaced = read(latest)
         self.assertEqual((changed, replaced), read())
         self.assertIsNone(replaced["rounds"][0]["incoming"])
@@ -372,19 +377,19 @@ class Mapping(unittest.TestCase):
         for step in range(3):  # Another history in the same place, longer than the remembered one.
             append("PairHandoff", member=member, phase="one", state="working")
             events[-1]["event"]["id"] = f"{step+100:064x}"
-        head = "4"*64
+        work.head = "4"*64
         self.assertRaises(ValueError, read, changed)
         self.assertNotIn(lost["event"]["id"], [e.id for e in read()[0].events])
         # The last pair fact survives, but a trailing unrelated event
         # becomes a report when an older copy grows along a different path.
         append("Other")
-        head = "5"*64
+        work.head = "5"*64
         mixed, _ = read()
         append("Other")
-        head = "6"*64
+        work.head = "6"*64
         self.assertEqual(read(mixed), read())
         events[-2]["event"].update(kind="PairHandoff", data=dict(member=member, phase="new", state="blocked"))
-        head = "7"*64
+        work.head = "7"*64
         self.assertRaises(ValueError, read, mixed)
         self.assertEqual(read()[0].events[-1].state, "blocked")
         events[-3]["event"]["data"]["phase"] = "different"

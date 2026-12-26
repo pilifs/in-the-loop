@@ -100,6 +100,7 @@ def _publish(db, temp, repo, instance, saved):
         if database.has_pairs(db):
             for table in database.PAIR_TABLES:
                 db.execute(f"DELETE FROM {table}")
+            db.execute("DROP TABLE IF EXISTS pair_checkpoint")
         # No current checkout can say what a past runner was doing. Drop its observations.
         if database.has_local(db):
             for table in database.LOCAL_TABLES:

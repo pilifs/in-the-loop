@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T04:11:05.759Z",
-  "duration_seconds": 199209,
+  "ended": "2026-12-26T15:06:32.898Z",
+  "duration_seconds": 238536,
   "stats": {
-    "turns": 44,
-    "api_calls": 2781,
-    "tool_calls": 4801,
-    "tool_errors": 76,
+    "turns": 45,
+    "api_calls": 2879,
+    "tool_calls": 4972,
+    "tool_errors": 77,
     "compactions": 8,
     "peak_context_tokens": 550114,
     "usage": {
-      "input_tokens": 4151245,
-      "output_tokens": 864738,
-      "cache_read_input_tokens": 703939994,
+      "input_tokens": 4584399,
+      "output_tokens": 903742,
+      "cache_read_input_tokens": 738116990,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2410,
-    "Bash": 2044,
-    "apply_patch": 165,
-    "followup_task": 71,
-    "send_message": 68,
-    "spawn_agent": 27,
+    "exec": 2491,
+    "Bash": 2121,
+    "apply_patch": 172,
+    "followup_task": 73,
+    "send_message": 69,
+    "spawn_agent": 30,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
@@ -75,6 +75,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/pairs.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_board.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_capture.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_checkpoint.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_compare.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_policy.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_read.py",
@@ -286,24 +287,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T04:11:05.759Z",
-      "turns": 3,
-      "api_calls": 243,
+      "ended": "2026-12-26T15:06:32.898Z",
+      "turns": 4,
+      "api_calls": 341,
       "usage": {
-        "input_tokens": 310079,
-        "output_tokens": 67083,
-        "cache_read_input_tokens": 41940409,
+        "input_tokens": 743233,
+        "output_tokens": 106087,
+        "cache_read_input_tokens": 76117405,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307369
+      "peak_context_tokens": 406223
     }
   ],
   "log": {
-    "sha256": "51340049ce4644c50927fceb78f60d3e096d6705f9a1789b3b5917b96207aa75",
-    "bytes": 29165679,
-    "lines": 22119,
+    "sha256": "08b7dd1795298c978aeb22424d14d0008edefbfc3a0b30422c942cd21a81cff6",
+    "bytes": 29998715,
+    "lines": 22950,
     "gzip_bytes": null,
-    "cutId": "36f910feec56d955bdfb3f3a0f4d9a04d7ea11a5cd93e9f2f33431f17e69566a",
+    "cutId": "379c1729f42c1724869834cdef36df8c4c3c0564eb8e64eeacc92f56a3e2104c",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -900,6 +901,14 @@
       "summary": "Merge the pairs comparison and bounded retries for moving sources",
       "body": "Keep the publication deadline fixed while allowing a short burst of journal or writer changes. Give the operator a read-only comparison at matching pins and separate any terminal warning from differences. The two changed test files passed all 26 selected quick cases. The retry guard matched, and the guide and test inventory checks passed. No grant, live service, or broader test run.",
       "log_sha256": "51340049ce4644c50927fceb78f60d3e096d6705f9a1789b3b5917b96207aa75"
+    },
+    {
+      "change_id": "tqonqwwllwywovystpunnklqrnlkzxnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume checked pairs history across follower restarts",
+      "body": "Keep selected immutable facts in an optional private table. Seal each append with the published board. A new child rechecks its journal and anchor, current owners, queues, writer and access before a board can be served. Missing or damaged state falls back to the full source read. Existing stores, grants and commands remain compatible. Synthetic upgrade and recovery checks passed. The quick series passed 230 of 231 targets and 212 saved cases. An unrelated rendering assertion still expects stale on the base and is addressed separately in 1f7c4bbdfe.",
+      "log_sha256": "08b7dd1795298c978aeb22424d14d0008edefbfc3a0b30422c942cd21a81cff6"
     }
   ],
   "logs": {
@@ -1458,6 +1467,15 @@
       "lines": 22119,
       "gzip_bytes": null,
       "cutId": "36f910feec56d955bdfb3f3a0f4d9a04d7ea11a5cd93e9f2f33431f17e69566a",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "08b7dd1795298c978aeb22424d14d0008edefbfc3a0b30422c942cd21a81cff6": {
+      "url": null,
+      "bytes": 29998715,
+      "lines": 22950,
+      "gzip_bytes": null,
+      "cutId": "379c1729f42c1724869834cdef36df8c4c3c0564eb8e64eeacc92f56a3e2104c",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

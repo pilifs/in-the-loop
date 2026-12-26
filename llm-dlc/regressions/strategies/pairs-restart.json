@@ -1,0 +1,32 @@
+{
+  "id": "pairs-restart",
+  "behavior": "Can a new pairs reader continue from a checked journal position?",
+  "paths": [
+    "factory/operational/pairs_checkpoint.py",
+    "factory/operational/pairs_capture.py",
+    "factory/operational/pairs_refresh.py",
+    "factory/operational/pairs.py"
+  ],
+  "blocker": "A board omits the selected events, the publication witness, journal file identities and the later ownership and writer observations. Its displayed fields cannot establish the order of checks or the commit boundary.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The prefix belongs to the same permitted publication and extends only with the commit of a checked board.",
+      "tests": [
+        "factory/operational/test_pairs_store.py::Publication.test_checkpoint_is_optional_bound_to_its_publication_and_appended_atomically"
+      ],
+      "reason": "Only SQLite and the independent witness can show which chunks survive a failed swap and whether the old state is reusable.",
+      "alternative": "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board",
+      "shrink": "Use one temporary database and an anonymous file. Fail the publication after writing its new chunk and inspect the old rows and witness."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A restarted child requests just the suffix, checks the original anchor and recomputes mutable evidence. A damaged prefix triggers a complete read.",
+      "tests": [
+        "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board"
+      ],
+      "reason": "An invented journal exposes every requested offset and controls independent changes to the writer and owner. This cannot measure a live publication deadline.",
+      "alternative": "factory/operational/test_pairs_board.py::Mapping.test_suffix_matches_full_history_with_new_events_and_same_sequence_changes"
+    }
+  ]
+}
