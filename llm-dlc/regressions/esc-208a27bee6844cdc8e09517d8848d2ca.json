@@ -1,0 +1,39 @@
+{
+  "id": "esc-208a27bee6844cdc8e09517d8848d2ca",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory Pairs briefing contract",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/vectors.json"
+  ],
+  "head": "07c9c760f90e398961a89d5e9c1293650869ede8",
+  "fix": "b9c607a6b65a698a08f644d5dc91d8980e92414f",
+  "originalRun": "mat-8",
+  "detectingRun": "mat-8",
+  "symptom": "A populated partial document with no headline and only current rows passed without identifying any missing evidence.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#a-partial-view-without-a-gap",
+  "strategy": "pairs-briefing-contract",
+  "expected": "A populated partial view must identify an unknown row.",
+  "invariant": "Incomplete coverage cannot be mistaken for a complete set of current claims.",
+  "cause": "The checker suppressed headline and refresh on partial coverage but never required a visible gap.",
+  "miss": "missing scenario",
+  "whyMissed": "Every partial example already contained an unknown row or lacked the roster.",
+  "lesson": "Remove the identifying gap while keeping all displayed claims current.",
+  "owner": "Factory Pairs briefing",
+  "next": "Keep this negative case and its independent control in the portable release checks.",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_briefing.py::Briefing.test_a_partial_briefing_must_explain_the_missing_evidence",
+      "strategy": "unit",
+      "claim": "A populated partial view must identify an unknown row.",
+      "control": "A missing roster still allows empty arrays under partial coverage.",
+      "reason": "Remove the identifying gap while keeping all displayed claims current.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#a-partial-view-without-a-gap"
+      }
+    }
+  ]
+}

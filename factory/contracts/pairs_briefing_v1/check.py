@@ -286,8 +286,11 @@ def follows(old, new):
         before = index(old["subjects"])
         for s in new["subjects"]:
             was = before.get(s["id"])
-            if was and s["earlier"] is not None and was["reviewedAtMs"] == s["reviewedAtMs"]:
-                require(s["earlier"] in (was["summary"], was["earlier"]))
+            if was and s["earlier"] is not None:
+                # An omitted assignment reason cannot make an old owner's words portable.
+                require(was["type"] == s["type"] and index(was["seats"]) == index(s["seats"]))
+                if was["reviewedAtMs"] == s["reviewedAtMs"]:
+                    require(s["earlier"] in (was["summary"], was["earlier"]))
 
 
 def inventory(folder, expected=None):
@@ -408,6 +411,13 @@ def boundaries(values):
     follows(view, changed)
     changed["subjects"][0]["earlier"] = "The label samples are complete."
     refused(follows, view, changed)
+    replacement = copy.deepcopy(values["06-linked-change"])
+    replacement["selectionRevision"] = values["owner-replaced"]["selectionRevision"]
+    replacement["subjects"][0]["seats"][1]["id"] = f"{888:032x}"
+    validate("briefing", encode(replacement))
+    refused(follows, view, replacement)
+    replacement["subjects"][0]["earlier"] = None
+    follows(view, replacement)
     spoken = copy.deepcopy(view)
     spoken["items"][2]["body"] = "At 19:39 it had 1.6 of 2 pages."
     validate("briefing", encode(spoken))

@@ -1,0 +1,39 @@
+{
+  "id": "esc-b7b06dae5de049e284bb61edf0ee946b",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory Pairs briefing contract",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/vectors.json"
+  ],
+  "head": "07c9c760f90e398961a89d5e9c1293650869ede8",
+  "fix": "b9c607a6b65a698a08f644d5dc91d8980e92414f",
+  "originalRun": "mat-8",
+  "detectingRun": "mat-8",
+  "symptom": "Two reports with the same kind, subject and seat but different times counted as two reasons. Repeated reports could exhaust the display limit.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#repeated-reasons",
+  "strategy": "pairs-briefing-contract",
+  "expected": "A repeated reason with a different timestamp is still a duplicate.",
+  "invariant": "One source and seat consume at most one slot for each reason kind.",
+  "cause": "Object uniqueness included the timestamp.",
+  "miss": "missing scenario",
+  "whyMissed": "The first duplicate case repeated the timestamp as well.",
+  "lesson": "Vary only the time, then only the kind.",
+  "owner": "Factory Pairs briefing",
+  "next": "Keep this negative case and its independent control in the portable release checks.",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_briefing.py::Briefing.test_a_repeated_report_keeps_one_reason_with_the_latest_time",
+      "strategy": "unit",
+      "claim": "A repeated reason with a different timestamp is still a duplicate.",
+      "control": "Changing the kind to writer keeps two distinct reasons.",
+      "reason": "Vary only the time, then only the kind.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#repeated-reasons"
+      }
+    }
+  ]
+}

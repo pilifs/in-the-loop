@@ -17,7 +17,7 @@ from factory.operational.test_pairs_wire import check_bundle
 from factory.services import pairs_provider
 
 BUNDLE = ROOT / "factory/contracts/pairs_briefing_v1"
-PIN = "18117d2f3578c16f9c0f7d8a2e918e06305eefafb0a6fd90ebd930360529717c"
+PIN = "d7f10507d61e03eb3df354bfda7830d1ab7ce3456bbf4486648dbe760997c463"
 
 
 @cache
@@ -103,8 +103,6 @@ class Briefing(unittest.TestCase):
             self.assertEqual(sample(name)["subjects"][0]["earlier"], first, name)
         # A source that can't be read is visible even when every pair is up to date.
         self.assertEqual([s["freshness"] for s in sample("source-missing")["subjects"]], ["current"]*3 + ["unknown"])
-        silent = dict(base, coverage="partial", canRefresh=False, items=[])
-        self.assertRaises(ValueError, checker()["validate"], "briefing", checker()["encode"](silent), status=200)
         for name in ("no-advisor", "missing-owner", "withdrawn-group", "during-review", "expired-metric"):
             doc = sample(name)
             for row in doc["subjects"] + doc["items"]:
@@ -115,3 +113,38 @@ class Briefing(unittest.TestCase):
         self.assertEqual(sample("no-pairs")["coverage"], "complete")
         self.assertEqual(sample("heartbeat")["subjects"], base["subjects"])
         self.assertEqual(sample("dependency-removed")["items"][1], sample("after-removal")["items"][1])
+
+    # guards: esc-208a27bee6844cdc8e09517d8848d2ca
+    def test_a_partial_briefing_must_explain_the_missing_evidence(self):
+        ref = checker()
+        missing = dict(sample("01-briefing"), coverage="partial", canRefresh=False, items=[])
+        self.assertRaises(ValueError, ref["validate"], "briefing", ref["encode"](missing))
+        empty = sample("missing-roster")
+        self.assertEqual(ref["validate"]("briefing", ref["encode"](empty)), empty)
+
+    # guards: esc-16fa24637aab4e378760a512f0acec7e
+    def test_a_report_cannot_be_newer_than_its_evidence_clock(self):
+        ref = checker()
+        doc = sample("06-linked-change")
+        row = doc["subjects"][0]
+        ref["validate"]("briefing", ref["encode"](doc))
+        row["reasons"][0]["atMs"] = row["evidenceAtMs"] + 1
+        self.assertRaises(ValueError, ref["validate"], "briefing", ref["encode"](doc))
+
+    # guards: esc-b7b06dae5de049e284bb61edf0ee946b
+    def test_a_repeated_report_keeps_one_reason_with_the_latest_time(self):
+        ref = checker()
+        doc = sample("06-linked-change")
+        reasons = doc["subjects"][0]["reasons"]
+        reasons.append(dict(reasons[0], atMs=reasons[0]["atMs"]-1))
+        self.assertRaises(ValueError, ref["validate"], "briefing", ref["encode"](doc))
+        reasons[-1]["kind"] = "writer"
+        ref["validate"]("briefing", ref["encode"](doc))
+
+    # guards: esc-332e94e3147b4549a522ee93bbfac043
+    def test_a_vector_can_replace_a_single_array_member(self):
+        vectors = json.loads((BUNDLE / "vectors.json").read_bytes())
+        vectors.update(mutations=[dict(base="02-refresh-selected", path=["targets", "0"], value="invalid")],
+                       comparisons=[])
+        values = checker()["examples"](vectors)
+        self.assertEqual(values["02-refresh-selected"], sample("02-refresh-selected"))

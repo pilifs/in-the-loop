@@ -104,9 +104,11 @@ list cannot prove rejection. Never infer cancellation from a timeout.
   32-byte values encoded as 64 lowercase hex digits. Reserve the all-zero test
   pattern exclusively for offline checks. Reject it at any future live boundary.
   A proof has one atomic use within 60 seconds. The session ends within two hours.
-  Nothing on the wire tells a poll from a person. The authority therefore enforces only
-  that end. The viewer measures 30 minutes without operator input in the tab and then
-  deletes the session. A stolen session lasts until its end or its revocation.
+  The authority also expires it 30 minutes after pairing or the last newly accepted
+  review request, whichever is later. Polls, repeats and errors cannot extend it.
+  The viewer clears the tab after 30 minutes without operator input. The wire cannot
+  distinguish reading from background polls. Even an attentive read-only user must
+  therefore pair again after 30 minutes. Neither timer protects a compromised tab.
 - Only the ordered capabilities `[briefing.read]` and
   `[briefing.read, briefing.refresh]` exist. Require read for the document and
   receipts, and both for submission. An interpreter requires a separate binding.
@@ -128,10 +130,9 @@ list cannot prove rejection. Never infer cancellation from a timeout.
   or explicitly accept which programs are trusted. If the intended isolation cannot
   be demonstrated, stay offline. No current permit, standing list, signing authority
   or exception for kept cases is sufficient.
-- Without that boundary assume that every program under the account can read an open
-  briefing, take over its session and ask for one review after another. This is the
-  most it may ever gain. So a briefing holds nothing that such a program may not see,
-  and a review can only cost its bounded time and return text. Never show a proof in a
+- Under a shared account assume that another program could read an open briefing,
+  take over a session and consume its entire review budget. A compromised broker or
+  interpreter could do more. Limit both separately. Never display a proof in a
   terminal or session that another program records. A recorded proof can reach a log.
 
 ## What a briefing means
@@ -221,7 +222,9 @@ The reason time is the observed arrival or expiry, null if unavailable. Use only
 fixed vocabulary in the schema. Include the relevant subject directly when a change
 travels through several edges. Use a gap when its identity cannot be established.
 Kind, subject and seat occur once together, with the latest time. If more than eight
-remain, keep the newest. Eight reasons may therefore be incomplete. Except for age, no
+remain, retain required gap, group and assignment warnings before the newest others.
+When a required warning cannot fit, suppress the claim and report a gap. Eight reasons
+may therefore be incomplete. Except for age, no
 reason is later than the evidence time of its row.
 
 A noncurrent subject has unknown state, null summary and null waitingFor. A current
@@ -234,9 +237,12 @@ A pair at work reports often, so its row is changed most of the time. For such r
 `earlier` may repeat the last accepted summary, word for word, on a changed or aged
 subject. Show it only together with the review time and the reason, visibly apart from
 current text. Never derive a state, a count or a conclusion from it. It is null in every
-other case, after a change of owner or assignment, once its source is withdrawn, and
-whenever the producer's policy keeps it back. Items have no such field, because they
-hold recommendations and totals.
+other case, across a change of owner, assignment or seat binding, once its source is
+withdrawn, and whenever the producer's policy keeps it back. A viewer comparing two
+observations must check seat bindings even if no assignment reason survived. The
+producer independently establishes that the repeated text remains eligible. Only
+descriptive context may be repeated. Suppress old assessments of capacity, decisions,
+recommendations and totals. Items have no such field.
 
 **Text policy.** Names are approved display labels or neutral substitutes of at most
 48 ASCII letters, digits or hyphens, starting with a letter. Do not expose arbitrary
@@ -251,7 +257,9 @@ execute, grant, paste, send or sign. Render only as text. This deliberately narr
 grammar cannot establish authorship or detect arbitrary misleading instructions.
 The producer must independently approve the author, audience, wording, eligibility
 and expiry, withhold private evidence and remove withdrawn prose before disclosure.
-It checks each row by itself. One refused sentence costs its row, never the briefing.
+If only a sentence is unsuitable for display, suppress its row's claim and mark any
+affected rows uncertain. If permission or the safety of that separation is unclear,
+withhold the whole briefing. Reject a malformed response in full.
 Never turn text into links, instructions to a model or actionable controls.
 
 ## One review intent
@@ -298,7 +306,8 @@ failure cannot be reported as success.
 | superseded | Its owner, assignment, interpreter or epoch was replaced. |
 
 A rotated epoch ends an outstanding request as superseded before the new epoch serves.
-A busy refusal therefore always has a receipt in the list of the same operator and epoch.
+A busy refusal does not confer access to another operator's receipt. Only an authorized
+receipt in the same scope and epoch may explain it.
 
 A `pairs.refresh-list/1` is a separately timed read for one authorized operator, scope
 and epoch. Return the active receipt if present and at least the last terminal one if
