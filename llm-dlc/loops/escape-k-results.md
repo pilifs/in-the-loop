@@ -3,8 +3,14 @@
 SPY and sp-r · spy-10 · 26 December 2026 · starting revision `767597632e2dd52a4110a8cd5a73423aba37821b`
 
 This round checked whether the tests around setup and test evidence notice the faults that they are there for.
-It changes tests and records only, no product code. Everything ran on made-up repositories in temporary folders,
-under `lib/tools/experiment.py`. A comparison runs today's test against the code of the named revision.
+
+- Each of the six cases below has a quick test that fails on the code before its repair.
+- Two new defects are [still open](#still-open). A test report less than two seconds old counts for the next step too, and the
+  user can be asked to allow a source that the request doesn't name.
+- Only tests and records changed, no product code.
+
+The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
+in temporary folders, under `lib/tools/experiment.py`.
 
 ## First pin of a shallow mirror
 
@@ -175,3 +181,31 @@ operation from the file in this checkout and don't check that it is the one the 
 | Holds another operation | The one in **that** operation |
 
 `resolve` does check the key. It writes no job in the last case and says why.
+
+## Planted faults
+
+Each fault went alone into a copy of the code. The last column has the quick tests that the starting revision had for the same files.
+
+| Part | Faults | Noticed by today's guard | Noticed by the quick tests from before |
+|---|---|---|---|
+| First pin of a shallow mirror | 9 | 9 | 6 |
+| Setup wait, guard unchanged | 5 | 5 | 5 |
+| Reports of a step | 8 | 8 | 2 |
+| Home of a release match | 9 | 9 | 1 |
+| Admission of a request | 14 | 14 | 2 |
+| Two resolutions at once | 4 | 4 | 0 |
+
+C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were seen again after a handoff.
+
+## Still open
+
+| What | Owner | Record |
+|---|---|---|
+| A report less than two seconds old counts for the next step | Job runner maintainer | [esc-4a42201c1312459b89f34985792f679c](../regressions/esc-4a42201c1312459b89f34985792f679c.json) |
+| The user is asked for the source of another operation | Job runner maintainer | [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json) |
+| A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
+| A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
+| Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
+
+The slower tests did not run in this round. One exception was a mistake: the old test of the shallow mirror was started three times by its
+name, 0.3 s each, to see where its time went. No product was fetched, and no run or job was started.

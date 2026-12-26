@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:29:22.746Z",
-  "duration_seconds": 416979,
+  "ended": "2026-12-26T16:33:14.081Z",
+  "duration_seconds": 417211,
   "stats": {
     "turns": 127,
-    "api_calls": 3609,
-    "tool_calls": 5642,
-    "tool_errors": 75,
+    "api_calls": 3614,
+    "tool_calls": 5647,
+    "tool_errors": 76,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7448,
-      "output_tokens": 8007824,
-      "cache_read_input_tokens": 1212915386,
-      "cache_creation_input_tokens": 24611353
+      "input_tokens": 7458,
+      "output_tokens": 8014262,
+      "cache_read_input_tokens": 1214854201,
+      "cache_creation_input_tokens": 24620798
     }
   },
   "tools": {
-    "Bash": 5469,
+    "Bash": 5474,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:29:22.746Z",
+      "ended": "2026-12-26T16:33:14.081Z",
       "turns": 0,
-      "api_calls": 84,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 170,
-        "output_tokens": 118326,
-        "cache_read_input_tokens": 21561738,
-        "cache_creation_input_tokens": 363017
+        "input_tokens": 180,
+        "output_tokens": 124764,
+        "cache_read_input_tokens": 23500553,
+        "cache_creation_input_tokens": 372462
       },
-      "peak_context_tokens": 384568
+      "peak_context_tokens": 394013
     }
   ],
   "log": {
-    "sha256": "7439632963d9f1c8061132d0b5e095700cb4aeff368022b5da77736d44738e83",
-    "bytes": 52093092,
-    "lines": 43546,
+    "sha256": "02198b6a8483491c05bd6e21e631e873e146bedc7638a58e9753235561c3898f",
+    "bytes": 52128473,
+    "lines": 43583,
     "gzip_bytes": null,
-    "cutId": "93c4856780bdd674680f429c9b0d303a21979789a6c0bde5a55fdc526ba05a62",
+    "cutId": "5e2fb23a504b61675f2fbeb902acfff97b321783f5ed319e3715d8689dc31f75",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3180,6 +3180,14 @@
       "summary": "Compare what resolve says with the jobs that it really wrote",
       "body": "The admission tests read the command's answer into a table with one entry for each request. A job that was written and also reported as skipped was lost there, and so was a second job in one look. The tests now also compare the answer with the job files that appeared, and expect one answer to each request. Four planted faults of this kind went unnoticed before and are noticed now. All fourteen are.\n\nThe strategy's claim is exact now too. The committed operation is admitted if this checkout holds the same one or none. Another one in its place is refused, and so is a request that was committed nowhere. The commit that added these tests said it as if the committed operation were admitted in every case.\n\nThe reviewer found this. The tests still fail on the code before each repair. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7439632963d9f1c8061132d0b5e095700cb4aeff368022b5da77736d44738e83"
+    },
+    {
+      "change_id": "rxsuvmqovtvztvlkrtvoosyrnlwpwrmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count the planted faults that the setup and evidence tests notice",
+      "body": "The results page of this round gets its last two sections. Forty-nine faults were planted one at a time in a copy of the code, and today's guards notice all of them. In the five parts whose tests changed there are 44 of them, and the quick tests from before noticed 11.\n\nThe other section lists what stays open, with its owner and record: two defects found in this round, two confirmations that only a real setup can give, and two slower tests that did not run.\n\nOnly words changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "02198b6a8483491c05bd6e21e631e873e146bedc7638a58e9753235561c3898f"
     }
   ],
   "logs": {
@@ -5025,6 +5033,15 @@
       "lines": 43546,
       "gzip_bytes": null,
       "cutId": "93c4856780bdd674680f429c9b0d303a21979789a6c0bde5a55fdc526ba05a62",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "02198b6a8483491c05bd6e21e631e873e146bedc7638a58e9753235561c3898f": {
+      "url": null,
+      "bytes": 52128473,
+      "lines": 43583,
+      "gzip_bytes": null,
+      "cutId": "5e2fb23a504b61675f2fbeb902acfff97b321783f5ed319e3715d8689dc31f75",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
