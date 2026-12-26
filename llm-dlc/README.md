@@ -595,14 +595,14 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-25 00:41 UTC | [b849930f-3079-4855-858d-d433ad6435d3](traces/b849930f-3079-4855-858d-d433ad6435d3/summary.md) | 22 | 46 | open |
 | 2026-12-25 00:41 UTC | [01a2aa9f-e107-74b2-ab0a-99cace6d752d](traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 19 | 41 | open |
 | 2026-12-24 21:48 UTC | [Tmux agent monitor findings review](traces/b5d66f34-18d6-4ccb-8bbc-f4298dc10098/summary.md) | 45 | 23 | open |
-| 2026-12-24 21:23 UTC | [01a2a8d5-c35d-7de3-b70a-473147fa2ad2](traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 25 | 78 | open |
+| 2026-12-24 21:23 UTC | [01a2a8d5-c35d-7de3-b70a-473147fa2ad2](traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 27 | 83 | open |
 | 2026-12-24 20:30 UTC | [9cb58e2d-c06e-46b0-a57b-ebfb23417a2d](traces/9cb58e2d-c06e-46b0-a57b-ebfb23417a2d/summary.md) | 11 | 8 | open |
 | 2026-12-24 18:57 UTC | [Slow timing tests report](traces/564572ed-bc31-4967-9e96-f5789b319ca4/summary.md) | 25 | 13 | open |
 | 2026-12-24 18:46 UTC | [OCO main:29 OpenCode/Pi workers](traces/76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 82 | 60 | open |
 | 2026-12-24 18:43 UTC | [e3dfa478-9fee-4256-a6ed-3edc9f11baf3](traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | 29 | 54 | open |
 | 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](traces/01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 26 | 60 | open |
 | 2026-12-24 17:32 UTC | [SET-T proof job disk usage](traces/9885799a-bf32-45b8-a611-a1121b983774/summary.md) | 85 | 34 | open |
-| 2026-12-24 17:31 UTC | [01a2a91b-323c-78b1-ae03-8e94c63bdd04](traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | 18 | 38 | open |
+| 2026-12-24 17:31 UTC | [01a2a91b-323c-78b1-ae03-8e94c63bdd04](traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | 18 | 40 | open |
 | 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 35 | 84 | open |
 | 2026-12-24 17:17 UTC | [01a2a90c-8470-7a90-bf95-8dc5b2a3afe2](traces/01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) | 23 | 36 | open |
 | 2026-12-24 17:09 UTC | [MAT-V materialized view strategy](traces/1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | 161 | 103 | open |
