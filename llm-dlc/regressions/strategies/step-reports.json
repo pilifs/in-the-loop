@@ -1,0 +1,30 @@
+{
+  "id": "step-reports",
+  "behavior": "Which reports show the tests that a step ran?",
+  "paths": [
+    "jobs/pipeline.py",
+    "jobs/evidence.py"
+  ],
+  "blocker": "The rule compares the times of real files with the time that the step loop hands on. A saved answer would assume both.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Each of two steps that look in the same place is held to its own reports. One with exactly the start's time belongs to the step that starts then.",
+      "tests": [
+        "jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it"
+      ],
+      "reason": "The runner's own loop chooses the time, on a clock that the test sets. Without named tests it checks a report 3 seconds old, because the margin of two is still open.",
+      "alternative": "jobs/test_evidence.py::WhichTestsExecuted.test_a_report_that_was_there_before_the_step_began_is_not_tests_the_step_ran"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Neither an older report nor a run without tests keeps a promise.",
+      "tests": [
+        "jobs/test_evidence.py::WhichTestsExecuted.test_a_report_that_was_there_before_the_step_began_is_not_tests_the_step_ran",
+        "jobs/test_evidence.py::WhichTestsExecuted.test_a_step_that_ran_no_test_has_not_kept_its_promise_whatever_it_exited_with"
+      ],
+      "reason": "The test brings the time itself, so it can't show which one the runner takes.",
+      "alternative": "jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it"
+    }
+  ]
+}

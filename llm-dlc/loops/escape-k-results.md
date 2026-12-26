@@ -38,3 +38,41 @@ only Claude Code passes them on. The guard
 
 A made-up marker can't show that a real client leaves one. That stays open in the
 [record](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) for the next setup with Codex or Antigravity.
+
+## Which reports count for a step
+
+C8 of the [28 November review](in-the-loop-generic-jobs-pipeline-brief-results.md#the-review-of-2026-11-28-what-three-fresh-readers-found):
+a step kept its promise with tests that an earlier step had run. The tests since then give the reader a time of their own,
+so they can't show which time the runner takes.
+
+`jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it` sends two steps through
+the runner's own loop. Both look for reports in the same folders, on a clock that the test sets.
+
+| Code | First step's report, 3 s old | The same, 0.125 s old, tests named |
+|---|---|---|
+| `f6975038c1ee`, 28 November, before the fix | Counted for the second step | Counted for the second step |
+| `fcc0f945fc11`, the fix | Left out | Counted for the second step |
+| `835e798a2944`, 10 December | Left out | Left out |
+| Today | Left out | Left out |
+
+The second step's own report counts once, even if two patterns find it. A step that promises no test passes without one.
+
+**A tie goes to the step that starts.** The runner reads the clock after one step has ended and before the next one starts.
+So a report with exactly that time is the next step's own.
+
+## A report less than two seconds old
+
+This is open and recorded as [esc-4a42201c1312459b89f34985792f679c](../regressions/esc-4a42201c1312459b89f34985792f679c.json).
+Unless a promise names its tests, the runner takes two seconds off the step's start. The [guide](../../jobs/README.md) says that
+only reports since the start count. Four made-up pairs of steps on `767597632e2d`, the second right after the first:
+
+| Second step | Outcome |
+|---|---|
+| Writes no report | **Passed**, with the first step's test |
+| Writes its own report | Passed, with **both** steps' tests |
+| Writes no report, and the first one's is 2.2 s old | Failed, no test |
+| Writes no report, and names its tests | Failed, no test |
+
+No result in this repository is affected. Of 433 steps that were counted by their reports, 96 came after another such step
+of the same job, always with reports in another folder. This machine doesn't need the margin either. Of 20,000 files that were
+written right after the clock was read, four had an earlier time, by less than a millisecond.

@@ -1,0 +1,32 @@
+{
+  "id": "esc-4a42201c1312459b89f34985792f679c",
+  "strategy": "step-reports",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Job test evidence",
+  "paths": [
+    "jobs/pipeline.py",
+    "jobs/evidence.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::Runner.run_steps",
+    "jobs/evidence.py::from_reports"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-10",
+  "head": "767597632e2dd52a4110a8cd5a73423aba37821b",
+  "expected": "A step that ran no test fails its promise, however recently the step before it wrote a report.",
+  "symptom": "A step that ran no test passed with a report that the step before it had written less than two seconds earlier. With a report of its own, both counted.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#a-report-less-than-two-seconds-old",
+  "invariant": "Only a report written since a step began can keep its promise.",
+  "cause": "The runner takes two seconds off a step's start unless the promise names its tests.",
+  "miss": "missing integration",
+  "whyMissed": "The reader's tests bring a time of their own. No test let the runner choose it for two steps in a row.",
+  "lesson": "Check a time limit through the caller that sets it, just inside and just outside.",
+  "guards": [],
+  "gap": "The margin is still there. This round changed no product code. The new test for two steps in a row leaves this case out and names this record.",
+  "owner": "Job runner maintainer",
+  "next": "Drop the margin, as for named tests. Then let the new test check a report 0.125 seconds old without names too.",
+  "settledBy": "A second step without a test fails, however fresh the first one's report is. Its own report with exactly the start's time still counts."
+}
