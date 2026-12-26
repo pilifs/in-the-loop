@@ -836,7 +836,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 
 ## Decided and closed
 
-### VF-NEW-class-table-entry-fold: The native checker refused a fresh class lookup table
+### VF-215: The native checker refused a fresh class lookup table
 
 - **Status**: closed for the pinned Temurin 21.0.13+9 image by the constructor check in [the class-table rule](../lib/src/bmc/class_tables.rs).
 - **Raised**: 2026-12-26 by LAB in lab-12 at `35a039f0d151`. SHA reproduced it at `cc0d4d0111d1` in the named test below. Both were local checks.
