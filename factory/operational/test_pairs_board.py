@@ -46,6 +46,51 @@ class Mapping(unittest.TestCase):
         for field in ("id", "incoming", "admitted"):
             self.assertEqual(after[field], before[field])
 
+    def test_the_same_receipt_survives_both_closure_orders(self):
+        line = evidence.writer(desk.authority(), [desk.REV])
+        accepted = show(line=line)
+        before, = accepted["rounds"]
+        original = {s["role"]: s["id"] for s in before["seats"]}
+        self.assertNotEqual(before["incoming"], before["admitted"])
+        for first, last in ((desk.W, desk.R), (desk.R, desk.W)):
+            with self.subTest(first=first.member):
+                close = Fact(5, "first", "PairHandoff", first.member, actor=first.owner, state="closed")
+                end = Fact(6, "last", "PairHandoff", last.member, actor=last.owner, state="closed")
+                one = show(close, bindings=(Binding(first.member, False), last), line=line, head="b"*64)
+                both = show(close, end, bindings=(Binding("w", False), Binding("r", False)), line=line, head="c"*64)
+                for board in (one, both):
+                    row, = board["rounds"]
+                    self.assertEqual((board["writerPin"], board["gaps"]), (accepted["writerPin"], []))
+                    self.assertEqual((row["integration"], row["review"]), ("accepted", "unknown"))
+                    for field in ("id", "incoming", "admitted"):
+                        self.assertEqual(row[field], before[field])
+                still, = one["rounds"]
+                self.assertFalse(still["closed"])
+                self.assertIs(still["baseReplaced"], False if last == desk.W else None)
+                survivor = original["worker" if last == desk.W else "reviewer"]
+                retired, = (s for s in still["seats"] if s["cleanup"] == "closed")
+                self.assertNotIn(retired["id"], original.values())
+                self.assertEqual([(a["reason"], a["seat"]) for a in still["actions"]], [("cleanup", survivor)])
+                done, = both["rounds"]
+                self.assertTrue(done["closed"])
+                self.assertIn(retired, done["seats"])
+                self.assertIsNone(done["baseReplaced"])
+                self.assertEqual(done["actions"], [])
+
+    def test_new_worker_does_not_inherit_a_closed_workers_receipt(self):
+        line = evidence.writer(desk.authority(), [desk.REV])
+        close = Fact(5, "closed", "PairHandoff", "w", actor="one", state="closed")
+        new = replace(desk.WORKER, seq=6, id="new", member="new", actor="three")
+        work = Fact(7, "work", "PairHandoff", "new", actor="three", state="working")
+        bindings = (Binding("w", False), desk.R, Binding("new", True, 1, "three"))
+        row, = show(close, new, work, bindings=bindings, line=line, head="d"*64)["rounds"]
+        previous, _, current = row["seats"]
+        self.assertEqual((previous["cleanup"], previous["progress"]), ("closed", "handoff"))
+        self.assertEqual((current["cleanup"], current["progress"], current["revision"]), ("open", "working", None))
+        self.assertEqual((row["review"], row["integration"]), ("no-current-handoff", "unreported"))
+        self.assertEqual((row["incoming"], row["admitted"]), (None, None))
+        self.assertEqual([(a["reason"], a["seat"]) for a in row["actions"]], [("observe", current["id"])])
+
     def test_equal_endpoints_and_historical_writer_gaps(self):
         equal = replace(PAIR, events=EVENTS[:2]+(replace(EVENTS[2], base=desk.REV),), seq=3)
         self.assertEqual(pairs_board.writer_inputs(equal), ([], [desk.REV]))
@@ -93,7 +138,8 @@ class Mapping(unittest.TestCase):
             return pairs_board.board(cut, desk.LINE_OUTSIDE, **INFO)["rounds"][0]
 
         for team, names in (("ink", ("INK", "in-r")), ("zip", ("zi-r", "ZIP")), ("mat", ("MAT", "ma-r")),
-                            ("age", ("AGE", "ad-r"))):
+                            ("age", ("AGE", "ad-r")), ("prf", ("PRF", "pr-r")), ("merge", ("pr-r", "PRF")),
+                            ("door", ("INK", "in-r")), ("ask", ("SET", "se-r"))):
             shown = row(team, team+"-123", *names)
             self.assertEqual(shown["label"], team+"-123")
             self.assertEqual(tuple(s["label"] for s in shown["seats"]), names)
@@ -106,6 +152,10 @@ class Mapping(unittest.TestCase):
             self.assertRegex(shown["label"], r"^round-[a-f0-9]{12}$")
             for seat in shown["seats"]:
                 self.assertRegex(seat["label"], r"^seat-[a-f0-9]{12}$")
+        other = row("door", "ink-1", "SET", "se-r")
+        self.assertRegex(other["label"], r"^round-[a-f0-9]{12}$")
+        for seat in other["seats"]:
+            self.assertRegex(seat["label"], r"^seat-[a-f0-9]{12}$")
         unknown = row("new", "new-1", "INK", "in-r")
         self.assertTrue(unknown["label"].startswith("round-"))
         self.assertTrue(all(s["label"].startswith("seat-") for s in unknown["seats"]))

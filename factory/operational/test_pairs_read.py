@@ -1,10 +1,13 @@
 """Refusal and recovery without a running producer, Git command or live source."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -13,8 +16,8 @@ from factory import ROOT, commands, run
 from factory.base.refs import BASE, encoded
 from factory.operational import database, pairs, pairs_policy as policy, pairs_read as guard, pairs_wire
 from factory.operational.test_pairs_store import SCOPE, no_disk
-from factory.operational.test_pairs_wire import example
-from factory.test_pairs_provider import SocketFixture
+from factory.operational.test_pairs_wire import example, reference, response
+from factory.test_pairs_provider import GET, SocketFixture, provider
 import held_results
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -98,6 +101,91 @@ class Access(SocketFixture, unittest.TestCase):
         with patch.object(pairs_wire, "CONTRACT", (ROOT / "factory/contracts/pairs_board_v1.sha256").read_text().split()[0]):
             self.allow()  # Permission for v1 doesn't cover v2.
         self.assertRaises(policy.Denied, self.publish)
+
+    def request(self, status):
+        self.assertEqual(GET.splitlines()[0], b"GET /v2/pairs HTTP/1.1")
+        client, server = socket.socketpair()
+        with client, server, patch.object(database, "writer") as writer:
+            client.settimeout(1)
+            client.sendall(GET)
+            code, body = provider._answer(server, lambda: guard.read(self.root), time.monotonic())
+            self.assertEqual(code, status)
+            provider._send(server, code, body)
+            server.shutdown(socket.SHUT_WR)
+            with client.makefile("rb") as f:
+                board = response(f.read())
+            self.assertEqual(board, commands.store.pairs().data)
+            writer.assert_not_called()
+        return board
+
+    def test_corruption_releases_every_snapshot_before_retry_or_response(self):
+        self.request(403)
+        self.allow()
+        self.request(503)
+        self.publish()
+        with database.writer(self.cfg, "local", False) as db, db:
+            db.execute("DELETE FROM pair_fragment")
+        opened = []
+        reader = database.reader
+
+        @contextmanager
+        def track(cfg):
+            with reader(cfg) as db:
+                opened.append(db)
+                try:
+                    yield db
+                finally:
+                    opened.remove(db)
+
+        def released(*args):
+            self.assertFalse(opened)
+            return unittest.mock.DEFAULT
+
+        with (patch.object(database, "reader", track), patch.object(guard.time, "sleep", side_effect=released) as wait,
+              patch.object(provider, "_send", wraps=provider._send, side_effect=released) as send):
+            self.request(503)
+            self.assertEqual((wait.call_count, send.call_count), (4, 1))
+
+    def test_the_v2_reader_keeps_the_reviewers_receipt_after_the_worker_closes(self):
+        from dataclasses import replace
+        from factory.operational.test_pairs_board import desk, evidence, show
+
+        def publish(doc):
+            with database.writer(self.cfg, "local", False) as db:
+                database.enable_pairs(db)
+                access = policy.permit(self.root, self.cfg)
+                epoch, version = pairs.next_version(db, self.cfg, access)
+                doc.update(scope=SCOPE, epoch=epoch, version=version)
+                pairs.publish(db, self.cfg, access, database.instance(db), pairs_wire.encode(doc))
+            self.assertEqual(self.request(200), doc)
+            return doc
+
+        self.allow()
+        line = evidence.writer(desk.authority(), [desk.REV])
+        first = publish(show(line=line))
+        next_board = publish(show(desk.status(5, state="closed"), bindings=(replace(desk.W, active=False), desk.R),
+                                  line=line, head="c"*64))
+        self.assertEqual(self.request(200), next_board)
+        self.assertEqual((next_board["version"], next_board["epoch"], next_board["writerPin"]),
+                         (first["version"] + 1, first["epoch"], first["writerPin"]))
+        self.assertNotEqual(first["workPin"], next_board["workPin"])
+        before, = first["rounds"]
+        after, = next_board["rounds"]
+        self.assertEqual((after["review"], after["baseReplaced"], after["gaps"]), ("unknown", None, []))
+        worker, reviewer = after["seats"]
+        self.assertNotEqual(worker["id"], before["seats"][0]["id"])
+        self.assertEqual(reviewer["id"], before["seats"][1]["id"])
+        self.assertEqual([(a["seat"], a["reason"]) for a in after["actions"]], [(reviewer["id"], "cleanup")])
+
+        def receipt(row):
+            return tuple(row[k] for k in ("id", "incoming", "integration", "admitted"))
+
+        self.assertTrue(before["admitted"])
+        self.assertEqual(receipt(after), receipt(before))
+        # A valid response can still be wrong for this particular history.
+        lost = dict(next_board, rounds=[dict(after, admitted=None)])
+        valid = reference()["validate"](json.dumps(lost).encode())
+        self.assertNotEqual(receipt(valid["rounds"][0]), receipt(before))
 
     @cost("tool")
     def test_v2_publications_reach_the_socket_and_command_with_the_same_evidence(self):
@@ -219,6 +307,33 @@ class Access(SocketFixture, unittest.TestCase):
         path.unlink()
         path.symlink_to("missing")
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
+
+    def test_guard_allows_one_second_but_no_longer(self):
+        self.allow()
+        raw = self.publish()
+        with patch.object(guard, "time") as clock:
+            clock.monotonic.side_effect = (0, 1, 0, 1.001)
+            self.assertEqual(guard.read(self.root), (200, raw))
+            self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
+
+    def test_failed_refresh_recovers_in_sequence_but_rollback_loses_the_epoch(self):
+        self.allow()
+        first = json.loads(self.publish())
+        before = self.enterContext(database.scratch())
+        with database.writer(self.cfg, "local", False) as db:
+            db.backup(before)
+            pairs.failed(db, self.cfg)
+        self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
+        raw = self.publish()
+        second = json.loads(raw)
+        self.assertEqual((second["epoch"], second["version"]), (first["epoch"], first["version"] + 1))
+        self.assertEqual(guard.read(self.root), (200, raw))
+        with database.writer(self.cfg, "local", False) as db:
+            before.backup(db)  # The witness still names the second publication.
+        self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
+        self.assertNotEqual(json.loads(self.publish())["epoch"], first["epoch"])
+        pairs.witness(self.cfg).unlink()
+        self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
 
     def test_no_stale_future_or_rebuilt_answer(self):
         self.allow()

@@ -7,7 +7,7 @@ test result, watcher status or client availability. The normal desk and writer d
 ## Before any live use
 
 This feature is off by default. Keep using invented data until both owners accept the
-[draft contract](../contracts/pairs_board_v2/README.md), an independent review is complete
+[Pairs v2 release](../contracts/README.md), an independent review is complete
 and the operator explicitly authorizes activation. Run the following checks from the
 integration checkout. They touch only the contract fixtures. The offline checker needs jsonschema 4.
 
@@ -48,12 +48,60 @@ record at every check. A repack makes it locate the record again.
 
 | Team | Participants | Team | Participants |
 |---|---|---|---|
-| age | AGE, ad-r, ag-r | mat | MAT, ma-r |
-| axe | AXE, ax-r | oco | OCO, oc-r |
-| ink | INK, in-r | set | SET, se-r |
-| jet | JET, je-r | sha | SHA, sh-r |
-| lab | LAB, la-r | spy | SPY, sp-r |
-| | | zip | ZIP, zi-r |
+| age | AGE, ad-r, ag-r | merge | PRF, pr-r |
+| ask | SET, se-r | oco | OCO, oc-r |
+| axe | AXE, ax-r | prf | PRF, pr-r |
+| door | INK, in-r | set | SET, se-r |
+| ink | INK, in-r | sha | SHA, sh-r |
+| jet | JET, je-r | spy | SPY, sp-r |
+| lab | LAB, la-r | zip | ZIP, zi-r |
+| mat | MAT, ma-r | | |
+
+## Rehearse with invented data
+
+The [test controller](../test_pairs_viewer.py) needs Linux, Git, curl, an existing ITL
+reader and the [v2 checker's dependencies](../contracts/README.md). Supply a private
+directory of synthetic JSON successes outside the contract. Each file starts with a
+distinct scene ID such as `S3-worker-closed.json`. Use S1 through S4 for a match, a
+writer-only acceptance, worker closure and both closures. R1–R5 and G1–G6 are optional
+independent cases. Other numbered stories can be supplied for the interactive trial.
+
+```sh
+python3 -B -m factory.test_pairs_viewer --scenes "$SCENES"
+python3 -B -m factory.test_pairs_viewer --scenes "$SCENES" --group R
+python3 -B -m factory.test_pairs_viewer --scenes "$SCENES" --group G
+```
+
+Each invocation makes an isolated Git installation, writer, work journal, state home and
+socket under a temporary home in `~/.cache/in-the-loop`. Only the fixture grant is used.
+The controller checks the real CLI and Unix socket against a stable publication and the
+pinned reader. It replaces the fixture scope, epoch, publication number and validity window
+at publication time. GET never advances a scene. The default trial checks both refusal
+states, a new epoch after regrant and a listener restart without permission. Each independent
+case gets a fresh epoch. The output lists socket milliseconds, source age in milliseconds
+(zero for refusals) and response bytes by state, plus publication delays and child costs.
+
+For a joint trial, add `--endpoint "$PRIVATE/new.json"` with a dedicated 0700 directory and
+an unused filename. The temporary file gives the viewer owner only the socket and synthetic
+scope. Keep these values out of reports. Use an isolated viewer on a free test port other
+than 4680. Start withheld. Type `allow` for unavailable, then one scene ID per line.
+Wait for a poll after each step. Use `fresh S3`, `deny`, `allow`, then `S3` to check clearing
+and recovery. Deny first, wait for clearing, stop the viewer and type `stop`. The controller
+refuses access before stopping the listener and removes its own trial. A failed comparison
+ends the trial. Start over with a new fixture. Never repair it with operational data.
+
+Run `python3 -B -m factory.test_pairs_viewer --capture` separately. It uses no scene files.
+It compares an empty and a populated work journal through the real capture child. A rebuild
+must retire the old observation. The controller checks a fresh epoch on capture and the first
+new publication from a foreground follower. The reported headroom subtracts 20 seconds
+and the time of the first observed replacement from the previous expiry. This is a lower bound
+because publication finished before the read. It measures startup. A steady-state interval requires two scheduled starts.
+
+A second synthetic listener occupies its own eight slots while the first reads and the
+ingester publishes. The trial reverses the two guards and checks each result. The same user
+can reach both sockets. A separate socket isolates capacity but cannot authenticate an
+application. The trial denies access, stops its own children and checks the direct terminal
+without a store. A change to the copied provider must require a Pairs follower restart.
 
 ## Authorize and start
 
