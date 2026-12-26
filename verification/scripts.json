@@ -7599,7 +7599,7 @@
     "factory/README.md",
     "itl/changes/2026/12/agent-command-review-857c897a4fb8b973.md"
    ],
-   "pagesCount": 56,
+   "pagesCount": 57,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -7608,7 +7608,7 @@
     "llm-dlc/loops/19-setup-hardening.md",
     "llm-dlc/loops/application-core.md"
    ],
-   "recordsCount": 53
+   "recordsCount": 54
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -10009,18 +10009,19 @@
   {
    "script": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/measure.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "projects",
    "jobs": 2,
    "lastJob": "20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba",
    "lastJobStatus": "passed",
    "lastWorkedAt": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae",
    "replayCheck": {
-    "kind": "job",
-    "by": "20261213-181923-cross-read-lz4-java-releases-and-pr-181-2c418aabf3ba",
-    "at": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae"
+    "kind": "test",
+    "by": "lib/tools/test_costs.py"
    },
-   "tests": [],
+   "tests": [
+    "lib/tools/test_costs.py"
+   ],
    "code": [
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py"
    ],
@@ -11929,9 +11930,9 @@
     "itl/changes/2026/12/itl-own-job-queue-6745117c7155af23.md",
     "itl/changes/2026/12/parallel-brief-handover-b11cf454a0f5f3fb.md",
     "itl/changes/2026/12/pipeline-fixture-base-ad7970033d13b727.md",
-    "itl/changes/2026/12/reported-worker-polls-bdf2ece329e3924c.md"
+    "itl/changes/2026/12/recover-interrupted-jobs-c65d9e1b1256e9d9.md"
    ],
-   "pagesCount": 20,
+   "pagesCount": 22,
    "records": [
     "llm-dlc/loops/build-orchestration.md",
     "llm-dlc/loops/example-targets.md",
@@ -11940,7 +11941,7 @@
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md"
    ],
-   "recordsCount": 11
+   "recordsCount": 12
   },
   {
    "script": "verification/test_workflow_replay.py",
