@@ -1,0 +1,30 @@
+{
+  "id": "pairs-compare",
+  "behavior": "Does the permitted pairs board account for the open editor rounds in terminal updates?",
+  "paths": [
+    "factory/commands/store.py",
+    "factory/operational/pairs_compare.py"
+  ],
+  "blocker": "The two views have no shared public recording. A saved board omits the private assignment identities and source positions needed to reconstruct the correspondence. Use invented facts for both projections.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Compare editor rounds only at both matching source pins. Report differences and keep terminal warnings distinct.",
+      "tests": [
+        "factory/operational/test_pairs_read.py::Access.test_compare_counts_open_editor_rounds_only_at_matching_positions"
+      ],
+      "reason": "One invented editor round and a separate advisor make the expected counts explicit. A terminal warning cannot erase the match. Fixed inputs cannot show a permission change during the read.",
+      "alternative": "factory/operational/test_pairs_read.py::Access.test_compare_checks_permission_and_the_publication_on_both_sides_of_the_terminal_read"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A refusal, expiry or changed publication cannot return counts from an earlier readable version.",
+      "tests": [
+        "factory/operational/test_pairs_read.py::Access.test_compare_checks_permission_and_the_publication_on_both_sides_of_the_terminal_read"
+      ],
+      "reason": "A stored decision cannot show whether the second read checked the live permit and version or whether a refused command consulted the journal.",
+      "alternative": "factory/operational/test_pairs_read.py::Access.test_compare_counts_open_editor_rounds_only_at_matching_positions",
+      "shrink": "Keep a temporary SQLite publication and grant. Supply the terminal answer directly and revoke or republish while the command is reading."
+    }
+  ]
+}

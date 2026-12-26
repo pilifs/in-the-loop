@@ -273,12 +273,27 @@ def result(job, *, history=False, after="first", limit=25, follow=False):
 
 
 @command("store compare")
-def compare(*, local=False, briefing=False):
+def compare(*, local=False, briefing=False, pairs=False):
     """Compare saved history with a fresh replay and a Git tree at the same position.
 
     Reads the full retained history into temporary memory. --local compares the last local observation
     against Factory at the same inputs and clock instead. --briefing compares the preview's text,
-    warning order and JSON to the live providers. Comparisons never advance the store."""
+    warning order and JSON to the live providers. --pairs compares the permitted board's open editor
+    rounds with pairs updates at matching source pins. It returns counts only. Comparisons never
+    advance the store."""
+    if pairs:
+        if briefing or local:
+            return answer({"state": "bad-query"})
+        from ..operational import pairs_compare
+        result = pairs_compare.read(ROOT)
+        state = result["state"]
+        lines = [f"Pairs comparison · {state}"]
+        if "matched" in result:
+            lines.append(f"Open editor rounds · {result['matched']} matched, {result['missing']} missing, "
+                         f"{result['extra']} extra, {result['different']} differ. Support only · {result['support_only']}")
+            if result["checks"]:
+                lines.append(f"Check {result['checks']} round(s) with python3 factory pairs updates.")
+        return Answer(lines, result, code=DONE if state == "agrees" else LATER)
     if briefing:
         if local:
             return answer({"state": "bad-query"})

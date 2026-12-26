@@ -293,18 +293,24 @@ class Mapping(unittest.TestCase):
                       for revisions in (pairs_board.rules.candidates(cut.events), asked))
         self.assertEqual((full, full["state"], len(full["rounds"])), (part, "complete", 11))
 
-    def test_a_same_sequence_change_during_the_writer_read_retries_once(self):
+    # guards: esc-7f15a4231695048b8cb01b44e0560e0f
+    def test_a_reading_starts_over_while_the_journal_or_the_line_moves_but_not_forever(self):
         def answer(head, first):
             status = dict(events=3, consumers=[], paused=False)
             pages = [dict(events=[], after=None) for _ in evidence.KINDS] if first else []
             return dict(head=head*64, seq=3, answers=[status, *pages])
         work = Mock()
-        moving = [answer("a", True), answer("b", False)]
-        work.ask.side_effect = moving + [answer("b", True), answer("b", False)]
-        cut, _ = pairs_capture.capture(work, desk.authority(), "fixture")
-        self.assertEqual(cut.head, "b"*64)
-        work.ask.side_effect = moving*2
-        self.assertRaises(ValueError, pairs_capture.capture, work, desk.authority(), "fixture")
+        ok, moved = desk.LINE_OUTSIDE, replace(desk.LINE_OUTSIDE, problem="writer-moved")
+        for ends, lines, problem, passes in (("a", [ok], "", 1), ("bbbba", [ok]*5, "", 5), ("bbbbb", [ok]*5, None, 5),
+                                             ("aaaaa", [moved]*4 + [ok], "", 5), ("aaaaa", [moved]*5, "writer-moved", 5)):
+            with self.subTest(ends=ends, problem=problem), patch.object(evidence, "writer", side_effect=lines) as writer:
+                work.ask.side_effect = [answer(*a) for end in ends for a in (("a", True), (end, False))]
+                if problem is None:
+                    self.assertRaises(ValueError, pairs_capture.capture, work, desk.authority(), "fixture")
+                else:
+                    cut, line = pairs_capture.capture(work, desk.authority(), "fixture")
+                    self.assertEqual((cut.head, line.problem), ("a"*64, problem))
+                self.assertEqual(writer.call_count, passes)
 
     def test_suffix_matches_full_history_with_new_events_and_same_sequence_changes(self):
         work, authority = Mock(), desk.authority()

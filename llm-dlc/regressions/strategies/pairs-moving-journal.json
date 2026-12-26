@@ -1,0 +1,19 @@
+{
+  "id": "pairs-moving-journal",
+  "behavior": "Does a reading survive ordinary appends to the journal it reads?",
+  "paths": [
+    "factory/operational/pairs_capture.py"
+  ],
+  "blocker": "A saved board doesn't contain the heads that a reading met, and the real journal may not be saved in a case.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A moved journal or line starts the reading over, at most four times.",
+      "tests": [
+        "factory/operational/test_pairs_board.py::Mapping.test_a_reading_starts_over_while_the_journal_or_the_line_moves_but_not_forever"
+      ],
+      "reason": "Chosen heads and writer answers reach both limits. The test cannot measure how often a real journal moves.",
+      "alternative": "factory/operational/test_pairs_board.py::Mapping.test_suffix_matches_full_history_with_new_events_and_same_sequence_changes"
+    }
+  ]
+}

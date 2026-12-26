@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T01:31:03.512Z",
-  "duration_seconds": 189607,
+  "ended": "2026-12-26T04:11:05.759Z",
+  "duration_seconds": 199209,
   "stats": {
-    "turns": 43,
-    "api_calls": 2641,
-    "tool_calls": 4532,
-    "tool_errors": 72,
+    "turns": 44,
+    "api_calls": 2781,
+    "tool_calls": 4801,
+    "tool_errors": 76,
     "compactions": 8,
     "peak_context_tokens": 550114,
     "usage": {
-      "input_tokens": 3991608,
-      "output_tokens": 824846,
-      "cache_read_input_tokens": 671476774,
+      "input_tokens": 4151245,
+      "output_tokens": 864738,
+      "cache_read_input_tokens": 703939994,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2277,
-    "Bash": 1917,
-    "apply_patch": 158,
+    "exec": 2410,
+    "Bash": 2044,
+    "apply_patch": 165,
     "followup_task": 71,
     "send_message": 68,
-    "spawn_agent": 25,
+    "spawn_agent": 27,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
@@ -75,6 +75,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/pairs.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_board.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_capture.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_compare.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_policy.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_read.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_refresh.py",
@@ -112,6 +113,8 @@
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
@@ -283,24 +286,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T01:31:03.512Z",
-      "turns": 2,
-      "api_calls": 103,
+      "ended": "2026-12-26T04:11:05.759Z",
+      "turns": 3,
+      "api_calls": 243,
       "usage": {
-        "input_tokens": 150442,
-        "output_tokens": 27191,
-        "cache_read_input_tokens": 9477189,
+        "input_tokens": 310079,
+        "output_tokens": 67083,
+        "cache_read_input_tokens": 41940409,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 151474
+      "peak_context_tokens": 307369
     }
   ],
   "log": {
-    "sha256": "ad43b43572e120956f844dc127e335269db5ca48d169981f703325cb016479fc",
-    "bytes": 27701574,
-    "lines": 21010,
+    "sha256": "51340049ce4644c50927fceb78f60d3e096d6705f9a1789b3b5917b96207aa75",
+    "bytes": 29165679,
+    "lines": 22119,
     "gzip_bytes": null,
-    "cutId": "b1d90cbf58191345de18a9130d8d46e56ab0bfc313dd9b0c5cca4e594f74e754",
+    "cutId": "36f910feec56d955bdfb3f3a0f4d9a04d7ea11a5cd93e9f2f33431f17e69566a",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -881,6 +884,22 @@
       "summary": "Verify reports after partial work against four past failures",
       "body": "Link VF-111 and VF-130 to the queued review and receipt tests, with distinct checks for a missing reason and a result from the wrong attempt. Exercise both busy follower paths independently and check that withdrawal preserves the previous page and cache entry. Record the historical comparisons and controls for all five existing tests. No product behavior or test tier changes. Quick run a6183f1bab524115bba4aa02b2a75472 passed 105 tests and 209 saved cases. Guide links, inventory and retired names passed.",
       "log_sha256": "ad43b43572e120956f844dc127e335269db5ca48d169981f703325cb016479fc"
+    },
+    {
+      "change_id": "ntrwtvukoxkskwtupowpuuwloqkltsyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare a permitted pairs board with current terminal updates",
+      "body": "Add a read-only operator check for open editor rounds. It checks both source positions, reports support-only rounds separately, and rechecks access and the publication after the terminal read. Only counts are returned. A terminal concern remains visible even when the shared facts agree. Nine selected quick tests in the changed test file passed, including the new synthetic comparisons and access transitions. Inventory and guide checks passed. Wider tests are deferred while proof-03 is pending.",
+      "log_sha256": "c261cf834d291d4babcd2f240f21afa4c6b7ab2aa48f051fb8a8d845df8dba06"
+    },
+    {
+      "change_id": "lyxpuprlxyxxwnvrnplmvznqomuxppzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the pairs comparison and bounded retries for moving sources",
+      "body": "Keep the publication deadline fixed while allowing a short burst of journal or writer changes. Give the operator a read-only comparison at matching pins and separate any terminal warning from differences. The two changed test files passed all 26 selected quick cases. The retry guard matched, and the guide and test inventory checks passed. No grant, live service, or broader test run.",
+      "log_sha256": "51340049ce4644c50927fceb78f60d3e096d6705f9a1789b3b5917b96207aa75"
     }
   ],
   "logs": {
@@ -1421,6 +1440,24 @@
       "lines": 21010,
       "gzip_bytes": null,
       "cutId": "b1d90cbf58191345de18a9130d8d46e56ab0bfc313dd9b0c5cca4e594f74e754",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "c261cf834d291d4babcd2f240f21afa4c6b7ab2aa48f051fb8a8d845df8dba06": {
+      "url": null,
+      "bytes": 29022303,
+      "lines": 21984,
+      "gzip_bytes": null,
+      "cutId": "d4f4bc4211f84dc7d3cc2afd657873b79e0ad9f56dbfdb00d01c5f1b6867548c",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "51340049ce4644c50927fceb78f60d3e096d6705f9a1789b3b5917b96207aa75": {
+      "url": null,
+      "bytes": 29165679,
+      "lines": 22119,
+      "gzip_bytes": null,
+      "cutId": "36f910feec56d955bdfb3f3a0f4d9a04d7ea11a5cd93e9f2f33431f17e69566a",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
