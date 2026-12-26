@@ -100,7 +100,9 @@ fn a_question_for_java_21_never_goes_unasked_without_a_word() {
     const ANSWER: &str = "JVMCONTRACT_TEST_ANSWER";
     if let Some(answer) = std::env::var_os(ANSWER) {
         // Started below, in the place of a test with a question.
-        if temurin_21::here(NAME) && classes_or_fail(true).is_some() {
+        if temurin_21::here(NAME) {
+            assert!(Path::new(&answer).parent().unwrap().is_dir(), "the question fails");
+            let Some(_) = classes_or_fail(true) else { return };
             std::fs::write(answer, "asked").unwrap();
         }
         return;
@@ -133,8 +135,8 @@ fn a_question_for_java_21_never_goes_unasked_without_a_word() {
         ("21 without javac", "missing", "0", false, needs),
         ("21 without javac", "missing", "1", true, skipped),
         ("21 that stops", "missing", "1", false, "there are no fixtures"),
-        // The question itself fails under the image, because its answer has no folder.
-        ("25", "whole", "no folder", false, "No such file or directory"),
+        // The question itself fails under the image, because its answer has no folder. No files are made before that.
+        ("25", "whole", "no folder", false, "the question fails"),
     ] {
         let case = format!("default {default}, home {home}, skip {skip}");
         let answer = scratch.path().join(if skip == "no folder" { "none/answer" } else { "answer" });
