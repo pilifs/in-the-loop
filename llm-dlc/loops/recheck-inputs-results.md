@@ -67,7 +67,11 @@ confirms that the files are there, so its resolution fetches and builds nothing.
 A row that gets a revision (`again.py manifest CREATED REVISION ROWS`, and the four other batches alike) now also
 gets `needs` with that readiness, `environment.network: none` and `JAVA_HOME` for JDK 25, as November's jobs had it.
 A row that is not released keeps its work, so it gets no new job. The two jobs of VF-002 (`again.py single`) get the
-same three words.
+same three words. They were jobs of the first format, which can't name a readiness, so `single` writes them in the
+second format, with their capabilities as labels and their outputs still not required.
+
+Only an example that pins JARs gets the step below. Example 307 compiles a slice of a commit, its scripts take no
+folder of JARs, and its steps stay as they were.
 
 A released row beside the route gets one more thing. Its scripts download their pinned JARs unless a folder has them
 by name, so its first step lays them there from the cache (`again.py jars NNN FOLDER`), and each script takes them
@@ -181,7 +185,7 @@ route call `again.py jars`, which `ffe23750de76` doesn't have. The other 79 read
 too, since `again.py run` and the example tools are unchanged, but one revision for all rows keeps one checker.
 
 - The checker is the same in both as long as `git diff --stat ffe23750de76 REVISION -- lib/src lib/Cargo.toml
-  lib/Cargo.lock lib/build.rs examples/tools lib/benchmark` prints nothing. On `fda46da0369d` it printed nothing.
+  lib/Cargo.lock lib/build.rs examples/tools lib/benchmark` prints nothing. On `fda46da0369d`, the head of `develop` on 26 December, it printed nothing.
 - No stored answer changes: the repair touches no receipt, no example and no file that `again.py run` compares.
   The check found each of the 192 route tasks of the ready rows on the claim and the bytes of its stored answer.
 - Rows 197 and 312 get a third job each. Row 313 keeps its failed job.
@@ -193,7 +197,8 @@ Only a real job shows that the runner lays the readiness and that a task then ge
 batch, on `ffe23750de76`, with the readiness and a first step that prints what the step finds. Its dry run is
 accepted. The queue adds the resolution of the readiness, which only looks for the files. The user releases it.
 
-## Not run
+## What ran, and what didn't
 
-- No job, no resolution, no checker run, no slow test and no proof-tier test.
-- The quick tests that the change reaches, and the replays.
+- **Ran:** the quick tests that the change reaches and the replays, on the round's head (the handoff names the
+  run), the check over all 108 rows and the two single jobs, and the planted faults above.
+- **Not run:** no job, no resolution, no checker run, no slow test and no proof-tier test.

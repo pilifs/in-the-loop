@@ -760,7 +760,9 @@ def beside(created: str, revision: str | None = None, portion: list[str] | None 
     where, out = HERE.relative_to(HERE.parents[2]), []
     for row in document["rows"]:
         said = row.get("override") or {}
-        if said.get("needs"):
+        # Only an example that pins JARs has scripts that take a folder of them: 307 compiles a slice of a commit instead.
+        pins = json.loads((ROOT / "examples" / row["vars"]["example"] / "target.json").read_text())["preparation"].get("artifacts")
+        if said.get("needs") and pins:
             folder = f"verification/.work-{row['row'][:3]}/{BESIDE}/jars"
             first = {"name": "the pinned JARs, from the cache", "run": f"python3 {where}/again.py {JARS} {row['row'][:3]} {folder}", "cwd": "."}
             row = {**row, "override": {**said, "steps": [first, *({**step, "run": f"{step['run']} --jars {folder}"} for step in said["steps"])]}}
@@ -1014,8 +1016,8 @@ def probe(job: dict, tasks: dict[str, dict | None] | None, example: str, seconds
             if (call["solver"] or "").startswith("bitwuzla") and not call["bitwuzla"]:
                 why.append(f"{SOLVER}={call['solver']} and no Bitwuzla library where the checker looks for it")
         if tasks is None:
-            for step in steps:
-                if f"again.py {JARS} " in next(s["run"] for s in job["steps"] if s.get("name") == step["name"]):
+            for spec, step in zip(job["steps"], steps, strict=True):
+                if f"again.py {JARS} " in spec["run"]:
                     if step["exit"] != 0:
                         why.append(f"step {step['name']!r} exited {step['exit']}: " + " | ".join(step["said"].strip().splitlines()[-3:])[-600:])
                 elif not step["calls"]:

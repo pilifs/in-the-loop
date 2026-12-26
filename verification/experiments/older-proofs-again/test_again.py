@@ -421,7 +421,8 @@ class Compare(unittest.TestCase):
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text(json.dumps(document))
             work = "verification/.work-123/recorded"
-            put("examples/123-sample/target.json", {"tasks": [{"id": "a", "besideRoute": {"job": "j1"}}, {"id": "b", "besideRoute": {"job": "new"}}, {"id": "c"}]})
+            sample = {"tasks": [{"id": "a", "besideRoute": {"job": "j1"}}, {"id": "b", "besideRoute": {"job": "new"}}, {"id": "c"}]}
+            put("examples/123-sample/target.json", {**sample, "preparation": {"artifacts": [{"revision": "fix", "url": "https://x/a-1.jar", "sha256": "0" * 64}]}})
             put("verification/jobs/j1.json", {"requires": ["java"], "resources": {"memory": "4G", "notes": "n"}, "outputs": [f"{work}/a/o.json", f"{work}/b/o.json"],
                                               "steps": [{"name": x, "run": f"python3 p/prove.py {x} --work {work}"} for x in "ab"]})
             put("verification/results/j1/result.json", {"sourceCommit": "old"})
@@ -434,6 +435,10 @@ class Compare(unittest.TestCase):
                     released, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
                 with patch.object(again, "declared", lambda batch, name: {}):  # a row that can't run on the inputs keeps its steps
                     listed, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
+                # An example that pins no JARs has scripts without --jars (307 compiles a slice): its steps stay, with the inputs.
+                put("examples/123-sample/target.json", {**sample, "preparation": {"route": "source-slice"}})
+                with patch.object(again, "declared", lambda batch, name: says):
+                    slice_, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
         fresh = f"verification/.work-123/{again.BESIDE}"
         self.assertEqual(row["override"], {"steps": [{"name": "a", "run": f"python3 p/prove.py a --work {fresh}"}], "outputs": [f"{fresh}/a/o.json"],
                                            "requires": ["java"], "resources": {"memory": "4G"}})
@@ -442,6 +447,7 @@ class Compare(unittest.TestCase):
                           {"name": "a", "run": f"python3 p/prove.py a --work {fresh} --jars {fresh}/jars"}])
         self.assertEqual((released["override"]["needs"], released["override"]["source"]), (says["needs"], {"revision": REVISION}))
         self.assertEqual((listed["override"]["steps"], "needs" in listed["override"]), (row["override"]["steps"], False))
+        self.assertEqual((slice_["override"]["steps"], slice_["override"]["needs"]), (row["override"]["steps"], says["needs"]))
 
     # guards: esc-9bf6183f0053486bad3b53e1a9b6d3e4
     def test_the_pinned_jars_come_from_the_cache_by_name_and_a_missing_one_fails_the_step(self):
