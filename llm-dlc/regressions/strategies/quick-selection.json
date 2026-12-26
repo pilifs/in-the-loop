@@ -11,7 +11,8 @@
       "strategy": "deterministic test",
       "claim": "A test that was quick once and is left out for three slow times gets a new time now and then, within one second for each run of a change. One that was never quick stays out.",
       "tests": [
-        "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out"
+        "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out",
+        "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_time_is_remembered_before_it_goes_and_damaged_entries_are_ignored"
       ],
       "reason": "One recorded run shows a single draw. The return takes several runs, and a truly slow test must stay out of all of them.",
       "alternative": "lib/tools/test_quick_tests.py::QuickTests.test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started"

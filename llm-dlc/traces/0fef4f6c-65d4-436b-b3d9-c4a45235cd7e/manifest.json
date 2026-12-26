@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T16:20:50.784Z",
-  "duration_seconds": 289444,
+  "ended": "2026-12-26T16:24:03.160Z",
+  "duration_seconds": 289637,
   "stats": {
     "turns": 86,
-    "api_calls": 1594,
-    "tool_calls": 2153,
+    "api_calls": 1599,
+    "tool_calls": 2159,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3352,
-      "output_tokens": 2508682,
-      "cache_read_input_tokens": 501564639,
-      "cache_creation_input_tokens": 8647682
+      "input_tokens": 3362,
+      "output_tokens": 2518094,
+      "cache_read_input_tokens": 503421777,
+      "cache_creation_input_tokens": 8662860
     }
   },
   "tools": {
-    "Bash": 2108,
+    "Bash": 2114,
     "TaskStop": 16,
     "ToolSearch": 11,
     "Read": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T16:20:50.784Z",
+      "ended": "2026-12-26T16:24:03.160Z",
       "turns": 2,
-      "api_calls": 82,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 170,
-        "output_tokens": 143048,
-        "cache_read_input_tokens": 18601046,
-        "cache_creation_input_tokens": 342451
+        "input_tokens": 180,
+        "output_tokens": 152460,
+        "cache_read_input_tokens": 20458184,
+        "cache_creation_input_tokens": 357629
       },
-      "peak_context_tokens": 364960
+      "peak_context_tokens": 380138
     }
   ],
   "log": {
-    "sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771",
-    "bytes": 18965212,
-    "lines": 17086,
+    "sha256": "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b",
+    "bytes": 19013848,
+    "lines": 17136,
     "gzip_bytes": null,
-    "cutId": "726f662760f7a9b79e7e8c30559065f0c085c77b7da900ba5d4537a9088e9ec7",
+    "cutId": "77f41392eb7acf719ca5e38dc33279c8603de569eea67de1f82869d4c7a97e29",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1631,6 +1631,14 @@
       "summary": "Name the final fix of the test selection in its escape record",
       "body": "The record named the commit before the last one, which still drew tests that were never quick.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771"
+    },
+    {
+      "change_id": "xsnppvntwppwrskkssmlvtoyrmlztpzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remember a quick time before it leaves the stored ones",
+      "body": "Three times are stored for each test. With one quick time followed by two slow ones, the next slow time pushed out the only quick one before anything had noted it, so the test was never drawn. la-r found this for the change from the old list. A save now takes in the stored times before it adds to them. Damaged entries in either file are ignored.\n\nThe new test fails on the version before, and three planted faults are noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b"
     }
   ],
   "logs": {
@@ -2963,6 +2971,15 @@
       "lines": 17086,
       "gzip_bytes": null,
       "cutId": "726f662760f7a9b79e7e8c30559065f0c085c77b7da900ba5d4537a9088e9ec7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b": {
+      "url": null,
+      "bytes": 19013848,
+      "lines": 17136,
+      "gzip_bytes": null,
+      "cutId": "77f41392eb7acf719ca5e38dc33279c8603de569eea67de1f82869d4c7a97e29",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -56,9 +56,10 @@ def times(path=TIMES):
 def quick_once(path=TIMES):
     """{test file: its tests that once took at most LIMIT}, as `save` remembers them beside the times"""
     try:
-        return {file: set(tests) for file, tests in json.loads(path.with_name("python-cases-once-quick.json").read_bytes()).items()}
-    except (OSError, ValueError, TypeError, AttributeError):
+        known = json.loads(path.with_name("python-cases-once-quick.json").read_bytes())
+    except (OSError, ValueError):
         return {}
+    return {file: {test for test in tests if isinstance(test, str)} for file, tests in known.items() if isinstance(tests, list)} if isinstance(known, dict) else {}
 
 
 def remember(found, path=TIMES):
@@ -80,19 +81,20 @@ def save(rows, path=TIMES):
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         known = times(path)
+        # Before the oldest times go. A new one is still there the next time.
+        remember({file: {test for test, took in tests.items() if min(took) <= LIMIT} for file, tests in known.items()}, path)
         for row in rows:
             old = known.get(row["target"], {})
             took = {test: [*old.get(test, []), new][-TRIES:] for test, new in seconds(row).items()}
             known[row["target"]] = {**old, **took} if row["leftOut"] else took  # a whole run also tells what is gone
         run_evidence.save(path, known)
-        remember({file: {test for test, took in tests.items() if min(took) <= LIMIT} for file, tests in known.items()}, path)
 
 
 def quick_in(folder):
     """The quick tests of one recorded run, {test file: tests}"""
     found = defaultdict(set)
     for attempt in folder.glob("*/attempt.json"):
-        with contextlib.suppress(OSError, ValueError, KeyError, TypeError):  # an old or unfinished one
+        with contextlib.suppress(OSError, ValueError, KeyError, TypeError, AttributeError):  # an old or unfinished one
             row = json.loads(attempt.read_bytes())
             if row["target"].endswith(".py") and row["complete"]:
                 found[row["target"]] |= {test for test, took in seconds(row).items() if took <= LIMIT}

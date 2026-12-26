@@ -88,6 +88,23 @@ class QuickTests(unittest.TestCase):
         for test in ("T.test_medium", "T.test_other"):  # now and then, and never both, as they share the second
             self.assertTrue(0 < ran[test] < runs / 5, ran)
 
+    # guards: esc-c31b58c80e764430acb5762472fd30e8
+    def test_a_quick_time_is_remembered_before_it_goes_and_damaged_entries_are_ignored(self):
+        times, once, runs = self.root / "times.json", self.root / "python-cases-once-quick.json", self.root / "runs"
+        times.write_text(json.dumps({"test_a.py": {"T.test_old": [0.024, 0.565, 0.611], "T.test_slow": [0.9, 0.8, 0.7]}}))  # from before it was remembered
+        once.write_text(json.dumps({"test_a.py": ["T.test_known", 1, None], "test_b.py": None}))
+        row = {"target": "test_a.py", "complete": True, "leftOut": True, "setup": {},
+               "cases": [{"name": f"m.T.{test}", "status": "passed", "seconds": seconds} for test, seconds in (("test_old", 0.48), ("test_slow", 0.75))]}
+        quick_tests.save([row], times)
+        self.assertEqual(quick_tests.times(times)["test_a.py"]["T.test_old"], [0.565, 0.611, 0.48])
+        self.assertEqual(quick_tests.quick_once(times), {"test_a.py": {"T.test_known", "T.test_old"}})
+        good = {**row, "cases": [{"name": "m.T.test_new", "status": "passed", "seconds": 0.1}]}
+        for number, attempt in enumerate((good, {**good, "target": None}, {**good, "setup": None}, {**good, "cases": [None]}, [])):
+            (runs / "run" / str(number)).mkdir(parents=True)
+            (runs / "run" / str(number) / "attempt.json").write_text(json.dumps(attempt))
+        with mock.patch.dict("os.environ", {"ITL_TEST_RUNS": str(runs)}):
+            self.assertEqual(quick_tests.learn(times), 3)
+
     def test_a_test_whose_own_text_changed_runs_however_slow_and_comments_do_not_count(self):
         (self.root / "tools").mkdir()
         (self.root / "tools/test_it.py").write_text(PARENT.replace("test_edited(self):\n        check(1)", "test_edited(self):\n        check(2)")

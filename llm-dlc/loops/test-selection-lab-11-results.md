@@ -41,6 +41,9 @@ python3 lib/tools/quick_tests.py
 
 It reads the recorded runs, took 11 seconds in a trial on a separate file, and changes no recorded time.
 
+Each run also takes in what the three stored times still show, before the oldest one goes. Without that, a test with one quick time and two slow
+ones would have been forgotten at its next slow time, as the review of an earlier version showed. Three faults planted there were noticed too.
+
 **How common it is.** At 16:05 UTC on 26 December 1,755 tests were left out. 489 of them had once taken at most 0.2 seconds
 here, 297 less than 0.1. Some have a new text since. All but 3 of the 489 have a least time under a second and can be drawn.
 In a quarter of an hour of that afternoon 158 tests went out that had been quick in one of the five runs before. Several sessions were
