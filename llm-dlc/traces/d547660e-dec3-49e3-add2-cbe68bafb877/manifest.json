@@ -12,34 +12,39 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-26T00:12:22Z",
-  "duration_seconds": 16881,
+  "ended": "2026-12-26T01:52:21Z",
+  "duration_seconds": 22880,
   "stats": {
-    "turns": 7,
-    "api_calls": 393,
-    "tool_calls": 735,
-    "tool_errors": 22,
+    "turns": 8,
+    "api_calls": 493,
+    "tool_calls": 888,
+    "tool_errors": 24,
     "compactions": 4,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 2645946,
-      "output_tokens": 520761,
-      "cache_read_input_tokens": 112775686,
+      "input_tokens": 3067113,
+      "output_tokens": 628802,
+      "cache_read_input_tokens": 143544988,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 357,
-    "Read": 269,
-    "manage_task": 71,
-    "Write": 21,
+    "Bash": 467,
+    "Read": 301,
+    "manage_task": 72,
+    "Write": 29,
     "update_steps": 11,
-    "Edit": 6
+    "Edit": 8
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/merge-1/reviewer/CheckJvm.java",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/Probes.java",
+    "~/.cache/in-the-loop/reports/merge-1/reviewer/audit5482/Audit5482.java",
+    "~/.cache/in-the-loop/reports/merge-1/reviewer/audit5482/run_audit5482.sh",
+    "~/.cache/in-the-loop/reports/merge-1/reviewer/audit5482/v1/Eq5482.java",
+    "~/.cache/in-the-loop/reports/merge-1/reviewer/audit5482/v2/Eq5482.java",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/run_probes.sh",
+    "~/.cache/in-the-loop/reports/merge-1/reviewer/run_table_b.sh",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/v1/PairTarget.java",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/v2/PairTarget.java",
     "~/.cache/in-the-loop/reports/prf-1-pr-r.md",
@@ -49,6 +54,8 @@
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-bits-review.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-early-hazards.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-independent-places-1-3.md",
+    "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-initializers-answer.md",
+    "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-one-by-one-review.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-runtime-answer.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/pr-r-independent-step1.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/prf2-early-findings.md",
@@ -119,24 +126,24 @@
     {
       "index": 4,
       "started": "2026-12-26T00:08:27Z",
-      "ended": "2026-12-26T00:12:22Z",
-      "turns": 0,
-      "api_calls": 15,
+      "ended": "2026-12-26T01:52:21Z",
+      "turns": 1,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 114604,
-        "output_tokens": 18541,
-        "cache_read_input_tokens": 839243,
+        "input_tokens": 535771,
+        "output_tokens": 126582,
+        "cache_read_input_tokens": 31608545,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 112424
+      "peak_context_tokens": 439393
     }
   ],
   "log": {
-    "sha256": "4ba48849e31f616207182785ca6d74f693cf76d48bcafa55fea6e8852b5cfbd3",
-    "bytes": 6112743,
-    "lines": 1205,
+    "sha256": "b8c6e32fb7494eef07535faff695f6f6d84f553ce874ff593c425afc3dc8216d",
+    "bytes": 6934576,
+    "lines": 1480,
     "gzip_bytes": null,
-    "cutId": "d5fe076fe4d5c651cddd17b4d6a12740a7e47e5924fef05f44d8d44267c7438d",
+    "cutId": "4262ab65c22332463a7d1629c3b477bf7749aabdc876115a3c8447c273d5aff9",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -197,6 +204,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "4ba48849e31f616207182785ca6d74f693cf76d48bcafa55fea6e8852b5cfbd3"
+    },
+    {
+      "change_id": "uzrytxqxkqqousmzskmpwssvrwzttuqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for proof-01-arithmetic",
+      "body": "Record the watcher’s progress on the single-agent run proof-01-arithmetic and its pre-landing review run proof-01-arithmetic-review and final pass proof-01-arithmetic-final before landing its work.",
+      "log_sha256": "b8c6e32fb7494eef07535faff695f6f6d84f553ce874ff593c425afc3dc8216d"
     }
   ],
   "logs": {
@@ -260,6 +275,15 @@
       "lines": 1205,
       "gzip_bytes": null,
       "cutId": "d5fe076fe4d5c651cddd17b4d6a12740a7e47e5924fef05f44d8d44267c7438d",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "b8c6e32fb7494eef07535faff695f6f6d84f553ce874ff593c425afc3dc8216d": {
+      "url": null,
+      "bytes": 6934576,
+      "lines": 1480,
+      "gzip_bytes": null,
+      "cutId": "4262ab65c22332463a7d1629c3b477bf7749aabdc876115a3c8447c273d5aff9",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }

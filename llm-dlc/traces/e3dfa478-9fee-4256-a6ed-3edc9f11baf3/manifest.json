@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-25T23:52:38Z",
-  "duration_seconds": 104971,
+  "ended": "2026-12-26T01:51:22Z",
+  "duration_seconds": 112095,
   "stats": {
-    "turns": 26,
-    "api_calls": 793,
-    "tool_calls": 1230,
-    "tool_errors": 40,
-    "compactions": 6,
+    "turns": 27,
+    "api_calls": 895,
+    "tool_calls": 1377,
+    "tool_errors": 44,
+    "compactions": 7,
     "peak_context_tokens": 510923,
     "usage": {
-      "input_tokens": 6477454,
-      "output_tokens": 917690,
-      "cache_read_input_tokens": 203412422,
+      "input_tokens": 7410416,
+      "output_tokens": 1035004,
+      "cache_read_input_tokens": 234388368,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 613,
-    "Read": 387,
-    "Edit": 82,
-    "update_steps": 67,
-    "manage_task": 43,
-    "Write": 32,
+    "Bash": 699,
+    "Read": 431,
+    "Edit": 84,
+    "update_steps": 75,
+    "manage_task": 47,
+    "Write": 35,
     "schedule": 6
   },
   "files_touched": [
@@ -46,6 +46,9 @@
     "~/.cache/in-the-loop/ax-r-review-tmp/probe_c3.py",
     "~/.cache/in-the-loop/ax-r-review-tmp/verify_final.py",
     "~/.cache/in-the-loop/reports/axe-1-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-2-ax-r-ack.txt",
+    "~/.cache/in-the-loop/reports/axe-2-ax-r-handoff-review.txt",
+    "~/.cache/in-the-loop/reports/axe-2-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-closeout-review-2026-12-24.md",
     "~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/ax-r-list-verdict-2026-12-25.txt",
     "~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/u33-known-review-2026-12-25.md",
@@ -198,24 +201,38 @@
     {
       "index": 6,
       "started": "2026-12-25T22:14:15Z",
-      "ended": "2026-12-25T23:52:38Z",
-      "turns": 1,
-      "api_calls": 184,
+      "ended": "2026-12-26T01:31:05Z",
+      "turns": 2,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 646420,
-        "output_tokens": 127561,
-        "cache_read_input_tokens": 50470980,
+        "input_tokens": 1252103,
+        "output_tokens": 153248,
+        "cache_read_input_tokens": 70455419,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 434917
+      "peak_context_tokens": 509178
+    },
+    {
+      "index": 7,
+      "started": "2026-12-26T01:31:05Z",
+      "ended": "2026-12-26T01:51:22Z",
+      "turns": 0,
+      "api_calls": 59,
+      "usage": {
+        "input_tokens": 327279,
+        "output_tokens": 91627,
+        "cache_read_input_tokens": 10991507,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 287554
     }
   ],
   "log": {
-    "sha256": "ea90a58b9b23e1f47202a3f06bb23335cffbed046836751742a722a9ccdf1b62",
-    "bytes": 7818129,
-    "lines": 2242,
+    "sha256": "cd70e7f77f2ca1fefdb0647afd337a9bebf910a0db394e2163287b5b52e0a8a5",
+    "bytes": 8676021,
+    "lines": 2518,
     "gzip_bytes": null,
-    "cutId": "1a4037cdc004d01af7ed65d94efcdd696a12559566456e499e0e06b0cb5e022e",
+    "cutId": "ce4dcf8efbf9bb51a9c30608a0558b122d5a1fed063f03046032a382134e8601",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -628,6 +645,14 @@
       "summary": "Name the fault records in the tests that guard them",
       "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ea90a58b9b23e1f47202a3f06bb23335cffbed046836751742a722a9ccdf1b62"
+    },
+    {
+      "change_id": "uzrytxqxkqqousmzskmpwssvrwzttuqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for proof-01-arithmetic",
+      "body": "Record the watcher’s progress on the single-agent run proof-01-arithmetic and its pre-landing review run proof-01-arithmetic-review and final pass proof-01-arithmetic-final before landing its work.",
+      "log_sha256": "cd70e7f77f2ca1fefdb0647afd337a9bebf910a0db394e2163287b5b52e0a8a5"
     }
   ],
   "logs": {
@@ -943,6 +968,15 @@
       "lines": 2242,
       "gzip_bytes": null,
       "cutId": "1a4037cdc004d01af7ed65d94efcdd696a12559566456e499e0e06b0cb5e022e",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "cd70e7f77f2ca1fefdb0647afd337a9bebf910a0db394e2163287b5b52e0a8a5": {
+      "url": null,
+      "bytes": 8676021,
+      "lines": 2518,
+      "gzip_bytes": null,
+      "cutId": "ce4dcf8efbf9bb51a9c30608a0558b122d5a1fed063f03046032a382134e8601",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }

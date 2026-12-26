@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-26T00:12:14.610Z",
-  "duration_seconds": 113829,
+  "ended": "2026-12-26T01:52:25.611Z",
+  "duration_seconds": 119840,
   "stats": {
-    "turns": 168,
-    "api_calls": 743,
-    "tool_calls": 1424,
+    "turns": 188,
+    "api_calls": 831,
+    "tool_calls": 1568,
     "tool_errors": 16,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 565214,
     "usage": {
-      "input_tokens": 1794,
-      "output_tokens": 1268715,
-      "cache_read_input_tokens": 228605731,
-      "cache_creation_input_tokens": 5694861
+      "input_tokens": 1998,
+      "output_tokens": 1392665,
+      "cache_read_input_tokens": 257342686,
+      "cache_creation_input_tokens": 6105702
     }
   },
   "tools": {
-    "Bash": 1405,
-    "ToolSearch": 5,
-    "TaskStop": 4,
-    "ListAgents": 3,
+    "Bash": 1533,
+    "SendMessage": 12,
+    "ListAgents": 7,
+    "ToolSearch": 6,
+    "TaskStop": 5,
     "Read": 3,
-    "SendMessage": 2,
     "CronCreate": 1,
     "Write": 1
   },
@@ -185,24 +185,38 @@
     {
       "index": 10,
       "started": "2026-12-25T23:27:06.027Z",
-      "ended": "2026-12-26T00:12:14.610Z",
-      "turns": 26,
-      "api_calls": 88,
+      "ended": "2026-12-26T00:44:34.828Z",
+      "turns": 34,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 224,
-        "output_tokens": 85401,
-        "cache_read_input_tokens": 24004005,
-        "cache_creation_input_tokens": 306523
+        "input_tokens": 318,
+        "output_tokens": 134094,
+        "cache_read_input_tokens": 41486272,
+        "cache_creation_input_tokens": 422055
       },
-      "peak_context_tokens": 359055
+      "peak_context_tokens": 482633
+    },
+    {
+      "index": 11,
+      "started": "2026-12-26T00:44:34.428Z",
+      "ended": "2026-12-26T01:52:25.611Z",
+      "turns": 12,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 75257,
+        "cache_read_input_tokens": 11254688,
+        "cache_creation_input_tokens": 295309
+      },
+      "peak_context_tokens": 327606
     }
   ],
   "log": {
-    "sha256": "338ce6636394a7a205f886fc0e8852401802e47436be163b195e639013e9c623",
-    "bytes": 14213333,
-    "lines": 10960,
+    "sha256": "57ca8a520f8b47e0a510ee73bd88288eb2821d36e6368214c8a83c81b8a52c22",
+    "bytes": 15392168,
+    "lines": 12122,
     "gzip_bytes": null,
-    "cutId": "41e17e65f9d75c103c3974c4a110d7d3de95685df399b0f0b1c1fc72ab73a6a3",
+    "cutId": "bfab1820fa51b16854ce1be33af337a028f88aed0ebfa1cf1cccfb4983ca3ad9",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -799,6 +813,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "338ce6636394a7a205f886fc0e8852401802e47436be163b195e639013e9c623"
+    },
+    {
+      "change_id": "uzrytxqxkqqousmzskmpwssvrwzttuqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for proof-01-arithmetic",
+      "body": "Record the watcher’s progress on the single-agent run proof-01-arithmetic and its pre-landing review run proof-01-arithmetic-review and final pass proof-01-arithmetic-final before landing its work.",
+      "log_sha256": "57ca8a520f8b47e0a510ee73bd88288eb2821d36e6368214c8a83c81b8a52c22"
     }
   ],
   "logs": {
@@ -1285,6 +1307,15 @@
       "lines": 10960,
       "gzip_bytes": null,
       "cutId": "41e17e65f9d75c103c3974c4a110d7d3de95685df399b0f0b1c1fc72ab73a6a3",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "57ca8a520f8b47e0a510ee73bd88288eb2821d36e6368214c8a83c81b8a52c22": {
+      "url": null,
+      "bytes": 15392168,
+      "lines": 12122,
+      "gzip_bytes": null,
+      "cutId": "bfab1820fa51b16854ce1be33af337a028f88aed0ebfa1cf1cccfb4983ca3ad9",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }
