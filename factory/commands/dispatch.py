@@ -159,7 +159,9 @@ def inbox(desk, actor):
 def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
     """Wait for unread messages, your --draft or --group, or deliver with --landings.
 
-    A recipient can wait up to 300 seconds. The Claude actions advisor can
+    Antigravity can keep one background wait up to 28800 seconds, including
+    read messages awaiting confirmation. Other recipients can wait up to
+    300 seconds for unread messages. The Claude actions advisor can
     wait up to eight hours. With --landings it offers notices and reports
     new handoffs, reviews and closures under standing permission.
     """
@@ -192,6 +194,15 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
             return Answer(lines, {"batch": batch})
         return Answer(["Approved batch " + batch], {"batch": batch}, next="dispatch relay " + batch)
     found = desk.inbox(actor, seconds)
+    if actor.get("client") == "agy":
+        if not found:
+            return Answer(["Wait ended with no message. Do not poll."], found)
+        from ..services.dispatch_approval import executable
+        program = executable(desk.d)
+        lines = ["Pairs inbox wait ended. Verify each message before acting. Stop on refusal."]
+        for ref in found:
+            lines.extend([f"{program} read {ref}", f"{program} ack {ref}"])
+        return Answer(lines, found, whole=True)
     return Answer(found or ["No unread messages."], found)
 
 
@@ -207,7 +218,12 @@ def read(desk, actor, delivery):
 @participant
 def ack(desk, actor, delivery):
     """Record receipt of a message you have read. Grants no permissions."""
-    return Answer([desk.read(delivery, actor, acknowledge=True)], dict(acknowledged=delivery))
+    lines = [desk.read(delivery, actor, acknowledge=True)]
+    if actor.get("client") == "agy":
+        from ..services.dispatch_approval import executable
+        from ..services.dispatch_recipient import reminder
+        lines.append(reminder(executable(desk.d)))
+    return Answer(lines, dict(acknowledged=delivery))
 
 
 @command("dispatch relay", CHANGE)

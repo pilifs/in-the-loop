@@ -53,6 +53,8 @@ def pending_chat(d, ref):
 def state(row):
     if row["availability"] != "open":
         return row["availability"]
+    if row.get("inboxWait"):
+        return "Antigravity wait running"
     if row["state"] == "waiting":
         return "landed, not sent yet" if row.get("landed") else "not sent yet"
     return {"accepted": "sent", "offered": "notice offered", "unknown": "unknown"}.get(row["state"], "sent")
@@ -72,9 +74,12 @@ def slices(members, status):
 
 def paste_lines(desk, actor, rows):
     for row in rows:
-        if row["state"] == "offered" and row["availability"] == "open" and row["route"] == "paste":
+        if (row["state"] in ("offered", "read") and row["availability"] == "open"
+                and row["route"] == "paste" and not row.get("inboxWait")):
             try:
                 ticket = desk.ticket(row["delivery"])
+                if ticket.state == "completed":
+                    continue
                 desk.check_relay(ticket, actor)
             except Problem:
                 continue

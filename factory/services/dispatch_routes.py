@@ -61,8 +61,9 @@ def offer(desk, batch, submit=None, *, advisor=None):
                 notice = desk.begin(delivery, "paste")
                 if notice:
                     check(desk, desk.ticket(delivery))
-                    lines.append(f"Paste for {notice.name} · {notice.line}")
                     desk.finish(delivery, "offered")
+                    if not row.get("inboxWait"):
+                        lines.append(f"Paste for {notice.name} · {notice.line}")
         except Problem as exc:
             if str(exc) == "session outside the throwaway list":
                 lines.append(f"{row['name']} · {exc}")

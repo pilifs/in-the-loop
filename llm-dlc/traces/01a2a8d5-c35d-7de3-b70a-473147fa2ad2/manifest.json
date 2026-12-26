@@ -12,41 +12,45 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T19:42:15.621Z",
-  "duration_seconds": 166713,
+  "ended": "2026-12-26T19:50:00.946Z",
+  "duration_seconds": 167179,
   "stats": {
     "turns": 27,
-    "api_calls": 2287,
-    "tool_calls": 4069,
-    "tool_errors": 58,
+    "api_calls": 2319,
+    "tool_calls": 4133,
+    "tool_errors": 59,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4018658,
-      "output_tokens": 920710,
-      "cache_read_input_tokens": 613728215,
+      "input_tokens": 4053939,
+      "output_tokens": 938221,
+      "cache_read_input_tokens": 622067466,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2249,
-    "Bash": 1797,
-    "apply_patch": 15,
+    "exec": 2281,
+    "Bash": 1825,
+    "apply_patch": 19,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
   },
   "files_touched": [
     "factory/commands/dispatch.py",
+    "factory/commands/pairs.py",
     "factory/dispatch_bundle.py",
     "factory/pairs.md",
+    "factory/services/dispatch_approval.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_groups.py",
     "factory/services/dispatch_recipient.py",
+    "factory/services/dispatch_routes.py",
     "factory/services/dispatch_terminal.py",
     "factory/services/dispatch_wait.py",
     "factory/services/pair_dispatch.py",
     "factory/test_dispatch_groups.py",
+    "factory/test_dispatch_recipient.py",
     "factory/test_dispatch_standing.py",
     "factory/test_pair_dispatch.py",
     "llm-dlc/loops/pairs-dispatch-jet-q39-results.md"
@@ -139,24 +143,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T19:42:15.621Z",
+      "ended": "2026-12-26T19:50:00.946Z",
       "turns": 2,
-      "api_calls": 155,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 419593,
-        "output_tokens": 58874,
-        "cache_read_input_tokens": 24062983,
+        "input_tokens": 454874,
+        "output_tokens": 76385,
+        "cache_read_input_tokens": 32402234,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242738
+      "peak_context_tokens": 277807
     }
   ],
   "log": {
-    "sha256": "f5e602cb23bc8309a22e8722a7543891ac01d47cbc2508236d79861c9cd5136e",
-    "bytes": 24020590,
-    "lines": 18344,
+    "sha256": "d34444ef19a91227f87d1fcc9433cb0b958d9e5730649bc7b60c031ca18ce6b6",
+    "bytes": 24317940,
+    "lines": 18606,
     "gzip_bytes": null,
-    "cutId": "fd980ce80de39bb91eae4df162cd45c7bf1933a23be00d75578d4efc799c7435",
+    "cutId": "eb7614d5976e6183e66cdc14146e51790dada88b4444c1ad3ac32cc8dae4141d",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -793,6 +797,14 @@
       "summary": "Show earlier Pairs receipts after a group member is cancelled",
       "body": "Keep the cancellation separate from a live batch. Only while formatting the answer, find the unique approval by the draft it signed. A missing or ambiguous decision stays cancelled. A repeated selector never initiates delivery of a cancelled message.\n\nThe quick guard failed before the fix. In a disposable journal with a throwaway signer, the original approval showed the earlier acknowledgment, left the head unchanged and both recipients remained unable to read. Quick run 89f7b781f7cc40799b4f6f4fa0d83f91 passed 214 replays and the new guard. No slower suite ran.",
       "log_sha256": "f5e602cb23bc8309a22e8722a7543891ac01d47cbc2508236d79861c9cd5136e"
+    },
+    {
+      "change_id": "kzrmklmlztovkyqtllopnztsvqquwtvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let Antigravity collect approved Pairs messages while idle",
+      "body": "Keep one background inbox wait for up to eight hours per registered Antigravity conversation. Check the original recipient, approval and landing on every observation. A read without acknowledgment can still be recovered. A held process lock suppresses manual paste lines until the wait exits, including on interruption.\n\nRemind the recipient after acknowledgment or closure, and put the verified read and acknowledgment commands in the wake-up response. Link the cancellation record to its correction. In an isolated journal a second wait was refused, an interrupted one restored the fallback, and the same owner collected a notice after closing. A disposable streaming client collected and acknowledged one signed message.\n\nQuick run f124da065580473b8593210d7ed5eaf7 passed 2,393 checks and 214 replays. Guide links and test inventory passed. No slower suite ran.",
+      "log_sha256": "d34444ef19a91227f87d1fcc9433cb0b958d9e5730649bc7b60c031ca18ce6b6"
     }
   ],
   "logs": {
@@ -1477,6 +1489,15 @@
       "lines": 18344,
       "gzip_bytes": null,
       "cutId": "fd980ce80de39bb91eae4df162cd45c7bf1933a23be00d75578d4efc799c7435",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d34444ef19a91227f87d1fcc9433cb0b958d9e5730649bc7b60c031ca18ce6b6": {
+      "url": null,
+      "bytes": 24317940,
+      "lines": 18606,
+      "gzip_bytes": null,
+      "cutId": "eb7614d5976e6183e66cdc14146e51790dada88b4444c1ad3ac32cc8dae4141d",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

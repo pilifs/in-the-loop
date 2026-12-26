@@ -340,6 +340,8 @@ def receipts(desk, batches, *, concise=False):
             received = row["state"] in ("read", "acknowledged")
             if row["availability"] != "open":
                 outcome = row["availability"]
+            elif row.get("inboxWait") and not received:
+                outcome = "Antigravity wait running"
             elif row.get("landed") and row["route"] == "paste" and row["state"] in ("waiting", "offered"):
                 outcome = "paste via main:18"
             elif row["state"] == "waiting" and row["route"] == "relay":

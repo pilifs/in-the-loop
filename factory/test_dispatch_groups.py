@@ -188,14 +188,17 @@ class Review(unittest.TestCase):
                 self.assertEqual(desk.status.call_args_list, [call(batch) for batch in expected])
 
 
-class Recovery(unittest.TestCase):
+class DispatchFixture:
     """Keep just the selected command and its receipts across two runs of recovery."""
+
+    client = "codex"
+    route = "queue"
 
     def setUp(self):
         from factory.services import dispatch_line as line, dispatch_permission as permission
         from factory.services.pair_dispatch import CONTROL, Dispatch, roster, slot
 
-        self.actor = itl.agent("codex", "reader")
+        self.actor = itl.agent(self.client, "reader")
         self.batch, self.ref = key("approval"), key("delivery")
         self.selection = [("2-1", self.batch)]
         owner = pairing.session(self.actor)
@@ -203,12 +206,12 @@ class Recovery(unittest.TestCase):
         data = dict(seat="Birch-W", role="worker", team="Birch", round="autumn")
         assignment = dict(kind="PairAssigned", id=assigned, data=data, actor=self.actor)
         later = dict(assignment, id=key("later"), data=dict(data, round="winter"))
-        seat = dict(route="queue", delivery=self.ref)
+        seat = dict(route=self.route, delivery=self.ref)
         doc = dict(packet(["Birch-W"]), draft=key("draft"), author=ADVISOR, edited=False, expires=300,
                    recipients=[seat], group=dict(number=2, index=1, pages=[], windows={"Birch-W": 17}),
                    chat=dict(permission=key("permission"), at=100, until=200))
         doc["sections"][0]["after"] = dict(landed=["a" * 40])
-        data = dict(batch=self.batch, owner=owner.split("/")[-1], route="queue")
+        data = dict(batch=self.batch, owner=owner.split("/")[-1], route=self.route)
         command = dict(generation=1, selected=True, state="pending")
         event = dict(kind="DispatchDelivery", id=self.ref, item="dispatch/" + self.ref, data=data)
         row = dict(event=event, command=command, recorded=dict(at=100000))
@@ -264,6 +267,8 @@ class Recovery(unittest.TestCase):
         self.enterContext(patch.object(permission, "permission", return_value=grant))
         self.enterContext(patch.object(permission, "origin", return_value=(sender, itl.agent("claude", "sender"), snapshot)))
 
+
+class Recovery(DispatchFixture, unittest.TestCase):
     # guards: esc-9e464d8ee2c94e9eaf676c994e0c2548
     def test_repeat_preserves_each_receipt_when_availability_changes(self):
         from factory.services import dispatch_prompt as prompt, dispatch_approval as terminal
@@ -417,6 +422,9 @@ class Recovery(unittest.TestCase):
         self.d.programs.queue.assert_called_once()
 
     def test_move_after_an_attempt_preserves_the_client_result_or_paste(self):
+        import tempfile
+        from factory.services.dispatch_files import Vault
+        self.d.vault = Vault(Path(self.enterContext(tempfile.TemporaryDirectory())).resolve())
         doc = self.desk.manifest(self.batch)
         seat = doc["recipients"][0]
         row = self.d.work.show(self.ref)
