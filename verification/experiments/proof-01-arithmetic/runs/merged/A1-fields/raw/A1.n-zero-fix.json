@@ -1,0 +1,188 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Zeros#wrongAtZero(long)",
+    "domain": "x: long",
+    "assume": "true",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "wrongAtZero(x=0)",
+      "outcome": "false",
+      "values": [
+        "0"
+      ],
+      "shrink_runs": 0,
+      "inputs": [
+        {
+          "name": "x",
+          "type": "long",
+          "value": "0"
+        }
+      ],
+      "call": {
+        "class": "Zeros",
+        "class_file": "Zeros.class",
+        "classes": "after",
+        "method": "wrongAtZero",
+        "descriptor": "(J)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "x",
+            "type": "long",
+            "value": "0",
+            "from": "x"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain x: long",
+    "problem": null,
+    "statement": "/tmp/proof-01-gzlugx2q/fix/tmp/jvmcontract-property-381-1798303031684871510-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Zeros#wrongAtZero(long) violated: `result` where true:\n  wrongAtZero(x=0)\n    outcome: false",
+        "uri": null,
+        "line": 33
+      }
+    ],
+    "output": "✗ Property of Zeros#wrongAtZero(long) violated: `result` where true:\n  wrongAtZero(x=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain x: long)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-gzlugx2q/fix/tmp/jvmcontract-property-381-1798303031684871510-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.020413693,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": "[0:20]",
+      "native": {
+        "paths": 2,
+        "merges": 0,
+        "solver_calls": 2,
+        "conflicts": 76,
+        "calls_drawn": 3,
+        "solving_seconds": 0.01153537,
+        "gates_evaluated": 548,
+        "evaluating_seconds": 0.000037119,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 1653,
+        "clauses": 5588,
+        "seconds": 0.017240809,
+        "loading_seconds": 0.000232156,
+        "decoding_seconds": 0.00004244,
+        "encoding_seconds": 0.000998283,
+        "witness_seconds": 0.000034676
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.017,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.004,
+            "encoding": 0.001,
+            "solving": 0.012,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 1653,
+            "clauses": 5588
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.051,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.017,
+        "replay": 0.009,
+        "jvm": 0.0,
+        "other": 0.025
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "x",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "x: long"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "true",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

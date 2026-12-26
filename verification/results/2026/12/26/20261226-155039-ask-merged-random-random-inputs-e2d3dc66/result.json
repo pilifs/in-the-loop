@@ -1,0 +1,551 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261226-155039-ask-merged-random-random-inputs-e2d3dc66",
+  "title": "Random methods · An array or a String as the first input",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6m53s, peak 1.5 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (compare) was held back by its 4-CPU quota. The cgroup recorded 12m46s of throttling across CPUs in 6m53s elapsed. Potential time savings are unknown."
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/26/20261226-155039-ask-merged-random-random-inputs-e2d3dc66.json",
+    "sha256": "5e12de0fe5e286d4ffb362321ec4374316085310b95a6c4f00ffef5f8b7c4e36",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261226-155039-ask-merged-random-random-inputs-e2d3dc66",
+      "title": "Random methods · An array or a String as the first input",
+      "description": "Repeat the same generated arithmetic programs and seeds against Java with step checks.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+      "case": "random-inputs",
+      "batch": {
+        "id": "ask-merged-random",
+        "row": "random-inputs",
+        "work": "e2d3dc6610d9bde012df72cc7605f639a2ec074d125f0ef1a9a7aa7b9b07fa9d"
+      },
+      "submitted": {
+        "at": "2026-12-26T15:50:39+00:00"
+      },
+      "source": {
+        "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+      },
+      "needs": [
+        {
+          "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "12m",
+        "timeout": "4h",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "compare",
+          "phase": "proof",
+          "run": "JVMCONTRACT_CHECK_STEPS=1 python3 lib/tools/random_arithmetic.py --profile inputs --seeds 4001-4010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/merged/random-inputs"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/merged/random-inputs"
+      ]
+    }
+  },
+  "sourceCommit": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+  "runnerRoles": {
+    "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+        "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+          "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+        "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-26T16:16:39+00:00",
+  "finishedAt": "2026-12-26T16:24:51+00:00",
+  "wallSeconds": 492.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "60453b5feffb439f86d7c8fbc2ed910b",
+      "sequence": 13,
+      "active": [
+        3,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 3,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 8,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 9,
+          "cpus": 4.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 10,
+          "cpus": 4.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 11,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 12,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 83531071488
+        }
+      ]
+    },
+    "code": {
+      "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+      "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1635188736,
+    "wallSeconds": 413.4,
+    "cpuSeconds": 1609.0,
+    "memoryOfEstimate": 0.25,
+    "durationOfEstimate": 0.57
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "compare",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 lib/tools/random_arithmetic.py --profile inputs --seeds 4001-4010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/merged/random-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 413.16169761601486,
+        "truncated": false
+      },
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 413.362,
+      "cpuSeconds": 1608.969,
+      "cpuThrottledSeconds": 766.321,
+      "peakMemoryBytes": 1635188736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare.log",
+        "lines": 14,
+        "bytes": 1473,
+        "sha256": "8e347f8c84893ee95c88ccf07c5ec70b07e6e85177336cb5cd3583a80d099db9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "inputs      seed 4001: 100 methods, 399 claims, 388 decided, 0 wrong, 38.1 s",
+        "inputs      seed 4002: 100 methods, 397 claims, 391 decided, 0 wrong, 40.3 s",
+        "inputs      seed 4003: 100 methods, 400 claims, 395 decided, 0 wrong, 41.4 s",
+        "inputs      seed 4004: 100 methods, 399 claims, 382 decided, 0 wrong, 34.4 s",
+        "inputs      seed 4005: 100 methods, 397 claims, 389 decided, 0 wrong, 33.3 s",
+        "inputs      seed 4006: 100 methods, 399 claims, 394 decided, 0 wrong, 35.1 s",
+        "inputs      seed 4007: 100 methods, 397 claims, 385 decided, 0 wrong, 56.1 s",
+        "inputs      seed 4008: 100 methods, 399 claims, 386 decided, 0 wrong, 51.4 s",
+        "inputs      seed 4009: 100 methods, 397 claims, 395 decided, 0 wrong, 30.2 s",
+        "inputs      seed 4010: 100 methods, 397 claims, 385 decided, 0 wrong, 39.8 s",
+        "open     48: the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.toLowerCase()Ljava/lang/String;@jdk-N.N.N (ja",
+        "open     30: the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.parseInt(Ljava/lang/String;)I@jdk-N.N.N (java.l",
+        "open     10: the engine did not finish within the time limit",
+        "open      3: the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.isLetter(C)Z@jdk-N.N.N (java.lang.Character.i"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/random-inputs/summary.json",
+      "change": "added",
+      "bytes": 9935,
+      "sha256": "3a8ce58402bb7601599f2339773b42e1157ed55a4b46aacd4befe20f2c31211b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-26T18:17:38+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/merged/random-inputs/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/merged/random-inputs/summary.json": null
+    },
+    "why": null,
+    "staged": "257775f8fe35fecab9fe8b9835f9f320d4ae38656581616c181991e7fb15c365",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 4274765824
+    }
+  },
+  "attempt": {
+    "id": "20261226-155039-ask-merged-random-random-inputs-e2d3dc66.001.222e4c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261226-155039-ask-merged-random-random-inputs-e2d3dc66/001-222e4c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+      "view": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-random-random-inputs-e2d3dc66/20261226-155039-ask-merged-random-random-inputs-e2d3dc66.001.222e4c/readiness/56050f6e007c3dbb",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-random-random-inputs-e2d3dc66/20261226-155039-ask-merged-random-random-inputs-e2d3dc66.001.222e4c/readiness/56050f6e007c3dbb/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-random-random-inputs-e2d3dc66/20261226-155039-ask-merged-random-random-inputs-e2d3dc66.001.222e4c/readiness/56050f6e007c3dbb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-random-random-inputs-e2d3dc66/20261226-155039-ask-merged-random-random-inputs-e2d3dc66.001.222e4c/readiness/56050f6e007c3dbb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56",
+        "ITL_RETAINED_JARS_DIGEST": "c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56"
+      },
+      "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+      "receiptAt": "2026-12-23T23:14:48+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "3a3acc6c0589f53cb567fa759684b79914f0bc79",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3a3acc6c0589f53cb567fa759684b79914f0bc79/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 27.9,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/random-inputs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261226-155039-ask-merged-random-random-inputs-e2d3dc66.001.222e4c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1560.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 492.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 27.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 413.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1609.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 413.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-26T15:52:06+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-26T15:55:47+00:00",
+      "admittedAt": "2026-12-26T16:16:39+00:00",
+      "startedAt": "2026-12-26T16:16:39+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1252.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1473.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "24 of 26 CPUs in use",
+          "at": "2026-12-26T15:55:55+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261226T162451Z-57051473de08e0e0",
+      "outputs": "20261226T162451Z-6580531efa8a0dd3",
+      "diff": "20261226T162451Z-717241357180e289"
+    }
+  },
+  "storage": {
+    "allocation": "20261226-155039-ask-merged-random-random-inputs-e2d3dc66.001.222e4c",
+    "generation": "8c5202bdffcdb63f889bf7c3bff89343",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 11690,
+      "allocation": "d8c5c07e3f62850f8197340a72a5f5f4",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 280020082688,
+    "peakBytes": 4371513344,
+    "endBytes": 4274745344,
+    "retainedBytes": 4274745344,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4371496960,
+        "bytes": 4274724864,
+        "inodes": 164480
+      }
+    }
+  }
+}

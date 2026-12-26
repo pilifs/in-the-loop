@@ -1,0 +1,835 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "merged",
+ "case": "I3",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+ "leastSeconds": 240,
+ "job": "20261226-155039-ask-merged-io-i3-620a659b",
+ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "jimfs-HEAD-SNAPSHOT.jar",
+     "sha256": "d084b5670e6b5a964cd1efffecdbeacf0552fba5bd5711783ba02a6ca517f25f"
+    },
+    {
+     "file": "guava-33.5.0-jre.jar",
+     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+    },
+    {
+     "file": "failureaccess-1.0.3.jar",
+     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+     "file": "error_prone_annotations-2.41.0.jar",
+     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+    },
+    {
+     "file": "j2objc-annotations-3.1.jar",
+     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+     "file": "icu4j-77.1.jar",
+     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+    },
+    {
+     "file": "auto-service-annotations-1.1.1.jar",
+     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "jspecify-1.0.0.jar",
+     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    }
+   ],
+   "subjectFrom": "jimfs-HEAD-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "jimfs-HEAD-SNAPSHOT.jar",
+     "sha256": "e1c4e0b1ee3091433d913fa2c5a1919522e07cf6a88decb7e3e0a35be318c13c"
+    },
+    {
+     "file": "guava-33.5.0-jre.jar",
+     "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+    },
+    {
+     "file": "failureaccess-1.0.3.jar",
+     "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+     "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+     "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+     "file": "error_prone_annotations-2.41.0.jar",
+     "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+    },
+    {
+     "file": "j2objc-annotations-3.1.jar",
+     "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+     "file": "icu4j-77.1.jar",
+     "sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+    },
+    {
+     "file": "auto-service-annotations-1.1.1.jar",
+     "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "jspecify-1.0.0.jar",
+     "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    }
+   ],
+   "subjectFrom": "jimfs-HEAD-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "I3.1-empty": {
+   "parent": {
+    "jvm": {
+     "points": 180,
+     "false": 90,
+     "threw": 0,
+     "first": [
+      "0 0 0 -> false",
+      "0 0 1 -> false",
+      "0 0 2 -> false",
+      "0 0 3 -> false",
+      "0 0 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.087,
+     "output": "I3.1-empty.parent.json",
+     "sha256": "8e105f945e9d74a960d4ce18d398c8944788592447e0b269858c23de8e0c6fa1",
+     "paths": 10,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 180,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.05,
+     "output": "I3.1-empty.fix.json",
+     "sha256": "12a22f42fde73fa8d3deeea2fd16c1e99701f0a0c0ee66713cf58a22124e5e7d",
+     "paths": 10,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.2-memory": {
+   "parent": {
+    "jvm": {
+     "points": 1440,
+     "false": 558,
+     "threw": 0,
+     "first": [
+      "[] 0 0 -> false",
+      "[] 0 1 -> false",
+      "[] 0 2 -> false",
+      "[] 0 3 -> false",
+      "[] 0 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.827,
+     "output": "I3.2-memory.parent.json",
+     "sha256": "450ef7ca99f090c15f4bfbe9cefa37488ef02b6161f15db118062f5a6dac28a8",
+     "paths": 39,
+     "solver_calls": 200,
+     "verdict": "refuted",
+     "witness": ",0,0",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 0 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1440,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.201,
+     "output": "I3.2-memory.fix.json",
+     "sha256": "9517ddf6c0edd24d15a2ea18118cc5598a3d4c50e9b5424476005be9db151e9d",
+     "paths": 45,
+     "solver_calls": 74,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "content.length <= 4 && reads >= 0 && reads <= content.length + 1 && off >= 0 && off <= 8",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "I3.3-grown": {
+   "parent": {
+    "jvm": {
+     "points": 360,
+     "false": 90,
+     "threw": 0,
+     "first": [
+      "0 0 0 1 -> false",
+      "0 0 0 2 -> false",
+      "0 0 1 1 -> false",
+      "0 0 1 2 -> false",
+      "0 0 2 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.086,
+     "output": "I3.3-grown.parent.json",
+     "sha256": "493525133b10ae19f6bf2b59be4086254c18efdf865fbfbf5f5835cca85b9932",
+     "paths": 9,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 360,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.041,
+     "output": "I3.3-grown.fix.json",
+     "sha256": "854b0b2b2b562642809013d27139760d67763e96b8645fb6b56450bfba9b7462",
+     "paths": 9,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.4-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.047,
+     "output": "I3.4-control.parent.json",
+     "sha256": "6bfa8cac8a9b35ac267d2f40f491050e404507e78ea469569792a1139effdfd3",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.042,
+     "output": "I3.4-control.fix.json",
+     "sha256": "9d26fa07f161b6a73f4283cc056c2a1ed0d35019fcd0aa78092daf88bd7a6458",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.5-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.062,
+     "output": "I3.5-false.parent.json",
+     "sha256": "ac4a50704789ac58f7dfad8f32fa6d7456dad56d9bdf956b636cd4b4476b4530",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.06,
+     "output": "I3.5-false.fix.json",
+     "sha256": "e0ca08788c9f0c6f46e012c18520909345bcb4c0742b10b4c915616221e6ea01",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Arrays.sort([C)V@jdk-21.0.13 (java.util.Arrays.sort(char[]) at com.google.common.jimfs.PathType.<clinit>:88). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+    }
+   }
+  },
+  "I3.6-any-reads": {
+   "parent": {
+    "jvm": {
+     "points": 4960,
+     "false": 1473,
+     "threw": 0,
+     "first": [
+      "[] 1 8 -> false",
+      "[] 1 9 -> false",
+      "[] 1 10 -> false",
+      "[] 1 11 -> false",
+      "[] 1 12 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.875,
+     "output": "I3.6-any-reads.parent.json",
+     "sha256": "9c7f7d18cf6821f5b27f2e5614e98d09173438ea4dd0830041c3a80eb8b5d3b1",
+     "paths": 102,
+     "exhausted_unwinding": [
+      {
+       "class": "com.google.common.jimfs.HistoryStudy",
+       "method": "reads",
+       "pc": 53,
+       "line": 19,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 518,
+     "verdict": "refuted",
+     "witness": "0.0,3,5736",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0,0] 3 5736 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 4960,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 8.879,
+     "output": "I3.6-any-reads.fix.json",
+     "sha256": "ecdc8620dddf934c0b478ad674ef96efd10fbb81225765356fe9ea180457b331",
+     "paths": 378,
+     "loops": [
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53"
+     ],
+     "relations": [
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished < the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished < the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or JimfsInputStream.pos >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or JimfsInputStream.pos >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or JimfsInputStream.pos >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or NonfairSync.firstReaderHoldCount >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 <= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= 0 or reads's local 7 >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished <= the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or JimfsInputStream.pos < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished = JimfsInputStream.pos or reads's local 7 >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished >= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.finished >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos < the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos < the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 0 or JimfsInputStream.finished >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 0 or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 0 or NonfairSync.firstReaderHoldCount >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 0 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 0 or reads's local 7 <= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 0 or reads's local 7 >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 1 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 2 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 3 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= 4 * reads's local 8",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos <= the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: JimfsInputStream.pos >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount + JimfsInputStream.finished stays what it was or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount + JimfsInputStream.finished stays what it was or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount + JimfsInputStream.pos stays what it was or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount + JimfsInputStream.pos stays what it was or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount < the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount < the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or JimfsInputStream.finished < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or JimfsInputStream.finished >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or JimfsInputStream.finished >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or JimfsInputStream.pos > RegularFile.deleted",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or JimfsInputStream.pos >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or reads's local 7 <= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or reads's local 7 > RegularFile.deleted",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or reads's local 7 >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or reads's local 7 >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= 0 or reads's local 7 >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount <= the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.finished or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.finished or reads's local 7 >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or JimfsInputStream.pos < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or JimfsInputStream.pos > RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or reads's local 7 < NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount = JimfsInputStream.pos or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount >= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount >= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: NonfairSync.firstReaderHoldCount >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= reads's local 7",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= reads's local 8",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos <= the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = JimfsInputStream.finished or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = JimfsInputStream.finished or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = NonfairSync.firstReaderHoldCount or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = NonfairSync.firstReaderHoldCount or reads's local 7 < NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = NonfairSync.firstReaderHoldCount or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or reads's local 7 < JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or reads's local 7 < NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos = reads's local 7 or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos >= 0 or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: RegularFile.deleted - JimfsInputStream.pos >= 0 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 2 is what it was or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 + NonfairSync.firstReaderHoldCount stays what it was or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 + NonfairSync.firstReaderHoldCount stays what it was or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 - JimfsInputStream.pos stays what it was or JimfsInputStream.pos > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 - JimfsInputStream.pos stays what it was or JimfsInputStream.pos > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 - JimfsInputStream.pos stays what it was or reads's local 7 >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 - JimfsInputStream.pos stays what it was or reads's local 7 >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 < RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 < the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 < the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= 0 or JimfsInputStream.finished >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= 0 or NonfairSync.firstReaderHoldCount >= 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= 0 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= 1 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= 2 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= 3 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= 4 * reads's local 8",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= reads's local 8",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 <= the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or reads's local 7 < NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.finished or reads's local 7 >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or JimfsInputStream.pos > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or JimfsInputStream.pos > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or reads's local 7 < NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or reads's local 7 >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or reads's local 7 >= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = JimfsInputStream.pos or reads's local 7 >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount < JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = NonfairSync.firstReaderHoldCount or reads's local 7 > RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 = reads's local 8 or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 >= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 >= NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 7 >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 <= 0 or JimfsInputStream.finished < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 <= 0 or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = JimfsInputStream.finished or JimfsInputStream.pos < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = JimfsInputStream.finished or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = JimfsInputStream.pos or JimfsInputStream.pos < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = JimfsInputStream.pos or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = NonfairSync.firstReaderHoldCount or JimfsInputStream.pos < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 = NonfairSync.firstReaderHoldCount or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: reads's local 8 >= the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - JimfsInputStream.pos <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - JimfsInputStream.pos <= the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - JimfsInputStream.pos >= 0 or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - JimfsInputStream.pos >= 0 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - JimfsInputStream.pos >= 1 or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= JimfsInputStream.finished",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= RegularFile.deleted",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= reads's local 8",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= the length of RegularFile.blocks",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 <= the length of reads's local 6",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.finished or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.finished or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.finished or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or JimfsInputStream.pos > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or JimfsInputStream.pos > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or JimfsInputStream.pos >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or reads's local 7 < JimfsInputStream.pos",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = JimfsInputStream.pos or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = NonfairSync.firstReaderHoldCount or JimfsInputStream.finished >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount > RegularFile.size",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount > the length of reads's local 0",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount >= 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = NonfairSync.firstReaderHoldCount or NonfairSync.firstReaderHoldCount >= RegularFile.blockCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = NonfairSync.firstReaderHoldCount or reads's local 7 < NonfairSync.firstReaderHoldCount",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 = NonfairSync.firstReaderHoldCount or reads's local 7 < reads's local 1",
+      "com.google.common.jimfs.HistoryStudy.reads at pc 53: the length of reads's local 0 - reads's local 7 >= 1 or NonfairSync.firstReaderHoldCount >= 1"
+     ],
+     "solver_calls": 7390,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "content.length <= 4 && steps >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "I3.7-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.085,
+     "output": "I3.7-control.parent.json",
+     "sha256": "4f29fa3909ea4269a8996d24c6c27848ba74f37b7795f94c41b781a580f416ec",
+     "paths": 3,
+     "solver_calls": 12,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "off == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.072,
+     "output": "I3.7-control.fix.json",
+     "sha256": "4d0162e7f84b45b982fb96839b66543c3d5348d3afab98655fdbec51ba6a06e8",
+     "paths": 3,
+     "solver_calls": 12,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "off == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "I3.8-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.514,
+     "output": "I3.8-false.parent.json",
+     "sha256": "9023b077620f7f6b3dfdd35e8bf4f0235514379e13b89c5c95ff7dcf44777c50",
+     "paths": 2,
+     "solver_calls": 12,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.439,
+     "output": "I3.8-false.fix.json",
+     "sha256": "bd4fa18cd4f59f7f4e8e3a473fd475e2ce609b0fa490d1350f26d4f2d18b47a1",
+     "paths": 2,
+     "solver_calls": 12,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

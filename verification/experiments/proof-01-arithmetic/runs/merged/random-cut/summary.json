@@ -1,0 +1,510 @@
+{
+ "checker": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+ "settings": {
+  "JVMCONTRACT_CHECK_STEPS": "1",
+  "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+  "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m"
+ },
+ "java": "JAVA_RUNTIME_VERSION=\"21.0.13+9-LTS\"",
+ "seconds": 5,
+ "unwind": 2,
+ "jobs": 4,
+ "rows": [
+  {
+   "profile": "arrays",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 356,
+   "seconds": 10.7,
+   "answers": {
+    "below its greatest: violation": 56,
+    "between its ends: verified": 100,
+    "never an absent one: verified": 100,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 252,
+    "common_divisors": 12,
+    "decided past a loop": 9,
+    "inputs_tried": 241,
+    "loops": 9,
+    "quotients": 338,
+    "step_checks": 356
+   },
+   "open": {}
+  },
+  {
+   "profile": "arrays",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 364,
+   "seconds": 17.8,
+   "answers": {
+    "below its greatest: violation": 64,
+    "between its ends: unverifiable": 3,
+    "between its ends: verified": 97,
+    "never an absent one: unverifiable": 1,
+    "never an absent one: verified": 99,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 254,
+    "common_divisors": 8,
+    "decided past a loop": 8,
+    "inputs_tried": 248,
+    "loops": 10,
+    "quotients": 339,
+    "step_checks": 364
+   },
+   "open": {
+    "the engine did not finish within the time limit": 2,
+    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 2
+   }
+  },
+  {
+   "profile": "arrays",
+   "seed": 4103,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 364,
+   "seconds": 8.7,
+   "answers": {
+    "below its greatest: violation": 64,
+    "between its ends: verified": 100,
+    "never an absent one: verified": 100,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 267,
+    "common_divisors": 15,
+    "cycles": 6,
+    "decided past a loop": 5,
+    "inputs_tried": 255,
+    "loops": 5,
+    "quotients": 354,
+    "step_checks": 364
+   },
+   "open": {}
+  },
+  {
+   "profile": "library",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 376,
+   "seconds": 13.4,
+   "answers": {
+    "below its greatest: unverifiable": 1,
+    "below its greatest: violation": 75,
+    "between its ends: unverifiable": 1,
+    "between its ends: verified": 99,
+    "never an absent one: unverifiable": 1,
+    "never an absent one: verified": 99,
+    "never its rarest: unverifiable": 1,
+    "never its rarest: violation": 99
+   },
+   "rules": {
+    "calls_drawn": 217,
+    "common_divisors": 34,
+    "cycles": 3,
+    "decided past a loop": 4,
+    "inputs_tried": 234,
+    "loops": 8,
+    "quotients": 200,
+    "read_backs_proved": 4,
+    "step_checks": 376
+   },
+   "open": {
+    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 2,
+    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 2
+   }
+  },
+  {
+   "profile": "library",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 372,
+   "seconds": 12.3,
+   "answers": {
+    "below its greatest: violation": 72,
+    "between its ends: unverifiable": 1,
+    "between its ends: verified": 99,
+    "never an absent one: unverifiable": 1,
+    "never an absent one: verified": 99,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 227,
+    "common_divisors": 28,
+    "cycles": 4,
+    "decided past a loop": 5,
+    "inputs_tried": 244,
+    "loops": 7,
+    "quotients": 202,
+    "step_checks": 372
+   },
+   "open": {
+    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 2
+   }
+  },
+  {
+   "profile": "library",
+   "seed": 4103,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 362,
+   "seconds": 18.4,
+   "answers": {
+    "below its greatest: unverifiable": 1,
+    "below its greatest: violation": 61,
+    "between its ends: unverifiable": 2,
+    "between its ends: verified": 98,
+    "never an absent one: unverifiable": 2,
+    "never an absent one: verified": 98,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 230,
+    "common_divisors": 20,
+    "cycles": 11,
+    "decided past a loop": 8,
+    "inputs_tried": 211,
+    "loops": 11,
+    "quotients": 245,
+    "step_checks": 362
+   },
+   "open": {
+    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 3,
+    "the solver did not finish within the time limit": 2
+   }
+  },
+  {
+   "profile": "objects",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 360,
+   "seconds": 7.0,
+   "answers": {
+    "below its greatest: violation": 60,
+    "between its ends: verified": 100,
+    "never an absent one: verified": 100,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 107,
+    "common_divisors": 7,
+    "decided past a loop": 3,
+    "inputs_tried": 229,
+    "loops": 3,
+    "quotients": 247,
+    "step_checks": 357
+   },
+   "open": {}
+  },
+  {
+   "profile": "objects",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 365,
+   "seconds": 7.6,
+   "answers": {
+    "below its greatest: violation": 65,
+    "between its ends: verified": 100,
+    "never an absent one: verified": 100,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 93,
+    "common_divisors": 17,
+    "inputs_tried": 243,
+    "quotients": 249,
+    "step_checks": 365
+   },
+   "open": {}
+  },
+  {
+   "profile": "objects",
+   "seed": 4103,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 364,
+   "seconds": 12.3,
+   "answers": {
+    "below its greatest: violation": 64,
+    "between its ends: verified": 100,
+    "never an absent one: verified": 100,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 104,
+    "common_divisors": 13,
+    "decided past a loop": 9,
+    "inputs_tried": 229,
+    "loops": 9,
+    "quotients": 255,
+    "step_checks": 364
+   },
+   "open": {}
+  },
+  {
+   "profile": "strings",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 359,
+   "seconds": 13.9,
+   "answers": {
+    "below its greatest: unverifiable": 2,
+    "below its greatest: violation": 57,
+    "between its ends: unverifiable": 3,
+    "between its ends: verified": 97,
+    "never an absent one: unverifiable": 3,
+    "never an absent one: verified": 97,
+    "never its rarest: unverifiable": 3,
+    "never its rarest: violation": 97
+   },
+   "rules": {
+    "calls_drawn": 78,
+    "common_divisors": 3,
+    "inputs_tried": 235,
+    "quotients": 125,
+    "step_checks": 359
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 11
+   }
+  },
+  {
+   "profile": "strings",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 357,
+   "seconds": 6.2,
+   "answers": {
+    "below its greatest: unverifiable": 1,
+    "below its greatest: violation": 56,
+    "between its ends: unverifiable": 2,
+    "between its ends: verified": 98,
+    "never an absent one: unverifiable": 2,
+    "never an absent one: verified": 98,
+    "never its rarest: unverifiable": 2,
+    "never its rarest: violation": 98
+   },
+   "rules": {
+    "calls_drawn": 72,
+    "common_divisors": 3,
+    "inputs_tried": 244,
+    "quotients": 121,
+    "step_checks": 357
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 7
+   }
+  },
+  {
+   "profile": "strings",
+   "seed": 4103,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 357,
+   "seconds": 9.5,
+   "answers": {
+    "below its greatest: violation": 57,
+    "between its ends: unverifiable": 1,
+    "between its ends: verified": 99,
+    "never an absent one: unverifiable": 1,
+    "never an absent one: verified": 99,
+    "never its rarest: unverifiable": 1,
+    "never its rarest: violation": 99
+   },
+   "rules": {
+    "calls_drawn": 102,
+    "common_divisors": 7,
+    "inputs_tried": 201,
+    "quotients": 104,
+    "step_checks": 357
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 3
+   }
+  },
+  {
+   "profile": "collections",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 357,
+   "seconds": 59.6,
+   "answers": {
+    "below its greatest: unverifiable": 2,
+    "below its greatest: violation": 55,
+    "between its ends: unverifiable": 4,
+    "between its ends: verified": 96,
+    "never an absent one: unverifiable": 4,
+    "never an absent one: verified": 96,
+    "never its rarest: unverifiable": 2,
+    "never its rarest: violation": 98
+   },
+   "rules": {
+    "calls_drawn": 142,
+    "decided past a loop": 54,
+    "inputs_tried": 207,
+    "loops": 62,
+    "quotients": 188,
+    "step_checks": 354
+   },
+   "open": {
+    "the engine did not finish within the time limit": 12
+   }
+  },
+  {
+   "profile": "collections",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 354,
+   "seconds": 44.6,
+   "answers": {
+    "below its greatest: violation": 55,
+    "between its ends: unverifiable": 1,
+    "between its ends: verified": 99,
+    "never an absent one: unverifiable": 2,
+    "never an absent one: verified": 97,
+    "never its rarest: unverifiable": 2,
+    "never its rarest: violation": 98
+   },
+   "rules": {
+    "calls_drawn": 132,
+    "decided past a loop": 48,
+    "inputs_tried": 214,
+    "loops": 53,
+    "quotients": 213,
+    "step_checks": 354
+   },
+   "open": {
+    "the engine did not finish within the time limit": 5
+   }
+  },
+  {
+   "profile": "collections",
+   "seed": 4103,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 360,
+   "seconds": 62.2,
+   "answers": {
+    "below its greatest: unverifiable": 2,
+    "below its greatest: violation": 58,
+    "between its ends: unverifiable": 3,
+    "between its ends: verified": 97,
+    "never an absent one: unverifiable": 2,
+    "never an absent one: verified": 98,
+    "never its rarest: unverifiable": 2,
+    "never its rarest: violation": 98
+   },
+   "rules": {
+    "calls_drawn": 111,
+    "common_divisors": 4,
+    "decided past a loop": 70,
+    "inputs_tried": 241,
+    "loops": 74,
+    "quotients": 205,
+    "step_checks": 360
+   },
+   "open": {
+    "the engine did not finish within the time limit": 9
+   }
+  },
+  {
+   "profile": "inputs",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 397,
+   "seconds": 75.0,
+   "answers": {
+    "below its greatest: violation": 97,
+    "between its ends: unverifiable": 3,
+    "between its ends: verified": 97,
+    "never an absent one: verified": 100,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 91,
+    "common_divisors": 4,
+    "decided past a loop": 31,
+    "inputs_tried": 397,
+    "loops": 33,
+    "quotients": 17
+   },
+   "open": {
+    "the engine did not finish within the time limit": 2,
+    "the checker's counterexample fN(v=\"A\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the reference,": 1
+   }
+  },
+  {
+   "profile": "inputs",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 397,
+   "seconds": 57.2,
+   "answers": {
+    "below its greatest: unverifiable": 1,
+    "below its greatest: violation": 96,
+    "between its ends: unverifiable": 2,
+    "between its ends: verified": 98,
+    "never an absent one: unverifiable": 2,
+    "never an absent one: verified": 98,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 98,
+    "decided past a loop": 32,
+    "inputs_tried": 397,
+    "loops": 32,
+    "quotients": 48
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.isLetter(C)Z@jdk-N.N.N (java.lang.Character.i": 3,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.parseInt(Ljava/lang/String;)I@jdk-N.N.N (java.l": 2
+   }
+  },
+  {
+   "profile": "inputs",
+   "seed": 4103,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 397,
+   "seconds": 47.9,
+   "answers": {
+    "below its greatest: unverifiable": 2,
+    "below its greatest: violation": 95,
+    "between its ends: unverifiable": 2,
+    "between its ends: verified": 98,
+    "never an absent one: unverifiable": 2,
+    "never an absent one: verified": 98,
+    "never its rarest: unverifiable": 1,
+    "never its rarest: violation": 99
+   },
+   "rules": {
+    "calls_drawn": 76,
+    "common_divisors": 6,
+    "decided past a loop": 22,
+    "inputs_tried": 397,
+    "loops": 22,
+    "quotients": 60
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.parseInt(Ljava/lang/String;)I@jdk-N.N.N (java.l": 7
+   }
+  }
+ ],
+ "wrong": []
+}

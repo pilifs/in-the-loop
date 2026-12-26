@@ -1,0 +1,433 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "merged",
+ "case": "T1",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+ "leastSeconds": 240,
+ "job": "20261226-155039-ask-merged-io-t1-a9355066",
+ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "3bbbbfb5d3eed3e5028f70b565f2ff8b619041e440ab16de906edacc7f515bc6"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T1.1-skipped": {
+   "parent": {
+    "jvm": {
+     "points": 10125,
+     "false": 168,
+     "threw": 0,
+     "first": [
+      "\"aa\" 0 2 1 9223372036854775807 -> false",
+      "\"aa\" 0 3 1 9223372036854775807 -> false",
+      "\"aa\" 0 4 1 9223372036854775807 -> false",
+      "\"aa\" 1 2 0 9223372036854775807 -> false",
+      "\"aa\" 1 3 0 9223372036854775807 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.357,
+     "output": "T1.1-skipped.parent.json",
+     "sha256": "c6b13a34c8cc5978c0a419d901ba5dc1cef8d83dd35001446d1d1c803de26388",
+     "paths": 14,
+     "solver_calls": 69,
+     "verdict": "refuted",
+     "witness": "0.0,1,2,0,9223372036854775807",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\u0000\u0000\" 1 2 0 9223372036854775807 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 10125,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.435,
+     "output": "T1.1-skipped.fix.json",
+     "sha256": "1c247ddab35db61490b35cc77586b5a41f7eacb1bf89e4012268b03127722927",
+     "paths": 46,
+     "solver_calls": 107,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 6 && start >= 0 && end >= start && p >= 0 && p <= 6 && asked >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T1.2-history": {
+   "parent": {
+    "jvm": {
+     "points": 2916,
+     "false": 27,
+     "threw": 0,
+     "first": [
+      "\"abcd\" 0 3 40 3 9223372036854775807 -> false",
+      "\"abcd\" 0 3 40 4 9223372036854775807 -> false",
+      "\"abcd\" 0 3 40 9 9223372036854775806 -> false",
+      "\"abcd\" 0 3 40 9 9223372036854775807 -> false",
+      "\"abcd\" 0 2147483647 40 3 9223372036854775807 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 102.932,
+     "output": "T1.2-history.parent.json",
+     "sha256": "428a5a53b0c1e121a30425d4614c9dd9ea50732fb5fbdcace28da3f16e773043",
+     "paths": 49,
+     "exhausted_unwinding": [
+      {
+       "class": "Study",
+       "method": "history",
+       "pc": 15,
+       "line": 40,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 101,
+     "verdict": "refuted",
+     "witness": "0.0,0,2,2,-100993,9223372036854775807",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\u0000\u0000\" 0 2 2 -100993 9223372036854775807 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 2916,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 4.955,
+     "output": "T1.2-history.fix.json",
+     "sha256": "1ff557b59a5341b8bab42014bca57b99a7c1fb61a58084dce47d88be5859bc95",
+     "paths": 141,
+     "loops": [
+      "Study.history at pc 15"
+     ],
+     "relations": [
+      "Study.history at pc 15: CharSequenceReader.idx + CharSequenceReader.mark stays what it was or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx + CharSequenceReader.mark stays what it was or CharSequenceReader.mark <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx - CharSequenceReader.mark stays what it was or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx - CharSequenceReader.mark stays what it was or CharSequenceReader.mark < Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx - CharSequenceReader.mark stays what it was or Study.at > CharSequenceReader.mark",
+      "Study.history at pc 15: CharSequenceReader.idx <= Integer.value",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.idx <= the length of Study.text",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.idx > CharSequenceReader.start",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or CharSequenceReader.mark < Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or Study.at <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or Study.at > CharSequenceReader.mark",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or Study.at > Study.marked",
+      "Study.history at pc 15: CharSequenceReader.idx = CharSequenceReader.mark or Study.marked < Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx >= CharSequenceReader.mark",
+      "Study.history at pc 15: CharSequenceReader.idx >= CharSequenceReader.start",
+      "Study.history at pc 15: CharSequenceReader.idx is no less than it was",
+      "Study.history at pc 15: CharSequenceReader.idx is what it was or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx is what it was or CharSequenceReader.mark <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx is what it was or Study.at <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx is what it was or Study.at <= the length of Study.text",
+      "Study.history at pc 15: CharSequenceReader.idx is what it was or Study.at > CharSequenceReader.start",
+      "Study.history at pc 15: CharSequenceReader.idx is what it was or Study.marked <= Study.end",
+      "Study.history at pc 15: CharSequenceReader.idx is what it was or Study.marked <= the length of Study.text",
+      "Study.history at pc 15: CharSequenceReader.mark <= Integer.value",
+      "Study.history at pc 15: CharSequenceReader.mark >= CharSequenceReader.start",
+      "Study.history at pc 15: CharSequenceReader.mark is no less than it was",
+      "Study.history at pc 15: CharSequenceReader.mark is what it was or Study.at > CharSequenceReader.start",
+      "Study.history at pc 15: CharSequenceReader.mark is what it was or Study.marked > CharSequenceReader.start",
+      "Study.history at pc 15: Study.at + CharSequenceReader.idx stays what it was or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: Study.at + CharSequenceReader.idx stays what it was or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at + CharSequenceReader.mark stays what it was or CharSequenceReader.mark <= Study.end",
+      "Study.history at pc 15: Study.at + CharSequenceReader.mark stays what it was or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at + Study.marked stays what it was or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at + Study.marked stays what it was or Study.marked <= Study.end",
+      "Study.history at pc 15: Study.at - CharSequenceReader.mark stays what it was or CharSequenceReader.mark < Study.end",
+      "Study.history at pc 15: Study.at - CharSequenceReader.mark stays what it was or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at - CharSequenceReader.mark stays what it was or Study.at > Study.marked",
+      "Study.history at pc 15: Study.at - Study.marked stays what it was or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at - Study.marked stays what it was or Study.at > CharSequenceReader.mark",
+      "Study.history at pc 15: Study.at - Study.marked stays what it was or Study.marked < Study.end",
+      "Study.history at pc 15: Study.at <= Integer.value",
+      "Study.history at pc 15: Study.at = CharSequenceReader.idx",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or CharSequenceReader.mark < Study.end",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or Study.at <= the length of Study.text",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or Study.at > CharSequenceReader.mark",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or Study.at > CharSequenceReader.start",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or Study.at > Study.marked",
+      "Study.history at pc 15: Study.at = CharSequenceReader.mark or Study.marked < Study.end",
+      "Study.history at pc 15: Study.at = Study.marked or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: Study.at = Study.marked or CharSequenceReader.mark < Study.end",
+      "Study.history at pc 15: Study.at = Study.marked or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at = Study.marked or Study.at <= the length of Study.text",
+      "Study.history at pc 15: Study.at = Study.marked or Study.at > CharSequenceReader.mark",
+      "Study.history at pc 15: Study.at = Study.marked or Study.at > CharSequenceReader.start",
+      "Study.history at pc 15: Study.at = Study.marked or Study.at > Study.marked",
+      "Study.history at pc 15: Study.at = Study.marked or Study.marked < Study.end",
+      "Study.history at pc 15: Study.at >= CharSequenceReader.mark",
+      "Study.history at pc 15: Study.at >= CharSequenceReader.start",
+      "Study.history at pc 15: Study.at >= Study.marked",
+      "Study.history at pc 15: Study.at is no less than it was",
+      "Study.history at pc 15: Study.at is what it was or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: Study.at is what it was or CharSequenceReader.idx <= the length of Study.text",
+      "Study.history at pc 15: Study.at is what it was or CharSequenceReader.idx > CharSequenceReader.start",
+      "Study.history at pc 15: Study.at is what it was or CharSequenceReader.mark <= Study.end",
+      "Study.history at pc 15: Study.at is what it was or Study.at <= Study.end",
+      "Study.history at pc 15: Study.at is what it was or Study.marked <= Study.end",
+      "Study.history at pc 15: Study.at is what it was or Study.marked <= the length of Study.text",
+      "Study.history at pc 15: Study.end - Study.at <= 0 or CharSequenceReader.idx < Study.end",
+      "Study.history at pc 15: Study.end - Study.at <= 0 or CharSequenceReader.mark < Study.end",
+      "Study.history at pc 15: Study.end - Study.at <= 0 or Study.at < Integer.value",
+      "Study.history at pc 15: Study.end - Study.at <= 0 or Study.at < Study.end",
+      "Study.history at pc 15: Study.end - Study.at <= 0 or Study.at < the length of Study.text",
+      "Study.history at pc 15: Study.end - Study.at <= 0 or Study.marked < Study.end",
+      "Study.history at pc 15: Study.end - Study.at <= Integer.value",
+      "Study.history at pc 15: Study.end - Study.at <= the length of Study.text",
+      "Study.history at pc 15: Study.marked + CharSequenceReader.idx stays what it was or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: Study.marked + CharSequenceReader.idx stays what it was or Study.marked <= Study.end",
+      "Study.history at pc 15: Study.marked - CharSequenceReader.idx stays what it was or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: Study.marked - CharSequenceReader.idx stays what it was or Study.at > Study.marked",
+      "Study.history at pc 15: Study.marked - CharSequenceReader.idx stays what it was or Study.marked < Study.end",
+      "Study.history at pc 15: Study.marked <= CharSequenceReader.idx",
+      "Study.history at pc 15: Study.marked <= Integer.value",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or CharSequenceReader.idx <= Study.end",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or CharSequenceReader.mark < Study.end",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or Study.at <= Study.end",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or Study.at > CharSequenceReader.mark",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or Study.at > Study.marked",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or Study.marked < Integer.value",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or Study.marked < Study.end",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.idx or Study.marked < the length of Study.text",
+      "Study.history at pc 15: Study.marked = CharSequenceReader.mark",
+      "Study.history at pc 15: Study.marked >= CharSequenceReader.start",
+      "Study.history at pc 15: Study.marked is no less than it was",
+      "Study.history at pc 15: Study.marked is what it was or CharSequenceReader.idx > CharSequenceReader.start",
+      "Study.history at pc 15: Study.marked is what it was or Study.at > CharSequenceReader.start",
+      "Study.history at pc 15: history's local 9 <= history's local 3"
+     ],
+     "solver_calls": 1219,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 6 && start >= 0 && end >= start && steps >= 0 && asked >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T1.3-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.053,
+     "output": "T1.3-control.parent.json",
+     "sha256": "81e7a4700b16264222a9558490b2344597142cc2d0eccd2ad43250fd786382e9",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.035,
+     "output": "T1.3-control.fix.json",
+     "sha256": "58a93085dbbc650c1ab5bcda55606524e8d1a907e8719dcbe531307bf8b6be5e",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T1.4-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.04,
+     "output": "T1.4-false.parent.json",
+     "sha256": "efef6550ca021ef722ccf4e08a216c6196f2558e4a049a8146c686ef44bfabdf",
+     "paths": 1,
+     "solver_calls": 4,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.045,
+     "output": "T1.4-false.fix.json",
+     "sha256": "b626b5031a5a64ffc3253f0f6b448001cd3a682923ad620a87aac5ecaa80e202",
+     "paths": 1,
+     "solver_calls": 4,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

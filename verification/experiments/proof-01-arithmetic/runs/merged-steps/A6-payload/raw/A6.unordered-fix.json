@@ -1,0 +1,182 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "verified",
+    "target": "Payload#unordered(long, long)",
+    "domain": "payload: long × element: long",
+    "assume": "(element & 0x7ff0000000000000L) != 0x7ff0000000000000L || (element & 0x000fffffffffffffL) == 0L || (element & 0x0008000000000000L) != 0L",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over payload: long × element: long in 0.0 s; loops unwound 32 times with unwinding assertions",
+    "problem": null,
+    "statement": "/tmp/proof-01-86_ixqrb/fix/tmp/jvmcontract-property-126-1798304181303042321-0/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ Payload#unordered(long, long) satisfies `result` on every input where (element & 0x7ff0000000000000L) != 0x7ff0000000000000L || (element & 0x000fffffffffffffL) == 0L || (element & 0x0008000000000000L) != 0L (jvmcontract's own checker (CaDiCaL): 1 properties proved over payload: long × element: long in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: unordered(payload=15, element=15) reaches the calls\n",
+    "work": "/tmp/proof-01-86_ixqrb/fix/tmp/jvmcontract-property-126-1798304181303042321-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.007556322,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 4,
+        "merges": 0,
+        "solver_calls": 20,
+        "conflicts": 48,
+        "calls_drawn": 4,
+        "step_checks": 1022,
+        "solving_seconds": 0.000341422,
+        "gates_evaluated": 659,
+        "evaluating_seconds": 0.00017536,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 2018,
+        "clauses": 5560,
+        "seconds": 0.004768508,
+        "loading_seconds": 0.000104715,
+        "decoding_seconds": 0.000048872,
+        "encoding_seconds": 0.001094441,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.005,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.003,
+            "encoding": 0.001,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 2018,
+            "clauses": 5560
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budget_seconds": 119.992,
+          "seconds": 0.002,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.002,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 274,
+            "clauses": 436
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.031,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.007,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.023
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "payload",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "element",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "payload: long × element: long"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "(element & 0x7ff0000000000000L) != 0x7ff0000000000000L || (element & 0x000fffffffffffffL) == 0L || (element & 0x0008000000000000L) != 0L",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found unordered(payload=15, element=15).",
+        "witness": "unordered(payload=15, element=15)"
+      }
+    }
+  }
+]

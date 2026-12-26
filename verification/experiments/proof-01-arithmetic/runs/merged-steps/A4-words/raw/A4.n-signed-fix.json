@@ -1,0 +1,189 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#signed(int)",
+    "domain": "w: int",
+    "assume": "true",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "signed(w=-2147483648)",
+      "outcome": "false",
+      "values": [
+        "-2147483648"
+      ],
+      "shrink_runs": 0,
+      "inputs": [
+        {
+          "name": "w",
+          "type": "int",
+          "value": -2147483648
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "signed",
+        "descriptor": "(I)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "w",
+            "type": "int",
+            "value": -2147483648,
+            "from": "w"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s, run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain w: int",
+    "problem": null,
+    "statement": "/tmp/proof-01-u5u26njz/fix/tmp/jvmcontract-property-166-1798303470369158569-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#signed(int) violated: `result` where true:\n  signed(w=-2147483648)\n    outcome: false",
+        "uri": null,
+        "line": 42
+      }
+    ],
+    "output": "✗ Property of Study#signed(int) violated: `result` where true:\n  signed(w=-2147483648)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s, run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain w: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-u5u26njz/fix/tmp/jvmcontract-property-166-1798303470369158569-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.014532273,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 4,
+        "merges": 0,
+        "solver_calls": 4,
+        "conflicts": 16,
+        "calls_drawn": 6,
+        "step_checks": 40960,
+        "solving_seconds": 0.000044624,
+        "gates_evaluated": 2,
+        "evaluating_seconds": 0.000038311,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 142,
+        "clauses": 325,
+        "seconds": 0.012155058,
+        "loading_seconds": 0.00238625,
+        "decoding_seconds": 0.000261181,
+        "encoding_seconds": 0.000185263,
+        "witness_seconds": 0.000028323
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.012,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.002,
+            "lowering": 0.0,
+            "symbolic": 0.009,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 142,
+            "clauses": 325
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.221,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.012,
+        "replay": 0.006,
+        "jvm": 0.18,
+        "other": 0.023
+      }
+    },
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "w",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "w: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "true",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

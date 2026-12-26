@@ -1,0 +1,227 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#days(int, int, int)",
+    "domain": "delta: int × from: int × to: int",
+    "assume": "delta >= -8 && delta <= 8 && from >= 0 && from <= 4 && to >= 0 && to <= 4",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "days(delta=0, from=3, to=4)",
+      "outcome": "false",
+      "values": [
+        "0",
+        "3",
+        "4"
+      ],
+      "shrink_runs": 0,
+      "inputs": [
+        {
+          "name": "delta",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "from",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "to",
+          "type": "int",
+          "value": 4
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "days",
+        "descriptor": "(III)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "delta",
+            "type": "int",
+            "value": 0,
+            "from": "delta"
+          },
+          {
+            "name": "from",
+            "type": "int",
+            "value": 3,
+            "from": "from"
+          },
+          {
+            "name": "to",
+            "type": "int",
+            "value": 4,
+            "from": "to"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.4 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain delta: int × from: int × to: int",
+    "problem": null,
+    "statement": "/tmp/proof-01-_uj8onim/parent/tmp/jvmcontract-property-126-1798304834033127138-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#days(int, int, int) violated: `result` where delta >= -8 && delta <= 8 && from >= 0 && from <= 4 && to >= 0 && to <= 4:\n  days(delta=0, from=3, to=4)\n    outcome: false",
+        "uri": null,
+        "line": 30
+      }
+    ],
+    "output": "✗ Property of Study#days(int, int, int) violated: `result` where delta >= -8 && delta <= 8 && from >= 0 && from <= 4 && to >= 0 && to <= 4:\n  days(delta=0, from=3, to=4)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.4 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain delta: int × from: int × to: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-_uj8onim/parent/tmp/jvmcontract-property-126-1798304834033127138-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.410771606,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": "[0:20]",
+      "native": {
+        "paths": 37,
+        "merges": 0,
+        "solver_calls": 50,
+        "conflicts": 1029,
+        "inputs_tried": 425,
+        "calls_tried": 581,
+        "step_checks": 26996,
+        "solving_seconds": 0.153804365,
+        "gates_evaluated": 714,
+        "evaluating_seconds": 0.004779017,
+        "divisions": 13,
+        "divisions_built": 11,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 448,
+        "variables": 27033,
+        "clauses": 92977,
+        "seconds": 0.374535166,
+        "loading_seconds": 0.003744747,
+        "decoding_seconds": 0.000869053,
+        "encoding_seconds": 0.056546064,
+        "witness_seconds": 0.000763919
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.375,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.004,
+            "lowering": 0.001,
+            "symbolic": 0.159,
+            "encoding": 0.057,
+            "solving": 0.154,
+            "trace": 0.001,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 27033,
+            "clauses": 92977
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.513,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.375,
+        "replay": 0.01,
+        "jvm": 0.079,
+        "other": 0.049
+      }
+    },
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "delta",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "from",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "to",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "delta: int × from: int × to: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "delta >= -8 && delta <= 8 && from >= 0 && from <= 4 && to >= 0 && to <= 4",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

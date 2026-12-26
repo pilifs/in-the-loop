@@ -1,0 +1,1250 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "merged",
+ "case": "U4",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+ "leastSeconds": 240,
+ "job": "20261226-155039-ask-merged-io-u4-65ff409d",
+ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "spring-boot-buildpack-platform-4.0.10-SNAPSHOT.jar",
+     "sha256": "7d1f134db90a75167359ebc169528384cddc5207245c4196d3165287f21ddb34"
+    },
+    {
+     "file": "jna-platform-5.17.0.jar",
+     "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0"
+    },
+    {
+     "file": "commons-compress-1.27.1.jar",
+     "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+    },
+    {
+     "file": "httpclient5-5.5.2.jar",
+     "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
+    },
+    {
+     "file": "spring-core-7.0.11-SNAPSHOT.jar",
+     "sha256": "378ddbc7b5b3a6674d36014e6d3cf67bb91a94ab1b5b2f8ce478d7e7d60bc38b"
+    },
+    {
+     "file": "tomlj-1.0.0.jar",
+     "sha256": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4"
+    },
+    {
+     "file": "jackson-core-3.1.8.jar",
+     "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+    },
+    {
+     "file": "jackson-databind-3.1.8.jar",
+     "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+    },
+    {
+     "file": "jsr305-3.0.2.jar",
+     "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+     "file": "commons-codec-1.19.0.jar",
+     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    },
+    {
+     "file": "commons-io-2.16.1.jar",
+     "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
+    },
+    {
+     "file": "commons-lang3-3.19.0.jar",
+     "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+    },
+    {
+     "file": "jna-5.17.0.jar",
+     "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0"
+    },
+    {
+     "file": "antlr4-runtime-4.7.2.jar",
+     "sha256": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4"
+    },
+    {
+     "file": "commons-logging-1.3.6.jar",
+     "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+    },
+    {
+     "file": "httpcore5-h2-5.3.6.jar",
+     "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
+    },
+    {
+     "file": "httpcore5-5.3.6.jar",
+     "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
+    },
+    {
+     "file": "jspecify-1.0.1.jar",
+     "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+    },
+    {
+     "file": "slf4j-api-2.0.20.jar",
+     "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+    },
+    {
+     "file": "jackson-annotations-2.21.jar",
+     "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+    }
+   ],
+   "subjectFrom": "httpcore5-5.3.6.jar"
+  }
+ },
+ "answers": {
+  "U4.content-skips": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.315,
+     "output": "U4.content-skips.fix.json",
+     "sha256": "ee48800ee912e24cc98f73bf5487c706314b6ded33a5d86356826d27a983dd45",
+     "paths": 63,
+     "solver_calls": 299,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-empties": {
+   "fix": {
+    "jvm": {
+     "points": 698,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.066,
+     "output": "U4.content-empties.fix.json",
+     "sha256": "066a3ec2c50ef0b4eab507e8a5212e627c1e2734a3aac8b05f8b532f1f7c8b81",
+     "paths": 35,
+     "solver_calls": 75,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-slices": {
+   "fix": {
+    "jvm": {
+     "points": 17450,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.603,
+     "output": "U4.content-slices.fix.json",
+     "sha256": "bf3428438ec4f35989a3c24c5cb99f0dacff807261028600ec1b565a03504fcf",
+     "paths": 120,
+     "solver_calls": 537,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-history": {
+   "fix": {
+    "jvm": {
+     "points": 94080,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 240.646,
+     "output": "U4.content-history.fix.json",
+     "sha256": "017860a749109c11a9647a651faaade4c5e65c68d42526f3e706ab5e116dfb7d",
+     "paths": 546,
+     "merges": 467,
+     "loops": [
+      "Promise.history at pc 33",
+      "org.apache.hc.core5.http.impl.io.ContentLengthInputStream.skip at pc 32"
+     ],
+     "relations": [
+      "Promise.history at pc 33: OfBytes.at < history's local 1",
+      "Promise.history at pc 33: OfBytes.at < the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.at <= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.at <= history's local 3",
+      "Promise.history at pc 33: OfBytes.at <= the length of ByteArrayInputStream.buf",
+      "Promise.history at pc 33: OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: OfBytes.at >= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 3",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 5",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 8",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of ByteArrayInputStream.buf",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 8 > ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: history's local 8 > OfBytes.at",
+      "Promise.history at pc 33: history's local 8 > OfBytes.length",
+      "Promise.history at pc 33: history's local 8 >= ContentLengthInputStream.contentLength",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.at",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.length"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.hc.core5.http.impl.io.ContentLengthInputStream",
+       "method": "skip",
+       "pc": 32,
+       "line": 218,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 2685,
+     "verdict": "open",
+     "blocker": "the engine did not finish within the time limit"
+    }
+   }
+  },
+  "U4.channel-seeks": {
+   "fix": {
+    "jvm": {
+     "points": 4510,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.131,
+     "output": "U4.channel-seeks.fix.json",
+     "sha256": "f0e1e35f707ab1bb1c702f63e2997ff1bce4e9e9b390ed9ecde46aefc257f5ba",
+     "paths": 16,
+     "solver_calls": 65,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && to >= 0 && room >= 1 && room <= 4 && cell >= 0 && cell < room",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.channel-refuses": {
+   "fix": {
+    "jvm": {
+     "points": 752,
+     "false": 0,
+     "threw": 752,
+     "first": [
+      "[] 0 -1 -> throws java.io.IOException",
+      "[] 0 -2 -> throws java.io.IOException",
+      "[] 0 -2147483648 -> throws java.io.IOException",
+      "[] 0 -9223372036854775808 -> throws java.io.IOException",
+      "[] 1 -1 -> throws java.io.IOException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.702,
+     "output": "U4.channel-refuses.fix.json",
+     "sha256": "c3a9e1914331e00e3f5d4fb071c85af0b99bb256ecc3c572ac7964257afe52d5",
+     "paths": 5,
+     "solver_calls": 7,
+     "verdict": "refuted",
+     "witness": "96,0,-100000",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 1,
+       "first": [
+        "[96] 0 -100000 -> throws java.io.IOException"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U4.channel-cuts": {
+   "fix": {
+    "jvm": {
+     "points": 3157,
+     "false": 0,
+     "threw": 574,
+     "first": [
+      "[] 0 2147483648 -> throws java.lang.IllegalArgumentException",
+      "[] 0 9223372036854775807 -> throws java.lang.IllegalArgumentException",
+      "[] 1 2147483648 -> throws java.lang.IllegalArgumentException",
+      "[] 1 9223372036854775807 -> throws java.lang.IllegalArgumentException",
+      "[] 2 2147483648 -> throws java.lang.IllegalArgumentException"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.672,
+     "output": "U4.channel-cuts.fix.json",
+     "sha256": "0c8f5ca5eb37786786aeed93b138be3224a869700baf2b5b68ef29ff41a6a0ac",
+     "paths": 18,
+     "solver_calls": 106,
+     "verdict": "refuted",
+     "witness": ",0,9223372034707292160",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 1,
+       "first": [
+        "[] 0 9223372034707292160 -> throws java.lang.IllegalArgumentException"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U4.channel-writes": {
+   "fix": {
+    "jvm": {
+     "points": 10332,
+     "false": 1260,
+     "threw": 0,
+     "first": [
+      "[] 1 [] 0 -> false",
+      "[] 1 [] 1 -> false",
+      "[] 1 [] 2 -> false",
+      "[] 1 [] 3 -> false",
+      "[] 1 [] 4 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.754,
+     "output": "U4.channel-writes.fix.json",
+     "sha256": "fb0c34cd0638bd69b288546b1bedf03c0e5d691af652f9b285f1fc595f1281d0",
+     "paths": 4,
+     "solver_calls": 40,
+     "verdict": "refuted",
+     "witness": "0.0.0,6,,3",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0,0,0] 6 [] 3 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U4.channel-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 4.783,
+     "output": "U4.channel-history.fix.json",
+     "sha256": "701de955251cd1cd20bff817bbea5a5fbcd615d5c8dea9612d03eeda24b4f4ad",
+     "paths": 201,
+     "merges": 4,
+     "loops": [
+      "Placed.history at pc 3"
+     ],
+     "relations": [
+      "Placed.history at pc 3: Placed.at - SeekableInMemoryByteChannel.position stays what it was",
+      "Placed.history at pc 3: Placed.at <= 0 or SeekableInMemoryByteChannel.position <= 2147483646",
+      "Placed.history at pc 3: Placed.at <= 0 or SeekableInMemoryByteChannel.position <= 2147483647",
+      "Placed.history at pc 3: Placed.at <= 0 or SeekableInMemoryByteChannel.position >= 0",
+      "Placed.history at pc 3: Placed.at <= 0 or SeekableInMemoryByteChannel.position >= 1",
+      "Placed.history at pc 3: Placed.at <= 0 or SeekableInMemoryByteChannel.size <= 2147483646",
+      "Placed.history at pc 3: Placed.at <= 0 or SeekableInMemoryByteChannel.size <= 2147483647",
+      "Placed.history at pc 3: Placed.at <= 0 or SeekableInMemoryByteChannel.size >= 0",
+      "Placed.history at pc 3: Placed.at = SeekableInMemoryByteChannel.position",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 0 or Placed.at < Placed.size",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 0 or Placed.at < SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 0 or Placed.at < the length of Placed.text",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 0 or Placed.size > SeekableInMemoryByteChannel.position",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 0 or SeekableInMemoryByteChannel.position < SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 0 or SeekableInMemoryByteChannel.position < the length of Placed.text",
+      "Placed.history at pc 3: Placed.size - Placed.at <= 4 * history's local 4",
+      "Placed.history at pc 3: Placed.size - Placed.at <= SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: Placed.size - Placed.at <= the length of Placed.text",
+      "Placed.history at pc 3: Placed.size <= 2 * history's local 4",
+      "Placed.history at pc 3: Placed.size <= 4 * history's local 4",
+      "Placed.history at pc 3: Placed.size <= the length of Placed.text",
+      "Placed.history at pc 3: Placed.size = SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: Placed.size is no more than it was",
+      "Placed.history at pc 3: Placed.size is what it was or SeekableInMemoryByteChannel.size < the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.position <= 0 or Placed.at <= 2147483646",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.position <= 0 or Placed.at <= 2147483647",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.position <= 0 or Placed.at >= 0",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.position <= 0 or Placed.at >= 1",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.position <= 0 or SeekableInMemoryByteChannel.size <= 2147483646",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.position <= 0 or SeekableInMemoryByteChannel.size <= 2147483647",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.position <= 0 or SeekableInMemoryByteChannel.size >= 0",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 0 or Placed.at < Placed.size",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 0 or Placed.at < SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 0 or Placed.at < the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 0 or Placed.size > SeekableInMemoryByteChannel.position",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 0 or SeekableInMemoryByteChannel.position < SeekableInMemoryByteChannel.size",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 0 or SeekableInMemoryByteChannel.position < the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= 4 * history's local 4",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= Placed.size",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size - SeekableInMemoryByteChannel.position <= the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 0 or Placed.at <= 2147483646",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 0 or Placed.at <= 2147483647",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 0 or Placed.at >= 0",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 0 or SeekableInMemoryByteChannel.position <= 2147483646",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 0 or SeekableInMemoryByteChannel.position <= 2147483647",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 0 or SeekableInMemoryByteChannel.position >= 0",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 2 * history's local 4",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= 4 * history's local 4",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size <= the length of Placed.text",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size is no more than it was",
+      "Placed.history at pc 3: SeekableInMemoryByteChannel.size is what it was or Placed.size < the length of Placed.text",
+      "Placed.history at pc 3: history's local 4 <= history's local 1",
+      "Placed.history at pc 3: history's local 4 is no less than it was"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Placed",
+       "method": "history",
+       "pc": 3,
+       "line": 91,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 1548,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && steps >= 0 && asked >= 0 && asked <= 2147483639",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.channel-cuts-int": {
+   "fix": {
+    "jvm": {
+     "points": 2009,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.11,
+     "output": "U4.channel-cuts-int.fix.json",
+     "sha256": "530219f0ca2837ffdbf007ceb46d79a5c1ac871314c05a9894c09fbca22d026e",
+     "paths": 18,
+     "solver_calls": 103,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= 6 && to >= 0 && to <= 2147483639",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.channel-writes-some": {
+   "fix": {
+    "jvm": {
+     "points": 7749,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.244,
+     "output": "U4.channel-writes-some.fix.json",
+     "sha256": "3a7f8d5016a89dfbe659a30d471b7379d3278e57d0fe0f7f04c2728b600be074",
+     "paths": 39,
+     "solver_calls": 260,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= 6 && piece.length <= 3 && cell >= 0 && cell <= 8 && piece.length >= 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.051,
+     "output": "U4.control.fix.json",
+     "sha256": "6052c172f2149cdc929fc6a7799d986c26e5293e16d6f29b2a13fa50ddead276",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.604,
+     "output": "U4.false.fix.json",
+     "sha256": "4757ac43753e87285e1d8a6f5efba39d18d862e69f10325da0dff6fdbd88d11b",
+     "paths": 1,
+     "solver_calls": 2,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "U4.content-skips-far": {
+   "fix": {
+    "jvm": {
+     "points": 5007,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 15.35,
+     "output": "U4.content-skips-far.fix.json",
+     "sha256": "602a36990f522711a03e581cfac0c170585d7dabfbfb4e514660d4e6605ae2fb",
+     "paths": 91,
+     "merges": 1,
+     "loops": [
+      "Promise.reads at pc 2",
+      "org.apache.hc.core5.http.impl.io.ContentLengthInputStream.skip at pc 32"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: reads's local 2 > ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 > OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 >= OfBytes.length"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.hc.core5.http.impl.io.ContentLengthInputStream",
+       "method": "skip",
+       "pc": 32,
+       "line": 218,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 82,
+     "arithmetic_answers": 2115,
+     "verdict": "open",
+     "blocker": "outside the fragment: the text that String.format makes, a String whose text depends on the default locale of the JVM"
+    }
+   }
+  },
+  "U4.content-empties-far": {
+   "fix": {
+    "jvm": {
+     "points": 746,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 1.484,
+     "output": "U4.content-empties-far.fix.json",
+     "sha256": "251090776bb49d3ee8ea93e4e13b8c05c68440fe0e35c9aa1fad66a7eab36561",
+     "paths": 95,
+     "loops": [
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: AtomicLong.value - OfBytes.at stays what it was or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: AtomicLong.value - OfBytes.at stays what it was or OfBytes.at < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: AtomicLong.value <= 2 * reads's local 2",
+      "Promise.reads at pc 2: AtomicLong.value <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: AtomicLong.value = ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: AtomicLong.value >= OfBytes.at",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos - OfBytes.at stays what it was or OfBytes.at < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos - OfBytes.at stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferLen >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 * reads's local 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or OfBytes.at >= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos >= OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos - ByteArrayInputStream.pos stays what it was or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos - ByteArrayInputStream.pos stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= AtomicLong.value",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= OfBytes.length",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= reads's local 1",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos >= SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: OfBytes.at <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: OfBytes.at <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= AtomicLong.value",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= ContentLengthInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= SessionInputBufferImpl.minChunkLimit",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= reads's local 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= reads's local 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = ContentLengthInputStream.pos or AtomicLong.value >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = ContentLengthInputStream.pos or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = OfBytes.at or AtomicLong.value >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos stays what it was or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or ByteArrayInputStream.pos >= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 2 * reads's local 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= AtomicLong.value",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= SessionInputBufferImpl.minChunkLimit",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = OfBytes.at or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = how much text SessionInputBufferImpl.buffer holds",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen >= SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos - AtomicLong.value stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos - AtomicLong.value stays what it was or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos - ByteArrayInputStream.pos stays what it was or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= AtomicLong.value",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= SessionInputBufferImpl.minChunkLimit",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= how much text SessionInputBufferImpl.buffer holds",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= reads's local 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = AtomicLong.value or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = AtomicLong.value or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.minChunkLimit <= ContentLengthInputStream.contentLength or where the text in SessionInputBufferImpl.buffer begins <= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.minChunkLimit <= OfBytes.length or where the text in SessionInputBufferImpl.buffer begins <= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.minChunkLimit <= reads's local 1 or where the text in SessionInputBufferImpl.buffer begins <= 0",
+      "Promise.reads at pc 2: reads's local 2 - ContentLengthInputStream.pos stays what it was or ContentLengthInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 - ContentLengthInputStream.pos stays what it was or ContentLengthInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or AtomicLong.value >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or AtomicLong.value >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ByteArrayInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ByteArrayInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ContentLengthInputStream.pos < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ContentLengthInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ContentLengthInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or AtomicLong.value >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or AtomicLong.value >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ByteArrayInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ByteArrayInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ContentLengthInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ContentLengthInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 >= ContentLengthInputStream.pos",
+      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at",
+      "Promise.reads at pc 2: reads's local 2 >= SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or AtomicLong.value < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or ByteArrayInputStream.pos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or ContentLengthInputStream.pos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or OfBytes.at < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferLen",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - how much text SessionInputBufferImpl.buffer holds",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferPos <= OfBytes.at"
+     ],
+     "solver_calls": 123,
+     "arithmetic_answers": 3624,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-slices-far": {
+   "fix": {
+    "jvm": {
+     "points": 17498,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.904,
+     "output": "U4.content-slices-far.fix.json",
+     "sha256": "369f21c1d905fab377a93e59ff3c9c3cb124de125d2272b26e4aa552edcb4904",
+     "paths": 182,
+     "loops": [
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: AtomicLong.value - OfBytes.at stays what it was or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: AtomicLong.value - OfBytes.at stays what it was or OfBytes.at < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: AtomicLong.value <= 2 * reads's local 2",
+      "Promise.reads at pc 2: AtomicLong.value <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: AtomicLong.value = ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: AtomicLong.value = OfBytes.at or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: AtomicLong.value >= OfBytes.at",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos - OfBytes.at stays what it was or OfBytes.at < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos - OfBytes.at stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferLen >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 1 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 * reads's local 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or OfBytes.at >= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= 2 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos = OfBytes.at or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ByteArrayInputStream.pos >= OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos - ByteArrayInputStream.pos stays what it was or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos - ByteArrayInputStream.pos stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= AtomicLong.value",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= OfBytes.length",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= reads's local 1",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = AtomicLong.value or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: ContentLengthInputStream.pos >= SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: OfBytes.at <= 0 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: OfBytes.at <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: OfBytes.at <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= AtomicLong.value",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= ContentLengthInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= SessionInputBufferImpl.minChunkLimit",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= reads's local 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= reads's local 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = ContentLengthInputStream.pos or AtomicLong.value >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = ContentLengthInputStream.pos or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = OfBytes.at or AtomicLong.value >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferLen >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen - SessionInputBufferImpl.bufferPos stays what it was or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 0 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or ByteArrayInputStream.pos >= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or SessionInputBufferImpl.bufferPos <= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or SessionInputBufferImpl.bufferPos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 1 or SessionInputBufferImpl.bufferPos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= 2 * reads's local 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= AtomicLong.value",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= SessionInputBufferImpl.minChunkLimit",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = AtomicLong.value or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = OfBytes.at or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or ByteArrayInputStream.pos > OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen = how much text SessionInputBufferImpl.buffer holds",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferLen >= SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos - AtomicLong.value stays what it was or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos - AtomicLong.value stays what it was or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos - ByteArrayInputStream.pos stays what it was or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or ByteArrayInputStream.pos >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or ByteArrayInputStream.pos >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or OfBytes.at >= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or OfBytes.at >= 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= 0 or SessionInputBufferImpl.bufferLen <= 2",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= AtomicLong.value",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= SessionInputBufferImpl.minChunkLimit",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= how much text SessionInputBufferImpl.buffer holds",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= reads's local 1",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos <= the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = AtomicLong.value or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = AtomicLong.value or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = ByteArrayInputStream.pos or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferLen < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < OfBytes.at",
+      "Promise.reads at pc 2: SessionInputBufferImpl.bufferPos = OfBytes.at or SessionInputBufferImpl.bufferPos < OfBytes.length",
+      "Promise.reads at pc 2: SessionInputBufferImpl.minChunkLimit <= ContentLengthInputStream.contentLength or where the text in SessionInputBufferImpl.buffer begins <= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.minChunkLimit <= OfBytes.length or where the text in SessionInputBufferImpl.buffer begins <= 0",
+      "Promise.reads at pc 2: SessionInputBufferImpl.minChunkLimit <= reads's local 1 or where the text in SessionInputBufferImpl.buffer begins <= 0",
+      "Promise.reads at pc 2: reads's local 2 - ContentLengthInputStream.pos stays what it was or ContentLengthInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 - ContentLengthInputStream.pos stays what it was or ContentLengthInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or AtomicLong.value >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or AtomicLong.value >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ByteArrayInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ByteArrayInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ContentLengthInputStream.pos < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ContentLengthInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or ContentLengthInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = ContentLengthInputStream.pos or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or AtomicLong.value >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or AtomicLong.value >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ByteArrayInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ByteArrayInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ContentLengthInputStream.pos >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ContentLengthInputStream.pos >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= ContentLengthInputStream.contentLength",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 >= ContentLengthInputStream.pos",
+      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at",
+      "Promise.reads at pc 2: reads's local 2 >= SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or AtomicLong.value < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or ByteArrayInputStream.pos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or ContentLengthInputStream.pos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or OfBytes.at < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferLen < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: the length of ByteArrayInputStream.buf - ByteArrayInputStream.pos <= 0 or SessionInputBufferImpl.bufferPos < the length of ByteArrayInputStream.buf",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferLen",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - SessionInputBufferImpl.bufferPos or SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = ByteArrayInputStream.pos - how much text SessionInputBufferImpl.buffer holds",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferLen or SessionInputBufferImpl.bufferPos <= OfBytes.at",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferLen <= ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferLen > SessionInputBufferImpl.bufferPos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferPos < ByteArrayInputStream.pos",
+      "Promise.reads at pc 2: where the text in SessionInputBufferImpl.buffer begins = OfBytes.at - how much text SessionInputBufferImpl.buffer holds or SessionInputBufferImpl.bufferPos <= OfBytes.at"
+     ],
+     "solver_calls": 216,
+     "arithmetic_answers": 4324,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "most >= 0 && most <= text.length && p >= 0 && p <= text.length + 1 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "atomic fields and locks of the JDK are used by the one executing thread of the check",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U4.content-history-far": {
+   "fix": {
+    "jvm": {
+     "points": 94128,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 108.109,
+     "output": "U4.content-history-far.fix.json",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "verdict": "open",
+     "blocker": "the verifier was killed by signal 9: "
+    }
+   }
+  }
+ }
+}

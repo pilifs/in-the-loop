@@ -1,0 +1,1591 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "merged",
+ "case": "L3",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+ "leastSeconds": 240,
+ "job": "20261226-155039-ask-merged-io-l3-b02f8daa",
+ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "avro-1.12.0-SNAPSHOT.jar",
+     "sha256": "429cb5bd9d15a544ee1d212c6d7bc077ee16b79f06f22f48bc448f2309eb3d64"
+    },
+    {
+     "file": "jackson-core-2.15.2.jar",
+     "sha256": "303c99e82b1faa91a0bae5d8fbeb56f7e2adf9b526a900dd723bf140d62bd4b4"
+    },
+    {
+     "file": "jackson-databind-2.15.2.jar",
+     "sha256": "0eb2fdad6e40ab8832a78c9b22f58196dd970594e8d3d5a26ead87847c4f3a96"
+    },
+    {
+     "file": "jackson-annotations-2.15.2.jar",
+     "sha256": "04e21f94dcfee4b078fa5a5f53047b785aaba69d19de392f616e7a7fe5d3882f"
+    },
+    {
+     "file": "commons-compress-1.22.jar",
+     "sha256": "53d04a0efc7223baecaa303bd5d298eb0600e6b82b4076f9cecd558b97ba760b"
+    },
+    {
+     "file": "snappy-java-1.1.10.4.jar",
+     "sha256": "55b30c94e5c4cc2d4b6976916098d0678a8a6cc7427fa8c875621bd94e731ac8"
+    },
+    {
+     "file": "xz-1.9.jar",
+     "sha256": "211b306cfc44f8f96df3a0a3ddaf75ba8c5289eed77d60d72f889bb855f535e5"
+    },
+    {
+     "file": "zstd-jni-1.5.5-5.jar",
+     "sha256": "c78d4e139894f555d956d12fbfcf3d45af751d4b2f183880ed5f99b69b284416"
+    },
+    {
+     "file": "slf4j-api-1.7.36.jar",
+     "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+    }
+   ],
+   "subjectFrom": "avro-1.12.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "L3.reusable-skips": {
+   "fix": {
+    "jvm": {
+     "points": 1323,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.098,
+     "output": "L3.reusable-skips.fix.json",
+     "sha256": "d9a11eeb0af1f2ed4b6cd160d6d4a8bb6d10d7ba6364a708ddf7d64116a49aaa",
+     "paths": 50,
+     "solver_calls": 163,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-empties": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 82,
+     "threw": 0,
+     "first": [
+      "[] 0 -> false",
+      "[] 1 -> false",
+      "[0] 1 -> false",
+      "[0] 2 -> false",
+      "[97] 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.348,
+     "output": "L3.reusable-empties.fix.json",
+     "sha256": "41626d7f9b8037d1c0378dfd506c49869948dc4f84d4d792df762c4ed81712ba",
+     "paths": 1,
+     "solver_calls": 9,
+     "verdict": "refuted",
+     "witness": ",0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.reusable-resets": {
+   "fix": {
+    "jvm": {
+     "points": 12400,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.315,
+     "output": "L3.reusable-resets.fix.json",
+     "sha256": "bb6f33dffef5106a25d25f96c234c1c4464a6ed9b6efb899e1c8f8f4b253776f",
+     "paths": 127,
+     "solver_calls": 251,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-unmarked": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.077,
+     "output": "L3.reusable-unmarked.fix.json",
+     "sha256": "1c8f83853bbd3a647dcb62a45c8bd504119ff4298e9475e55c71cbcfd13b38f5",
+     "paths": 23,
+     "solver_calls": 32,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 4.39,
+     "output": "L3.reusable-history.fix.json",
+     "sha256": "e940e2b357d0491128c792e002a1d4df295f6c9ddf21476e63017feb70c6660f",
+     "paths": 255,
+     "loops": [
+      "Law.history at pc 20"
+     ],
+     "relations": [
+      "Law.history at pc 20: HeapByteBuffer.position + Law.at stays what it was or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position + Law.at stays what it was or Law.at >= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or Law.at > history's local 5",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or Law.at >= -1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or Law.at >= 0",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or Law.at >= 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark >= -1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark >= 0",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or history's local 6 < history's local 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or history's local 6 >= -1",
+      "Law.history at pc 20: HeapByteBuffer.position <= 0 or history's local 6 >= 0",
+      "Law.history at pc 20: HeapByteBuffer.position <= 1 or Law.at <= 0",
+      "Law.history at pc 20: HeapByteBuffer.position <= 1 or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: HeapByteBuffer.position <= 1 or history's local 6 <= 0",
+      "Law.history at pc 20: HeapByteBuffer.position <= 2 * history's local 7",
+      "Law.history at pc 20: HeapByteBuffer.position <= 4 * history's local 7",
+      "Law.history at pc 20: HeapByteBuffer.position <= history's local 1",
+      "Law.history at pc 20: HeapByteBuffer.position <= the length of Law.text",
+      "Law.history at pc 20: HeapByteBuffer.position = Law.at",
+      "Law.history at pc 20: HeapByteBuffer.position >= 0 or Law.at >= 1",
+      "Law.history at pc 20: HeapByteBuffer.position >= 1 or Law.at <= 0",
+      "Law.history at pc 20: HeapByteBuffer.position >= 1 or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: HeapByteBuffer.position >= 1 or history's local 6 <= 0",
+      "Law.history at pc 20: Law.at <= 0 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: Law.at <= 0 or HeapByteBuffer.position >= -1",
+      "Law.history at pc 20: Law.at <= 0 or HeapByteBuffer.position >= 0",
+      "Law.history at pc 20: Law.at <= 0 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: Law.at <= 0 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: Law.at <= 0 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: Law.at <= 0 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: Law.at <= 0 or ReusableByteBufferInputStream.mark >= -1",
+      "Law.history at pc 20: Law.at <= 0 or ReusableByteBufferInputStream.mark >= 0",
+      "Law.history at pc 20: Law.at <= 0 or history's local 6 < history's local 1",
+      "Law.history at pc 20: Law.at <= 0 or history's local 6 >= -1",
+      "Law.history at pc 20: Law.at <= 0 or history's local 6 >= 0",
+      "Law.history at pc 20: Law.at <= 1 or HeapByteBuffer.position <= 0",
+      "Law.history at pc 20: Law.at <= 1 or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: Law.at <= 1 or history's local 6 <= 0",
+      "Law.history at pc 20: Law.at <= 2 * history's local 7",
+      "Law.history at pc 20: Law.at <= 4 * history's local 7",
+      "Law.history at pc 20: Law.at <= history's local 1",
+      "Law.history at pc 20: Law.at <= history's local 3",
+      "Law.history at pc 20: Law.at <= the length of Law.text",
+      "Law.history at pc 20: Law.at >= 0 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: Law.at >= 1 or HeapByteBuffer.position <= 0",
+      "Law.history at pc 20: Law.at >= 1 or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: Law.at >= 1 or history's local 6 <= 0",
+      "Law.history at pc 20: Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark + HeapByteBuffer.position stays what it was or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark + Law.at stays what it was or Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - HeapByteBuffer.position stays what it was or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - HeapByteBuffer.position stays what it was or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - HeapByteBuffer.position stays what it was or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - HeapByteBuffer.position stays what it was or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - Law.at stays what it was or Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - Law.at stays what it was or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - Law.at stays what it was or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark - Law.at stays what it was or history's local 6 < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= -1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= 0",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or Law.at < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or Law.at > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or Law.at >= -1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or Law.at >= 0",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or ReusableByteBufferInputStream.mark >= HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or ReusableByteBufferInputStream.mark >= Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or ReusableByteBufferInputStream.mark >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= -1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= 0",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 1 or history's local 6 <= 0",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= 2 * history's local 7",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark <= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or Law.at > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark <= history's local 3",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark <= history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 <= 0",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at > history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or Law.at >= the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark <= history's local 3",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or ReusableByteBufferInputStream.mark <= history's local 5",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or history's local 6 < Law.at",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or history's local 6 < history's local 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark = Law.at or history's local 6 <= 0",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark >= 0 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark >= 0 or Law.at >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark >= 0 or history's local 6 >= 1",
+      "Law.history at pc 20: ReusableByteBufferInputStream.mark >= 1 or history's local 6 <= 0",
+      "Law.history at pc 20: history's local 2 is what it was or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 2 is what it was or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 2 is what it was or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 + HeapByteBuffer.position stays what it was or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
+      "Law.history at pc 20: history's local 6 + Law.at stays what it was or Law.at >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 + ReusableByteBufferInputStream.mark stays what it was or ReusableByteBufferInputStream.mark >= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 + ReusableByteBufferInputStream.mark stays what it was or ReusableByteBufferInputStream.mark >= Law.at",
+      "Law.history at pc 20: history's local 6 + ReusableByteBufferInputStream.mark stays what it was or ReusableByteBufferInputStream.mark >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 + ReusableByteBufferInputStream.mark stays what it was or history's local 6 >= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 + ReusableByteBufferInputStream.mark stays what it was or history's local 6 >= Law.at",
+      "Law.history at pc 20: history's local 6 + ReusableByteBufferInputStream.mark stays what it was or history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 - HeapByteBuffer.position stays what it was or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 - HeapByteBuffer.position stays what it was or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 - HeapByteBuffer.position stays what it was or history's local 6 < Law.at",
+      "Law.history at pc 20: history's local 6 - HeapByteBuffer.position stays what it was or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: history's local 6 - Law.at stays what it was or Law.at >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 - Law.at stays what it was or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: history's local 6 - Law.at stays what it was or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 - Law.at stays what it was or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 0 or HeapByteBuffer.position < history's local 1",
+      "Law.history at pc 20: history's local 6 <= 0 or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: history's local 6 <= 0 or HeapByteBuffer.position >= -1",
+      "Law.history at pc 20: history's local 6 <= 0 or HeapByteBuffer.position >= 0",
+      "Law.history at pc 20: history's local 6 <= 0 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 <= 0 or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 0 or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 6 <= 0 or Law.at > history's local 5",
+      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= -1",
+      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= 0",
+      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark > history's local 5",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= -1",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= 0",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= 1",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= Law.at",
+      "Law.history at pc 20: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 0 or history's local 6 >= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 <= 0 or history's local 6 >= Law.at",
+      "Law.history at pc 20: history's local 6 <= 0 or history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 <= 1 or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
+      "Law.history at pc 20: history's local 6 <= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 <= Law.at",
+      "Law.history at pc 20: history's local 6 <= history's local 1",
+      "Law.history at pc 20: history's local 6 <= history's local 3",
+      "Law.history at pc 20: history's local 6 <= history's local 7",
+      "Law.history at pc 20: history's local 6 <= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or Law.at > history's local 5",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or Law.at >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < Law.at",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 <= history's local 3",
+      "Law.history at pc 20: history's local 6 = HeapByteBuffer.position or history's local 6 <= history's local 5",
+      "Law.history at pc 20: history's local 6 = Law.at",
+      "Law.history at pc 20: history's local 6 = Law.at or HeapByteBuffer.position > history's local 5",
+      "Law.history at pc 20: history's local 6 = Law.at or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 = Law.at or HeapByteBuffer.position >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at > history's local 5",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= the length of Law.text",
+      "Law.history at pc 20: history's local 6 = Law.at or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = Law.at or ReusableByteBufferInputStream.mark < Law.at",
+      "Law.history at pc 20: history's local 6 = Law.at or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 6 = Law.at or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: history's local 6 = Law.at or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < Law.at",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 <= history's local 3",
+      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 <= history's local 5",
+      "Law.history at pc 20: history's local 6 = ReusableByteBufferInputStream.mark",
+      "Law.history at pc 20: history's local 6 = history's local 7 or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 6 = history's local 7 or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 6 = history's local 7 or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 6 >= 0 or HeapByteBuffer.position >= 1",
+      "Law.history at pc 20: history's local 6 >= 0 or Law.at >= 1",
+      "Law.history at pc 20: history's local 6 >= 0 or ReusableByteBufferInputStream.mark >= 1",
+      "Law.history at pc 20: history's local 6 >= 1 or ReusableByteBufferInputStream.mark <= 0",
+      "Law.history at pc 20: history's local 6 >= the length of Law.text",
+      "Law.history at pc 20: history's local 7 <= history's local 1",
+      "Law.history at pc 20: history's local 7 = HeapByteBuffer.position or HeapByteBuffer.position < history's local 1",
+      "Law.history at pc 20: history's local 7 = HeapByteBuffer.position or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 7 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 7 = HeapByteBuffer.position or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 7 = Law.at or HeapByteBuffer.position < history's local 1",
+      "Law.history at pc 20: history's local 7 = Law.at or Law.at < history's local 1",
+      "Law.history at pc 20: history's local 7 = Law.at or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 7 = Law.at or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 7 = ReusableByteBufferInputStream.mark or ReusableByteBufferInputStream.mark < history's local 1",
+      "Law.history at pc 20: history's local 7 = ReusableByteBufferInputStream.mark or history's local 6 < history's local 1",
+      "Law.history at pc 20: history's local 7 >= HeapByteBuffer.position",
+      "Law.history at pc 20: history's local 7 >= Law.at",
+      "Law.history at pc 20: history's local 7 >= ReusableByteBufferInputStream.mark",
+      "Law.history at pc 20: history's local 7 >= the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or HeapByteBuffer.position < the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or HeapByteBuffer.position <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or Law.at < the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or Law.at <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark < the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark >= HeapByteBuffer.position",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark >= Law.at",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or history's local 6 < the length of Law.text",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or history's local 6 <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or history's local 6 >= HeapByteBuffer.position",
+      "Law.history at pc 20: the length of Law.text - HeapByteBuffer.position <= 0 or history's local 6 >= Law.at",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 1",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 3",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 5",
+      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 7",
+      "Law.history at pc 20: the length of Law.text - Law.at = history's local 6"
+     ],
+     "solver_calls": 2024,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && steps >= 0 && asked >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.pieces-skips": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 4.47,
+     "output": "L3.pieces-skips.fix.json",
+     "sha256": "1b5ab46ac4b7ac70072bc6578c4d118e50b36b6e44ce67e2ef15356cffd17dd6",
+     "paths": 163,
+     "solver_calls": 1910,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.pieces-empties": {
+   "fix": {
+    "jvm": {
+     "points": 698,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.1,
+     "output": "L3.pieces-empties.fix.json",
+     "sha256": "18e99588d7b8e5934595eda076017d9e13f397e6fd73f99079d18dd775d96557",
+     "paths": 65,
+     "solver_calls": 244,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && cut >= 0 && cut <= text.length && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.seekable-positions": {
+   "fix": {
+    "jvm": {
+     "points": 1102,
+     "false": 298,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 0 -> false",
+      "[97] 1 1 0 -> false",
+      "[255] 1 1 0 -> false",
+      "[0,0] 1 1 0 -> false",
+      "[0,0] 1 1 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.273,
+     "output": "L3.seekable-positions.fix.json",
+     "sha256": "4279e92affcb6d737615ef7f3946c40b2ea8f8ee2f6e4f252bf5b98f11a1bd9c",
+     "paths": 10,
+     "solver_calls": 31,
+     "verdict": "refuted",
+     "witness": "0,1,1,0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0] 1 1 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.055,
+     "output": "L3.control.fix.json",
+     "sha256": "450dd610f0a9819e75a6d0f9b04109ecba74ebdce57e1a6f761ba171a0ca1899",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.377,
+     "output": "L3.false.fix.json",
+     "sha256": "1b15267186ea0c689639010b676ece1b6ba6aaa133f686b64756d4b9bbbba3fe",
+     "paths": 1,
+     "solver_calls": 2,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.reusable-skips-far": {
+   "fix": {
+    "jvm": {
+     "points": 1371,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.337,
+     "output": "L3.reusable-skips-far.fix.json",
+     "sha256": "1b3738956ed5474296aecc8bb4dd5ef65ad1a6bd0e46d742854112116152ebca",
+     "paths": 13,
+     "loops": [
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 <= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at"
+     ],
+     "solver_calls": 2,
+     "arithmetic_answers": 40,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-empties-far": {
+   "fix": {
+    "jvm": {
+     "points": 236,
+     "false": 86,
+     "threw": 0,
+     "first": [
+      "[] 0 -> false",
+      "[] 1 -> false",
+      "[0] 1 -> false",
+      "[0] 2 -> false",
+      "[97] 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.326,
+     "output": "L3.reusable-empties-far.fix.json",
+     "sha256": "81a3a09bc62fce23f63ad5c77204f186d968f214f1ff080a4c24caa592f54e9f",
+     "paths": 1,
+     "solver_calls": 4,
+     "arithmetic_answers": 4,
+     "verdict": "refuted",
+     "witness": ",0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[] 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "L3.reusable-slices-far": {
+   "fix": {
+    "jvm": {
+     "points": 4748,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.21,
+     "output": "L3.reusable-slices-far.fix.json",
+     "sha256": "e11f1258b1f92113ecfee0c121689afc4d6a63786e51f7b8c71aca420ce4b10a",
+     "paths": 22,
+     "loops": [
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 - HeapByteBuffer.position stays what it was or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 >= HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at"
+     ],
+     "solver_calls": 2,
+     "arithmetic_answers": 87,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "p >= 0 && p <= text.length + 1 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-resets-far": {
+   "fix": {
+    "jvm": {
+     "points": 12448,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.768,
+     "output": "L3.reusable-resets-far.fix.json",
+     "sha256": "94d94735bec3c5d070557381f36bebfd06ed2d175d093503e16bb06af41e3c9e",
+     "paths": 31,
+     "loops": [
+      "Promise.from at pc 5",
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.from at pc 5: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.from at pc 5: HeapByteBuffer.position = OfBytes.at",
+      "Promise.from at pc 5: HeapByteBuffer.position >= ReusableByteBufferInputStream.mark",
+      "Promise.from at pc 5: HeapByteBuffer.position is no less than it was",
+      "Promise.from at pc 5: HeapByteBuffer.position is what it was or OfBytes.at > ReusableByteBufferInputStream.mark",
+      "Promise.from at pc 5: OfBytes.at <= OfBytes.length",
+      "Promise.from at pc 5: OfBytes.at >= ReusableByteBufferInputStream.mark",
+      "Promise.from at pc 5: OfBytes.at is no less than it was",
+      "Promise.from at pc 5: OfBytes.at is what it was or HeapByteBuffer.position > ReusableByteBufferInputStream.mark",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= ReusableByteBufferInputStream.mark",
+      "Promise.reads at pc 2: HeapByteBuffer.position is no less than it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or OfBytes.at > ReusableByteBufferInputStream.mark",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: OfBytes.at >= ReusableByteBufferInputStream.mark",
+      "Promise.reads at pc 2: OfBytes.at is no less than it was",
+      "Promise.reads at pc 2: OfBytes.at is what it was or HeapByteBuffer.position > ReusableByteBufferInputStream.mark",
+      "Promise.reads at pc 2: reads's local 2 - HeapByteBuffer.position stays what it was or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at"
+     ],
+     "solver_calls": 6,
+     "arithmetic_answers": 134,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the loop of Promise.from at pc 5 ends: no local of its frame was found that every iteration leaves greater, or every iteration leaves less, so what is proved holds of the runs in which it ends",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-unmarked-far": {
+   "fix": {
+    "jvm": {
+     "points": 236,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.428,
+     "output": "L3.reusable-unmarked-far.fix.json",
+     "sha256": "93644bf40985b3515d8f9f0c6a3e27da620461c7086f805a51a3cd5ce6010594",
+     "paths": 13,
+     "loops": [
+      "Promise.from at pc 5",
+      "Promise.reads at pc 2"
+     ],
+     "relations": [
+      "Promise.from at pc 5: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.from at pc 5: HeapByteBuffer.position = OfBytes.at",
+      "Promise.from at pc 5: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 - HeapByteBuffer.position stays what it was or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 >= HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at"
+     ],
+     "solver_calls": 2,
+     "arithmetic_answers": 64,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the loop of Promise.from at pc 5 ends: no local of its frame was found that every iteration leaves greater, or every iteration leaves less, so what is proved holds of the runs in which it ends",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.reusable-history-far": {
+   "fix": {
+    "jvm": {
+     "points": 26288,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.838,
+     "output": "L3.reusable-history-far.fix.json",
+     "sha256": "a54bfc6b3fb6cf58e667a8b3d280eeeddac9ae6cb31473b7ff0c28efce63aa05",
+     "paths": 101,
+     "loops": [
+      "Promise.history at pc 33"
+     ],
+     "relations": [
+      "Promise.history at pc 33: (OfBytes.length - OfBytes.at) + (ReusableByteBufferInputStream.mark - (history's local 6 - HeapByteBuffer.position)) stays what it was",
+      "Promise.history at pc 33: (OfBytes.length - OfBytes.at) + (history's local 6 - (ReusableByteBufferInputStream.mark - HeapByteBuffer.position)) stays what it was",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or OfBytes.at >= -1",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or OfBytes.at >= 0",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or OfBytes.at >= 1",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark >= -1",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or ReusableByteBufferInputStream.mark >= 0",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or history's local 6 >= -1",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or history's local 6 >= 0",
+      "Promise.history at pc 33: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.history at pc 33: HeapByteBuffer.position = OfBytes.at",
+      "Promise.history at pc 33: HeapByteBuffer.position >= 1 or OfBytes.at <= 0",
+      "Promise.history at pc 33: OfBytes.at <= 0 or HeapByteBuffer.position >= -1",
+      "Promise.history at pc 33: OfBytes.at <= 0 or HeapByteBuffer.position >= 0",
+      "Promise.history at pc 33: OfBytes.at <= 0 or HeapByteBuffer.position >= 1",
+      "Promise.history at pc 33: OfBytes.at <= 0 or ReusableByteBufferInputStream.mark >= -1",
+      "Promise.history at pc 33: OfBytes.at <= 0 or ReusableByteBufferInputStream.mark >= 0",
+      "Promise.history at pc 33: OfBytes.at <= 0 or history's local 6 >= -1",
+      "Promise.history at pc 33: OfBytes.at <= 0 or history's local 6 >= 0",
+      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or HeapByteBuffer.position < OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or OfBytes.at < OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or ReusableByteBufferInputStream.mark < OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or history's local 6 < OfBytes.length",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - (HeapByteBuffer.position + (history's local 6 - OfBytes.at)) stays what it was",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - (OfBytes.at + (history's local 6 - HeapByteBuffer.position)) stays what it was",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - HeapByteBuffer.position stays what it was or ReusableByteBufferInputStream.mark < OfBytes.at",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - HeapByteBuffer.position stays what it was or ReusableByteBufferInputStream.mark < OfBytes.length",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - HeapByteBuffer.position stays what it was or history's local 6 < HeapByteBuffer.position",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - OfBytes.at stays what it was or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - OfBytes.at stays what it was or ReusableByteBufferInputStream.mark < OfBytes.length",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark - OfBytes.at stays what it was or history's local 6 < OfBytes.at",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= -1",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= 0",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or HeapByteBuffer.position >= 1",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or OfBytes.at >= -1",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or OfBytes.at >= 0",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or OfBytes.at >= 1",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= -1",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= 0",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= 0 or history's local 6 >= 1",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= HeapByteBuffer.position",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= OfBytes.at",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark <= OfBytes.length",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position > HeapByteBuffer.offset",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or HeapByteBuffer.position >= history's local 5",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or OfBytes.at > HeapByteBuffer.offset",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or OfBytes.at >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or OfBytes.at >= history's local 5",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < OfBytes.at",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < OfBytes.length",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < HeapByteBuffer.position",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < OfBytes.at",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = HeapByteBuffer.position or history's local 6 < OfBytes.length",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or HeapByteBuffer.position > HeapByteBuffer.offset",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or HeapByteBuffer.position >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or HeapByteBuffer.position >= history's local 5",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or OfBytes.at > HeapByteBuffer.offset",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or OfBytes.at >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or OfBytes.at >= history's local 5",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or ReusableByteBufferInputStream.mark < OfBytes.at",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or ReusableByteBufferInputStream.mark < OfBytes.length",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or history's local 6 < HeapByteBuffer.position",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or history's local 6 < OfBytes.at",
+      "Promise.history at pc 33: ReusableByteBufferInputStream.mark = OfBytes.at or history's local 6 < OfBytes.length",
+      "Promise.history at pc 33: history's local 6 - (HeapByteBuffer.position + (ReusableByteBufferInputStream.mark - OfBytes.at)) stays what it was",
+      "Promise.history at pc 33: history's local 6 - (OfBytes.at + (ReusableByteBufferInputStream.mark - HeapByteBuffer.position)) stays what it was",
+      "Promise.history at pc 33: history's local 6 - HeapByteBuffer.position stays what it was or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Promise.history at pc 33: history's local 6 - HeapByteBuffer.position stays what it was or history's local 6 < OfBytes.at",
+      "Promise.history at pc 33: history's local 6 - HeapByteBuffer.position stays what it was or history's local 6 < OfBytes.length",
+      "Promise.history at pc 33: history's local 6 - OfBytes.at stays what it was or ReusableByteBufferInputStream.mark < OfBytes.at",
+      "Promise.history at pc 33: history's local 6 - OfBytes.at stays what it was or history's local 6 < HeapByteBuffer.position",
+      "Promise.history at pc 33: history's local 6 - OfBytes.at stays what it was or history's local 6 < OfBytes.length",
+      "Promise.history at pc 33: history's local 6 <= 0 or HeapByteBuffer.position >= -1",
+      "Promise.history at pc 33: history's local 6 <= 0 or HeapByteBuffer.position >= 0",
+      "Promise.history at pc 33: history's local 6 <= 0 or HeapByteBuffer.position >= 1",
+      "Promise.history at pc 33: history's local 6 <= 0 or OfBytes.at >= -1",
+      "Promise.history at pc 33: history's local 6 <= 0 or OfBytes.at >= 0",
+      "Promise.history at pc 33: history's local 6 <= 0 or OfBytes.at >= 1",
+      "Promise.history at pc 33: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= -1",
+      "Promise.history at pc 33: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= 0",
+      "Promise.history at pc 33: history's local 6 <= 0 or ReusableByteBufferInputStream.mark >= 1",
+      "Promise.history at pc 33: history's local 6 <= HeapByteBuffer.position",
+      "Promise.history at pc 33: history's local 6 <= OfBytes.at",
+      "Promise.history at pc 33: history's local 6 <= OfBytes.length",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position > HeapByteBuffer.offset",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or HeapByteBuffer.position >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or OfBytes.at > HeapByteBuffer.offset",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or OfBytes.at >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or OfBytes.at >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < OfBytes.at",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or ReusableByteBufferInputStream.mark < OfBytes.length",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or history's local 6 < HeapByteBuffer.position",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or history's local 6 < OfBytes.at",
+      "Promise.history at pc 33: history's local 6 = HeapByteBuffer.position or history's local 6 < OfBytes.length",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or HeapByteBuffer.position > HeapByteBuffer.offset",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or HeapByteBuffer.position >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or HeapByteBuffer.position >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or OfBytes.at > HeapByteBuffer.offset",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or OfBytes.at >= HeapByteBuffer.nativeByteOrder",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or OfBytes.at >= history's local 5",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or ReusableByteBufferInputStream.mark < HeapByteBuffer.position",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or ReusableByteBufferInputStream.mark < OfBytes.at",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or ReusableByteBufferInputStream.mark < OfBytes.length",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < HeapByteBuffer.position",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < OfBytes.at",
+      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < OfBytes.length",
+      "Promise.history at pc 33: history's local 6 = ReusableByteBufferInputStream.mark",
+      "Promise.history at pc 33: history's local 6 >= 1 or ReusableByteBufferInputStream.mark <= 0",
+      "Promise.history at pc 33: history's local 8 <= history's local 1"
+     ],
+     "solver_calls": 110,
+     "arithmetic_answers": 1159,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "steps >= 0 && asked >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L3.pieces-skips-far": {
+   "fix": {
+    "jvm": {
+     "points": 5007,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 26.128,
+     "output": "L3.pieces-skips-far.fix.json",
+     "sha256": "a45c57b8dbadb3a8e16657a31a981856df4ddf84b4da8ab9bb98f91c82b2d5f0",
+     "paths": 522,
+     "merges": 8,
+     "loops": [
+      "Promise.reads at pc 2",
+      "java.io.InputStream.skip at pc 26",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: ByteBufferInputStream.current < HeapByteBuffer.position",
+      "Promise.reads at pc 2: ByteBufferInputStream.current < OfBytes.at",
+      "Promise.reads at pc 2: ByteBufferInputStream.current < OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current < reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current < the length of ArrayList.a",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= 0 or HeapByteBuffer.position < HeapByteBuffer.position",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= 0 or HeapByteBuffer.position < OfBytes.at",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= 0 or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= 0 or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= HeapByteBuffer.position",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= OfBytes.at",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "Promise.reads at pc 2: ByteBufferInputStream.current = HeapByteBuffer.position or HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is no less than it was",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < HeapByteBuffer.position",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < OfBytes.at",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or OfBytes.at > the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position + (HeapByteBuffer.position - OfBytes.at) stays what it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position - OfBytes.at stays what it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = HeapByteBuffer.position or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or ByteBufferInputStream.current >= 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or OfBytes.at < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position > ByteBufferInputStream.current",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= ByteBufferInputStream.current",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position is no less than it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or ByteBufferInputStream.current >= 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or OfBytes.at > the length of ArrayList.a",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: OfBytes.at > ByteBufferInputStream.current",
+      "Promise.reads at pc 2: OfBytes.at >= ByteBufferInputStream.current",
+      "Promise.reads at pc 2: reads's local 2 - (HeapByteBuffer.position + HeapByteBuffer.position) stays what it was",
+      "Promise.reads at pc 2: reads's local 2 - HeapByteBuffer.position stays what it was",
+      "Promise.reads at pc 2: reads's local 2 <= HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 <= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or ByteBufferInputStream.current >= 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < OfBytes.at",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position > OfBytes.at",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or OfBytes.at < OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at",
+      "Promise.reads at pc 2: reads's local 2 > ByteBufferInputStream.current",
+      "Promise.reads at pc 2: reads's local 2 >= ByteBufferInputStream.current",
+      "Promise.reads at pc 2: reads's local 2 >= HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current < HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current < skip's local 1",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current < skip's local 6",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current < the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= 0 or HeapByteBuffer.position < HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= 0 or skip's local 3 < skip's local 1",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= skip's local 1",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= skip's local 6",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current = HeapByteBuffer.position or HeapByteBuffer.position > the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current = HeapByteBuffer.position or HeapByteBuffer.position >= the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current = HeapByteBuffer.position or skip's local 3 < skip's local 1",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is no less than it was",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was or HeapByteBuffer.position > skip's local 6",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was or HeapByteBuffer.position > the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was or HeapByteBuffer.position >= the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was or skip's local 3 < skip's local 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= -1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= 0",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or skip's local 3 >= 0",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= skip's local 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position = HeapByteBuffer.position or HeapByteBuffer.position >= the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position > skip's local 6",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position > the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position >= skip's local 6",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position >= the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is no less than it was",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < skip's local 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < skip's local 6",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current >= 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or HeapByteBuffer.position > skip's local 6",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or HeapByteBuffer.position > the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or skip's local 3 < skip's local 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 + HeapByteBuffer.position stays what it was",
+      "java.io.InputStream.skip at pc 26: skip's local 3 < skip's local 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 <= 0 or HeapByteBuffer.position >= -1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 <= 0 or HeapByteBuffer.position >= 0",
+      "java.io.InputStream.skip at pc 26: skip's local 3 <= 0 or HeapByteBuffer.position >= 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 <= skip's local 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 >= 1 or HeapByteBuffer.position >= 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is no more than it was",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or ByteBufferInputStream.current < HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or HeapByteBuffer.position > skip's local 6",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or HeapByteBuffer.position > the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or HeapByteBuffer.position >= the length of ArrayList.a",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current is no less than it was"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      },
+      {
+       "class": "java.io.InputStream",
+       "method": "skip",
+       "pc": 26,
+       "line": 550,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.avro.util.ByteBufferInputStream",
+       "method": "getBuffer",
+       "pc": 0,
+       "line": 94,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 563,
+     "arithmetic_answers": 3640,
+     "verdict": "open",
+     "blocker": "the unwinding of 3 loops was exhausted at --unwind 1, and that is the first stop: Promise.reads (line 127, pc 2), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); java.io.InputStream.skip (line 550, pc 26), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); org.apache.avro.util.ByteBufferInputStream.getBuffer (line 94, pc 0), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound "
+    }
+   }
+  },
+  "L3.pieces-empties-far": {
+   "fix": {
+    "jvm": {
+     "points": 746,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 7.842,
+     "output": "L3.pieces-empties-far.fix.json",
+     "sha256": "23b84e3ef6288a4e98bfd1380ef30893c48441d7c96bebfbe710e67244aa5420",
+     "paths": 126,
+     "merges": 3,
+     "loops": [
+      "Promise.reads at pc 2",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: ByteBufferInputStream.current < reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= HeapByteBuffer.position",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= OfBytes.at",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is no less than it was",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position + (HeapByteBuffer.position - OfBytes.at) stays what it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = HeapByteBuffer.position or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or ByteBufferInputStream.current < the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or OfBytes.at < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position is no less than it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or OfBytes.at > the length of ArrayList.a",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ByteBufferInputStream.current >= the length of ArrayList.a",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position <= OfBytes.at",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 > ByteBufferInputStream.current",
+      "Promise.reads at pc 2: reads's local 2 >= ByteBufferInputStream.current",
+      "Promise.reads at pc 2: reads's local 2 >= HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current is no less than it was"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.avro.util.ByteBufferInputStream",
+       "method": "getBuffer",
+       "pc": 0,
+       "line": 94,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 119,
+     "arithmetic_answers": 819,
+     "verdict": "open",
+     "blocker": "the unwinding of 2 loops was exhausted at --unwind 1, and that is the first stop: Promise.reads (line 127, pc 2), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); org.apache.avro.util.ByteBufferInputStream.getBuffer (line 94, pc 0), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. A larger --u"
+    }
+   }
+  },
+  "L3.pieces-slices-far": {
+   "fix": {
+    "jvm": {
+     "points": 17498,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 13.154,
+     "output": "L3.pieces-slices-far.fix.json",
+     "sha256": "22a88db7e2467f9989519277bbbcece4869ed421c21816fe81a10141d6bcd1f5",
+     "paths": 311,
+     "merges": 14,
+     "loops": [
+      "Promise.reads at pc 2",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0"
+     ],
+     "relations": [
+      "Promise.reads at pc 2: ByteBufferInputStream.current < reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= HeapByteBuffer.position",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= OfBytes.at",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= reads's local 1",
+      "Promise.reads at pc 2: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "Promise.reads at pc 2: ByteBufferInputStream.current = HeapByteBuffer.position or ByteBufferInputStream.current < OfBytes.at",
+      "Promise.reads at pc 2: ByteBufferInputStream.current = HeapByteBuffer.position or ByteBufferInputStream.current < OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current = OfBytes.at or ByteBufferInputStream.current < HeapByteBuffer.position",
+      "Promise.reads at pc 2: ByteBufferInputStream.current = OfBytes.at or ByteBufferInputStream.current < OfBytes.length",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is no less than it was",
+      "Promise.reads at pc 2: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position + (HeapByteBuffer.position - OfBytes.at) stays what it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position <= reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = HeapByteBuffer.position or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or ByteBufferInputStream.current < HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or ByteBufferInputStream.current < OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or ByteBufferInputStream.current < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or ByteBufferInputStream.current < the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position = OfBytes.at or OfBytes.at < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position >= the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position is no less than it was",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < HeapByteBuffer.position",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < OfBytes.at",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < OfBytes.length",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or HeapByteBuffer.position > the length of ArrayList.a",
+      "Promise.reads at pc 2: HeapByteBuffer.position is what it was or OfBytes.at > the length of ArrayList.a",
+      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
+      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = HeapByteBuffer.position or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or ByteBufferInputStream.current >= the length of ArrayList.a",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position <= OfBytes.at",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or HeapByteBuffer.position >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
+      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
+      "Promise.reads at pc 2: reads's local 2 > ByteBufferInputStream.current",
+      "Promise.reads at pc 2: reads's local 2 >= ByteBufferInputStream.current",
+      "Promise.reads at pc 2: reads's local 2 >= HeapByteBuffer.position",
+      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current < the length of ArrayList.a",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current is no less than it was"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "reads",
+       "pc": 2,
+       "line": 127,
+       "unwind": 1
+      },
+      {
+       "class": "org.apache.avro.util.ByteBufferInputStream",
+       "method": "getBuffer",
+       "pc": 0,
+       "line": 94,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 330,
+     "arithmetic_answers": 1376,
+     "verdict": "open",
+     "blocker": "the unwinding of 2 loops was exhausted at --unwind 1, and that is the first stop: Promise.reads (line 127, pc 2), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape); org.apache.avro.util.ByteBufferInputStream.getBuffer (line 94, pc 0), for which no bound is offered: how often it goes round is no constant the checker reads off its code (its counter's start, step or limit depends on an input or on what the loop computes, or the loop has another shape). Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. A larger --u"
+    }
+   }
+  },
+  "L3.pieces-history-far": {
+   "fix": {
+    "jvm": {
+     "points": 94128,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 300.223,
+     "output": "L3.pieces-history-far.fix.json",
+     "sha256": "1a15e217b3188f7901f74cfaa18e7eb7f5bf9bf22fe31a3b819944f00b6dbdb1",
+     "paths": 818,
+     "loops": [
+      "Promise.history at pc 33",
+      "java.io.InputStream.skip at pc 26",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0"
+     ],
+     "relations": [
+      "Promise.history at pc 33: ByteBufferInputStream.current < the length of history's local 7",
+      "Promise.history at pc 33: ByteBufferInputStream.current <= 2 * history's local 8",
+      "Promise.history at pc 33: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "Promise.history at pc 33: ByteBufferInputStream.current <= the length of history's local 7",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= -1",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= 0",
+      "Promise.history at pc 33: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= 1",
+      "Promise.history at pc 33: HeapByteBuffer.position <= HeapByteBuffer.position",
+      "Promise.history at pc 33: HeapByteBuffer.position = HeapByteBuffer.position or HeapByteBuffer.position > history's local 5",
+      "Promise.history at pc 33: HeapByteBuffer.position = OfBytes.at or OfBytes.at > history's local 5",
+      "Promise.history at pc 33: HeapByteBuffer.position is no less than it was",
+      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or OfBytes.at < OfBytes.length",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= skip's local 1",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= skip's local 6",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is no less than it was",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was or HeapByteBuffer.position < HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: ByteBufferInputStream.current is what it was or skip's local 3 < skip's local 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= -1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= 0",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or HeapByteBuffer.position >= 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= 0 or skip's local 3 >= 0",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position <= HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is no less than it was",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < skip's local 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < skip's local 6",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current < the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current <= skip's local 1",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or ByteBufferInputStream.current <= skip's local 6",
+      "java.io.InputStream.skip at pc 26: HeapByteBuffer.position is what it was or skip's local 3 < skip's local 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 <= 0 or HeapByteBuffer.position >= -1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 <= 0 or HeapByteBuffer.position >= 0",
+      "java.io.InputStream.skip at pc 26: skip's local 3 <= skip's local 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 >= 1 or HeapByteBuffer.position >= -1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 >= 1 or HeapByteBuffer.position >= 0",
+      "java.io.InputStream.skip at pc 26: skip's local 3 >= 1 or HeapByteBuffer.position >= 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is no more than it was",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or ByteBufferInputStream.current < the length of ArrayList.a",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or ByteBufferInputStream.current <= HeapByteBuffer.position",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or ByteBufferInputStream.current <= skip's local 1",
+      "java.io.InputStream.skip at pc 26: skip's local 3 is what it was or ByteBufferInputStream.current <= skip's local 6",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current <= the length of ArrayList.a",
+      "org.apache.avro.util.ByteBufferInputStream.getBuffer at pc 0: ByteBufferInputStream.current is no less than it was"
+     ],
+     "solver_calls": 960,
+     "arithmetic_answers": 6863,
+     "verdict": "open",
+     "blocker": "a candidate counterexample on a path with the VM's primitive-array layout requires an independent JVM observation. The last attempt, to cover the loops past the bound, ran out of time (--timeout)"
+    }
+   }
+  },
+  "L3.seekable-positions-far": {
+   "fix": {
+    "jvm": {
+     "points": 1150,
+     "false": 424,
+     "threw": 0,
+     "first": [
+      "[0] 0 1 0 -> false",
+      "[0] 1 1 0 -> false",
+      "[97] 0 1 0 -> false",
+      "[97] 1 1 0 -> false",
+      "[255] 0 1 0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.077,
+     "output": "L3.seekable-positions-far.fix.json",
+     "sha256": "8a5810f9cc7540cefc8b025d4d20cecec9440fd40270edc3c59493ae06321a93",
+     "paths": 7,
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "from",
+       "pc": 5,
+       "line": 134,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 8,
+     "arithmetic_answers": 19,
+     "verdict": "refuted",
+     "witness": "0,0,1,0",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[0] 0 1 0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

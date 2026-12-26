@@ -1,0 +1,838 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261226-155039-ask-merged-tables-a5-grid-53b2260d",
+  "title": "A5 grid · Whole units in either direction",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 25.6s, peak 116.1 MiB (estimated 3m00s, 4.0 GiB); 22 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/26/20261226-155039-ask-merged-tables-a5-grid-53b2260d.json",
+    "sha256": "13255dd925c3aed1a6c8eca50ec9a1bc55053f95005cca61eb892f3c04ea498d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261226-155039-ask-merged-tables-a5-grid-53b2260d",
+      "title": "A5 grid · Whole units in either direction",
+      "description": "Repeat the registered arithmetic claims on the original inputs and bounds. Replay each counterexample on the JVM.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A5",
+      "batch": {
+        "id": "ask-merged-tables",
+        "row": "A5-grid",
+        "work": "53b2260dad7409eb5aa2104cc32d0733c7586d9d9f3f4b78daff7d2d3ea6f903"
+      },
+      "submitted": {
+        "at": "2026-12-26T15:50:39+00:00"
+      },
+      "source": {
+        "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+      },
+      "needs": [
+        {
+          "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "3m",
+        "timeout": "90m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 merged --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor"
+        },
+        {
+          "name": "check steps",
+          "phase": "proof",
+          "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A5 merged-steps --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor --no-table"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid",
+        "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid"
+      ]
+    }
+  },
+  "sourceCommit": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+  "runnerRoles": {
+    "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+        "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6",
+          "bundleDigest": "5b5bab1aa8cb15a687b8b027f52d2edd1b74efd6664d6f4740fb27f35187e0cd",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+        "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-26T17:06:20+00:00",
+  "finishedAt": "2026-12-26T17:07:22+00:00",
+  "wallSeconds": 62.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "60453b5feffb439f86d7c8fbc2ed910b",
+      "sequence": 40,
+      "active": [
+        22,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 22,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 34,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 35,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 36,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 37,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 38,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 39,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 83290648576
+        }
+      ]
+    },
+    "code": {
+      "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+      "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 121712640,
+    "wallSeconds": 25.6,
+    "cpuSeconds": 28.4,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.14
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 merged --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 13.7080615379964,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 13.909,
+      "cpuSeconds": 13.951,
+      "cpuThrottledSeconds": 0.536,
+      "peakMemoryBytes": 121712640,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 10,
+        "bytes": 790,
+        "sha256": "4e307b7e2c49918b8bd671df3bef744b5835710ced5ce102e3cf3b7449733ad3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A5.1                   parent  refuted      as predicted         0.438 s  [0, 3, 4]",
+        "A5.1                   fix     established  as predicted         0.687 s  ",
+        "A5.2                   parent  refuted      as predicted         0.437 s  [-7, 4, 3]",
+        "A5.2                   fix     established  as predicted         0.776 s  ",
+        "A5.3                   parent  refuted      as predicted         0.133 s  [3]",
+        "A5.3                   fix     established  as predicted         0.073 s  ",
+        "A5.4                   parent  refuted      as predicted         0.158 s  [0, 4, 3]",
+        "A5.4                   fix     established  as predicted         1.264 s  ",
+        "A5.n-floor             parent  established  as predicted         0.518 s  ",
+        "A5.n-floor             fix     refuted      as predicted         0.790 s  [0, 3, 4]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "check steps",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A5 merged-steps --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor --no-table",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 11.525856911030132,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 11.726,
+      "cpuSeconds": 14.464,
+      "cpuThrottledSeconds": 0.77,
+      "peakMemoryBytes": 102461440,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-check-steps.log",
+        "lines": 10,
+        "bytes": 790,
+        "sha256": "0bac11e5f87734626c4e052a9d928eb3fe2708fd86d13cee9bf7446f08d6adee",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A5.1                   parent  refuted      as predicted         0.531 s  [0, 3, 4]",
+        "A5.1                   fix     established  as predicted         1.106 s  ",
+        "A5.2                   parent  refuted      as predicted         0.588 s  [-7, 4, 3]",
+        "A5.2                   fix     established  as predicted         1.023 s  ",
+        "A5.3                   parent  refuted      as predicted         0.143 s  [3]",
+        "A5.3                   fix     established  as predicted         0.072 s  ",
+        "A5.4                   parent  refuted      as predicted         0.194 s  [0, 4, 3]",
+        "A5.4                   fix     established  as predicted         2.055 s  ",
+        "A5.n-floor             parent  established  as predicted         0.628 s  ",
+        "A5.n-floor             fix     refuted      as predicted         0.861 s  [0, 3, 4]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.1-fix.json",
+      "change": "added",
+      "bytes": 6067,
+      "sha256": "67c4a242ffc03515cf05fc6ca4187a1f83767e212d7fa25767d70dbacd1471c4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.1-parent.json",
+      "change": "added",
+      "bytes": 7051,
+      "sha256": "2789f419a98184edd2e8b7d5968c4abf05fc0b22ce817e7d630d0d5460becc3e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.2-fix.json",
+      "change": "added",
+      "bytes": 6070,
+      "sha256": "7e13968c2f59ea437dfe07a5a7d7eb88c75332a49e795a2558f9e142059979a8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.2-parent.json",
+      "change": "added",
+      "bytes": 7096,
+      "sha256": "24188330563eeba248271de5fcc944b8fc3c3343e99f406b8c598a168dea768d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.3-fix.json",
+      "change": "added",
+      "bytes": 5435,
+      "sha256": "80c7147d492a4e51257757d44db49889f3f4b48f60521ff7f44846b53d920fdc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.3-parent.json",
+      "change": "added",
+      "bytes": 6203,
+      "sha256": "c47529e601649d86931163ba670005a6cdd28f6abbc9a6a65b80484c91476a59",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.4-fix.json",
+      "change": "added",
+      "bytes": 6087,
+      "sha256": "75deeae22c13222fba9712c5f20719d5187d594add1810439f502df39f1a2de1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.4-parent.json",
+      "change": "added",
+      "bytes": 7074,
+      "sha256": "2c1ff85c496e4a523652db7aeb85ea2a03e644bfcf3cf3bd7b996e7ae2fde39b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.n-floor-fix.json",
+      "change": "added",
+      "bytes": 7109,
+      "sha256": "62329e27514094a1c604ed50188451abe328a6e1078224effe90d98d8cc81dc7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.n-floor-parent.json",
+      "change": "added",
+      "bytes": 6116,
+      "sha256": "a15227cca84bd9132a0a4c805914d32a44017a0771e100712634aae9fcf197b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/summary.json",
+      "change": "added",
+      "bytes": 18280,
+      "sha256": "4b369d07ac1d3d915c5aa99b670f6dc5ac786faf4e78c858f98fd485de46ac22",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.1-fix.json",
+      "change": "added",
+      "bytes": 6096,
+      "sha256": "c89d77f96d7cce7f1ce16405506f2b2f569c78b506cd389627dc71f0fbd1fa20",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.1-parent.json",
+      "change": "added",
+      "bytes": 7082,
+      "sha256": "d1020621eca8e9450e2f3842506d49db5d0ee4965ce2e4bd65adc8877ef094af",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.2-fix.json",
+      "change": "added",
+      "bytes": 6100,
+      "sha256": "ada10f1e6e8072f6dc23d1efb4062b46ca26f86af175f65abdb6f39dff6ad1ce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.2-parent.json",
+      "change": "added",
+      "bytes": 7124,
+      "sha256": "50846449f831bd75d142c8548d0354fd33c2933d9e6799f31e27080db4d0cafc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.3-fix.json",
+      "change": "added",
+      "bytes": 5462,
+      "sha256": "f7876a0e0935f4c0265b5386d3c47a7abbb5fadfbc6ec181c87e1a7a1714d5c5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.3-parent.json",
+      "change": "added",
+      "bytes": 6232,
+      "sha256": "85dd1f0cf19374dcc608c682620aff72fb11330edc8f059d081204e03fc3bf8d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.4-fix.json",
+      "change": "added",
+      "bytes": 6125,
+      "sha256": "ae9359056bd0fa0ea049dc7538a5f2c5014cadc6ee3b2e70d6c411dd671cc3e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.4-parent.json",
+      "change": "added",
+      "bytes": 7102,
+      "sha256": "8b4ab4babfcbc67d9829b4c2a1f8f45acfd234b60d84b58cf682c8fcf281c247",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.n-floor-fix.json",
+      "change": "added",
+      "bytes": 7139,
+      "sha256": "e1f7f05498fa44608fdf8b1e95d780391d3ffba46a48b1224da9e39e72745313",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.n-floor-parent.json",
+      "change": "added",
+      "bytes": 6144,
+      "sha256": "01a7b03b086eabc493ac3e827144bf0c55332911f0603b4241ec119685899d18",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/summary.json",
+      "change": "added",
+      "bytes": 17663,
+      "sha256": "0257ea2c1f68ab57b42badb523575049af0f12284f89b7d5fe7716257752b0fe",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-26T18:21:01+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.1-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.1-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.2-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.3-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.4-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.4-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.n-floor-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.n-floor-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/summary.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.1-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.1-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.2-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.3-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.4-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.4-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.n-floor-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.n-floor-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.1-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.1-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.2-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.3-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.4-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.4-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.n-floor-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/raw/A5.n-floor-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid/summary.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.1-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.1-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.2-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.3-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.4-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.4-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.n-floor-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/raw/A5.n-floor-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid/summary.json": null
+    },
+    "why": null,
+    "staged": "8bf780025fdb127257153dd5fb74249b88719ceccd06d87f200eb4e146dbdf00",
+    "disk": {
+      "resultBytes": 225280,
+      "retainedBytes": 4265222144
+    }
+  },
+  "attempt": {
+    "id": "20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261226-155039-ask-merged-tables-a5-grid-53b2260d/001-76e82d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6",
+      "view": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-tables-a5-grid-53b2260d/20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d/readiness/d9f27e6fa2ad5f5d",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-tables-a5-grid-53b2260d/20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d/readiness/d9f27e6fa2ad5f5d/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-tables-a5-grid-53b2260d/20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d/readiness/d9f27e6fa2ad5f5d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-tables-a5-grid-53b2260d/20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d/readiness/d9f27e6fa2ad5f5d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/cf7333dd1eda5cd1dbeac246ef468275a86b03b4ec944b7e83e434984aa3d439",
+        "ITL_RETAINED_JARS_DIGEST": "cf7333dd1eda5cd1dbeac246ef468275a86b03b4ec944b7e83e434984aa3d439"
+      },
+      "bundleDigest": "5b5bab1aa8cb15a687b8b027f52d2edd1b74efd6664d6f4740fb27f35187e0cd",
+      "receiptAt": "2026-12-23T23:19:42+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/threeten-extra.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.058,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "3a3acc6c0589f53cb567fa759684b79914f0bc79",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3a3acc6c0589f53cb567fa759684b79914f0bc79/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 34.7,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged/A5-grid",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 11
+      },
+      "producer": "20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d"
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/merged-steps/A5-grid",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 11
+      },
+      "producer": "20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4541.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 62.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 25.6,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 28.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 25.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-26T15:51:28+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-26T15:55:47+00:00",
+      "admittedAt": "2026-12-26T17:06:20+00:00",
+      "startedAt": "2026-12-26T17:06:20+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 4233.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 4492.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared cpus capacity",
+          "at": "2026-12-26T15:55:55+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261226T170722Z-5820821f933a6d7f",
+      "outputs": "20261226T170722Z-7322692aa4c3c592",
+      "diff": "20261226T170722Z-801769b76488c55c"
+    }
+  },
+  "storage": {
+    "allocation": "20261226-155039-ask-merged-tables-a5-grid-53b2260d.001.76e82d",
+    "generation": "5e2e6fb0487982409aaa877091cd0d17",
+    "access": "ordinary",
+    "review": {
+      "members": 60,
+      "bytes": 294947,
+      "allocation": "27ce4f559998d4be50433b6a65d05a20",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 278289485824,
+    "peakBytes": 4265918464,
+    "endBytes": 4265193472,
+    "retainedBytes": 4265193472,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4265902080,
+        "bytes": 4265172992,
+        "inodes": 162019
+      }
+    }
+  }
+}

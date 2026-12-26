@@ -1,0 +1,312 @@
+{
+ "checker": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+ "settings": {
+  "JVMCONTRACT_CHECK_STEPS": "1",
+  "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+  "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m"
+ },
+ "java": "JAVA_RUNTIME_VERSION=\"21.0.13+9-LTS\"",
+ "seconds": 5,
+ "unwind": 2,
+ "jobs": 4,
+ "rows": [
+  {
+   "profile": "arrays pairs",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 36.7,
+   "answers": {
+    "different: violation": 49,
+    "the same: unverifiable": 3,
+    "the same: verified": 48
+   },
+   "rules": {
+    "calls_drawn": 70,
+    "common_divisors": 1,
+    "decided past a loop": 19,
+    "inputs_tried": 65,
+    "loops": 22,
+    "quotients": 95,
+    "step_checks": 100
+   },
+   "open": {
+    "The tool's own checker's counterexample agree(a=N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own chec": 3
+   }
+  },
+  {
+   "profile": "arrays pairs",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 38.3,
+   "answers": {
+    "different: unverifiable": 2,
+    "different: violation": 53,
+    "the same: unverifiable": 1,
+    "the same: verified": 44
+   },
+   "rules": {
+    "calls_drawn": 79,
+    "decided past a loop": 19,
+    "inputs_tried": 67,
+    "loops": 22,
+    "quotients": 93,
+    "step_checks": 99
+   },
+   "open": {
+    "The tool's own checker's counterexample agree(a=N, b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own chec": 3
+   }
+  },
+  {
+   "profile": "library pairs",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 38.1,
+   "answers": {
+    "different: violation": 43,
+    "the same: verified": 57
+   },
+   "rules": {
+    "calls_drawn": 47,
+    "common_divisors": 3,
+    "cycles": 1,
+    "inputs_tried": 61,
+    "quotients": 51,
+    "read_backs_proved": 1,
+    "step_checks": 92
+   },
+   "open": {}
+  },
+  {
+   "profile": "library pairs",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 35.0,
+   "answers": {
+    "different: violation": 43,
+    "the same: verified": 57
+   },
+   "rules": {
+    "calls_drawn": 47,
+    "common_divisors": 4,
+    "cycles": 1,
+    "decided past a loop": 1,
+    "inputs_tried": 64,
+    "loops": 1,
+    "quotients": 52,
+    "step_checks": 99
+   },
+   "open": {}
+  },
+  {
+   "profile": "objects pairs",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 38.3,
+   "answers": {
+    "different: violation": 53,
+    "the same: unverifiable": 1,
+    "the same: verified": 46
+   },
+   "rules": {
+    "calls_drawn": 27,
+    "inputs_tried": 64,
+    "quotients": 70,
+    "step_checks": 99
+   },
+   "open": {
+    "a loop was not fully unwound with --unwind N (before.Arithmetic$Node.total at pc N; no invariant was found that covers its further iterations: an iteration changes local N, which holds a reference (at": 1
+   }
+  },
+  {
+   "profile": "objects pairs",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 34.3,
+   "answers": {
+    "different: violation": 36,
+    "the same: verified": 64
+   },
+   "rules": {
+    "calls_drawn": 23,
+    "inputs_tried": 66,
+    "quotients": 67,
+    "step_checks": 100
+   },
+   "open": {}
+  },
+  {
+   "profile": "strings pairs",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 34.0,
+   "answers": {
+    "different: unverifiable": 3,
+    "different: violation": 44,
+    "the same: unverifiable": 1,
+    "the same: verified": 52
+   },
+   "rules": {
+    "calls_drawn": 17,
+    "inputs_tried": 65,
+    "quotients": 34,
+    "step_checks": 100
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 3,
+    "the engine did not finish within the time limit": 1
+   }
+  },
+  {
+   "profile": "strings pairs",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 39.3,
+   "answers": {
+    "different: unverifiable": 1,
+    "different: violation": 43,
+    "the same: unverifiable": 1,
+    "the same: verified": 55
+   },
+   "rules": {
+    "calls_drawn": 14,
+    "inputs_tried": 67,
+    "quotients": 34,
+    "step_checks": 100
+   },
+   "open": {
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 2
+   }
+  },
+  {
+   "profile": "collections pairs",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 38.3,
+   "answers": {
+    "different: unverifiable": 13,
+    "different: violation": 38,
+    "the same: unverifiable": 11,
+    "the same: verified": 38
+   },
+   "rules": {
+    "calls_drawn": 40,
+    "decided past a loop": 6,
+    "inputs_tried": 57,
+    "loops": 15,
+    "quotients": 47,
+    "step_checks": 99
+   },
+   "open": {
+    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.nextNode at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.": 11,
+    "outside the fragment: a java.lang.Integer of any value boxed in a pair of versions where a loop is covered by an invariant": 7,
+    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.<init> at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.ut": 4,
+    "the engine did not finish within the time limit": 1,
+    "a loop was not fully unwound with --unwind N (java.util.HashMap.clear at pc N; no invariant was found that covers its further iterations: an iteration changes a cell of a java.util.HashMap$Node[], whi": 1
+   }
+  },
+  {
+   "profile": "collections pairs",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 37.9,
+   "answers": {
+    "different: unverifiable": 8,
+    "different: violation": 26,
+    "the same: unverifiable": 16,
+    "the same: verified": 50
+   },
+   "rules": {
+    "calls_drawn": 36,
+    "decided past a loop": 3,
+    "inputs_tried": 60,
+    "loops": 12,
+    "quotients": 57,
+    "step_checks": 100
+   },
+   "open": {
+    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.nextNode at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.": 14,
+    "outside the fragment: a java.lang.Integer of any value boxed in a pair of versions where a loop is covered by an invariant": 6,
+    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.<init> at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.ut": 1,
+    "a candidate counterexample on a path with the JVM's Integer cache limit requires an independent JVM observation": 1,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Enum.valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/": 1,
+    "the unwinding of N loops was exhausted at --unwind N, and that is the first stop: Arithmetic.total (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker rea": 1
+   }
+  },
+  {
+   "profile": "inputs pairs",
+   "seed": 4101,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 47.6,
+   "answers": {
+    "different: violation": 62,
+    "the same: unverifiable": 7,
+    "the same: verified": 31
+   },
+   "rules": {
+    "calls_drawn": 23,
+    "decided past a loop": 8,
+    "inputs_tried": 100,
+    "loops": 15,
+    "quotients": 4
+   },
+   "open": {
+    "The tool's own checker's counterexample agree(v=[N, N, N, N], b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool": 3,
+    "The tool's own checker's counterexample agree(v=[-N, -N, -N, -N, -N], b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop ": 2,
+    "The tool's own checker's counterexample agree(v=[N, N], b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own": 1,
+    "The tool's own checker's counterexample agree(v=[-N, -N], b=-N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's ": 1
+   }
+  },
+  {
+   "profile": "inputs pairs",
+   "seed": 4102,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 100,
+   "seconds": 53.5,
+   "answers": {
+    "different: unverifiable": 2,
+    "different: violation": 58,
+    "the same: unverifiable": 4,
+    "the same: verified": 36
+   },
+   "rules": {
+    "calls_drawn": 25,
+    "decided past a loop": 3,
+    "inputs_tried": 100,
+    "loops": 7,
+    "quotients": 10
+   },
+   "open": {
+    "The tool's own checker's counterexample agree(v=[N, N, N, N, N], b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the t": 1,
+    "The tool's own checker's counterexample agree(v=[false, false, true], b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop ": 1,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.isLetter(C)Z@jdk-N.N.N (java.lang.Character.i": 1,
+    "The tool's own checker's counterexample agree(v=[false, true, true], b=N) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop t": 1,
+    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.parseInt(Ljava/lang/String;)I@jdk-N.N.N (java.l": 1,
+    "the solver did not finish within the time limit": 1
+   }
+  }
+ ],
+ "wrong": []
+}

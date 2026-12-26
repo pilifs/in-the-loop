@@ -1,0 +1,199 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Reciprocal#shiftTooLarge(int)",
+    "domain": "n: int",
+    "assume": "n >= 0",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "shiftTooLarge(n=1000)",
+      "outcome": "false",
+      "values": [
+        "1000"
+      ],
+      "found": "shiftTooLarge(n=4096)",
+      "shrink_runs": 30,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 1000
+        }
+      ],
+      "found_inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 4096
+        }
+      ],
+      "call": {
+        "class": "Reciprocal",
+        "class_file": "Reciprocal.class",
+        "classes": "after",
+        "method": "shiftTooLarge",
+        "descriptor": "(I)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 1000,
+            "from": "n"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as shiftTooLarge(n=4096), shrunk to the input above in 30 interpreter runs, replayed in the interpreter; domain n: int",
+    "problem": null,
+    "statement": "/tmp/proof-01-27zopa8f/fix/tmp/jvmcontract-property-187-1798302157635214219-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Reciprocal#shiftTooLarge(int) violated: `result` where n >= 0:\n  shiftTooLarge(n=1000)\n    outcome: false",
+        "uri": null,
+        "line": 7
+      }
+    ],
+    "output": "✗ Property of Reciprocal#shiftTooLarge(int) violated: `result` where n >= 0:\n  shiftTooLarge(n=1000)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as shiftTooLarge(n=4096), shrunk to the input above in 30 interpreter runs, replayed in the interpreter; domain n: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-27zopa8f/fix/tmp/jvmcontract-property-187-1798302157635214219-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.0122351,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": "[-100000:100000]",
+      "native": {
+        "paths": 3,
+        "merges": 0,
+        "solver_calls": 2,
+        "conflicts": 1,
+        "calls_drawn": 3,
+        "step_checks": 7168,
+        "solving_seconds": 0.000163707,
+        "gates_evaluated": 79,
+        "evaluating_seconds": 0.000054352,
+        "divisions": 2,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "reciprocals": 1,
+        "reciprocals_proved": 1,
+        "variables": 1864,
+        "clauses": 6024,
+        "seconds": 0.009267927,
+        "loading_seconds": 0.000283952,
+        "decoding_seconds": 0.000060894,
+        "encoding_seconds": 0.002049385,
+        "witness_seconds": 0.000063537
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.009,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.007,
+            "encoding": 0.002,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 1864,
+            "clauses": 6024
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.037,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.009,
+        "replay": 0.01,
+        "jvm": 0.0,
+        "other": 0.018
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 0",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

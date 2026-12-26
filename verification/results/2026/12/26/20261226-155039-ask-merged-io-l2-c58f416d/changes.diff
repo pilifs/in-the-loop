@@ -1,0 +1,1067 @@
+Binary file verification/experiments/proof-03-stateful-io/runs/merged/L2/raw.tar.gz changed
+--- /dev/null
++++ b/verification/experiments/proof-03-stateful-io/runs/merged/L2/result.json
+@@ -0,0 +1,1063 @@
++{
++ "schema": "stateful-io-run/v1",
++ "label": "merged",
++ "case": "L2",
++ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
++ "checkerSha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
++ "leastSeconds": 240,
++ "job": "20261226-155039-ask-merged-io-l2-c58f416d",
++ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
++ "deployments": {
++  "fix": {
++   "archives": [
++    {
++     "file": "fastutil-8.5.19.jar",
++     "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
++    }
++   ],
++   "subjectFrom": "fastutil-8.5.19.jar"
++  }
++ },
++ "answers": {
++  "L2.array-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.088,
++     "output": "L2.array-skips.fix.json",
++     "sha256": "c1d6960962f6e3e4cacfeaf7e2b7ecfeabf9ef2134b0f648033362ab11fbf66e",
++     "paths": 50,
++     "solver_calls": 130,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.085,
++     "output": "L2.array-empties.fix.json",
++     "sha256": "b53e832e9784613992fde102f713fd0ebde53951267c2f7a087b9cc5ff6bd0a7",
++     "paths": 23,
++     "solver_calls": 81,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-resets": {
++   "fix": {
++    "jvm": {
++     "points": 12400,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.185,
++     "output": "L2.array-resets.fix.json",
++     "sha256": "9c8dd399d9a21bb3480419916ae1c00bdb5124787ed2a58f8738b437b49711e5",
++     "paths": 127,
++     "solver_calls": 180,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-unmarked": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.087,
++     "output": "L2.array-unmarked.fix.json",
++     "sha256": "95b8b9ccaa49e0c71d113da12a9417bf35cb3df4342f488889b5e05fda7906da",
++     "paths": 23,
++     "solver_calls": 31,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-history": {
++   "fix": {
++    "jvm": {
++     "points": 26240,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 3.612,
++     "output": "L2.array-history.fix.json",
++     "sha256": "98b11b0ad84daa12d9fa2f1d5fa426ba839f2fa1329130e5f82a0c8519e49c3e",
++     "paths": 260,
++     "loops": [
++      "Law.history at pc 20"
++     ],
++     "relations": [
++      "Law.history at pc 20: FastByteArrayInputStream.mark + FastByteArrayInputStream.position stays what it was",
++      "Law.history at pc 20: FastByteArrayInputStream.mark + FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark + Law.at stays what it was",
++      "Law.history at pc 20: FastByteArrayInputStream.mark + Law.at stays what it was or Law.at >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.mark < the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or history's local 6 < FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - Law.at stays what it was or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - Law.at stays what it was or FastByteArrayInputStream.mark < the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - Law.at stays what it was or FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - Law.at stays what it was or Law.at >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark - Law.at stays what it was or history's local 6 < Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark < history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or FastByteArrayInputStream.mark >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or FastByteArrayInputStream.mark >= Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or FastByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or FastByteArrayInputStream.position >= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or Law.at >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or history's local 6 >= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or history's local 6 >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or history's local 6 >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or history's local 6 >= Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or history's local 6 >= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 0 or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 1 or history's local 6 <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= 2 * history's local 7",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark <= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark <= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or Law.at >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or Law.at >= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 < FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 < Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 < history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.mark < the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.mark <= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.position >= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or Law.at >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or Law.at >= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or Law.at >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or history's local 6 < FastByteArrayInputStream.position",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or history's local 6 <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.mark = Law.at or history's local 6 <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.mark >= 0 or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark >= 0 or Law.at >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark >= 0 or history's local 6 >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.mark >= 1 or history's local 6 <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.position + Law.at stays what it was",
++      "Law.history at pc 20: FastByteArrayInputStream.position + Law.at stays what it was or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.position + Law.at stays what it was or Law.at >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.position < history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.mark >= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or Law.at >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or Law.at >= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 0 or history's local 6 >= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 1 or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 1 or Law.at <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 1 or history's local 6 <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 2 * history's local 7",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= 4 * history's local 7",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= history's local 1",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= history's local 3",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= history's local 5",
++      "Law.history at pc 20: FastByteArrayInputStream.position <= the length of Law.text",
++      "Law.history at pc 20: FastByteArrayInputStream.position = Law.at",
++      "Law.history at pc 20: FastByteArrayInputStream.position >= 0 or Law.at >= 1",
++      "Law.history at pc 20: FastByteArrayInputStream.position >= 1 or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position >= 1 or Law.at <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position >= 1 or history's local 6 <= 0",
++      "Law.history at pc 20: FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: Law.at < history's local 5",
++      "Law.history at pc 20: Law.at <= 0 or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: Law.at <= 0 or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: Law.at <= 0 or FastByteArrayInputStream.position >= history's local 5",
++      "Law.history at pc 20: Law.at <= 0 or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: Law.at <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: Law.at <= 0 or history's local 6 < history's local 1",
++      "Law.history at pc 20: Law.at <= 1 or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: Law.at <= 1 or FastByteArrayInputStream.position <= 0",
++      "Law.history at pc 20: Law.at <= 1 or history's local 6 <= 0",
++      "Law.history at pc 20: Law.at <= 2 * history's local 7",
++      "Law.history at pc 20: Law.at <= 4 * history's local 7",
++      "Law.history at pc 20: Law.at <= history's local 1",
++      "Law.history at pc 20: Law.at <= history's local 3",
++      "Law.history at pc 20: Law.at <= history's local 5",
++      "Law.history at pc 20: Law.at <= the length of Law.text",
++      "Law.history at pc 20: Law.at >= 0 or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: Law.at >= 1 or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: Law.at >= 1 or FastByteArrayInputStream.position <= 0",
++      "Law.history at pc 20: Law.at >= 1 or history's local 6 <= 0",
++      "Law.history at pc 20: Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 2 is what it was or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 2 is what it was or FastByteArrayInputStream.position < history's local 1",
++      "Law.history at pc 20: history's local 2 is what it was or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 2 is what it was or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.mark stays what it was",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.mark stays what it was or FastByteArrayInputStream.mark >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.mark stays what it was or FastByteArrayInputStream.mark >= Law.at",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.mark stays what it was or FastByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.mark stays what it was or history's local 6 >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.mark stays what it was or history's local 6 >= Law.at",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.mark stays what it was or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.position stays what it was",
++      "Law.history at pc 20: history's local 6 + FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 + Law.at stays what it was",
++      "Law.history at pc 20: history's local 6 + Law.at stays what it was or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 - FastByteArrayInputStream.position stays what it was or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 - FastByteArrayInputStream.position stays what it was or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: history's local 6 - FastByteArrayInputStream.position stays what it was or history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 - Law.at stays what it was or FastByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: history's local 6 - Law.at stays what it was or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 - Law.at stays what it was or history's local 6 < FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 - Law.at stays what it was or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: history's local 6 - Law.at stays what it was or history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 < history's local 5",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.mark >= 0",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.mark >= 1",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.mark >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.mark >= Law.at",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.mark >= history's local 5",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.mark >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.position >= 0",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: history's local 6 <= 0 or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 <= 0 or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 0 or history's local 6 >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 <= 0 or history's local 6 >= Law.at",
++      "Law.history at pc 20: history's local 6 <= 0 or history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 <= 1 or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: history's local 6 <= 2 * history's local 7",
++      "Law.history at pc 20: history's local 6 <= FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 <= Law.at",
++      "Law.history at pc 20: history's local 6 <= history's local 1",
++      "Law.history at pc 20: history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 <= history's local 5",
++      "Law.history at pc 20: history's local 6 <= history's local 7",
++      "Law.history at pc 20: history's local 6 <= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.mark",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= history's local 5",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or history's local 6 < FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 = FastByteArrayInputStream.position or history's local 6 <= history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.mark < Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.mark < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.position >= history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or FastByteArrayInputStream.position >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= history's local 5",
++      "Law.history at pc 20: history's local 6 = Law.at or Law.at >= the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < Law.at",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 <= history's local 3",
++      "Law.history at pc 20: history's local 6 = Law.at or history's local 6 <= history's local 5",
++      "Law.history at pc 20: history's local 6 = history's local 7 or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 6 = history's local 7 or FastByteArrayInputStream.position < history's local 1",
++      "Law.history at pc 20: history's local 6 = history's local 7 or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 6 = history's local 7 or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 6 >= 0 or FastByteArrayInputStream.mark >= 1",
++      "Law.history at pc 20: history's local 6 >= 0 or FastByteArrayInputStream.position >= 1",
++      "Law.history at pc 20: history's local 6 >= 0 or Law.at >= 1",
++      "Law.history at pc 20: history's local 6 >= 1 or FastByteArrayInputStream.mark <= 0",
++      "Law.history at pc 20: history's local 6 >= the length of Law.text",
++      "Law.history at pc 20: history's local 7 <= history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.mark or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.mark or FastByteArrayInputStream.position < history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.mark or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.mark or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.position or FastByteArrayInputStream.position < history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.position or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 7 = FastByteArrayInputStream.position or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or FastByteArrayInputStream.mark < history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or FastByteArrayInputStream.position < history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or Law.at < history's local 1",
++      "Law.history at pc 20: history's local 7 = Law.at or history's local 6 < history's local 1",
++      "Law.history at pc 20: history's local 7 >= FastByteArrayInputStream.mark",
++      "Law.history at pc 20: history's local 7 >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: history's local 7 >= Law.at",
++      "Law.history at pc 20: history's local 7 >= the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.mark < the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.mark <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.mark <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.mark >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.mark >= Law.at",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.position < the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.position <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or FastByteArrayInputStream.position <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or Law.at < the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or Law.at <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or Law.at <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or history's local 6 < the length of Law.text",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or history's local 6 <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or history's local 6 <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or history's local 6 >= FastByteArrayInputStream.position",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= 0 or history's local 6 >= Law.at",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position <= history's local 7",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position = FastByteArrayInputStream.mark",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position = Law.at",
++      "Law.history at pc 20: the length of Law.text - FastByteArrayInputStream.position = history's local 6",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 1",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 3",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 5",
++      "Law.history at pc 20: the length of Law.text - Law.at <= history's local 7",
++      "Law.history at pc 20: the length of Law.text - Law.at = FastByteArrayInputStream.mark",
++      "Law.history at pc 20: the length of Law.text - Law.at = FastByteArrayInputStream.position",
++      "Law.history at pc 20: the length of Law.text - Law.at = history's local 6"
++     ],
++     "solver_calls": 2018,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && steps >= 0 && asked >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.buffered-skips": {
++   "fix": {
++    "jvm": {
++     "points": 1323,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.889,
++     "output": "L2.buffered-skips.fix.json",
++     "sha256": "6e497e1d75c374ebaa783567458637b66972ab31ff0ac75f719e9dc7ad137223",
++     "paths": 51,
++     "solver_calls": 302,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.buffered-empties": {
++   "fix": {
++    "jvm": {
++     "points": 188,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.078,
++     "output": "L2.buffered-empties.fix.json",
++     "sha256": "edfd096d1a8647bdcc796f1df85079bdf14ae3c2062231e2ce34c79c1d3dc0c4",
++     "paths": 23,
++     "solver_calls": 117,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.buffered-positions": {
++   "fix": {
++    "jvm": {
++     "points": 4959,
++     "false": 534,
++     "threw": 0,
++     "first": [
++      "[0,97] 1 2 1 -> false",
++      "[0,97] 1 3 1 -> false",
++      "[0,97] 1 9 1 -> false",
++      "[0,97] 1 2147483647 1 -> false",
++      "[0,97] 1 2147483648 1 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 1.436,
++     "output": "L2.buffered-positions.fix.json",
++     "sha256": "471d26a2d0ff5ab752b42227cd63782d1f46b73e11ec52c46f00a138306b9869",
++     "paths": 26,
++     "solver_calls": 210,
++     "verdict": "refuted",
++     "witness": "20.4,1,20,1",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "[20,4] 1 20 1 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L2.control": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.065,
++     "output": "L2.control.fix.json",
++     "sha256": "8dd597b00f3c385492a961854608b98f2ea33347d79544935454bc46b63e20b3",
++     "paths": 2,
++     "solver_calls": 1,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "asked == 2",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.false": {
++   "fix": {
++    "jvm": {
++     "points": 1,
++     "false": 1,
++     "threw": 0,
++     "first": [
++      "9 -> false"
++     ],
++     "answer": "broken",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.098,
++     "output": "L2.false.fix.json",
++     "sha256": "132f50ef9877d1315881243a845fb0c259ccd6284acf0e3131a77ad0611e226e",
++     "paths": 1,
++     "solver_calls": 1,
++     "verdict": "refuted",
++     "witness": "9",
++     "replayed": {
++      "fix": {
++       "points": 1,
++       "false": 1,
++       "threw": 0,
++       "first": [
++        "9 -> false"
++       ]
++      }
++     }
++    }
++   }
++  },
++  "L2.array-skips-far": {
++   "fix": {
++    "jvm": {
++     "points": 1371,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.182,
++     "output": "L2.array-skips-far.fix.json",
++     "sha256": "fb0f69d46acb8f3c16ee571576a22d2495ae42e0127e5b5efcb11dd828495a0c",
++     "paths": 12,
++     "loops": [
++      "Promise.reads at pc 2"
++     ],
++     "relations": [
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= reads's local 1",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
++      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 <= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at"
++     ],
++     "solver_calls": 3,
++     "arithmetic_answers": 36,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "p >= 0 && p <= text.length && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-empties-far": {
++   "fix": {
++    "jvm": {
++     "points": 236,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.131,
++     "output": "L2.array-empties-far.fix.json",
++     "sha256": "71338a5f68092cefe325b8bdc72d32b8078346e989524af0dec9d2617828da77",
++     "paths": 10,
++     "loops": [
++      "Promise.reads at pc 2"
++     ],
++     "relations": [
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= reads's local 1",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
++      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or FastByteArrayInputStream.position < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or OfBytes.at < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or FastByteArrayInputStream.position < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 >= FastByteArrayInputStream.position",
++      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at"
++     ],
++     "solver_calls": 2,
++     "arithmetic_answers": 63,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-slices-far": {
++   "fix": {
++    "jvm": {
++     "points": 4748,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.147,
++     "output": "L2.array-slices-far.fix.json",
++     "sha256": "2a26ac95b86b0fb0d0d83ac7476593ab284015a55a08c070c204ba6933eeef88",
++     "paths": 22,
++     "loops": [
++      "Promise.reads at pc 2"
++     ],
++     "relations": [
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= reads's local 1",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
++      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or FastByteArrayInputStream.position < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or OfBytes.at < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or FastByteArrayInputStream.position < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 >= FastByteArrayInputStream.position",
++      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at"
++     ],
++     "solver_calls": 2,
++     "arithmetic_answers": 91,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "p >= 0 && p <= text.length + 1 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-resets-far": {
++   "fix": {
++    "jvm": {
++     "points": 12448,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.845,
++     "output": "L2.array-resets-far.fix.json",
++     "sha256": "8dbf70dcbe1491a8be228e9aa23d61d99a65844efbcdc7d234003bc1877c4f4e",
++     "paths": 30,
++     "loops": [
++      "Promise.from at pc 5",
++      "Promise.reads at pc 2"
++     ],
++     "relations": [
++      "Promise.from at pc 5: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.from at pc 5: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.from at pc 5: FastByteArrayInputStream.position >= FastByteArrayInputStream.mark",
++      "Promise.from at pc 5: FastByteArrayInputStream.position is no less than it was",
++      "Promise.from at pc 5: FastByteArrayInputStream.position is what it was or OfBytes.at > FastByteArrayInputStream.mark",
++      "Promise.from at pc 5: FastByteArrayInputStream.position is what it was or OfBytes.at > FastByteArrayInputStream.offset",
++      "Promise.from at pc 5: OfBytes.at <= OfBytes.length",
++      "Promise.from at pc 5: OfBytes.at >= FastByteArrayInputStream.mark",
++      "Promise.from at pc 5: OfBytes.at is no less than it was",
++      "Promise.from at pc 5: OfBytes.at is what it was or FastByteArrayInputStream.position > FastByteArrayInputStream.mark",
++      "Promise.from at pc 5: OfBytes.at is what it was or FastByteArrayInputStream.position > FastByteArrayInputStream.offset",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= reads's local 1",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position >= FastByteArrayInputStream.mark",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position is no less than it was",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position is what it was or OfBytes.at > FastByteArrayInputStream.mark",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position is what it was or OfBytes.at > FastByteArrayInputStream.offset",
++      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
++      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
++      "Promise.reads at pc 2: OfBytes.at >= FastByteArrayInputStream.mark",
++      "Promise.reads at pc 2: OfBytes.at is no less than it was",
++      "Promise.reads at pc 2: OfBytes.at is what it was or FastByteArrayInputStream.position > FastByteArrayInputStream.mark",
++      "Promise.reads at pc 2: OfBytes.at is what it was or FastByteArrayInputStream.position > FastByteArrayInputStream.offset",
++      "Promise.reads at pc 2: reads's local 2 - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 <= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at"
++     ],
++     "solver_calls": 3,
++     "arithmetic_answers": 150,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the loop of Promise.from at pc 5 ends: no local of its frame was found that every iteration leaves greater, or every iteration leaves less, so what is proved holds of the runs in which it ends",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-unmarked-far": {
++   "fix": {
++    "jvm": {
++     "points": 236,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 0.578,
++     "output": "L2.array-unmarked-far.fix.json",
++     "sha256": "052ca40ac4daa0f395ebeefb99b055c525d1252a09906eefe4bed88d2b06e095",
++     "paths": 13,
++     "loops": [
++      "Promise.from at pc 5",
++      "Promise.reads at pc 2"
++     ],
++     "relations": [
++      "Promise.from at pc 5: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.from at pc 5: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.from at pc 5: OfBytes.at <= OfBytes.length",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position <= reads's local 1",
++      "Promise.reads at pc 2: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.reads at pc 2: OfBytes.at <= OfBytes.length",
++      "Promise.reads at pc 2: OfBytes.at <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 - OfBytes.at stays what it was or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 <= reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or FastByteArrayInputStream.position < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or OfBytes.at < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = FastByteArrayInputStream.position or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or FastByteArrayInputStream.position < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or FastByteArrayInputStream.position >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at < reads's local 1",
++      "Promise.reads at pc 2: reads's local 2 = OfBytes.at or OfBytes.at >= OfBytes.length",
++      "Promise.reads at pc 2: reads's local 2 >= FastByteArrayInputStream.position",
++      "Promise.reads at pc 2: reads's local 2 >= OfBytes.at"
++     ],
++     "solver_calls": 2,
++     "arithmetic_answers": 71,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "p >= 0 && p <= text.length + 1",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "the loop of Promise.from at pc 5 ends: no local of its frame was found that every iteration leaves greater, or every iteration leaves less, so what is proved holds of the runs in which it ends",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  },
++  "L2.array-history-far": {
++   "fix": {
++    "jvm": {
++     "points": 26288,
++     "false": 0,
++     "threw": 0,
++     "first": [],
++     "answer": "holds",
++     "match": true
++    },
++    "strict": {
++     "seconds": 1.199,
++     "output": "L2.array-history-far.fix.json",
++     "sha256": "6b1b065f4e5858efd7cdc50832adc5c3b35725b1a5006e5a61523db139a95c26",
++     "paths": 83,
++     "loops": [
++      "Promise.history at pc 33"
++     ],
++     "relations": [
++      "Promise.history at pc 33: (OfBytes.length - OfBytes.at) + (FastByteArrayInputStream.mark - (history's local 6 - FastByteArrayInputStream.position)) stays what it was",
++      "Promise.history at pc 33: (OfBytes.length - OfBytes.at) + (history's local 6 - (FastByteArrayInputStream.mark - FastByteArrayInputStream.position)) stays what it was",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - (FastByteArrayInputStream.position + (history's local 6 - OfBytes.at)) stays what it was",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - (OfBytes.at + (history's local 6 - FastByteArrayInputStream.position)) stays what it was",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.mark < OfBytes.at",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - FastByteArrayInputStream.position stays what it was or history's local 6 < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - OfBytes.at stays what it was or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - OfBytes.at stays what it was or FastByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark - OfBytes.at stays what it was or history's local 6 < OfBytes.at",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark <= FastByteArrayInputStream.position",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark <= OfBytes.at",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark <= OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < OfBytes.at",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.position > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= history's local 5",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or OfBytes.at > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 < OfBytes.at",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = FastByteArrayInputStream.position or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or FastByteArrayInputStream.mark < OfBytes.at",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or FastByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or FastByteArrayInputStream.position > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or FastByteArrayInputStream.position >= history's local 5",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or OfBytes.at > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or history's local 6 < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or history's local 6 < OfBytes.at",
++      "Promise.history at pc 33: FastByteArrayInputStream.mark = OfBytes.at or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.position <= OfBytes.length",
++      "Promise.history at pc 33: FastByteArrayInputStream.position = OfBytes.at",
++      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or FastByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or FastByteArrayInputStream.position < OfBytes.length",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or OfBytes.at < OfBytes.length",
++      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 - (FastByteArrayInputStream.position + (FastByteArrayInputStream.mark - OfBytes.at)) stays what it was",
++      "Promise.history at pc 33: history's local 6 - (OfBytes.at + (FastByteArrayInputStream.mark - FastByteArrayInputStream.position)) stays what it was",
++      "Promise.history at pc 33: history's local 6 - FastByteArrayInputStream.position stays what it was or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: history's local 6 - FastByteArrayInputStream.position stays what it was or history's local 6 < OfBytes.at",
++      "Promise.history at pc 33: history's local 6 - FastByteArrayInputStream.position stays what it was or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 - OfBytes.at stays what it was or FastByteArrayInputStream.mark < OfBytes.at",
++      "Promise.history at pc 33: history's local 6 - OfBytes.at stays what it was or history's local 6 < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: history's local 6 - OfBytes.at stays what it was or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 <= FastByteArrayInputStream.position",
++      "Promise.history at pc 33: history's local 6 <= OfBytes.at",
++      "Promise.history at pc 33: history's local 6 <= OfBytes.length",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.mark",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < OfBytes.at",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.position > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or FastByteArrayInputStream.position >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or OfBytes.at > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or history's local 6 < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or history's local 6 < OfBytes.at",
++      "Promise.history at pc 33: history's local 6 = FastByteArrayInputStream.position or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or FastByteArrayInputStream.mark < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or FastByteArrayInputStream.mark < OfBytes.at",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or FastByteArrayInputStream.mark < OfBytes.length",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or FastByteArrayInputStream.position > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or FastByteArrayInputStream.position >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or OfBytes.at > FastByteArrayInputStream.offset",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or OfBytes.at >= history's local 5",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < FastByteArrayInputStream.position",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < OfBytes.at",
++      "Promise.history at pc 33: history's local 6 = OfBytes.at or history's local 6 < OfBytes.length",
++      "Promise.history at pc 33: history's local 8 <= history's local 1"
++     ],
++     "solver_calls": 93,
++     "arithmetic_answers": 756,
++     "verdict": "established",
++     "assumed": [
++      {
++       "kind": "precondition",
++       "text": "steps >= 0 && asked >= 0",
++       "basis": "stated"
++      },
++      {
++       "kind": "initialization",
++       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++       "basis": "engine"
++      },
++      {
++       "kind": "library",
++       "text": "no array has more than 2147483645 elements, the most that HotSpot gives one",
++       "basis": "engine"
++      }
++     ]
++    }
++   }
++  }
++ }
++}

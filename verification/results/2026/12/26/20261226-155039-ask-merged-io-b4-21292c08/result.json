@@ -1,0 +1,558 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261226-155039-ask-merged-io-b4-21292c08",
+  "title": "Registered stateful questions · B4 · merged",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6m47s, peak 973.2 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/26/20261226-155039-ask-merged-io-b4-21292c08.json",
+    "sha256": "4c07f5279c56c13e747708342fd217e000ec1db969dff7bcec07be33a2ae5c6a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261226-155039-ask-merged-io-b4-21292c08",
+      "title": "Registered stateful questions · B4 · merged",
+      "description": "Repeat all registered sides and JVM sweeps with the merged checker. Repeat each counterexample on the JVM.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "public:jvm"
+        ]
+      },
+      "case": "proof-03-stateful-io",
+      "batch": {
+        "id": "ask-merged-io",
+        "row": "B4",
+        "work": "21292c080cf18631cf4270dbfc23f21cbd5aba7ab763dfe6231c65e3b880be23"
+      },
+      "submitted": {
+        "at": "2026-12-26T15:50:39+00:00"
+      },
+      "source": {
+        "revision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
+      },
+      "needs": [
+        {
+          "readiness": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "3G",
+        "duration": "20m",
+        "timeout": "45m",
+        "disk": "2G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Every JVM point, then the strict claims and replays",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-03-stateful-io/measure.py merged --case B4 --workers 4 --seconds 240"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-03-stateful-io/runs/merged/B4"
+      ]
+    }
+  },
+  "sourceCommit": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+  "runnerRoles": {
+    "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+        "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83",
+          "bundleDigest": "ca2d7aa3d8e381254e9419fc4e69114d33d7ec36197c8ddc36f78da8c3f9c6ab",
+          "resolvedBy": {
+            "job": "20261224-013937-resolve-a3ba1b155c3f-i7-build-the-jars-a",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+        "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-26T15:55:48+00:00",
+  "finishedAt": "2026-12-26T16:08:45+00:00",
+  "wallSeconds": 777.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "60453b5feffb439f86d7c8fbc2ed910b",
+      "sequence": 4,
+      "active": [
+        1,
+        2,
+        3
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 2,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 3,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 85364690944
+        }
+      ]
+    },
+    "code": {
+      "digest": "65f5911a7bb9d5eb103d968bf9cf3395c5255bc71d26819708b5a9c4da0cb0a9",
+      "commit": "fede6c97b023d3768066d811e6e945877b3daaef",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 2700.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1020444672,
+    "wallSeconds": 407.7,
+    "cpuSeconds": 1161.7,
+    "memoryOfEstimate": 0.32,
+    "durationOfEstimate": 0.34
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Every JVM point, then the strict claims and replays",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py merged --case B4 --workers 4 --seconds 240",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 407.51812701000017,
+        "truncated": false
+      },
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 407.718,
+      "cpuSeconds": 1161.733,
+      "cpuThrottledSeconds": 3.36,
+      "peakMemoryBytes": 1020444672,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-every-jvm-point-then-the-stric.log",
+        "lines": 25,
+        "bytes": 3694,
+        "sha256": "08fb0421d8218e0e610e96f30b99c291f5434dbcc317082e277fd9ba6ff29757",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "B4.decoded-skips  fix    want refute     jvm broken ok 18/1200 | strict refuted     1.553s 0,32,0.0,0,1",
+        "B4.decoded-skips-farfix    want refute     jvm broken ok 18/1248 | strict refuted     0.147s 0,32,0.0,0,1",
+        "B4.decoded-skips-steadyfix    want establish  jvm holds  ok 0/1200 | strict established 34.897s ",
+        "B4.decoded-skips-steady-farfix    want establish  jvm holds  ok 0/1248 | strict established 22.963s ",
+        "B4.decoded-takes  fix    want establish  jvm holds  ok 0/3000 | strict established 40.817s ",
+        "B4.decoded-takes-farfix    want establish  jvm holds  ok 0/3048 | strict established 26.406s ",
+        "B4.decoded-historyfix    want establish  jvm holds  ok 0/12000 | strict open        160.995s The tool's own checker's counterexample decodedHistory(text=[96, 96, 96], room=32, pace=['\\u0000'], steps=2, script=281, asked=0) does not reproduce: ",
+        "B4.decoded-history-farfix    want establish  jvm holds  ok 0/12048 | strict open        104.372s The tool's own checker's counterexample decodedHistory(text=[127], room=32, pace=[], steps=2, script=49, asked=0) does not reproduce: the method retur",
+        "B4.decoded-woven  fix    want establish  jvm holds  ok 0/6000 | strict open        30.001s The tool's own checker's counterexample decodedWoven(text=[-1, 127], room=32, pace=['\\u0000'], steps=1, script=0) does not reproduce: the method retur",
+        "B4.decoded-woven-farfix    want establish  jvm holds  ok 0/6048 | strict established 13.415s ",
+        "B4.handed-empties fix    want establish  jvm holds  ok 0/700 | strict established 24.158s ",
+        "B4.handed-empties-farfix    want establish  jvm holds  ok 0/748 | strict open        22.97s The tool's own checker's counterexample handedEmpties(text=[-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,",
+        "B4.handed-skips   fix    want refute     jvm broken ok 8/4900 | strict refuted     0.432s 0.0.0,32,1,0,0,2",
+        "B4.handed-skips-farfix    want refute     jvm broken ok 8/4948 | strict refuted     12.497s 0.0.0,32,1,0,0,2",
+        "B4.handed-slices  fix    want establish  jvm holds  ok 0/2800 | strict established 49.709s ",
+        "B4.handed-slices-farfix    want establish  jvm holds  ok 0/2848 | strict open        38.987s The tool's own checker's counterexample handedSlices(text=[-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ",
+        "B4.handed-history fix    want refute     jvm broken ok 40/27000 | strict open        240.295s the engine did not finish within the time limit",
+        "B4.handed-history-farfix    want refute     jvm broken ok 40/27048 | strict refuted     56.531s 0.0.0.0.0,32,1,0,3,15,2",
+        "B4.control        fix    want establish  jvm holds  ok 0/1 | strict established 0.056s ",
+        "B4.false          fix    want refute     jvm broken ok 1/1 | strict refuted     0.054s 9",
+        "B4.handed-skips-promptfix    want establish  jvm holds  ok 0/980 | strict established 5.918s ",
+        "B4.handed-skips-prompt-farfix    want establish  jvm holds  ok 0/1008 | strict open        10.645s The tool's own checker's counterexample handedSkips(text=[-1, 0, 0], room=32, pace=[], d=0, p=1, n=1) does not reproduce: the method returns true in t",
+        "B4.handed-history-promptfix    want establish  jvm holds  ok 0/5400 | strict open        240.174s the engine did not finish within the time limit",
+        "B4.handed-history-prompt-farfix    want establish  jvm holds  ok 0/5428 | strict open        40.395s The tool's own checker's counterexample handedHistory(text=[0, 0, 0], room=32, pace=[], d=0, steps=2, script=36, asked=1) does not reproduce: the meth",
+        "398 s in all, /srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-io-b4-21292c08/20261226-155039-ask-merged-io-b4-21292c08.001.261ba8/work/verification/experiments/proof-03-stateful-io/runs/merged"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/runs/merged/B4/raw.tar.gz",
+      "change": "added",
+      "bytes": 48143,
+      "sha256": "d2da11a79f6475889706fe3a8c1881d03050f3af23d0a4b3ae1fae4005088c1f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-03-stateful-io/runs/merged/B4/result.json",
+      "change": "added",
+      "bytes": 357815,
+      "sha256": "3ec74cd47ebf58772c17447b4f50d4f89250d2ebc4ed14a587ef6b2a9ad3b9a0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-26T18:12:49+00:00",
+    "applied": [
+      "verification/experiments/proof-03-stateful-io/runs/merged/B4/raw.tar.gz",
+      "verification/experiments/proof-03-stateful-io/runs/merged/B4/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-03-stateful-io/runs/merged/B4/raw.tar.gz": null,
+      "verification/experiments/proof-03-stateful-io/runs/merged/B4/result.json": null
+    },
+    "why": null,
+    "staged": "79811ad367c565a787ea80d23b02ab2ce54e5ab1dc0cac882b956b0b0fd7f17a",
+    "disk": {
+      "resultBytes": 397312,
+      "retainedBytes": 4271616000
+    }
+  },
+  "attempt": {
+    "id": "20261226-155039-ask-merged-io-b4-21292c08.001.261ba8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261226-155039-ask-merged-io-b4-21292c08/001-261ba8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83",
+      "view": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-io-b4-21292c08/20261226-155039-ask-merged-io-b4-21292c08.001.261ba8/readiness/a3ba1b155c3fb06d",
+      "env": "PROOF03_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-io-b4-21292c08/20261226-155039-ask-merged-io-b4-21292c08.001.261ba8/readiness/a3ba1b155c3fb06d/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-io-b4-21292c08/20261226-155039-ask-merged-io-b4-21292c08.001.261ba8/readiness/a3ba1b155c3fb06d/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261226-155039-ask-merged-io-b4-21292c08/20261226-155039-ask-merged-io-b4-21292c08.001.261ba8/readiness/a3ba1b155c3fb06d/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/8cc73671148d172f7a6a754591c171e35ba94546e39091488eb6e87bf4a646cd",
+        "ITL_RETAINED_JARS_DIGEST": "8cc73671148d172f7a6a754591c171e35ba94546e39091488eb6e87bf4a646cd"
+      },
+      "bundleDigest": "ca2d7aa3d8e381254e9419fc4e69114d33d7ec36197c8ddc36f78da8c3f9c6ab",
+      "receiptAt": "2026-12-24T01:48:32+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/avro.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-013937-resolve-a3ba1b155c3f-i7-build-the-jars-a",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0.027,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "3a3acc6c0589f53cb567fa759684b79914f0bc79",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3a3acc6c0589f53cb567fa759684b79914f0bc79/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 368.5,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/runs/merged/B4",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261226-155039-ask-merged-io-b4-21292c08.001.261ba8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 309.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 777.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 368.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 407.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1161.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 407.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-26T15:52:45+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-26T15:55:47+00:00",
+      "admittedAt": "2026-12-26T15:55:48+00:00",
+      "startedAt": "2026-12-26T15:55:48+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 183.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261226T160845Z-390478a8f204b6d6",
+      "outputs": "20261226T160845Z-46197661de936041",
+      "diff": "20261226T160845Z-516661909f288eef"
+    }
+  },
+  "storage": {
+    "allocation": "20261226-155039-ask-merged-io-b4-21292c08.001.261ba8",
+    "generation": "242621538b6376ef6f2da95c1c06423a",
+    "access": "ordinary",
+    "review": {
+      "members": 40,
+      "bytes": 618090,
+      "allocation": "6998d11fda6a6730ff235ee9c9e4a6eb",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 280912773120,
+    "peakBytes": 4284338176,
+    "endBytes": 4271595520,
+    "retainedBytes": 4271595520,
+    "samples": 20,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4284321792,
+        "bytes": 4271575040,
+        "inodes": 163373
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+ "case": "A5",
+ "part": "nested",
+ "label": "merged-steps",
+ "registration": {
+  "file": "registration.leaps.json",
+  "sha256": "3c6a2515074685e73f3d8b7d249afc4eccb6bd79d2a0ca6fa07815168d3828d4"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+  "libTree": "3a3acc6c0589f53cb567fa759684b79914f0bc79",
+  "settings": {
+   "JVMCONTRACT_CHECK_STEPS": "1",
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261226-155039-ask-merged-tables-a5-nested-828b7ea0",
+ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/threeten-extra-1.11.1-SNAPSHOT.jar",
+     "sha256": "efe2f891dc12ef5b7415165034c27cd4307da6498e3762491874d22b79c43948"
+    },
+    {
+     "file": "dependencies/jspecify-1.0.1.jar",
+     "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+    },
+    {
+     "file": "dependencies/joda-convert-2.2.4.jar",
+     "sha256": "c5ddb12bbfe57a69280114ec1c4da08db8c95070c478c6f495fa2cc081d62373"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-3eef2bft/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 9c593b766d2ea0ab9e368b4aefe6124775cc2d3a44fe7c8e0db5683c54006a15",
+    "origin /tmp/proof-01-3eef2bft/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 3325ddddb1aaf6f1e562747ec41fdd0e240e4595cb8f8e493ffb2b230afe2fb7",
+    "origin /tmp/proof-01-3eef2bft/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 04013ded5f71e62453ea284a4ab347c08833adc9722db74fef8216a13129e64a",
+    "origin /tmp/proof-01-3eef2bft/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 7b1f32f91c8022848f83ec9c85a51d3758a0fce69ee826c2265e2d309d829dad",
+    "origin /tmp/proof-01-3eef2bft/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 5ed54534822bd49abb176d9e6ef40784c683e5566812ca3ab02898912a2c9249",
+    "origin /tmp/proof-01-3eef2bft/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 364028b5b15c9f6b347f7664b5a6e83ff58d633ab8759b15be5e94e334513830",
+    "origin /tmp/proof-01-3eef2bft/deployment/parent/threeten-extra-1.11.1-SNAPSHOT.jar 74b8ee16e4fc349df64bfdce5d2702e050b892e25f67a27d4a85a63bc10a3075"
+   ],
+   "table": {},
+   "studies": {
+    "Calendars.class": "4425832c1c3ef6eda9c3d0b2cf16c33fcb77cab937109414e62e2319bd695c0d",
+    "Table.class": "a43c272f4cd00530813b784ef73b1c36c17976971233b435fa8003779ec127a7"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/threeten-extra-1.11.1-SNAPSHOT.jar",
+     "sha256": "5bdb01cee419bdc80efefdae332b86d50c09cc1f5a778ef8ef07698d1ed6fa26"
+    },
+    {
+     "file": "dependencies/jspecify-1.0.1.jar",
+     "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+    },
+    {
+     "file": "dependencies/joda-convert-2.2.4.jar",
+     "sha256": "c5ddb12bbfe57a69280114ec1c4da08db8c95070c478c6f495fa2cc081d62373"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-3eef2bft/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar 9c593b766d2ea0ab9e368b4aefe6124775cc2d3a44fe7c8e0db5683c54006a15",
+    "origin /tmp/proof-01-3eef2bft/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar 3325ddddb1aaf6f1e562747ec41fdd0e240e4595cb8f8e493ffb2b230afe2fb7",
+    "origin /tmp/proof-01-3eef2bft/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar 04013ded5f71e62453ea284a4ab347c08833adc9722db74fef8216a13129e64a",
+    "origin /tmp/proof-01-3eef2bft/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar 7b1f32f91c8022848f83ec9c85a51d3758a0fce69ee826c2265e2d309d829dad",
+    "origin /tmp/proof-01-3eef2bft/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar 5ed54534822bd49abb176d9e6ef40784c683e5566812ca3ab02898912a2c9249",
+    "origin /tmp/proof-01-3eef2bft/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar 364028b5b15c9f6b347f7664b5a6e83ff58d633ab8759b15be5e94e334513830",
+    "origin /tmp/proof-01-3eef2bft/deployment/fix/threeten-extra-1.11.1-SNAPSHOT.jar 74b8ee16e4fc349df64bfdce5d2702e050b892e25f67a27d4a85a63bc10a3075"
+   ],
+   "table": {},
+   "studies": {
+    "Calendars.class": "4425832c1c3ef6eda9c3d0b2cf16c33fcb77cab937109414e62e2319bd695c0d",
+    "Table.class": "a43c272f4cd00530813b784ef73b1c36c17976971233b435fa8003779ec127a7"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A5.no-advantage-cycles",
+   "side": "parent",
+   "role": "no-advantage",
+   "predicted": "undecided",
+   "seconds": 120.068,
+   "cpuSeconds": 119.681,
+   "peakBytes": 102289408,
+   "exit": 1,
+   "raw": "A5.no-advantage-cycles-parent.json",
+   "rawSha256": "9139bcaa5cfa6600139ad618abdf301c53d390ed87b6ca61ca960d83d9db408e",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 3,
+    "merges": 0,
+    "solver_calls": 10,
+    "conflicts": 910831,
+    "step_checks": 11264,
+    "solving_seconds": 119.93065009,
+    "gates_evaluated": 326,
+    "evaluating_seconds": 2.638e-05,
+    "divisions": 3,
+    "divisions_built": 3,
+    "multiplications": 1,
+    "multiplications_built": 1,
+    "variables": 48899,
+    "clauses": 172496,
+    "seconds": 120.006851132,
+    "loading_seconds": 5.0484e-05,
+    "decoding_seconds": 7.466e-05,
+    "encoding_seconds": 0.067546641,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "out-of-time",
+      "ending": "timeout",
+      "seconds": 120.007
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the solver did not finish within the time limit",
+   "asPredicted": true
+  },
+  {
+   "id": "A5.no-advantage-cycles",
+   "side": "fix",
+   "role": "no-advantage",
+   "predicted": "undecided",
+   "seconds": 120.057,
+   "cpuSeconds": 119.884,
+   "peakBytes": 111140864,
+   "exit": 1,
+   "raw": "A5.no-advantage-cycles-fix.json",
+   "rawSha256": "2ecc4c4b47e511de53953f879e1f711af4b69144b947ecf4914ed7d05bc3abdb",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 3,
+    "merges": 0,
+    "solver_calls": 10,
+    "conflicts": 944911,
+    "step_checks": 11264,
+    "solving_seconds": 119.944747832,
+    "gates_evaluated": 326,
+    "evaluating_seconds": 2.142e-05,
+    "divisions": 3,
+    "divisions_built": 3,
+    "multiplications": 1,
+    "multiplications_built": 1,
+    "variables": 48899,
+    "clauses": 172496,
+    "seconds": 120.002939892,
+    "loading_seconds": 3.6839e-05,
+    "decoding_seconds": 4.8611e-05,
+    "encoding_seconds": 0.051205837,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "out-of-time",
+      "ending": "timeout",
+      "seconds": 120.003
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "the solver did not finish within the time limit",
+   "asPredicted": true
+  }
+ ]
+}

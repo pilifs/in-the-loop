@@ -1,0 +1,243 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#grid(int, int, int, int)",
+    "domain": "a: int × b: int × c: int × d: int",
+    "assume": "a == 4 && b == 0 && c == 0 && d == 0",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "grid(a=4, b=0, c=0, d=0)",
+      "outcome": "false",
+      "values": [
+        "4",
+        "0",
+        "0",
+        "0"
+      ],
+      "shrink_runs": 0,
+      "inputs": [
+        {
+          "name": "a",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "grid",
+        "descriptor": "(IIII)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "a",
+            "type": "int",
+            "value": 4,
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "value": 0,
+            "from": "b"
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "value": 0,
+            "from": "c"
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "value": 0,
+            "from": "d"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain a: int × b: int × c: int × d: int",
+    "problem": null,
+    "statement": "/tmp/proof-01-op15heal/parent/tmp/jvmcontract-property-266-1798304172968605094-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#grid(int, int, int, int) violated: `result` where a == 4 && b == 0 && c == 0 && d == 0:\n  grid(a=4, b=0, c=0, d=0)\n    outcome: false",
+        "uri": null,
+        "line": 69
+      }
+    ],
+    "output": "✗ Property of Study#grid(int, int, int, int) violated: `result` where a == 4 && b == 0 && c == 0 && d == 0:\n  grid(a=4, b=0, c=0, d=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain a: int × b: int × c: int × d: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-op15heal/parent/tmp/jvmcontract-property-266-1798304172968605094-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.008621239,
+      "properties": 1,
+      "unwind": 128,
+      "max_array_length": 16,
+      "stage": "[0:20]",
+      "native": {
+        "paths": 1,
+        "merges": 0,
+        "solver_calls": 4,
+        "conflicts": 10,
+        "inputs_tried": 1,
+        "calls_tried": 2,
+        "solving_seconds": 0.000031068,
+        "gates_evaluated": 252,
+        "evaluating_seconds": 0.000041268,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 253,
+        "clauses": 373,
+        "seconds": 0.007806672,
+        "loading_seconds": 0.001013126,
+        "decoding_seconds": 0.000174095,
+        "encoding_seconds": 0.000254166,
+        "witness_seconds": 0.000022513
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.008,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.006,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 253,
+            "clauses": 373
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.088,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.008,
+        "replay": 0.005,
+        "jvm": 0.062,
+        "other": 0.013
+      }
+    },
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "a: int × b: int × c: int × d: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "a == 4 && b == 0 && c == 0 && d == 0",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 128,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

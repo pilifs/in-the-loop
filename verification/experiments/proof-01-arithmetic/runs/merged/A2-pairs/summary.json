@@ -1,0 +1,210 @@
+{
+ "case": "A2",
+ "part": "pairs",
+ "label": "merged",
+ "registration": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+  "libTree": "3a3acc6c0589f53cb567fa759684b79914f0bc79",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261226-155039-ask-merged-tables-a2-pairs-484c69d4",
+ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/jackson-core-2.17.0-rc1-SNAPSHOT.jar",
+     "sha256": "208d40ccfc1886a5160b545c64033dd00d17cf41c36bfa5f84cc641e448fdf88"
+    },
+    {
+     "file": "dependencies/fastdoubleparser-1.0.0.jar",
+     "sha256": "dc6f616fe7d05818466aedad4660dc94de00219e06eacf22511b5de7cea09bab"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-2h9j7i5b/deployment/parent/jackson-core-2.17.0-rc1-SNAPSHOT.jar db8c97f503b9fa9155ee56407892c9540454e036e85f5e31ef5d81f34b0458d3"
+   ],
+   "table": {},
+   "studies": {
+    "Reciprocal.class": "a6a10b1d7e1a1a51d0e873faf4d0a889c5e93c6b68f891b9c1d1f8a01fbc9c73",
+    "Study.class": "4ff257487f30c9f5571574c4ebab23e7651b274212466abb94a4ae47a39fee7d",
+    "Table.class": "0ef39cb31bd55a2fbc467cc0fe5d437881c8e708c9ee513d6d526e130d0f6f73"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/jackson-core-2.17.0-rc1-SNAPSHOT.jar",
+     "sha256": "7425464a0abbe9e5bc69aca5c596d0700d0543febcff1cc30931ccf3d9466641"
+    },
+    {
+     "file": "dependencies/fastdoubleparser-1.0.0.jar",
+     "sha256": "dc6f616fe7d05818466aedad4660dc94de00219e06eacf22511b5de7cea09bab"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-2h9j7i5b/deployment/fix/jackson-core-2.17.0-rc1-SNAPSHOT.jar e656ae6547bdfc14bd8613ad458c2e64f75d821ad8217cc3fd0d774ab21967de"
+   ],
+   "table": {},
+   "studies": {
+    "Reciprocal.class": "a6a10b1d7e1a1a51d0e873faf4d0a889c5e93c6b68f891b9c1d1f8a01fbc9c73",
+    "Study.class": "4ff257487f30c9f5571574c4ebab23e7651b274212466abb94a4ae47a39fee7d",
+    "Table.class": "0ef39cb31bd55a2fbc467cc0fe5d437881c8e708c9ee513d6d526e130d0f6f73"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A2.6",
+   "side": "pair",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 1.229,
+   "cpuSeconds": 1.79,
+   "peakBytes": 83812352,
+   "exit": 0,
+   "raw": "A2.6-pair.json",
+   "rawSha256": "0222c8bcea7bfef07d488e783c47bd5408fc5df09ae9e0b51fb9163c2f5247a1",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 26,
+    "merges": 0,
+    "solver_calls": 229,
+    "conflicts": 663,
+    "inputs_tried": 6,
+    "calls_tried": 9,
+    "calls_drawn": 4,
+    "solving_seconds": 0.08529276,
+    "gates_evaluated": 28603,
+    "evaluating_seconds": 0.025218272,
+    "divisions": 8,
+    "divisions_built": 8,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "reciprocals": 26,
+    "reciprocals_proved": 26,
+    "quotients": 12,
+    "variables": 10958,
+    "clauses": 37345,
+    "seconds": 0.421096338,
+    "loading_seconds": 0.001438982,
+    "decoding_seconds": 0.000316593,
+    "encoding_seconds": 0.100608999,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.421
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A2.7",
+   "side": "pair",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 1.314,
+   "cpuSeconds": 1.859,
+   "peakBytes": 83787776,
+   "exit": 0,
+   "raw": "A2.7-pair.json",
+   "rawSha256": "daade89dcce2302004f279f7af23c28cfb1f0ed1f82181c38d84a96a7815eb32",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 26,
+    "merges": 0,
+    "solver_calls": 220,
+    "conflicts": 655,
+    "inputs_tried": 6,
+    "calls_tried": 11,
+    "calls_drawn": 4,
+    "solving_seconds": 0.127964833,
+    "gates_evaluated": 26624,
+    "evaluating_seconds": 0.029185842,
+    "divisions": 8,
+    "divisions_built": 8,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "reciprocals": 26,
+    "reciprocals_proved": 26,
+    "quotients": 12,
+    "variables": 11516,
+    "clauses": 39223,
+    "seconds": 0.525819133,
+    "loading_seconds": 0.001466682,
+    "decoding_seconds": 0.000397008,
+    "encoding_seconds": 0.126643051,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.526
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  }
+ ]
+}

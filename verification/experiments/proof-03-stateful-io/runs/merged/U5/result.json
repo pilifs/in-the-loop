@@ -1,0 +1,319 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "merged",
+ "case": "U5",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "13c2c588cc0e98e13a50bfd10a2aeb58e12ad595e1ce4041332eee54b36a4b23",
+ "leastSeconds": 240,
+ "job": "20261226-155039-ask-merged-io-u5-7df3c763",
+ "source": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "fastutil-8.5.19.jar",
+     "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+    }
+   ],
+   "subjectFrom": "fastutil-8.5.19.jar"
+  }
+ },
+ "answers": {
+  "U5.slab-skips": {
+   "fix": {
+    "jvm": {
+     "points": 1323,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.167,
+     "output": "U5.slab-skips.fix.json",
+     "sha256": "50fc2852ee5c061cdccae6480b7df7bb14c314d719c6cc325eff6cd5a1e12d0a",
+     "paths": 21,
+     "solver_calls": 82,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.slab-empties": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.147,
+     "output": "U5.slab-empties.fix.json",
+     "sha256": "b2e0299ca7c6c86ee11233308ed21c4f0c2ebb2ea5b714cc5e9958da06dd8f0f",
+     "paths": 17,
+     "solver_calls": 70,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.slab-slices": {
+   "fix": {
+    "jvm": {
+     "points": 4700,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.247,
+     "output": "U5.slab-slices.fix.json",
+     "sha256": "eea4e1d9a49c5c5035c29e3cbfc1986617e32029b228b020b92ad2793da006f2",
+     "paths": 51,
+     "solver_calls": 199,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1 && into.length <= 3 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.slab-history": {
+   "fix": {
+    "jvm": {
+     "points": 26240,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 240.101,
+     "output": "U5.slab-history.fix.json",
+     "sha256": "25db8026f1861060f5ffb577671762dac749254b397e48da0ceec4c18f1c71b4",
+     "paths": 446,
+     "merges": 205,
+     "loops": [
+      "Promise.history at pc 33"
+     ],
+     "relations": [
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= 0 or FastMultiByteArrayInputStream.position < FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= 0 or FastMultiByteArrayInputStream.position < OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= 0 or FastMultiByteArrayInputStream.position < the length of history's local 7",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= 0 or OfBytes.at < FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= 0 or OfBytes.at < OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 3",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 5",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= history's local 8",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position <= the length of history's local 7",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.length - FastMultiByteArrayInputStream.position = OfBytes.at - 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position + OfBytes.at stays what it was",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position - OfBytes.at stays what it was",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position < history's local 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position < the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position < the length of history's local 7",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= 2 * history's local 8",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= history's local 1",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position <= the length of history's local 7",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position = OfBytes.at",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position >= OfBytes.length",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position is no less than it was",
+      "Promise.history at pc 33: FastMultiByteArrayInputStream.position is what it was or OfBytes.at > history's local 5",
+      "Promise.history at pc 33: OfBytes.at < history's local 1",
+      "Promise.history at pc 33: OfBytes.at < the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: OfBytes.at < the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.at <= 2 * history's local 8",
+      "Promise.history at pc 33: OfBytes.at <= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.at <= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.at <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.at >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.at >= OfBytes.length",
+      "Promise.history at pc 33: OfBytes.at is no less than it was",
+      "Promise.history at pc 33: OfBytes.at is what it was or FastMultiByteArrayInputStream.position > history's local 5",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or FastMultiByteArrayInputStream.position < FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or FastMultiByteArrayInputStream.position < OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or FastMultiByteArrayInputStream.position < the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or OfBytes.at < FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 0 or OfBytes.at < OfBytes.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= 2 * history's local 8",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 1",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 3",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 5",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= history's local 8",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of FastMultiByteArrayInputStream.array",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at <= the length of history's local 7",
+      "Promise.history at pc 33: OfBytes.length - OfBytes.at = FastMultiByteArrayInputStream.position - 1",
+      "Promise.history at pc 33: cell 3 is what it was",
+      "Promise.history at pc 33: history's local 8 <= history's local 1",
+      "Promise.history at pc 33: history's local 8 > FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 8 > FastMultiByteArrayInputStream.position",
+      "Promise.history at pc 33: history's local 8 > OfBytes.at",
+      "Promise.history at pc 33: history's local 8 > OfBytes.length",
+      "Promise.history at pc 33: history's local 8 >= FastMultiByteArrayInputStream.length",
+      "Promise.history at pc 33: history's local 8 >= FastMultiByteArrayInputStream.position",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.at",
+      "Promise.history at pc 33: history's local 8 >= OfBytes.length",
+      "Promise.history at pc 33: history's local 8 is no less than it was"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "Promise",
+       "method": "history",
+       "pc": 33,
+       "line": 212,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 2365,
+     "verdict": "open",
+     "blocker": "the engine did not finish within the time limit"
+    }
+   }
+  },
+  "U5.slab-positions": {
+   "fix": {
+    "jvm": {
+     "points": 4959,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.396,
+     "output": "U5.slab-positions.fix.json",
+     "sha256": "f582c08d62ed025110c0b628743f84c95499e111cc373cd33cf24374080ada4d",
+     "paths": 109,
+     "solver_calls": 868,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0 && to >= 0 && to <= text.length",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.066,
+     "output": "U5.control.fix.json",
+     "sha256": "8fe5fc9982b28f19779a1698ab69686c9ea89a93f9395b25aa8834586b3843bd",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "asked == 2",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "U5.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.072,
+     "output": "U5.false.fix.json",
+     "sha256": "e24ec17bfce82e2947b4baa21021de46df8bf22bedaf6fbf5ee0ca75b00e86b6",
+     "paths": 1,
+     "solver_calls": 1,
+     "verdict": "refuted",
+     "witness": "9",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "9 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

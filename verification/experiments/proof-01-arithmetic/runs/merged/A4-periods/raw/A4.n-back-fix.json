@@ -1,0 +1,210 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Periods#back(int, int)",
+    "domain": "day: int × months: int",
+    "assume": "true",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "back(day=1033695, months=14844)",
+      "outcome": "false",
+      "values": [
+        "1033695",
+        "14844"
+      ],
+      "shrink_runs": 51,
+      "inputs": [
+        {
+          "name": "day",
+          "type": "int",
+          "value": 1033695
+        },
+        {
+          "name": "months",
+          "type": "int",
+          "value": 14844
+        }
+      ],
+      "call": {
+        "class": "Periods",
+        "class_file": "Periods.class",
+        "classes": "after",
+        "method": "back",
+        "descriptor": "(II)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "day",
+            "type": "int",
+            "value": 1033695,
+            "from": "day"
+          },
+          {
+            "name": "months",
+            "type": "int",
+            "value": 14844,
+            "from": "months"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.6 s, replayed in the interpreter; domain day: int × months: int",
+    "problem": null,
+    "statement": "/tmp/proof-01-odobaotn/fix/tmp/jvmcontract-property-206-1798303505914384101-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Periods#back(int, int) violated: `result` where true:\n  back(day=1033695, months=14844)\n    outcome: false",
+        "uri": null,
+        "line": 53
+      }
+    ],
+    "output": "✗ Property of Periods#back(int, int) violated: `result` where true:\n  back(day=1033695, months=14844)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.6 s, replayed in the interpreter; domain day: int × months: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-odobaotn/fix/tmp/jvmcontract-property-206-1798303505914384101-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.597607685,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 56,
+        "merges": 50,
+        "solver_calls": 23,
+        "conflicts": 777,
+        "calls_drawn": 33,
+        "cycles": [
+          146097
+        ],
+        "solving_seconds": 0.073856027,
+        "gates_evaluated": 182972,
+        "evaluating_seconds": 0.389120684,
+        "divisions": 12,
+        "divisions_built": 7,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 42,
+        "variables": 13782,
+        "clauses": 48195,
+        "seconds": 0.592419464,
+        "loading_seconds": 0.002825625,
+        "decoding_seconds": 0.001145163,
+        "encoding_seconds": 0.022200272,
+        "witness_seconds": 0.000355595
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.592,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.003,
+            "lowering": 0.001,
+            "symbolic": 0.492,
+            "encoding": 0.022,
+            "solving": 0.074,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 13782,
+            "clauses": 48195
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.646,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.592,
+        "replay": 0.025,
+        "jvm": 0.0,
+        "other": 0.029
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "day",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "months",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "day: int × months: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "true",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]
