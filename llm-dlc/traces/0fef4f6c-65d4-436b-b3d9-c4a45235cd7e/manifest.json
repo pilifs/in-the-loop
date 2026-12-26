@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T01:44:21.959Z",
-  "duration_seconds": 236856,
+  "ended": "2026-12-26T01:47:17.594Z",
+  "duration_seconds": 237031,
   "stats": {
     "turns": 83,
-    "api_calls": 1496,
-    "tool_calls": 2035,
-    "tool_errors": 34,
+    "api_calls": 1502,
+    "tool_calls": 2043,
+    "tool_errors": 35,
     "compactions": 15,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3148,
-      "output_tokens": 2347264,
-      "cache_read_input_tokens": 477358141,
-      "cache_creation_input_tokens": 8266617
+      "input_tokens": 3160,
+      "output_tokens": 2353883,
+      "cache_read_input_tokens": 479381341,
+      "cache_creation_input_tokens": 8279905
     }
   },
   "tools": {
-    "Bash": 1993,
+    "Bash": 2001,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -259,24 +259,24 @@
     {
       "index": 15,
       "started": "2026-12-26T00:23:57.456Z",
-      "ended": "2026-12-26T01:44:21.959Z",
+      "ended": "2026-12-26T01:47:17.594Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 78791,
-        "cache_read_input_tokens": 8706738,
-        "cache_creation_input_tokens": 310020
+        "input_tokens": 88,
+        "output_tokens": 85410,
+        "cache_read_input_tokens": 10729938,
+        "cache_creation_input_tokens": 323308
       },
-      "peak_context_tokens": 331571
+      "peak_context_tokens": 344859
     }
   ],
   "log": {
-    "sha256": "8d5b1a79a8a111b99b9ac075f0aa490b2cd45361b2913e6676ac631eefb37a38",
-    "bytes": 17952519,
-    "lines": 16132,
+    "sha256": "092b7ba508343db25f2cccde6d8e3a182768373452206c9455b05d11fb89c286",
+    "bytes": 18002611,
+    "lines": 16188,
     "gzip_bytes": null,
-    "cutId": "7aa97b8a83e1ceef727325618f1da6b6c9bc9bf5220e57d666566706d0cfed9b",
+    "cutId": "9fd4a628b760c51c2b8001a531d864cac3feeb489caad04c4c012d173f8c7dfd",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1513,6 +1513,14 @@
       "summary": "Say which guards the quick run leaves out, and why",
       "body": "The quick run now compares the guards of recorded defects with its own plan and with its receipt. For each guard that isn't shown as passed it prints a line with the reason: the test file wasn't reached, the time filter, another tier, a failure, a pass on the second try only, or no usable receipt. All rows are kept as guardSelection in the evidence line and in the run's record, for factory change check. The existing receipt check decides on the results, so factory test guards says the same about a run. The list is advice. It never changes the exit code, the slow policy or what counts as a pass.\n\nOn the 30 production files that records name, the comparison takes 15 ms in the middle and 104 ms at most, beside about 1.5 seconds for choosing the tests, which didn't get slower. Of 55 pairs of file and guard, 32 would run, 22 wait for the slower tests and 1 isn't reached. A change to guard_evidence.py now reaches 245 test files, as many as the runner's other helpers, because the runner uses it.\n\nQuick run f4b6c734cc00451f86daf0c57587e3cf passed 197 of 197 targets and 209 saved cases. Eight deliberate breaks in a temporary copy were all noticed. 2,064 tests over 0.2 seconds did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8d5b1a79a8a111b99b9ac075f0aa490b2cd45361b2913e6676ac631eefb37a38"
+    },
+    {
+      "change_id": "ouslxsusptulunmkqknukkumpskwuxwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell a guard that can't be found from nothing being linked",
+      "body": "la-r found that a linked guard which is missing from the test register, or is in it twice, gave an empty list, as if nothing were linked. The run now says that it didn't compare the guards, names the guard and leaves the key out. The comparison also goes through the register in memory once instead of once for each guard.\n\nThe figures on the results page are from the final code. Quick run 2248f92ad8b847e5861225baf662e6a3 passed. Nine deliberate breaks in a temporary copy were all noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "092b7ba508343db25f2cccde6d8e3a182768373452206c9455b05d11fb89c286"
     }
   ],
   "logs": {
@@ -2755,6 +2763,15 @@
       "lines": 16132,
       "gzip_bytes": null,
       "cutId": "7aa97b8a83e1ceef727325618f1da6b6c9bc9bf5220e57d666566706d0cfed9b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "092b7ba508343db25f2cccde6d8e3a182768373452206c9455b05d11fb89c286": {
+      "url": null,
+      "bytes": 18002611,
+      "lines": 16188,
+      "gzip_bytes": null,
+      "cutId": "9fd4a628b760c51c2b8001a531d864cac3feeb489caad04c4c012d173f8c7dfd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

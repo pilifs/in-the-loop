@@ -156,7 +156,11 @@ def planned(root, changed, inventory, reached, runs, replays):
     out. REACHED are the test targets that the change reaches, RUNS those that the quick filter keeps (test_costs.tier_runs), and
     REPLAYS says whether the saved cases are asked. Reads the records and the sources of their guards, and starts nothing."""
     rows = escapes.lookup(root, files=changed)
-    links, _ = guard_links.inspect(root, rows, inventory=inventory, scope={r["id"] for r in rows})
+    names = {selector.partition("::")[2] for r in rows for selector in escapes.selectors(r)}
+    few = {lang: [test for test in inventory[lang] if test["name"] in names] for lang in ("python", "rust")} if names else inventory
+    links, errors = guard_links.inspect(root, rows, inventory=few, scope={r["id"] for r in rows})
+    if errors:  # an empty answer would say that nothing is linked
+        raise ValueError(errors[0])
     commands = {label: (argv, env) for label, argv, env, _ in reached}
     left = {label: env.get("ITL_TESTS_LEFT_OUT", "").split("\n") for label, _, env, _ in runs}
 

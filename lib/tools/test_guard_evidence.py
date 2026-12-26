@@ -213,7 +213,7 @@ class Guards(unittest.TestCase):
     def test_the_quick_run_names_the_guards_it_left_out_and_never_fails_for_it(self):
         import test_costs as tc
         self.enterContext(patch.multiple(tc, ROOT=self.root, changed_selection=lambda *_: (None, {self.path: "it changed"})))
-        self.enterContext(patch.object(tc.quick_tests, "times", return_value={self.path: {self.name: [3.0] * 3}}))
+        self.enterContext(patch.object(tc.quick_tests, "times", return_value={self.path: dict.fromkeys((self.name, "Example.other"), [3.0] * 3)}))
         self.enterContext(patch.object(tc.subprocess, "Popen", side_effect=AssertionError("asked the saved cases")))
         inventory = self.root / "lib/tests/costs.json"
 
@@ -237,7 +237,13 @@ class Guards(unittest.TestCase):
         self.assertIn("not compared, ValueError: a damaged record", said)
         self.assertNotIn("guardSelection", doc)
         with patch.object(evidence.escapes, "lookup", return_value=[]):
-            self.assertEqual(quick()[1]["guardSelection"], [])
+            self.assertEqual(quick()[1]["guardSelection"], [])  # nothing is linked. A guard that can't be found is something else
+        row = dict(file=self.path, name=self.name, tier="unit")
+        for tests_ in ([dict(row, name="Example.other")], [row, row]):
+            self.write(inventory, dict(python=tests_, rust=[]))
+            said, doc = quick()
+            self.assertIn("not compared, ValueError: " + self.key, said)
+            self.assertNotIn("guardSelection", doc)
 
     def test_unrelated_rows_cannot_hide_or_invalidate_the_selected_inventory(self):
         self.write("llm-dlc/regressions/esc-" + "9"*32 + ".json", dict(

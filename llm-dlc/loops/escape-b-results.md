@@ -67,7 +67,8 @@ owner of the offline clients, who has the evidence.
 `test_costs.py run --changed` compares the guards of the related records with its own plan and then with its receipt. It prints a line for
 each guard that isn't shown as passed, and keeps all of them as `guardSelection`. The [guide](../../lib/README.md#tests) lists the words.
 The [receipt check](../../lib/tools/guard_evidence.py) behind `factory test guards` decides on the results, so both say the same about a run. The slow
-policy and the meaning of a pass are unchanged. If the comparison fails, the run says so and goes on.
+policy and the meaning of a pass are unchanged. If the comparison fails, or a linked guard can't be found in the test register, the run says
+"not compared", leaves the key out and goes on. An empty list only means that nothing is linked.
 
 For each of the 30 production files that an escape's record names, changed alone, as in the assessment of 26 December:
 
@@ -79,18 +80,18 @@ For each of the 30 production files that an escape's record names, changed alone
 
 | Time on this machine, cache filled | Median | Most |
 |---|---|---|
-| Choosing the tests, before | 1,608 ms | 2,176 ms |
-| Choosing the tests, now | 1,533 ms | 1,956 ms |
-| Comparing the guards | 15 ms | 104 ms |
+| Choosing the tests, before | 1,534 ms | 1,933 ms |
+| Choosing the tests, now | 1,475 ms | 1,864 ms |
+| Comparing the guards | 13 ms | 94 ms |
 
-All 30 files at once name 33 guards, which takes 205 ms. The comparison reads the small records and the sources of their guards. It doesn't scan the
-repository or start a test.
+All 30 files at once name 33 guards, which takes 249 ms. The comparison reads the small records and the sources of their guards, and goes through the
+test register in memory once. It doesn't scan the repository or start a test.
 
 **One price.** The runner now uses `guard_evidence.py`, so a change to that file reaches 245 test files instead of 5. That is as many as for
 `guard_links.py` and the runner itself. No other file of the 30 reaches more tests, except the simulator above.
 
-The tests break the comparison in eight places in a temporary copy, among them an ignored time filter, an ignored tier and a missing result that counts as a
-pass. Each was noticed.
+In a temporary copy the comparison was broken in nine places, one at a time, among them an ignored time filter, an ignored tier and a missing result that
+counts as a pass. The tests noticed each one.
 
 ## An engine test that sometimes fails
 
