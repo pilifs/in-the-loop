@@ -7,7 +7,7 @@ import sys
 import time
 
 from factory.base import pairing
-from factory.base.refs import key
+from factory.base.refs import OID, encoded, key
 from factory.rules.pairs import Fact
 from factory.services import pair_evidence as evidence
 from . import pairs_board, pairs_checkpoint
@@ -20,12 +20,13 @@ class Unstable(ValueError):
 
 
 def selection():
-    """What turned an event into a fact, itl and this code. Saved facts of any other are read again."""
+    """Invalidate selected facts if the reader, its rules or its accepted vocabulary changed."""
     from . import pairs_policy
 
     parts = (Fact, evidence.select, evidence.identity, evidence.choice, evidence.slot, evidence.address,
-             evidence.full_sha, pairing.word, pairing.session)
-    return key([pairs_policy.tool(), evidence.KINDS, *map(inspect.getsource, parts)])
+             evidence.full_sha, pairing.word, pairing.session, key, encoded)
+    return key([pairs_policy.tool(), evidence.KINDS, evidence.DECISIONS, evidence.POINTS, pairing.ROLES,
+                OID, *map(inspect.getsource, parts)])
 
 
 def capture(work, authority, repository, previous=None):

@@ -249,6 +249,7 @@ class Publication(unittest.TestCase):
         self.assertIsNone(restored())  # The independent witness no longer matches.
         self.assertRaises(ValueError, self.read)
 
+    # guards: esc-964b965f94a64b50910c38c531ee632c
     def test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board(self):
         from factory.operational import source
         from factory.operational.test_pairs_board import JournalReader, desk, evidence
@@ -302,6 +303,8 @@ class Publication(unittest.TestCase):
 
         work.append("PairBoundary", member=work.member, point="checkpoint")  # The anchor itself stays the same.
         work.head = "e"*64
+        restart()
+        self.assertEqual(set(work.cursors), {2})
         with patch.object(evidence, "select", later):  # A landing changes what a report means.
             self.assertEqual(restart()["seats"][0]["progress"], "blocked")
             self.assertEqual(set(work.cursors), {0})
@@ -309,6 +312,9 @@ class Publication(unittest.TestCase):
         self.assertEqual(set(work.cursors), {0})
         restart()
         self.assertEqual(set(work.cursors), {3})
+        with patch.object(evidence.pairing, "ROLES", ("reviewer",)):
+            self.assertRaises(ValueError, restart)  # The original assignment is no longer admissible.
+            self.assertEqual(set(work.cursors), {0})
         installed.return_value = "two"
         restart()
         self.assertEqual(set(work.cursors), {0})

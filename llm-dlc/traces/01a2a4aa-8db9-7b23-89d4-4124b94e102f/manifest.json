@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T15:09:36.741Z",
-  "duration_seconds": 238720,
+  "ended": "2026-12-26T15:24:59.029Z",
+  "duration_seconds": 239642,
   "stats": {
     "turns": 45,
-    "api_calls": 2898,
-    "tool_calls": 5005,
-    "tool_errors": 77,
+    "api_calls": 2950,
+    "tool_calls": 5103,
+    "tool_errors": 79,
     "compactions": 8,
     "peak_context_tokens": 550114,
     "usage": {
-      "input_tokens": 4597475,
-      "output_tokens": 908617,
-      "cache_read_input_tokens": 745941972,
+      "input_tokens": 4633069,
+      "output_tokens": 921844,
+      "cache_read_input_tokens": 768405348,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2507,
-    "Bash": 2137,
-    "apply_patch": 172,
-    "followup_task": 74,
+    "exec": 2556,
+    "Bash": 2182,
+    "apply_patch": 175,
+    "followup_task": 75,
     "send_message": 69,
     "spawn_agent": 30,
     "send_message_to_user_async": 5,
@@ -115,9 +115,11 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-restart.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/loop-common.sh",
@@ -287,24 +289,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T15:09:36.741Z",
+      "ended": "2026-12-26T15:24:59.029Z",
       "turns": 4,
-      "api_calls": 360,
+      "api_calls": 412,
       "usage": {
-        "input_tokens": 756309,
-        "output_tokens": 110962,
-        "cache_read_input_tokens": 83942387,
+        "input_tokens": 791903,
+        "output_tokens": 124189,
+        "cache_read_input_tokens": 106405763,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 417693
+      "peak_context_tokens": 451047
     }
   ],
   "log": {
-    "sha256": "732b1ba90312b86bd1c9a8f355d60cc036514c83b2889b1807f7d76a3ed0af15",
-    "bytes": 30101722,
-    "lines": 23094,
+    "sha256": "8a7e8255789cb1f76595fc03709b64cc56d94a2d54522403daf9c982c171f320",
+    "bytes": 30422479,
+    "lines": 23514,
     "gzip_bytes": null,
-    "cutId": "9fd3303fd45f420af27bf5f5d08f7c976b708080983f8aa8ef3fa5636a6d7d3d",
+    "cutId": "43ea03490b80d54d48e004b47ee9c20fe93bbbef962371ade8104d14adf362b4",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -917,6 +919,14 @@
       "summary": "Measure first publication after restarting the pairs follower",
       "body": "Compare fresh processes before and after adding restart checkpoints at two synthetic history sizes. Include a larger sanity check, the margin inside the reader deadline, and a damaged-row recovery trial. Only the first upgrade reads the whole journal on a healthy installation. The guide check, three selected test targets and 212 saved cases passed.",
       "log_sha256": "732b1ba90312b86bd1c9a8f355d60cc036514c83b2889b1807f7d76a3ed0af15"
+    },
+    {
+      "change_id": "vurqkoqovnplzpqwntyuxmunuxpzmkty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the selection vocabulary when resuming pairs history",
+      "body": "Invalidate saved facts when accepted roles, decisions, boundaries or revision syntax change. Keep an unchanged final boundary in the regression so that only a selection check detects a stale earlier report. Document the historical failure and the final comparison on invented data. All 41 selected provider tests passed. The quick series passed 230 of 231 targets and all 212 replays. The remaining rendering assertion is corrected separately in 1f7c4bbdfeaf.",
+      "log_sha256": "8a7e8255789cb1f76595fc03709b64cc56d94a2d54522403daf9c982c171f320"
     }
   ],
   "logs": {
@@ -1493,6 +1503,15 @@
       "lines": 23094,
       "gzip_bytes": null,
       "cutId": "9fd3303fd45f420af27bf5f5d08f7c976b708080983f8aa8ef3fa5636a6d7d3d",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "8a7e8255789cb1f76595fc03709b64cc56d94a2d54522403daf9c982c171f320": {
+      "url": null,
+      "bytes": 30422479,
+      "lines": 23514,
+      "gzip_bytes": null,
+      "cutId": "43ea03490b80d54d48e004b47ee9c20fe93bbbef962371ade8104d14adf362b4",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

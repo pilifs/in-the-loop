@@ -21,11 +21,11 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "A restarted child requests just the suffix, checks the original anchor and recomputes mutable evidence. A damaged prefix triggers a complete read.",
+      "claim": "A restarted child checks the selection and original anchor before using a suffix and recomputes mutable evidence. Damage or a change to how events are read requires a full read.",
       "tests": [
         "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board"
       ],
-      "reason": "An invented journal exposes every requested offset and controls independent changes to the writer and owner. This cannot measure a live publication deadline.",
+      "reason": "An invented journal exposes every requested offset and controls independent changes to the writer, owner and selection. Only a new interpretation of an earlier report can change its state while leaving the last boundary intact. This cannot measure a live publication deadline.",
       "alternative": "factory/operational/test_pairs_board.py::Mapping.test_suffix_matches_full_history_with_new_events_and_same_sequence_changes"
     }
   ]
