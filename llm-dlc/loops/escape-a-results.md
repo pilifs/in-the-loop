@@ -90,6 +90,8 @@ The reviewer reported two independent faults in submitted revision `e0a2f5cd9f15
 landing. It was outside the line at `35a039f0d151`. The two new controls failed on the
 submitted implementation in run `d4a14c58544c4493ac9065a2c6151350` and passed after the
 repairs in `215e9d5697c541e295fbfd884063da63`. Both checks used disposable fixtures.
+Run `2e67b3d1426647ae8f72f67d7afbc929` on `e1675d0f340b` confirmed both exact guards
+and the original combined-tree check. The preview remains advisory.
 
 ### Packed objects
 
