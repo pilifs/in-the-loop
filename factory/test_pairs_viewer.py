@@ -8,6 +8,7 @@ import re
 import resource
 import secrets
 import shutil
+import signal
 import socket
 import stat
 import subprocess
@@ -102,7 +103,6 @@ class Trial:
         require(journal.resolve() == self.base / "state/itl/repositories" / work and journal.is_dir(), "work outside fixture")
         subprocess.run(["itl", "work", "kinds", "update", "--by", "service:fixture"], check=True, stdout=subprocess.DEVNULL)
         self.journal = journal
-        self.cli("init")
 
     def paths(self):
         from factory.operational import database, pairs_policy, source
@@ -168,18 +168,19 @@ class Trial:
             self.delays.append(pairs.now() - checked)
         return board
 
-    def get(self):
+    def get(self, address=None):
         began = time.monotonic()
         with socket.socket(socket.AF_UNIX) as client:
             client.settimeout(2)
-            client.connect(str(self.address))
+            client.connect(str(address or self.address))
             client.sendall(b"GET /v2/pairs HTTP/1.1\r\nHost: pairs\r\nAccept-Encoding: identity\r\nConnection: close\r\n\r\n")
             with client.makefile("rb") as stream:
                 raw = stream.read(262_144 + 1024)
         elapsed = round((time.monotonic() - began) * 1000, 2)
         at = time.time_ns() // 1_000_000
         board = response(raw)
-        self.samples.append((board["state"], elapsed, at - board.get("checkedAtMs", at), len(raw)))
+        if address is None:
+            self.samples.append((board["state"], elapsed, at - board.get("checkedAtMs", at), len(raw)))
         return board
 
     def summary(self):
@@ -321,27 +322,195 @@ def playback(t, cases, endpoint=None, group=None):
     print("Controlled publications, CLI, socket, denial and restart agree.")
 
 
+def ingest_under_load(t, initial):
+    """Occupy an independent listener while the real ingester and its reader make progress."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, Event
+    from factory.operational import pairs_wire
+    from factory.services import pairs_provider
+
+    other = t.base / "other/board.sock"
+    other.parent.mkdir(mode=0o700)
+    full, release, stop = Barrier(9), Event(), Event()
+    reply = 403, b""
+
+    def guard():
+        if not release.is_set():
+            full.wait(timeout=2)
+            release.wait(timeout=3)
+        return reply
+
+    with ThreadPoolExecutor(9) as pool:
+        server = pool.submit(pairs_provider.serve, other, guard, stop)
+        try:
+            end = time.monotonic() + 2
+            while not other.is_socket():
+                require(not server.done() and time.monotonic() < end, "second listener startup")
+                time.sleep(.01)
+            occupied = [pool.submit(t.get, other) for _ in range(8)]
+            full.wait(timeout=2)
+            require(t.get(other) == ABSENT and t.get() == initial, "listener isolation")
+            t.cli("ingest", "--pairs")
+            updated = t.get()
+            require(updated["version"] == initial["version"] + 1, "ingestion stalled")
+            release.set()
+            require(all(f.result() == DENIED for f in occupied), "busy guard did not refuse")
+            t.deny()
+            # Independent invented view. Never replay the board just denied.
+            from factory.operational.test_pairs_wire import example
+            now = time.time_ns() // 1_000_000
+            unrelated = dict(example("06-empty"), checkedAtMs=now, expiresAtMs=now+60000)
+            reply = 200, pairs_wire.encode(unrelated)
+            require(t.get() == DENIED and t.get(other) == unrelated, "separate synthetic authorization")
+        finally:
+            reply = 403, b""
+            release.set()
+            stop.set()
+            require(server.result(timeout=3)["busy"] == 1, "expected one over-capacity refusal")
+    t.allow()
+    t.compare(DENIED)
+    t.cli("ingest", "--pairs")
+    replacement = t.get()
+    require(replacement["epoch"] != updated["epoch"] and replacement["version"] == 1
+            and replacement["state"] == "complete" and len(replacement["rounds"]) == 1, "capture after regrant")
+    return updated, replacement
+
+
+def capture(t):
+    """Exercise the real capture child. No playback documents enter this installation."""
+    from engine.python import itl_work as itl
+    from factory.base import pairing
+    from factory.base.refs import key
+    from factory.operational import database, pairs, revision
+
+    actor = itl.agent("codex", "invented-worker")
+    work = itl.Work(ROOT, by=actor, timeout=3)
+
+    def terminal(count):
+        t.paths()
+        raw = subprocess.check_output([sys.executable, "factory", "pairs", "updates", "--json"], timeout=3)
+        require(len(json.loads(raw)["updates"]) == count, "terminal update count")
+
+    def state():
+        with database.reader(t.cfg) as db:
+            snapshot = list(db.iterdump())
+        return snapshot, pairs.witness(t.cfg).read_bytes(), work.ask({"status": {}})
+
+    terminal(0)
+    require(not t.cfg.path.exists(), "terminal created a store")
+    t.cli("init")
+    with t.listener():
+        try:
+            t.allow()
+            t.cli("ingest", "--pairs")
+            first = t.get()
+            require(first["state"] == "complete" and first["rounds"] == [], "verified empty capture")
+            t.compare(first)
+            seat, team, number = "Elm", "demo", "demo-1"
+            member = key(["assignment", seat, team, number])
+            owner = pairing.session(actor)
+            data = dict(seat=seat, team=team, round=number, role="worker")
+            t.paths()
+            work.apply(itl.record(member, "PairAssigned", 1, "pairs/" + member, data, actor=actor, inputs=[]),
+                       itl.put(pairing.active(seat), member, 0), itl.put("pairs/owner/" + seat, owner, 0),
+                       itl.put(owner, seat, 0))
+            second, baseline = ingest_under_load(t, first)
+            require(second["state"] == "complete" and len(second["rounds"]) == 1
+                    and second["rounds"][0]["seats"][0]["progress"] == "assigned"
+                    and first["workPin"] != second["workPin"] and first["writerPin"] == second["writerPin"]
+                    and first["epoch"] == second["epoch"] and second["version"] == first["version"]+1,
+                    "populated capture")
+            t.compare(baseline)
+            t.cli("rebuild")
+            t.compare(ABSENT)
+            t.cli("ingest", "--pairs")
+            rebuilt = t.get()
+            require(rebuilt["epoch"] != baseline["epoch"] and rebuilt["version"] == 1
+                    and rebuilt["state"] == "complete" and len(rebuilt["rounds"]) == 1, "rebuild reused old stream")
+            baseline = t.compare(rebuilt)
+            before = state()
+            for _ in range(8):
+                require(t.get() == baseline, "read changed a publication")
+            require(state() == before, "read changed logical state")
+            # A follow start must verify real landed inputs. Stop after one new publication.
+            t.paths()
+            proc = subprocess.Popen([sys.executable, "factory", "store", "ingest", "--pairs", "--follow"],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                end = time.monotonic() + 4
+                while proc.poll() is None and time.monotonic() < end:
+                    current = t.get()
+                    if current.get("version") == baseline["version"]+1:
+                        break
+                    time.sleep(.05)
+                else:
+                    raise ValueError("no follower publication")
+                require(current["rounds"] == baseline["rounds"] and current["epoch"] == baseline["epoch"],
+                        "follower changed work")
+                # Observation is later than commit, giving a lower bound on the remaining margin.
+                margin = baseline["expiresAtMs"] - 20_000 - time.time_ns() // 1_000_000
+                require(margin > 0, "no renewal headroom")
+                print("first follow publication headroom at least", margin, "ms")
+                t.compare(current)
+                t.deny()
+                t.compare(DENIED)
+            finally:
+                proc.send_signal(signal.SIGINT)
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    raise
+        finally:
+            t.deny()
+            require(t.get() == DENIED, "capture denial")
+    with database.writer(t.cfg, "fixture", False):
+        pass  # The follower released ownership.
+    t.cfg.path.unlink()  # Retire only the disposable database after all services have stopped.
+    terminal(1)
+    require(not t.cfg.path.exists(), "direct read created a store")
+    code = revision.Code(ROOT, pairs=True)
+    path = ROOT / "factory/services/pairs_provider.py"
+    with path.open("ab") as f:
+        f.write(b"\n# synthetic follower input change\n")
+    try:
+        code.verify(force=True)
+    except database.Error as exc:
+        require(str(exc) == "restart-required", "unexpected follower diagnosis")
+    else:
+        raise ValueError("changed follower input was missed")
+    print("Empty and populated captures, repeated reads, follower, restart check and terminal agree.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenes", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--scenes", type=Path)
+    source.add_argument("--capture", action="store_true", help="Exercise real capture with a fresh invented journal")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--group", choices=["R", "G"], help="Check independent scenes, each in a new epoch")
     mode.add_argument("--endpoint", type=Path, help="New private file for an interactive joint trial")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.capture and (args.endpoint or args.group):
+        parser.error("capture runs alone")
     os.umask(0o077)
     if not args.inside:
-        options = ["--scenes", str(args.scenes.resolve(strict=True))]
+        options = ["--capture"] if args.capture else ["--scenes", str(args.scenes.resolve(strict=True))]
         if args.endpoint:
             options.extend(["--endpoint", str(args.endpoint.absolute())])
         if args.group:
             options.extend(["--group", args.group])
         launch(options)
         return
-    supplied = scenes(args.scenes)
     trial = Trial()
     trial.init()
-    playback(trial, supplied, args.endpoint, args.group)
+    if args.capture:
+        capture(trial)
+    else:
+        trial.cli("init")
+        playback(trial, scenes(args.scenes), args.endpoint, args.group)
     trial.summary()
 
 

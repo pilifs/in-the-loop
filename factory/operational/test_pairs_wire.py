@@ -201,6 +201,25 @@ class PairsWire(unittest.TestCase):
             change(board, board["rounds"][1])
             self.assertRaises(ValueError, wire.encode, board)
 
+    def test_seat_and_action_limits_apply_to_each_round(self):
+        from factory.operational.test_pairs_board import show
+
+        board = show()
+        row, = board["rounds"]
+        seats, actions = row["seats"], row["actions"]
+        for i in range(len(seats), 12):
+            seats.append(dict(seats[0], id=f"{i:032x}", label=f"helper-{i}", role="advisor",
+                              progress="assigned", phase=None, revision=None))
+        for i in range(len(actions), 48):
+            actions.append(dict(actions[0], id=f"{100+i:032x}", reason="observe", seat=seats[i % 12]["id"]))
+        self.assertEqual(wire.decode(wire.encode(board)), board)
+        for field in ("seats", "actions"):
+            with self.subTest(field=field):
+                larger = deepcopy(board)
+                larger["rounds"][0][field].append(dict(row[field][-1], id="f"*32))
+                self.assertRaises(ValueError, wire.encode, larger)
+                self.assertRaises(ValueError, wire.decode, json.dumps(larger).encode())
+
     def test_open_before_closed_and_no_truncation_on_overflow(self):
         board = example("01-open")
         closed = example("04-closed")["rounds"][0]

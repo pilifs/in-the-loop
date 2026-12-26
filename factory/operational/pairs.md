@@ -90,6 +90,19 @@ and recovery. Deny first, wait for clearing, stop the viewer and type `stop`. Th
 refuses access before stopping the listener and removes its own trial. A failed comparison
 ends the trial. Start over with a new fixture. Never repair it with operational data.
 
+Run `python3 -B -m factory.test_pairs_viewer --capture` separately. It uses no scene files.
+It compares an empty and a populated work journal through the real capture child. A rebuild
+must retire the old observation. The controller checks a fresh epoch on capture and the first
+new publication from a foreground follower. The reported headroom subtracts 20 seconds
+and the time of the first observed replacement from the previous expiry. This is a lower bound
+because publication finished before the read. It measures startup. A steady-state interval requires two scheduled starts.
+
+A second synthetic listener occupies its own eight slots while the first reads and the
+ingester publishes. The trial reverses the two guards and checks each result. The same user
+can reach both sockets. A separate socket isolates capacity but cannot authenticate an
+application. The trial denies access, stops its own children and checks the direct terminal
+without a store. A change to the copied provider must require a Pairs follower restart.
+
 ## Authorize and start
 
 These are proposed operator steps after approval. Generate a fresh scope once per installation

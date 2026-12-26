@@ -222,6 +222,34 @@ class Publication(unittest.TestCase):
             self.assertEqual(acknowledge.call_count, 2)
             self.assertEqual(wire.decode(target.read())["version"], 2)
 
+    def test_child_deadline_and_last_instant_to_publish_a_finished_capture(self):
+        for age, finished, state in ((9999, False, None), (10000, False, "unavailable"),
+                                     (24999, True, "published"), (25000, True, "unavailable")):
+            elapsed = 0
+            with (self.subTest(age=age), patch.object(pairs_refresh, "time", monotonic=lambda: elapsed / 1000),
+                  patch.object(pairs, "now", side_effect=lambda: 1000 + elapsed),
+                  patch.object(policy, "permit", return_value=ACCESS), patch.object(subprocess, "Popen") as spawn,
+                  patch.object(pairs_refresh.select, "poll") as poll, patch.object(os, "killpg"),
+                  pairs_refresh.Refresh(self.base, self.cfg, ACCESS.writer) as reader):
+                child = spawn.return_value
+                child.stdin.write.side_effect = len
+                child.poll.return_value = None
+                reader.start(self.db)
+                self.assertEqual(float(child.stdin.write.call_args.args[0].split()[-1]), 10)
+                poll.return_value.poll.return_value = [1] if finished else []
+                if finished:  # The child answered on time. Only the writer was busy.
+                    child.stdout.read.return_value = b"+"
+                    board = dict(example("06-empty"), scope=SCOPE, epoch=reader.epoch, version=reader.serial,
+                                 checkedAtMs=1000, expiresAtMs=61000)
+                    os.pwrite(reader.buffer.fileno(), wire.encode(board), 0)
+                elapsed = age
+                reader.tick(self.db)
+                self.assertEqual((reader.state, reader.pending), (state, state is None))
+                if state == "published":
+                    self.assertEqual(self.read(), board)
+                elif state == "unavailable":
+                    self.assertRaises(ValueError, self.read)
+
     def test_a_finished_reading_waits_for_a_busy_ingester_and_a_failed_one_is_repeated_soon_once(self):
         def tick(age, code=0):
             refresh.child, refresh.buffer = Mock(), os.fdopen(os.memfd_create("board"), "w+b")

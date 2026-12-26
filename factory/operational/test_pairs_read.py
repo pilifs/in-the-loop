@@ -1,12 +1,13 @@
 """Refusal and recovery without a running producer, Git command or live source."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import shutil
 import socket
-import time
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -101,25 +102,53 @@ class Access(SocketFixture, unittest.TestCase):
             self.allow()  # Permission for v1 doesn't cover v2.
         self.assertRaises(policy.Denied, self.publish)
 
+    def request(self, status):
+        self.assertEqual(GET.splitlines()[0], b"GET /v2/pairs HTTP/1.1")
+        client, server = socket.socketpair()
+        with client, server, patch.object(database, "writer") as writer:
+            client.settimeout(1)
+            client.sendall(GET)
+            code, body = provider._answer(server, lambda: guard.read(self.root), time.monotonic())
+            self.assertEqual(code, status)
+            provider._send(server, code, body)
+            server.shutdown(socket.SHUT_WR)
+            with client.makefile("rb") as f:
+                board = response(f.read())
+            self.assertEqual(board, commands.store.pairs().data)
+            writer.assert_not_called()
+        return board
+
+    def test_corruption_releases_every_snapshot_before_retry_or_response(self):
+        self.request(403)
+        self.allow()
+        self.request(503)
+        self.publish()
+        with database.writer(self.cfg, "local", False) as db, db:
+            db.execute("DELETE FROM pair_fragment")
+        opened = []
+        reader = database.reader
+
+        @contextmanager
+        def track(cfg):
+            with reader(cfg) as db:
+                opened.append(db)
+                try:
+                    yield db
+                finally:
+                    opened.remove(db)
+
+        def released(*args):
+            self.assertFalse(opened)
+            return unittest.mock.DEFAULT
+
+        with (patch.object(database, "reader", track), patch.object(guard.time, "sleep", side_effect=released) as wait,
+              patch.object(provider, "_send", wraps=provider._send, side_effect=released) as send):
+            self.request(503)
+            self.assertEqual((wait.call_count, send.call_count), (4, 1))
+
     def test_the_v2_reader_keeps_the_reviewers_receipt_after_the_worker_closes(self):
         from dataclasses import replace
         from factory.operational.test_pairs_board import desk, evidence, show
-
-        self.assertEqual(GET.splitlines()[0], b"GET /v2/pairs HTTP/1.1")
-
-        def read(status):
-            client, server = socket.socketpair()
-            with client, server:
-                client.settimeout(1)
-                client.sendall(GET)
-                code, body = provider._answer(server, lambda: guard.read(self.root), time.monotonic())
-                self.assertEqual(code, status)
-                provider._send(server, code, body)
-                server.shutdown(socket.SHUT_WR)
-                with client.makefile("rb") as f:
-                    board = response(f.read())
-            self.assertEqual(board, commands.store.pairs().data)
-            return board
 
         def publish(doc):
             with database.writer(self.cfg, "local", False) as db:
@@ -128,17 +157,15 @@ class Access(SocketFixture, unittest.TestCase):
                 epoch, version = pairs.next_version(db, self.cfg, access)
                 doc.update(scope=SCOPE, epoch=epoch, version=version)
                 pairs.publish(db, self.cfg, access, database.instance(db), pairs_wire.encode(doc))
-            self.assertEqual(read(200), doc)
+            self.assertEqual(self.request(200), doc)
             return doc
 
-        read(403)
         self.allow()
-        read(503)
         line = evidence.writer(desk.authority(), [desk.REV])
         first = publish(show(line=line))
         next_board = publish(show(desk.status(5, state="closed"), bindings=(replace(desk.W, active=False), desk.R),
                                   line=line, head="c"*64))
-        self.assertEqual(read(200), next_board)
+        self.assertEqual(self.request(200), next_board)
         self.assertEqual((next_board["version"], next_board["epoch"], next_board["writerPin"]),
                          (first["version"] + 1, first["epoch"], first["writerPin"]))
         self.assertNotEqual(first["workPin"], next_board["workPin"])
@@ -280,6 +307,33 @@ class Access(SocketFixture, unittest.TestCase):
         path.unlink()
         path.symlink_to("missing")
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
+
+    def test_guard_allows_one_second_but_no_longer(self):
+        self.allow()
+        raw = self.publish()
+        with patch.object(guard, "time") as clock:
+            clock.monotonic.side_effect = (0, 1, 0, 1.001)
+            self.assertEqual(guard.read(self.root), (200, raw))
+            self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
+
+    def test_failed_refresh_recovers_in_sequence_but_rollback_loses_the_epoch(self):
+        self.allow()
+        first = json.loads(self.publish())
+        before = self.enterContext(database.scratch())
+        with database.writer(self.cfg, "local", False) as db:
+            db.backup(before)
+            pairs.failed(db, self.cfg)
+        self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
+        raw = self.publish()
+        second = json.loads(raw)
+        self.assertEqual((second["epoch"], second["version"]), (first["epoch"], first["version"] + 1))
+        self.assertEqual(guard.read(self.root), (200, raw))
+        with database.writer(self.cfg, "local", False) as db:
+            before.backup(db)  # The witness still names the second publication.
+        self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
+        self.assertNotEqual(json.loads(self.publish())["epoch"], first["epoch"])
+        pairs.witness(self.cfg).unlink()
+        self.assertEqual(guard.read(self.root), guard.UNAVAILABLE)
 
     def test_no_stale_future_or_rebuilt_answer(self):
         self.allow()
