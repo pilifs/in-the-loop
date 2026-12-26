@@ -392,8 +392,10 @@ class Publication(unittest.TestCase):
                         payload = target.read()
                         pairs.publish(self.db, self.cfg, ACCESS, self.instance, payload, checkpoint=store.update(wire.decode(payload)))
                         board = self.read()
-                        self.assertEqual((board["version"], board["rounds"][0]["seats"][0]["progress"]), (1, "waiting"))
+                        self.assertEqual((board["version"], board["rounds"][0]["seats"][0]["progress"]), (1, "blocked"))
                         self.assertEqual(board["rounds"][0]["seats"][0]["boundary"], "checkpoint")
+                        checkpoint = pairs.sealed(self.db, self.cfg)["checkpoint"]
+                        self.assertEqual((checkpoint["head"], checkpoint["seq"]), (work.head, len(work.events)))
 
         def kept():
             return pairs.sealed(self.db, self.cfg)["reading"]["count"]
@@ -421,31 +423,31 @@ class Publication(unittest.TestCase):
         self.db.execute("UPDATE pair_checkpoint SET doc=replace(doc,'ink-4','ink-5')")
         attempt(True)
         self.assertEqual((set(work.cursors), kept()), ({0}, 3))
-        # A different head between attempts, even at equal sequence, starts over.
+        # New entries between attempts leave the covered history intact.
         work.append("Other")
+        work.append("PairHandoff", member=work.member, phase="two", state="working")
         work.head = "2"*64
         attempt(True)
-        self.assertEqual((set(work.cursors), kept()), ({0}, 3))
+        self.assertEqual((set(work.cursors), kept()), ({3}, 5))
+        # A head change alone and an append during paging also preserve the cursor.
         work.head = "3"*64
-        attempt(True)
-        self.assertEqual((set(work.cursors), kept()), ({0}, 3))
-
-        # A move during this attempt is covered by the final head check.
-        # The new head is a restart condition, never a cursor past unread events.
         ask = work.ask
+
         def growing(*questions):
+            answer = ask(*questions)
             if "list" in questions[-1]:
                 work.append("Other")
                 work.head = "4"*64
-            return ask(*questions)
+            return answer
 
         with patch.object(work, "ask", side_effect=growing):
             attempt(True)
-        self.assertEqual((set(work.cursors), kept()), ({3}, 5))
-        saved = pairs.sealed(self.db, self.cfg)["reading"]
-        self.assertEqual(saved["target"], [work.head, len(work.events)])
+        self.assertEqual((set(work.cursors), kept()), ({5}, 8))
+        # The last position is event 9, since the unrelated event at 8 was not saved.
+        work.append("PairHandoff", member=work.member, phase="two", state="blocked")
+        work.head = "5"*64
         attempt(False)
-        self.assertEqual(set(work.cursors), {5})
+        self.assertEqual(set(work.cursors), {9})
         self.assertNotIn("reading", pairs.sealed(self.db, self.cfg))
         self.assertEqual(self.read()["epoch"], first["epoch"])
 
@@ -536,8 +538,7 @@ class Publication(unittest.TestCase):
                 # A reading from zero has begun, so the board from before is gone already.
                 self.assertRaises(ValueError, self.read)
                 if answer:
-                    pairs_checkpoint.send(int(args[-2]), "source", None, PAIR, partial_code="code",
-                                          target=(PAIR.head, PAIR.seq))
+                    pairs_checkpoint.send(int(args[-2]), "source", None, PAIR, partial_code="code")
                 out, into = os.pipe()
                 os.write(into, answer)
                 os.close(into)

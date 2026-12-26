@@ -202,7 +202,7 @@ The follower targets a new observation every 15 seconds, including between event
 the catch-up of the writer and of the briefing. An individual operation that blocks the writer can still interrupt that schedule.
 Its single child has ten seconds to read the desk
 inputs without a store writer handle. A completed observation can wait for other work until it is
-25 seconds old. If the journal or the line moves meanwhile, the reading starts over, up to four times
+25 seconds old. If the journal or the line moves meanwhile, the reader retries the observation up to four times
 within its ten seconds. A failed capture gets one early retry after about two seconds. The owner publishes
 a complete version in one SQLite transaction,
 with an independent digest to reject a database-only rollback. Never restore a prior permit or
@@ -232,15 +232,14 @@ the page should clear all board data and show “Still reading”. Consumers tha
 show the usual unavailable state. Refusal wins over progress. A progress indication expires
 after 30 seconds without another attempt or checkpoint.
 
-An unfinished read has no board fragments and consumes no publication version. Reports
-arriving during an attempt can leave the checked events intact. The reader saves the
-journal head and sequence at the end of the attempt separately from the safe paging
-position. If the head or sequence changed before the next attempt, even through an
-ordinary append, the reader starts over. Repeated changes in this interval can delay
-completion indefinitely.
+An unfinished read has no board fragments and consumes no publication version.
+Reports can arrive during a read or between attempts. The reader continues from the
+last covered pair event and includes later reports in the next observation. A change
+of owner without a new event also preserves progress.
 
-A restored journal, a changed or missing anchor event, changed reader code, a different
-installed `itl` or damaged saved data also force a new start. The final attempt rechecks
+A restored journal, a missing or changed last event, a new pair event inside the
+covered range, changed reader code, a different installed `itl` or damaged saved data
+force a new start. The final attempt rechecks
 the source and all mutable evidence before publishing. The reader tries to finish a
 suffix of at most one page without pausing.
 
