@@ -11,10 +11,12 @@ use std::process::Command;
 use jvmcontract::spec::cache::Reuse;
 use jvmcontract::{equivalence, property, Verdict};
 
+mod temurin_21;
+
 const NO_JBMC: &str = "/nonexistent/jbmc";
 
 fn tmp(part: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("dependencies").join(part)
+    temurin_21::tmp().join("dependencies").join(part)
 }
 
 /// Compiles `sources` (path under the package root, Java text) into a fresh directory named `name`.
@@ -242,28 +244,7 @@ fn a_cached_answer_does_not_outlive_a_change_in_the_order_of_two_providers() {
 fn original_loaders_keep_resource_bytes_and_cache_keys_separate() {
     jvmcontract::tool_tier!();
     // The local JAR handler contract is qualified on this exact image.
-    const NAME: &str = "original_loaders_keep_resource_bytes_and_cache_keys_separate";
-    const AGAIN: &str = "JVMCONTRACT_DEPENDENCIES_UNDER_21";
-    let version = Command::new("java").arg("-version").output().unwrap();
-    if !String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
-        // The checker reads the JDK of its own process, and the JVM beside it is that process's java. So with another
-        // default Java the test runs once more, alone, in a process whose Java is the image. Until 2026-12-26 it
-        // returned here and checked nothing.
-        assert!(std::env::var_os(AGAIN).is_none(), "the process started for Temurin 21.0.13+9 runs another Java");
-        let jdk = std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".sdkman/candidates/java/21.0.13.0+9-tem"))
-            .filter(|jdk| ["java", "javac", "jar"].iter().all(|tool| jdk.join("bin").join(tool).is_file()));
-        let Some(jdk) = jdk else {
-            use std::io::Write;
-            let reason = "the resource checks require Temurin-21.0.13+9 on PATH or in $HOME/.sdkman/candidates/java/21.0.13.0+9-tem";
-            assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "{reason}");
-            writeln!(std::io::stderr(), "Skipping the resource checks because {reason}.").unwrap();
-            return;
-        };
-        let path = std::env::join_paths(std::iter::once(jdk.join("bin")).chain(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()))).unwrap();
-        let ran = Command::new(std::env::current_exe().unwrap()).args(["--exact", NAME, "--nocapture"])
-            .env("JAVA_HOME", &jdk).env("PATH", path).env(AGAIN, "1").output().unwrap();
-        let said = format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));
-        assert!(ran.status.success() && said.contains("1 passed"), "under {}:\n{said}", jdk.display());
+    if !temurin_21::here("original_loaders_keep_resource_bytes_and_cache_keys_separate") {
         return;
     }
     // A key in a folder of its own with a nested name, and the plain key of the case where the mistake was met.

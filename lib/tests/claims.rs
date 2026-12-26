@@ -16,6 +16,8 @@ use std::sync::OnceLock;
 use jvmcontract::property::{self, Outcome};
 use jvmcontract::{bmc, Engine, Verdict};
 
+mod temurin_21;
+
 const NO_JBMC: &str = "/nonexistent/jbmc";
 
 fn has(program: &str) -> bool {
@@ -35,7 +37,7 @@ fn classes() -> Option<&'static Path> {
             return None;
         }
         let sources = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/claims/claims");
-        let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("claims-classes");
+        let out = temurin_21::tmp().join("claims-classes");
         let _ = std::fs::remove_dir_all(&out);
         std::fs::create_dir_all(&out).unwrap();
         let mut files: Vec<PathBuf> = std::fs::read_dir(&sources).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "java")).collect();
@@ -59,7 +61,7 @@ fn options(classes: &Path, target: &str, bound: u32, work: &str) -> property::Op
     o.engine = Engine::Native;
     o.jbmc = NO_JBMC.into();
     o.max_array_length = bound;
-    o.work = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("claims").join(work));
+    o.work = Some(temurin_21::tmp().join("claims").join(work));
     o
 }
 
@@ -72,10 +74,87 @@ fn proved(classes: &Path, target: &str, bound: u32) {
     assert_eq!(o.verdict, Verdict::Verified, "{target}: {}", o.output);
 }
 
+/// The fixtures for a test with a question for Java 21. Where that is this process's Java, they have to be there: the
+/// test would leave its question out without a word.
+fn classes_or_fail(pinned: bool) -> Option<&'static Path> {
+    let classes = classes();
+    assert!(!pinned || classes.is_some(), "Java 21 is here, but java or javac did not answer --version, so there are no fixtures");
+    classes
+}
+
+/// The checker refused the claim for this one gap at this one place, and had neither a proof nor a counterexample.
+fn refused_only_for(o: &Outcome, gap: &str, site: &str) {
+    let met: Vec<_> = o.search.iter().flat_map(|search| &search.gaps).map(|gap| (gap.id.as_str(), gap.sites.join(", "), gap.treatment)).collect();
+    let refused = Some(bmc::gaps::GapTreatment::Refused);
+    assert_eq!((o.verdict, met), (Verdict::Unverifiable, vec![(gap, site.to_string(), refused)]), "{}: {}", o.target, o.output);
+    assert!(o.proof.is_none() && o.counterexample.is_none(), "{}: {}", o.target, o.output);
+}
+
+// guards: esc-1774fe349dca4d4481cd7a93d0ac09cd
+/// A question for Java 21 that is made up for this, asked with stand-ins for every Java. It is asked under the image, or
+/// the test fails, or says that it was skipped. None of the tests below that have such a question is started here.
+#[test]
+fn a_question_for_java_21_never_goes_unasked_without_a_word() {
+    jvmcontract::tool_tier!();
+    const NAME: &str = "a_question_for_java_21_never_goes_unasked_without_a_word";
+    const ANSWER: &str = "JVMCONTRACT_TEST_ANSWER";
+    if let Some(answer) = std::env::var_os(ANSWER) {
+        // Started below, in the place of a test with a question.
+        if temurin_21::here(NAME) {
+            assert!(Path::new(&answer).parent().unwrap().is_dir(), "the question fails");
+            let Some(_) = classes_or_fail(true) else { return };
+            std::fs::write(answer, "asked").unwrap();
+        }
+        return;
+    }
+    let scratch = tempfile::tempdir().unwrap();
+    let stand_ins = |bin: &Path, tools: &[(&str, &str)]| {
+        std::fs::create_dir_all(bin).unwrap();
+        for (tool, text) in tools {
+            jvmcontract::test_tier::program(&bin.join(tool), &format!("#!/bin/sh\n{text}\n"));
+        }
+    };
+    let (is_25, is_21) = ("echo Temurin-25.0.5+8 >&2", "echo Temurin-21.0.13+9 >&2");
+    stand_ins(&scratch.path().join("25"), &[("java", is_25), ("javac", ""), ("jar", "")]);
+    stand_ins(&scratch.path().join("21 without javac"), &[("java", is_21), ("jar", "")]);
+    // It gives its version to the first question for it and not to the one before the fixtures are compiled.
+    stand_ins(&scratch.path().join("21 that stops"), &[("java", &format!("[ $1 = -version ] && {is_21}")), ("javac", ""), ("jar", "")]);
+    for (home, java, javac) in [("whole", is_21, ""), ("other", "echo Temurin-21.0.12+8 >&2", ""), ("broken javac", is_21, "exit 1"),
+                                ("broken java", "echo Temurin-21.0.13+9 >&2; exit 1", "")] {
+        stand_ins(&scratch.path().join(home).join(".sdkman/candidates/java/21.0.13.0+9-tem/bin"), &[("java", java), ("javac", javac), ("jar", "")]);
+    }
+    let (skipped, needs, not_it) = ("skipped: what is asked under Java 21", "needs Temurin-21.0.13+9", "has another Java, or not all its tools");
+    for (default, home, skip, passes, says) in [
+        ("25", "whole", "0", true, ""),
+        ("25", "missing", "0", false, needs),
+        ("25", "missing", "1", true, skipped),
+        ("25", "other", "1", false, not_it),
+        ("25", "broken javac", "1", false, not_it),
+        ("25", "broken java", "1", false, not_it),
+        ("21 without javac", "whole", "1", true, ""),
+        ("21 without javac", "missing", "0", false, needs),
+        ("21 without javac", "missing", "1", true, skipped),
+        ("21 that stops", "missing", "1", false, "there are no fixtures"),
+        // The question itself fails under the image, because its answer has no folder. No files are made before that.
+        ("25", "whole", "no folder", false, "the question fails"),
+    ] {
+        let case = format!("default {default}, home {home}, skip {skip}");
+        let answer = scratch.path().join(if skip == "no folder" { "none/answer" } else { "answer" });
+        let _ = std::fs::remove_file(&answer);
+        let ran = Command::new(std::env::current_exe().unwrap()).args(["--exact", NAME, "--nocapture"])
+            .env("PATH", scratch.path().join(default)).env("HOME", scratch.path().join(home)).env("JVMCONTRACT_SKIP_MISSING_TOOLS", skip)
+            .env(ANSWER, &answer).env_remove("JAVA_HOME").env_remove(temurin_21::STARTED).output().unwrap();
+        let said = format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));
+        assert_eq!((ran.status.success(), answer.is_file()), (passes, passes && says.is_empty()), "{case}:\n{said}");
+        assert!(said.contains(says), "{case}:\n{said}");
+    }
+}
+
 #[test]
 fn class_lookup_folds_and_local_resource_order_match_the_launch() {
     jvmcontract::tool_tier!();
-    let Some(classes) = classes() else { return };
+    let pinned = temurin_21::here("class_lookup_folds_and_local_resource_order_match_the_launch");
+    let Some(classes) = classes_or_fail(pinned) else { return };
     let scratch = tempfile::tempdir().unwrap();
     let entry = "META-INF/ordinal.fixture";
     std::fs::create_dir(scratch.path().join("META-INF")).unwrap();
@@ -99,7 +178,7 @@ fn class_lookup_folds_and_local_resource_order_match_the_launch() {
     for args in [&[][..], &["-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2"][..]] {
         assert!(Command::new("java").args(args).arg("-cp").arg(&cp).arg("claims.ClassTableChecks").status().unwrap().success());
     }
-    if !String::from_utf8_lossy(&Command::new("java").arg("-version").output().unwrap().stderr).contains("Temurin-21.0.13+9") { return; }
+    if !pinned { return; }
     for (method, gap) in [("properties", None), ("abandonedRefill", Some("physical cursor")), ("externalRefill", Some("bulk"))] {
         let mut o = options(classes, &format!("claims.ClassTableChecks#{method}"), 8192, method);
         o.classpath = jars.clone();
@@ -116,7 +195,11 @@ fn class_lookup_folds_and_local_resource_order_match_the_launch() {
         let mut o = options(classes, &format!("claims.ClassTableChecks#{method}"), 64, method);
         o.classpath = jars.clone();
         let result = run(&o);
-        if matches!(method, "lastWriter" | "exportedOrder") {
+        if method == "lookups" {
+            // It should be proved, and the JVM says true. Once the checker proves it again this fails, and the claim
+            // belongs with the others below (`esc-7e8672444dff4391b6a8ec2060fc3ec5`).
+            refused_only_for(&result, "jdk-reference-method:java.util.Map.entrySet()Ljava/util/Set;@jdk-21.0.13", "claims.ClassTableChecks$Tables.<clinit>:34");
+        } else if matches!(method, "lastWriter" | "exportedOrder") {
             assert_eq!(result.verdict, Verdict::Unverifiable, "{method}: {}", result.output);
             assert!(result.output.contains("entrySet"), "{}", result.output);
         } else {
@@ -131,15 +214,15 @@ fn class_lookup_folds_and_local_resource_order_match_the_launch() {
 #[test]
 fn spring_cache_entries_writers_and_zones_follow_the_original_jvm() {
     jvmcontract::tool_tier!();
-    let Some(classes) = classes() else { return };
+    let pinned = temurin_21::here("spring_cache_entries_writers_and_zones_follow_the_original_jvm");
+    let Some(classes) = classes_or_fail(pinned) else { return };
     for settings in [&["-XX:-CompactStrings"][..], &["-Dline.separator=\r\n"], &["-Dline.separator=|"]] {
         assert!(Command::new("java").args(settings).arg("-cp").arg(classes).arg("claims.SpringStartup").status().unwrap().success());
     }
     proved(classes, "claims.SpringStartup#indexSize", 32);
     proved(classes, "claims.SpringStartup#cacheKeys", 32);
     proved(classes, "claims.SpringStartup#mapCallbacks", 32);
-    let version = Command::new("java").arg("-version").output().unwrap();
-    if String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
+    if pinned {
         for method in ["queueState", "queueDelivery", "arrayForEach", "nestedHolds", "zones", "writeRanges", "guardedLines"] {
             proved(classes, &format!("claims.SpringStartup#{method}"), 128);
         }
@@ -155,12 +238,11 @@ fn spring_cache_entries_writers_and_zones_follow_the_original_jvm() {
 #[test]
 fn fresh_thread_local_and_declared_member_metadata_match_the_selected_jvm() {
     jvmcontract::tool_tier!();
-    let Some(classes) = classes() else { return };
+    let pinned = temurin_21::here("fresh_thread_local_and_declared_member_metadata_match_the_selected_jvm");
+    let Some(classes) = classes_or_fail(pinned) else { return };
     assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.SpringStartup").status().unwrap().success());
     proved(classes, "claims.SpringStartup#split", 16);
     proved(classes, "claims.SpringStartup#locks", 16);
-    let version = Command::new("java").arg("-version").output().unwrap();
-    let pinned = String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9");
     let keys = known_temurin_image();
     if keys {
         proved(classes, "claims.SpringStartup#writer", 32);
@@ -1467,10 +1549,9 @@ fn static_value_constructors_keep_reachable_gaps_and_erroneous_state() {
 #[test]
 fn decimal_text_rounds_at_its_width_and_preserves_the_unscaled_integer() {
     jvmcontract::tool_tier!();
+    let pinned = temurin_21::here("decimal_text_rounds_at_its_width_and_preserves_the_unscaled_integer");
     use jvmcontract::interp::{Machine, Value};
-    let Some(classes) = classes() else { return };
-    let version = Command::new("java").arg("-version").output().unwrap();
-    let pinned = String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9");
+    let Some(classes) = classes_or_fail(pinned) else { return };
     let mut jvm = Command::new("java");
     jvm.arg("-cp").arg(classes).arg("claims.DecimalText");
     if pinned { jvm.arg("check-format-identity"); }
@@ -1818,19 +1899,19 @@ fn wrapped_byte_buffers_keep_the_backing_array_and_the_absolute_limit() {
 #[test]
 fn byte_decimals_keep_the_signed_magnitude_and_scale_of_the_selected_window() {
     jvmcontract::tool_tier!();
-    let Some(classes) = classes() else { return };
+    let pinned = temurin_21::here("byte_decimals_keep_the_signed_magnitude_and_scale_of_the_selected_window");
+    let Some(classes) = classes_or_fail(pinned) else { return };
     let java = Command::new("java").arg("-cp").arg(classes).arg("claims.DecimalBytes").output().unwrap();
     assert!(java.status.success(), "{}", String::from_utf8_lossy(&java.stderr));
     for name in ["exact", "empty"] {
         proved(classes, &format!("claims.DecimalBytes#{name}"), 4);
     }
-    let version = Command::new("java").arg("-version").output().unwrap();
     for name in ["small", "digits"] {
         let mut o = options(classes, &format!("claims.DecimalBytes#{name}"), 4, name);
         o.assume = Some("n >= -128 && n < 128".into());
         let o = run(&o);
         // The objects a class keeps for small values are known of the images whose initializer was read.
-        if String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
+        if pinned {
             assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
         } else {
             assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);

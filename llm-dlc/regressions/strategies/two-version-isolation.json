@@ -6,7 +6,8 @@
     "lib/src/relocate.rs",
     "lib/src/closure.rs",
     "lib/src/proof_cache.rs",
-    "lib/src/jvm_witness.rs"
+    "lib/src/jvm_witness.rs",
+    "lib/tests/temurin_21/mod.rs"
   ],
   "blocker": "The answer is the checker's own, on classes compiled for the test, beside what a JVM prints for each build alone. A saved answer would be the stored verdict that this behavior is about.",
   "claims": [
@@ -49,6 +50,15 @@
       "reason": "The JAR handler is modelled for one JDK image, Temurin 21.0.13+9, and only a launch of that image says what it finds. With another default Java the test runs itself once more under the image, and fails where the image is missing unless JVMCONTRACT_SKIP_MISSING_TOOLS is 1.",
       "alternative": "lib/tests/dependencies.rs::a_cached_class_lookup_cannot_hide_a_newly_available_class",
       "shrink": "One resource of one byte on each side."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A test with a question for Temurin 21.0.13+9 asks it under that image whatever the default Java is, or it fails, or it says on the terminal that it skipped the question.",
+      "tests": [
+        "lib/tests/claims.rs::a_question_for_java_21_never_goes_unasked_without_a_word"
+      ],
+      "reason": "The test starts itself with stand-ins for every Java, so the expected end of each case follows from what the stand-ins do. It doesn't see a test that compares Java versions by itself.",
+      "alternative": "lib/tests/dependencies.rs::original_loaders_keep_resource_bytes_and_cache_keys_separate"
     }
   ]
 }
