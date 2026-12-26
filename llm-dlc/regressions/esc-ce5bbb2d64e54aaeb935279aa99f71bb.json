@@ -1,0 +1,27 @@
+{
+  "id": "esc-ce5bbb2d64e54aaeb935279aa99f71bb",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "use",
+  "component": "memory limit of an agent's scripts",
+  "paths": [
+    "factory/services/python_limit_start.py",
+    "lib/tools/experiment.py"
+  ],
+  "head": "8a531104ebb1ab1d54eb67452b71d7a8e3e8ed9f",
+  "vf": "VF-152",
+  "originalRun": "unknown",
+  "detectingRun": "INK in round ink-10",
+  "symptom": "With the memory limit on, an agent can't start an experiment: experiment.py refuses to leave the limit's scope.",
+  "expected": "An experiment starts under its own, tighter limits.",
+  "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#an-experiment-does-not-start-for-an-agent-with-a-memory-limit",
+  "invariant": "The limit of an agent's scripts keeps no tool of the repository from working.",
+  "cause": "The limit moves Python before experiment.py begins, and experiment.py refuses any scope that has a limit of its own.",
+  "miss": "missing integration",
+  "whyMissed": "Each of the two was tried alone. No trial started experiment.py from an agent with the limit.",
+  "lesson": "Try a new limit with every repository command that sets limits of its own.",
+  "gap": "Not repaired in this round and without a guard. Until then an experiment runs in the form that CLAUDE.md gives for a probe.",
+  "owner": "INK",
+  "next": "The user decides who repairs it. Then a guard starts experiment.py from a stand-in agent with the limit.",
+  "settledBy": "An experiment started by an agent with the limit runs under 1 GiB."
+}

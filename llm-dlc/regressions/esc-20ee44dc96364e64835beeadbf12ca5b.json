@@ -23,16 +23,20 @@
       "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_a_round_that_finished_must_have_made_a_commit",
       "strategy": "unit",
       "claim": "A stopped round's commit doesn't count.",
-      "control": "The same review with a commit in round 1 can be ended."
+      "control": "The same review with a commit in round 1 can be ended.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards"
+      }
     }
   ],
-  "evidence": "llm-dlc/tools/test_queue_order.py",
-  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards",
+  "next": "Keep both the finished and the stopped round in the check when the loop's events change.",
   "differential": {
     "kind": "historical",
     "failure": "The review was accepted as one that could be ended.",
     "fixed": "It is refused, and the same review with a commit in round 1 is accepted.",
-    "evidence": "llm-dlc/tools/test_queue_order.py"
+    "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards"
   },
   "fix": "3fc4f3c56aa1745a3cbf32cc0b5fc45addf30b78"
 }

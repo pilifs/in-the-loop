@@ -23,16 +23,20 @@
       "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_the_author_gets_the_final_pass_even_if_the_review_only_wrote_notes",
       "strategy": "unit",
       "claim": "An ended review always starts the final pass.",
-      "control": "A finished review that only wrote notes still skips it."
+      "control": "A finished review that only wrote notes still skips it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards"
+      }
     }
   ],
-  "evidence": "llm-dlc/tools/test_queue_order.py",
-  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards",
+  "next": "Window 0 confirms from the queue that proof-01-arithmetic got its author's final pass.",
   "differential": {
     "kind": "historical",
     "failure": "The final pass was skipped.",
     "fixed": "The final pass starts, and a finished review that only wrote notes still skips it.",
-    "evidence": "llm-dlc/tools/test_queue_order.py"
+    "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards"
   },
   "fix": "3fc4f3c56aa1745a3cbf32cc0b5fc45addf30b78"
 }

@@ -23,15 +23,20 @@
       "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_a_trial_run_stores_nothing_with_the_writer_either",
       "strategy": "unit",
       "claim": "A missing text or approval is refused and nothing is stored.",
-      "control": "With both on record the trial run answers."
+      "control": "With both on record the trial run answers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-trial-run"
+      }
     }
   ],
-  "evidence": "llm-dlc/tools/test_queue_order.py",
-  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-trial-run",
+  "next": "Compare all stored inputs before and after when a trial run learns to look at something new.",
   "differential": {
     "kind": "historical",
     "failure": "The missing text was stored again.",
     "fixed": "The trial run refuses, and the folder is as it was.",
-    "evidence": "llm-dlc/tools/test_queue_order.py"
-  }
+    "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-trial-run"
+  },
+  "fix": "b1a25c4b6a47d6f6336b6497529520b15fb50fa7"
 }

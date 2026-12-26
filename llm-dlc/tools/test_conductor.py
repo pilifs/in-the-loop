@@ -435,6 +435,19 @@ class Compactions(unittest.TestCase):
         self.assertEqual([call.args[2] for call in self.history.question.call_args_list], [False, True, False, None, True, False])
         self.assertEqual([call.args[1] for call in self.history.decision.call_args_list], ["continue"] * 5 + ["withdrawn"])
 
+    def test_a_compaction_asks_after_its_copy_and_leaves_a_stop_that_stands(self):
+        order, said = [], []
+        self.copied.side_effect = lambda *args: order.append([e["type"] for e in conductor.read_events(self.dir)]) or "made up: no copy"
+        conductor.publish_locked(self.dir, "stop")
+        for answer, patience in (("continue", "900"), (None, "0")):
+            watch = compaction_watch.Watch(self.dir, "a", said.append, None, {**self.files, "LOOP_WATCH_STOP": "yes", "FEATURE_LOOP_CONDUCTOR_WAIT": patience})
+            self.assertEqual(self.ask(watch, answer)["type"], "compaction", "a failed copy keeps nobody from asking")
+            watch.waiter.join(2)
+            self.assertFalse(watch.waiter.is_alive())
+            self.assertTrue((self.dir / conductor.STOP).exists(), "neither `continue` nor silence takes it back")
+        self.assertEqual(order, [[], ["compaction"]], "each copy comes before its question")
+        self.assertEqual(said.count("made up: no copy"), 2)
+
     def test_only_a_turn_that_can_not_be_told_is_ended_by_a_stop(self):
         mark, pid = Path(self.files["LOOP_WATCH_MARK"]), Path(self.files["LOOP_WATCH_PID"])
         with mock.patch.object(compaction_watch, "tree", side_effect=lambda pid: [pid]), mock.patch.object(compaction_watch.os, "kill") as kill:

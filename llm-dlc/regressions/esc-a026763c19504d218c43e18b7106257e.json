@@ -22,16 +22,20 @@
       "selector": "llm-dlc/tools/test_queue_order.py::EndedReview.test_an_old_ticket_of_another_run_does_not_start_the_flagged_session",
       "strategy": "unit",
       "claim": "The session and the review in the ticket's input are checked.",
-      "control": "The same ticket with a clean session starts."
+      "control": "The same ticket with a clean session starts.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards"
+      }
     }
   ],
-  "evidence": "llm-dlc/tools/test_queue_order.py",
-  "next": "Watch the first real use, the user's exception for proof-01-arithmetic.",
+  "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards",
+  "next": "Check a new way to start a run against the flagged sessions, and that work which is still allowed goes on.",
   "differential": {
     "kind": "historical",
     "failure": "The launch went ahead with the flagged session.",
     "fixed": "The launch is refused, and a clean session still starts.",
-    "evidence": "llm-dlc/tools/test_queue_order.py"
+    "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#the-four-guards"
   },
   "fix": "3fc4f3c56aa1745a3cbf32cc0b5fc45addf30b78"
 }

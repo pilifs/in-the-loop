@@ -1,0 +1,27 @@
+{
+  "id": "esc-50ca2868970747d18093c00997b2590b",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "stop during a turn",
+  "paths": [
+    "factory/briefs/conductor.py",
+    "factory/briefs/single_run.py"
+  ],
+  "head": "b2472dfdceaf93abff95fca3cc9dc712e91a6820",
+  "vf": "VF-157",
+  "originalRun": "unknown",
+  "detectingRun": "review of round spy-3, repeated in round ink-10",
+  "symptom": "After a stop, cycles +0 removes the note for the agent, and the stop stays on record.",
+  "expected": "A command that changes no count leaves the stop as it is.",
+  "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#cycles-0-takes-a-stop-from-the-agent",
+  "invariant": "The note for the agent and the recorded stop are taken back together.",
+  "cause": "conductor.py and single_run.py each decide on their own which line takes a stop back.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests take a stop back with +1, 0 and a lower count, never with +0.",
+  "lesson": "Let one function decide which command takes a stop back.",
+  "gap": "Not repaired in this round and without a guard.",
+  "owner": "unassigned",
+  "next": "The user decides who repairs it. A row for +0 in the quick stop test is the guard.",
+  "settledBy": "After a stop and cycles +0 the agent is still told."
+}

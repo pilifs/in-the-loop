@@ -484,13 +484,42 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual("is told after its next tool call" in said.getvalue(), told)
 
     def test_stop_now_copies_the_scratch_before_it_interrupts(self):
-        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
             run, done = single_run.Run(Path(tmp), "fixture"), []
             run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
-            with mock.patch.object(single_run.scratch_copy, "now", lambda *args: done.append(args)), \
+            with mock.patch.object(single_run.scratch_copy, "now", lambda *args: done.append(args) or "made up: no copy"), \
                     mock.patch.object(os, "killpg", lambda *args: done.append("interrupted")):
                 self.assertEqual(single_run.cmd_stop(run, True), 0)
             self.assertEqual(done, [(run.dir, "before stop --now"), "interrupted"])
+            self.assertEqual(said.getvalue().splitlines()[0], "made up: no copy", "a copy that failed is said, and holds nothing up")
+
+    def test_a_stop_stands_at_the_next_compactions_until_a_later_command_takes_it_back(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            run, other = (single_run.Run(Path(tmp), name) for name in ("fixture", "unrelated"))
+            for one in (run, other):
+                one.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                conductor.append_event(one.dir, type="cycle-start", takesStop="yes")
+            untouched = lambda: {path.name: path.read_bytes() for path in other.dir.iterdir()}
+            before = untouched()
+
+            def answer(word):
+                n = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 60)["n"]
+                with mock.patch.object(conductor, "now", return_value="later"):
+                    self.assertEqual(single_run.cmd_answer(run, word, "made up", "high", f"1.{n}"), 0)
+                return n, (run.dir / conductor.STOP).exists(), run.read()["stopAsked"]
+
+            single_run.cmd_stop(run, False, "the user's")
+            asked = run.read()["stopAsked"]
+            self.assertEqual(answer("continue")[1:], (True, asked), "the turn may go on to its next tool call, and is told there")
+            last, left, again = answer("stop")
+            self.assertEqual((left, again["at"], again["by"]), (True, asked["at"], asked["by"]), "the same stop")
+            single_run.cmd_cycles(run, "+1")  # the user decides otherwise
+            self.assertEqual(answer("continue")[1:], (False, None))
+            with contextlib.redirect_stderr(io.StringIO()):  # an answer that was given before is not given again
+                self.assertEqual(single_run.cmd_answer(run, "stop", "late", "high", f"1.{last}"), 2)
+            self.assertEqual(((run.dir / conductor.STOP).exists(), run.read()["stopAsked"]), (False, None))
+            self.assertEqual((run.dir / "commands").read_text(), "stop\nstop\n+1\n")
+            self.assertEqual(untouched(), before)
 
     def test_work_that_is_only_in_scratch_is_said_wherever_the_run_is_judged_or_landed(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
