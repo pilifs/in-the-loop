@@ -336,6 +336,15 @@ class Archiving(Committed):
                 self.assertEqual((self.archived(), self.waiting(), self.shown()), (self.owed - unread, [f"shut {level}"], [level == 0]))
                 shut.chmod(0o700)
                 self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
+        self.work_in("own")
+        self.write("its own commit can't open the folder\n")
+        shut = self.record.parents[1]
+        self.addCleanup(shut.chmod, 0o700)
+        shut.chmod(0)
+        self.assertEqual((self.commit()[0], self.waiting()), (0, ["own"]))
+        shut.chmod(0o700)
+        self.work_in("another")
+        self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
 
     # guards: esc-a8a693e313334bb392629ea3e65f8a2e
     def test_only_the_very_folder_that_is_owed_is_caught_up(self):

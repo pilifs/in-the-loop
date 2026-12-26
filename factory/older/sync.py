@@ -2318,6 +2318,8 @@ def seal_run_records(folder: Path | None = None, missed: list[str] | None = None
                             sealed += _seal_records_in(each, each == own, failed)
             except Exception as exc:
                 failed.append((exc, each[0], each == own))
+                if each == own and not artifacts.run_records_notes(own):
+                    artifacts.note_run_records(own)
     except Exception as exc:
         failed.append((exc, "the archive", True))
     if failed:
