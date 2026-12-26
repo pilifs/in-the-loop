@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T16:03:13.344Z",
-  "duration_seconds": 288387,
+  "ended": "2026-12-26T16:03:33.708Z",
+  "duration_seconds": 288407,
   "stats": {
     "turns": 85,
-    "api_calls": 1568,
-    "tool_calls": 2120,
+    "api_calls": 1569,
+    "tool_calls": 2121,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3296,
-      "output_tokens": 2455920,
-      "cache_read_input_tokens": 493188416,
-      "cache_creation_input_tokens": 8564673
+      "input_tokens": 3298,
+      "output_tokens": 2457026,
+      "cache_read_input_tokens": 493469735,
+      "cache_creation_input_tokens": 8566483
     }
   },
   "tools": {
-    "Bash": 2078,
+    "Bash": 2079,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T16:03:13.344Z",
+      "ended": "2026-12-26T16:03:33.708Z",
       "turns": 1,
-      "api_calls": 56,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 114,
-        "output_tokens": 90286,
-        "cache_read_input_tokens": 10224823,
-        "cache_creation_input_tokens": 259442
+        "input_tokens": 116,
+        "output_tokens": 91392,
+        "cache_read_input_tokens": 10506142,
+        "cache_creation_input_tokens": 261252
       },
-      "peak_context_tokens": 281321
+      "peak_context_tokens": 283131
     }
   ],
   "log": {
-    "sha256": "6f318b5d08b3d63b2b481ad8ea9e7c16d8400b944ed38b84eab1dbd13600d7be",
-    "bytes": 18713746,
-    "lines": 16828,
+    "sha256": "f9c5c59788fdacdb376fcf1d30e9fb51b7578de935061b6875e0070ccfa0cd8b",
+    "bytes": 18720424,
+    "lines": 16837,
     "gzip_bytes": null,
-    "cutId": "41aa524ccfa12deba6a5de395169c8a7832957a8053b928cf981de2195834c33",
+    "cutId": "4084e056f009d91647b607ec9d7a80daaf4800c18baca3b4530db9e5b56d9e15",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1591,6 +1591,14 @@
       "summary": "Tell an old local checker from a wrong answer, and test both colour settings",
       "body": "This settles the two observations of VF-138 that part B had left. A test of the plan command gave it a closed output stream. Where colour is allowed, Python 3.14 asks that stream about the terminal before the command starts, so the test never reached the write it is about. NO_COLOR had only hidden that. The stream now closes at its first write, and the test runs with colour allowed and off.\n\nFive tests ask the local jvmcontract. They skipped when there was none, but an old build failed them like a wrong answer. jvmcontract_unfit reads the list of sources that Cargo keeps beside the binary, and a test now skips with the reason when one of them has changed since or is gone. Unknown and job-built binaries are used as before, and a wrong answer still fails.\n\nBoth new tests fail on the old code. The live tests with a real checker didn't run. On 26 December 49 of 203 sources had changed since the checker of the default checkout was built.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6f318b5d08b3d63b2b481ad8ea9e7c16d8400b944ed38b84eab1dbd13600d7be"
+    },
+    {
+      "change_id": "nztovyvlvkzwmlzmwlvvtwwmkouuuswk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fixes in the escape records of round lab-11",
+      "body": "The records of the test selection and of the old local checker now name the commits that repaired them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f9c5c59788fdacdb376fcf1d30e9fb51b7578de935061b6875e0070ccfa0cd8b"
     }
   ],
   "logs": {
@@ -2887,6 +2895,15 @@
       "lines": 16828,
       "gzip_bytes": null,
       "cutId": "41aa524ccfa12deba6a5de395169c8a7832957a8053b928cf981de2195834c33",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f9c5c59788fdacdb376fcf1d30e9fb51b7578de935061b6875e0070ccfa0cd8b": {
+      "url": null,
+      "bytes": 18720424,
+      "lines": 16837,
+      "gzip_bytes": null,
+      "cutId": "4084e056f009d91647b607ec9d7a80daaf4800c18baca3b4530db9e5b56d9e15",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
