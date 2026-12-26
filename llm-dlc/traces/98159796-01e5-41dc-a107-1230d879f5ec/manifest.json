@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T17:44:15.005Z",
-  "duration_seconds": 421472,
+  "ended": "2026-12-26T19:37:20.801Z",
+  "duration_seconds": 428257,
   "stats": {
-    "turns": 129,
-    "api_calls": 3698,
-    "tool_calls": 5742,
-    "tool_errors": 77,
+    "turns": 130,
+    "api_calls": 3756,
+    "tool_calls": 5807,
+    "tool_errors": 78,
     "compactions": 50,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7632,
-      "output_tokens": 8169297,
-      "cache_read_input_tokens": 1246003620,
-      "cache_creation_input_tokens": 25022317
+      "input_tokens": 7754,
+      "output_tokens": 8281579,
+      "cache_read_input_tokens": 1266251827,
+      "cache_creation_input_tokens": 25226599
     }
   },
   "tools": {
-    "Bash": 5569,
+    "Bash": 5634,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -794,24 +794,24 @@
     {
       "index": 50,
       "started": "2026-12-26T17:29:47.528Z",
-      "ended": "2026-12-26T17:44:15.005Z",
-      "turns": 0,
-      "api_calls": 31,
+      "ended": "2026-12-26T19:37:20.801Z",
+      "turns": 1,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 62,
-        "output_tokens": 61767,
-        "cache_read_input_tokens": 5962895,
-        "cache_creation_input_tokens": 231224
+        "input_tokens": 184,
+        "output_tokens": 174049,
+        "cache_read_input_tokens": 26211102,
+        "cache_creation_input_tokens": 435506
       },
-      "peak_context_tokens": 252775
+      "peak_context_tokens": 457762
     }
   ],
   "log": {
-    "sha256": "8dae3a728be4a7af8eaad775ec65a391b693242179b0aa245ca0fa2a2f49d90a",
-    "bytes": 52973546,
-    "lines": 44381,
+    "sha256": "72ff942246349e65fe273ad5280932c8cfab13341be0cde6be0c65ec958b7647",
+    "bytes": 53581303,
+    "lines": 44910,
     "gzip_bytes": null,
-    "cutId": "cdef2e93623b62299e5f9deaebcb66a61ba01f0063e776d68227908ea8e90a89",
+    "cutId": "8de478d72f51d79aa8d36fa3270fc8773768d655dfd516ace1986e6920d7dd39",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3258,6 +3258,38 @@
       "summary": "Name the two repairs in their records and record two more defects",
       "body": "The records of the two repaired faults now name their fix. The page of the round before tells the repairs, with what counted before and what counts now.\n\nTwo more defects turned up around the file of a setup request. They are recorded and left as they are, because the round was limited to the two repairs. The submit command accepts a job even if another operation or a damaged file has its request's name, and leaves that file. The commit then lacks the request (esc-690c8dc551074234a9b20f4f534e24e3). The resolve command ends with an error if such a file holds a JSON object that is no operation, and then other requests get no answer either (esc-7b9fd59a29b04835a096209489918b3e). The review found the second one. Both were seen in made-up repositories on 665fa90888f3 too.\n\nThe strategy for requests now claims only the damaged files that its test tries. The page no longer mentions a count over the repository's own requests, because this work uses made-up data only.\n\nVerified by the quick run and the link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8dae3a728be4a7af8eaad775ec65a391b693242179b0aa245ca0fa2a2f49d90a"
+    },
+    {
+      "change_id": "orvkywvkozvszlvplvtnoptwulvmnnnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a job while something else has its request's name",
+      "body": "A job can ask for a setup request, and the request's file is named after its content. submit and setup.py tasks left whatever had that name and said nothing. If it was another operation or a damaged file, the job's commit lacked the request, and the job waited until somebody replaced the file. Both commands now compare the file with its name before they write anything. If it doesn't fit, they refuse and say how to put it right. That also holds for a manifest or a job file that names a request by its key.\n\nresolve ended with an error if such a file held an object that is no operation, and then the other requests got no answer either. It counts as a damaged file now, both in this checkout and at the commit of a job that asks.\n\nEach of the four tests fails on 35a039f0d151 and passes here. They start no process, so the quick run always has them. A fifth one does the same for the repair before (esc-6a59ca9f506542caaf494f764585fc6c), because the quick run leaves out its test with real commits on a busy machine. Thirty faults planted one at a time in a copy were all noticed. This repairs esc-690c8dc551074234a9b20f4f534e24e3 and esc-7b9fd59a29b04835a096209489918b3e.\n\nOne more small defect turned up and is only recorded. The first job for a new request doesn't state the format level that the request needs (esc-f307f6c4425d433093a700c1067986b3).\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c51effca5bb4e2c6d4263d8060aa610812a46eb57d7f9d976562d86cbffdc9bc"
+    },
+    {
+      "change_id": "lknwsynlkztuwtswptznzkoqzmpmrnlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a link in place of a request's file",
+      "body": "submit and setup.py tasks accepted a link if it pointed to the right operation. Git commits only where a link points to, so the job's commit lacked the request all the same. A link that points nowhere even counted as no file. Both commands now refuse a link like any other content that doesn't fit the name.\n\nThe test of submit tries both kinds of link. Thirty-two faults planted one at a time in a copy are all noticed now. The point came from the review and belongs to esc-690c8dc551074234a9b20f4f534e24e3.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9bc6c7a8d9f5d4de62993fc0df5c59158df4bc5d137b71c6c1b2d69da4bc7ece"
+    },
+    {
+      "change_id": "tprsnwowttkzlwnuttpnmornuvsyustr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a test's look for receipts in its own folder",
+      "body": "The new tests of a request's file run with an empty environment. The folder of the prepared inputs was then the machine's own, so one test looked there for the receipts of its made-up requests. It found none and changed nothing. The tests now name a folder of their own, like the ones with real commits do.\n\nA look at every path that the new tests open or ask for shows nothing outside their temporary folder and the checkout. The point came from the review.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "62cb863393cb874408d1c951303e6a3898ef6a6091d1e1aac2e2ea179b349935"
+    },
+    {
+      "change_id": "qutopsrlpsxkltypukropsoyxzpsqywz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the two repairs of a request's file in their records",
+      "body": "The records of the two repaired faults name their fix now, and the page speaks of both in the past tense.\n\nVerified by the quick run and the link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "72ff942246349e65fe273ad5280932c8cfab13341be0cde6be0c65ec958b7647"
     }
   ],
   "logs": {
@@ -5175,6 +5207,42 @@
       "lines": 44381,
       "gzip_bytes": null,
       "cutId": "cdef2e93623b62299e5f9deaebcb66a61ba01f0063e776d68227908ea8e90a89",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c51effca5bb4e2c6d4263d8060aa610812a46eb57d7f9d976562d86cbffdc9bc": {
+      "url": null,
+      "bytes": 53524175,
+      "lines": 44858,
+      "gzip_bytes": null,
+      "cutId": "97654ea9b8188e1c0d60bf8aee003ea120067ab3eb2b689fd6c9eb32270466c2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9bc6c7a8d9f5d4de62993fc0df5c59158df4bc5d137b71c6c1b2d69da4bc7ece": {
+      "url": null,
+      "bytes": 53544027,
+      "lines": 44876,
+      "gzip_bytes": null,
+      "cutId": "19f4e92e88b99de91da403ed7a197b5e9813be18df597fb0fed1de666e1ffdbc",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "62cb863393cb874408d1c951303e6a3898ef6a6091d1e1aac2e2ea179b349935": {
+      "url": null,
+      "bytes": 53567982,
+      "lines": 44901,
+      "gzip_bytes": null,
+      "cutId": "f5852f1b2dc058c48eaf73db1829dbe3bf81f26fde6bc9acdd9958d45dfd6452",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "72ff942246349e65fe273ad5280932c8cfab13341be0cde6be0c65ec958b7647": {
+      "url": null,
+      "bytes": 53581303,
+      "lines": 44910,
+      "gzip_bytes": null,
+      "cutId": "8de478d72f51d79aa8d36fa3270fc8773768d655dfd516ace1986e6920d7dd39",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

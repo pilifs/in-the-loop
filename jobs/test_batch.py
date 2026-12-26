@@ -64,6 +64,26 @@ class AManifestBecomesOrdinaryJobs(Batches):
         # Who submits is what the manifest says, and nothing of the process that happens to run it.
         self.assertEqual(by_row["R01"]["submitted"], {"by": "the fan-out tests", "at": "2026-11-28T09:00:00+00:00"})
 
+    # guards: esc-690c8dc551074234a9b20f4f534e24e3
+    def test_no_row_is_written_while_another_file_has_the_name_of_its_request(self):
+        request = {"describes": {"task": "made up"}}
+        key = pipeline.readiness.key(request)
+        there = self.root / pipeline.readiness.FOLDER / f"{key}.json"
+        there.parent.mkdir(parents=True)
+        self.manifest["rows"] = self.manifest["rows"][:2]
+        self.row("R02")["override"] = {"needs": [{"readiness": key}], "environment": {"network": "none"}}
+        for held in ('{"describes": {"task": "another"}}', "{"):
+            there.write_text(held)
+            before = self.files()
+            for dry_run in (True, False):
+                with self.assertRaises(batch.Problem) as refused:
+                    batch.submit(self.manifest, pipeline, dry_run=dry_run)
+                problem, = refused.exception.problems
+                self.assertTrue(problem.startswith(f"row R02: {pipeline.readiness.FOLDER}/{key}.json holds "), problem)
+                self.assertEqual(self.files(), before)
+        there.write_text(json.dumps(request))
+        self.assertEqual(len(batch.submit(self.manifest, pipeline)["jobs"]), 2)
+
     def test_everything_wrong_with_a_batch_is_said_at_once_and_nothing_is_written(self):
         self.manifest["rows"] += [{"row": "R01"}, {"row": "R50", "override": {"needs": [{"row": "R99"}]}},
                                   {"row": "R51", "override": {"needs": [{"row": "R52"}]}}, {"row": "R52", "override": {"needs": [{"row": "R51"}]}},

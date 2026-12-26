@@ -268,6 +268,27 @@ def key(operation: dict) -> str:
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
+def key_in(path: Path) -> str | None:
+    """The key of the operation in a request's file. None if it holds none, whether it is missing, damaged or something else."""
+    try:
+        return key(json.loads(path.read_text()))
+    except Exception:  # noqa: BLE001  (what is no operation can fail in any way)
+        return None
+
+
+def misplaced(path: Path) -> str | None:
+    """Why a job that asks for a request can't be written beside the request's file: its commit would carry something else than
+    the name says. None if the file fits or isn't there."""
+    if path.is_symlink():
+        what = "is a link"
+    elif not path.exists() or (own := key_in(path)) == path.stem:
+        return None
+    else:
+        what = f"holds another operation ({own[:12]})" if own else "holds no operation"
+    return (f"{FOLDER}/{path.name} {what}, and the job's commit would carry that and not the request. "
+            "Restore the right file from a commit that has it, or remove this one so that the operation can be written again")
+
+
 def verified_test_inputs(operation, prior):
     """Reuse a verified offline observation only if the new failure names also describe that observation."""
     if not prior or prior.get("state") != "ready" or operation.get("level") != "tests-run":

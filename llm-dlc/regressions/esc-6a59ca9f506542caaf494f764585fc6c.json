@@ -33,6 +33,17 @@
         "kind": "historical",
         "evidence": "llm-dlc/loops/escape-k-results.md#a-source-that-nobody-asked-for"
       }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::RequestFiles.test_a_request_is_read_only_where_the_file_fits_its_name",
+      "strategy": "unit",
+      "claim": "Another operation or a damaged file doesn't count as the request, whether it lies here or at a commit. The next commit that has the request does.",
+      "control": "The same request in other words counts here.",
+      "reason": "The test with real commits starts 30 processes, so the quick run leaves it out on a busy machine. This one starts none.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#the-repair-a-requests-file-has-to-fit-its-name"
+      }
     }
   ],
   "differential": {

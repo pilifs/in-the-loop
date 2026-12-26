@@ -22,9 +22,24 @@
   "miss": "missing scenario",
   "whyMissed": "The tests try a missing file, a JSON list and another valid operation. None tries an object without an operation's fields.",
   "lesson": "Try damaged input of the right outer type too, beside a healthy neighbor.",
-  "guards": [],
-  "gap": "resolve still ends there. The round was limited to two other repairs.",
-  "owner": "Job runner maintainer",
-  "next": "Treat an object without a key like a damaged file, so that the committed request is read. Check a second request in the same call.",
-  "settledBy": "With such an object in one request's file, resolve answers that request and the other one."
+  "next": "Read a request's file only through a question that also has an answer for what is no operation.",
+  "guards": [
+    {
+      "selector": "jobs/test_delayed_setup.py::RequestFiles.test_resolve_takes_what_is_no_operation_for_a_damaged_file_and_answers_the_other_requests",
+      "strategy": "unit",
+      "claim": "An object that is no operation counts as a damaged file, here and at the commit of a job that asks. The other requests get their answer.",
+      "control": "Broken JSON, a list and an empty file were handled before and still are. Another operation in the file is refused, and the others are answered too.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#the-repair-a-requests-file-has-to-fit-its-name"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 35a039f0d151 resolve ends with KeyError 'describes', and no request gets an answer.",
+    "fixed": "All three requests are resolved, each on a commit that holds its operation.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#the-repair-a-requests-file-has-to-fit-its-name"
+  },
+  "fix": "5400378a4a3e98cfbb6e78464dbbe9fa212e7358"
 }

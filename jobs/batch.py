@@ -359,6 +359,8 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
     except (KeyError, ValueError, TypeError, AttributeError) as exc:
         raise Problem([f"invalid setup manifest: {exc}"]) from None
     jobs = expand(manifest, p)          # the whole batch, before anything is written
+    if misplaced := [f"row {job['batch']['row']}: {why}" for job in jobs for why in p.misplaced_requests(job)]:
+        raise Problem(misplaced)
     batch = manifest["batch"]
     manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
     recording = not dry_run and os.environ.get("ITL_EVENT_CLI")

@@ -3687,6 +3687,12 @@ def request_operation(key, commits=()):
     return None
 
 
+def misplaced_requests(job):
+    """Of the requests that a job asks for, why the files here don't hold them (readiness.misplaced)."""
+    keys = [need["readiness"] for need in job.get("needs") or [] if "readiness" in need]
+    return [why for key in keys if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
+
+
 def sources_not_allowed(config, key, operation):
     """The sources a resolution of this request would fetch from and this runner may not: what its operation names
     (readiness.not_allowed), and what an earlier resolution of it was sent to and refused (a redirect)."""
@@ -3883,10 +3889,7 @@ def cmd_resolve(args):
             continue
         key = request["key"]
         path = ROOT / readiness.FOLDER / f"{key}.json"
-        try:
-            here = json.loads(path.read_text())
-        except (OSError, ValueError):
-            here = None
+        here = readiness.key_in(path)
         # The job that asks may have been committed in another workspace, and its operation with it: it is then read
         # at that job's commit (a row's `source`) or at the queue's head, and written here, so that the commit which
         # admits the resolution job carries what it resolves.
@@ -3907,8 +3910,8 @@ def cmd_resolve(args):
             skipped.append({"key": key, "why": "no active consumer requests this operation"})
             continue
         # Whoever admits the job commits this file with it, so another operation in it is not passed over here.
-        if isinstance(here, dict) and readiness.key(here) != key:
-            skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} is not the operation of that key (its own is {readiness.key(here)[:12]})"})
+        if here not in (None, key):
+            skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} is not the operation of that key (its own is {here[:12]})"})
             continue
         operation = request_operation(key, [*asking, *view["snapshot"]["queueHeads"]])
         if operation is None:
@@ -3937,14 +3940,11 @@ def cmd_resolve(args):
         # can be older. Use the consumer's immutable tree after verifying it contains this exact operation.
         source = None
         for revision in asking:
-            try:
+            with suppress(Exception):  # damaged at that commit, or not there: the next one
                 candidate = json.loads(show(revision, str(path.relative_to(ROOT))))
-            except (ValueError, TypeError, OSError, subprocess.CalledProcessError):
-                continue
-            if isinstance(candidate, dict) and readiness.key(candidate) == key:
-                source = revision
-                operation = candidate
-                break
+                if readiness.key(candidate) == key:
+                    source, operation = revision, candidate
+                    break
         if asking and not source:
             skipped.append({"key": key, "why": "the selected source does not contain this operation"})
             continue
@@ -3998,7 +3998,7 @@ def cmd_resolve(args):
         if not args.dry_run:
             published = ordered({"$schema": schema_ref(target, "job.schema.json", True), **job})
             attempt = begin_submission(published)
-            if not isinstance(here, dict):
+            if here is None:
                 write_json(path, operation)
             write_json(target, published)
             job_moment(config["runner"]["state_dir"], job["id"], "written", by="resolve")
@@ -6976,6 +6976,8 @@ def cmd_submit(args):
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
+    if misplaced := misplaced_requests(job):
+        sys.exit("nothing was submitted:\n  " + "\n  ".join(misplaced))
     path = layout.new_job(ROOT, job["id"])
     job = ordered({"$schema": schema_ref(path, "job.schema.json", v2), **job})
     immutable_id = not supplied_id

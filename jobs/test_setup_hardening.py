@@ -64,6 +64,35 @@ class Hardening(unittest.TestCase):
             self.assertEqual(setup.cmd_tasks(args), 0)
             self.assertEqual(len(list((self.root / readiness.FOLDER).glob("*.json"))), 2)
 
+    # guards: esc-690c8dc551074234a9b20f4f534e24e3
+    def test_tasks_writes_nothing_while_another_file_has_the_name_of_an_operation(self):
+        """tasks left the file as it was, and its manifest asked for the operation all the same."""
+        args = argparse.Namespace(request=self.root / "request.json")
+        document = request()
+        document["cases"][0]["tasks"].append({"name": "jars", "level": "builds", "steps": [{"run": "true"}]})
+        setup.write_json(args.request, document)
+        files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        with patch.object(setup, "queue_view", return_value={}), patch.object(setup, "read_lock", return_value=lock()):
+            self.assertEqual(setup.cmd_tasks(args), 0)
+            written = files()
+            first, second = sorted((self.root / readiness.FOLDER).glob("*.json"))
+            for taken, free in ((first, second), (second, first)):
+                for held in (written[free], b"{", b'{"storage": {"version": 1}}'):
+                    free.unlink()
+                    taken.write_bytes(held)
+                    before = files()
+                    with self.assertRaises(setup.Problem) as refused:
+                        setup.cmd_tasks(args)
+                    self.assertIn(f"{readiness.FOLDER}/{taken.name} holds ", str(refused.exception))
+                    self.assertEqual(files(), before)
+                    taken.unlink()
+                    self.assertEqual(setup.cmd_tasks(args), 0)
+                    self.assertEqual(files(), written)
+            setup.write_json(first, {**json.loads(first.read_text()), "title": "The same request in other words"})
+            before = files()
+            self.assertEqual(setup.cmd_tasks(args), 0)
+            self.assertEqual(files(), before)
+
     def test_template_specs_are_local_json_objects_with_pins(self):
         args = argparse.Namespace(request=self.root / "request.json")
         document = request()

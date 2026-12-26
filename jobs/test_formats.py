@@ -287,21 +287,55 @@ class AVerificationJobOfTheSecondFormat(SecondFormat):
 
 
 class Submission(unittest.TestCase):
-    def test_readiness_is_published_only_after_the_entire_submission_is_accepted(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+    def setUp(self):
+        self.root = root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(pipeline, "ROOT", root))
         self.enterContext(patch.object(pipeline, "offline", return_value={"enforced": True}))
         self.enterContext(patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": ""}, clear=True))
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
-        request = {"schema": pipeline.readiness.OPERATION, "describes": {"project": "org/repo"},
-                   "level": "builds", "base": {"path": str(root)}, "task": {"steps": [{"run": "true"}]}}
-        op = root / "operation.json"
-        op.write_text(json.dumps(request))
+        self.request = {"schema": pipeline.readiness.OPERATION, "describes": {"project": "org/repo"},
+                        "level": "builds", "base": {"path": str(root)}, "task": {"steps": [{"run": "true"}]}}
+        self.op = root / "operation.json"
+        self.op.write_text(json.dumps(self.request))
+        self.args = ["submit", "--title", "Prepared task", "--description", DESCRIPTION, "--purpose", "build",
+                     "--needs-readiness", str(self.op)]
+        self.folder = root / pipeline.readiness.FOLDER
+
+    # guards: esc-690c8dc551074234a9b20f4f534e24e3
+    def test_no_job_is_written_while_another_file_has_its_requests_name(self):
+        """submit left the file as it was and said nothing. The job's commit then lacked the request."""
+        key = pipeline.readiness.key(self.request)
+        there = self.folder / f"{key}.json"
+        there.parent.mkdir(parents=True)
+        other = {**self.request, "describes": {"project": "org/other"}}
+        by_key = self.root / "job.json"      # a job that is submitted from a file names the request by its key
+        by_key.write_text(json.dumps({"needs": [{"readiness": key}]}))
+        files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        named = [*self.args[:-2], "--from-file", str(by_key)]
+        for held, args in ((json.dumps(other).encode(), self.args), (json.dumps(other).encode(), named), (b"{", [*self.args, "--dry-run"]),
+                           *((damaged, self.args) for damaged in (b"", b"[1]", b'{"storage": {"version": 1}}', b'{"describes": ["draft"]}', b"\xff"))):
+            there.write_bytes(held)
+            before, why = files(), f"another operation ({pipeline.readiness.key(other)[:12]})" if b"org/other" in held else "no operation"
+            with self.subTest(held=held, args=args[-2:]):
+                with self.assertRaises(SystemExit) as refused:
+                    pipeline.main([*args, "--run", "true"])
+                self.assertIn(f"{pipeline.readiness.FOLDER}/{key}.json holds {why}", str(refused.exception))
+                self.assertEqual(files(), before)
+        for target in (self.op, self.root / "nowhere"):      # Git would commit the link, even to the right operation
+            there.unlink()
+            there.symlink_to(target)
+            before = files()
+            with self.assertRaisesRegex(SystemExit, f"{key}.json is a link"):
+                pipeline.main([*self.args, "--run", "true"])
+            self.assertEqual((files(), there.readlink()), (before, target))
+        there.unlink()
+        self.assertEqual(pipeline.main([*self.args, "--run", "true"]), 0)
+        self.assertEqual(json.loads(there.read_text()), self.request)
+
+    def test_readiness_is_published_only_after_the_entire_submission_is_accepted(self):
+        root, request, args, folder = self.root, self.request, self.args, self.folder
         later = root / "another.json"
         later.write_text("{}")
-        args = ["submit", "--title", "Prepared task", "--description", DESCRIPTION, "--purpose", "build",
-                "--needs-readiness", str(op)]
-        folder = root / pipeline.readiness.FOLDER
         for invalid, reason in [(["--run", "true", "--network", "host"], "prepared inputs alone"),
                                 (["--tests", "1"], "there are none"),
                                 (["--run", "true", "--needs-readiness", str(later)], "not an operation")]:
