@@ -285,6 +285,11 @@ class Publication(unittest.TestCase):
         work.head = "b"*64
         self.assertEqual(restart()["integration"], "accepted")
         self.assertEqual(set(work.cursors), {1})
+        # An update outside selection invalidates a partial read, but the
+        # completed publication already established these immutable facts.
+        with patch.object(pairs_checkpoint, "implementation", return_value="other-code"):
+            self.assertEqual(restart()["integration"], "accepted")
+            self.assertEqual(set(work.cursors), {2})
         authority.receipt.return_value = None
         authority.ancestor.return_value = False
         self.assertEqual(restart()["integration"], "outside")
