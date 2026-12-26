@@ -12,29 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T20:24:17.131Z",
-  "duration_seconds": 169235,
+  "ended": "2026-12-26T21:55:16.592Z",
+  "duration_seconds": 174694,
   "stats": {
-    "turns": 27,
-    "api_calls": 2407,
-    "tool_calls": 4297,
+    "turns": 30,
+    "api_calls": 2444,
+    "tool_calls": 4360,
     "tool_errors": 66,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4135712,
-      "output_tokens": 981296,
-      "cache_read_input_tokens": 650167019,
+      "input_tokens": 4167744,
+      "output_tokens": 991222,
+      "cache_read_input_tokens": 663950412,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2369,
-    "Bash": 1892,
+    "exec": 2399,
+    "Bash": 1922,
     "apply_patch": 28,
+    "send_message_to_user_async": 4,
     "wait": 4,
-    "send_message_to_user_async": 3,
-    "sleep": 1
+    "sleep": 2,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "factory/commands/dispatch.py",
@@ -144,24 +145,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T20:24:17.131Z",
-      "turns": 2,
-      "api_calls": 275,
+      "ended": "2026-12-26T21:55:16.592Z",
+      "turns": 5,
+      "api_calls": 312,
       "usage": {
-        "input_tokens": 536647,
-        "output_tokens": 119460,
-        "cache_read_input_tokens": 60501787,
+        "input_tokens": 568679,
+        "output_tokens": 129386,
+        "cache_read_input_tokens": 74285180,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 358701
+      "peak_context_tokens": 392483
     }
   ],
   "log": {
-    "sha256": "d42f3669142aebb66c54969ca1b80809fcd439a73b61dd44e344fbcabc937d47",
-    "bytes": 24966064,
-    "lines": 19352,
+    "sha256": "0f0967c02535eb85c0a521b48f72e1905968d6a7495cae49d5ea7b6c8c2adc47",
+    "bytes": 25255383,
+    "lines": 19638,
     "gzip_bytes": null,
-    "cutId": "c44cdfa43922578ba4268996d4357d8bdd75af6340fa22943a9d54e765269959",
+    "cutId": "907ecd9518c9fde93c60712530c0feb510f4fa72bfd7e2cc5ade6325091c6d9d",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -830,6 +831,14 @@
       "summary": "Record the dispatcher refusal after a mid-round replacement",
       "body": "The reviewer observed a fresh draft refused for the new owner both during the same round and after closing. Capture the original revision, evidence and conditions for resolving esc-88d71a394af94359826edaf4a5730518. Runtime code and assignment checks are unchanged.\n\nQuick run d535b09588be4ec7aa99beb08b021d21 passed 28 checks and 214 replays. Test inventory and document links passed.",
       "log_sha256": "d42f3669142aebb66c54969ca1b80809fcd439a73b61dd44e344fbcabc937d47"
+    },
+    {
+      "change_id": "kzrxsmnqtrvzvrsnypllstplztkxmmlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 0 of the older proofs on ffe23750de76 (verification pending)",
+      "body": "VF-055: rows 197,312,313 of older-example-proofs run on ffe23750de76185b22dee0ae4c3c1d71dee4c82e, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-197-ed3f7f70 20261223-225600-older-example-proofs-312-b4aa2fec 20261223-225600-older-example-proofs-313-b59148fa\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0f0967c02535eb85c0a521b48f72e1905968d6a7495cae49d5ea7b6c8c2adc47"
     }
   ],
   "logs": {
@@ -1550,6 +1559,15 @@
       "lines": 19352,
       "gzip_bytes": null,
       "cutId": "c44cdfa43922578ba4268996d4357d8bdd75af6340fa22943a9d54e765269959",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "0f0967c02535eb85c0a521b48f72e1905968d6a7495cae49d5ea7b6c8c2adc47": {
+      "url": null,
+      "bytes": 25255383,
+      "lines": 19638,
+      "gzip_bytes": null,
+      "cutId": "907ecd9518c9fde93c60712530c0feb510f4fa72bfd7e2cc5ade6325091c6d9d",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

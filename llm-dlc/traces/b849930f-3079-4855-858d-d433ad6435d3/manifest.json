@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-26T20:45:12Z",
-  "duration_seconds": 158617,
+  "ended": "2026-12-26T21:53:15Z",
+  "duration_seconds": 162700,
   "stats": {
     "turns": 25,
-    "api_calls": 892,
-    "tool_calls": 1322,
-    "tool_errors": 62,
+    "api_calls": 918,
+    "tool_calls": 1356,
+    "tool_errors": 63,
     "compactions": 7,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 8300793,
-      "output_tokens": 1103740,
-      "cache_read_input_tokens": 242926549,
+      "input_tokens": 8832851,
+      "output_tokens": 1125900,
+      "cache_read_input_tokens": 253010678,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 701,
-    "Read": 448,
-    "Write": 66,
+    "Bash": 726,
+    "Read": 452,
+    "Write": 67,
     "Edit": 43,
-    "update_steps": 34,
-    "manage_task": 27,
+    "update_steps": 37,
+    "manage_task": 28,
     "schedule": 3
   },
   "files_touched": [
@@ -74,6 +74,7 @@
     "~/.cache/in-the-loop/sh-r/sha-10-report.md",
     "~/.cache/in-the-loop/sh-r/sha-11-report.md",
     "~/.cache/in-the-loop/sh-r/sha-12-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-13-report.md",
     "~/.cache/in-the-loop/sh-r/sha-2-report.md",
     "~/.cache/in-the-loop/sh-r/sha-3-report.md",
     "~/.cache/in-the-loop/sh-r/sha-4-report.md",
@@ -198,24 +199,24 @@
     {
       "index": 7,
       "started": "2026-12-26T15:23:40Z",
-      "ended": "2026-12-26T20:45:12Z",
+      "ended": "2026-12-26T21:53:15Z",
       "turns": 4,
-      "api_calls": 77,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 798974,
-        "output_tokens": 104001,
-        "cache_read_input_tokens": 16073774,
+        "input_tokens": 1331032,
+        "output_tokens": 126161,
+        "cache_read_input_tokens": 26157903,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 376635
+      "peak_context_tokens": 443403
     }
   ],
   "log": {
-    "sha256": "5c93bd74e948dfe0704b9ff14f9217e1a1e0b2d48686f1bf9c8a02886ec898d6",
-    "bytes": 9433279,
-    "lines": 2458,
+    "sha256": "934cefe48a1b8f7cf10e5e1b7caa109bfcd70eab388be8ad75fe53846ca08765",
+    "bytes": 9596567,
+    "lines": 2528,
     "gzip_bytes": null,
-    "cutId": "225326974c5a41ba815daddd283c75bd3730b381f3592a0f056e13865bc3882e",
+    "cutId": "dc514d9ba70ab446e4bf45ddf0b3b0daf0b77fcf097562c64ff65bec561827b2",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -596,6 +597,14 @@
       "summary": "Say how to read work under a blanket approval for Pairs",
       "body": "The user plans a blanket approval, under which main:18 can hand out work that the user hasn't read. Such a message will have a header of its own. The section on Pairs messages in CLAUDE.md now has a point for it: the text is main:18's own and an ordinary assignment, never a decision of the user. If the next step depends on something the user is said to have decided, the agent leaves that step and asks. The two points after it have new numbers.\n\nThe user asked for this change and agreed to it. The text is byte for byte the section proposed for it (SHA-256 9102b1f06a81). The blanket approval itself doesn't exist yet, and nothing was installed or switched on. Verified by a comparison with the proposed file, the link check and the quick tests (11 of 11).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5c93bd74e948dfe0704b9ff14f9217e1a1e0b2d48686f1bf9c8a02886ec898d6"
+    },
+    {
+      "change_id": "kzrxsmnqtrvzvrsnypllstplztkxmmlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 0 of the older proofs on ffe23750de76 (verification pending)",
+      "body": "VF-055: rows 197,312,313 of older-example-proofs run on ffe23750de76185b22dee0ae4c3c1d71dee4c82e, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-197-ed3f7f70 20261223-225600-older-example-proofs-312-b4aa2fec 20261223-225600-older-example-proofs-313-b59148fa\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "934cefe48a1b8f7cf10e5e1b7caa109bfcd70eab388be8ad75fe53846ca08765"
     }
   ],
   "logs": {
@@ -902,6 +911,15 @@
       "lines": 2458,
       "gzip_bytes": null,
       "cutId": "225326974c5a41ba815daddd283c75bd3730b381f3592a0f056e13865bc3882e",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "934cefe48a1b8f7cf10e5e1b7caa109bfcd70eab388be8ad75fe53846ca08765": {
+      "url": null,
+      "bytes": 9596567,
+      "lines": 2528,
+      "gzip_bytes": null,
+      "cutId": "dc514d9ba70ab446e4bf45ddf0b3b0daf0b77fcf097562c64ff65bec561827b2",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }
