@@ -25,11 +25,34 @@
     {
       "selector": "llm-dlc/tools/test_writer_unblock.py::WriterUnblock.test_a_commit_archives_the_run_records_of_its_workspace",
       "claim": "Both writer and plain commit routes add restricted records to the local archive.",
-      "control": "Write another version between routes and check that both versions remain."
+      "control": "Write another version between routes and check that both versions remain.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#the-slower-tests"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_both_ways_to_commit_archive_the_run_records_of_their_workspace",
+      "strategy": "unit",
+      "claim": "After either way to commit the archive holds each version of the workspace's run records, with restricted access.",
+      "control": "Without the seal both commits still succeed and the archive lacks the last version. Another workspace's records stay out.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/escape-c-results.md#run-records-after-a-commit"
+      }
     }
   ],
   "gap": "A local fixture cannot detect later drift in a running installation.",
   "owner": "Archive maintainer",
-  "next": "Compare expected and sealed run-record counts by workspace after commits.",
-  "settledBy": "An omitted effect is reported independently of commit success."
+  "next": "Compare expected and sealed run-record counts by workspace after commits, from approved totals only.",
+  "settledBy": "An omitted effect is reported independently of commit success.",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "Without the seal in one route, that route's version is missing in the archive.",
+    "fixed": "Both versions are in the archive.",
+    "evidence": "llm-dlc/loops/escape-c-results.md#run-records-after-a-commit"
+  },
+  "related": [
+    "esc-a8a693e313334bb392629ea3e65f8a2e"
+  ]
 }

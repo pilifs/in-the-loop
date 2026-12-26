@@ -34,10 +34,30 @@
     {
       "selector": "llm-dlc/tools/test_writer_recovery.py::CutOff.test_recovery_leaves_the_locks_of_other_processes_alone",
       "claim": "A second Git process retains its pre-existing or different-value lock.",
-      "control": "The interrupted step's own empty journal lock can be removed."
+      "control": "The interrupted step's own empty journal lock can be removed.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#the-slower-tests"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_recovery.py::WhoseLock.test_a_lock_of_the_step_goes_only_if_it_came_later_with_what_the_step_writes",
+      "strategy": "unit",
+      "claim": "Of the locks on the step's own refs only later ones go that hold nothing or a start of what the step writes. The one exception is an empty lock on the name of the step's own attempt, which goes even if it was there before.",
+      "control": "Nine of 32 combinations of time, kind of change and content go, and 23 stay.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#locks-of-an-interrupted-step"
+      }
     }
   ],
-  "gap": "An identical value or empty lock created after the saved step cannot prove ownership.",
-  "next": "Keep the writer lock mandatory for writer refs and test a same-value race.",
-  "settledBy": "Recovery can distinguish the creating step or refuses ambiguous ownership."
+  "gap": "An identical value or empty lock created after the saved step cannot prove ownership. An empty lock on the step's own ended/ name goes even if it was there before.",
+  "next": "Keep the writer lock mandatory for writer refs. The quick test shows that a later lock with the same value goes.",
+  "settledBy": "Recovery can distinguish the creating step or refuses ambiguous ownership.",
+  "differential": {
+    "kind": "historical",
+    "failure": "4b3471dbc27a removes locks from before the step and locks with another value.",
+    "fixed": "41f78c9eea45 removes the nine that the step can have left.",
+    "evidence": "llm-dlc/loops/escape-c-results.md#locks-of-an-interrupted-step"
+  }
 }

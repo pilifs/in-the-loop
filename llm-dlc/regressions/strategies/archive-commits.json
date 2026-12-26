@@ -27,6 +27,15 @@
       "reason": "Only a local archive read shows both records, their access class and preservation of the first version.",
       "alternative": "llm-dlc/tools/test_artifacts.py::Transcripts.test_a_workspaces_run_records_are_sealed_file_by_file_as_they_grow_and_a_tests_folder_is_not",
       "shrink": "After extracting the owed effect, keep one local readback per route and monitor live drift independently."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Both routes archive their own workspace's records. A commit without that succeeds all the same.",
+      "tests": [
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_both_ways_to_commit_archive_the_run_records_of_their_workspace"
+      ],
+      "reason": "The archive and its reading are real. The commit around it is a stand-in, so only the slower test shows both routes in a repository.",
+      "alternative": "llm-dlc/tools/test_writer_unblock.py::WriterUnblock.test_a_commit_archives_the_run_records_of_its_workspace"
     }
   ]
 }

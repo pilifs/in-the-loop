@@ -1,6 +1,8 @@
+import builtins
 import contextlib
 import fcntl
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -498,6 +500,93 @@ class CutOff(unittest.TestCase):
             self.authority.set_mode("paused")
         self.assertEqual(self.authority.ref(JOURNAL), journal)
         self.assertTrue(step.exists())
+
+
+class Unmoved(Authority):
+    """The real writer in a folder without a repository. Its Git gets as far as its lock files and is killed before it moves a ref."""
+
+    def __init__(self, folder, refs, locks=()):
+        self.root, self.directory, self.refs, self.locks = folder, folder / ".git/itl-writer-v1", refs, locks
+
+    def command(self, *args, data=None, **options):
+        if args[0] == "update-ref":
+            for lock, text in self.locks:
+                lock.write_text(text)
+            raise Killed
+        found = [self.refs.get(name, name + " missing") for name in (data or b"").decode().split()]
+        return SimpleNamespace(returncode=int(not data), stdout="".join(line + "\n" for line in found).encode())
+
+
+class WhoseLock(unittest.TestCase):
+    """Which lock files recovery removes. No process starts, so this runs with every change. CutOff has it with real Git processes."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(commit_writer, "LEFT_OVER", 0))
+
+    def lock(self, name, text=None):
+        """The lock file of a ref, held with TEXT in it by somebody else."""
+        lock = self.root / ".git" / (name + ".lock")
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        if text is not None:
+            lock.write_text(text)
+        return lock
+
+    def cut_off(self, lines, refs, locks=()):
+        """A step is saved and Git is killed with LOCKS on disk. The next holder of the writer's lock settles that."""
+        with self.assertRaises(Killed), (writer := Unmoved(self.root, refs, locks)).lock():
+            writer.transaction(lines)
+        with contextlib.redirect_stderr(io.StringIO()) as said, (writer := Unmoved(self.root, refs)).lock():
+            self.assertFalse((writer.directory / commit_writer.STEP).exists(), "the step is still open")
+        self.assertIn("cleared a step that was cut off", said.getvalue())
+        return writer
+
+    # guards: esc-e21f4734a61844df8f54c234d8faa9bb
+    def test_a_lock_of_the_step_goes_only_if_it_came_later_with_what_the_step_writes(self):
+        old, new = "1" * 40, "2" * 40
+        value = {"update": new, "create": new, "verify": old, "absent": "0" * 40}
+        # Git writes the new value of a ref into its lock, and nothing if it only checks the ref. Another process can take a lock with
+        # the same in it after the step was saved. Nothing tells those apart, so they go: only the writer's lock keeps others away
+        # from these refs. An empty lock on the name of the step's own attempt goes in any case, because old code left such locks.
+        goes = {("later", kind, text) for kind in ("update", "create") for text in ("empty", "half", "own")}
+        goes |= {("later", "verify", "empty"), ("later", "absent", "empty"), ("before", "absent", "empty")}
+        lines, refs, during, locks = [], {}, [], {}
+        for at in itertools.product(("before", "later"), value, ("empty", "half", "own", "other")):
+            when, kind, text = at
+            text = {"empty": "", "half": value[kind][:9], "own": value[kind] + "\n", "other": "3" * 40 + "\n"}[text]
+            name = (landing_record.ENDED if kind == "absent" else commit_writer.PREFIX + "made-up/") + commit_writer.key(at)
+            if kind in ("update", "verify"):
+                refs[name] = old
+            lines.append(f"{'verify' if kind == 'absent' else kind} {name} {value[kind]}" + f" {old}" * (kind == "update"))
+            locks[at] = self.lock(name, text if when == "before" else None)
+            if when == "later":
+                during.append((locks[at], text))
+        self.cut_off(lines, refs, during)
+        self.assertEqual({at for at, lock in locks.items() if not lock.exists()}, goes)
+
+    # guards: esc-2c21deb4aef149f49880f2d4f1688c79
+    def test_a_lock_that_the_step_does_not_name_is_not_even_opened(self):
+        old, new = "1" * 40, "2" * 40
+        step = commit_writer.LINE, landing_record.ENDED + commit_writer.key("own")
+        others = [landing_record.ENDED + commit_writer.key("living"), landing_record.ENDED + commit_writer.key("unreadable"),
+                  commit_writer.LINE + "-2", JOURNAL, "refs/heads/main", "index"]
+        locks = {lock: lock.stat() for lock in (self.lock(name, "") for name in others)}
+        self.lock(others[1]).chmod(0)
+        own = [(self.lock(name), "") for name in step]
+        looked = []
+
+        def noted(real):
+            return lambda path, *rest, **how: looked.append(str(path)) or real(path, *rest, **how)
+
+        with contextlib.ExitStack() as watched:
+            for module in (os, io, builtins):  # Path.open and read_bytes go through io
+                watched.enter_context(mock.patch.object(module, "open", noted(module.open)))
+            writer = self.cut_off([f"update {step[0]} {new} {old}", f"verify {step[1]} {'0' * 40}"], {step[0]: old}, own)
+            self.assertEqual(writer.record.tend(), 0)  # the maintenance service swept here too
+        self.assertEqual([lock for lock, _ in own if lock.exists()], [])
+        self.assertEqual({str(lock) for lock, _ in own} & set(looked), {str(lock) for lock, _ in own})
+        self.assertEqual({str(lock) for lock in locks} & set(looked), set())
+        self.assertEqual({lock: lock.stat().st_ino for lock in locks}, {lock: at.st_ino for lock, at in locks.items()})
 
 
 class Recovery(unittest.TestCase):

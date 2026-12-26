@@ -1,0 +1,59 @@
+{
+  "id": "esc-c37a65f2dd2344a8874b0fcc7f3b945e",
+  "vf": "VF-156",
+  "date": "2026-12-24",
+  "stage": "review",
+  "classification": "pre-existing",
+  "head": "28e42c52e51ce7e018b35cc48c9f8f82ac3c819f",
+  "originalRun": "unknown",
+  "fix": "8133a1d7b02c9d379a51ece27b1a35e61a4eaf84",
+  "component": "writer commits",
+  "paths": [
+    "factory/landing/writer_commit.py"
+  ],
+  "strategy": "merge-commits",
+  "evidence": "verification/findings.md#vf-156",
+  "miss": "missing scenario",
+  "detectingRun": "independent review of the monitor fixes",
+  "symptom": "In a merge in progress, commit --only committed one end of a moved file and left the other one out.",
+  "expected": "Both ends are committed together, or both are held back and named.",
+  "invariant": "A commit beside a merge never splits a move.",
+  "cause": "the two ends of a move handled as two files",
+  "whyMissed": "No test moved a file in a merge in progress.",
+  "lesson": "Try a move in both directions, with either end named and with both.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::BesideAMerge.test_the_two_ends_of_a_move_are_committed_together_or_held_back_together",
+      "strategy": "unit",
+      "claim": "Both ends are held back and named, unless the move stands alone and both are named.",
+      "control": "A move that stands alone is committed whole. The whole merge then equals the files on disk.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#moves-and-deletions-beside-a-merge"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_merges.py::Merges.test_only_beside_a_merge_keeps_both_ends_of_a_move_for_the_whole_merge",
+      "strategy": "local jj",
+      "claim": "The first commit, the held names, the merge's tree and the files on disk in a real repository.",
+      "control": "An unrelated new file is committed in the same step.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#the-slower-tests"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "192166b0c5d4 and f67d8ea24631 split all four moves.",
+    "fixed": "8133a1d7b02c holds or commits both ends in all twelve cases.",
+    "evidence": "llm-dlc/loops/escape-c-results.md#moves-and-deletions-beside-a-merge"
+  },
+  "related": [
+    "esc-e9f8d1664136489a9c6d46f1d4f4a611"
+  ],
+  "gap": "The quick test answers for jj itself. The slower test with a real repository has not run on this revision.",
+  "owner": "Writer commit maintainer",
+  "next": "Run the slower test at the user's next integrated run. Compare jj's pairs again after an update of jj.",
+  "settledBy": "The slower test passes on the integrated line."
+}

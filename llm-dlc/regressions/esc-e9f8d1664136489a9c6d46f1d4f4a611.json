@@ -1,0 +1,59 @@
+{
+  "id": "esc-e9f8d1664136489a9c6d46f1d4f4a611",
+  "vf": "VF-156",
+  "date": "2026-12-24",
+  "stage": "review",
+  "classification": "pre-existing",
+  "head": "28e42c52e51ce7e018b35cc48c9f8f82ac3c819f",
+  "originalRun": "unknown",
+  "fix": "8133a1d7b02c9d379a51ece27b1a35e61a4eaf84",
+  "component": "writer commits",
+  "paths": [
+    "factory/landing/writer_commit.py"
+  ],
+  "strategy": "merge-commits",
+  "evidence": "verification/findings.md#vf-156",
+  "miss": "missing scenario",
+  "detectingRun": "the author's reproduction of VF-156, and its review for a copied file",
+  "symptom": "A file that was deleted after its copy had been committed came back with the commit of the whole merge.",
+  "expected": "The deletion is committed with the merge, or held back and named.",
+  "invariant": "The commit of a whole merge holds exactly the files on disk.",
+  "cause": "the diff's list of names taken as complete",
+  "whyMissed": "No test deleted a file whose text was already committed under another name.",
+  "lesson": "Compare the files of the result with those of its parents. A diff that pairs moved files can leave a deletion out.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::BesideAMerge.test_a_file_deleted_after_its_copy_was_committed_does_not_come_back",
+      "strategy": "unit",
+      "claim": "A deletion that jj doesn't name is held back and named, and the whole merge commits it.",
+      "control": "The copy alone is committed first and leaves its original.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#moves-and-deletions-beside-a-merge"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_merges.py::Merges.test_a_copy_beside_a_merge_is_a_file_of_its_own_and_its_original_can_still_be_deleted",
+      "strategy": "local jj",
+      "claim": "The old file is neither in the merge's tree nor on disk in a real repository.",
+      "control": "The copy is committed as a file of its own.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#the-slower-tests"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "192166b0c5d4 and f67d8ea24631 name no deletion, so the old file stays in the merge.",
+    "fixed": "8133a1d7b02c names it and commits it with the merge.",
+    "evidence": "llm-dlc/loops/escape-c-results.md#moves-and-deletions-beside-a-merge"
+  },
+  "related": [
+    "esc-c37a65f2dd2344a8874b0fcc7f3b945e"
+  ],
+  "gap": "The quick test answers for jj itself. The slower test with a real repository has not run on this revision.",
+  "owner": "Writer commit maintainer",
+  "next": "Run the slower test at the user's next integrated run. Compare jj's pairs again after an update of jj.",
+  "settledBy": "The slower test passes on the integrated line."
+}

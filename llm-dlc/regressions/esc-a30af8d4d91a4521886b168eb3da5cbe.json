@@ -1,0 +1,56 @@
+{
+  "id": "esc-a30af8d4d91a4521886b168eb3da5cbe",
+  "vf": "VF-142",
+  "date": "2026-12-23",
+  "stage": "use",
+  "classification": "escape",
+  "head": "unknown",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "fix": "1475e1baa1ce4d0af2d7b62f230ba949c4b8bd12",
+  "component": "writer ledger",
+  "paths": [
+    "factory/landing/writer_ledger.py"
+  ],
+  "strategy": "ledger-copy",
+  "evidence": "verification/findings.md#vf-142",
+  "symptom": "The service that copied the ledger lost its own locks on it. Another process could then delete the write-ahead log in use. The damage of 21 and 22 December fits this, but its cause can't be proven.",
+  "expected": "A copy changes nothing for whoever has the ledger open.",
+  "invariant": "Reading a ledger never releases a lock on it.",
+  "cause": "file closed in the process that holds its locks",
+  "miss": "missing scenario",
+  "whyMissed": "No test had a second process use the ledger after a copy.",
+  "lesson": "Ask from a second process whether a lock still holds. The process that holds it can't tell.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_commit_writer.py::Deliveries.test_a_copy_of_the_ledger_drops_none_of_its_locks",
+      "strategy": "local process",
+      "claim": "During and after a copy a second process can neither take the ledger over nor write into an open change.",
+      "control": "It can write once the change is over, and take over once the ledger is closed.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#copy-of-the-ledger"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_commit_writer.py::Deliveries.test_a_copy_of_the_ledger_leaves_it_in_use_here",
+      "strategy": "local process",
+      "claim": "The write-ahead log of the real ledger survives another process that opens and closes it.",
+      "control": "The copy holds the ledger's last position.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-c-results.md#the-slower-tests"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "aa3b502e79c0 lets the second process take the ledger over during the copy.",
+    "fixed": "1475e1baa1ce refuses it until the ledger is closed.",
+    "evidence": "llm-dlc/loops/escape-c-results.md#copy-of-the-ledger"
+  },
+  "gap": "What damaged the live ledger on 21 and 22 December isn't known for certain.",
+  "owner": "Writer ledger maintainer",
+  "next": "If a ledger is damaged again, keep it and compare it with VF-142 before repairing it.",
+  "settledBy": "No proof is possible for the past cases. A new case would show whether this was the only cause."
+}

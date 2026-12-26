@@ -1,0 +1,30 @@
+{
+  "id": "ledger-copy",
+  "behavior": "What does a copy of the ledger do to the locks on it?",
+  "paths": [
+    "factory/landing/writer_ledger.py"
+  ],
+  "blocker": "Locks belong to the kernel and to a process. No saved input can hold them.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "A second process stays locked out during and after a copy, and gets in once the ledger is closed.",
+      "tests": [
+        "llm-dlc/tools/test_commit_writer.py::Deliveries.test_a_copy_of_the_ledger_drops_none_of_its_locks"
+      ],
+      "reason": "Only a second process can see whether the first one still has its locks.",
+      "alternative": "llm-dlc/tools/test_commit_writer.py::Deliveries.test_a_copy_of_the_ledger_leaves_it_in_use_here",
+      "shrink": "It needs one process and one small database."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The write-ahead log of the real ledger survives another process that opens and closes it.",
+      "tests": [
+        "llm-dlc/tools/test_commit_writer.py::Deliveries.test_a_copy_of_the_ledger_leaves_it_in_use_here"
+      ],
+      "reason": "It shows the damage itself and not only the lock.",
+      "alternative": "llm-dlc/tools/test_commit_writer.py::Deliveries.test_a_copy_of_the_ledger_drops_none_of_its_locks",
+      "shrink": "The quick test asks for the lock alone. Keep this one for the real ledger."
+    }
+  ]
+}

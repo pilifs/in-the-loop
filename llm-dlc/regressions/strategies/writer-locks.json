@@ -45,6 +45,24 @@
       "reason": "A simulated scan cannot show whether cleanup opened or removed a foreign lock.",
       "alternative": "llm-dlc/tools/test_writer_recovery.py::CutOff.test_a_landing_clears_what_old_code_left_on_the_name_of_its_own_attempt",
       "shrink": "Use the step's ref list to bound the scan. A same-value lock on an owned ref still requires writer exclusion."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Of the locks on the step's own refs, remove only later ones that hold nothing or a start of what the step writes, and an empty one on the name of its own attempt.",
+      "tests": [
+        "llm-dlc/tools/test_writer_recovery.py::WhoseLock.test_a_lock_of_the_step_goes_only_if_it_came_later_with_what_the_step_writes"
+      ],
+      "reason": "Every combination of time, kind of change and content has its answer in the test. The real writer saves and settles the step. No Git runs, so it can't show that another process still commits.",
+      "alternative": "llm-dlc/tools/test_writer_recovery.py::CutOff.test_recovery_leaves_the_locks_of_other_processes_alone"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Never open a lock that the step doesn't name.",
+      "tests": [
+        "llm-dlc/tools/test_writer_recovery.py::WhoseLock.test_a_lock_that_the_step_does_not_name_is_not_even_opened"
+      ],
+      "reason": "It lists every file that recovery and maintenance open. A lock here is only a file, not a process at work.",
+      "alternative": "llm-dlc/tools/test_writer_recovery.py::CutOff.test_a_landing_leaves_the_locks_of_other_attempts_alone"
     }
   ]
 }
