@@ -40,5 +40,19 @@
       }
     }
   ],
-  "next": "Check the same guard whenever this behavior changes."
+  "next": "Check the same guard whenever this behavior changes.",
+  "differential": {
+    "kind": "historical",
+    "failure": "1244d48c3109 returned no call count for the committing turn from the interrupted checkout.",
+    "fixed": "225746ee2c6d identified the one-call turn and its receipt from both checkouts in both orders.",
+    "evidence": "llm-dlc/loops/age-7-results.md#committing-turn"
+  },
+  "sightings": [
+    {
+      "run": "VF-154 check of the faster write path with review edits",
+      "stage": "use",
+      "head": "unknown",
+      "evidence": "llm-dlc/loops/age-7-results.md#first-observation"
+    }
+  ]
 }

@@ -905,6 +905,7 @@ keys = {{ commit = "label" }}
     assert!(!shown.contains("itl why --help"), "{shown}");
 }
 
+// guards: esc-e5515bfbb4874edd8309c3e3582822f5
 #[test]
 fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
@@ -940,8 +941,13 @@ fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it
     assert!(!why().contains("tool call pending"));
     hook(&foreign, "Stop");
     assert!(!why().contains("itl events inspect"));
+    let unrelated = machine.json(&reader, &["why", &commit, "--json=v2"]);
+    assert_eq!(unrelated["calls"].as_array().unwrap().len(), 1);
+    assert_eq!(unrelated["calls"][0]["state"], "unresolved");
+    assert!(unrelated["calls"][0].get("journal").is_none());
     hook(&producer, "PreToolUse");
-    let queue = PathBuf::from(machine.read(&producer, &["path"]).trim()).join("queue");
+    let journal = PathBuf::from(machine.read(&producer, &["path"]).trim());
+    let queue = journal.join("queue");
     let before = machine.files(&queue);
     assert_eq!(before.len(), 1);
     let waiting = why();
@@ -951,7 +957,11 @@ fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it
     let first = live();
     fs::write(&saved, &first).unwrap();
     let report: Value = serde_json::from_str(&first).unwrap();
+    assert_eq!(report["calls"].as_array().unwrap().len(), 1);
     assert_eq!(report["calls"][0]["state"], "pending", "{report}");
+    assert_eq!(report["calls"][0]["journal"], journal.file_name().unwrap().to_str().unwrap());
+    assert!(report["calls"][0]["id"].is_string());
+    assert_eq!(report["calls"][0]["id"], unrelated["calls"][0]["id"]);
     assert_eq!(report["coverage"]["freshness"], "incomplete");
     assert_eq!(live(), first);
     assert_eq!(machine.files(&queue), before);
@@ -961,6 +971,7 @@ fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it
     let recorded: Value = serde_json::from_str(&live()).unwrap();
     assert_eq!(recorded["calls"].as_array().unwrap().len(), 1);
     assert_eq!(recorded["calls"][0]["state"], "recorded", "{recorded}");
+    assert_eq!(recorded["calls"][0]["id"], report["calls"][0]["id"]);
     assert_eq!(recorded["calls"][0]["journal"], report["calls"][0]["journal"]);
     // Advance the shared journal too. The saved observation stays provisional.
     let later = json!({"id":"unrelated", "by":actor,"changes":[{"put":{"name":"later","value":true,"expect":0}}]});

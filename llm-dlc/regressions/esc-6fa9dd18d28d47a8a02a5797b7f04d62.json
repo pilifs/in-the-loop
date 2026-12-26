@@ -44,7 +44,14 @@
     {
       "run": "count-only backup comparison",
       "stage": "review",
-      "evidence": "llm-dlc/loops/age-7-results.md#backup-prefix"
+      "evidence": "llm-dlc/loops/age-7-results.md#backup-prefix",
+      "head": "6434719c47121f2c2894d6c39ddc014604b916f7"
     }
-  ]
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "The comparisons in 61bfa4b848a5 and 6434719c4712 accepted a changed prefix of equal or greater length.",
+    "fixed": "8f3a94725f56 accepted only the append. The current saver retained that archive on both disks after both replacements.",
+    "evidence": "llm-dlc/loops/age-7-results.md#backup-prefix"
+  }
 }

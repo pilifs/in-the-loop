@@ -1,0 +1,64 @@
+{
+  "id": "esc-847a50f0cd5d484cba3e21677b4e5454",
+  "vf": "VF-154",
+  "strategy": "shared-landing",
+  "date": "2026-12-24",
+  "classification": "escape",
+  "stage": "use",
+  "component": "A landing known only to shared history",
+  "paths": [
+    "engine/cli/src/report.rs",
+    "engine/cli/src/provenance/live.rs"
+  ],
+  "head": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "submitted": "7d7f7b3682d75bfd696df518147ef28aff823573",
+  "integrated": "6f9a7c2a5a7767bb08aa587be341d885b8479046",
+  "firstFailure": "61bfa4b848a5a297e548b20132dfaa94d7e08121",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/age-7-results.md#first-observation",
+  "fix": "f885426614c776ec4a8b1a3b9651c39572ba062d",
+  "originalRun": "unknown",
+  "detectingRun": "VF-154 point 1",
+  "expected": "A full commit ID found only in shared history returns its landing and preparation with explicit unknown Git facts.",
+  "symptom": "The command stopped at a missing Git object before checking the recorded landing.",
+  "evidence": "llm-dlc/loops/age-7-results.md#shared-landing",
+  "invariant": "A full commit ID found only in shared history returns its landing and preparation with explicit unknown Git facts.",
+  "cause": "The reader used success in Git or local history as a prerequisite for searching shared records.",
+  "miss": "missing scenario",
+  "whyMissed": "A landing also present in the local repository never reaches this fallback.",
+  "lesson": "Create a landing for an ID that never existed locally and pair it with an unrelated ID of the same length.",
+  "guards": [
+    {
+      "selector": "engine/cli/tests/work.rs::why_can_find_a_full_commit_only_the_shared_journal_knows",
+      "strategy": "tool",
+      "claim": "A full commit ID found only in shared history returns its landing and preparation with explicit unknown Git facts.",
+      "control": "Another full ID and an abbreviation both fail. For the known ID Git is null and the gap names that object.",
+      "reason": "Replaying a resolved ID would skip the CLI lookup that decides whether a missing Git object allows a shared search.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/age-7-results.md#shared-landing"
+      }
+    }
+  ],
+  "next": "Check the same guard whenever this behavior changes.",
+  "differential": {
+    "kind": "historical",
+    "failure": "471939673256 exited with unavailable Git history for the known landing.",
+    "fixed": "f885426614c7 returned the preparation, landing and explicit Git gap. f3771e5d6f59 also preserved a local storage error.",
+    "evidence": "llm-dlc/loops/age-7-results.md#shared-landing"
+  },
+  "sightings": [
+    {
+      "run": "VF-154 check of the faster write path with review edits",
+      "stage": "use",
+      "head": "unknown",
+      "evidence": "llm-dlc/loops/age-7-results.md#first-observation"
+    },
+    {
+      "run": "VF-154 reproduction before the reader fix",
+      "stage": "use",
+      "head": "4719396732561a945bed2676fbea0bab0e2744fc",
+      "evidence": "llm-dlc/loops/age-7-results.md#shared-landing"
+    }
+  ]
+}

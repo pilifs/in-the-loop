@@ -1,0 +1,21 @@
+{
+  "id": "shared-landing",
+  "behavior": "A landing known only to shared history",
+  "paths": [
+    "engine/cli/src/report.rs",
+    "engine/cli/src/provenance/live.rs"
+  ],
+  "blocker": "Replaying a resolved ID would skip the CLI lookup that decides whether a missing Git object allows a shared search.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "A full commit ID found only in shared history returns its landing and preparation with explicit unknown Git facts.",
+      "tests": [
+        "engine/cli/tests/work.rs::why_can_find_a_full_commit_only_the_shared_journal_knows"
+      ],
+      "reason": "Replaying a resolved ID would skip the CLI lookup that decides whether a missing Git object allows a shared search.",
+      "alternative": "engine/cli/tests/agents.rs::a_commit_and_a_session_show_what_the_shared_journal_has_of_them",
+      "shrink": "Use an empty Git repository, two linked events and invented full IDs."
+    }
+  ]
+}
