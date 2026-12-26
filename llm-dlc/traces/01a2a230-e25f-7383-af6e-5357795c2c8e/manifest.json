@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-26T01:51:10.743Z",
-  "duration_seconds": 232370,
+  "ended": "2026-12-26T19:24:32.454Z",
+  "duration_seconds": 295572,
   "stats": {
-    "turns": 33,
-    "api_calls": 5475,
-    "tool_calls": 11345,
-    "tool_errors": 135,
+    "turns": 36,
+    "api_calls": 5589,
+    "tool_calls": 11570,
+    "tool_errors": 141,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6215266,
-      "output_tokens": 1709595,
-      "cache_read_input_tokens": 1524923194,
+      "input_tokens": 6563426,
+      "output_tokens": 1751151,
+      "cache_read_input_tokens": 1560565743,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5544,
-    "exec": 5231,
-    "apply_patch": 367,
+    "Bash": 5636,
+    "exec": 5341,
+    "apply_patch": 388,
     "sleep": 184,
-    "send_message_to_user_async": 17,
+    "send_message_to_user_async": 19,
     "request_user_input_async": 1,
     "wait": 1
   },
@@ -264,6 +264,8 @@
     "~/code/in-the-loop-u33-keeper/factory/briefs/single_run.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/changes.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
+    "~/code/in-the-loop-u33-keeper/factory/landing/writer_workspace.py",
+    "~/code/in-the-loop-u33-keeper/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
@@ -276,6 +278,7 @@
     "~/code/in-the-loop-u33-keeper/lib/tools/escapes.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/guard_evidence.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/guard_links.py",
+    "~/code/in-the-loop-u33-keeper/lib/tools/guard_preview.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/run_evidence.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/test_claim_strategy.py",
@@ -298,11 +301,13 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c21deb4aef149f49880f2d4f1688c79.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c60a0a8b44a48a3b9e51688cbf40633.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5196154dd89346429300f361a72c796f.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5abb12dee55e42beb32f153f2d68ac4b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-b767c1ac7cb84d20b450e7cd94de767c.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-d5d46656954e4cd2b60c61a3ca3f258d.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
@@ -322,6 +327,8 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/upload-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/withdrawal.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/writer-locks.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/specification.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_guard_preview.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_review_phase.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_recovery.py",
@@ -489,24 +496,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-26T01:51:10.743Z",
-      "turns": 2,
-      "api_calls": 297,
+      "ended": "2026-12-26T19:24:32.454Z",
+      "turns": 5,
+      "api_calls": 411,
       "usage": {
-        "input_tokens": 261380,
-        "output_tokens": 77409,
-        "cache_read_input_tokens": 46087870,
+        "input_tokens": 609540,
+        "output_tokens": 118965,
+        "cache_read_input_tokens": 81730419,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 262922
+      "peak_context_tokens": 355817
     }
   ],
   "log": {
-    "sha256": "6e79fb5266041c1182c5d3f2417274337331e55176be92edb85ffa0cae0cb3b8",
-    "bytes": 52200987,
-    "lines": 44785,
+    "sha256": "2f534a3242375fca6b4e417975623cfc5b626096743888c72c47888f56227894",
+    "bytes": 53035950,
+    "lines": 45766,
     "gzip_bytes": null,
-    "cutId": "019b0f16cfebd26f467d9dd6c6a0a25ff00bca25b151c5aa74582d7fe76ab882",
+    "cutId": "3cafaa7acae7b69f35f019f933efb7b82c823157c8afae62ce33d4bc87369249",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1431,6 +1438,38 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "6e79fb5266041c1182c5d3f2417274337331e55176be92edb85ffa0cae0cb3b8"
+    },
+    {
+      "change_id": "pruptqtzqmzprvowqzylxqmwslplupqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report missing guard markers on the combined landing preview",
+      "body": "Check the proposed Git tree with the trusted guard reader before the final dry-run fence. Compare the records from each parent and the old line without executing candidate code. A stale attempt discards its advisory. A timeout, missing history or guard failure cannot refuse the landing. The two new fixtures failed on the original preview. Run 769b0330013041358abd6c38ef2fde1f passed 2,455 quick tests and 213 saved cases. Both named guards matched. No slower tests or live writer trial ran.",
+      "log_sha256": "f394dd04bb3746436f9c3097137540960658a0adbe66f3e0ad9a13be64931316"
+    },
+    {
+      "change_id": "wkzuoxwouswpwotwrzwnnlqypukzzotk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the combined guard check to the verified landing preview",
+      "body": "Record the fix for the missing-marker incident and its disposable preview control. Both linked guards matched on 9a5dea028fe7 and on quick series 9fd2549f7bb2456da4b7cf9535fa94f3, which passed 2,440 tests and 213 saved cases. Thirteen tests skipped. Slower checks and live writer trials were excluded.",
+      "log_sha256": "28f9df09fd363ac57651cca932f8420653bf9e26ae1e9a22c458c36fc5380ee6"
+    },
+    {
+      "change_id": "srnvskvvunopxrynotopvtpxlpkuqqyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound Git pack mappings and use writer scratch for guard previews",
+      "body": "Git children inherited the address-space limit and could not map a large pack. Append smaller mapping and cache settings for this reader alone. Use writer disk scratch when the shell supplies no suitable directory. Both new controls failed before either change and passed afterward. Quick run 2e67b3d1426647ae8f72f67d7afbc929 passed 2,278 tests and 213 saved cases. All writer exercises used made-up repositories.",
+      "log_sha256": "ee89ff03d59a2015d6fde9cf52eaf3e78ddf791f7733d8fe80899423588ee121"
+    },
+    {
+      "change_id": "zvnowponnrvzntxpsslrqkkpomkkrtpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both preview defects to the verified repair",
+      "body": "Record the correction and the exact guard results on e1675d0f340b. Series 22c809ead4f7419bb6563b5f4d914d94 passed 2,277 quick tests and 213 saved cases. Thirteen tests skipped. No slow test, live preview or landing ran.",
+      "log_sha256": "2f534a3242375fca6b4e417975623cfc5b626096743888c72c47888f56227894"
     }
   ],
   "logs": {
@@ -2385,6 +2424,42 @@
       "lines": 44785,
       "gzip_bytes": null,
       "cutId": "019b0f16cfebd26f467d9dd6c6a0a25ff00bca25b151c5aa74582d7fe76ab882",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "f394dd04bb3746436f9c3097137540960658a0adbe66f3e0ad9a13be64931316": {
+      "url": null,
+      "bytes": 52692143,
+      "lines": 45262,
+      "gzip_bytes": null,
+      "cutId": "fc607c74f511580cd059f297b2a1e3d953902a9854cf177517706ed8c1e915a8",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "28f9df09fd363ac57651cca932f8420653bf9e26ae1e9a22c458c36fc5380ee6": {
+      "url": null,
+      "bytes": 52739533,
+      "lines": 45336,
+      "gzip_bytes": null,
+      "cutId": "61d368aed6d4f1a3ded10dc21cecb92cc0c190dbb86655cff599e812c60236b0",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "ee89ff03d59a2015d6fde9cf52eaf3e78ddf791f7733d8fe80899423588ee121": {
+      "url": null,
+      "bytes": 52992255,
+      "lines": 45706,
+      "gzip_bytes": null,
+      "cutId": "21ca533052b6ffdc03d93078eb0e732c5f53a97979485c25a55b2d8848667b4e",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "2f534a3242375fca6b4e417975623cfc5b626096743888c72c47888f56227894": {
+      "url": null,
+      "bytes": 53035950,
+      "lines": 45766,
+      "gzip_bytes": null,
+      "cutId": "3cafaa7acae7b69f35f019f933efb7b82c823157c8afae62ce33d4bc87369249",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

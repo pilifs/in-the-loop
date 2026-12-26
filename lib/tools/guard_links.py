@@ -93,7 +93,7 @@ def demonstrated(guard):
             and ("digest" not in guard or proof.get("digest") == guard["digest"]))
 
 
-def inspect(root, rows, changed=(), inventory=None, scope=None):
+def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
     """Return resolved guards and metadata errors. Never import or run the selected tests."""
     import test_costs
     root = Path(root).resolve()
@@ -122,6 +122,8 @@ def inspect(root, rows, changed=(), inventory=None, scope=None):
                 links.append(dict(escape=key, selector=selector, demonstrated=demonstrated(guard), **facts))
             except (ValueError, OSError, SyntaxError, KeyError, TypeError, AttributeError) as error:
                 broken.add((key, selector))
+                if report is not None:
+                    report(key, selector, "unresolved guard")
                 errors.append(f"{key} {selector} · {error if type(error) is ValueError else type(error).__name__}")
     # A new marker on a test with no record must be visible too. Scan only changed test sources.
     for file in set(changed) - sources.keys():
@@ -138,6 +140,13 @@ def inspect(root, rows, changed=(), inventory=None, scope=None):
             marked = Counter({k: n for k, n in marked.items() if k in scope})
         if actual != wanted[file] or marked != Counter(key for key, _ in actual.elements()):
             errors.append(f"{file} · source guards and escape records disagree")
+            if report is not None:
+                for key, selector in wanted[file] - actual:
+                    report(key, selector, "missing marker")
+                for key, selector in actual - wanted[file]:
+                    report(key, selector, "unexpected marker")
+                for key in marked - Counter(k for k, _ in actual.elements()):
+                    report(key, file, "marker without a test")
             # An extra marker for this ID is ambiguous even when its expected selector resolved.
             extra = marked - Counter(key for key, _ in wanted[file].elements())
             broken.update(pair for pair in wanted[file] if actual[pair] != wanted[file][pair] or pair[0] in extra)
@@ -146,7 +155,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None):
     return links, errors
 
 
-def changes(old, row):
+def changes(old, row, *, report=None):
     """Reconcile each affected parent's obligations. Git retains the original discrimination evidence."""
     errors = []
     now = {g["selector"]: g for g in row.get("guards", [])}
@@ -161,22 +170,26 @@ def changes(old, row):
                     all(isinstance(row.get(k), str) and row[k].strip() for k in ("gap", "owner", "next", "settledBy"))):
                 continue
             errors.append(f"{key} · name a replacement or reopen the gap")
+            if report is not None:
+                report(old["id"], key, "missing replacement or gap")
         elif guard.get("digest") and guard["digest"] != new.get("digest"):
             previous = guard.get("demonstration")
             evidence = previous.get("evidence") if isinstance(previous, dict) else None
             if (not isinstance(new.get("reason"), str) or not new["reason"].strip() or not demonstrated(new)
                     or new["demonstration"]["evidence"] == evidence):
                 errors.append(f"{key} · changed replay needs a reason and fresh discrimination evidence")
+                if report is not None:
+                    report(old["id"], key, "changed replay needs evidence")
     return errors
 
 
-def validate(root, changed, parents):
-    """The shared preflight for factory change check and direct --changed runs, including dry runs."""
-    if not changed:
+def validate(root, changed, parents, *, previous=None, report=None):
+    """Check local edits or a disposable tree with immutable parent records supplied by the preview."""
+    if not changed and previous is None:
         return []
     root = Path(root).resolve()
     rows = escapes.records(root)
-    _, errors = inspect(root, rows, changed)
+    _, errors = inspect(root, rows, changed, report=report)
     import claim_strategy
     try:
         if claim_strategy.affected(root, changed):
@@ -184,7 +197,7 @@ def validate(root, changed, parents):
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         errors.append(f"test strategy · {exc}")
     files = [f for f in changed if Path(f).parent == Path(escapes.FOLDER) and f.endswith(".json")]
-    if files and parents:
+    if previous is None and files and parents:
         import subprocess
         import git_objects
         def jj(*args):
@@ -192,14 +205,18 @@ def validate(root, changed, parents):
         revisions = jj("log", "-r", "|".join(f"({p})" for p in parents), "--no-graph", "-T", 'commit_id ++ "\\n"')
         if revisions.returncode or not revisions.stdout.strip():
             raise ValueError("cannot resolve guard comparison parents")
-        current = {r["id"]: r for r in rows}
         with git_objects.offline():
             previous = git_objects.tree_files(root, jj, [(p, f) for p in revisions.stdout.split() for f in files])
+    if previous:
+        current = {r["id"]: r for r in rows}
         for (_, file), data in previous.items():
             if data is not None:
                 old = json.loads(data)
                 if old["id"] not in current:
                     errors.append(f"{file} · retain the record and reopen the gap")
+                    if report is not None:
+                        for selector in escapes.selectors(old) or [file]:
+                            report(old["id"], selector, "missing record")
                 else:
-                    errors.extend(changes(old, current[old["id"]]))
+                    errors.extend(changes(old, current[old["id"]], report=report))
     return errors

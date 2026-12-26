@@ -1,8 +1,40 @@
 {
   "id": "escape-follow-up",
   "behavior": "What still needs attention after the first report?",
-  "paths": ["factory/briefs/regression_record.py", "lib/tools/escapes.py", "lib/tools/guard_links.py", "factory/commands/tests.py"],
+  "paths": ["factory/briefs/regression_record.py", "lib/tools/escapes.py", "lib/tools/guard_links.py", "factory/commands/tests.py",
+            "factory/landing/writer_workspace.py", "lib/tools/guard_preview.py"],
   "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The guard reader can use Git under its address-space limit even for a larger pack.",
+      "tests": ["llm-dlc/tools/test_guard_preview.py::Preview.test_preview_reads_a_pack_bigger_than_the_git_address_space"],
+      "reason": "The object bytes alone cannot exercise a Git child's file mappings or inherited configuration.",
+      "alternative": "llm-dlc/tools/test_guard_preview.py::Preview.test_combined_tree_finds_seven_missing_markers_and_checks_both_parents",
+      "shrink": "Compare loose and packed copies of one invented tree with a smaller child limit. Keep the actual mapping and reads."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The writer selects and cleans up a disk directory across shell settings and reader failure.",
+      "tests": ["llm-dlc/tools/test_guard_preview.py::Preview.test_preview_uses_disk_scratch_even_from_a_bare_shell"],
+      "reason": "A saved advisory does not record the path given to the reader or whether it survived failure.",
+      "alternative": "llm-dlc/tools/test_guard_preview.py::Preview.test_stale_advice_is_discarded_and_an_unavailable_check_cannot_refuse",
+      "shrink": "Observe actual directory selection and cleanup with a stand-in subprocess in a temporary cache."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The trusted preview sees missing markers on the combined Git tree and missing replacements from either parent.",
+      "tests": ["llm-dlc/tools/test_guard_preview.py::Preview.test_combined_tree_finds_seven_missing_markers_and_checks_both_parents"],
+      "reason": "The transient merge disappears after preview. A saved decision cannot show which blobs were read or whether the candidate ran.",
+      "alternative": "replay:escape-review:made-up/missing-link",
+      "shrink": "Replay the obligation for a missing link. Keep object reads, source discovery and the isolated process in a disposable repository."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A retry discards stale advice and an unavailable guard check preserves a planned landing.",
+      "tests": ["llm-dlc/tools/test_guard_preview.py::Preview.test_stale_advice_is_discarded_and_an_unavailable_check_cannot_refuse"],
+      "reason": "The writer does not record the discarded attempt. Move the simulated line between the two reads.",
+      "alternative": "llm-dlc/tools/test_guard_preview.py::Preview.test_combined_tree_finds_seven_missing_markers_and_checks_both_parents"
+    },
     {
       "strategy": "replay",
       "claim": "A past demonstration is unusable while the guard itself is unlinked.",

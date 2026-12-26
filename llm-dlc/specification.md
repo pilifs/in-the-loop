@@ -656,6 +656,15 @@ A workspace needs one committed head, which can itself be a merge.
 It checks a legacy gzip log where it is. Only a real landing archives the log and queues its transfer.
 It exits 1 with the reason if the landing would be refused. Paused intake counts, and so does an owner, a selected head or a writer generation that changed during the checks.
 If the canonical line moves meanwhile, it tries again on the new tip, three times at most like a landing.
+
+A planned preview includes `guardAdvice` for its combined tree. The trusted reader inspects source and
+[escape records](regressions/README.md#link-a-guard) in a temporary directory. It never imports candidate
+modules. `state` is `clean`, `issues` or `unknown`. Each identified marker problem names the escape ID,
+selector and reason in `issues`. `history` is `checked` or `unknown` for comparison with the base and
+the candidate's parents. An unavailable or oversized input can leave the result unknown. Check missing
+markers and replacements with the owner before retrying. This advice runs only in the preview, has
+no effect on admission or the exit code and is discarded when the preview goes stale.
+
 The writer prepares a private merge against the canonical line, joining cut-only bindings even when text merged cleanly.
 If both sides sealed the same public bytes under two cut IDs, as happens to finished logs when the scanner changes, the line's binding stands.
 The same goes for the main and subagent logs that both manifests name as current, if nothing else about them differs.

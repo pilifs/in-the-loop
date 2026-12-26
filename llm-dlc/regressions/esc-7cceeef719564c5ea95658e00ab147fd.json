@@ -14,6 +14,8 @@
   "integrated": "cfb8c9d3baa97789d523df7f4ff54e9ef8518721",
   "landedAtDetection": "yes",
   "landingEvidence": "llm-dlc/loops/escape-a-results.md#the-first-shared-failure",
+  "fix": "9a5dea028fe7fb41bd679de2e7b41c08fa37fa92",
+  "confirmedBy": "llm-dlc/loops/escape-a-results.md#landing-preview",
   "symptom": "A quick check on the merged line stopped because six existing guard selectors had no corresponding source marker.",
   "evidence": "llm-dlc/loops/escape-a-results.md#the-first-shared-failure",
   "invariant": "The guard reader and the records on the proposed line must agree with its test sources.",
@@ -28,6 +30,15 @@
   ],
   "guards": [
     {
+      "selector": "llm-dlc/tools/test_guard_preview.py::Preview.test_combined_tree_finds_seven_missing_markers_and_checks_both_parents",
+      "claim": "The dry-run answer names the markers missing on the combined tree and observes both parents.",
+      "control": "Restoring all seven markers clears the warning while admission remains planned throughout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-a-results.md#landing-preview"
+      }
+    },
+    {
       "selector": "lib/tools/test_escapes.py::Escapes.test_each_guard_and_each_landing_fact_needs_its_own_current_evidence",
       "claim": "A missing marker on the combined tree is visible even when the only change is the reader.",
       "control": "With the marker restored the same preflight passes and both guards resolve.",
@@ -39,6 +50,6 @@
   ],
   "gap": "The individual marker repairs left the preview without an automatic comparison of the combined tree.",
   "owner": "AXE",
-  "next": "Give the writer owner the preview proposal. Keep any writer change separate pending approval.",
+  "next": "Use the preview's IDs and selectors to reconcile missing markers before landing.",
   "settledBy": "A disposable preview reports missing markers before landing, clears on restoration and changes no writer decision."
 }

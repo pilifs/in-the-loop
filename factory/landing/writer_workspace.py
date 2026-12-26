@@ -498,6 +498,20 @@ def _rehearse(services, authority, old, candidate, producer_root):
     return check.evaluate(request, authority.ancestor(candidate, old))["integrity"]
 
 
+def _guard_preview(root, old, candidate):
+    """Use the trusted reader in a bounded process. Its working directory never contains candidate code."""
+    import subprocess
+    import sys
+    from factory.base.places import scratch
+
+    reader = Path(__file__).resolve().parents[2] / "lib/tools/guard_preview.py"
+    with scratch("guard-preview-") as folder:
+        result = subprocess.run([sys.executable, "-I", "-B", str(reader), str(root.resolve()), folder, old, candidate],
+                                cwd=reader.parent, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=12, check=True)
+        return json.loads(result.stdout)
+
+
 def _movement(authority, old, incoming):
     """The writer checks forward ancestry first. Keep the second Git call off that path."""
     from factory.landing import landing
@@ -605,6 +619,11 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         if dry_run:
             try:
                 integrity = _rehearse(services, authority, old, candidate, folder)
+                try:
+                    advice = _guard_preview(root, old, candidate)
+                except (Exception, SystemExit):
+                    # Only the original admission checks can refuse a preview.
+                    advice = {"state": "unknown", "history": "unknown", "issues": []}
                 # A scan can outlast the selected head, owner or generation.
                 # Recheck before reporting success and retry a moving line.
                 check_owners(authority, old, candidate)
@@ -615,7 +634,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
                     result = {"state": "stale", "incoming": incoming, "expected": old, "observed": current}
                     continue
                 return {"state": "planned", "before": old, "incoming": incoming, "submission": submission,
-                        "integrity": integrity}
+                        "integrity": integrity, "guardAdvice": advice}
             finally:
                 if candidate != incoming:
                     abandon_candidate(root, candidate)
