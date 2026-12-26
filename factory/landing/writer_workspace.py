@@ -502,10 +502,10 @@ def _guard_preview(root, old, candidate):
     """Use the trusted reader in a bounded process. Its working directory never contains candidate code."""
     import subprocess
     import sys
-    import tempfile
+    from factory.base.places import scratch
 
     reader = Path(__file__).resolve().parents[2] / "lib/tools/guard_preview.py"
-    with tempfile.TemporaryDirectory(prefix="guard-preview-") as folder:
+    with scratch("guard-preview-") as folder:
         result = subprocess.run([sys.executable, "-I", "-B", str(reader), str(root.resolve()), folder, old, candidate],
                                 cwd=reader.parent, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, timeout=12, check=True)

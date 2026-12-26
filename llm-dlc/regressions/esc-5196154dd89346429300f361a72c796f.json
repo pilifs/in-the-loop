@@ -1,0 +1,37 @@
+{
+  "id": "esc-5196154dd89346429300f361a72c796f",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "guard preview",
+  "strategy": "escape-follow-up",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_guard_preview.py::Preview.test_preview_reads_a_pack_bigger_than_the_git_address_space",
+      "claim": "Packing the objects into a file larger than the Git address limit preserves the exact preview.",
+      "control": "The same tree is clean as loose objects. An existing Git configuration entry survives.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-a-results.md#packed-objects"
+      }
+    }
+  ],
+  "originalRun": "axe-3",
+  "detectingRun": "axe-3 review",
+  "head": "e0a2f5cd9f15e7db8edef50c62e0d6fe432bb703",
+  "submitted": "e0a2f5cd9f15e7db8edef50c62e0d6fe432bb703",
+  "firstFailure": "e0a2f5cd9f15e7db8edef50c62e0d6fe432bb703",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/escape-a-results.md#preview-review",
+  "evidence": "llm-dlc/loops/escape-a-results.md#packed-objects",
+  "miss": "missing scenario",
+  "paths": [
+    "lib/tools/guard_preview.py"
+  ],
+  "symptom": "Git inherited the guard reader's address-space cap and could not map a large pack. The advisory became unavailable.",
+  "invariant": "The bounded reader can inspect a pack larger than its address space.",
+  "cause": "Git could map a larger window than the worker could address.",
+  "whyMissed": "The fixture wrote loose objects only.",
+  "lesson": "Compare the same objects before and after packing at a scaled address-space limit.",
+  "next": "Check the same preview on loose objects and a pack larger than the Git child's limit."
+}

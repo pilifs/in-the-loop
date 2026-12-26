@@ -2,6 +2,8 @@
 import json
 import os
 from pathlib import Path
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,15 +56,72 @@ class Preview(unittest.TestCase):
         self.assertEqual([c.args[-1] for c in read.call_args_list], [first, second])
         self.assertEqual([c.args[-1] for c in self.drop.call_args_list], [first, second])
 
-    # guards: esc-7cceeef719564c5ea95658e00ab147fd
-    @cost("tool")
-    def test_combined_tree_finds_seven_missing_markers_and_checks_both_parents(self):
+    # guards: esc-b767c1ac7cb84d20b450e7cd94de767c
+    def test_preview_uses_disk_scratch_even_from_a_bare_shell(self):
+        cache = self.root / "cache"
+        fallback = cache / "in-the-loop/writer-tmp"
+        for setting, expected in [(None, fallback), ("/tmp", fallback), (str(self.root), self.root)]:
+            # Stand in for tempfile's cached system default without touching the real system directory.
+            with (self.subTest(setting=setting), patch.dict(os.environ, XDG_CACHE_HOME=str(cache)),
+                  patch.object(tempfile, "tempdir", str(self.root)), patch.object(subprocess, "run") as run):
+                if setting is None:
+                    os.environ.pop("TMPDIR", None)
+                else:
+                    os.environ["TMPDIR"] = setting
+                run.side_effect = OSError("reader unavailable")
+                with self.assertRaises(OSError):
+                    workspace._guard_preview(self.root, "a"*40, "b"*40)
+                folder = Path(run.call_args.args[0][-3])
+                self.assertEqual(folder.parent, expected)
+                self.assertFalse(folder.exists())
+
+    def git_fixture(self):
         env = dict(os.environ, HOME=str(self.root), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
                    GIT_AUTHOR_NAME="Fixture", GIT_COMMITTER_NAME="Fixture",
                    GIT_AUTHOR_EMAIL="test@example.invalid", GIT_COMMITTER_EMAIL="test@example.invalid")
 
         def git(*args, data=None):
             return subprocess.check_output(["git", *args], cwd=self.root, input=data, env=env).decode().strip()
+
+        git("init", "-q")
+        return git
+
+    # guards: esc-5196154dd89346429300f361a72c796f
+    @cost("tool")
+    def test_preview_reads_a_pack_bigger_than_the_git_address_space(self):
+        git = self.git_fixture()
+        old = git("commit-tree", git("write-tree"), "-m", "empty")
+        blob = git("hash-object", "-w", "--stdin", data=b"#" * (4 << 20))
+        git("update-index", "--add", "--cacheinfo", "100644", blob, "reader.py")
+        tree = git("write-tree")
+        self.auth.ref.return_value = old
+        self.merge.return_value = git("commit-tree", tree, "-p", old, "-m", "fixture")
+
+        # Scale down only the Git children. All three commands (cat-file, ls-tree and diff)
+        # must inherit the reader's settings and preserve the operator's earlier options.
+        tools = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        wrapper = tools / "git"
+        wrapper.write_text('#!/bin/sh\n[ "$GIT_CONFIG_KEY_0" = preview.fixture ] || exit 2\n'
+                           f'exec prlimit --as={96 << 20} -- {shlex.quote(shutil.which("git"))} "$@"\n')
+        wrapper.chmod(0o700)
+        with patch.dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"], GIT_CONFIG_COUNT="1",
+                        GIT_CONFIG_KEY_0="preview.fixture", GIT_CONFIG_VALUE_0="kept", GIT_CONFIG_GLOBAL=os.devnull,
+                        GIT_CONFIG_SYSTEM=os.devnull):
+            loose = self.preview()["guardAdvice"]
+            self.assertEqual((loose["tree"], loose["state"]), (tree, "clean"))
+            # Store uncompressed filler once in a pack. The preview itself needs just reader.py.
+            filler = [git("hash-object", "-w", "--stdin", data=bytes([n]) * (4 << 20)) for n in range(25)]
+            names = [self.merge.return_value, tree, blob, *filler]
+            pack = git("pack-objects", "--compression=0", "--window=0", "--no-reuse-object", "--threads=1",
+                       ".git/objects/pack/pack", data=("\n".join(names) + "\n").encode())
+            self.assertGreater((self.root / ".git/objects/pack" / f"pack-{pack}.pack").stat().st_size, 96 << 20)
+            git("prune-packed")
+            self.assertEqual(self.preview()["guardAdvice"], loose)
+
+    # guards: esc-7cceeef719564c5ea95658e00ab147fd
+    @cost("tool")
+    def test_combined_tree_finds_seven_missing_markers_and_checks_both_parents(self):
+        git = self.git_fixture()
 
         def commit(files, *parents):
             git("read-tree", "--empty")
@@ -72,7 +131,6 @@ class Preview(unittest.TestCase):
                 git("update-index", "--add", "--cacheinfo", mode, blob, file)
             return git("commit-tree", git("write-tree"), "-m", "fixture", *[v for p in parents for v in ("-p", p)])
 
-        git("init", "-q")
         ids = [f"esc-{i:032x}" for i in range(7)]
         trap = self.root / "executed"
         poison = f"from pathlib import Path\nPath({str(trap)!r}).touch()\n"

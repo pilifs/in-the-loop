@@ -84,6 +84,29 @@ synthetic tree with 3,271 files and 35 linked guards, one run took 1.53 seconds 
 the single missing marker. The larger fixture used repeated filler blobs. No real landing
 or production preview was part of the check.
 
+## Preview review
+
+The reviewer reported two independent faults in submitted revision `e0a2f5cd9f15` before
+landing. It was outside the line at `35a039f0d151`. The two new controls failed on the
+submitted implementation in run `d4a14c58544c4493ac9065a2c6151350` and passed after the
+repairs in `215e9d5697c541e295fbfd884063da63`. Both checks used disposable fixtures.
+
+### Packed objects
+
+The [packed-object control](../regressions/esc-5196154dd89346429300f361a72c796f.json)
+scaled the Git child's address space to 96 MiB. The same tree was clean as loose objects
+but became unknown after packing more than 104 MiB. Bounding the mapping window to 16 MiB,
+the pack cache to 64 MiB and the delta cache to 32 MiB restored the identical clean answer.
+The reader keeps its 512 MiB limit and appends the settings only inside the isolated process.
+
+### Disk scratch
+
+The [temporary directory control](../regressions/esc-b767c1ac7cb84d20b450e7cd94de767c.json)
+substituted a disk folder for the system default. The old preview used that default both
+when the shell supplied no temporary directory and when it supplied `/tmp`. The corrected
+preview uses the writer's cache in both cases, honors an explicit disk directory and removes
+the projection even when the reader fails to start.
+
 ## This round's handoff
 
 The reviewer found three independent faults after the 01:38 UTC handoff of

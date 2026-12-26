@@ -1,0 +1,37 @@
+{
+  "id": "esc-b767c1ac7cb84d20b450e7cd94de767c",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "guard preview",
+  "strategy": "escape-follow-up",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_guard_preview.py::Preview.test_preview_uses_disk_scratch_even_from_a_bare_shell",
+      "claim": "The preview selects disk scratch for a bare shell and removes the projection on a failed read.",
+      "control": "An explicit disk temporary directory is retained.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-a-results.md#disk-scratch"
+      }
+    }
+  ],
+  "originalRun": "axe-3",
+  "detectingRun": "axe-3 review",
+  "head": "e0a2f5cd9f15e7db8edef50c62e0d6fe432bb703",
+  "submitted": "e0a2f5cd9f15e7db8edef50c62e0d6fe432bb703",
+  "firstFailure": "e0a2f5cd9f15e7db8edef50c62e0d6fe432bb703",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/escape-a-results.md#preview-review",
+  "evidence": "llm-dlc/loops/escape-a-results.md#disk-scratch",
+  "miss": "missing scenario",
+  "paths": [
+    "factory/landing/writer_workspace.py"
+  ],
+  "symptom": "A bare shell could put the preview projection in memory-backed system temporary storage.",
+  "invariant": "The writer keeps disposable projections in its disk scratch or host cache.",
+  "cause": "The preview used the generic temporary directory selection.",
+  "whyMissed": "Every fixture ran with a disk temporary directory already configured.",
+  "lesson": "Simulate a missing or unsuitable temporary directory and observe the actual projection path.",
+  "next": "Check scratch ownership and cleanup for each shell setting."
+}

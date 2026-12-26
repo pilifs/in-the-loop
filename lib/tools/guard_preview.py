@@ -1,5 +1,6 @@
 """Inspect Git objects as data, using only the integration checkout's guard reader."""
 import json
+import os
 from pathlib import Path
 import resource
 import sys
@@ -116,5 +117,14 @@ if __name__ == "__main__":
     # A malformed or oversized input can at worst make the advisory unavailable.
     resource.setrlimit(resource.RLIMIT_AS, (512 << 20, 512 << 20))
     resource.setrlimit(resource.RLIMIT_CPU, (8, 8))
+    # Git inherits the address-space cap. Its default pack window can exceed the whole
+    # budget. Leave room for indexes and object reads in both single and batch commands.
+    settings = (("core.packedGitWindowSize", "16m"), ("core.packedGitLimit", "64m"),
+                ("core.deltaBaseCacheLimit", "32m"))
+    start = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+    for index, (key, value) in enumerate(settings, start):
+        os.environ[f"GIT_CONFIG_KEY_{index}"] = key
+        os.environ[f"GIT_CONFIG_VALUE_{index}"] = value
+    os.environ["GIT_CONFIG_COUNT"] = str(start + len(settings))
     with git_objects.offline():
         print(json.dumps(preview(Path(sys.argv[1]), Path(sys.argv[2]), *sys.argv[3:])))

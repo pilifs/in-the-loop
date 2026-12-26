@@ -6,6 +6,22 @@
   "claims": [
     {
       "strategy": "real boundary",
+      "claim": "The guard reader can use Git under its address-space limit even for a larger pack.",
+      "tests": ["llm-dlc/tools/test_guard_preview.py::Preview.test_preview_reads_a_pack_bigger_than_the_git_address_space"],
+      "reason": "The object bytes alone cannot exercise a Git child's file mappings or inherited configuration.",
+      "alternative": "llm-dlc/tools/test_guard_preview.py::Preview.test_combined_tree_finds_seven_missing_markers_and_checks_both_parents",
+      "shrink": "Compare loose and packed copies of one invented tree with a smaller child limit. Keep the actual mapping and reads."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The writer selects and cleans up a disk directory across shell settings and reader failure.",
+      "tests": ["llm-dlc/tools/test_guard_preview.py::Preview.test_preview_uses_disk_scratch_even_from_a_bare_shell"],
+      "reason": "A saved advisory does not record the path given to the reader or whether it survived failure.",
+      "alternative": "llm-dlc/tools/test_guard_preview.py::Preview.test_stale_advice_is_discarded_and_an_unavailable_check_cannot_refuse",
+      "shrink": "Observe actual directory selection and cleanup with a stand-in subprocess in a temporary cache."
+    },
+    {
+      "strategy": "real boundary",
       "claim": "The trusted preview sees missing markers on the combined Git tree and missing replacements from either parent.",
       "tests": ["llm-dlc/tools/test_guard_preview.py::Preview.test_combined_tree_finds_seven_missing_markers_and_checks_both_parents"],
       "reason": "The transient merge disappears after preview. A saved decision cannot show which blobs were read or whether the candidate ran.",

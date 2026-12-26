@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-26T15:53:44.589Z",
-  "duration_seconds": 282924,
+  "ended": "2026-12-26T19:23:39.629Z",
+  "duration_seconds": 295519,
   "stats": {
-    "turns": 34,
-    "api_calls": 5539,
-    "tool_calls": 11475,
-    "tool_errors": 140,
+    "turns": 36,
+    "api_calls": 5582,
+    "tool_calls": 11553,
+    "tool_errors": 141,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6530260,
-      "output_tokens": 1737903,
-      "cache_read_input_tokens": 1543686836,
+      "input_tokens": 6559165,
+      "output_tokens": 1749823,
+      "cache_read_input_tokens": 1558092087,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5599,
-    "exec": 5294,
-    "apply_patch": 378,
+    "Bash": 5629,
+    "exec": 5334,
+    "apply_patch": 385,
     "sleep": 184,
-    "send_message_to_user_async": 18,
+    "send_message_to_user_async": 19,
     "request_user_input_async": 1,
     "wait": 1
   },
@@ -301,11 +301,13 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c21deb4aef149f49880f2d4f1688c79.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c60a0a8b44a48a3b9e51688cbf40633.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5196154dd89346429300f361a72c796f.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5abb12dee55e42beb32f153f2d68ac4b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-b767c1ac7cb84d20b450e7cd94de767c.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-d5d46656954e4cd2b60c61a3ca3f258d.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
@@ -494,24 +496,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-26T15:53:44.589Z",
-      "turns": 3,
-      "api_calls": 361,
+      "ended": "2026-12-26T19:23:39.629Z",
+      "turns": 5,
+      "api_calls": 404,
       "usage": {
-        "input_tokens": 576374,
-        "output_tokens": 105717,
-        "cache_read_input_tokens": 64851512,
+        "input_tokens": 605279,
+        "output_tokens": 117637,
+        "cache_read_input_tokens": 79256763,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 323803
+      "peak_context_tokens": 351635
     }
   ],
   "log": {
-    "sha256": "28f9df09fd363ac57651cca932f8420653bf9e26ae1e9a22c458c36fc5380ee6",
-    "bytes": 52739533,
-    "lines": 45336,
+    "sha256": "ee89ff03d59a2015d6fde9cf52eaf3e78ddf791f7733d8fe80899423588ee121",
+    "bytes": 52992255,
+    "lines": 45706,
     "gzip_bytes": null,
-    "cutId": "61d368aed6d4f1a3ded10dc21cecb92cc0c190dbb86655cff599e812c60236b0",
+    "cutId": "21ca533052b6ffdc03d93078eb0e732c5f53a97979485c25a55b2d8848667b4e",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1452,6 +1454,14 @@
       "summary": "Link the combined guard check to the verified landing preview",
       "body": "Record the fix for the missing-marker incident and its disposable preview control. Both linked guards matched on 9a5dea028fe7 and on quick series 9fd2549f7bb2456da4b7cf9535fa94f3, which passed 2,440 tests and 213 saved cases. Thirteen tests skipped. Slower checks and live writer trials were excluded.",
       "log_sha256": "28f9df09fd363ac57651cca932f8420653bf9e26ae1e9a22c458c36fc5380ee6"
+    },
+    {
+      "change_id": "srnvskvvunopxrynotopvtpxlpkuqqyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound Git pack mappings and use writer scratch for guard previews",
+      "body": "Git children inherited the address-space limit and could not map a large pack. Append smaller mapping and cache settings for this reader alone. Use writer disk scratch when the shell supplies no suitable directory. Both new controls failed before either change and passed afterward. Quick run 2e67b3d1426647ae8f72f67d7afbc929 passed 2,278 tests and 213 saved cases. All writer exercises used made-up repositories.",
+      "log_sha256": "ee89ff03d59a2015d6fde9cf52eaf3e78ddf791f7733d8fe80899423588ee121"
     }
   ],
   "logs": {
@@ -2424,6 +2434,15 @@
       "lines": 45336,
       "gzip_bytes": null,
       "cutId": "61d368aed6d4f1a3ded10dc21cecb92cc0c190dbb86655cff599e812c60236b0",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "ee89ff03d59a2015d6fde9cf52eaf3e78ddf791f7733d8fe80899423588ee121": {
+      "url": null,
+      "bytes": 52992255,
+      "lines": 45706,
+      "gzip_bytes": null,
+      "cutId": "21ca533052b6ffdc03d93078eb0e732c5f53a97979485c25a55b2d8848667b4e",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
