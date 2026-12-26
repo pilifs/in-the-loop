@@ -1950,7 +1950,7 @@ def cmd_render(s: Services, args: list[str]) -> int:
         if not authority or args[0] != "--sessions" or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", sid) for sid in args[1:]):
             return usage()
         import trace_publisher
-        trace_publisher.render_sessions(s, set(args[1:]))
+        trace_publisher.render_sessions(s, set(args[1:]), authority.page_check()[0])
         return 0
     urls, manifests, touched = published_urls(s), s.traces.all_manifests(), 0
     for sid, m in manifests.items():
@@ -1983,7 +1983,7 @@ def cmd_render(s: Services, args: list[str]) -> int:
         redact = s.state.Redactor()
         states = s.state.sync_cache(redact)
         trace_publisher.refresh_metrics(s, set(), redact, states, complete=True)
-        trace_publisher.render_elsewhere(s, set(), redact, states, complete=True)
+        trace_publisher.render_elsewhere(s, set(), redact, states, complete=True, refused=authority.page_check()[0])
         s.traces.write_index()
         states.save()
     else:

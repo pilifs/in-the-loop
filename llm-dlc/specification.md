@@ -630,6 +630,10 @@ overview and rollup. In the mixed README only the table between its unique marke
 Manifest or run edits, other projections, missing or duplicate markers, merges and uncertain inputs stay
 visible. Labels are descriptive. No permission, publication, test coverage or viewer count depends on them.
 
+If the writer refuses a part of a session summary, the renderer writes `*This part is not shown.*` in its place.
+A page that is refused all the same keeps its earlier version, and the others go out. The part comes back with the
+first rendering after the writer accepts it.
+
 The overview is due 30 minutes after the oldest request that no rendering covers yet. The operator chose that window
 after a replay of 648 landings: about 53 renderings instead of 266 with the earlier quiet period of 45 seconds.
 

@@ -579,6 +579,11 @@ class Authority:
             raise WriterError("writer intake is paused at the cutover barrier")
         refuse(self, mode, candidate, base)
 
+    def page_check(self):
+        """What the guard would say to a generated page: held_line.page_check."""
+        from factory.landing.held_line import page_check
+        return page_check(self, self.mode())
+
     def request(
         self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None, selection=None,
         prepared=False, replaces=None, because=(), origin=None, integration=None
