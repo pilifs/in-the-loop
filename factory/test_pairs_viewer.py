@@ -1,6 +1,7 @@
 """Disposable Linux Pairs rehearsal. Run as a module with an explicit synthetic scene directory."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -191,15 +192,17 @@ class Trial:
         print("publication ms", self.delays, "child peak KiB", usage.ru_maxrss,
               "child CPU s", round(usage.ru_utime+usage.ru_stime, 3))
 
-    def compare(self, expected):
+    def compare(self, expected=None):
         board = self.get()
         code = 0 if "policy" in board else 3
-        require(board == json.loads(self.cli("pairs", "--json", code=code)), "CLI and socket disagree")
-        require(board == expected, "unexpected publication")
+        cli = json.loads(self.cli("pairs", "--json", code=code))
+        require(board == cli, "CLI and socket disagree")
+        if expected is not None:
+            require(board == expected, "unexpected publication")
         if code == 0:
             require(board["scope"] == self.scope, "wrong fixture scope")
             require(self.get() == board, "GET changed a publication")
-        return board
+        return cli
 
     def metadata(self, board):
         text = self.cli("pairs").decode()
@@ -231,6 +234,15 @@ def scenes(folder):
 
 
 class Scenes(unittest.TestCase):
+    def test_step_records_only_the_canonical_digest_and_public_control_fields(self):
+        board = dict(version=4, scope="fixture", state="complete")
+        expected = dict(step="fresh S3", version=4, state="complete", digest="1c15a7d906804044")
+        self.assertEqual(step("fresh S3", board), expected)
+        self.assertEqual(step("fresh S3", dict(reversed(board.items()))), expected)
+        self.assertEqual(step("deny", DENIED), dict(step="deny", version=None, state="withheld", digest="d48b5d3b38e924d6"))
+        self.assertEqual(step("stop-listener", None),
+                         dict(step="stop-listener", version=None, state="unavailable", digest=None))
+
     def test_controller_requires_an_unambiguous_synthetic_success_for_each_step(self):
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         examples = ROOT / "factory/contracts/pairs_board_v2/examples"
@@ -245,43 +257,76 @@ class Scenes(unittest.TestCase):
         self.assertRaisesRegex(ValueError, "guard", scenes, folder)
 
 
+def step(name, board):
+    # A disconnected socket has no response to hash.
+    if board is None:
+        return dict(step=name, version=None, state="unavailable", digest=None)
+    raw = json.dumps(board, sort_keys=True, separators=(",", ":")).encode()
+    return dict(step=name, version=board.get("version"), state=board["state"], digest=sha256(raw).hexdigest()[:16])
+
+
 def interactive(t, cases, endpoint):
     """One owner advances the scene on stdin. Nothing sent over HTTP can change it."""
     require(endpoint.parent.resolve() == endpoint.parent and endpoint.parent.stat().st_uid == os.geteuid()
             and stat.S_IMODE(endpoint.parent.stat().st_mode) == 0o700, "private rendezvous directory")
-    with endpoint.open("x") as out:
-        identity = os.fstat(out.fileno())
-        json.dump({"socket": str(t.address), "scope": t.scope}, out)
-    published = False
-    try:
-        for line in sys.stdin:
-            name = line.strip()
-            if name == "stop":
-                break
-            if name == "deny":
-                t.deny()
-                t.compare(DENIED)
-            elif name == "allow":
-                t.allow()
-                t.compare(DENIED if published else ABSENT)
-            else:
-                if name.startswith("fresh "):
-                    t.allow()
-                    name = name.split()[1]
-                t.compare(t.publish(cases[name]))
-                published = True
-            print("checked", name, flush=True)
-    finally:
-        if endpoint.exists() and os.path.samestat(identity, endpoint.lstat()):
-            endpoint.unlink()
+    with endpoint.with_suffix(".steps").open("x") as log, ExitStack() as listener:
+        listener.enter_context(t.listener())
+        t.compare(DENIED)
+        with endpoint.open("x") as out:
+            identity = os.fstat(out.fileno())
+            json.dump({"socket": str(t.address), "scope": t.scope}, out)
+        published, running = False, True
+        try:
+            for line in sys.stdin:
+                name = line.strip()
+                if name == "stop":
+                    break
+                if name == "stop-listener":
+                    require(running, "listener already stopped")
+                    listener.close()
+                    running = False
+                    board = None
+                elif name == "start-listener":
+                    require(not running, "listener already running")
+                    listener.enter_context(t.listener())
+                    running = True
+                    board = t.compare()
+                else:
+                    require(running, "start the listener before the next check")
+                    if name == "deny":
+                        t.deny()
+                        board = t.compare(DENIED)
+                    elif name == "allow":
+                        t.allow()
+                        board = t.compare(DENIED if published else ABSENT)
+                    elif name == "rebuild":
+                        t.cli("rebuild")
+                        published = False
+                        board = t.compare(ABSENT)
+                    elif name == "check":
+                        board = t.compare()
+                    else:
+                        scene = cases[name.removeprefix("fresh ")]
+                        if name.startswith("fresh "):
+                            t.allow()
+                        board = t.compare(t.publish(scene))
+                        published = True
+                print(json.dumps(step(name, board)), file=log, flush=True)
+                print("checked", name, flush=True)
+        finally:
+            if endpoint.exists() and os.path.samestat(identity, endpoint.lstat()):
+                endpoint.unlink()
+            t.deny()
+            if running:
+                require(t.get() == DENIED, "denial")
 
 
 def playback(t, cases, endpoint=None, group=None):
+    if endpoint:
+        return interactive(t, cases, endpoint)
     with t.listener():
         try:
             t.compare(DENIED)
-            if endpoint:
-                return interactive(t, cases, endpoint)
             if group:
                 selected = [cases[group + str(n)] for n in range(1, 6 if group == "R" else 7)]
                 epochs = set()
@@ -490,7 +535,7 @@ def main():
     source.add_argument("--capture", action="store_true", help="Exercise real capture with a fresh invented journal")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--group", choices=["R", "G"], help="Check independent scenes, each in a new epoch")
-    mode.add_argument("--endpoint", type=Path, help="New private file for an interactive joint trial")
+    mode.add_argument("--endpoint", type=Path, help="New private NAME.json and sibling NAME.steps for an interactive trial")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.capture and (args.endpoint or args.group):

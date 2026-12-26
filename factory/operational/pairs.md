@@ -90,6 +90,14 @@ and recovery. Deny first, wait for clearing, stop the viewer and type `stop`. Th
 refuses access before stopping the listener and removes its own trial. A failed comparison
 ends the trial. Start over with a new fixture. Never repair it with operational data.
 
+During a trial, `stop-listener` and `start-listener` keep the same socket path and store.
+Use `check` to read the current state without publishing. With a valid grant, `rebuild` retires
+the old publication. Send a scene ID to publish again. For `NAME.json` the controller writes
+one JSON line per step to a new, private `NAME.steps` alongside it. Compare the step, version,
+state and first 16 hex digits of SHA-256 over the parsed CLI JSON serialized with sorted keys
+and compact separators. Refusals have no version. A stopped listener has no digest. Remove
+the step file after both sides have compared it.
+
 Run `python3 -B -m factory.test_pairs_viewer --capture` separately. It uses no scene files.
 It compares an empty and a populated work journal through the real capture child. A rebuild
 must retire the old observation. The controller checks a fresh epoch on capture and the first
