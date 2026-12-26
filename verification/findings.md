@@ -836,6 +836,18 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 
 ## Decided and closed
 
+### VF-NEW-class-table-entry-fold: The native checker refused a fresh class lookup table
+
+- **Status**: closed for the pinned Temurin 21.0.13+9 image by the constructor check in [the class-table rule](../lib/src/bmc/class_tables.rs).
+- **Raised**: 2026-12-26 by LAB in lab-12 at `35a039f0d151`. SHA reproduced it at `cc0d4d0111d1` in the named test below. Both were local checks.
+- **Found**: The JVM confirmed `claims.ClassTableChecks#lookups`. The strict native checker refused the traversal at `Map.entrySet()` in `Tables.<clinit>`. No false proof was observed. The test had expected a proof since `ce2153f663`, but returned before asking the checker on the default Java 25.
+
+#### Class table constructor state
+
+On 13 December `944d0774854` routed strict application calls to `HashMap(int)` with concrete capacities through the JDK image. Merge `ff18b2471eca` brought it onto the line. Both destination maps use capacity 8. The first had exactly the image marker, load factor 0.75 and threshold 8. The old check required no fields, so it rejected the destination before reading the source entries.
+
+The rule now accepts that constructor state for either name index and discards it only after checking every write. The [launch test](../lib/tests/claims.rs) `class_lookup_folds_and_local_resource_order_match_the_launch` failed before the repair and passed after it. The checker now refuses `exportedOrder` at the iteration of the finished inverse map. The JVM gave opposite last writers under forced identity hash collisions when the entries were reversed. The checker refused both orders, a changed destination, a null source value, an identity map for names and a cached view. It refuted a wrong lookup on the supported table. [Escape record](../llm-dlc/regressions/esc-7e8672444dff4391b6a8ec2060fc3ec5.json)
+
 ### VF-207: A5.n-from-any parent · a JVM confirms the month control
 
 - **Status**: closed for the measured change. The registered false control now has a JVM replay.

@@ -1,0 +1,21 @@
+{
+  "id": "class-table-fold",
+  "behavior": "Which destination maps can the native checker use for a class lookup index?",
+  "paths": [
+    "lib/src/bmc/class_tables.rs",
+    "lib/tests/fixtures/claims/claims/ClassTableChecks.java"
+  ],
+  "blocker": "A recorded verdict cannot exercise the selected JDK constructor, the resulting heap or the actual iteration order under colliding identity hashes.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Both class-name indexes start from a pristine HashMap. The checker proves the JVM lookups, refutes a wrong lookup and refuses order-sensitive or unsupported inputs.",
+      "tests": [
+        "lib/tests/claims.rs::class_lookup_folds_and_local_resource_order_match_the_launch"
+      ],
+      "reason": "The actual image supplies the constructor and the map views. The JVM also demonstrates the change of last writer when insertion order is reversed.",
+      "alternative": "lib/src/lib.rs::bmc::map_views::capacity_tests::capacity_map_returns_one_live_key_view",
+      "shrink": "One or two source entries suffice for the refusal cases. The unit check alone exercises the constructor and its cached view without a class-table loop."
+    }
+  ]
+}

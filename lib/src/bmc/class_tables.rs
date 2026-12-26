@@ -112,6 +112,22 @@ fn name_key(literal: &Literal) -> Option<String> {
 }
 
 impl Engine<'_> {
+    // static_map has already checked the exact HashMap class. The model starts
+    // fieldless. On the pinned image HashMap(int) sets the default load factor
+    // and rounds the capacity up to a power of two. Even an empty map with a
+    // cached live view or a previous mutation cannot change representations.
+    fn fresh_name_index(&self, map: &Obj) -> bool {
+        let fields = &map.fields;
+        if fields.is_empty() { return true; }
+        let word = |key: &str| match fields.get(key) {
+            Some(Val::I(bits)) => self.b.constant_value(bits),
+            _ => None,
+        };
+        map.bytecode_new && fields.len() == 3 && word(map_views::IMAGE) == Some(1)
+            && word("loadFactor") == Some(i64::from(0.75f32.to_bits()))
+            && word("threshold").is_some_and(|n| (1..=1 << 30).contains(&n) && (n as u32).is_power_of_two())
+    }
+
     fn identity_class_entries(&self, path: &Path, o: usize) -> Option<Vec<(usize, usize)>> {
         let obj = &path.objects[o];
         let Some(Val::I(size)) = obj.fields.get("size") else { return None };
@@ -140,7 +156,7 @@ impl Engine<'_> {
         let source = static_map(path, cf, *source, IDENTITY)?;
         let inverse = static_map(path, cf, inverse, IDENTITY)?;
         let names = static_map(path, cf, names, HASH)?;
-        if inverse == source || !path.objects[inverse].fields.is_empty() || !path.objects[names].fields.is_empty() { return None; }
+        if inverse == source || !path.objects[inverse].fields.is_empty() || !self.fresh_name_index(&path.objects[names]) { return None; }
         let mut writes = Writes::new();
         for (key, value) in self.identity_class_entries(path, source)? {
             record(&mut writes, inverse, mirror_key(mirror(path, value)?)?, key)?;
@@ -165,7 +181,7 @@ impl Engine<'_> {
         if c != local || !member(cf, *add, "java/util/Collections", "addAll", "(Ljava/util/Collection;[Ljava/lang/Object;)Z") { return None; }
         let t = traversal(f, f.at + 13+cells.len() + 3, CLASS)?;
         let dest = static_map(path, cf, name_index(cf, t.body, t.element)?, HASH)?;
-        if f.code.live[t.exit].get(usize::from(*local)) != Some(&false) || !path.objects[dest].fields.is_empty() { return None; }
+        if f.code.live[t.exit].get(usize::from(*local)) != Some(&false) || !self.fresh_name_index(&path.objects[dest]) { return None; }
         let source = static_map(path, cf, *source, IDENTITY)?;
         let entries = self.identity_class_entries(path, source)?;
         let mut arrays = Vec::new();
@@ -204,6 +220,8 @@ impl Engine<'_> {
         };
         for ((map, key), value) in writes.0 {
             let fields = &mut path.objects[map].fields;
+            // Retire the image layout on the first write, only after the entire fold succeeded.
+            if fields.contains_key(map_views::IMAGE) { fields.clear(); }
             fields.insert(TABLE.into(), Val::I(self.b.constant(1, 32)));
             fields.insert(key, Val::R(Some(value)));
         }

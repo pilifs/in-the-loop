@@ -6,7 +6,9 @@
   "component": "checker, class tables",
   "paths": [
     "lib/src/bmc/class_tables.rs",
-    "lib/tests/claims.rs"
+    "lib/src/bmc/map_views.rs",
+    "lib/tests/claims.rs",
+    "lib/tests/fixtures/claims/claims/ClassTableChecks.java"
   ],
   "symbols": [
     "lib/tests/claims.rs::class_lookup_folds_and_local_resource_order_match_the_launch"
@@ -20,12 +22,37 @@
   "invariant": "A claim that a test expects as proved is proved by the checker on the line.",
   "miss": "test left out",
   "whyMissed": "The test returned before its first question unless the default Java was Temurin 21.0.13+9, and it passed.",
-  "lesson": "When a test starts to ask again, expect that the answers have changed, and look at each before repairing the test.",
+  "lesson": "When a constructor changes heap layout, exercise its consumers on the pinned JVM with both a fresh object and one with an observable view.",
   "related": [
     "esc-1774fe349dca4d4481cd7a93d0ac09cd"
   ],
-  "gap": "The cause is unknown and the checker is not repaired. The test expects today's refusal, with exactly this gap at this place. exportedOrder is refused at the same place, so it does not show its own reason yet.",
   "owner": "Checker maintainers",
-  "next": "Find why inverse_fold does not apply to this loop, and since when. After the repair expect lookups as proved again, and check that exportedOrder is refused at its own call of entrySet().",
-  "settledBy": "The test passes under Temurin 21.0.13+9 with lookups among the claims that must be proved."
+  "next": "Keep the constructor, prior-entry and live-view controls together when changing either map representation.",
+  "settledBy": "The repaired checker proves lookups on the selected image and refuses exportedOrder at the attempted traversal of the completed inverse map.",
+  "cause": "The strict checker started running HashMap(int) from the image. The fold still required the fieldless model even for a fresh destination.",
+  "vf": "VF-NEW-class-table-entry-fold",
+  "firstFailure": "35a039f0d1513e6d26db46ced324c98cc89ee30c",
+  "integrated": "ff18b2471ecabae344979bf04978da4ee9089106",
+  "landedAtDetection": "yes",
+  "landingEvidence": "verification/findings.md#class-table-constructor-state",
+  "strategy": "class-table-fold",
+  "guards": [
+    {
+      "selector": "lib/tests/claims.rs::class_lookup_folds_and_local_resource_order_match_the_launch",
+      "strategy": "tool",
+      "claim": "The class-table initializer produces the JVM lookups. Unordered writes, prior entries, a null source value, identity-based names and a cached view must remain outside the fold.",
+      "control": "Reverse colliding entries, seed a null-valued entry, invert a null, switch the destination class, cache a view and check a wrong lookup on the supported table.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/findings.md#class-table-constructor-state"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "At cc0d4d0111d1 the test expected Verified under Temurin 21.0.13+9 and got Unverifiable at Map.entrySet.",
+    "fixed": "The same test under Temurin 21.0.13+9 proves lookups, refutes wrongLookup and refuses the unsupported controls.",
+    "evidence": "verification/findings.md#class-table-constructor-state"
+  },
+  "confirmedBy": "verification/findings.md#class-table-constructor-state"
 }

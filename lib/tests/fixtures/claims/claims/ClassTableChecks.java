@@ -50,6 +50,10 @@ public final class ClassTableChecks {
         }
     }
 
+    // Use application classes so their identity hashes do not come from a JDK archive.
+    private static final class First {}
+    private static final class Second {}
+
     // Two unequal keys have the same value. The last inverse write depends on
     // order even though every instruction in the loop and helper has the usual shape.
     static final class Tied {
@@ -58,8 +62,8 @@ public final class ClassTableChecks {
         private static final Map<Class<?>,Class<?>> inverse = new IdentityHashMap<>(2);
         private static final Map<String,Class<?>> names = new HashMap<>(8);
         static {
-            keys.put(Boolean.class, int.class);
-            keys.put(Integer.class, int.class);
+            keys.put(First.class, int.class);
+            keys.put(Second.class, int.class);
             for (Map.Entry<Class<?>, Class<?>> item : keys.entrySet()) {
                 inverse.put(item.getValue(), item.getKey());
                 register(item.getKey());
@@ -82,7 +86,98 @@ public final class ClassTableChecks {
     }
 
     public static boolean exportedOrder() { return !Tables.inverse.entrySet().isEmpty(); }
-    public static boolean lastWriter() { return Tied.inverse.get(int.class) == Boolean.class; }
+    public static boolean lastWriter() { return Tied.inverse.get(int.class) == First.class; }
+
+    // Repeat Tied in reverse insertion order. With colliding identity hashes
+    // on the selected JVM, the two possible last writers give opposite answers.
+    static final class Reversed {
+        private static final Map<Class<?>,Class<?>> keys = new IdentityHashMap<>(2);
+        private static final Map<Class<?>,Class<?>> inverse = new IdentityHashMap<>(2);
+        private static final Map<String,Class<?>> names = new HashMap<>(8);
+        static {
+            keys.put(Second.class, int.class);
+            keys.put(First.class, int.class);
+            for (Map.Entry<Class<?>,Class<?>> item : keys.entrySet()) {
+                inverse.put(item.getValue(), item.getKey());
+                register(item.getKey());
+            }
+        }
+        private static void register(Class<?>... types) {
+            for (Class<?> type : types) names.put(type.getName(), type);
+        }
+    }
+    public static boolean reversedWriter() { return Reversed.inverse.get(int.class) == First.class; }
+
+    // Keep the compiled traversal and helper identical across these controls.
+    // A prior entry still counts even when get returns null.
+    static final class Changed {
+        private static final Map<Class<?>,Class<?>> keys = new IdentityHashMap<>(1);
+        private static final Map<Class<?>,Class<?>> inverse = new IdentityHashMap<>(1);
+        private static final Map<String,Class<?>> names = new HashMap<>(8);
+        static {
+            keys.put(Integer.class, int.class);
+            names.put("prior", null);
+            for (Map.Entry<Class<?>,Class<?>> item : keys.entrySet()) {
+                inverse.put(item.getValue(), item.getKey());
+                register(item.getKey());
+            }
+        }
+        private static void register(Class<?>... types) {
+            for (Class<?> type : types) names.put(type.getName(), type);
+        }
+    }
+    public static boolean lostEntry() { return !Changed.names.containsKey("prior"); }
+
+    static final class NullValue {
+        private static final Map<Class<?>,Class<?>> keys = new IdentityHashMap<>(1);
+        private static final Map<Class<?>,Class<?>> inverse = new IdentityHashMap<>(1);
+        private static final Map<String,Class<?>> names = new HashMap<>(8);
+        static {
+            keys.put(Integer.class, null);
+            for (Map.Entry<Class<?>,Class<?>> item : keys.entrySet()) {
+                inverse.put(item.getValue(), item.getKey());
+                register(item.getKey());
+            }
+        }
+        private static void register(Class<?>... types) {
+            for (Class<?> type : types) names.put(type.getName(), type);
+        }
+    }
+    public static boolean lostNull() { return NullValue.inverse.get(null) != Integer.class; }
+
+    static final class OtherMap {
+        private static final Map<Class<?>,Class<?>> keys = new IdentityHashMap<>(1);
+        private static final Map<Class<?>,Class<?>> inverse = new IdentityHashMap<>(1);
+        private static final Map<String,Class<?>> names = new IdentityHashMap<>(8);
+        static {
+            keys.put(Integer.class, int.class);
+            for (Map.Entry<Class<?>,Class<?>> item : keys.entrySet()) {
+                inverse.put(item.getValue(), item.getKey());
+                register(item.getKey());
+            }
+        }
+        private static void register(Class<?>... types) {
+            for (Class<?> type : types) names.put(type.getName(), type);
+        }
+    }
+    public static boolean equalNames() { return OtherMap.names.get(new String("java.lang.Integer")) == Integer.class; }
+
+    // Zero entries do not imply a fresh table. A view taken before the
+    // value-union loop must observe the newly inserted names.
+    static final class Viewed {
+        private static final Map<Class<?>,Class<?>> keys = new IdentityHashMap<>(1);
+        private static final Map<String,Class<?>> values = new HashMap<>(8);
+        private static final Set<String> view = values.keySet();
+        static {
+            keys.put(Integer.class, int.class);
+            Set<Class<?>> types = new HashSet<>(8);
+            types.addAll(keys.values());
+            Collections.addAll(types, int[].class);
+            for (Class<?> type : types) values.put(type.getName(), type);
+        }
+    }
+    public static boolean staleView() { return Viewed.view.isEmpty(); }
+    public static boolean wrongLookup() { return Tables.inverse.get(int.class) == Boolean.class; }
 
     public static boolean classSet() {
         var array = new Class<?>[]{Integer.class, String.class, int.class, void.class};
@@ -158,6 +253,8 @@ public final class ClassTableChecks {
     }
 
     public static void main(String[] args) throws Exception {
+        if (lostEntry() || lostNull() || equalNames() || staleView() || wrongLookup()) throw new AssertionError();
+        if (args.length != 0 && lastWriter() == reversedWriter()) throw new AssertionError("expected opposite last writers");
         if (!lookups() || !exportedOrder() || !classSet() || !orderedSet() || !resources()
                 || !genericInterfaces() || !nestedArgument() || !properties() || !externalRefill()) throw new AssertionError();
     }

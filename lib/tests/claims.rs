@@ -82,11 +82,13 @@ fn classes_or_fail(pinned: bool) -> Option<&'static Path> {
     classes
 }
 
-/// The checker refused the claim for this one gap at this one place, and had neither a proof nor a counterexample.
-fn refused_only_for(o: &Outcome, gap: &str, site: &str) {
-    let met: Vec<_> = o.search.iter().flat_map(|search| &search.gaps).map(|gap| (gap.id.as_str(), gap.sites.join(", "), gap.treatment)).collect();
-    let refused = Some(bmc::gaps::GapTreatment::Refused);
-    assert_eq!((o.verdict, met), (Verdict::Unverifiable, vec![(gap, site.to_string(), refused)]), "{}: {}", o.target, o.output);
+/// Refuse only for this gap in this initializer, independently of line numbers in the fixture.
+fn refused_only_for(o: &Outcome, gap: &str, table: &str) {
+    let met: Vec<_> = o.search.iter().flat_map(|search| &search.gaps).collect();
+    let site = format!("claims.ClassTableChecks${table}.<clinit>:");
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}: {}", o.target, o.output);
+    assert!(matches!(met.as_slice(), [g] if g.id == gap && g.treatment == Some(bmc::gaps::GapTreatment::Refused)
+        && matches!(g.sites.as_slice(), [s] if s.starts_with(&site))), "{}: {}", o.target, o.output);
     assert!(o.proof.is_none() && o.counterexample.is_none(), "{}: {}", o.target, o.output);
 }
 
@@ -150,6 +152,7 @@ fn a_question_for_java_21_never_goes_unasked_without_a_word() {
     }
 }
 
+// guards: esc-7e8672444dff4391b6a8ec2060fc3ec5
 #[test]
 fn class_lookup_folds_and_local_resource_order_match_the_launch() {
     jvmcontract::tool_tier!();
@@ -176,7 +179,10 @@ fn class_lookup_folds_and_local_resource_order_match_the_launch() {
     }
     let cp = std::env::join_paths(std::iter::once(classes).chain(jars.iter().map(PathBuf::as_path))).unwrap();
     for args in [&[][..], &["-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2"][..]] {
-        assert!(Command::new("java").args(args).arg("-cp").arg(&cp).arg("claims.ClassTableChecks").status().unwrap().success());
+        let mut java = Command::new("java");
+        java.args(args).arg("-cp").arg(&cp).arg("claims.ClassTableChecks");
+        if !args.is_empty() { java.arg("collide"); }
+        assert!(java.status().unwrap().success());
     }
     if !pinned { return; }
     for (method, gap) in [("properties", None), ("abandonedRefill", Some("physical cursor")), ("externalRefill", Some("bulk"))] {
@@ -191,21 +197,31 @@ fn class_lookup_folds_and_local_resource_order_match_the_launch() {
             assert_eq!(result.verdict, Verdict::Verified, "{method}: {}", result.output);
         }
     }
-    for method in ["lookups", "classSet", "orderedSet", "resources", "genericInterfaces", "nestedArgument", "lastWriter", "exportedOrder"] {
+    let check = |method: &str| {
         let mut o = options(classes, &format!("claims.ClassTableChecks#{method}"), 64, method);
         o.classpath = jars.clone();
-        let result = run(&o);
-        if method == "lookups" {
-            // It should be proved, and the JVM says true. Once the checker proves it again this fails, and the claim
-            // belongs with the others below (`esc-7e8672444dff4391b6a8ec2060fc3ec5`).
-            refused_only_for(&result, "jdk-reference-method:java.util.Map.entrySet()Ljava/util/Set;@jdk-21.0.13", "claims.ClassTableChecks$Tables.<clinit>:34");
-        } else if matches!(method, "lastWriter" | "exportedOrder") {
-            assert_eq!(result.verdict, Verdict::Unverifiable, "{method}: {}", result.output);
-            assert!(result.output.contains("entrySet"), "{}", result.output);
-        } else {
-            assert_eq!(result.verdict, Verdict::Verified, "{method}: {}", result.output);
-        }
+        run(&o)
+    };
+    for method in ["lookups", "classSet", "orderedSet", "resources", "genericInterfaces", "nestedArgument"] {
+        let result = check(method);
+        assert_eq!(result.verdict, Verdict::Verified, "{method}: {}", result.output);
     }
+    let wrong = check("wrongLookup");
+    assert_eq!(wrong.verdict, Verdict::Violation, "wrongLookup: {}", wrong.output);
+
+    let entries = "jdk-reference-method:java.util.Map.entrySet()Ljava/util/Set;@jdk-21.0.13";
+    let values = "jdk-reference-method:java.util.Map.values()Ljava/util/Collection;@jdk-21.0.13";
+    for (method, table) in [("lastWriter", "Tied"), ("reversedWriter", "Reversed"), ("lostEntry", "Changed"),
+                            ("lostNull", "NullValue"), ("equalNames", "OtherMap")] {
+        refused_only_for(&check(method), entries, table);
+    }
+    refused_only_for(&check("staleView"), values, "Viewed");
+
+    // This time initialization must succeed. Only the attempt to iterate the result is unsupported.
+    let order = check("exportedOrder");
+    assert_eq!(order.verdict, Verdict::Unverifiable, "exportedOrder: {}", order.output);
+    assert!(order.problem.as_deref().is_some_and(|p| p.contains("IdentityHashMap.entrySet()") &&
+        p.contains("outside the unordered class lookup table")), "exportedOrder: {}", order.output);
     let mut reversed = options(classes, "claims.ClassTableChecks#resources", 64, "reversed-resources");
     reversed.classpath = jars.into_iter().rev().collect();
     assert_eq!(run(&reversed).verdict, Verdict::Violation);
