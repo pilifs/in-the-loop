@@ -1590,7 +1590,7 @@ as data, and nothing else decides what state a job is in.
 | `waiting` | A prerequisite has not finished | The prerequisite passing |
 | `deferred` | It could run, and a runner at work is holding it back: no room, a job ahead of it waiting for room, a priority under the runner's minimum, a drain (`admission is stopped: draining since ...`), or, where the runner enforces it, the free-disk floor (`disk: ... under the 64.0 GiB floor`). Only a runner at work says this (`.state/scheduling.json`) | Room, `admit` after a drain, or a runner started without that limit |
 | `queued` | Nothing stands in its way | A runner |
-| `running` | A runner holds its claim: this workspace's, or the runner of another workspace of the repository, which the row's `claim` then names (`where: another-workspace`, its root and pid) | |
+| `running` | A runner holds the claim here or in another workspace. If the owner cannot be verified, `claim.alive` is null and the reason explains why the runner keeps the claim | [Check the owner](#when-a-runner-disappears) |
 | `finished` | Its result is on this machine and not collected: in this workspace's state, or staged in the workspace whose runner ran it (`result.where` is then `staged-elsewhere`, with its root) | `collect`, in the workspace that holds it |
 | `collected` | Its result is in `verification/results/` | |
 | `superseded` | A later job requested the work again and passed. The row names it in `closedBy`. The runner skips the original job and its prerequisites. `status` counts these jobs | Nothing. `run ID` still runs one a person names |
@@ -1650,6 +1650,60 @@ once, and names the one elsewhere: it has nothing here to wait for.
 A passing replacement staged in another workspace also closes the original job, even when the runner changes
 workspaces before collection. Jobs that need its outputs still wait for the result to become available here.
 
+### When a runner disappears
+
+A process number can be reused. The [owner check](claim_owner.py) compares the local host,
+boot ID and process start tick saved with a new claim. Attempts and the watcher's saved runner
+use the same check. If the owner exited, ended as a zombie, or belongs to another boot or start
+tick, the next runner releases that local claim under the capacity lock. A finished result still
+prevents another start.
+
+An older claim has only a host, a process number and a wall-clock time. A process born more than
+one second after that claim could not have made it, assuming the clock stayed accurate. A clock
+adjustment can invalidate that inference. A close timestamp, an unreadable process record, an
+invalid claim or another host leaves ownership uncertain. The view gives the reason in `why`
+with code `claim-uncertain`
+and the runner checks again. Restore access or let the owner finish. Never clear a claim from
+the process number alone. If a claim outlives its host or is irreparably damaged, a person
+must first stop admission and establish independently that the owner and all its work have
+ended. With all runners and other claim writers stopped, preserve that one claim from
+`STATE/claims/JOB` outside the claims directory, check for a pending result and review the
+job before resuming admission. If ownership is still in doubt, leave it in place.
+
+### When a staging workspace cannot be read
+
+The [staging index](staged_workspaces.py) keeps the state directory and possible job IDs next to
+the repository lock. Each runner saves its inventory before taking over the workspace name,
+then records each job before claiming it. If those writes fail, no new work starts on that
+admission. A runner that predates the index can invalidate all saved lists. They become usable
+again after a successful scan.
+
+The view names the workspace in `stagingUnreadable` and on affected rows in `stagingWorkspace`
+with code `staging-unreadable`.
+Those jobs stay held, including earlier jobs that a passing replacement could close.
+If the complete list is unknown, the runner holds all eligible jobs. A known empty list holds
+none. An unreadable receipt holds its own job. An existing watcher checks again on the next
+scan. Restore access first. A readable result still belongs to its original collector.
+When staging is unresolved, `idle` is null and `view` exits 4. A plain `wait` still waits
+for a local runner and reports a local result ready for collection first. If no runner
+is at work here, it returns `unknown` with exit 4 instead of reporting an empty queue.
+A wait for specific IDs or a batch continues while those rows remain observable.
+
+Only a person at their terminal may give up an inaccessible workspace. After checking that
+its work has stopped, that no result can still be collected and that repeating the work is
+acceptable, use the exact absolute path from the view and explain the decision.
+
+```sh
+python3 jobs/pipeline.py forget-staged ABSOLUTE_PATH --reason "why the work may run again"
+```
+
+This retires one pointer. It refuses the active runner's workspace, a readable result or an
+unknown path and deletes no results. The repository store keeps the decision in
+`verification-staged-retired.jsonl`. A damaged `verification-runner.lock`,
+`verification-staged.json` or `verification-staged-index.json` requires restoration of the
+metadata. Before repairing it, a person must stop all runners, preserve the files and verify
+the staging locations against the workspaces. A missing pointer can otherwise allow a duplicate.
+
 ### The job format has levels, and the runner records its code
 
 The runner at work is the watcher's, in the default workspace, and it runs the line that workspace is on: the one
@@ -1702,18 +1756,17 @@ said `queued` with no reason, and the runner went on running the old code after 
   new one. `[runner] handover = "off"` turns it off. A runner started before 2026-12-03 has no handover in it:
   it is restarted once, by whoever keeps the queue, after the line with this lands.
 
-The lock names one workspace, the last whose runner started. When a runner starts in another one while results
-are still staged in the first, it keeps the way to them (`verification-staged.json` beside the lock, the
-workspaces that hold a staged result nobody collected): such a job stays `finished`, with its workspace, in every
-view, and the new runner does not run it again; it says so in a `note` line. The entry goes when a runner
-starts and that workspace holds nothing staged any more.
+The shared lock names the last runner's workspace. Beside it, `verification-staged.json`
+keeps earlier roots and `verification-staged-index.json` records their inventories.
+The next runner drops an earlier pointer only after a successful scan finds no staged results
+or a person [gives up that workspace](#when-a-staging-workspace-cannot-be-read).
 
 `view ID...` opens those jobs' collected receipts and gives each result with its questions apart (`execution`,
 `fulfillment`, `timing`, `conclusion`, `declared`, the attempt, the ids of the occurrences sealed in the private
 archive and what was collected), derived for a receipt that did not keep them. Without ids a collected job is
 given from the result index, since a queue of 1,900 receipts is otherwise 1,900 files to open.
 
-`wait --json` (`itl-job-wait/v1`: `finished`, `no-runner` or `timeout`) and `collect --json` (`itl-job-collect/v1`:
+`wait --json` (`itl-job-wait/v1`, with `finished`, `no-runner`, `timeout` or `unknown`) and `collect --json` (`itl-job-collect/v1`:
 each result collected with what was applied, each hook's exit code, and the commit message) say as data what
 their lines say. A collect writes results into the working copy and ends there: the commit is its caller's. So
 it notes each result it wrote (`.state/collected-not-committed.json`) until the latest commit holds it. When

@@ -93,6 +93,9 @@ committed yet is not run: the runner reads jobs from the latest commit (jj's `@-
 also reads them from `@-` in every other jj workspace of the repository, so a job committed on a branch that another
 workspace works on (a stream of a feature loop run in parallel) runs at its own commit without being merged first. Its
 result is collected here, in the runner's workspace, and reaches that branch when the branches are merged.
+If [claim ownership is uncertain](../jobs/README.md#when-a-runner-disappears), the claim stays.
+If [a staging workspace cannot be read](../jobs/README.md#when-a-staging-workspace-cannot-be-read),
+the view names it and the runner holds possible duplicate work.
 
 For the checker produced by several briefs, [wait for their domain landings](../jobs/README.md#wait-for-the-checker-built-by-several-briefs).
 Priority alone controls scheduling. Delaying an ordinary job leaves it on its original source commit.

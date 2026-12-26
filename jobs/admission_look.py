@@ -45,6 +45,7 @@ class Pass:
                           "began": began.isoformat(timespec="milliseconds"), "since": runner.since, "ended": ended, "broken": sorted(broken),
                           "aside": {job: last[job][0] if job in last else None for job in getattr(runner, "found", ()) if job not in present},
                           "scanClaims": sorted(job for job in getattr(runner, "scan_claims", ()) if job in runner.specs),
+                          **({"stagingHolds": sorted(runner.staging_holds)} if getattr(runner, "staging_holds", None) else {}),
                           "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()},
                           "rehearsal": runner.release_job and runner.release_job["id"]}
 

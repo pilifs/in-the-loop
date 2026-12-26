@@ -66,7 +66,7 @@ FIELDS = {
     "claims": "pid at alive away",
 }
 OPTIONAL = {"deadline", "pid", "origin", "source", "result_head", "status", "lane", "closed_by", "supersedes",
-            "timeout", "by", "at"}
+            "timeout", "by", "at", "alive"}
 
 
 def _validated(table, scope, row):
@@ -153,8 +153,9 @@ def project_view(scope, cut, view):
             claimed=bool(claim), closed_by=_name(row.get("closedBy")), supersedes=_name(row.get("supersedes")),
             needs=len(needs), timeout=(row.get("plan") or {}).get("timeout"), deadline=deadline)
         if claim:
-            put("claims", suffix, pid=claim.get("pid"), at=claim.get("at"),
-                alive=bool(claim.get("alive")), away=bool(claim.get("where")))
+            at = claim.get("at")
+            put("claims", suffix, pid=claim.get("pid"), at=at if project._when(at) else None,
+                alive=claim.get("alive"), away=bool(claim.get("where")))
         for j, need in enumerate(needs):
             kind = "job" if "job" in need else "readiness"
             target = need.get(kind)

@@ -67,18 +67,22 @@ def _locations(pipe, state, store):
     if custom := os.environ.get("VERIFY_CONFIG"):
         paths.append(Path(custom).absolute())
     roots, processes, notices = {pipe.ROOT: state}, [], []
+    locations = {}
     if store:
         lock = store / "verification-runner.lock"
-        paths.extend([lock, store / pipe.COLLECT_THROUGH, store / pipe.STAGED_ELSEWHERE])
+        paths.extend([lock, store / pipe.COLLECT_THROUGH, store / pipe.STAGED_ELSEWHERE,
+                      store / pipe.staged_workspaces.INDEX])
         if _info(lock):
             named = re.fullmatch(r"pid (\d+), (.+)", lock.read_text().strip())
             if named:
                 processes.append(_pid(int(named[1])))
                 roots.setdefault(Path(named[2]).resolve(), None)
-        for root in pipe.carried_workspaces(store):
-            roots.setdefault(root.resolve(), None)
+        for root, entry in pipe.staged_workspaces.entries(store).items():
+            at = Path(root).resolve()
+            roots.setdefault(at, None)
+            locations[at] = Path(entry["state"])
     for root, here in roots.items():
-        at = here or root / "verification/.state"
+        at = here or locations.get(root) or root / "verification/.state"
         paths.extend((at / "runner.lock", at / "runner.json"))
         notices.append(len(paths))  # Only this role. A configured input can have the same filename.
         paths.append(at / "scheduling.json")

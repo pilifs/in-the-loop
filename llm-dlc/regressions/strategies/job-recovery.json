@@ -1,7 +1,7 @@
 {
   "id": "job-recovery",
   "behavior": "Which interrupted jobs still need a runner or a collection?",
-  "paths": ["jobs/pipeline.py", "jobs/attempts.py", "factory/briefs/queue_keeping.py", "factory/services/dark_jobs.py"],
+  "paths": ["jobs/pipeline.py", "jobs/attempts.py", "jobs/claim_owner.py", "jobs/staged_workspaces.py", "jobs/admission_look.py", "factory/briefs/queue_keeping.py", "factory/services/dark_jobs.py"],
   "claims": [
     {
       "strategy": "replay",
@@ -30,7 +30,7 @@
       "strategy": "real boundary",
       "claim": "A dead local owner without a runner permits one replacement. Live and remote owners keep their claims. A result prevents another start even across a stale view.",
       "tests": ["factory/test_dark_jobs.py::RunnerNoticeObservations.test_only_a_lost_local_claim_needs_one_replacement_and_a_result_wins"],
-      "reason": "A recorded running list presupposes the liveness decision and cannot check a second keeper observation or the receipt arriving in between. Process number reuse remains open.",
+      "reason": "A recorded running list presupposes the liveness decision and cannot check a second keeper observation or the receipt arriving in between.",
       "alternative": "replay:keeper:made-up/interrupted-collection",
       "shrink": "Use the lifecycle view, the keeper and a stand-in launcher on one claim. Count launches and attempts without starting a runner."
     },
@@ -46,9 +46,56 @@
       "strategy": "real boundary",
       "claim": "Two lock handovers preserve a readable staged result, suppress retries of both the job and its predecessor, and admit the clean sibling once.",
       "tests": ["jobs/test_view.py::ARunnerInAnotherWorkspace.test_staged_job_across_two_restarts_and_collection_by_its_owner"],
-      "reason": "The replay assumes the other workspace was discovered. The lock must retain its path until collection. An unreadable directory remains an open case.",
+      "reason": "The replay assumes the other workspace was discovered. The lock must retain its path until collection.",
       "alternative": "jobs/test_view.py::ARunnerInAnotherWorkspace.test_a_runner_started_here_does_not_run_again_what_waits_for_a_collect_there_and_keeps_the_way_to_it",
       "shrink": "Use two ordinary directories with one repository lock, a fixed job list, recorded attempts and a stand-in for the head after collection."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The process that owns a local claim must match its recorded lifetime. A verified mismatch permits one replacement. Insufficient evidence preserves the claim with a reason.",
+      "tests": [
+        "factory/test_dark_jobs.py::RunnerNoticeObservations.test_a_new_process_with_the_old_number_does_not_own_the_claim",
+        "factory/test_dark_jobs.py::RunnerNoticeObservations.test_unverifiable_claims_stay_with_the_reason_and_are_checked_again",
+        "factory/test_dark_jobs.py::RunnerNoticeObservations.test_new_claims_distinguish_both_the_boot_and_the_start_tick"
+      ],
+      "reason": "A replay receives the running IDs after the process observation. It cannot check whether cleanup retained the claim or whether the next exclusive creation succeeded.",
+      "alternative": "factory/test_dark_jobs.py::RunnerNoticeObservations.test_only_a_lost_local_claim_needs_one_replacement_and_a_result_wins",
+      "shrink": "Write one temporary claim with the test process number. Vary its recorded time and identity. Observe the view, the keeper and cleanup without starting a runner."
+    },
+    {
+      "strategy": "replay",
+      "claim": "A possible staged result prevents a repeated start and does not create work for the collector.",
+      "tests": ["replay:keeper:made-up/staging-outage"],
+      "rule": "factory/services/dark_jobs.py::due",
+      "origin": "synthetic",
+      "expected": "With only one job affected by the inaccessible workspace, the independent job alone needs a runner. No readable receipt needs collection."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A staging pointer survives failed reads until recovery or an explicit decision by a person. Admission requires a complete list of possible jobs or a readable workspace.",
+      "tests": [
+        "jobs/test_view.py::ARunnerInAnotherWorkspace.test_losing_and_recovering_access_does_not_forget_a_staged_job",
+        "jobs/test_view.py::StagingOutage.test_unseen_work_holds_all_until_a_running_watcher_can_read_it",
+        "jobs/test_view.py::StagingOutage.test_claim_needs_a_durable_reservation_and_an_older_writer_invalidates_it",
+        "jobs/test_view.py::StagingOutage.test_an_older_runner_can_change_the_jobs_in_more_than_the_last_workspace",
+        "jobs/test_view.py::StagingOutage.test_a_complete_empty_list_stays_empty_when_a_workspace_goes_away",
+        "jobs/test_view.py::StagingOutage.test_reading_the_owners_own_staging_area_also_fails_closed",
+        "jobs/test_view.py::StagingOutage.test_bad_pointers_are_preserved_until_repaired",
+        "jobs/test_view.py::StagingOutage.test_only_a_person_can_give_up_one_unreadable_inactive_workspace"
+      ],
+      "reason": "The replay starts with a known list. It cannot detect a lost pointer, incomplete list or rejected operator action.",
+      "alternative": "replay:keeper:made-up/staging-outage",
+      "shrink": "Use two temporary directories and the actual repository lock, deny a read and compare admission before and after restoring access. Substitute the terminal check only in the test."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unreadable workspace is visible to the operator, keeps idle unknown and leaves only job IDs in the recorded decision.",
+      "tests": [
+        "factory/test_dark_jobs.py::RunnerNoticeObservations.test_unknown_staging_is_neither_idle_nor_a_reason_to_repeat_the_job",
+        "jobs/test_view.py::StagingOutage.test_wait_still_follows_a_local_job_while_a_different_one_is_unreadable"
+      ],
+      "reason": "With one uncertain job and an unrelated sibling, the view and wait must report uncertainty even though the other job is eligible. A fixed observation does not exercise filesystem recovery.",
+      "alternative": "jobs/test_view.py::ARunnerInAnotherWorkspace.test_losing_and_recovering_access_does_not_forget_a_staged_job"
     },
     {
       "strategy": "deterministic test",

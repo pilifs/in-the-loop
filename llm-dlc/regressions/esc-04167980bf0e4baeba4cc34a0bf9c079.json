@@ -17,9 +17,21 @@
   "miss": "missing scenario",
   "whyMissed": "The workspace handover check covered a readable result followed by its removal. It never lost access while the receipt was still there.",
   "lesson": "Restore access after an unavailable observation and verify what the next restart can still discover.",
-  "guards": [],
-  "gap": "A transient failure still loses the pointer. Handling an unavailable or retired workspace requires a separate product decision.",
-  "owner": "Job runner maintainer",
-  "next": "Define how to settle an unreadable workspace and test the lock handover and subsequent admission together.",
-  "settledBy": "A staged job stays ineligible through loss and restoration of access, is collected once and stays settled. A confirmed empty workspace no longer needs a pointer."
+  "strategy": "job-recovery",
+  "next": "Check the pointer and eligibility after a second restart when changing how old workspaces are found.",
+  "guards": [
+    {
+      "selector": "jobs/test_view.py::ARunnerInAnotherWorkspace.test_losing_and_recovering_access_does_not_forget_a_staged_job",
+      "strategy": "unit",
+      "claim": "A staged job stays ineligible during two failed listings and is found again when access returns.",
+      "control": "The unrelated job remains eligible on every scan.",
+      "demonstration": {"kind": "historical", "evidence": "llm-dlc/loops/job-recovery-set-5-results.md#losing-access"}
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": {"eligible": ["fresh", "waiting"]},
+    "fixed": {"eligible": ["fresh"]},
+    "evidence": "llm-dlc/loops/job-recovery-set-5-results.md#losing-access"
+  }
 }

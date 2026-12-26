@@ -651,9 +651,246 @@ assert len(polls) == 2 and polls[0] and polls[1] == polls[0]
         self.assertEqual((after["runner"]["atWork"], {j["id"]: j["state"] for j in after["jobs"]}[held]), (False, "finished"))
 
 
+class StagingOutage(unittest.TestCase):
+    """No subprocess or queue. Observe admission with two temporary workspace roots and one lock."""
+
+    def setUp(self):
+        import pipeline
+        self.pipe = pipeline
+        self.store = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.old, self.here = self.store / "old", self.store / "here"
+        self.results = self.old / "verification/.state/results"
+        self.results.mkdir(parents=True)
+        self.lock = self.store / "verification-runner.lock"
+        self.lock.write_text(f"pid 1, {self.old}\n")
+        self.jobs = [{"id": "original"}, {"id": "again", "supersedes": "original"}, {"id": "other"}]
+        self.collected = {}
+        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        self.enterContext(contextlib.redirect_stderr(io.StringIO()))
+        self.enterContext(mock.patch.object(os, "fsync"))
+        self.enterContext(mock.patch.multiple(
+            pipeline, ROOT=self.here, repo_store=lambda: self.store, recorded_on_heads=lambda: self.collected,
+            load_priorities=lambda rev: {}, rehearsal_hold=lambda *a: None,
+            queued_jobs=lambda revs, needs_source, broken: [(j, j["id"] + ".json", "rev" if needs_source(j["id"]) else None)
+                                                            for j in self.jobs]))
+
+    @contextlib.contextmanager
+    def runner(self, root):
+        state = root / "verification/.state"
+        with mock.patch.object(self.pipe, "ROOT", root), self.pipe.take_repo_lock(state) as lock:
+            runner = self.pipe.Runner({"runner": {"state_dir": state}}, "none")
+            runner.shared_lock = lock
+            yield runner
+
+    def selected(self, runner):
+        return sorted(job["id"] for job, _, _ in runner.pending(["rev"]))
+
+    def stage(self, job):
+        path = self.results / job / "result.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({"id": job, "status": "passed"}))
+        return path
+
+    def test_unseen_work_holds_all_until_a_running_watcher_can_read_it(self):
+        path = self.stage("again")
+        hidden = self.results.rename(self.old / "hidden")
+        with self.runner(self.here) as runner:
+            self.assertEqual(self.selected(runner), [])
+            self.assertEqual(set(runner.staging_holds.values()), {str(self.old)})
+            hidden.rename(self.results)
+            path.write_text("{")
+            self.assertEqual(self.selected(runner), ["other"])
+            self.assertEqual(set(runner.staging_holds), {"again", "original"})
+            self.stage("again")
+            self.assertEqual(self.selected(runner), ["other"])
+            self.assertFalse(runner.staging_holds)
+            self.assertEqual(runner.staged_away["again"]["root"], str(self.old))
+
+    def test_claim_needs_a_durable_reservation_and_an_older_writer_invalidates_it(self):
+        with self.runner(self.old) as runner:
+            with mock.patch.object(self.pipe.staged_workspaces, "write", side_effect=OSError("full")):
+                self.assertFalse(runner.claim("again"))
+            self.assertFalse((runner.state / "claims/again").exists())
+            self.assertIn("again", self.selected(runner))
+            self.assertTrue(runner.claim("again"))
+            self.stage("again")
+        hidden = self.results.rename(self.old / "hidden")
+        with self.runner(self.here) as runner:
+            self.assertEqual(self.selected(runner), ["other"])
+        hidden.rename(self.results)
+        with self.runner(self.old):
+            pass
+        # A checkout without an index ran here, and could have staged work outside the old list.
+        self.lock.write_text(f"pid 999999999, {self.old}\n")
+        self.stage("other")
+        hidden = self.results.rename(self.old / "hidden")
+        with self.runner(self.here) as runner:
+            self.assertEqual(self.selected(runner), [])
+            hidden.rename(self.results)
+            self.assertEqual(self.selected(runner), [])
+            self.assertEqual(set(runner.staged_away), {"again", "other"})
+
+    def test_an_older_runner_can_change_the_jobs_in_more_than_the_last_workspace(self):
+        self.stage("again")
+        with self.runner(self.old):
+            pass
+        # Old code added work here, then took the lock in yet another workspace.
+        self.stage("other")
+        middle = self.store / "middle"
+        (middle / "verification/.state/results").mkdir(parents=True)
+        self.lock.write_text(f"pid 123456, {middle}\n")
+        (self.store / self.pipe.STAGED_ELSEWHERE).write_text(json.dumps({"roots": [str(self.old)]}))
+        hidden = self.results.rename(self.old / "hidden")
+        with self.runner(self.here) as runner:
+            self.assertEqual(self.selected(runner), [])
+            hidden.rename(self.results)
+            self.assertEqual(self.selected(runner), [])
+            self.assertEqual(set(runner.staged_away), {"again", "other"})
+
+    def test_a_complete_empty_list_stays_empty_when_a_workspace_goes_away(self):
+        (self.results / "note").write_text("not a job directory")
+        with self.runner(self.old) as runner:
+            self.assertFalse(runner.done_ids())
+            self.assertFalse(runner.staging_missing)
+        self.old.rename(self.store / "away")
+        with self.runner(self.here) as runner:
+            self.assertEqual(self.selected(runner), ["again", "original", "other"])
+            self.assertFalse(runner.staging_holds)
+
+    def test_reading_the_owners_own_staging_area_also_fails_closed(self):
+        path = self.stage("again")
+        (self.results / ".gitkeep").touch()
+        with self.runner(self.old) as runner:
+            path.write_text("[]")
+            self.assertEqual(self.selected(runner), ["other"])
+            self.assertEqual(runner.staging_holds["again"], str(self.old))
+            hidden = self.results.rename(self.old / "hidden")
+            self.assertEqual(self.selected(runner), [])
+            hidden.rename(self.results)
+            self.stage("again")
+            self.assertEqual(self.selected(runner), ["other"])
+            self.assertFalse(runner.staging_holds)
+
+    def test_wait_still_follows_a_local_job_while_a_different_one_is_unreadable(self):
+        from types import SimpleNamespace
+        p = self.pipe
+        state = self.here / "verification/.state"
+        (state / "results").mkdir(parents=True)
+        missing = {"workspaces": [], "jobs": {"again": str(self.old)}}
+        view = {"idle": None, "runner": {"pid": 20}, "stagingUnreadable": missing,
+                "snapshot": {"views": {"queue": "available", "live": "available", "staging": "unavailable"}},
+                "jobs": [{"id": "again", "state": "held", "stagingWorkspace": str(self.old), "why": str(self.old)},
+                         {"id": "other", "state": "running"}]}
+        args = SimpleNamespace(timeout=3, json=True, collected=None, batch=None)
+        document = {"batch": "test", "rows": {"one": {"current": "other", "history": []}}}
+
+        def wait(expected, sleeps):
+            with (mock.patch.object(p.time, "monotonic", side_effect=[0, 1, 4]),
+                  mock.patch.object(p.time, "sleep") as pause,
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                self.assertEqual(p.cmd_wait(args), expected)
+            self.assertEqual(pause.call_count, sleeps)
+            return json.loads(out.getvalue())["outcome"]
+
+        with (mock.patch.object(p, "runner_pid", return_value=20),
+              mock.patch.object(p, "load_config", return_value={"runner": {"state_dir": state}}),
+              mock.patch.object(p, "workspace_elsewhere", return_value={"pid": None, "unreadable": missing}),
+              mock.patch.object(p.batch, "read_map", return_value=document),
+              mock.patch.object(p, "view_of", return_value=view)):
+            self.assertEqual(wait(3, 1), "timeout")
+            args.collected = ["other"]
+            self.assertEqual(wait(3, 1), "timeout")
+            args.collected = ["again"]
+            self.assertEqual(wait(4, 0), "unknown")
+            args.collected, args.batch = None, "test"
+            self.assertEqual(wait(3, 1), "timeout")
+            document["rows"]["one"]["current"] = "again"
+            self.assertEqual(wait(4, 0), "unknown")
+            document["rows"]["one"]["current"] = "other"
+            view["snapshot"]["views"]["queue"] = "unavailable"
+            self.assertEqual(wait(4, 0), "unknown")
+
+    def test_bad_pointers_are_preserved_until_repaired(self):
+        self.stage("again")
+        index = self.store / self.pipe.STAGED_ELSEWHERE
+        index.write_text("{")
+        before = self.lock.read_bytes()
+        with self.runner(self.here) as runner:
+            self.assertEqual(self.selected(runner), [])
+            self.assertEqual((self.lock.read_bytes(), index.read_text()), (before, "{"))
+            index.write_text('{"roots":[]}')
+            self.assertEqual(self.selected(runner), ["other"])
+            self.assertEqual(self.pipe.carried_workspaces(self.store), [self.old])
+
+    def test_only_a_person_can_give_up_one_unreadable_inactive_workspace(self):
+        from types import SimpleNamespace
+
+        def retire(root, person=True, why="operator accepted retry"):
+            with mock.patch.object(self.pipe, "person_at_terminal", return_value=person):
+                return self.pipe.cmd_forget_staged(SimpleNamespace(workspace=str(root), reason=why))
+
+        self.stage("again")
+        with self.runner(self.old):
+            hidden = self.results.rename(self.old / "hidden")
+            with self.assertRaisesRegex(SystemExit, "still owns"):
+                retire(self.old)
+        with self.runner(self.here) as runner:
+            self.assertEqual(self.selected(runner), ["other"])
+            self.assertEqual(retire(self.old, person=False), 1)
+            with self.assertRaisesRegex(SystemExit, "reason"):
+                retire(self.old, why=" ")
+            with self.assertRaisesRegex(SystemExit, "no such"):
+                retire(self.store / "absent")
+            hidden.rename(self.results)
+            with self.assertRaisesRegex(SystemExit, "Collect"):
+                retire(self.old)
+            hidden = self.results.rename(self.old / "hidden")
+            self.assertEqual(self.selected(runner), ["other"])
+            self.assertEqual(retire(self.old), 0)
+            self.assertEqual(self.selected(runner), ["again", "original", "other"])
+            decision = json.loads((self.store / self.pipe.staged_workspaces.HISTORY).read_text())
+            self.assertEqual((decision["root"], decision["reason"]), (str(self.old), "operator accepted retry"))
+            self.assertTrue((hidden / "again/result.json").is_file())
+
+
 class ARunnerInAnotherWorkspace(View):
     """A repository has one runner (VF-051), and an agent that submits from a workspace is not where it is: the
     watcher's runner, in the default workspace, runs its jobs. The lock all workspaces share names that runner."""
+
+    # guards: esc-04167980bf0e4baeba4cc34a0bf9c079
+    def test_losing_and_recovering_access_does_not_forget_a_staged_job(self):
+        import pipeline
+        store = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        previous, here = store / "previous", store / "here"
+        results = previous / "verification/.state/results"
+        (results / "waiting").mkdir(parents=True)
+        (results / "waiting/result.json").write_text(json.dumps({"id": "waiting", "status": "passed"}))
+        (store / "verification-runner.lock").write_text(f"pid 1, {previous}\n")
+        state = here / "verification/.state"
+        jobs = [({"id": name}, name + ".json", "rev") for name in ("waiting", "fresh")]
+        listing = Path.iterdir
+
+        def unreadable(path):
+            if path == results:
+                raise PermissionError("temporary outage")
+            return listing(path)
+
+        def restart():
+            runner = pipeline.Runner({"runner": {"state_dir": state}}, "none")
+            with pipeline.take_repo_lock(state):
+                return [job["id"] for job, _, _ in runner.pending(["rev"])]
+
+        with (mock.patch.object(pipeline, "ROOT", here), mock.patch.object(pipeline, "repo_store", return_value=store),
+              mock.patch.object(pipeline, "recorded_on_heads", return_value={}), mock.patch.object(pipeline, "queued_jobs", return_value=jobs),
+              mock.patch.object(pipeline, "load_priorities", return_value={}), contextlib.redirect_stdout(None)):
+            self.assertEqual(restart(), ["fresh"])
+            with mock.patch.object(Path, "iterdir", unreadable):
+                for _ in range(2):
+                    self.assertEqual(restart(), ["fresh"])
+                    self.assertEqual(pipeline.carried_workspaces(store), [previous])
+            self.assertEqual(restart(), ["fresh"])
+            self.assertEqual(pipeline.workspace_elsewhere()["finished"]["waiting"]["status"], "passed")
+            self.assertEqual(pipeline.attempts.of(state, "waiting"), [])
 
     def test_staged_job_across_two_restarts_and_collection_by_its_owner(self):
         import pipeline
@@ -722,6 +959,7 @@ class ARunnerInAnotherWorkspace(View):
         d = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="another-workspace-")))
         store, root = d / "store", d / "default"
         (root / "verification/.state/claims").mkdir(parents=True)
+        (root / "verification/.state/results").mkdir()
         store.mkdir()
         for job_id in claimed:
             (root / "verification/.state/claims" / job_id).write_text("{}")

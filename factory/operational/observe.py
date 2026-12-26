@@ -19,9 +19,9 @@ from . import database
 
 REASONS = frozenset("""
     uncommitted invalid unschedulable blocked held waiting deferred queued running finished
-    recorded-elsewhere superseded brief-wait invalid-brief claim-lost remote-claim remote-finished
+    recorded-elsewhere superseded brief-wait invalid-brief claim-lost claim-uncertain remote-claim remote-finished
     format-handover job-format operator-rehearsal runner-notice remote-notice last-refusal drain
-    setup-permit remote-runner storage missing-job dependency-held dependency-blocked source-permission
+    setup-permit remote-runner storage staging-unreadable missing-job dependency-held dependency-blocked source-permission
 """.split())
 
 

@@ -380,6 +380,109 @@ class RunnerNoticeObservations(unittest.TestCase):
         first = pipeline.attempts.begin(root, "a", "rev", "fixture")
         return root, runner, first, A | {"submitted": {"run": "single-fixture"}}
 
+    # guards: esc-9f726b454c5541f1a2185a20a5ebab44
+    def test_a_new_process_with_the_old_number_does_not_own_the_claim(self):
+        root, runner, first, job = self._claimed()
+        path = root / "claims/a"
+        # This process exists, but it could not have made the earlier claim.
+        then = "2001-01-01T00:00:00+00:00"
+        owner = json.loads(path.read_text())
+        view, plans, _, _ = self._run_view(root, jobs=[job], pid=None)
+        self.assertEqual((view["jobs"][0]["state"], plans), ("running", {}))
+        runner.clear_stale_claims()
+        self.assertTrue(path.is_file())
+        owner.pop("processIdentity", None)
+        path.write_text(json.dumps(dict(owner, at=then)))
+        first.record.pop("processIdentity", None)
+        first.save(startedAt=then)
+        view, plans, _, _ = self._run_view(root, jobs=[job], pid=None)
+        row, = view["jobs"]
+        self.assertEqual((row["state"], plans), ("queued", {"runner": ["a"]}))
+        self.assertEqual(row["attempts"][0]["state"], "interrupted")
+        with contextlib.redirect_stdout(None):
+            runner.clear_stale_claims()
+        self.assertFalse(path.exists())
+        self.assertTrue(runner.claim("a"))
+        self.assertFalse(runner.claim("a"))
+
+    def test_unverifiable_claims_stay_with_the_reason_and_are_checked_again(self):
+        root, runner, _, job = self._claimed()
+        path = root / "claims/a"
+        saved = json.loads(path.read_bytes())
+        legacy = dict(saved)
+        del legacy["processIdentity"]
+        for unknown in ({}, dict(legacy, at=None), dict(legacy, at="not a timestamp"),
+                        dict(legacy, at="2999-01-01T00:00:00Z"), dict(saved, host="another"),
+                        dict(saved, processIdentity={}), *(dict(saved, pid=p) for p in (None, "12", 0, -2, True, 10**30))):
+            with self.subTest(fields=list(unknown)):
+                path.write_text(json.dumps(unknown))
+                runner.clear_stale_claims()
+                self.assertEqual(json.loads(path.read_bytes()), unknown)
+                view, actions, _, _ = self._run_view(root, jobs=[job], pid=None)
+                row, = view["jobs"]
+                self.assertEqual((row["state"], actions), ("running", {}))
+                self.assertIn("claim retained", row["reason"])
+                self.assertIn("claim retained", pipeline.where_running(row["claim"]))
+        path.write_text(json.dumps(saved))
+        with mock.patch.object(pipeline.claim_owner, "observe", side_effect=PermissionError):
+            runner.clear_stale_claims()
+            view, _, _, _ = self._run_view(root, jobs=[job], pid=None)
+            self.assertIn("cannot read the process start", view["jobs"][0]["why"])
+            self.assertTrue(path.exists())
+        with (mock.patch.object(pipeline.claim_owner, "observe", return_value=(b"Z", 0)),
+              mock.patch.object(runner, "done_ids", return_value=set()),
+              mock.patch.object(pipeline, "load_priorities", return_value={}),
+              mock.patch.object(pipeline, "queued_jobs", return_value=[(job, "a.json", "rev")]),
+              contextlib.redirect_stdout(None)):
+            self.assertEqual([j["id"] for j, _, _ in runner.pending(["rev"], wanted={"a"})], ["a"])
+        self.assertFalse(path.exists())
+
+    def test_new_claims_distinguish_both_the_boot_and_the_start_tick(self):
+        root, runner, _, job = self._claimed()
+        path = root / "claims/a"
+        original = json.loads(path.read_bytes())
+        identity = original["processIdentity"]
+        changed = [dict(identity, startTicks=identity["startTicks"] + 1),
+                   dict(identity, boot="00000000-0000-4000-8000-000000000000")]
+        for stamp in changed:
+            path.write_text(json.dumps(dict(original, processIdentity=stamp)))
+            view, actions, _, _ = self._run_view(root, jobs=[job], pid=None)
+            self.assertEqual((view["jobs"][0]["state"], actions), ("queued", {"runner": ["a"]}))
+            with contextlib.redirect_stdout(None):
+                runner.clear_stale_claims()
+            self.assertFalse(path.exists())
+        # Same second as the start is ambiguous in the old format.
+        with (mock.patch.object(pipeline.claim_owner.time, "time", return_value=1000),
+              mock.patch.object(pipeline.claim_owner.time, "clock_gettime", return_value=30)):
+            self.assertIsNone(pipeline.claim_owner.legacy(0, "1970-01-01T00:16:10Z").alive)
+
+    def test_unknown_staging_is_neither_idle_nor_a_reason_to_repeat_the_job(self):
+        from types import SimpleNamespace
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        owner = str(root / "absent")
+        elsewhere = {"pid": None, "root": owner, "running": [], "finished": {},
+                     "unreadable": {"jobs": {"a": owner}, "workspaces": []}}
+        view, actions, saved, replayed = self._run_view(root, jobs=[A, OTHER], pid=None, elsewhere=elsewhere)
+        self.assertEqual(actions, {"runner": ["other"]})
+        self.assertEqual(actions, replayed)
+        self.assertIsNone(view["idle"])
+        self.assertIn(owner, view["snapshot"]["views"]["staging"])
+        row, = pipeline.collection_states(view, ["a"])
+        self.assertEqual(row["state"], "held")
+        self.assertIn(owner, row["why"])
+        self.assertEqual(saved["stagingHolds"], ["a"])
+        self.assertNotIn(owner, json.dumps(saved))
+        observed = dark_jobs.seen(LOOK | {"jobs": {}, "stagingHolds": ["a"]})
+        self.assertEqual(dark_jobs.settled(observed, {}), {"a"})
+        with (mock.patch.object(pipeline, "load_config", return_value={"runner": {"state_dir": root}}),
+              mock.patch.object(pipeline, "workspace_elsewhere", return_value=elsewhere),
+              contextlib.redirect_stdout(io.StringIO()) as output):
+            self.assertEqual(pipeline.cmd_wait(SimpleNamespace(batch=None, json=True, timeout=0)), 4)
+        said = json.loads(output.getvalue())
+        self.assertEqual((said["outcome"], said["stagingUnreadable"]["jobs"]["a"]), ("unknown", owner))
+        view, _, _, _ = self._run_view(root, jobs=[], pid=None, elsewhere=elsewhere, recorded={"a": "f"*40})
+        self.assertTrue(view["idle"])
+
     def _stage_replacement(self, runner, first):
         root = runner.state
         with contextlib.redirect_stdout(None):
@@ -403,9 +506,8 @@ class RunnerNoticeObservations(unittest.TestCase):
         owner = json.loads(claim.read_text())
         dead = 2**31 - 1
         local = socket.gethostname()
-        start = self.enterContext(mock.patch.object(queue_keeping, "detached", return_value=42))
+        start = self.enterContext(mock.patch.object(queue_keeping, "detached", return_value=os.getpid()))
         self.enterContext(mock.patch.object(queue_keeping.managed_recording, "keeper_env", return_value={}))
-        self.enterContext(mock.patch.object(queue_keeping, "alive", side_effect=lambda pid: pid == 42))
         self.enterContext(mock.patch.object(queue_keeping, "nudge", side_effect=AssertionError("duplicate nudge")))
 
         def observe(state, expected, pid=None):
@@ -428,6 +530,7 @@ class RunnerNoticeObservations(unittest.TestCase):
         lost = observe("queued", {"runner": ["a"]})
         self.assertIn("runner that is gone", lost["jobs"][0]["why"])
         self.assertEqual([a["state"] for a in lost["jobs"][0]["attempts"]], ["interrupted"])
+        queue_keeping._write_watch_runner(root, {"pid": os.getpid(), "started": "2001-01-01T00:00:00+00:00"})
         replacement = queue_keeping.ensure_runner(root, lost)
         self.assertEqual((replacement["jobs"], replacement["owners"]), (["a"], {"a": "fixture"}))
         self.assertIsNone(queue_keeping.ensure_runner(root, lost))
