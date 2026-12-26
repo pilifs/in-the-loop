@@ -89,6 +89,10 @@ continues to read its live providers and does not depend on the store.
 
 ## Interactive pairs
 
+Use [the synthetic briefing rehearsal](pair-briefing.md) to maintain invented
+advisor records and read their projection with `python3 factory pairs briefing`.
+This terminal exercise is separate from the live board and grants no new access.
+
 The [optional pairs observation](operational/README.md#observe-pairs) has a separate access policy.
 `python3 factory store pairs` checks a published version without running the desk.
 

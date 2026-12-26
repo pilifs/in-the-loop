@@ -1,0 +1,40 @@
+{
+  "id": "esc-cfdd1750ae5b40408a11f91f81066270",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory Pairs briefing rehearsal",
+  "paths": [
+    "factory/commands/pairs.py",
+    "factory/pair-briefing.md",
+    "factory/services/pair_briefing_store.py"
+  ],
+  "head": "07a2ab8f3092f9d3561439fcffc53ea435460f01",
+  "fix": "870a63b3d6a7b7d552cbf34999cabf9448b77dcf",
+  "originalRun": "mat-9",
+  "detectingRun": "mat-9",
+  "symptom": "After an entry was interrupted behind its commit, the printed advice to repeat it led to a conflict and the status then gave the same advice again.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-9-results.md#interrupted-entry",
+  "strategy": "pair-briefing-read",
+  "expected": "The printed advice reopens the register wherever the entry was interrupted, and never revives a withdrawn text.",
+  "invariant": "A recovery message names a first step that is safe on both sides of the commit.",
+  "cause": "One answer covers two situations. Repeating the input only helps when it was not accepted.",
+  "miss": "missing case",
+  "whyMissed": "The store tests called the right recovery for each side directly and never followed the words that a person reads.",
+  "lesson": "Test a recovery message by doing what it says, in the order it says it.",
+  "owner": "Factory Pairs briefing",
+  "next": "Follow the printed advice again whenever a new interrupted state is added.",
+  "guards": [
+    {
+      "selector": "factory/test_pair_briefing.py::Rehearsal.test_the_printed_advice_reopens_an_interrupted_register_on_both_sides_of_commit",
+      "strategy": "unit",
+      "claim": "The printed advice reopens the register on both sides of the commit.",
+      "control": "Before the commit ingest keeps the register interrupted and the exact input is accepted. After it ingest finishes and the repeated input conflicts.",
+      "reason": "Test a recovery message by doing what it says, in the order it says it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-9-results.md#interrupted-entry"
+      }
+    }
+  ]
+}
