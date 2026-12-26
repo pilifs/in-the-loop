@@ -14,7 +14,7 @@
     "lib/tests/claims.rs::class_lookup_folds_and_local_resource_order_match_the_launch"
   ],
   "head": "35a039f0d1513e6d26db46ced324c98cc89ee30c",
-  "originalRun": "unknown",
+  "originalRun": "18-jvmcontract-enhancements",
   "detectingRun": "lab-12, the five tests by name under Java 21",
   "symptom": "Under Temurin 21.0.13+9 the checker refuses claims.ClassTableChecks#lookups, with the one gap java.util.Map.entrySet() in ClassTableChecks$Tables.<clinit>, line 34. The method returns true on the JVM.",
   "expected": "A proof. The test has expected it since ce2153f663.",
@@ -54,5 +54,6 @@
     "fixed": "The same test under Temurin 21.0.13+9 proves lookups, refutes wrongLookup and refuses the unsupported controls.",
     "evidence": "verification/findings.md#class-table-constructor-state"
   },
-  "confirmedBy": "verification/findings.md#class-table-constructor-state"
+  "confirmedBy": "verification/findings.md#class-table-constructor-state",
+  "fix": "2060e9fafb723c5c6164397f57e19cf71c4ccf6e"
 }

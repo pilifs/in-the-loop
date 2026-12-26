@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-26T20:51:56.347Z",
-  "duration_seconds": 159041,
+  "ended": "2026-12-26T20:52:34.654Z",
+  "duration_seconds": 159079,
   "stats": {
     "turns": 20,
-    "api_calls": 1843,
-    "tool_calls": 3091,
+    "api_calls": 1847,
+    "tool_calls": 3099,
     "tool_errors": 46,
     "compactions": 4,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 2902889,
-      "output_tokens": 558501,
-      "cache_read_input_tokens": 519919736,
+      "input_tokens": 2905574,
+      "output_tokens": 559319,
+      "cache_read_input_tokens": 520920977,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1495,
-    "Bash": 1357,
+    "exec": 1499,
+    "Bash": 1361,
     "wait": 99,
     "send_message": 63,
     "followup_task": 54,
@@ -107,24 +107,24 @@
     {
       "index": 4,
       "started": "2026-12-26T15:24:48.521Z",
-      "ended": "2026-12-26T20:51:56.347Z",
+      "ended": "2026-12-26T20:52:34.654Z",
       "turns": 3,
-      "api_calls": 204,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 373161,
-        "output_tokens": 49705,
-        "cache_read_input_tokens": 30526394,
+        "input_tokens": 375846,
+        "output_tokens": 50523,
+        "cache_read_input_tokens": 31527635,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 249165
+      "peak_context_tokens": 251809
     }
   ],
   "log": {
-    "sha256": "3d158a87019c1d7364f439d8a8c26df7fe86f44b0edfffb53dadfedae20824bc",
-    "bytes": 19621511,
-    "lines": 14323,
+    "sha256": "f3542e67d2798276b7aa472fddff0eb07ccefdb1d85ba4306d0d6c06aa10fcff",
+    "bytes": 19645460,
+    "lines": 14355,
     "gzip_bytes": null,
-    "cutId": "abc44780392f8ca322703bc096e39fb3e833fe27b465dbd882659e7a8be4de43",
+    "cutId": "ea00f584de31166c70b6d97a3965c33b1e47f8c5f3952b2079a9c8a4a458a189",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -465,6 +465,14 @@
       "summary": "Recognize fresh JDK capacity maps in class lookup folds",
       "body": "Since 944d0774854 a strict HashMap(int) constructor leaves three image fields. Require that precise constructor state or the fieldless model for both name indexes. Retire the image layout only after the rule checks every write. Keep the identity map, image and traversal restrictions.\n\nThe named Temurin 21 launch test failed before the change and passed afterward. It checks conflicting orders, a prior entry, null input, another map class, a live view and a false lookup. On the default Java 25, 153 checker units, 28 Python checks and 215 replays passed. A separate BigInteger assertion fails unchanged on Java 21 with or without this repair.",
       "log_sha256": "3d158a87019c1d7364f439d8a8c26df7fe86f44b0edfffb53dadfedae20824bc"
+    },
+    {
+      "change_id": "utsqzwrtqpnkzuwzyoonpvkwxlnzvwou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the class-table escape to the repair and originating run",
+      "body": "The repair is 2060e9fafb72. The change to HashMap constructor dispatch at 944d0774854 is on the first-parent history of the run merged in ff18b2471eca and absent from the previous line.\n\nThe regression check reports one linked, demonstrated guard and no remaining work for this record. The quick Python series passed 28 tests and 215 replays. No further invocation of the named Rust test.",
+      "log_sha256": "f3542e67d2798276b7aa472fddff0eb07ccefdb1d85ba4306d0d6c06aa10fcff"
     }
   ],
   "logs": {
@@ -807,6 +815,15 @@
       "lines": 14323,
       "gzip_bytes": null,
       "cutId": "abc44780392f8ca322703bc096e39fb3e833fe27b465dbd882659e7a8be4de43",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "f3542e67d2798276b7aa472fddff0eb07ccefdb1d85ba4306d0d6c06aa10fcff": {
+      "url": null,
+      "bytes": 19645460,
+      "lines": 14355,
+      "gzip_bytes": null,
+      "cutId": "ea00f584de31166c70b6d97a3965c33b1e47f8c5f3952b2079a9c8a4a458a189",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
