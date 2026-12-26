@@ -1996,6 +1996,14 @@
       "summary": "Go on after a removal though Git still lists the files",
       "body": "A collect that has to take results out of the checkout first stopped afterwards with \"an uncommitted result index needs inspection before collection\", though nothing was left. jj lists every new file in Git's index. Once such a file is gone, git status calls it deleted until jj looks again, and the check took it for an uncommitted index. If the held job wasn't chosen, its removed receipt stopped the collect in the same way.\n\nA file that neither the commit nor the checkout has is no uncommitted result any more. The commit itself is asked, and only if a listed file is missing. An index that somebody left, edited or lost still stops the collect, and so does another job's receipt.\n\nVerified with two tests of a whole collect that fail on the old code, a third one with the real Git, nine deliberate faults, the quick tests that the change reaches, and a rehearsal of made-up jobs in a throwaway repository with the real jj. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7a5a739d71f2a8d6de55873eea7f279e67c20c1a1b636308ee225196f7865762"
+    },
+    {
+      "change_id": "upqoxtqtpytnuwqtysosmrtppnsqsrom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix of the false stop in its record",
+      "body": "The record of the escaped defect names the commit that repairs it. Nothing else changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7a5a739d71f2a8d6de55873eea7f279e67c20c1a1b636308ee225196f7865762"
     }
   ],
   "logs": {
