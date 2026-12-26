@@ -60,13 +60,13 @@ def started(log: Path) -> float:
     """When a step starts, in the time that its file system gives to files, which lags behind the clock. The step's LOG, still
     empty, is touched until its time moves on. Every file from before is older than the answer then, and no later one is."""
     log.touch()
-    before = log.stat().st_mtime_ns
-    for _ in range(3000):       # the coarsest file systems count in two seconds
-        time.sleep(.001)
+    before = log.stat().st_mtime
+    for n in range(12):       # four seconds in all, because the coarsest file systems count in two
+        time.sleep(.001 * 2 ** n)
         log.touch()
-        if log.stat().st_mtime_ns != before:
-            break
-    return log.stat().st_mtime
+        if (now := log.stat().st_mtime) > before:
+            return now
+    raise OSError(f"the time of new files in {log.parent} doesn't move on, so the step's own reports can't be told from older ones")
 
 
 def from_reports(root: Path, patterns: list[str], since: float | None = None, population=None, *, set_aside=()) -> dict | None:

@@ -94,6 +94,7 @@ class WhoseReports(unittest.TestCase):
             with self.subTest(names=bool(promise)):
                 self.assertEqual([self.second(writes, **promise) for writes in (0, 1, None)], [own, own, none])
         self.assertEqual(self.second(min=0), ("passed", 0, []))      # a step may promise that none need run
+        self.assertEqual(self.second(1, aggregate=True), ("passed", 2, ["first", "second"]))      # or count the whole job's
 
 
 class TheTreeOfAJob(unittest.TestCase):

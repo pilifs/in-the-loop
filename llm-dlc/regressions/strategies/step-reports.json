@@ -18,11 +18,11 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "Every file from before a step is older than its start, and no later one is.",
+      "claim": "Every file from before a step is older than its start, and no later one is. If the time of files stands still, the step doesn't start.",
       "tests": [
         "jobs/test_evidence.py::WhichTestsExecuted.test_a_step_starts_after_every_file_from_before_and_before_every_later_one"
       ],
-      "reason": "Eight real rounds show it on this machine, and one simulated round on a file system that counts in two seconds.",
+      "reason": "Eight real rounds show it on this machine. Made-up clocks add a file system that counts in two seconds, a clock that is set back and one that stands still.",
       "alternative": "jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it"
     },
     {

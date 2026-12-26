@@ -92,13 +92,22 @@ class WhichTestsExecuted(unittest.TestCase):
         for n in range(8):
             before, began, after = around(n)
             self.assertTrue(before < began <= after, (n, before, began, after))
-        clock = [1001.98]
 
-        def touch(path):
-            path.open("a").close()
-            os.utime(path, (clock[0] // 2 * 2,) * 2)
-        with mock.patch.object(Path, "touch", touch), mock.patch.object(evidence.time, "sleep", lambda s: clock.append(clock.pop() + s)):
-            self.assertEqual(around("two seconds at a time"), (1000, 1002, 1002))
+        def played(now, back=0, speed=1):
+            """The same by a made-up clock that is set BACK during the first wait, on a file system that counts in two seconds."""
+            def touch(path):
+                path.open("a").close()
+                os.utime(path, (now // 2 * 2,) * 2)
+
+            def wait(seconds):
+                nonlocal now, back
+                now, back = now + speed * seconds - back, 0
+            with mock.patch.object(Path, "touch", touch), mock.patch.object(evidence.time, "sleep", wait):
+                return around(f"{now} {back} {speed}")
+        self.assertEqual(played(1000), (1000, 1002, 1002))
+        self.assertEqual(played(1002.5, back=1), (1002, 1004, 1004))
+        with self.assertRaisesRegex(OSError, "can't be told from older ones"):
+            played(1000, speed=0)
 
     def test_a_step_that_ran_no_test_has_not_kept_its_promise_whatever_it_exited_with(self):
         """VF-070, item 11: the build stopped at the test compile and the script around it exited 0."""

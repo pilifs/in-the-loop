@@ -2981,7 +2981,12 @@ class Runner:
             # After its children stop, keep that directory with this attempt's private logs.
             diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
-            step_started = evidence.started(log)
+            promise = (spec.get("promises") or {}).get("tests")
+            since = None
+            if promise and promise.get("reports"):
+                # Reports written since the step began, and no older: an earlier step's, or ones committed with the
+                # source, are not tests this step ran.
+                since = dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else evidence.started(log)
             outcome = step.run(run, cwd, step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
             if diagnostics.exists():
@@ -3018,12 +3023,8 @@ class Runner:
                 record["phase"] = spec.get("phase") or "other"
                 record["network"] = offline or {"mode": network, "enforced": False,
                                                 **({"why": "the host's network, as the runner's machine gives it"} if network == "host" else {})}
-            promise = (spec.get("promises") or {}).get("tests")
             if promise is not None and record["status"] in ("passed", "failed"):
                 # The exit code went as expected; what the step promised besides is read from its reports or its log.
-                # Reports written since the step began, and no older: an earlier step's, or ones committed with the
-                # source, are not tests this step ran.
-                since = dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else step_started
                 tests = evidence.tests(promise, work, log, since=since)
                 record["evidence"] = [tests]
                 if tests["unmet"]:

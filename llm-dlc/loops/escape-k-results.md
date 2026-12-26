@@ -93,8 +93,11 @@ read, four had an earlier time, by less than a millisecond.
 Round spy-q40, 26 December, on `665fa90888f3`. A file's time lags behind the clock by as much as its file system counts in, so
 no margin on the clock fits everywhere. The runner no longer asks the clock. It touches the step's log, still empty, until the
 file's time moves on, and takes that time. Every file from before is older then, and no later one is. In 3,000 tries on two
-file systems of this machine neither was ever wrong. A step starts about a millisecond later, and up to two seconds later on a
-file system that counts in two seconds.
+file systems of this machine neither was ever wrong.
+
+Only a step whose own reports are read waits for this, about a millisecond here. If the time hasn't moved on after four
+seconds, the job ends with an error and no verdict. One gap remains: if the clock is set back between two steps, the earlier
+report can still look like the later one.
 
 This is what counts for the second of two steps. The first one writes its report as the last thing it does:
 
@@ -106,7 +109,8 @@ This is what counts for the second of two steps. The first one writes its report
 
 `WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it` now holds this with real files instead of a clock that it sets.
 `jobs/test_evidence.py::WhichTestsExecuted.test_a_step_starts_after_every_file_from_before_and_before_every_later_one` checks the
-start itself, also on a simulated file system that counts in two seconds. Fifteen planted faults were all noticed.
+start itself, also with a simulated file system that counts in two seconds, a clock that is set back meanwhile and one that
+stands still. Twenty-one planted faults were all noticed.
 
 ## Home of a release match
 

@@ -29,7 +29,7 @@
       "selector": "jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it",
       "strategy": "unit",
       "claim": "A step that writes no report fails, although the step before it wrote one as its last act. A report of its own counts once and alone.",
-      "control": "Its own report counts with exactly the time of its start and with a later one. A step that promises no test passes without one.",
+      "control": "Its own report counts with exactly the time of its start and with a later one. A step that promises no test passes without one, and one that counts the whole job's gets both.",
       "demonstration": {
         "kind": "historical",
         "evidence": "llm-dlc/loops/escape-k-results.md#a-report-less-than-two-seconds-old"
@@ -38,8 +38,8 @@
     {
       "selector": "jobs/test_evidence.py::WhichTestsExecuted.test_a_step_starts_after_every_file_from_before_and_before_every_later_one",
       "strategy": "unit",
-      "claim": "Every file from before is older than the start that the runner takes, and no later one is.",
-      "control": "The same holds on a simulated file system that counts in two seconds.",
+      "claim": "Every file from before is older than the start that the runner takes, and no later one is. If the time of files stands still, there is no start.",
+      "control": "The same holds on a simulated file system that counts in two seconds, and with a clock that is set back meanwhile.",
       "reason": "The start is a rule of its own. The runner's loop shows it on this machine's file system only.",
       "demonstration": {
         "kind": "reconstruction",
