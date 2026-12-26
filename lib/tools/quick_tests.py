@@ -2,9 +2,9 @@
 
 A test's time includes its share of what its class and module set up. The least of the three times counts, because a busy
 machine only adds to it. A test without three times runs, so one slow start doesn't put it out. All three can come from the
-same busy hours, and a test left out gets no new time by itself. So each quick run has one second for tests that are left out,
-picked at random: one that was quick all along is soon back, one that takes over a second never fits. A test whose own text has
-changed runs too.
+same busy hours, and a test left out gets no new time by itself. So a quick run for a change has one second for tests that are left
+out, and each has a small chance of being drawn: one that was quick all along is back in a while, one that takes over a second never
+fits. A test whose own text has changed runs too.
 """
 import ast
 from collections import defaultdict
@@ -21,7 +21,8 @@ from unittest_evidence import name
 
 LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --changed --slow`.
 TRIES = 3  # times that are kept, and that a test needs before it can count as slow
-AGAIN = 1  # second. So much of the tests left out, by their least time, runs with each quick run for a new time.
+AGAIN = 1  # second. At most so much of the tests left out, by their least time, runs with a change for a new time.
+CHANCE = 0.1  # of each to be drawn in one run, or a small change would run its one slow test every time
 TIMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/python-case-seconds.json"
 PART = 10  # seconds. A test file that takes less isn't worth a second process.
 # These read the whole repository, so no import tells when a change concerns them. They run whole with every change.
@@ -78,8 +79,8 @@ def rewritten(root, file, parents):
 
 
 def only(runs, inventory, changed, parents, root, known):
-    """RUNS without the tests over LIMIT, how many those are, and which run all the same for a new time. A file that has no other
-    test isn't started."""
+    """RUNS without the tests over LIMIT, how many those are, and which run all the same for a new time, though never without a
+    change. A file that has no other test isn't started."""
     names, kept, out = defaultdict(set), [], {}
     for row in inventory["python"]:
         names[row["file"]].add(row["name"])
@@ -92,7 +93,8 @@ def only(runs, inventory, changed, parents, root, known):
                 slow = set()
         out[label] = slow
     room, again = AGAIN, []
-    waiting = sorted((label, test) for label, slow in out.items() for test in slow & names[label])  # not one that is gone
+    waiting = sorted((label, test) for label, slow in out.items() for test in slow & names[label]) if changed else []  # not one that is gone
+    waiting = [one for one in waiting if random.random() < CHANCE]
     random.shuffle(waiting)
     for label, test in waiting:
         if (least := min(known[label][test])) <= room:

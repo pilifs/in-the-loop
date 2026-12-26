@@ -30,7 +30,7 @@
       "selector": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out",
       "strategy": "unit",
       "claim": "A test of 0.03 s whose last three times were 0.48 to 0.61 s returns to the quick run by itself and stays there.",
-      "control": "A test of 5 s never runs, a test that is gone takes no room, and what is measured again in one run takes at most a second by its recorded times.",
+      "control": "A test of 5 s never runs, tests of 0.7 and 0.8 s run in less than a fifth of the runs, a deleted test takes no room, a run of named files draws none, and one run draws at most a second by recorded times.",
       "demonstration": {
         "kind": "reconstruction",
         "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
@@ -39,8 +39,8 @@
   ],
   "differential": {
     "kind": "reconstruction",
-    "failure": "At a9502fa5cfe7 the quick test is still left out after 30 quick runs.",
-    "fixed": "With one second for tests left out it runs in more than half of the 30 runs and is in the last one.",
+    "failure": "With the rule of a9502fa5cfe7 the quick test is still left out after 100 quick runs.",
+    "fixed": "With a second for tests left out and a chance of one in ten for each it runs in more than half of the 100 runs and in the last one.",
     "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
   }
 }

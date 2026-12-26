@@ -56,13 +56,15 @@ class QuickTests(unittest.TestCase):
     def test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out(self):
         self.addCleanup(random.setstate, random.getstate())
         random.seed(1)
-        file, times, runs, ran = "tools/test_some.py", self.root / "times.json", 30, Counter()
+        file, times, runs, ran = "tools/test_some.py", self.root / "times.json", 100, Counter()
         takes = {"T.test_quick": 0.03, "T.test_medium": 0.7, "T.test_other": 0.8, "T.test_slow": 5.0}  # by themselves
         times.write_text(json.dumps({file: {**{test: [seconds] * 3 for test, seconds in takes.items()}, "T.test_quick": [0.565, 0.611, 0.48],
                                             "T.test_gone": [0.21] * 3}}))
         for _ in range(runs):
             known = quick_tests.times(times)
-            left = self.only(known)[0].get(file, known[file])
+            self.assertIn("T.test_slow", self.only(known)[0].get(file, known[file]))
+            self.assertEqual(self.again, [])  # no change, so a run of named files: nothing is drawn
+            left = self.only(known, ["tools/some.py"])[0].get(file, known[file])
             started = [test for test in takes if test not in left]
             self.assertIn("T.test_gone", left)  # the second is for tests that exist
             self.assertCountEqual(self.again, [f"{file}::{test}" for test in started if min(known[file][test]) > quick_tests.LIMIT])
@@ -73,8 +75,8 @@ class QuickTests(unittest.TestCase):
         self.assertNotIn("T.test_quick", left)
         self.assertGreater(ran["T.test_quick"], runs / 2)  # one new time is enough
         self.assertEqual(ran["T.test_slow"], 0)
-        for test in ("T.test_medium", "T.test_other"):  # they take turns, as the second they share has room for one
-            self.assertTrue(0 < ran[test] < runs, ran)
+        for test in ("T.test_medium", "T.test_other"):  # now and then, and never both, as they share the second
+            self.assertTrue(0 < ran[test] < runs / 5, ran)
 
     def test_a_test_whose_own_text_changed_runs_however_slow_and_comments_do_not_count(self):
         (self.root / "tools").mkdir()

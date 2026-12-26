@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T15:56:54.195Z",
-  "duration_seconds": 288008,
+  "ended": "2026-12-26T15:59:59.301Z",
+  "duration_seconds": 288193,
   "stats": {
     "turns": 85,
-    "api_calls": 1552,
-    "tool_calls": 2104,
+    "api_calls": 1561,
+    "tool_calls": 2113,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3264,
-      "output_tokens": 2427561,
-      "cache_read_input_tokens": 489094921,
-      "cache_creation_input_tokens": 8519043
+      "input_tokens": 3282,
+      "output_tokens": 2443556,
+      "cache_read_input_tokens": 491308142,
+      "cache_creation_input_tokens": 8543851
     }
   },
   "tools": {
-    "Bash": 2062,
+    "Bash": 2071,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T15:56:54.195Z",
+      "ended": "2026-12-26T15:59:59.301Z",
       "turns": 1,
-      "api_calls": 40,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 61927,
-        "cache_read_input_tokens": 6131328,
-        "cache_creation_input_tokens": 213812
+        "input_tokens": 100,
+        "output_tokens": 77922,
+        "cache_read_input_tokens": 8344549,
+        "cache_creation_input_tokens": 238620
       },
-      "peak_context_tokens": 235691
+      "peak_context_tokens": 260499
     }
   ],
   "log": {
-    "sha256": "e3510f5ce443481eb82b7cc0e18e4af2c61e0c53da7bba4cf112d54a9198023a",
-    "bytes": 18567976,
-    "lines": 16694,
+    "sha256": "195e2fa2c79d89d34f00d9ddfd1289daa705f8d151358da136a3876ef67e7c43",
+    "bytes": 18646129,
+    "lines": 16770,
     "gzip_bytes": null,
-    "cutId": "2b85b349309b74b7aee9acfcd96e10e8a7b54e1d347bda114d01b608365e617f",
+    "cutId": "13bb5d41da15e30ad81a9611e9a97ef4df919861f6f1a6e657ff945d8dda9fdd",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1575,6 +1575,14 @@
       "summary": "Measure tests again that a busy machine put out of the quick run",
       "body": "The quick run leaves a test out when its last three times are all over 0.2 seconds, and a test left out got no new time. Three slow starts in the same busy hours therefore kept a quick test out until its text changed (esc-c31b58c80e76, found in round mat-4). Of 1,602 tests left out on 26 December, 336 had once taken at most 0.2 seconds.\n\nEach quick run now has one second for such tests, drawn at random from those the change reaches and counted by their least recorded time. One quick time brings a test back, and a test of over a second never fits. The run names the tests it drew.\n\nThe new test fails on the old code after 30 runs and notices seven deliberate faults. The same large change took 14.2 seconds with the second and 14.9 without it, medians of 13 runs each in turns. Quick tests: 234 of 235 files pass. The one failure, test_a_log_closes_while_the_writer_is_measuring_the_session, is on the line already and has its correction in 1f7c4bbdfeaf. Slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e3510f5ce443481eb82b7cc0e18e4af2c61e0c53da7bba4cf112d54a9198023a"
+    },
+    {
+      "change_id": "nsqvzwyltvsyupmpqssqvuqzntvxtvsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Draw a left-out test only now and then, and none for named files",
+      "body": "The first version drew a left-out test whenever there was room. A small change that reaches a single slow test would then have run it every time, as la-r's review showed. Each such test now has a chance of one in ten in a run for a change, and a run of named files draws none.\n\nReplayed on paper over the 1,536 quick runs since 23 December, 418 of the 489 tests that had once been quick would still have been measured again, against 433 before. The test covers both and notices nine deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "195e2fa2c79d89d34f00d9ddfd1289daa705f8d151358da136a3876ef67e7c43"
     }
   ],
   "logs": {
@@ -2853,6 +2861,15 @@
       "lines": 16694,
       "gzip_bytes": null,
       "cutId": "2b85b349309b74b7aee9acfcd96e10e8a7b54e1d347bda114d01b608365e617f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "195e2fa2c79d89d34f00d9ddfd1289daa705f8d151358da136a3876ef67e7c43": {
+      "url": null,
+      "bytes": 18646129,
+      "lines": 16770,
+      "gzip_bytes": null,
+      "cutId": "13bb5d41da15e30ad81a9611e9a97ef4df919861f6f1a6e657ff945d8dda9fdd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
