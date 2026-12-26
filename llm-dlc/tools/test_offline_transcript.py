@@ -1038,6 +1038,24 @@ class Conversation(unittest.TestCase):
         report = self.inspect()
         self.assertEqual((report["compactions"], report["totals"]["total_tokens"]), (1, 3 * 57))
 
+    def test_pi_compaction_without_a_proven_end_stays_pending(self):
+        self.initialize("pi")
+        self.operation("prompt", "first")
+        ready = self.path.read_bytes()
+        for confirmed, succeeded in [(False, False), (True, True)]:
+            # Pi did not confirm the stop, or it reported a summary that its history lacks.
+            self.path.write_bytes(ready)
+            binding = continuity.Binding(self.path, json.loads(ready))
+            binding.begin("compact")
+            pending = self.path.read_bytes()
+            session, recorder = self.pi(binding), transcript.Recorder(binding)
+            session.stop = lambda: None
+            session.abort_confirmed, session.compact_succeeded = confirmed, succeeded
+            with (patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()),
+                  self.assertRaisesRegex(Problem, "ambiguous Pi compaction")):
+                session.cancel(recorder)
+            self.assertEqual((self.path.read_bytes(), recorder.gap), (pending, False))
+
     def test_refused_pi_compaction_keeps_the_prefix_and_can_be_retried(self):
         self.prepare_capture("pi")
         self.operation("prompt", "first")

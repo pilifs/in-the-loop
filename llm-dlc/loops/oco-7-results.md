@@ -41,6 +41,19 @@ On `b430e7439c8a` the refusal stayed failed. Without a refusal, both
 reply orders produced a cancellation. Only a saved summary added usage.
 The prompt after it brought the total to 171 tokens.
 
+A stop alone proves no end. In
+`test_pi_compaction_without_a_proven_end_stays_pending` Pi either never
+confirmed the stop, or reported a summary that its history lacks. Both
+times the binding kept its pending bytes. The program already behaved
+this way, only the check was missing. Two reconstructions on
+`57d8abc9e7d9` changed the condition in `Pi.cancel`.
+
+| Condition left out | New test | The other four Pi checks here |
+|---|---|---|
+| Pi confirmed the stop | Failed, the session became ready | Passed |
+| Pi had not reported success | Failed, the session became ready | Passed |
+| None | Passed | Passed |
+
 ## Stop after a saved refusal
 
 In `test_a_stop_does_not_rename_a_compaction_that_pi_had_refused` the

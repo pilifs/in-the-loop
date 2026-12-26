@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T23:47:19.393Z",
-  "duration_seconds": 104471,
+  "ended": "2026-12-26T15:51:27.735Z",
+  "duration_seconds": 162320,
   "stats": {
-    "turns": 74,
-    "api_calls": 754,
-    "tool_calls": 1081,
+    "turns": 79,
+    "api_calls": 798,
+    "tool_calls": 1135,
     "tool_errors": 12,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1656,
-      "output_tokens": 980865,
-      "cache_read_input_tokens": 211572847,
-      "cache_creation_input_tokens": 4740684
+      "input_tokens": 1754,
+      "output_tokens": 1011208,
+      "cache_read_input_tokens": 217694458,
+      "cache_creation_input_tokens": 4909543
     }
   },
   "tools": {
-    "Bash": 1065,
+    "Bash": 1119,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -167,14 +167,28 @@
         "cache_creation_input_tokens": 259363
       },
       "peak_context_tokens": 282848
+    },
+    {
+      "index": 9,
+      "started": "2026-12-26T00:42:10.854Z",
+      "ended": "2026-12-26T15:51:27.735Z",
+      "turns": 5,
+      "api_calls": 44,
+      "usage": {
+        "input_tokens": 98,
+        "output_tokens": 30343,
+        "cache_read_input_tokens": 6121611,
+        "cache_creation_input_tokens": 168859
+      },
+      "peak_context_tokens": 191216
     }
   ],
   "log": {
-    "sha256": "c68f83fb729c339e12c6f078d5960b4de96bdb38630cecf12890b480c2d17241",
-    "bytes": 10071692,
-    "lines": 8568,
+    "sha256": "54c2e293784452c501dfabe8b50fe6a640a104f14e806874db1520ad24a2c59c",
+    "bytes": 10531659,
+    "lines": 9027,
     "gzip_bytes": null,
-    "cutId": "53886a717648280b7e829a6d1c15e5591bf9b97ec4296baf099da2e2b484e744",
+    "cutId": "266cd77d3e2c35140d85f795a70e5b452f988ddbcac4de94aa96cdb8e80ad68f",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -627,6 +641,14 @@
       "summary": "Name the fault records in the tests that guard them",
       "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c68f83fb729c339e12c6f078d5960b4de96bdb38630cecf12890b480c2d17241"
+    },
+    {
+      "change_id": "sxvozzptqovzstrnuymqzztusklvpros",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that an unproven Pi compaction stays pending",
+      "body": "A stop during a Pi compaction may end the attempt only if Pi confirmed the stop and had not already reported success. No quick test noticed when either condition was left out, and both would free a session without proof. The new test covers a stop that Pi never confirmed and a reported summary that the history lacks. The program itself is unchanged.\n\nLeaving out either condition fails the new test and none of the four neighboring Pi checks. The quick run 4fb70bec5e3146c3a0dd546f5b6bc96c passed 64 tests and 212 replays. The slower tests did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "54c2e293784452c501dfabe8b50fe6a640a104f14e806874db1520ad24a2c59c"
     }
   ],
   "logs": {
@@ -1032,6 +1054,15 @@
       "lines": 8568,
       "gzip_bytes": null,
       "cutId": "53886a717648280b7e829a6d1c15e5591bf9b97ec4296baf099da2e2b484e744",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "54c2e293784452c501dfabe8b50fe6a640a104f14e806874db1520ad24a2c59c": {
+      "url": null,
+      "bytes": 10531659,
+      "lines": 9027,
+      "gzip_bytes": null,
+      "cutId": "266cd77d3e2c35140d85f795a70e5b452f988ddbcac4de94aa96cdb8e80ad68f",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
