@@ -2949,7 +2949,7 @@ that did not execute can also cause refusal.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** With a 2 MiB maximum heap and Serial GC, the JVM reported 1,966,080 bytes. The checker proved a 2 MiB lower bound under an assumption that excluded this working configuration. The fix allowed any nonnegative reading of all three Runtime memory figures.
 - **Scope** The [platform control](../lib/tests/fixtures/claims/claims/Platform.java) checks the small heap. In the [CPIO diagnostic](jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json), five proofs reopened and five refutations repeated.
-- **Final pass** The total and the maximum are taken to be at least 64 KiB, and a result that asked for them states this. JDK 8, 17, 21 and 25 reported no less than 1,048,576 bytes in total and 1,507,328 at most, with the smallest heap that each of their collectors accepts. The five proofs hold again in tries, and the claim about 2 MiB stays open.
+- **Final pass** From `5482ea1a9ffc` on, the total and the maximum are taken to be at least 64 KiB, and a result that asked for them states this. JDK 8, 17, 21 and 25 reported no less than 1,048,576 bytes in total and 1,507,328 at most, with the smallest heap that each of their collectors accepts. The five proofs hold again in tries, and the claim about 2 MiB stays open.
 
 ### VF-NEW-proof-03-default-charset: an unnamed UTF-8 default could determine a proof
 
@@ -2957,7 +2957,7 @@ that did not execute can also cause refusal.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** Both a direct lookup and a reader using its default charset appeared to require UTF-8. Both answers changed on the JVM under LC_ALL=C with -Dfile.encoding=COMPAT. The embedded model leaves the default unspecified.
 - **Scope** Recheck callers relying on an implicit encoding. The [controls](../lib/tests/fixtures/claims/claims/Defaults.java) cover both paths.
-- **Final pass** The fix also refused code that only keeps the default until its caller names a charset, as the stream builders of Commons IO do. Beside ten CPIO sides this lost 20 recorded answers. The checker now carries the default as a reference that it knows nothing of, and refuses whatever depends on which charset it is. The controls hold eleven such ways and four that do not depend on it. All 30 answers came back in tries.
+- **Final pass** The fix also refused code that only keeps the default until its caller names a charset, as the stream builders of Commons IO do. Beside ten CPIO sides this lost 20 recorded answers. From `5482ea1a9ffc` on, the checker carries the default as a reference that it knows nothing of, and refuses whatever depends on which charset it is. The controls hold eleven such ways and four that do not depend on it. All 30 answers came back in tries.
 
 ### VF-NEW-proof-03-signed-zero: equivalence could hide the sign of a floating zero
 

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-26T00:10:23.938Z",
-  "duration_seconds": 164792,
+  "ended": "2026-12-26T00:16:07.054Z",
+  "duration_seconds": 165135,
   "stats": {
     "turns": 7,
-    "api_calls": 3376,
-    "tool_calls": 4642,
+    "api_calls": 3383,
+    "tool_calls": 4653,
     "tool_errors": 47,
     "compactions": 28,
     "peak_context_tokens": 566868,
     "usage": {
-      "input_tokens": 6774,
-      "output_tokens": 5101671,
-      "cache_read_input_tokens": 1122378497,
-      "cache_creation_input_tokens": 16005280
+      "input_tokens": 6788,
+      "output_tokens": 5108311,
+      "cache_read_input_tokens": 1125873306,
+      "cache_creation_input_tokens": 16024583
     }
   },
   "tools": {
-    "Bash": 4596,
+    "Bash": 4607,
     "TaskStop": 21,
     "ToolSearch": 12,
     "Read": 9,
@@ -437,24 +437,24 @@
     {
       "index": 28,
       "started": "2026-12-25T23:40:53.418Z",
-      "ended": "2026-12-26T00:10:23.938Z",
+      "ended": "2026-12-26T00:16:07.054Z",
       "turns": 0,
-      "api_calls": 86,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 172,
-        "output_tokens": 134325,
-        "cache_read_input_tokens": 26041447,
-        "cache_creation_input_tokens": 476012
+        "input_tokens": 186,
+        "output_tokens": 140965,
+        "cache_read_input_tokens": 29536256,
+        "cache_creation_input_tokens": 495315
       },
-      "peak_context_tokens": 488355
+      "peak_context_tokens": 507658
     }
   ],
   "log": {
-    "sha256": "99e7ffe4e1b1dbaea449ea90acb75a4ab5c51432900c3ef39038f02ff8103c34",
-    "bytes": 39807077,
-    "lines": 32107,
+    "sha256": "bf12e9579201d1564f33054f700d8638acbe8f159722ff895ff8ecf0f2120095",
+    "bytes": 39865167,
+    "lines": 32190,
     "gzip_bytes": null,
-    "cutId": "b37657d0e10987b833ebe16a9837b53b27b7b78de7bc47c3bcbf2f1b468fda26",
+    "cutId": "3bda039090917de48544d95a2b791996bc0a13bf1a8d30cca1b4d4633e66ab6a",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -755,6 +755,14 @@
       "summary": "Decide code that only keeps the JVM's default charset",
       "body": "The review took the default charset out of the checker's model, so every call of Charset.defaultCharset() was refused. Every stream that a Commons IO builder makes reads it, also where the caller names a charset afterwards. Beside the ten CPIO answers that the review recorded as lost, 20 more decided answers were open.\n\nThe checker now carries the default as a reference that it knows nothing of. A field, a local, an application constructor or a static application method can take it. A null test, a comparison, a return, an array store or an encoder still leaves the claim open. The JVM is taken to report at least 64 KiB of total and maximum memory, and a result that asked for them states this. The least figures over 77 combinations of JDK, collector and smallest heap were 1,048,576 and 1,507,328 bytes.\n\nAll 30 answers have their recorded verdicts again, asked one at a time on a build of these sources. No job asks them, because the registered questions are to be asked once on the checker that joins proof-01 and proof-03. On the final sources 497 tests of the checker passed, and so did the quick checks and 70 saved replays. One flaky test of the JBMC stand-in failed and passed on its retry. VF-085 has its output now. The slower tests did not run.\n\nThe review's notes named no escapes. Its fixes and this one are now 19 records with 29 guards: 11 faults of the submitted checker, one that came with the review, and seven that the shared line had already. Among the seven is a false proof about two versions that differ after a second loop, which proof-01's checker still gives.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "99e7ffe4e1b1dbaea449ea90acb75a4ab5c51432900c3ef39038f02ff8103c34"
+    },
+    {
+      "change_id": "unlkpprkxukntqwwzlqpwqzrsusymplk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the commit that keeps the default charset in its records",
+      "body": "The defect record, two findings and the results page now name 5482ea1a9ffc as the correction. The table of what changed in the checker has a row for it.\n\nA build of exactly that commit gives all 30 questions their recorded verdicts: the ten about CPIO, 18 of L1 and two of B1. They were asked one at a time, and no job records them. The 501 registered questions are still to be asked on the checker that joins proof-01 and proof-03.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bf12e9579201d1564f33054f700d8638acbe8f159722ff895ff8ecf0f2120095"
     }
   ],
   "logs": {
@@ -1088,6 +1096,15 @@
       "lines": 32107,
       "gzip_bytes": null,
       "cutId": "b37657d0e10987b833ebe16a9837b53b27b7b78de7bc47c3bcbf2f1b468fda26",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "bf12e9579201d1564f33054f700d8638acbe8f159722ff895ff8ecf0f2120095": {
+      "url": null,
+      "bytes": 39865167,
+      "lines": 32190,
+      "gzip_bytes": null,
+      "cutId": "3bda039090917de48544d95a2b791996bc0a13bf1a8d30cca1b4d4633e66ab6a",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }
