@@ -562,13 +562,17 @@ class Changed(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         files = {"factory/operational/test_pairs_" + part + ".py" for part in ("wire", "read", "store", "board")}
         files.add("factory/test_pairs_provider.py")
-        doc = {"python": [{"file": f} for f in files]}
-        for f in files:
+        briefing = {"factory/test_pairs_briefing.py"}
+        doc = {"python": [{"file": f} for f in files | briefing]}
+        for f in files | briefing:
             (root / f).parent.mkdir(parents=True, exist_ok=True)
             (root / f).touch()
         for path in ("contracts/pairs_board_v2/new", "contracts/pairs_board_v2/README.md", "contracts/pairs_board_v2.sha256",
                      "commands/store.py", "services/pairs_provider.py", "operational/pairs_read.py", "rules/pairs.py"):
             self.assertEqual(set(tc.changed_selection(root, doc, ["factory/" + path])[1]), files, path)
+        for suffix in ("/examples/new.json", "/README.md", "/SHA256SUMS", ".sha256"):
+            path = "factory/contracts/pairs_briefing_v1" + suffix
+            self.assertEqual(set(tc.changed_selection(root, doc, [path])[1]), briefing, path)
         self.assertFalse(tc.changed_selection(root, doc, ["factory/contracts/pairs_board_v1/check.py"])[1])
 
     def test_engine_members_have_their_own_cargo_run_and_required_targets(self):

@@ -1,0 +1,219 @@
+{
+  "schema": "pairs.briefing/1",
+  "policy": "pairs-briefing/1",
+  "scope": "00000000000000000000000000000001",
+  "epoch": "00000000000000000000000000000002",
+  "version": 1,
+  "selectionRevision": "00000000000000000000000000000003",
+  "checkedAtMs": 1900000000000,
+  "expiresAtMs": 1900000060000,
+  "coverage": "complete",
+  "interpreter": {
+    "label": "Advisor",
+    "state": "busy"
+  },
+  "canRefresh": false,
+  "subjects": [
+    {
+      "id": "0000000000000000000000000000000a",
+      "type": "pair",
+      "seats": [
+        {
+          "id": "0000000000000000000000000000000b",
+          "name": "Wren",
+          "role": "worker",
+          "window": 11
+        },
+        {
+          "id": "0000000000000000000000000000000c",
+          "name": "Pine",
+          "role": "reviewer",
+          "window": null
+        }
+      ],
+      "state": "working",
+      "summary": "The label samples are under review.",
+      "waitingFor": null,
+      "dependsOn": [],
+      "roundId": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    },
+    {
+      "id": "00000000000000000000000000000014",
+      "type": "pair",
+      "seats": [
+        {
+          "id": "00000000000000000000000000000015",
+          "name": "Birch",
+          "role": "worker",
+          "window": 21
+        },
+        {
+          "id": "00000000000000000000000000000016",
+          "name": "Fern",
+          "role": "reviewer",
+          "window": null
+        }
+      ],
+      "state": "waiting",
+      "summary": "The index needs the label samples.",
+      "waitingFor": "A label comparison.",
+      "dependsOn": [
+        "0000000000000000000000000000000a"
+      ],
+      "roundId": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    },
+    {
+      "id": "0000000000000000000000000000001e",
+      "type": "pair",
+      "seats": [
+        {
+          "id": "0000000000000000000000000000001f",
+          "name": "Ash",
+          "role": "worker",
+          "window": 31
+        },
+        {
+          "id": "00000000000000000000000000000020",
+          "name": "Grove",
+          "role": "reviewer",
+          "window": null
+        }
+      ],
+      "state": "unassigned",
+      "summary": "The roster explicitly records room for a new task.",
+      "waitingFor": null,
+      "dependsOn": [],
+      "roundId": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    },
+    {
+      "id": "00000000000000000000000000000028",
+      "type": "general",
+      "seats": [],
+      "state": "other",
+      "summary": "The next meeting date is undecided.",
+      "waitingFor": null,
+      "dependsOn": [],
+      "roundId": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    }
+  ],
+  "items": [
+    {
+      "id": "00000000000000000000000000000033",
+      "area": "headline",
+      "title": "Label review",
+      "body": "The review precedes the index check.",
+      "owners": [
+        "0000000000000000000000000000000a",
+        "00000000000000000000000000000014"
+      ],
+      "dependsOn": [
+        "0000000000000000000000000000000a",
+        "00000000000000000000000000000014"
+      ],
+      "gate": null,
+      "queueId": null,
+      "group": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    },
+    {
+      "id": "00000000000000000000000000000034",
+      "area": "queue",
+      "title": "Index order",
+      "body": "The sample order affects two entries.",
+      "owners": [
+        "00000000000000000000000000000014"
+      ],
+      "dependsOn": [
+        "0000000000000000000000000000000a",
+        "00000000000000000000000000000014"
+      ],
+      "gate": "A comparison is due.",
+      "queueId": "Q37",
+      "group": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    },
+    {
+      "id": "00000000000000000000000000000035",
+      "area": "action",
+      "title": "Which meeting date works?",
+      "body": "A later meeting leaves time for a second sample.",
+      "owners": [
+        "00000000000000000000000000000028"
+      ],
+      "dependsOn": [
+        "00000000000000000000000000000028"
+      ],
+      "gate": null,
+      "queueId": null,
+      "group": {
+        "number": 82,
+        "revision": "0000000000000000000000000000005a",
+        "state": "pending"
+      },
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    },
+    {
+      "id": "00000000000000000000000000000036",
+      "area": "upcoming",
+      "title": "Capacity review",
+      "body": "A slot is available for the sample review.",
+      "owners": [
+        "0000000000000000000000000000001e"
+      ],
+      "dependsOn": [
+        "0000000000000000000000000000001e"
+      ],
+      "gate": null,
+      "queueId": null,
+      "group": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    },
+    {
+      "id": "00000000000000000000000000000037",
+      "area": "note",
+      "title": "Tile count",
+      "body": "The advisor reports six sample tiles for this study.",
+      "owners": [
+        "00000000000000000000000000000028"
+      ],
+      "dependsOn": [
+        "00000000000000000000000000000028"
+      ],
+      "gate": null,
+      "queueId": null,
+      "group": null,
+      "reviewedAtMs": 1899999999500,
+      "evidenceAtMs": 1899999999000,
+      "freshness": "current",
+      "reasons": []
+    }
+  ]
+}

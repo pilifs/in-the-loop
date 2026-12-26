@@ -4,6 +4,14 @@ Factory owns the specification, version and backward compatibility of each resou
 Clients own presentation and verify their copy against the approved Factory release.
 Each new resource needs its own disclosure decision, contract and compatibility evidence.
 
+## Pairs briefing v1
+
+The [offline contract](pairs_briefing_v1/README.md) defines the proposed briefing,
+session and review receipts. Use its [separate pin](pairs_briefing_v1.sha256) and
+[synthetic checks](pairs_briefing_v1/CASES.md). This bundle adds no live operation.
+The board permit cannot authorize briefing text or a refresh. A refresh can ask only
+for an interpretation, with no approval, message or assignment power.
+
 ## Pairs v2
 
 **Status** · Agreed for synthetic testing. The [frozen specification](pairs_board_v2/README.md)

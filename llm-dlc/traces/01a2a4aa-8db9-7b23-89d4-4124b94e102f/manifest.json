@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T19:36:10.646Z",
-  "duration_seconds": 254714,
+  "ended": "2026-12-26T20:46:04.906Z",
+  "duration_seconds": 258908,
   "stats": {
-    "turns": 48,
-    "api_calls": 3259,
-    "tool_calls": 5652,
+    "turns": 50,
+    "api_calls": 3327,
+    "tool_calls": 5778,
     "tool_errors": 83,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4940343,
-      "output_tokens": 1011379,
-      "cache_read_input_tokens": 855113935,
+      "input_tokens": 5030031,
+      "output_tokens": 1048251,
+      "cache_read_input_tokens": 869961819,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2821,
-    "Bash": 2418,
-    "apply_patch": 201,
-    "followup_task": 87,
+    "exec": 2879,
+    "Bash": 2480,
+    "apply_patch": 203,
+    "followup_task": 89,
     "send_message": 71,
-    "spawn_agent": 32,
+    "spawn_agent": 34,
     "list_agents": 6,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
@@ -55,8 +55,10 @@
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
     "~/code/in-the-loop-factory-views/factory/commands/open_jobs.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
+    "~/code/in-the-loop-factory-views/factory/contracts/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/check.py",
+    "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/check.py",
     "~/code/in-the-loop-factory-views/factory/older/sync.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
     "~/code/in-the-loop-factory-views/factory/operational/attempt_history.py",
@@ -313,24 +315,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T19:36:10.646Z",
-      "turns": 1,
-      "api_calls": 177,
+      "ended": "2026-12-26T20:46:04.906Z",
+      "turns": 3,
+      "api_calls": 245,
       "usage": {
-        "input_tokens": 185295,
-        "output_tokens": 39534,
-        "cache_read_input_tokens": 19826681,
+        "input_tokens": 274983,
+        "output_tokens": 76406,
+        "cache_read_input_tokens": 34674565,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178754
+      "peak_context_tokens": 258856
     }
   ],
   "log": {
-    "sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859",
-    "bytes": 32645256,
-    "lines": 25975,
+    "sha256": "3790807e5698c60c125ec03a92eced85e97ef2b4b304b8df582dab1e50890a35",
+    "bytes": 33337336,
+    "lines": 26522,
     "gzip_bytes": null,
-    "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
+    "cutId": "d900f9cae96abd26f0b2023a66ae74ea52564ba399c0f94eeefdbb20f3067d10",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1039,6 +1041,14 @@
       "summary": "Record recovery from a damaged pairs witness staging file",
       "body": "After handoff, the reviewer found that a damaged staging file kept later updates from publishing. The expanded test failed on the first zero-filled file and passed with the reviewer’s repair. Link the same check to both the original leftover and this recovery fault.\n\nThe quick series passed 232 targets and 214 replays. Three sudden stops on the combined reader left at most one unfinished file. A successful publication reclaimed it.",
       "log_sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859"
+    },
+    {
+      "change_id": "qqmvznpvsnwposszzxktuqqqmpuxwuvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Define the offline Pairs briefing contract and review receipts",
+      "body": "Pin seven closed wire shapes, their meaning and invented acceptance and rejection cases. Distinguish a review intent from authority to act on work. Keep document coverage, interpretation clocks and request receipts separate. The checker enforces byte, clock, dependency and target constraints without a service or live session.\n\nThe new inventory selects dedicated tests on any release change. The existing board, provider and routes are unchanged. The standalone copy passed its checker and the quick series passed 250 targets and 215 replays.",
+      "log_sha256": "3790807e5698c60c125ec03a92eced85e97ef2b4b304b8df582dab1e50890a35"
     }
   ],
   "logs": {
@@ -1705,6 +1715,15 @@
       "lines": 25975,
       "gzip_bytes": null,
       "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "3790807e5698c60c125ec03a92eced85e97ef2b4b304b8df582dab1e50890a35": {
+      "url": null,
+      "bytes": 33337336,
+      "lines": 26522,
+      "gzip_bytes": null,
+      "cutId": "d900f9cae96abd26f0b2023a66ae74ea52564ba399c0f94eeefdbb20f3067d10",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

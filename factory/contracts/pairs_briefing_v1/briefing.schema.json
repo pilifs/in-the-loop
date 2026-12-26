@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pairs briefing v1. Select the root by operation and status.",
+  "oneOf": [
+    {"$ref": "#/$defs/pairing"},
+    {"$ref": "#/$defs/session"},
+    {"$ref": "#/$defs/briefing"},
+    {"$ref": "#/$defs/refresh"},
+    {"$ref": "#/$defs/receipt"},
+    {"$ref": "#/$defs/list"},
+    {"$ref": "#/$defs/error"}
+  ],
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[0-9a-f]{32}$"},
+    "time": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "name": {"type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[A-Za-z][A-Za-z0-9-]*$"},
+    "opaque": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[0-9a-f]{64}$"},
+    "pairing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proof"],
+      "properties": {"proof": {"$ref": "#/$defs/opaque"}}
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session", "capabilities", "expiresAtMs"],
+      "properties": {
+        "session": {"$ref": "#/$defs/opaque"},
+        "capabilities": {"enum": [["briefing.read"], ["briefing.read", "briefing.refresh"]]},
+        "expiresAtMs": {"$ref": "#/$defs/time"}
+      }
+    },
+    "seat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "role", "window"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/name"},
+        "role": {"type": "string", "enum": ["worker", "reviewer"]},
+        "window": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 999999}, {"type": "null"}]}
+      }
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "subjectId", "seatId", "atMs"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "report",
+            "assignment",
+            "advice",
+            "writer",
+            "question",
+            "group",
+            "job",
+            "queue",
+            "watcher",
+            "metric",
+            "linked",
+            "age",
+            "gap"
+          ]
+        },
+        "subjectId": {"$ref": "#/$defs/id"},
+        "seatId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "atMs": {"anyOf": [{"$ref": "#/$defs/time"}, {"type": "null"}]}
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "seats",
+        "state",
+        "summary",
+        "waitingFor",
+        "dependsOn",
+        "roundId",
+        "reviewedAtMs",
+        "evidenceAtMs",
+        "freshness",
+        "reasons"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"type": "string", "enum": ["pair", "general"]},
+        "seats": {"type": "array", "items": {"$ref": "#/$defs/seat"}, "minItems": 0, "maxItems": 2},
+        "state": {"type": "string", "enum": ["decision", "waiting", "unassigned", "working", "other", "unknown"]},
+        "summary": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "null"}
+          ]
+        },
+        "waitingFor": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "null"}
+          ]
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 0,
+          "maxItems": 65,
+          "uniqueItems": true
+        },
+        "roundId": {"type": "null"},
+        "reviewedAtMs": {"anyOf": [{"$ref": "#/$defs/time"}, {"type": "null"}]},
+        "evidenceAtMs": {"anyOf": [{"$ref": "#/$defs/time"}, {"type": "null"}]},
+        "freshness": {"type": "string", "enum": ["unreviewed", "unknown", "changed", "aged", "current"]},
+        "reasons": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/reason"},
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "revision", "state"],
+      "properties": {
+        "number": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 9007199254740991}, {"type": "null"}]},
+        "revision": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "state": {"type": "string", "enum": ["pending", "superseded", "closed", "unknown"]}
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "area",
+        "title",
+        "body",
+        "owners",
+        "dependsOn",
+        "gate",
+        "queueId",
+        "group",
+        "reviewedAtMs",
+        "evidenceAtMs",
+        "freshness",
+        "reasons"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "area": {"type": "string", "enum": ["headline", "action", "upcoming", "queue", "note"]},
+        "title": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "null"}
+          ]
+        },
+        "body": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"
+            },
+            {"type": "null"}
+          ]
+        },
+        "owners": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 1,
+          "maxItems": 65,
+          "uniqueItems": true
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 1,
+          "maxItems": 65,
+          "uniqueItems": true
+        },
+        "gate": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "null"}
+          ]
+        },
+        "queueId": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 7, "pattern": "^Q[1-9][0-9]{0,5}$"},
+            {"type": "null"}
+          ]
+        },
+        "group": {"anyOf": [{"$ref": "#/$defs/group"}, {"type": "null"}]},
+        "reviewedAtMs": {"anyOf": [{"$ref": "#/$defs/time"}, {"type": "null"}]},
+        "evidenceAtMs": {"anyOf": [{"$ref": "#/$defs/time"}, {"type": "null"}]},
+        "freshness": {"type": "string", "enum": ["unreviewed", "unknown", "changed", "aged", "current"]},
+        "reasons": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/reason"},
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      }
+    },
+    "briefing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "policy",
+        "scope",
+        "epoch",
+        "version",
+        "selectionRevision",
+        "checkedAtMs",
+        "expiresAtMs",
+        "coverage",
+        "interpreter",
+        "canRefresh",
+        "subjects",
+        "items"
+      ],
+      "properties": {
+        "schema": {"const": "pairs.briefing/1"},
+        "policy": {"const": "pairs-briefing/1"},
+        "scope": {"$ref": "#/$defs/id"},
+        "epoch": {"$ref": "#/$defs/id"},
+        "version": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "selectionRevision": {"$ref": "#/$defs/id"},
+        "checkedAtMs": {"$ref": "#/$defs/time"},
+        "expiresAtMs": {"$ref": "#/$defs/time"},
+        "coverage": {"type": "string", "enum": ["complete", "partial"]},
+        "interpreter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "state"],
+          "properties": {
+            "label": {"$ref": "#/$defs/name"},
+            "state": {"type": "string", "enum": ["ready", "busy", "offline", "unknown"]}
+          }
+        },
+        "canRefresh": {"type": "boolean"},
+        "subjects": {"type": "array", "items": {"$ref": "#/$defs/subject"}, "minItems": 0, "maxItems": 65},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/item"}, "minItems": 0, "maxItems": 128}
+      }
+    },
+    "refresh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "scope", "epoch", "selectionRevision", "requestId", "mode", "targets"],
+      "properties": {
+        "schema": {"const": "pairs.refresh/1"},
+        "scope": {"$ref": "#/$defs/id"},
+        "epoch": {"$ref": "#/$defs/id"},
+        "selectionRevision": {"$ref": "#/$defs/id"},
+        "requestId": {"$ref": "#/$defs/id"},
+        "mode": {"type": "string", "enum": ["selected", "all"]},
+        "targets": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      },
+      "if": {"properties": {"mode": {"const": "all"}}},
+      "then": {"properties": {"targets": {"maxItems": 0}}},
+      "else": {"properties": {"targets": {"minItems": 1}}}
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "outcome"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "updated",
+            "unchanged",
+            "changed-again",
+            "unavailable",
+            "superseded",
+            "failed",
+            "expired",
+            "cancelled"
+          ]
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "scope",
+        "epoch",
+        "requestId",
+        "mode",
+        "state",
+        "createdAtMs",
+        "updatedAtMs",
+        "deadlineMs",
+        "targets",
+        "results"
+      ],
+      "properties": {
+        "schema": {"const": "pairs.refresh-status/1"},
+        "scope": {"$ref": "#/$defs/id"},
+        "epoch": {"$ref": "#/$defs/id"},
+        "requestId": {"$ref": "#/$defs/id"},
+        "mode": {"type": "string", "enum": ["selected", "all"]},
+        "state": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "reviewing",
+            "publishing",
+            "published",
+            "partial",
+            "failed",
+            "expired",
+            "cancelled",
+            "superseded"
+          ]
+        },
+        "createdAtMs": {"$ref": "#/$defs/time"},
+        "updatedAtMs": {"$ref": "#/$defs/time"},
+        "deadlineMs": {"$ref": "#/$defs/time"},
+        "targets": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/id"},
+          "minItems": 1,
+          "maxItems": 65,
+          "uniqueItems": true
+        },
+        "results": {"type": "array", "items": {"$ref": "#/$defs/result"}, "minItems": 0, "maxItems": 65}
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "scope", "epoch", "checkedAtMs", "expiresAtMs", "requests"],
+      "properties": {
+        "schema": {"const": "pairs.refresh-list/1"},
+        "scope": {"$ref": "#/$defs/id"},
+        "epoch": {"$ref": "#/$defs/id"},
+        "checkedAtMs": {"$ref": "#/$defs/time"},
+        "expiresAtMs": {"$ref": "#/$defs/time"},
+        "requests": {"type": "array", "items": {"$ref": "#/$defs/receipt"}, "minItems": 0, "maxItems": 20}
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "code"],
+      "properties": {
+        "schema": {"const": "pairs.briefing-error/1"},
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid",
+            "too-large",
+            "media-type",
+            "unpaired",
+            "withheld",
+            "selection-changed",
+            "conflict",
+            "busy",
+            "limited",
+            "unavailable",
+            "paused",
+            "offline"
+          ]
+        }
+      }
+    }
+  }
+}

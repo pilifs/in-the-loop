@@ -1,0 +1,58 @@
+{
+  "id": "pairs-briefing-contract",
+  "behavior": "Do both sides of a proposed Pairs briefing have one independently checkable contract?",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/briefing.schema.json",
+    "factory/contracts/pairs_briefing_v1.sha256"
+  ],
+  "blocker": "This offline resource has no production event or provider. The pinned synthetic vectors and clock comparisons cover wire claims only.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The separately pinned release accepts the synthetic exchange and rejects invalid shapes, relationships, clocks and statuses.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_pair_ids_in_the_same_selection_can_request_interpretation",
+      "reason": "The independent manifest digest and the verdicts for each frozen vector are the oracle. These examples do not establish a viewer's behavior."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A substituted, linked or extra file cannot silently change a release.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_extra_changed_or_linked_files_cannot_replace_the_pinned_release"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "A parsed object omits filesystem entries and symlink identity.",
+      "shrink": "Copy one bundle into a temporary directory and vary one entry or the supplied pin."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Pairs board parser still recognizes only its original read and rejects every briefing operation.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_the_board_only_accepts_its_original_read"
+      ],
+      "alternative": "factory/operational/test_pairs_wire.py::PairsWire.test_pin_covers_schema_checker_readme_and_every_example",
+      "reason": "A fixed request line and all five proposed operations distinguish the two interfaces. No real listener or client is covered."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A refresh intent contains subject IDs and no actor, approval, command or message. Frozen targets match the confirmed roster.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_only_pair_ids_in_the_same_selection_can_request_interpretation"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "An independently chosen idle subject and unauthorized extra fields test scope. This cannot demonstrate authorization, idempotency or delivery."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A selected interpretation leaves other warnings in place and missing evidence suppresses positive claims.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_review_is_local_and_unavailable_facts_do_not_make_a_claim"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Check each invented row at a fixed position against the expected review set, including an unaffected recommendation. No real source selection or publication is exercised."
+    }
+  ]
+}

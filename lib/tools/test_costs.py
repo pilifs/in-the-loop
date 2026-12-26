@@ -1337,6 +1337,8 @@ PAIRS_INPUT = re.compile(
     r"|[.]itl/(?:events/pairs|operational-store)[.]toml|engine/python/itl_work[.]py")
 PAIRS_TESTS = {"factory/test_pairs_provider.py",
                *(f"factory/operational/test_pairs_{part}.py" for part in ("board", "wire", "read", "store"))}
+# The offline briefing has a separate inventory and no provider.
+PAIRS_BRIEFING_INPUT = re.compile(r"factory/contracts/pairs_briefing_v1(?:/.*|[.]sha256)")
 
 
 def changed_selection(root, doc, changed):
@@ -1404,6 +1406,7 @@ def changed_selection(root, doc, changed):
     users = importers(python, tests.values(), direct_of) if python else {}
     scripts = {}  # for each test that nothing else chose, the scripts it runs as commands
     pairs_input = next((c for c in changed if c in PAIRS_TESTS or PAIRS_INPUT.fullmatch(c)), None)
+    briefing_input = next((c for c in changed if PAIRS_BRIEFING_INPUT.fullmatch(c)), None)
     for rel, test in tests.items():
         why = None
         if test in changed_abs:
@@ -1412,6 +1415,8 @@ def changed_selection(root, doc, changed):
             why = everywhere
         elif pairs_input and rel in PAIRS_TESTS:
             why = f"it checks Pairs compatibility for {pairs_input}"
+        elif briefing_input and rel == "factory/test_pairs_briefing.py":
+            why = f"it checks the offline Pairs briefing for {briefing_input}"
         elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}" + ("" if (root / hit).exists() else ", which is gone")
         elif case_of(rel) in cases:

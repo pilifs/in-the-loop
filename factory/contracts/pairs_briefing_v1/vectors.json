@@ -1,0 +1,1182 @@
+{
+  "accepted": {
+    "01-briefing": [
+      "briefing",
+      200
+    ],
+    "02-refresh-selected": [
+      "refresh",
+      null
+    ],
+    "03-queued": [
+      "receipt",
+      202
+    ],
+    "04-refresh-all": [
+      "refresh",
+      null
+    ],
+    "05-published": [
+      "receipt",
+      200
+    ],
+    "06-linked-change": [
+      "briefing",
+      200
+    ],
+    "07-selected-only": [
+      "briefing",
+      200
+    ],
+    "after-removal": [
+      "briefing",
+      200
+    ],
+    "all-partial": [
+      "receipt",
+      200
+    ],
+    "all-queued": [
+      "receipt",
+      202
+    ],
+    "busy": [
+      "briefing",
+      200
+    ],
+    "cancelled": [
+      "receipt",
+      200
+    ],
+    "changed-again": [
+      "receipt",
+      200
+    ],
+    "dependency-removed": [
+      "briefing",
+      200
+    ],
+    "during-review": [
+      "briefing",
+      200
+    ],
+    "early-closure": [
+      "briefing",
+      200
+    ],
+    "error-busy": [
+      "error",
+      409
+    ],
+    "error-conflict": [
+      "error",
+      409
+    ],
+    "error-invalid": [
+      "error",
+      400
+    ],
+    "error-limited": [
+      "error",
+      429
+    ],
+    "error-media-type": [
+      "error",
+      415
+    ],
+    "error-offline": [
+      "error",
+      503
+    ],
+    "error-paused": [
+      "error",
+      503
+    ],
+    "error-selection-changed": [
+      "error",
+      409
+    ],
+    "error-too-large": [
+      "error",
+      413
+    ],
+    "error-unavailable": [
+      "error",
+      503
+    ],
+    "error-unpaired": [
+      "error",
+      401
+    ],
+    "error-withheld": [
+      "error",
+      403
+    ],
+    "expired": [
+      "receipt",
+      200
+    ],
+    "expired-metric": [
+      "briefing",
+      200
+    ],
+    "failed": [
+      "receipt",
+      200
+    ],
+    "heartbeat": [
+      "briefing",
+      200
+    ],
+    "job-change": [
+      "briefing",
+      200
+    ],
+    "missing-owner": [
+      "briefing",
+      200
+    ],
+    "missing-roster": [
+      "briefing",
+      200
+    ],
+    "no-advisor": [
+      "briefing",
+      200
+    ],
+    "no-pairs": [
+      "briefing",
+      200
+    ],
+    "owner-replaced": [
+      "briefing",
+      200
+    ],
+    "publishing": [
+      "receipt",
+      202
+    ],
+    "read-only": [
+      "briefing",
+      200
+    ],
+    "receipt-list": [
+      "list",
+      200
+    ],
+    "recover-queued": [
+      "list",
+      200
+    ],
+    "reviewing": [
+      "receipt",
+      202
+    ],
+    "superseded": [
+      "receipt",
+      200
+    ],
+    "withdrawn-group": [
+      "briefing",
+      200
+    ],
+    "writer-only": [
+      "briefing",
+      200
+    ],
+    "read-offline": [
+      "briefing",
+      200
+    ],
+    "unknown-advisor": [
+      "briefing",
+      200
+    ]
+  },
+  "rejected": {
+    "after-deadline": [
+      "receipt",
+      200
+    ],
+    "all-subset": [
+      "refresh",
+      null
+    ],
+    "approval": [
+      "refresh",
+      null
+    ],
+    "early-success": [
+      "receipt",
+      202
+    ],
+    "empty-selected": [
+      "refresh",
+      null
+    ],
+    "empty-success": [
+      "receipt",
+      200
+    ],
+    "leak": [
+      "error",
+      403
+    ],
+    "message": [
+      "refresh",
+      null
+    ],
+    "missing-as-empty": [
+      "briefing",
+      200
+    ],
+    "numeric-overflow": [
+      "briefing",
+      200
+    ],
+    "old-policy": [
+      "briefing",
+      200
+    ],
+    "order": [
+      "refresh",
+      null
+    ],
+    "prompt": [
+      "refresh",
+      null
+    ],
+    "secret-field": [
+      "briefing",
+      200
+    ],
+    "stale-success": [
+      "receipt",
+      200
+    ],
+    "two-active": [
+      "list",
+      200
+    ],
+    "unknown-issuer": [
+      "briefing",
+      200
+    ],
+    "worker": [
+      "refresh",
+      null
+    ],
+    "wrong-id": [
+      "receipt",
+      200
+    ],
+    "wrong-scope": [
+      "list",
+      200
+    ],
+    "wrong-state": [
+      "receipt",
+      202
+    ],
+    "false-current": [
+      "briefing",
+      200
+    ]
+  },
+  "templates": {
+    "pairing": {
+      "proof": null
+    },
+    "read-session": {
+      "session": null,
+      "capabilities": [
+        "briefing.read"
+      ],
+      "expiresAtMs": 1900007200000
+    },
+    "refresh-session": {
+      "session": null,
+      "capabilities": [
+        "briefing.read",
+        "briefing.refresh"
+      ],
+      "expiresAtMs": 1900007200000
+    }
+  },
+  "mutations": [
+    {
+      "case": "hidden-action",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "sign"
+      ],
+      "value": true
+    },
+    {
+      "case": "forged-actor",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "seats",
+        "0",
+        "actor"
+      ],
+      "value": "viewer"
+    },
+    {
+      "case": "non-plain",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "0",
+        "title"
+      ],
+      "value": "<Title>"
+    },
+    {
+      "case": "direction-control",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "summary"
+      ],
+      "value": "Text\u202e."
+    },
+    {
+      "case": "hidden-line",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "seats",
+        "0",
+        "name"
+      ],
+      "value": "River\n"
+    },
+    {
+      "case": "url",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "0",
+        "body"
+      ],
+      "value": "Example.invalid"
+    },
+    {
+      "case": "path",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "0",
+        "body"
+      ],
+      "value": "Folder/child"
+    },
+    {
+      "case": "too-long",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "title"
+      ],
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "case": "duplicate-role",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "seats",
+        "1",
+        "role"
+      ],
+      "value": "worker"
+    },
+    {
+      "case": "seat-as-subject",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "1",
+        "id"
+      ],
+      "value": "0000000000000000000000000000000b"
+    },
+    {
+      "case": "foreign-reference",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "1",
+        "dependsOn"
+      ],
+      "value": [
+        "00000000000000000000000000000190"
+      ]
+    },
+    {
+      "case": "self-reference",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "1",
+        "dependsOn"
+      ],
+      "value": [
+        "00000000000000000000000000000014"
+      ]
+    },
+    {
+      "case": "duplicate-item",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "1",
+        "id"
+      ],
+      "value": "00000000000000000000000000000033"
+    },
+    {
+      "case": "unowned",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "0",
+        "dependsOn"
+      ],
+      "value": [
+        "0000000000000000000000000000000a"
+      ]
+    },
+    {
+      "case": "two-headlines",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "4",
+        "area"
+      ],
+      "value": "headline"
+    },
+    {
+      "case": "unbound-link",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "roundId"
+      ],
+      "value": "0000000000000000000000000000014d"
+    },
+    {
+      "case": "no-evidence",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "evidenceAtMs"
+      ],
+      "value": null
+    },
+    {
+      "case": "old-review",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "reviewedAtMs"
+      ],
+      "value": 1899999995000
+    },
+    {
+      "case": "clock-skew",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "reviewedAtMs"
+      ],
+      "value": 1900000000001
+    },
+    {
+      "case": "window",
+      "base": "01-briefing",
+      "path": [
+        "expiresAtMs"
+      ],
+      "value": 1900000060001
+    },
+    {
+      "case": "incomplete-aggregate",
+      "base": "01-briefing",
+      "path": [
+        "coverage"
+      ],
+      "value": "partial"
+    },
+    {
+      "case": "unknown-capacity",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "2",
+        "state"
+      ],
+      "value": "unknown"
+    },
+    {
+      "case": "integer-flag",
+      "base": "01-briefing",
+      "path": [
+        "canRefresh"
+      ],
+      "value": 1
+    },
+    {
+      "case": "flag-as-window",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "seats",
+        "0",
+        "window"
+      ],
+      "value": true
+    },
+    {
+      "case": "reused-subject",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "id"
+      ],
+      "value": "00000000000000000000000000000014"
+    },
+    {
+      "case": "version-zero",
+      "base": "01-briefing",
+      "path": [
+        "version"
+      ],
+      "value": 0
+    },
+    {
+      "case": "missing-group-id",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "group",
+        "number"
+      ],
+      "value": null
+    },
+    {
+      "case": "group-as-command",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "group",
+        "sign"
+      ],
+      "value": true
+    },
+    {
+      "case": "stale-note",
+      "base": "06-linked-change",
+      "path": [
+        "items",
+        "1",
+        "body"
+      ],
+      "value": "Ready."
+    },
+    {
+      "case": "foreign-reason-seat",
+      "base": "06-linked-change",
+      "path": [
+        "subjects",
+        "0",
+        "reasons",
+        "0",
+        "seatId"
+      ],
+      "value": "00000000000000000000000000000015"
+    },
+    {
+      "case": "empty-reasons",
+      "base": "06-linked-change",
+      "path": [
+        "subjects",
+        "0",
+        "reasons"
+      ],
+      "value": []
+    },
+    {
+      "case": "no-gap",
+      "base": "missing-owner",
+      "path": [
+        "subjects",
+        "0",
+        "reasons",
+        "0",
+        "kind"
+      ],
+      "value": "advice"
+    },
+    {
+      "case": "unreviewed-claim",
+      "base": "no-advisor",
+      "path": [
+        "subjects",
+        "0",
+        "summary"
+      ],
+      "value": "Complete."
+    },
+    {
+      "case": "withdrawn-number",
+      "base": "withdrawn-group",
+      "path": [
+        "items",
+        "2",
+        "group",
+        "number"
+      ],
+      "value": 5
+    },
+    {
+      "case": "cross-epoch",
+      "base": "receipt-list",
+      "path": [
+        "requests",
+        "1",
+        "epoch"
+      ],
+      "value": "00000000000000000000000000000190"
+    },
+    {
+      "case": "repeated-receipt",
+      "base": "receipt-list",
+      "path": [
+        "requests",
+        "1",
+        "requestId"
+      ],
+      "value": "00000000000000000000000000000065"
+    },
+    {
+      "case": "inconsistent-status",
+      "base": "receipt-list",
+      "path": [
+        "requests",
+        "0",
+        "state"
+      ],
+      "value": "published"
+    },
+    {
+      "case": "target-order",
+      "base": "all-partial",
+      "path": [
+        "results",
+        "2",
+        "id"
+      ],
+      "value": "00000000000000000000000000000028"
+    },
+    {
+      "case": "hidden-repeat",
+      "base": "02-refresh-selected",
+      "path": [
+        "targets"
+      ],
+      "value": [
+        "0000000000000000000000000000000a",
+        "0000000000000000000000000000000a"
+      ]
+    },
+    {
+      "case": "capital-id",
+      "base": "02-refresh-selected",
+      "path": [
+        "requestId"
+      ],
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "case": "terminal-missing-result",
+      "base": "expired",
+      "path": [
+        "results"
+      ],
+      "value": []
+    },
+    {
+      "case": "early-expiry",
+      "base": "expired",
+      "path": [
+        "updatedAtMs"
+      ],
+      "value": 1900000068000
+    },
+    {
+      "case": "unbounded-claim",
+      "base": "03-queued",
+      "path": [
+        "deadlineMs"
+      ],
+      "value": 1900000333000
+    },
+    {
+      "case": "missing-read",
+      "base": "read-session",
+      "path": [
+        "capabilities"
+      ],
+      "value": [
+        "briefing.refresh"
+      ]
+    },
+    {
+      "case": "additional-power",
+      "base": "refresh-session",
+      "path": [
+        "capabilities"
+      ],
+      "value": [
+        "briefing.read",
+        "briefing.refresh",
+        "approve"
+      ]
+    },
+    {
+      "case": "extra-session-field",
+      "base": "pairing",
+      "path": [
+        "target"
+      ],
+      "value": "0000000000000000000000000000000a"
+    },
+    {
+      "case": "imperative",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "body"
+      ],
+      "value": "Approve the proposed action."
+    },
+    {
+      "case": "duplicate-reason",
+      "base": "06-linked-change",
+      "path": [
+        "subjects",
+        "0",
+        "reasons"
+      ],
+      "value": [
+        {
+          "kind": "report",
+          "subjectId": "0000000000000000000000000000000a",
+          "seatId": "0000000000000000000000000000000b",
+          "atMs": 1900000021000
+        },
+        {
+          "kind": "report",
+          "subjectId": "0000000000000000000000000000000a",
+          "seatId": "0000000000000000000000000000000b",
+          "atMs": 1900000021000
+        }
+      ]
+    },
+    {
+      "case": "clock-advance",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "1",
+        "evidenceAtMs"
+      ],
+      "value": 1900000000000
+    },
+    {
+      "case": "zero-overflow",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "2",
+        "seats",
+        "0",
+        "window"
+      ],
+      "value": 1000000
+    },
+    {
+      "case": "foreign-dependency",
+      "base": "06-linked-change",
+      "path": [
+        "subjects",
+        "1",
+        "reasons",
+        "0",
+        "subjectId"
+      ],
+      "value": "0000000000000000000000000000001e"
+    },
+    {
+      "case": "owner-generation",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "1",
+        "seats",
+        "1",
+        "id"
+      ],
+      "value": "0000000000000000000000000000000b"
+    },
+    {
+      "case": "pending-after-withdrawal",
+      "base": "withdrawn-group",
+      "path": [
+        "items",
+        "2",
+        "group"
+      ],
+      "value": {
+        "number": 82,
+        "revision": "0000000000000000000000000000005a",
+        "state": "pending"
+      }
+    },
+    {
+      "case": "wrong-section",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "3",
+        "queueId"
+      ],
+      "value": "Q3"
+    },
+    {
+      "case": "queue-as-target",
+      "base": "02-refresh-selected",
+      "path": [
+        "targets"
+      ],
+      "value": [
+        "Q37"
+      ]
+    },
+    {
+      "case": "free-form",
+      "base": "02-refresh-selected",
+      "path": [
+        "instruction"
+      ],
+      "value": "Text"
+    },
+    {
+      "case": "read-without-scope",
+      "base": "02-refresh-selected",
+      "path": [
+        "scope"
+      ],
+      "value": null
+    },
+    {
+      "case": "unknown-interpretation",
+      "base": "no-advisor",
+      "path": [
+        "subjects",
+        "0",
+        "state"
+      ],
+      "value": "unassigned"
+    },
+    {
+      "case": "read-grants-refresh",
+      "base": "read-session",
+      "path": [
+        "capabilities"
+      ],
+      "value": [
+        "briefing.read",
+        "briefing.read"
+      ]
+    },
+    {
+      "case": "proof-visible",
+      "base": "read-session",
+      "path": [
+        "proof"
+      ],
+      "value": null
+    },
+    {
+      "case": "unverified-empty",
+      "base": "missing-roster",
+      "path": [
+        "canRefresh"
+      ],
+      "value": true
+    },
+    {
+      "case": "request-id-link",
+      "base": "02-refresh-selected",
+      "path": [
+        "requestId"
+      ],
+      "value": "https://example.invalid"
+    },
+    {
+      "case": "active-stale",
+      "base": "recover-queued",
+      "path": [
+        "requests",
+        "0",
+        "deadlineMs"
+      ],
+      "value": 1900000049000
+    }
+  ],
+  "comparisons": [
+    {
+      "rule": "match",
+      "accept": true,
+      "examples": [
+        "06-linked-change",
+        "02-refresh-selected",
+        "03-queued"
+      ]
+    },
+    {
+      "rule": "match",
+      "accept": true,
+      "examples": [
+        "07-selected-only",
+        "04-refresh-all",
+        "all-queued"
+      ]
+    },
+    {
+      "rule": "match",
+      "accept": false,
+      "examples": [
+        "owner-replaced",
+        "02-refresh-selected",
+        "03-queued"
+      ]
+    },
+    {
+      "rule": "match",
+      "accept": false,
+      "examples": [
+        "busy",
+        "02-refresh-selected",
+        "03-queued"
+      ]
+    },
+    {
+      "rule": "match",
+      "accept": false,
+      "examples": [
+        "read-only",
+        "02-refresh-selected",
+        "03-queued"
+      ]
+    },
+    {
+      "rule": "match",
+      "accept": false,
+      "examples": [
+        "01-briefing",
+        "04-refresh-all",
+        "03-queued"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "01-briefing",
+        "heartbeat"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "01-briefing",
+        "06-linked-change"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "06-linked-change",
+        "07-selected-only"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "01-briefing",
+        "owner-replaced"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "01-briefing",
+        "early-closure"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "03-queued",
+        "03-queued"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "03-queued",
+        "reviewing"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "reviewing",
+        "publishing"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "publishing",
+        "05-published"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "05-published",
+        "05-published"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "all-queued",
+        "all-partial"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "07-selected-only",
+        "dependency-removed"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "dependency-removed",
+        "after-removal"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": true,
+      "examples": [
+        "06-linked-change",
+        "during-review"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": false,
+      "examples": [
+        "01-briefing",
+        "busy"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": false,
+      "examples": [
+        "06-linked-change",
+        "heartbeat"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": false,
+      "examples": [
+        "publishing",
+        "reviewing"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": false,
+      "examples": [
+        "05-published",
+        "03-queued"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": false,
+      "examples": [
+        "05-published",
+        "changed-again"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": false,
+      "examples": [
+        "01-briefing",
+        "read-only"
+      ]
+    },
+    {
+      "rule": "follows",
+      "accept": false,
+      "examples": [
+        "03-queued",
+        "all-queued"
+      ]
+    }
+  ]
+}
