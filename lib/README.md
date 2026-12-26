@@ -1534,6 +1534,22 @@ reaches and [replays recorded runs](#replays). Add `--from REV` to include a ser
 [which tests the change selects](#how-changed-tests-are-selected). The slower tests run only
 [when the user says so](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 Check that the tests you need actually ran. An empty selection can exit zero.
+
+If the change touches a file of a [recorded defect](../llm-dlc/regressions/README.md), the test file of its guard or the record itself,
+the run also says what it did with the guards. It lists each one that it didn't show as passed:
+
+| Word | Meaning |
+|---|---|
+| `file not reached` | Nothing connects the change with the guard's test file, or the saved cases weren't asked. Check whether the guard really covers the changed file. |
+| `time filter` | The guard takes over 0.2 seconds and waits for the slower tests. |
+| `other tier` | It is a proof or timing test, which this run never starts. |
+| `mismatch`, `retry-only` | It failed, or passed only when repeated. |
+| `unavailable`, `incomplete`, `skipped` and others | It was planned, and the receipt doesn't prove a result. |
+
+Only `matched` is a pass. A guard comment above a test doesn't start it. The list is advice and never changes the exit code. `--dry-run` shows it before
+anything starts, with `planned` for the guards that would run. The rows are in the evidence line and the run's record as `guardSelection`.
+Without that key nothing was compared. `python3 factory test guards --run RUN_ID` decides by the same rules.
+
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.
 

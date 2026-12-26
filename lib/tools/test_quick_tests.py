@@ -54,7 +54,7 @@ class QuickTests(unittest.TestCase):
     def test_a_test_whose_own_text_changed_runs_however_slow_and_comments_do_not_count(self):
         (self.root / "tools").mkdir()
         (self.root / "tools/test_it.py").write_text(PARENT.replace("test_edited(self):\n        check(1)", "test_edited(self):\n        check(2)")
-                                                    .replace("test_same(self):", "test_same(self):  # a comment"))
+                                                    .replace("    def test_same", f"    # guards: esc-{'a' * 32}\n    def test_same"))
         slow = {"tools/test_it.py": {"T.test_same": [5.0] * 3, "T.test_edited": [5.0] * 3}}
         self.assertEqual(self.only(slow, ["tools/test_it.py"])[0]["tools/test_it.py"], ["T.test_same"])
         (self.root / "tools/test_it.py").write_text("class T:\n    def test_same(self:")

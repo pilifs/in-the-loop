@@ -4,8 +4,14 @@
   "classification": "pre-existing",
   "stage": "review",
   "component": "factory action inventory",
-  "paths": ["factory/actions.md", "factory/test_commands.py", "engine/cli/src/agents/git.rs"],
-  "symbols": ["factory/test_commands.py::Parity.test_every_action_on_the_list_names_a_function_that_exists"],
+  "paths": [
+    "factory/actions.md",
+    "factory/test_commands.py",
+    "engine/cli/src/agents/git.rs"
+  ],
+  "symbols": [
+    "factory/test_commands.py::Parity.test_every_action_on_the_list_names_a_function_that_exists"
+  ],
   "originalRun": "unknown",
   "detectingRun": "tests-2 independent review",
   "head": "98e7268abd4bdec40f6a25a83d0c5cb4fbf7d51c",
@@ -16,9 +22,24 @@
   "cause": "incomplete declaration matcher",
   "miss": "missing scenario",
   "lesson": "Check both Rust visibility forms against a real declaration and keep a missing function as the negative control.",
-  "guards": [],
-  "gap": "The check itself needs a control for both declarations. Its repair is outside this round.",
-  "owner": "Factory action inventory maintainer",
-  "next": "Exercise both visibility forms and a nonexistent action before changing the matcher.",
-  "settledBy": "The inventory passes for the real entry and fails for an absent function."
+  "guards": [
+    {
+      "selector": "factory/test_commands.py::Parity.test_a_function_is_found_in_every_form_the_inventory_lists_and_an_absent_one_is_not",
+      "strategy": "unit",
+      "claim": "A listed Python, shell or Rust function is found, the Rust one with the scope pub(crate), pub(super) or pub(in crate::...).",
+      "control": "An absent name, a longer name, a comment, an indented call and an import are not taken for a declaration.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-b-results.md#the-inventory-matcher"
+      }
+    }
+  ],
+  "next": "Add a case here first when the inventory lists a function that is declared in another form.",
+  "fix": "26a3d5be5da4ca0ed7ee747b811f914f4c1e600f",
+  "differential": {
+    "kind": "historical",
+    "failure": "The pattern at 98e7268abd4b misses pub(super) fn and pub(in ...) fn, also in the real agents/git.rs.",
+    "fixed": "The pattern at 26a3d5be5da4 finds all forms and the real declaration, and still no absent function.",
+    "evidence": "llm-dlc/loops/escape-b-results.md#the-inventory-matcher"
+  }
 }

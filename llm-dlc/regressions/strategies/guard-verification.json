@@ -3,7 +3,9 @@
   "behavior": "What proves that a test ran?",
   "paths": [
     "lib/tools/guard_evidence.py",
-    "lib/tools/guard_links.py"
+    "lib/tools/guard_links.py",
+    "lib/tools/quick_tests.py",
+    "lib/tools/test_costs.py"
   ],
   "blocker": "Actual attempt receipts are private. Isolate the pure decision from disk lookup before replaying invented receipts.",
   "claims": [
@@ -26,6 +28,44 @@
       ],
       "reason": "A single record misses the distinction between a marker in an attribute and a declaration.",
       "alternative": "lib/tools/test_guard_links.py::Links.test_a_weaker_input_an_accepted_answer_and_duplicate_ids_need_review"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A linked guard that a run leaves out gets the reason that applies, for each language, tier and kind of omission.",
+      "tests": [
+        "lib/tools/test_guard_evidence.py::Guards.test_a_guard_that_a_run_leaves_out_has_a_reason_of_its_own",
+        "lib/tools/test_guard_evidence.py::Guards.test_a_rust_guard_needs_its_workspace_and_its_test_binary"
+      ],
+      "reason": "One real selection shows two or three of the reasons at a time.",
+      "alternative": "lib/tools/test_quick_tests.py::QuickTests.test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A planned guard counts as passed only on the evidence that also satisfies the receipt check.",
+      "tests": [
+        "lib/tools/test_guard_evidence.py::Guards.test_a_planned_guard_has_the_result_that_the_receipt_proves_and_no_better_one"
+      ],
+      "reason": "A run that passes has no damaged, missing or repeated attempt to misread.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_only_a_complete_first_attempt_of_the_exact_case_and_target_counts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The runner reports the rows in its output and record, and a comparison that fails before or after the run changes neither its result nor its exit code.",
+      "tests": [
+        "lib/tools/test_guard_evidence.py::Guards.test_the_quick_run_names_the_guards_it_left_out_and_never_fails_for_it"
+      ],
+      "reason": "A failure of the comparison has to be provoked at both points. The test starts no process, so the series run shows the matched rows.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_every_requested_guard_must_match_and_execution_is_separate_from_demonstration"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A guard comment alone starts no slow test, and the power cut guard is chosen for its simulator with an empty and a filled cache.",
+      "tests": [
+        "lib/tools/test_quick_tests.py::QuickTests.test_a_test_whose_own_text_changed_runs_however_slow_and_comments_do_not_count",
+        "lib/tools/test_changed_selection.py::DirectNames.test_the_power_cut_guard_is_chosen_for_its_simulator_with_an_empty_and_a_filled_cache"
+      ],
+      "reason": "The recorded times and the cache of this machine change with every run.",
+      "alternative": "lib/tools/test_changed_selection.py::DirectNames.test_a_file_that_only_a_helper_names_chooses_the_helper_s_tests"
     }
   ]
 }

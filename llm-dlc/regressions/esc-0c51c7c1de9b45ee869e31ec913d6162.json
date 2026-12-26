@@ -25,7 +25,11 @@
       "selector": "engine/tools/test_power_cut.py::Stop.test_interrupted_start_reaps_before_disk_removal",
       "strategy": "local process",
       "claim": "No live or uncollected child at disk cleanup.",
-      "control": "The child starts before the stop and the simulator preserves its signal exit code."
+      "control": "The child starts before the stop and the simulator preserves its signal exit code.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-b-results.md#the-power-cut-guard"
+      }
     }
   ],
   "next": "Confirm the existing end-to-end stop check at the next user-run integrated test.",
@@ -35,5 +39,8 @@
     "failure": "A command remained alive at temporary folder removal.",
     "fixed": "The child was collected before removal.",
     "evidence": "llm-dlc/loops/age-5-results.md#stopping-the-simulator"
-  }
+  },
+  "gap": "The comparison ran the guard's program alone. The registered test takes over 0.2 s, so no quick run includes it.",
+  "owner": "Integrated test operator",
+  "settledBy": "A matched receipt for the guard from the user's next integrated run, together with the end-to-end stop check."
 }

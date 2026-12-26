@@ -594,7 +594,23 @@ class Commits(unittest.TestCase):
         self.assertEqual((answer.code, answer.data["workspace"]), (1, "watcher-merge-a"))
 
 
+def declared(text, name):
+    """Whether a source declares NAME: a Python function or class, a Rust function of a limited scope, or a shell function."""
+    return re.search(rf"^\s*(def|class|pub\((?:crate|super|in crate(?:::\w+)+)\) fn) {name}\b|^{name}\(\)", text, re.M) is not None
+
+
 class Parity(unittest.TestCase):
+    # guards: esc-73221f6cd91d47faa80456236431a888
+    def test_a_function_is_found_in_every_form_the_inventory_lists_and_an_absent_one_is_not(self):
+        for line in ("pub(crate) fn run(", "pub(super) fn run(", "pub(in crate::agents::git) fn run<T>(", "    pub(super) fn run(",
+                     "def run(", "    def run(", "class run:", "run() {"):
+            with self.subTest(line):
+                self.assertTrue(declared(f"// first\n{line}\n", "run"))
+                self.assertFalse(declared(f"// first\n{line}\n", "gone"))
+        for line in ("pub(super) fn running(", "pub(super) fn rerun(", "// pub(super) fn run(", "    run();", "use super::run;"):
+            with self.subTest(line):
+                self.assertFalse(declared(f"{line}\n", "run"))
+
     def test_every_action_on_the_list_names_a_function_that_exists(self):
         known, texts = parity.areas(), {}
         for title, rows in known.items():
@@ -604,7 +620,7 @@ class Parity(unittest.TestCase):
                 if row["by"] != "a person, by hand":
                     file, name = re.fullmatch(r"`(\S+)` `(\w+)`", row["by"]).groups()
                     text = texts.get(file) or texts.setdefault(file, (ROOT / file).read_text())
-                    self.assertTrue(re.search(rf"^\s*(def|class|pub\((?:crate|super|in crate(?:::\w+)+)\) fn) {name}\b|^{name}\(\)", text, re.M), row)
+                    self.assertTrue(declared(text, name), row)
         self.assertIn(f" of {sum(map(len, known.values()))} actions", parity.show().lines[0])
         with self.assertRaisesRegex(Refused, "there is no area 9. The areas are 1 "):
             parity.show("9")

@@ -8,6 +8,7 @@ import unittest
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
+SIMULATOR = Path(__file__).with_name("power_cut.py")  # Only the program below imports it. This name lets a change to it choose this test.
 # Run the simulator's signal handlers in a process with no other children.
 INTERRUPT = """
 import os, signal, subprocess, sys, tempfile
@@ -50,7 +51,7 @@ class Stop(unittest.TestCase):
     def check_stop(self, program):
         with tempfile.TemporaryDirectory() as root:
             result = subprocess.run([sys.executable, "-B", "-c", program, "stand-in", "write", "--folder", root],
-                                    cwd=Path(__file__).parent, capture_output=True, text=True, timeout=8)
+                                    cwd=SIMULATOR.parent, capture_output=True, text=True, timeout=8)
             self.assertEqual((result.returncode, result.stderr), (143, ""))
             self.assertEqual(result.stdout.strip(), "collected before cleanup")
             self.assertEqual(list(Path(root).iterdir()), [])
