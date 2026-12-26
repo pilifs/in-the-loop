@@ -18,6 +18,10 @@ from factory.landing.commit_writer import FORMAT, GUARDED
 
 SAVED = PREFIX + "retained/"
 REPLACED = "LineReplaced"
+# The user may let exact places of a kept result go out as they are. The digest covers their private list together with the
+# hold's private inventory. So nobody can add a place without a reviewed change here, or test a guess against this file.
+LET_GO = {"H2": "851849e950fa90e9278856dadeef190acab01f5458409622fa2020819ae483c0"}
+PLACES = Path.home() / ".cache/in-the-loop/writer-tmp/held-places.private.json"
 
 
 def require(ok, reason):
@@ -52,6 +56,18 @@ def inventories(authority, mode):
             raise WriterError("cannot verify retained collection " + number) from exc
 
 
+def let_go(number, items):
+    """The places of hold NUMBER that may go out: (path, blob ID) for one version of a file, ("commit", ID) for a message.
+    There are none if the list is missing or isn't the one that was decided."""
+    if number not in LET_GO:
+        return set()
+    try:
+        places = json.loads(PLACES.read_bytes())
+        return {tuple(place) for place in places} if key([items, places]) == LET_GO[number] else set()
+    except (OSError, ValueError):
+        return set()
+
+
 def refuse(authority, mode, candidate, base=None):
     """Check all parents, even when the proposed tree deletes the files again."""
     for first in mode.get("excluded", []):
@@ -61,7 +77,7 @@ def refuse(authority, mode, candidate, base=None):
         # A fresh collection can bring back the same outputs even without an old parent.
         for row, items in inventories(authority, mode):
             try:
-                verify(authority, base, candidate, items[:2], items[2], active=[row])
+                verify(authority, base, candidate, items[:2], items[2], active=[row], free=let_go(row["id"], items))
             except WriterError as exc:
                 raise WriterError(f"candidate refused: {held_results.STOPPED} ({row['id']}). Check the retained collection") from exc
 
@@ -185,10 +201,11 @@ def trees(writer, changes):
     return replace
 
 
-def verify(writer, base, tip, forbidden, markers, *, active=None):
-    """Every new file version, including merge parents, containers, paths and whole commit messages."""
+def verify(writer, base, tip, forbidden, markers, *, active=None, free=()):
+    """Every new file version, including merge parents, containers, paths and whole commit messages. Only the exact places in
+    FREE are left out. The same bytes under another path and another version of the same file are places of their own."""
     service = SimpleNamespace(repo=SimpleNamespace(REPO=writer.root))
-    places = checkpoint.placements(service, tip, [base])
+    places = [(oid, path) for oid, path in checkpoint.placements(service, tip, [base]) if (path, oid) not in free]
     case, job = [s.encode() for s in forbidden]
     # A sibling with a longer name is independent of this case.
     inside = re.compile(re.escape(case) + rb"(?![\w.-])")
@@ -217,8 +234,9 @@ def verify(writer, base, tip, forbidden, markers, *, active=None):
             require(not error, "a file version could not be checked")
             clean(content)
     commits = writer.call("rev-list", tip, "^" + base).decode().split()
-    for _, header, message in git_objects.commit_objects(writer.command, commits, 500):
-        clean((header + "\n\n" + message).encode())
+    for commit, header, message in git_objects.commit_objects(writer.command, commits, 500):
+        if ("commit", commit) not in free:
+            clean((header + "\n\n" + message).encode())
     return len(places), commits
 
 

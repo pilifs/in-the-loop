@@ -1,12 +1,17 @@
 """A kept result in an unpublished collector batch. All inputs and repositories are stand-ins."""
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
+import unittest
 from unittest import mock
 
+from factory.base.refs import key
 from factory.landing import commit_writer as writer, held_line
 from factory.services import writer_recovery, writer_gc
 from factory.older import sync
+from git_objects import git_blob_id
 import checkpoint
 import held_results
 import test_checkpoint
@@ -197,3 +202,87 @@ class Replacement(test_checkpoint.Sandbox):
         with self.assertRaisesRegex(writer.WriterError, "inventory"):
             self.run_isolation()
         self.assertEqual(self.writer.ref(writer.LINE), self.old)
+
+
+class LetGo(unittest.TestCase):
+    """The user lets exact places of a kept result go out. The names, the list and the repository are made up."""
+
+    CASE, JOB, CLAIM = "cases/made-up", "20300101-000000-made-up", "made-up-claim"
+
+    @classmethod
+    def setUpClass(cls):
+        root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        subprocess.run(["git", "init", "-q", root], check=True)
+        cls.writer, cls.list = writer.Authority(root), root / "places.json"
+        cls.base, cls.replaced = cls.commit("Base", {"other": "text"}), cls.commit("Replaced", {"other": "old"})
+        cls.files = {"notes": f"one\n{cls.CLAIM}\n", f"{cls.CLAIM}/plan": "two\n", cls.CASE + "/output": "three\n"}
+        cls.tip = cls.commit("Say " + cls.CLAIM, cls.files, cls.base)
+        cls.places = [["commit", cls.tip], *([p, git_blob_id(text.encode(), 40)] for p, text in cls.files.items())]
+        cls.items = [cls.CASE, cls.JOB, [cls.CLAIM]]
+        cls.inventory = cls.writer.directory / "private-line" / key(cls.items)
+        cls.inventory.parent.mkdir(parents=True)
+        cls.inventory.write_text(json.dumps(cls.items))
+
+    def setUp(self):
+        hold = {"id": "H1", "state": held_results.KEPT, "case": self.CASE, "decided": {}}
+        for owner, name, value in ((held_results, "holds", lambda _: [hold]), (held_line, "PLACES", self.list), (held_line, "LET_GO", {}),
+                                   (writer.Authority, "read", lambda *_: [{"hold": "H1", "inventory": self.inventory.name}])):
+            self.enterContext(mock.patch.object(owner, name, value))
+
+    @classmethod
+    def commit(cls, message, files, parent=None):
+        lines = ["commit refs/heads/made-up", "mark :1", "committer A <a@example.invalid> 0 +0000", f"data {len(message)}", message]
+        lines += [f"from {parent}"] * bool(parent)
+        for path, text in files.items():
+            lines += [f"M 100644 inline {path}", f"data {len(text)}", text]
+        return cls.writer.call("fast-import", "--quiet", "--force", data="\n".join([*lines, "get-mark :1", ""]).encode()).decode().strip()
+
+    def decide(self, places):
+        self.list.write_text(json.dumps(places))
+        held_line.LET_GO["H1"] = key([self.items, places])
+
+    def refused(self, candidate):
+        """None if the guard lets CANDIDATE pass, and otherwise which hold it names."""
+        try:
+            return held_line.refuse(self.writer, {"excluded": [self.replaced], "replacements": ["one"]}, candidate, self.base)
+        except writer.WriterError as error:
+            return error.args[0].partition("(")[2].partition(")")[0]
+
+    @cost("tool")
+    def test_the_whole_list_passes_and_a_list_without_one_of_its_places_does_not(self):
+        self.assertEqual(self.refused(self.tip), "H1")
+        for place in self.places:
+            self.decide([p for p in self.places if p != place])
+            self.assertEqual(self.refused(self.tip), "H1", place[0])
+        self.decide(self.places)
+        self.assertIsNone(self.refused(self.tip))
+
+    def later(self, files, message="Later"):
+        """What the guard says to one more commit on the history that may go out."""
+        self.decide(self.places)
+        return self.refused(self.commit(message, files, self.tip))
+
+    @cost("tool")
+    def test_a_listed_file_is_refused_in_any_other_version(self):
+        self.assertEqual(self.later({"notes": self.files["notes"] + self.CLAIM + "\n"}), "H1", "a new place in it")
+        self.assertEqual(self.later({"notes": "1\n" + self.CLAIM + "\n"}), "H1", "a change beside the listed place")
+        self.assertEqual(self.later({self.CLAIM + "/plan": "2\n"}), "H1", "only its name says it")
+
+    @cost("tool")
+    def test_a_place_that_is_not_on_the_list_is_refused(self):
+        self.assertEqual(self.later({"copy": self.files["notes"]}), "H1", "listed bytes in another file")
+        self.assertEqual(self.later({self.CASE + "/more": "four\n"}), "H1", "another output of the case")
+        self.assertEqual(self.later({"other": "new"}, "Say " + self.CLAIM), "H1", "a listed message on another commit")
+        self.assertIsNone(self.later({"other": "new"}))
+
+    @cost("tool")
+    def test_only_the_decided_list_of_this_hold_counts(self):
+        self.decide(self.places)
+        later = self.commit("Later", {"copy": self.files["notes"]}, self.tip)
+        self.list.write_text(json.dumps([*self.places, ["copy", self.places[1][1]]]))
+        self.assertEqual((self.refused(later), self.refused(self.tip)), ("H1", "H1"))
+        self.list.unlink()
+        self.assertEqual(self.refused(self.tip), "H1")
+        self.decide(self.places)
+        held_line.LET_GO["H2"] = held_line.LET_GO.pop("H1")
+        self.assertEqual(self.refused(self.tip), "H1")

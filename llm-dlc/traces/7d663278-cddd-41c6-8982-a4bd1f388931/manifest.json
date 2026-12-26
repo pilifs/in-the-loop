@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T01:45:42.816Z",
-  "duration_seconds": 359713,
+  "ended": "2026-12-26T13:15:47.043Z",
+  "duration_seconds": 401118,
   "stats": {
-    "turns": 144,
-    "api_calls": 2407,
-    "tool_calls": 3800,
+    "turns": 146,
+    "api_calls": 2430,
+    "tool_calls": 3835,
     "tool_errors": 54,
-    "compactions": 36,
+    "compactions": 37,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5088,
-      "output_tokens": 4272932,
-      "cache_read_input_tokens": 713785288,
-      "cache_creation_input_tokens": 17819435
+      "input_tokens": 5136,
+      "output_tokens": 4314453,
+      "cache_read_input_tokens": 718413212,
+      "cache_creation_input_tokens": 18010538
     }
   },
   "tools": {
-    "Bash": 3691,
+    "Bash": 3726,
     "Read": 30,
     "Write": 23,
     "TaskStop": 15,
@@ -574,24 +574,38 @@
     {
       "index": 36,
       "started": "2026-12-26T00:13:34.575Z",
-      "ended": "2026-12-26T01:45:42.816Z",
-      "turns": 4,
-      "api_calls": 61,
+      "ended": "2026-12-26T02:08:46.809Z",
+      "turns": 5,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 104844,
-        "cache_read_input_tokens": 15670202,
-        "cache_creation_input_tokens": 437849
+        "input_tokens": 144,
+        "output_tokens": 108295,
+        "cache_read_input_tokens": 17651354,
+        "cache_creation_input_tokens": 447326
       },
-      "peak_context_tokens": 392142
+      "peak_context_tokens": 402191
+    },
+    {
+      "index": 37,
+      "started": "2026-12-26T03:04:12.933Z",
+      "ended": "2026-12-26T13:15:47.043Z",
+      "turns": 1,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 38070,
+        "cache_read_input_tokens": 2646772,
+        "cache_creation_input_tokens": 181626
+      },
+      "peak_context_tokens": 203177
     }
   ],
   "log": {
-    "sha256": "f3a9dbff5e657c03e5a8d437c0d116d7ab24d5e6ddf650c8166e513c9c48b120",
-    "bytes": 38591194,
-    "lines": 29433,
+    "sha256": "af6fcfc7f02bfe478b4c01fa990cf9e746150523b6993ccb379055269a2f6292",
+    "bytes": 38978877,
+    "lines": 29729,
     "gzip_bytes": null,
-    "cutId": "3b485ec956f6e33b6c5f66447f477d86841f7c642c32c6a4c0f19857441429fd",
+    "cutId": "d8c23a73dbdf7506cc92681a690d7602ff6f6ad3cfe1d3af00c954f21be7fae7",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1902,6 +1916,14 @@
       "summary": "Record the watcher’s decisions and queue log for proof-01-arithmetic",
       "body": "Record the watcher’s progress on the single-agent run proof-01-arithmetic and its pre-landing review run proof-01-arithmetic-review and final pass proof-01-arithmetic-final before landing its work.",
       "log_sha256": "f3a9dbff5e657c03e5a8d437c0d116d7ab24d5e6ddf650c8166e513c9c48b120"
+    },
+    {
+      "change_id": "onsxzvykwkmyqtwouppystmmvrtmptxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let exact, decided places of a kept result go out",
+      "body": "The user decided that listed places of H2 may go out as they are. The guard now leaves out exactly those: one version of a file at one path, or the message of one commit. The list stays private and outside the repository. The code has only the hold's number and a digest of the list together with the hold's private inventory, so nobody can add a place without a reviewed change or test a guess against it.\n\nEverything else is still refused: a new place in a listed file, any other version of it, the same bytes in another file, and the same message on another commit. If the list is missing or differs, nothing passes.\n\nFour quick tests with made-up values. Nine deliberate faults, each noticed. The quick run passes (run 1f0cdf2a118f48c484199595e0a5bae5). The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "af6fcfc7f02bfe478b4c01fa990cf9e746150523b6993ccb379055269a2f6292"
     }
   ],
   "logs": {
@@ -2910,6 +2932,15 @@
       "lines": 29433,
       "gzip_bytes": null,
       "cutId": "3b485ec956f6e33b6c5f66447f477d86841f7c642c32c6a4c0f19857441429fd",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "af6fcfc7f02bfe478b4c01fa990cf9e746150523b6993ccb379055269a2f6292": {
+      "url": null,
+      "bytes": 38978877,
+      "lines": 29729,
+      "gzip_bytes": null,
+      "cutId": "d8c23a73dbdf7506cc92681a690d7602ff6f6ad3cfe1d3af00c954f21be7fae7",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

@@ -739,6 +739,12 @@ newly copied message or file even when no old parent comes with it. A sync omits
 of replaced commits when looking for session trailers. The jobs queue still counts a result
 on a retained tip as finished, without treating it as an input on the current line.
 
+The user can let exact places of a kept result go out as they are. `LET_GO` in `factory/landing/held_line.py`
+then names the hold and a digest of the private list of places together with the hold's inventory. A place is
+one version of a file at one path, or the message of one commit. Everything else is still refused, including
+any later version of a listed file, also when a tool writes it. If the list is missing or differs, nothing passes.
+Remove the entry once these places are on develop.
+
 A backup from before the swap restores the original history without the new barrier.
 Keep that writer paused, stop the consumers and repeat the isolation before resuming.
 Check the exact line, journal and recovery point before any restore. Do not replace a writer

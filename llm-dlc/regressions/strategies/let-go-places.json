@@ -1,0 +1,30 @@
+{
+  "id": "let-go-places",
+  "behavior": "Which places of a kept result may go out?",
+  "paths": [
+    "factory/landing/held_line.py"
+  ],
+  "blocker": "The list and the inventory of a real hold are private. No saved input may contain them.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A history passes only with the whole decided list. Without one of its places, or with another list, it is refused.",
+      "tests": [
+        "llm-dlc/tools/test_held_line.py::LetGo.test_the_whole_list_passes_and_a_list_without_one_of_its_places_does_not",
+        "llm-dlc/tools/test_held_line.py::LetGo.test_only_the_decided_list_of_this_hold_counts"
+      ],
+      "reason": "The made-up history has one place of each kind: content, file name, output of the case and commit message.",
+      "alternative": "llm-dlc/tools/test_held_line.py::Replacement.test_only_a_pinned_replacement_while_paused_then_refuse_even_a_clean_tree_with_an_old_parent"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Another version of a listed file is refused, and so are listed bytes elsewhere and a listed message on another commit.",
+      "tests": [
+        "llm-dlc/tools/test_held_line.py::LetGo.test_a_listed_file_is_refused_in_any_other_version",
+        "llm-dlc/tools/test_held_line.py::LetGo.test_a_place_that_is_not_on_the_list_is_refused"
+      ],
+      "reason": "Real Git gives each version its ID. Archives inside files aren't covered here.",
+      "alternative": "llm-dlc/tools/test_held_line.py::Replacement.test_visible_retired_commits_and_copied_messages_are_excluded_even_after_another_pause"
+    }
+  ]
+}
