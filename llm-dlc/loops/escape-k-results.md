@@ -160,7 +160,7 @@ a quick test in `jobs/test_delayed_setup.py`:
 The second part was two resolutions of one request at the same time: a late failure could write its receipt over a ready one.
 An earlier test starts two of them, but nothing fixes their order, and it takes about a second.
 `jobs/test_readiness.py::TwoResolutionsAtOnce.test_the_second_finds_the_first_ones_receipt_and_another_key_does_not_wait_for_either`
-takes 7 ms and fixes it. The first resolution is at work until the second one has come and a request with another key is ready.
+takes 7 ms and sets the order. The first resolution is at work until the second one has come and a request with another key is ready.
 The second one's task would then fail, if it ever ran.
 
 | Code | Receipt that stays | The second one |
@@ -208,4 +208,4 @@ C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were see
 | Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
 
 The slower tests did not run in this round. One exception was a mistake: the old test of the shallow mirror was started three times by its
-name, 0.3 s each, to see where its time went. No product was fetched, and no run or job was started.
+name, 0.3 s each, to see where its time went. No project was fetched, and no run or job was started.

@@ -98,8 +98,8 @@ class AnAdmission(unittest.TestCase):
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "maintenance.auto=false", *args],
                               cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
 
-    def commit(self, *paths):
-        self.git("add", "-A", *(paths or ["verification"]))
+    def commit(self):
+        self.git("add", "-A", "verification")
         self.git("commit", "-q", "-m", "a made-up state of the line")
         return self.git("rev-parse", "HEAD")
 

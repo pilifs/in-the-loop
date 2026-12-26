@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:34:30.701Z",
-  "duration_seconds": 417287,
+  "ended": "2026-12-26T16:35:30.064Z",
+  "duration_seconds": 417347,
   "stats": {
     "turns": 127,
-    "api_calls": 3618,
-    "tool_calls": 5651,
+    "api_calls": 3621,
+    "tool_calls": 5656,
     "tool_errors": 76,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7466,
-      "output_tokens": 8018409,
-      "cache_read_input_tokens": 1216442195,
-      "cache_creation_input_tokens": 24627689
+      "input_tokens": 7472,
+      "output_tokens": 8022135,
+      "cache_read_input_tokens": 1217650759,
+      "cache_creation_input_tokens": 24648935
     }
   },
   "tools": {
-    "Bash": 5478,
+    "Bash": 5483,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:34:30.701Z",
+      "ended": "2026-12-26T16:35:30.064Z",
       "turns": 0,
-      "api_calls": 93,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 128911,
-        "cache_read_input_tokens": 25088547,
-        "cache_creation_input_tokens": 379353
+        "input_tokens": 194,
+        "output_tokens": 132637,
+        "cache_read_input_tokens": 26297111,
+        "cache_creation_input_tokens": 400599
       },
-      "peak_context_tokens": 400904
+      "peak_context_tokens": 422150
     }
   ],
   "log": {
-    "sha256": "5ab41c6a491a46df27473b3fd341cee593e743fd89a46dc61ab9604df3df5ee4",
-    "bytes": 52156861,
-    "lines": 43616,
+    "sha256": "885f18a88d115b1428fcde6138c31226c801e545b08f719b195b02ed02882ffe",
+    "bytes": 52224401,
+    "lines": 43653,
     "gzip_bytes": null,
-    "cutId": "07f87f1a99fadcf7f83ee79df8ecdb21bfdab8fbd92c1579be5a54a676520c45",
+    "cutId": "d07b1ec7a480540298647e82756e5f8e0faed12ca7ac6f658b0168aaa1ce066d",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3196,6 +3196,14 @@
       "summary": "Expect the second resolution to hand out the first one's receipt",
       "body": "The test of two resolutions at once asked only whether the second answer said ready and reused. An answer for another request, or one that names another producer, would have passed. Each resolution now carries its own name. The stored receipt has to be the first one's, and the second answer has to be that receipt as a whole.\n\nOn 236ed48fbae4 the test now also says whose receipt stays there: the second one's, which failed. Two more planted faults are noticed. That makes 51 in this round, with 46 of them in the parts whose tests changed. The quick tests from before noticed 11 of those.\n\nThe reviewer found this. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5ab41c6a491a46df27473b3fd341cee593e743fd89a46dc61ab9604df3df5ee4"
+    },
+    {
+      "change_id": "vprlysyxvulotqrmmnrroklwvlqqpquv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tidy the admission tests and two sentences of the results page",
+      "body": "A helper kept an argument that no test uses any more. On the page, one sentence said that a test fixes the order of two resolutions, which could be read as a repair, and another said product where it meant project.\n\nVerified by the quick run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "885f18a88d115b1428fcde6138c31226c801e545b08f719b195b02ed02882ffe"
     }
   ],
   "logs": {
@@ -5059,6 +5067,15 @@
       "lines": 43616,
       "gzip_bytes": null,
       "cutId": "07f87f1a99fadcf7f83ee79df8ecdb21bfdab8fbd92c1579be5a54a676520c45",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "885f18a88d115b1428fcde6138c31226c801e545b08f719b195b02ed02882ffe": {
+      "url": null,
+      "bytes": 52224401,
+      "lines": 43653,
+      "gzip_bytes": null,
+      "cutId": "d07b1ec7a480540298647e82756e5f8e0faed12ca7ac6f658b0168aaa1ce066d",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
