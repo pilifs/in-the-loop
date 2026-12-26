@@ -4392,16 +4392,49 @@
     "by": "verification/experiments/merged-proofs/test_compare.py"
    },
    "tests": [
-    "verification/experiments/merged-proofs/test_compare.py"
+    "verification/experiments/merged-proofs/test_compare.py",
+    "verification/experiments/merged-proofs/test_held.py"
+   ],
+   "code": [
+    "verification/experiments/merged-proofs/prepare.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/compare-merged-proof-answers-b3cdf61558b6cc27.md",
+    "itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md",
+    "verification/experiments/merged-proofs/README.md"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merged-proofs/prepare.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/merged-proofs/test_prepare.py"
+   },
+   "tests": [
+    "verification/experiments/merged-proofs/test_prepare.py"
    ],
    "code": [],
    "pages": [
-    "itl/changes/2026/12/compare-merged-proof-answers-b3cdf61558b6cc27.md",
+    "itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md",
+    "llm-dlc/regressions/esc-e378f154e0314c4a807ed5a0a2b804fa.json",
+    "llm-dlc/regressions/strategies/proof-manifests.json",
     "verification/experiments/merged-proofs/README.md"
    ],
-   "pagesCount": 2,
-   "records": [],
-   "recordsCount": 0
+   "pagesCount": 4,
+   "records": [
+    "llm-dlc/loops/merged-proof-answers.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/merged-proofs/proof_evidence.py",
@@ -4417,16 +4450,18 @@
     "by": "verification/experiments/merged-proofs/test_compare.py"
    },
    "tests": [
-    "verification/experiments/merged-proofs/test_compare.py"
+    "verification/experiments/merged-proofs/test_compare.py",
+    "verification/experiments/merged-proofs/test_held.py"
    ],
    "code": [
     "verification/experiments/merged-proofs/compare.py"
    ],
    "pages": [
     "itl/changes/2026/12/compare-merged-proof-answers-b3cdf61558b6cc27.md",
+    "itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md",
     "verification/experiments/merged-proofs/README.md"
    ],
-   "pagesCount": 2,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -4452,6 +4487,56 @@
    "pagesCount": 2,
    "records": [],
    "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merged-proofs/test_held.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/merged-proofs/test_held.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md",
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merged-proofs/test_prepare.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/merged-proofs/test_prepare.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md",
+    "lib/tests/costs.json",
+    "llm-dlc/regressions/esc-e378f154e0314c4a807ed5a0a2b804fa.json",
+    "llm-dlc/regressions/strategies/proof-manifests.json"
+   ],
+   "pagesCount": 4,
+   "records": [
+    "llm-dlc/loops/merged-proof-answers.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/older-proofs-again/again.py",
@@ -4943,10 +5028,10 @@
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
-   "jobs": 153,
-   "lastJob": "20261225-133831-proof-01-months-a5-months-d7edfb8c",
+   "jobs": 179,
+   "lastJob": "20261226-155039-ask-merged-tables-a7-points-319d3f72",
    "lastJobStatus": "passed",
-   "lastWorkedAt": "5dc262df2370b856104f981364f70762bed3fb59",
+   "lastWorkedAt": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
    "replayCheck": {
     "kind": "test",
     "by": "verification/experiments/proof-01-arithmetic/test_measure.py"
@@ -4954,16 +5039,18 @@
    "tests": [
     "verification/experiments/proof-01-arithmetic/test_measure.py"
    ],
-   "code": [],
+   "code": [
+    "verification/measurement_commands.py"
+   ],
    "pages": [
     "briefs/accepted/proof-01-arithmetic.md",
     "lib/tests/costs.json",
     "llm-dlc/regressions/esc-7fcee0dc83ab4bad864cd72830d8ec7f.json",
+    "replays/proof-manifests/b5ccb667ba.json",
     "verification/experiments/proof-01-arithmetic/baseline.manifest.json",
-    "verification/experiments/proof-01-arithmetic/calendar.manifest.json",
-    "verification/experiments/proof-01-arithmetic/checked.manifest.json"
+    "verification/experiments/proof-01-arithmetic/calendar.manifest.json"
    ],
-   "pagesCount": 20,
+   "pagesCount": 21,
    "records": [],
    "recordsCount": 0
   },
@@ -5037,10 +5124,10 @@
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
-   "jobs": 158,
-   "lastJob": "20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7",
+   "jobs": 186,
+   "lastJob": "20261226-155039-ask-merged-io-u6-5a6a0dca",
    "lastJobStatus": "passed",
-   "lastWorkedAt": "89bae68e73851b354a1138052aeb8245d7ad951a",
+   "lastWorkedAt": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
    "replayCheck": {
     "kind": "test",
     "by": "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
@@ -5050,7 +5137,8 @@
    ],
    "code": [
     "verification/experiments/proof-03-stateful-io/manifest.py",
-    "verification/experiments/proof-03-stateful-io/registry.py"
+    "verification/experiments/proof-03-stateful-io/registry.py",
+    "verification/measurement_commands.py"
    ],
    "pages": [
     "briefs/accepted/proof-03-stateful-io.md",
@@ -6723,6 +6811,33 @@
    "recordsCount": 5
   },
   {
+   "script": "verification/measurement_commands.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "the pipeline",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "replays/proof-manifests/component.py",
+    "verification/experiments/merged-proofs/prepare.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md",
+    "llm-dlc/regressions/esc-e378f154e0314c4a807ed5a0a2b804fa.json",
+    "llm-dlc/regressions/strategies/proof-manifests.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/merged-pr-links/audit.py",
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
@@ -7806,6 +7921,7 @@
     "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/java-pr-proof-transfer-20/publish.py",
+    "verification/experiments/merged-proofs/prepare.py",
     "verification/experiments/older-proofs-again/again.py",
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
@@ -12323,12 +12439,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 452,
+  "of": 456,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 18,
-   "supported campaign replay": 296,
+   "test": 20,
+   "supported campaign replay": 298,
    "historical-only tool": 103,
    "orphan candidate": 32
   }
