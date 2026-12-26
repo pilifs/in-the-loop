@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-26T01:30:04.163Z",
-  "duration_seconds": 231104,
+  "ended": "2026-12-26T01:34:49.024Z",
+  "duration_seconds": 231388,
   "stats": {
     "turns": 33,
-    "api_calls": 5385,
-    "tool_calls": 11163,
+    "api_calls": 5407,
+    "tool_calls": 11209,
     "tool_errors": 135,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6154471,
-      "output_tokens": 1680844,
-      "cache_read_input_tokens": 1503711985,
+      "input_tokens": 6174032,
+      "output_tokens": 1690801,
+      "cache_read_input_tokens": 1508385649,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5471,
-    "exec": 5142,
-    "apply_patch": 347,
+    "Bash": 5489,
+    "exec": 5164,
+    "apply_patch": 353,
     "sleep": 184,
     "send_message_to_user_async": 17,
     "request_user_input_async": 1,
@@ -285,6 +285,7 @@
     "~/code/in-the-loop-u33-keeper/lib/tools/test_guard_links.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/README.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/durable-briefs.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/loops/escape-a-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-1-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-2-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-3-results.md",
@@ -298,6 +299,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
@@ -484,24 +486,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-26T01:30:04.163Z",
+      "ended": "2026-12-26T01:34:49.024Z",
       "turns": 2,
-      "api_calls": 207,
+      "api_calls": 229,
       "usage": {
-        "input_tokens": 200585,
-        "output_tokens": 48658,
-        "cache_read_input_tokens": 24876661,
+        "input_tokens": 220146,
+        "output_tokens": 58615,
+        "cache_read_input_tokens": 29550325,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 202953
+      "peak_context_tokens": 222319
     }
   ],
   "log": {
-    "sha256": "a089233c2d8b05be78df4cc38ac80bb47d07d1b7e11fb32682c932633b3a05cd",
-    "bytes": 51646460,
-    "lines": 44047,
+    "sha256": "86344ae818f3be178cf82deadf544e096b0f320421bcac4488076c478bbe281a",
+    "bytes": 51805305,
+    "lines": 44227,
     "gzip_bytes": null,
-    "cutId": "d4c0cb649c68761651dc1541a45ed8c33695fc9a00aecf461c847583bcca4fab",
+    "cutId": "309af76645a954edcb0e2cd804efb7a1ad2d4b7bf4fc0cfe3c2f6fb3c3267285",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1378,6 +1380,14 @@
       "summary": "Show open escape obligations and keep changed IDs in the handoff",
       "body": "Separate classification, guard links, individual demonstrations, fix attribution, operational confirmation and known landing evidence. A minimal record still needs only six fields. The read-only check uses local objects and never treats a later fix as evidence of earlier admission. Keep the runner advisory independent of the verdict. The first quick check exposed an area dependency. After passing heading lookup through the command, run d6e1c630d0e54ca9a7e5e17a27b12ce9 passed 1,814 quick tests and 210 saved cases. Slower tests were excluded.",
       "log_sha256": "a089233c2d8b05be78df4cc38ac80bb47d07d1b7e11fb32682c932633b3a05cd"
+    },
+    {
+      "change_id": "ymlyvqxqpopkoxnwwvrmmostspxvknum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile four guard fixes and document the combined-tree gap",
+      "body": "Use the review evidence and line history to distinguish the first failing submissions from the later merge of the correction. Keep duplicate reports with one owner and a seven-link control. The quick filter left the Rust marker test for an authorized later run. Series eee5901cc77e4bfb9ad99f86e6ef5085 passed 1,810 quick tests and 210 saved cases. The writer change remains a proposal.",
+      "log_sha256": "86344ae818f3be178cf82deadf544e096b0f320421bcac4488076c478bbe281a"
     }
   ],
   "logs": {
@@ -2287,6 +2297,15 @@
       "lines": 44047,
       "gzip_bytes": null,
       "cutId": "d4c0cb649c68761651dc1541a45ed8c33695fc9a00aecf461c847583bcca4fab",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "86344ae818f3be178cf82deadf544e096b0f320421bcac4488076c478bbe281a": {
+      "url": null,
+      "bytes": 51805305,
+      "lines": 44227,
+      "gzip_bytes": null,
+      "cutId": "309af76645a954edcb0e2cd804efb7a1ad2d4b7bf4fc0cfe3c2f6fb3c3267285",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

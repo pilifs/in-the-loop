@@ -94,7 +94,10 @@ class Escapes(unittest.TestCase):
             self.assertCountEqual(group["ids"], [first["id"], repeat["id"]])
             self.assertEqual((group["defects"], group["sightings"]), (2, 1))
 
+    # guards: esc-7cceeef719564c5ea95658e00ab147fd
     def test_each_guard_and_each_landing_fact_needs_its_own_current_evidence(self):
+        import guard_links
+
         case = self.root / "test_read.py"
         names = ["Read.test_first", "Read.test_again"]
         folder = self.root / "lib/tests"
@@ -133,7 +136,12 @@ class Escapes(unittest.TestCase):
             case.write_text(text.replace(marker, "", 1))
             self.assertEqual(read()["unlinked"], [guards[0]["selector"]])
             self.assertEqual(read()["unproved"], [guards[0]["selector"]])
+            # The record and test can both be unchanged when the reader lands.
+            changed = ["lib/tools/guard_links.py"]
+            self.assertEqual(guard_links.validate(self.root, changed, ()),
+                             ["test_read.py · source guards and escape records disagree"])
             case.write_text(text)
+            self.assertFalse(guard_links.validate(self.root, changed, ()))
             page.write_text("# Gone\n")
             stale = read(landedAtDetection="yes", confirmedBy=proof["evidence"])
             self.assertEqual(stale["needs"], ["proof", "confirmation"])

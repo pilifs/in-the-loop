@@ -11,6 +11,11 @@
   "originalRun": "tests-3",
   "detectingRun": "tests-3 review",
   "head": "bd31aa2dbf2984980b99031d61553d69d788c8c8",
+  "submitted": "bd31aa2dbf2984980b99031d61553d69d788c8c8",
+  "firstFailure": "bd31aa2dbf2984980b99031d61553d69d788c8c8",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/escape-a-results.md#what-landed",
+  "fix": "5b8648b53aef68bd01991e3d1f9953ebc42b9af8",
   "symptom": "A later Rust attribute quoting #[test] hid the source guard marker.",
   "evidence": "llm-dlc/loops/itl-test-strategy-3-results.md#review-at-handoff",
   "invariant": "An attribute's text inside a string must not move the guard marker.",
@@ -29,5 +34,8 @@
       }
     }
   ],
-  "next": "Keep the positive and negative examples together when changing the checker."
+  "gap": "The current quick selection left out the Rust attribute and marker check. Its historical discrimination remains documented.",
+  "owner": "AXE",
+  "next": "Check this selector in the next operator-authorized run that includes it.",
+  "settledBy": "The exact guard receipt reports a matched first attempt on the revision under review."
 }
