@@ -71,3 +71,15 @@ The private trial reassigned the entry to the other eligible team, with no new
 signature. A changed owner still stops automatic offers. In the ordinary case,
 an expired entry with zero reads could be scheduled, and a read kept the work
 reserved. Each focused guard failed on the first handoff and passed after repair.
+
+### Unread offers after a change of round
+
+On `76fbcac54213` both clients accepted the start before either session collected
+it. When one member took a different round, both notices still counted as outstanding
+and the other member could still see the old one. When the second member joined,
+a fresh question about the new round waited for confirmation of that obsolete offer.
+
+After correction the same case removed both outstanding flags, hid the old notice
+and offered the new question. An earlier first-read check could not write a receipt
+after the change. A notice already read can still be acknowledged. Work that was
+offered but never read remains reserved until a new signature.

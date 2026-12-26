@@ -15,6 +15,9 @@ from .dispatch_files import read_file
 from .pair_dispatch import event, guards, roster, slot
 
 
+LAPSED = "This message has lapsed. The pair has other work. Nothing to do."
+
+
 class Outside(Problem):
     """Only a fresh ordinary approval can cover this requested work."""
 
@@ -222,6 +225,9 @@ def gate(d, m, batch, seat, state, *, collecting=False):
     require(d.work.value(lists.GRANT) == (ref, grant["generation"]),
             "This unread notice ended with its standing permission. Nothing to do.")
     if state not in ("pending", "attempting") or collecting and state == "attempting":
+        if collecting:
+            require(not any(row["batch"] == batch and row["lapsed"]
+                            for row in history.observations(d, ref)), LAPSED)
         return [itl.check(name=lists.GRANT, generation=grant["generation"])]
     _, checks = lists.active(d, ref, grant)
     checks += history.admission(d, ref, [seat["name"]], batch=batch)

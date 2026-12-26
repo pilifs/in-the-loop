@@ -1,0 +1,44 @@
+{
+  "id": "esc-cc018dc0863348c0a51bdeee58762c02",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_history.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/test_dispatch_standing.py"
+  ],
+  "head": "76fbcac54213affde3a8e19da0f51b355704132f",
+  "originalRun": "abb7b759f5034847a41a18042234cdfe",
+  "detectingRun": "jet-7 review · uncollected notices",
+  "expected": "A lapsed assignment releases outstanding unread notices and the reader keeps the whole obsolete message out of both inboxes.",
+  "symptom": "A partner still saw an obsolete notice. A fresh question for the new round waited for an impossible confirmation.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unread-offers-after-a-change-of-round",
+  "invariant": "Only a notice that can be collected or acknowledged may block future messages to a seat.",
+  "cause": "The projection dropped only pending deliveries. A client had already accepted these offers.",
+  "miss": "missing scenario",
+  "whyMissed": "The original switch check moved both seats before the first offer.",
+  "lesson": "Change one assignment at a time before and after collecting a notice.",
+  "next": "Keep this boundary check with the standing dispatcher.",
+  "strategy": "dispatch-standing",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Boundaries.test_lapsed_offer_cannot_hold_a_new_round_or_reach_its_partner",
+      "strategy": "unit",
+      "claim": "An obsolete offer neither remains visible nor blocks a new message.",
+      "control": "A first read before the change preserves the right to acknowledge.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unread-offers-after-a-change-of-round"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A partner still saw an obsolete notice. A fresh question for the new round waited for an impossible confirmation.",
+    "fixed": "An obsolete offer neither remains visible nor blocks a new message.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unread-offers-after-a-change-of-round"
+  }
+}

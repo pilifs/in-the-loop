@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T01:33:46.100Z",
-  "duration_seconds": 101404,
+  "ended": "2026-12-26T01:38:39.408Z",
+  "duration_seconds": 101697,
   "stats": {
     "turns": 22,
-    "api_calls": 1932,
-    "tool_calls": 3421,
+    "api_calls": 1955,
+    "tool_calls": 3461,
     "tool_errors": 48,
     "compactions": 5,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 2963546,
-      "output_tokens": 777893,
-      "cache_read_input_tokens": 507766751,
+      "input_tokens": 2980437,
+      "output_tokens": 785045,
+      "cache_read_input_tokens": 515206434,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1900,
-    "Bash": 1513,
+    "exec": 1923,
+    "Bash": 1530,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -110,24 +110,24 @@
     {
       "index": 5,
       "started": "2026-12-25T23:16:12.189Z",
-      "ended": "2026-12-26T01:33:46.100Z",
+      "ended": "2026-12-26T01:38:39.408Z",
       "turns": 2,
-      "api_calls": 242,
+      "api_calls": 265,
       "usage": {
-        "input_tokens": 410362,
-        "output_tokens": 100329,
-        "cache_read_input_tokens": 46103135,
+        "input_tokens": 427253,
+        "output_tokens": 107481,
+        "cache_read_input_tokens": 53542818,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 315738
+      "peak_context_tokens": 332409
     }
   ],
   "log": {
-    "sha256": "5de617c07fb32cef7c41ba3e5742a2763aa2c6449aea512464bb9c726cbc7bf8",
-    "bytes": 19951239,
-    "lines": 15465,
+    "sha256": "9ca40af6d742ae1dc8935e5e26a97dbdfc7fe9281561cbb45364339892a790a0",
+    "bytes": 20102297,
+    "lines": 15645,
     "gzip_bytes": null,
-    "cutId": "5653c1855ff039f32cc9966b954d89dbc924a62b34c52d5edc09551bb30a089e",
+    "cutId": "55bf9ce3767601da0cd77307b9010a7de90af2b4ae07d4485db9914377cfec73",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -700,6 +700,14 @@
       "summary": "Retire pending work when a pair takes a different round",
       "body": "An unchanged session moving to another round makes a waiting assignment obsolete. Let an eligible pair take the untouched entry and keep unrelated teams running. Continue to stop all automatic offers for a changed owner. Release expired unread ordinary approvals and check the journal kind before the signing prompt. Show the short list in chat with a direct path to all frozen pages.\n\nThe three focused checks failed on b19e5cc8bb31 and passed on the correction, as did the corresponding disposable journal exercises. Additional unit checks cover reconstructed work, the active grant, late page changes, relay and paste timing and one wake per fact. The changed quick run passed 1,838 tests and 210 replays.",
       "log_sha256": "5de617c07fb32cef7c41ba3e5742a2763aa2c6449aea512464bb9c726cbc7bf8"
+    },
+    {
+      "change_id": "wqnokwzymnmutvuswppontumoykvuuxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release unread notices when an assignment lapses",
+      "body": "A notice accepted just before reassignment could hold the seat until expiry while the reader refused to collect it. Drop the outstanding flag for unread offers to both members of the obsolete assignment. Check the same lapsed state in the reader and pin the first read to its journal head. Preserve a receipt for work already read.\n\nThe new guard failed on 76fbcac54213 and passed on the correction. In a disposable journal a new round hid the old offer from both members, rejected a stale receipt and accepted the next question. The changed quick run passed 1,839 tests and 210 replays. Guide links and tier lint passed.",
+      "log_sha256": "9ca40af6d742ae1dc8935e5e26a97dbdfc7fe9281561cbb45364339892a790a0"
     }
   ],
   "logs": {
@@ -1312,6 +1320,15 @@
       "lines": 15465,
       "gzip_bytes": null,
       "cutId": "5653c1855ff039f32cc9966b954d89dbc924a62b34c52d5edc09551bb30a089e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "9ca40af6d742ae1dc8935e5e26a97dbdfc7fe9281561cbb45364339892a790a0": {
+      "url": null,
+      "bytes": 20102297,
+      "lines": 15645,
+      "gzip_bytes": null,
+      "cutId": "55bf9ce3767601da0cd77307b9010a7de90af2b4ae07d4485db9914377cfec73",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

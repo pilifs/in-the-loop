@@ -134,6 +134,8 @@ class Deliveries:
         else:
             entries, snapshot = roster(self.work, [seat["name"]])
             current, _, caller = entries[0]
+            if "standing" in m and actor == caller and current["owner"] == seat["owner"]:
+                require(current["assignment"] == seat["assignment"], standing.LAPSED)
             still_current(current, seat)
         require(actor is None or actor == caller, "only the intended session may collect this message")
         require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
@@ -184,7 +186,8 @@ class Deliveries:
             require(self.d.clock() < ticket.document["standing"]["until"], "standing permission expired")
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
-        guarded = result == "attempting" or "standing" in ticket.document and ticket.state == "pending"
+        # Do not let a partner change rounds between the first-read check and the receipt.
+        guarded = result == "attempting" or "standing" in ticket.document and result == "read"
         head = ticket.snapshot["head"] if guarded else None
         return self.work.apply(*changes, expect=head)
 

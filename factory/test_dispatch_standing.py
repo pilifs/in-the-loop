@@ -150,7 +150,8 @@ class Decisions(unittest.TestCase):
         d = Mock()
         d.work.value.return_value = (ref, 1)
         msg = dict(standing=dict(grant=ref, request={}))
-        with patch.object(lists, "verify", return_value=(dict(generation=1), {})):
+        with (patch.object(lists, "verify", return_value=(dict(generation=1), {})),
+              patch("factory.services.dispatch_history.observations", return_value=[])):
             for state in ("accepted", "attempting", "offered"):
                 checks = gate(d, msg, "batch", {}, state, collecting=True)
                 self.assertEqual(checks[0]["check"], dict(name=lists.GRANT, generation=1))
@@ -353,3 +354,19 @@ class Boundaries(unittest.TestCase):
             self.d.vault.read.return_value = canonical("uncertain")
             self.assertIn("uncertain", wait())
             self.assertNotIn("uncertain", wait())
+
+    # guards: esc-cc018dc0863348c0a51bdeee58762c02
+    def test_lapsed_offer_cannot_hold_a_new_round_or_reach_its_partner(self):
+        from factory.services import dispatch_history as history, dispatch_standing as standing
+        for state in ("accepted", "offered", "attempting"):
+            row = self.observation(state, active="second", stamp=3999)
+            self.assertFalse(row["members"][0]["outstanding"])
+            self.assertTrue(row["lapsed"])
+        read = self.observation("read", active="second", stamp=3999)
+        self.assertTrue(read["members"][0]["outstanding"])
+        self.d.work.value.return_value = (self.ref, 1)
+        with (patch.object(lists, "verify", return_value=(dict(generation=1), {})),
+              patch.object(history, "observations", return_value=[row])):
+            with self.assertRaisesRegex(Problem, "other work"):
+                standing.gate(self.d, self.msg, self.batch, self.recipient, "accepted", collecting=True)
+            self.assertEqual(standing.gate(self.d, self.msg, self.batch, self.recipient, "read", collecting=True), [])

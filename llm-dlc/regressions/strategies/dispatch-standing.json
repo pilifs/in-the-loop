@@ -204,6 +204,15 @@
       ],
       "reason": "An idle timer alone cannot demonstrate the stored cursor. Repeat the operation with an in-memory journal and inspect the returned lines.",
       "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An obsolete offer neither remains visible nor blocks a new message.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_lapsed_offer_cannot_hold_a_new_round_or_reach_its_partner"
+      ],
+      "reason": "A first read before the change preserves the right to acknowledge. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
     }
   ]
 }

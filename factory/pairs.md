@@ -462,7 +462,11 @@ Use one JSON object per file. Each example below is a separate request.
 - Each request may also include `"after":{"landed":["FULL_COMMIT_ID"]}`. The
   [same landing checks](#wait-for-a-landing-before-offering-a-notice) apply to every
   revision, including the one the pair handed over. A new handoff invalidates a wait
-  for the old one. Check `dispatch overview` before issuing another request.
+  for the old one. If the same sessions take another round, obsolete unread
+  notices lapse and release the seats. An untouched entry can go to another
+  eligible pair. An offered but unread entry stays reserved until a new signature.
+  A read keeps the work assigned. A changed session owner stops automatic sending.
+  Check `dispatch overview` before issuing another request.
 - Ask one seat about the current round. Use one short informational question.
   The recipient can reply with `pairs leave` as shown by the reader. An answer
   becomes available to the actions advisor at its next Pairs stop.

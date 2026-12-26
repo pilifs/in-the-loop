@@ -135,8 +135,10 @@ def observations(d, current, *, today=False):
         if msg["lapsed"]:
             msg["offered"] = msg["late"] = False
             for member in msg["members"]:
-                if member["state"] == "pending":
-                    member.update(detail="pair has other work", outstanding=False)
+                if member["state"] not in ("read", "completed", "withdrawn"):
+                    member["outstanding"] = False
+                    if member["detail"] not in ("unknown", "recipient changed"):
+                        member["detail"] = "pair has other work"
         if not today or max(msg["at"], msg["sent"] or 0) > now - DAY:
             result.append(msg)
     return sorted(result, key=lambda row: row["sent"] if row["sent"] is not None else row["at"])
