@@ -112,3 +112,18 @@ A simulated 90-second journal outage delayed delivery without ending the
 original wait. A
 failed timestamp write and a short write both left the returned ID
 available. Neither the time nor the lock can substitute for a receipt.
+
+## Replacement of a session during a round
+
+Open observation `esc-88d71a394af94359826edaf4a5730518`. On `c9578153c6a1` the reviewer
+used the real replacement operation in a disposable journal for a fictional
+Codex worker and an Antigravity reviewer. A fresh group could no longer
+target the replaced seat. Reporting progress did not restore access.
+After closure the dispatcher could not verify the close. Joining a new round
+restored normal delivery, so the affected seat needed the next start directly.
+
+The assignment ID uses the seat, team and round. These stay the same during
+replacement. The assignment still names its first actor while the current
+owner and a later close identify the replacement. The dispatcher refused
+delivery. The trial saw no message reach an unintended window.
+This round leaves those checks unchanged.
