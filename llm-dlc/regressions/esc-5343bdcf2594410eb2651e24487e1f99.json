@@ -1,0 +1,46 @@
+{
+  "id": "esc-5343bdcf2594410eb2651e24487e1f99",
+  "date": "2026-11-24",
+  "classification": "escape",
+  "stage": "use",
+  "component": "comparison of two versions",
+  "paths": [
+    "lib/src/relocate.rs",
+    "lib/src/equivalence.rs",
+    "lib/src/bmc/runtime.rs",
+    "lib/src/interp/natives.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "beyond-jbmc-java-change-verification-campaign",
+  "head": "unknown",
+  "integrated": "9afcacf047fddd375b02dbd7e46734c14272a73a",
+  "fix": "49fea1f23f601f77b5c3c10f5ba77a0c58bc51cb",
+  "vf": "VF-062",
+  "symptom": "Where the older version read a class name, the checker refuted an equality that both JVMs keep, and proved one that both JVMs refute.",
+  "evidence": "llm-dlc/loops/beyond-jbmc-java-change-verification-campaign-results.md#class-names-after-the-freeze",
+  "invariant": "Each version reads the class names that its own JVM gives it.",
+  "cause": "The comparison moves the older version into a package of its own. That name reached getName, toString and class constants.",
+  "miss": "missing scenario",
+  "whyMissed": "No test compared two versions of a program that reads a class name. Who introduced the renaming, and at which revision it first gave a wrong answer, is not known.",
+  "lesson": "When the checker renames something to tell two versions apart, ask a JVM what the program can read of it: once where the answer must stay equal and once where it must differ.",
+  "strategy": "two-version-isolation",
+  "guards": [
+    {
+      "selector": "lib/tests/dependencies.rs::ordinary_equivalence_observes_original_binary_names_in_proofs_and_replayed_witnesses",
+      "strategy": "tool",
+      "claim": "The build that prints the original names is proved equal. The build that prints the renamed names is refuted, first found and then stored, with the two strings that a JVM prints for each build alone.",
+      "control": "The equal build stays equal, and the changed build differs at both inputs on the JVM. A class that collides with the moved name is refused.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-j-results.md#names-the-program-can-read"
+      }
+    }
+  ],
+  "next": "Nothing is open. Run the guard when the renaming or the replay of a witness changes.",
+  "differential": {
+    "kind": "historical",
+    "failure": "9afcacf047fd refuted the equal build with before.before.library.Named, and proved the changed build once that first assertion was taken out.",
+    "fixed": "49fea1f23f60 passes the test as it was committed.",
+    "evidence": "llm-dlc/loops/escape-j-results.md#names-the-program-can-read"
+  }
+}

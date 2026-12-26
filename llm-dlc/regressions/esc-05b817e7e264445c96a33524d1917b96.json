@@ -1,0 +1,43 @@
+{
+  "id": "esc-05b817e7e264445c96a33524d1917b96",
+  "date": "2026-11-07",
+  "classification": "new requirement",
+  "stage": "use",
+  "component": "bounded model checker",
+  "paths": [
+    "lib/src/bmc/mod.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "job 20261107-000039, the recorded JBMC examples under strict on the own checker",
+  "head": "98bab48570e65c751ff4777b143834da68bfe567",
+  "integrated": "b0db5b6a48a6fe20a4cc1ae0a946973d4313f677",
+  "fix": "66a34ffd1005484f10776262113a7a33b62ddeda",
+  "vf": "VF-011",
+  "symptom": "An inner loop used up the bound over all entries of it on a path, so example 052 got no verdict from the own checker.",
+  "evidence": "verification/findings.md#vf-011",
+  "invariant": "The bound on a loop's rounds holds for each entry of the loop.",
+  "cause": "The first version of the checker counted each back edge over the whole path and never started the count again.",
+  "miss": "missing scenario",
+  "whyMissed": "No answer was wrong: a path cut short gives no verdict. Counting per entry was asked for when example 052 met the limit, so this is kept as a new requirement and not counted as an escape.",
+  "lesson": "For a bound, test both sides of it on a later entry too: a count that starts again must still count.",
+  "strategy": "loop-unwinding",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::tests::an_inner_loop_is_unwound_per_entry_of_it",
+      "strategy": "unit",
+      "claim": "Four entries of 3 rounds are within a bound of 4, and so are entries of 3 and 4. One entry of 5 is not: alone, with a second outer entry, and as the second entry after one of 3.",
+      "control": "The cases on either side of the bound differ only in the number of rounds, which is a constant of the bytecode.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/escape-j-results.md#an-inner-loops-count"
+      }
+    }
+  ],
+  "next": "Nothing is open. Example 052 itself is a proof for the queue and was not run in this round.",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the counts of inner loops kept over the path, the four entries of 3 rounds are no longer verified. With only the first entry counted, the entry of 5 after one of 3 is verified.",
+    "fixed": "The unchanged tree passes all cases.",
+    "evidence": "llm-dlc/loops/escape-j-results.md#an-inner-loops-count"
+  }
+}

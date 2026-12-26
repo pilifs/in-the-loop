@@ -1,0 +1,51 @@
+{
+  "id": "esc-061fb25bf3c045bf973b3fb7bae716d4",
+  "date": "2026-11-25",
+  "classification": "escape",
+  "stage": "use",
+  "component": "comparison of two versions",
+  "paths": [
+    "lib/src/bmc/jar_resources.rs",
+    "lib/src/bmc/runtime.rs",
+    "lib/src/classpath.rs",
+    "lib/src/jvm_witness.rs",
+    "lib/src/equivalence.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "beyond-jbmc-java-change-verification-campaign",
+  "head": "unknown",
+  "integrated": "061548c979940fe119a5fae01b94506a73b563fc",
+  "fix": "eb98793d52e8c1b2e1893ba931c758500cb26644",
+  "vf": "VF-062",
+  "symptom": "Two versions that read a resource byte of 65 and of 66 were proved equal. On a reader that makes them equal, the checker reported 66 and 65 and a JVM run confirmed it.",
+  "evidence": "llm-dlc/loops/beyond-jbmc-java-change-verification-campaign-results.md#original-loader-identity-in-strict-native-equivalence",
+  "invariant": "Each version reads resources through its own providers, in the checker and in the JVM run that confirms a witness.",
+  "cause": "Both versions had one loader and one class path for resources, and the confirming JVM ran both calls on the newer version's class path.",
+  "miss": "missing scenario",
+  "whyMissed": "The names of classes had been separated the day before. No test gave the two versions different bytes under one resource name.",
+  "lesson": "After separating one thing that two versions share, list what else they reach through the same loader and give each a case where the versions differ.",
+  "strategy": "two-version-isolation",
+  "related": [
+    "esc-5343bdcf2594410eb2651e24487e1f99",
+    "esc-c3b3508ac55b4eba80687b7abd7e3c08"
+  ],
+  "guards": [
+    {
+      "selector": "lib/tests/dependencies.rs::original_loaders_keep_resource_bytes_and_cache_keys_separate",
+      "strategy": "tool",
+      "claim": "For a nested and for a plain resource key, equal bytes are proved equal and the proof is stored. A changed byte on one side is refuted with 65 and 66, twice, never from the stored proof, and each JVM prints its own byte.",
+      "control": "A key that is missing gives -1 on both sides, and unchanged bytes give the stored proof again.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-j-results.md#resources-of-each-version"
+      }
+    }
+  ],
+  "next": "Nothing is open for the fault. The record of the commit 689388178a8d that the finding names is the same change as eb98793d52e8, which is the one on the line.",
+  "differential": {
+    "kind": "historical",
+    "failure": "061548c97994 refused the nested key, and with the plain key it gave the stored proof of equality for 65 and 66.",
+    "fixed": "eb98793d52e8 passes the test as it was committed and with the plain key.",
+    "evidence": "llm-dlc/loops/escape-j-results.md#resources-of-each-version"
+  }
+}

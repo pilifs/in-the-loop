@@ -786,6 +786,7 @@ fn conformance(engines: &[Mode], recorded: bool) -> Option<Vec<String>> {
     Some(failures)
 }
 
+// guards: esc-06ee01ca1161432097de61a078f90a30
 /// Under strict, the tool's own checker gives no `Verified` the JVM refutes, and each of its violations is one the
 /// JVM reproduces; under assume it gives `Verified` for a refuted claim only when it names the gap it assumed.
 #[test]

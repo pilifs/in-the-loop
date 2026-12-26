@@ -9214,6 +9214,7 @@ pub(crate) mod tests {
         code.bind(done);
     }
 
+    // guards: esc-05b817e7e264445c96a33524d1917b96
     #[test]
     fn an_inner_loop_is_unwound_per_entry_of_it() {
         // VF-011: 4 iterations of an outer loop, each running an inner loop 3 times, are within --unwind 4, although
@@ -9225,6 +9226,10 @@ pub(crate) mod tests {
             code.if_icmp(Cond::Ne, fail);
         });
         let out = check(&cp, "Check", "check", &Options { unwind: 4, ..Options::default() }).unwrap();
+        assert_eq!(out.verdict, Verdict::Verified, "{:?}", out.problem);
+        // And by the count alone. Since loops past the bound can be covered by an invariant, the answer above no longer
+        // shows how the rounds were counted: with the count over the whole path it stayed the same.
+        let out = check(&cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
         assert_eq!(out.verdict, Verdict::Verified, "{:?}", out.problem);
 
         // Example 052's shape: a sum over i < k inside a loop over k < n, for every n up to 5, so 10 inner
@@ -9256,6 +9261,45 @@ pub(crate) mod tests {
         let out = check(&cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
         assert_eq!(out.verdict, Verdict::Unverifiable, "{:?}", out.problem);
         assert!(out.problem.unwrap().contains("not fully unwound"));
+
+        // One entry alone is enough for that: no second entry is needed to pass the bound.
+        let cp = harness("()V", |code, _, _| nested_loops(code, |code| code.iconst(1), |code| code.iconst(5)));
+        let out = check(&cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!(out.verdict, Verdict::Unverifiable, "{:?}", out.problem);
+        assert!(out.problem.unwrap().contains("not fully unwound"));
+
+        // Starting the count again does not end the counting. The inner loop runs 3 + (i << by) times: with by = 1
+        // that is 3 times on the first entry, which is within the bound, and 5 times on the second, which is not.
+        let rounds = |code: &mut CodeBuilder, by: i32| {
+            code.iconst(3);
+            code.load(Kind::Int, 1);
+            code.iconst(by);
+            code.op(0x78); // ishl
+            code.op(0x60); // iadd
+        };
+        let cp = harness("()V", |code, _, _| nested_loops(code, |code| code.iconst(2), |code| rounds(code, 1)));
+        let out = check(&cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!(out.verdict, Verdict::Unverifiable, "{:?}", out.problem);
+        assert!(out.problem.unwrap().contains("not fully unwound"));
+
+        // With by = 0 the two entries have 3 and 4 rounds. Both are within the bound, and the sum is 7.
+        let cp = harness("()V", |code, _, fail| {
+            nested_loops(code, |code| code.iconst(2), |code| rounds(code, 0));
+            code.load(Kind::Int, 3);
+            code.iconst(7);
+            code.if_icmp(Cond::Ne, fail);
+        });
+        let out = check(&cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!(out.verdict, Verdict::Verified, "{:?}", out.problem);
+        // The sum is not taken on trust: 8 is refuted.
+        let cp = harness("()V", |code, _, fail| {
+            nested_loops(code, |code| code.iconst(2), |code| rounds(code, 0));
+            code.load(Kind::Int, 3);
+            code.iconst(8);
+            code.if_icmp(Cond::Ne, fail);
+        });
+        let out = check(&cp, "Check", "check", &Options { unwind: 4, invariants: false, ..Options::default() }).unwrap();
+        assert_eq!(out.verdict, Verdict::Violation, "{:?}", out.problem);
     }
 
     #[test]

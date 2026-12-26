@@ -2209,7 +2209,9 @@ fn boolean_allocations_keep_their_class_through_casts_and_slices() {
     assert!(Command::new("java").arg("-cp").arg(c).arg("claims.Flags").status().unwrap().success());
     for (method, want) in [
         ("boolIsByte", Verdict::Violation), ("castOk", Verdict::Violation),
-        ("boolIsBool", Verdict::Verified), ("byteIsBool", Verdict::Violation),
+        ("boolIsBool", Verdict::Verified), ("byteIsBool", Verdict::Violation), ("byteIsByte", Verdict::Verified),
+        // Both arrays cloned and copied, for every n: each keeps its class, and the two never count as one.
+        ("flagsHold", Verdict::Verified), ("octetsHold", Verdict::Verified), ("oneClass", Verdict::Violation),
     ] {
         let answer = run(&options(c, &format!("claims.Flags#{method}"), 8, method));
         assert_eq!(answer.verdict, want, "{method}: {}", answer.output);
