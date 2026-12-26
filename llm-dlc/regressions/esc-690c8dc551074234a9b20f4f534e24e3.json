@@ -1,0 +1,32 @@
+{
+  "id": "esc-690c8dc551074234a9b20f4f534e24e3",
+  "strategy": "request-admission",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Readiness requests",
+  "paths": [
+    "jobs/pipeline.py",
+    "jobs/setup.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_submit",
+    "jobs/setup.py::cmd_tasks"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-q40",
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "expected": "The commit of a job that asks for a request carries that request's operation.",
+  "symptom": "Another operation or a damaged file had the request's name. submit accepted the job without a word and left the file, so the commit lacked the request and resolve refused it.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#found-on-the-way",
+  "invariant": "A request is the operation that its key names, whoever reads or writes it.",
+  "cause": "submit writes the file only if there is none of that name. It doesn't look into one that is there.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests submit into an empty folder or beside a file that submit has just written.",
+  "lesson": "Before leaving a file alone because of its name, check that its content fits.",
+  "guards": [],
+  "gap": "submit still leaves the file. The round was limited to two other repairs. setup.py tasks has the same rule, which was read and not tried.",
+  "owner": "Job runner maintainer",
+  "next": "Compare the key of the file that is there before the job is written, and replace it or refuse. Do the same in setup.py tasks.",
+  "settledBy": "With another operation or a damaged file in the request's place, submit refuses, or the commit carries the job's own request."
+}

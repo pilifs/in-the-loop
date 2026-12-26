@@ -7,7 +7,8 @@ This round checked whether the tests around setup and test evidence notice the f
 - Each of the six cases below has a quick test that fails on the code before its repair.
 - Two new defects were found. [A test report less than two seconds old](#a-report-less-than-two-seconds-old) counted for the
   next step too, and the user could be asked to allow [a source that nobody asked for](#a-source-that-nobody-asked-for).
-- Only tests and records changed here. Round spy-q40 repaired both defects on the same day, as described below them.
+- Only tests and records changed here. Round spy-q40 repaired both defects on the same day, as described below them. It
+  [found two more](#found-on-the-way), which are still open.
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -53,7 +54,7 @@ a step kept its promise with tests that an earlier step had run. The tests since
 so they can't show which time the runner takes.
 
 `jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it` sends two steps through
-the runner's own loop. Both look for reports in the same folders, on a clock that the test sets.
+the runner's own loop. Both look for reports in the same folders, in this round on a clock that the test set.
 
 | Code | First step's report, 3 s old | The same, 0.125 s old, tests named |
 |---|---|---|
@@ -65,7 +66,7 @@ the runner's own loop. Both look for reports in the same folders, on a clock tha
 The second step's own report counts once, even if two patterns find it. A step that promises no test passes without one.
 
 **A tie counts for the step that starts.** That is the rule of the [reader](../../jobs/evidence.py), and it fits the runner's order:
-it reads the clock after one step has ended and before the next one starts. The time alone doesn't prove who wrote a report.
+it takes the start after one step has ended and before the next one begins. The time alone doesn't prove who wrote a report.
 
 ## A report less than two seconds old
 
@@ -110,7 +111,7 @@ This is what counts for the second of two steps. The first one writes its report
 `WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it` now holds this with real files instead of a clock that it sets.
 `jobs/test_evidence.py::WhichTestsExecuted.test_a_step_starts_after_every_file_from_before_and_before_every_later_one` checks the
 start itself, also with a simulated file system that counts in two seconds, a clock that is set back meanwhile and one that
-stands still. Twenty-one planted faults were all noticed.
+stands still. A third test holds that no other step waits. Twenty-five planted faults were all noticed.
 
 ## Home of a release match
 
@@ -218,13 +219,24 @@ operation, and the committed one otherwise.
 | As committed, missing or damaged | The request's source | The request's source |
 | Holds another operation | The **other** one's source | The request's source |
 | The same, and the request was committed nowhere | The **other** one's source | Nothing |
-| JSON but no operation, such as `[1]` | The whole view failed | The request's source |
+| A JSON list such as `[1]` | The whole view failed | The request's source |
 
-`resolve` still refuses if another operation lies there, because whoever admits the job commits that file with it. All 658
-requests in this repository hold the operation that their name says, so none of them is passed over now.
+`resolve` still refuses if another operation lies there, because whoever admits the job commits that file with it.
 
 `jobs/test_delayed_setup.py::AnAdmission.test_the_user_is_asked_only_for_sources_that_the_committed_requests_name` checks the
 table with one view of six requests. Eight planted faults were all noticed, in the view and in `resolve`.
+
+### Found on the way
+
+Round spy-q40 found two more defects around a request's file, both on `665fa90888f3`, and left them as they are. They need a
+file whose content doesn't fit its name, for example one with conflict marks or edited by hand.
+
+| In the file with the request's name | What happens |
+|---|---|
+| Another operation or a damaged file, before `submit` | `submit` accepts the job without a word and leaves the file. The commit then lacks the job's request, and `resolve` refuses it until somebody replaces the file. [esc-690c8dc551074234a9b20f4f534e24e3](../regressions/esc-690c8dc551074234a9b20f4f534e24e3.json) |
+| A JSON object that is no operation | `resolve` fails as a whole, so other requests get no answer either. [esc-7b9fd59a29b04835a096209489918b3e](../regressions/esc-7b9fd59a29b04835a096209489918b3e.json) |
+
+`setup.py tasks` leaves an existing file by the same rule as `submit`. That was read in the code and not tried.
 
 ## Planted faults
 
@@ -248,6 +260,8 @@ C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were see
 | A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
 | A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
 | Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
+| `submit` leaves another file in place of a request | Job runner maintainer | [esc-690c8dc551074234a9b20f4f534e24e3](../regressions/esc-690c8dc551074234a9b20f4f534e24e3.json) |
+| `resolve` fails on a file that holds no operation | Job runner maintainer | [esc-7b9fd59a29b04835a096209489918b3e](../regressions/esc-7b9fd59a29b04835a096209489918b3e.json) |
 
 The slower tests did not run in this round. One exception was a mistake: the old test of the shallow mirror was started three times by its
 name, 0.3 s each, to see where its time went. No project was fetched, and no run or job was started.

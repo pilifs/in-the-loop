@@ -1,0 +1,30 @@
+{
+  "id": "esc-7b9fd59a29b04835a096209489918b3e",
+  "strategy": "request-admission",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Readiness requests",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_resolve"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-q40",
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "expected": "resolve answers each request on its own.",
+  "symptom": "A request's file held a JSON object that is no operation. resolve ended with a KeyError or an AttributeError, and a second request got no answer.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#found-on-the-way",
+  "invariant": "One request's damaged file doesn't keep the others from an answer.",
+  "cause": "resolve asks for the key of any JSON object that it finds in the file. readiness.key needs the fields of an operation.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests try a missing file, a JSON list and another valid operation. None tries an object without an operation's fields.",
+  "lesson": "Try damaged input of the right outer type too, beside a healthy neighbor.",
+  "guards": [],
+  "gap": "resolve still ends there. The round was limited to two other repairs.",
+  "owner": "Job runner maintainer",
+  "next": "Treat an object without a key like a damaged file, so that the committed request is read. Check a second request in the same call.",
+  "settledBy": "With such an object in one request's file, resolve answers that request and the other one."
+}
