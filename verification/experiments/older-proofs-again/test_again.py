@@ -373,10 +373,19 @@ class Compare(unittest.TestCase):
             (root / "verification/jobs/2026/12/23/j147.json").write_text(json.dumps(queued))
             (root / "verification/jobs/2026/12/23/row.json").write_text(json.dumps({**queued, "id": "row", "batch": {"id": "b", "row": "1"}}))
             (root / "verification/jobs/2026/12/23/free.json").write_text(json.dumps({**queued, "id": "free", "links": {}}))
-            says = {"needs": [{"readiness": "k" * 64}], "environment": {"network": "none", "variables": {}}}
-            with patch.object(again, "ROOT", root), patch.object(again, "declared", lambda batch, name: says if (batch, name) == ("single", "j147") else {}):
+            says = {"needs": [{"readiness": "k" * 64}], "environment": {"network": "none", "variables": {"JAVA_HOME": "/jdk"}}}
+            with patch.object(again, "ROOT", root), patch.object(again, "declared", lambda batch, name: {}):
                 self.assertEqual(again.single("j147"), {"schema": "verification-job/v1", "title": "t", "priority": -1, "links": {"examples": ["147"]},
-                                                        "steps": [{"name": "n", "run": "r"}], "supersedes": "j147", **says})
+                                                        "steps": [{"name": "n", "run": "r"}], "supersedes": "j147"})
+            # Only the second format can name a readiness, so a job of the first is written in its words, with nothing lost.
+            first = {**queued, "kind": "example", "capabilities": ["B11"], "env": {"X": "1"}, "outputs": ["out/a.json"]}
+            (root / "verification/jobs/2026/12/23/j147.json").write_text(json.dumps(first))
+            with patch.object(again, "ROOT", root), patch.object(again, "declared", lambda batch, name: says if (batch, name) == ("single", "j147") else {}):
+                self.assertEqual(again.single("j147"), {"schema": "itl-job/v2", "purpose": "verify", "workload": "verification", "title": "t", "priority": -1,
+                                                        "links": {"examples": ["147"]}, "labels": {"capability": ["B11"]}, "steps": [{"name": "n", "run": "r"}],
+                                                        "outputs": [{"path": "out/a.json", "required": False}], "supersedes": "j147", "needs": says["needs"],
+                                                        "environment": {"network": "none", "variables": {"X": "1", "JAVA_HOME": "/jdk"}}})
+            with patch.object(again, "ROOT", root):
                 for other in ("row", "free", "no-such-job"):
                     with self.assertRaises(SystemExit):
                         again.single(other)

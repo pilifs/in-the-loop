@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-26T23:26:02.412Z",
-  "duration_seconds": 101408,
+  "ended": "2026-12-26T23:27:31.267Z",
+  "duration_seconds": 101497,
   "stats": {
     "turns": 30,
-    "api_calls": 1185,
-    "tool_calls": 1197,
+    "api_calls": 1191,
+    "tool_calls": 1203,
     "tool_errors": 14,
     "compactions": 6,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2428,
-      "output_tokens": 1258256,
-      "cache_read_input_tokens": 344070793,
-      "cache_creation_input_tokens": 3146385
+      "input_tokens": 2440,
+      "output_tokens": 1263867,
+      "cache_read_input_tokens": 347031147,
+      "cache_creation_input_tokens": 3154676
     }
   },
   "tools": {
-    "Bash": 1161,
+    "Bash": 1167,
     "Read": 23,
     "Write": 12,
     "Edit": 1
@@ -135,24 +135,24 @@
     {
       "index": 6,
       "started": "2026-12-26T20:15:44.065Z",
-      "ended": "2026-12-26T23:26:02.412Z",
+      "ended": "2026-12-26T23:27:31.267Z",
       "turns": 6,
-      "api_calls": 211,
+      "api_calls": 217,
       "usage": {
-        "input_tokens": 436,
-        "output_tokens": 194241,
-        "cache_read_input_tokens": 60613950,
-        "cache_creation_input_tokens": 470725
+        "input_tokens": 448,
+        "output_tokens": 199852,
+        "cache_read_input_tokens": 63574304,
+        "cache_creation_input_tokens": 479016
       },
-      "peak_context_tokens": 490461
+      "peak_context_tokens": 498752
     }
   ],
   "log": {
-    "sha256": "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e",
-    "bytes": 8353641,
-    "lines": 8852,
+    "sha256": "41c3d2aef4421309bc60b71d707f2a4d89b34a86bba7380e0154c60399e3bc84",
+    "bytes": 8387374,
+    "lines": 8896,
     "gzip_bytes": null,
-    "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
+    "cutId": "23f059a35f61f2b867f1eb7827888a7d1d4c742c809189fe61ccf4fa9af8dc88",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -293,6 +293,14 @@
       "summary": "Name the commit that repaired the recheck's jobs in its record",
       "body": "The escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4 gets its fix, b7aaf8877835, and the change gets its note. Its one open point stays: no real job has run with the declared inputs yet. Quick tests for the change ran clean.",
       "log_sha256": "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e"
+    },
+    {
+      "change_id": "mslznmokpmxmlvzykykslwtzrokpyztl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write a single job of the recheck in the second job format",
+      "body": "VF-055, round prf-4. The two jobs of VF-002 (examples 147 and 148) are jobs of the first format, which cannot name a readiness: a dry run of their submission with the declared inputs was refused. again.py single now writes such a job in the words of the second format, with its capabilities as labels and its outputs still not required. Both dry runs are accepted, the ready check reaches the checker's stand-in for 147, and the quick tests for the change ran clean.",
+      "log_sha256": "41c3d2aef4421309bc60b71d707f2a4d89b34a86bba7380e0154c60399e3bc84"
     }
   ],
   "logs": {
@@ -446,6 +454,15 @@
       "lines": 8852,
       "gzip_bytes": null,
       "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "41c3d2aef4421309bc60b71d707f2a4d89b34a86bba7380e0154c60399e3bc84": {
+      "url": null,
+      "bytes": 8387374,
+      "lines": 8896,
+      "gzip_bytes": null,
+      "cutId": "23f059a35f61f2b867f1eb7827888a7d1d4c742c809189fe61ccf4fa9af8dc88",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

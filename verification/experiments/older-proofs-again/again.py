@@ -880,8 +880,17 @@ def single(job: str) -> dict:
     was = json.loads(path.read_text())
     if "batch" in was or "afterBriefs" not in (was.get("links") or {}):
         raise SystemExit(f"{job} is a row of a batch or waits for no briefs: change the batch's manifest instead")
-    return {**{k: v for k, v in was.items() if k not in ("id", "submitted", "supersedes", "revision", "source", "format", "$schema")},
-            "links": {k: v for k, v in was["links"].items() if k != "afterBriefs"}, "supersedes": job, **declared(SINGLE, job)}
+    new = {**{k: v for k, v in was.items() if k not in ("id", "submitted", "supersedes", "revision", "source", "format", "$schema")},
+           "links": {k: v for k, v in was["links"].items() if k != "afterBriefs"}, "supersedes": job}
+    more = declared(SINGLE, job)
+    if more and new.get("schema") == "verification-job/v1":
+        # Only a job of the second format can name a readiness. The same job in its words: what it is for, its capabilities
+        # as labels, and its outputs as the first format took them, none of them required.
+        new = {**{k: v for k, v in new.items() if k not in ("kind", "capabilities", "env")}, "schema": "itl-job/v2", "purpose": "verify", "workload": "verification",
+               **({"labels": {"capability": new["capabilities"]}} if new.get("capabilities") else {}),
+               **({"outputs": [o if isinstance(o, dict) else {"path": o, "required": False} for o in new["outputs"]]} if new.get("outputs") else {})}
+        more = {**more, "environment": {**more["environment"], "variables": {**(was.get("env") or {}), **more["environment"]["variables"]}}}
+    return {**new, **more}
 
 
 def queued(revision: str | None = None) -> list[str]:
