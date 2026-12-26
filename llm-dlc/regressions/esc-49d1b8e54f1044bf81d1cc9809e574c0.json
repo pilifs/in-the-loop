@@ -4,13 +4,39 @@
   "classification": "pre-existing",
   "stage": "review",
   "component": "Factory pairs publication",
-  "paths": ["factory/operational/pairs_policy.py"],
+  "paths": ["factory/operational/pairs_policy.py", "factory/operational/pairs.py"],
   "head": "62b8d796de6c075d8f160bbfc8ce242b73cd7a24",
+  "fix": "e1c4b24e78b9cb6163c5a1a0dd3ddb72aa5504b5",
   "originalRun": "unknown",
   "detectingRun": "mat-q41",
   "symptom": "One of fourteen abrupt stops during synthetic recovery left a temporary file beside the publication witness.",
   "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#interruption-and-damage",
   "cause": "A kill before replacement can bypass cleanup of the named temporary file.",
   "owner": "Factory pairs provider",
-  "next": "Investigate interruption during witness replacement separately. Account for any other live writer before considering cleanup."
+  "strategy": "pairs-restart",
+  "expected": "The next witness replacement discards its own interrupted write without removing another writer's files.",
+  "invariant": "Only a complete, atomically installed witness can confirm a publication.",
+  "miss": "missing scenario",
+  "whyMissed": "Rollback tests checked which board survived but did not inspect files left beside the witness.",
+  "lesson": "Stop the writer just before rename and check directory contents after recovery.",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
+      "strategy": "unit",
+      "claim": "A repeat publication clears the interrupted write. Retirement also recovers from a partial write.",
+      "control": "The old seal remains intact until replacement. Unexpected bytes, another mode or a link at the reserved name never keep the board away, and unrelated files stay untouched.",
+      "reason": "One private directory and an in-memory database expose the discarded file and the board on both sides of the rename.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-provider-mat-7-results.md#interrupted-witness"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-provider-mat-7-results.md#interrupted-witness",
+    "failure": "The next successful publication left the interrupted file beside the witness.",
+    "fixed": "The next publication reclaims its pending file and leaves other files alone."
+  },
+  "next": "Retain the single-writer requirement for the reserved staging name. Never sweep older anonymous leftovers."
 }

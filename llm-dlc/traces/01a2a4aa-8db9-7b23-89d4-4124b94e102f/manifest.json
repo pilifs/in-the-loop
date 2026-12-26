@@ -12,34 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T18:23:59.942Z",
-  "duration_seconds": 250383,
+  "ended": "2026-12-26T19:36:10.646Z",
+  "duration_seconds": 254714,
   "stats": {
-    "turns": 47,
-    "api_calls": 3179,
-    "tool_calls": 5495,
-    "tool_errors": 81,
+    "turns": 48,
+    "api_calls": 3259,
+    "tool_calls": 5652,
+    "tool_errors": 83,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4867142,
-      "output_tokens": 990094,
-      "cache_read_input_tokens": 842978325,
+      "input_tokens": 4940343,
+      "output_tokens": 1011379,
+      "cache_read_input_tokens": 855113935,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2751,
-    "Bash": 2348,
-    "apply_patch": 190,
-    "followup_task": 82,
+    "exec": 2821,
+    "Bash": 2418,
+    "apply_patch": 201,
+    "followup_task": 87,
     "send_message": 71,
     "spawn_agent": 32,
     "list_agents": 6,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
-    "wait_agent": 1
+    "wait_agent": 2
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
@@ -118,13 +118,16 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-7-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-q41-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-6fda19d16b7d46c79d1c02404924b977.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-891ae29607bc471dbc0f4b6f18b43c20.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-restart.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
@@ -310,24 +313,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T18:23:59.942Z",
-      "turns": 0,
-      "api_calls": 97,
+      "ended": "2026-12-26T19:36:10.646Z",
+      "turns": 1,
+      "api_calls": 177,
       "usage": {
-        "input_tokens": 112094,
-        "output_tokens": 18249,
-        "cache_read_input_tokens": 7691071,
+        "input_tokens": 185295,
+        "output_tokens": 39534,
+        "cache_read_input_tokens": 19826681,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 113913
+      "peak_context_tokens": 178754
     }
   ],
   "log": {
-    "sha256": "e14677e7383b1ad88e370fa552d5061684566f01131bfc41459d2af3f99c21ad",
-    "bytes": 32063589,
-    "lines": 25335,
+    "sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859",
+    "bytes": 32645256,
+    "lines": 25975,
     "gzip_bytes": null,
-    "cutId": "4b6770f7fe2dc594e12508454971494762ff79fe31b388741ee42ce97693cf04",
+    "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1004,6 +1007,38 @@
       "summary": "Job results · 10 passed",
       "body": "Outputs applied for 9 of the 10 job(s); 1 declared or produced none. 20261226-155039-ask-merged-io-t3-9f26cb65: passed: 1 passed step(s) in 37.6s, peak 231.7 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-t4-b1672d7a: passed: 1 passed step(s) in 1m16s, peak 368.8 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-t5-b463ad2e: passed: 1 passed step(s) in 24.2s, peak 933.1 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-u1-13d164fd: passed: 1 passed step(s) in 9m17s, peak 937.4 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-u3-c0babd51: passed: 1 passed step(s) in 41.2s, peak 255.2 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-u6-5a6a0dca: passed: 1 passed step(s) in 37.4s, peak 229.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-programs-programs-d2b063af: passed: 11 passed step(s) in 10m18s, peak 3.4 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261226-155039-ask-merged-random-random-floats-6e401140: passed: 1 passed step(s) in 54.5s, peak 244.1 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261226-155039-ask-merged-random-random-pairs-program-4292fa2a: passed: 1 passed step(s) in 14m27s, peak 486.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261226-155039-ask-merged-random-random-years-c2cbdefb: passed: 1 passed step(s) in 26m02s, peak 687.7 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "e14677e7383b1ad88e370fa552d5061684566f01131bfc41459d2af3f99c21ad"
+    },
+    {
+      "change_id": "kxtqvklsxzmwqpzutuoxznxplquqlxop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume unfinished pairs readings across journal appends",
+      "body": "A fresh report between two attempts used to discard all progress. Resume at the last verified pair event as for a completed reading. Keep the code, journal identity, installed tool and saved event checks. A partial reading still has no usable board and the last observation must verify the live evidence.\n\nThe extended restart guard failed at cursor zero before the change. It now observes progress through appends, including a handoff added just before the last attempt. The quick checks passed 231 targets and 214 replays.",
+      "log_sha256": "98ab2bdece69ce7972fd2a49a0007ff8a1e40d6b17ac985b1153640fa2cd904d"
+    },
+    {
+      "change_id": "pqzqzzowqktzvpswkzovlmsxrppqpymu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the pairs publication witness after an interrupted write",
+      "body": "The store writer has exclusive ownership of the publication witness. Give it one private staging name and check any unfinished record before discarding it. A new witness is installed atomically as before. Concurrent permit writers still use independent temporary names and older unidentifiable files remain untouched.\n\nThree sudden stops at rename previously left three files after the next successful publication. The same experiment now leaves none after recovery. The new guard checks retirement and publication, including unexpected files and links. The quick checks passed 232 targets and 214 replays.",
+      "log_sha256": "9bde480710806e19fa1dc5ba2801ac62bead0870d67e10e4beff203710e9cfee"
+    },
+    {
+      "change_id": "nlqmzrrtllvqyuvnvyumptpyuqytnnmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the witness repair and the one-second report trial",
+      "body": "The final cold read resumed three times during a report every second and returned its first complete answer after 22.805 seconds. No fragments were available during recovery and the final journal pin matched. Link the interrupted witness record to its repair and keep the synthetic measurements with the original comparison.\n\nThe quick series passed 232 targets and 214 replays. The timing filter omitted the prior restart guard. No slow tests ran.",
+      "log_sha256": "525d1f85a81a4b458bebbe45b0985fad2e02646b30be7faf70a69d7e776c25e0"
+    },
+    {
+      "change_id": "zpykoqkxvtoovuwwpxusxnppqpypvvtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record recovery from a damaged pairs witness staging file",
+      "body": "After handoff, the reviewer found that a damaged staging file kept later updates from publishing. The expanded test failed on the first zero-filled file and passed with the reviewer’s repair. Link the same check to both the original leftover and this recovery fault.\n\nThe quick series passed 232 targets and 214 replays. Three sudden stops on the combined reader left at most one unfinished file. A successful publication reclaimed it.",
+      "log_sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859"
     }
   ],
   "logs": {
@@ -1634,6 +1669,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "98ab2bdece69ce7972fd2a49a0007ff8a1e40d6b17ac985b1153640fa2cd904d": {
+      "url": null,
+      "bytes": 32243139,
+      "lines": 25471,
+      "gzip_bytes": null,
+      "cutId": "4f245bdfe5f5e9d916e6172f6c9d680ce7b6ef3c5fe2228586a305b0964bf106",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "9bde480710806e19fa1dc5ba2801ac62bead0870d67e10e4beff203710e9cfee": {
+      "url": null,
+      "bytes": 32409987,
+      "lines": 25649,
+      "gzip_bytes": null,
+      "cutId": "21e7f339e739eaf1e9bc0b4f2d79c4527deedc2d1284b054dade080200ebe088",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "525d1f85a81a4b458bebbe45b0985fad2e02646b30be7faf70a69d7e776c25e0": {
+      "url": null,
+      "bytes": 32480937,
+      "lines": 25756,
+      "gzip_bytes": null,
+      "cutId": "88be65cf9207386444967b4b9082e6703befb2ba09018ebe1050cec7fbbb681e",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859": {
+      "url": null,
+      "bytes": 32645256,
+      "lines": 25975,
+      "gzip_bytes": null,
+      "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

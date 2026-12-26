@@ -50,16 +50,13 @@ def implementation():
     return key(files)
 
 
-def resume(fd, repository, source, *, code=None, position=None):
+def resume(fd, repository, source, *, code=None):
     """A finished position or the part of an unfinished reading. On a miss the child reads everything."""
     try:
         header, start = _header(fd)
         pairs.require(header["source"] == source)
         if "implementation" in header:
             pairs.require(code and header["implementation"] == code)
-            # Check before decoding the saved facts. A finished checkpoint
-            # can follow appends and needs no extra journal request.
-            pairs.require(position and position() == tuple(header["target"]))
         pairs.require(os.fstat(fd).st_size == start + header["size"])
         with os.fdopen(os.dup(fd), "rb") as stream:
             stream.seek(start)
@@ -70,7 +67,7 @@ def resume(fd, repository, source, *, code=None, position=None):
         return None
 
 
-def send(fd, source, previous, cut, *, partial_code=None, target=None):
+def send(fd, source, previous, cut, *, partial_code=None):
     """Discard the request before answering. A cold read replaces every old chunk."""
     os.ftruncate(fd, 0)
     if not cut.events:
@@ -78,9 +75,6 @@ def send(fd, source, previous, cut, *, partial_code=None, target=None):
     offset = len(previous.events) if previous else 0
     header = dict(source=source, seq=cut.seq, head=cut.head, count=len(cut.events), after=offset)
     if partial_code is not None:
-        # A target can be ahead of the safe cursor. Never use it for paging.
-        pairs.require(target and target[1] >= cut.seq)
-        header["target"] = target
         header["implementation"] = partial_code
     line = (encoded(header) + "\n").encode("ascii")
     pairs.require(os.pwrite(fd, line, 0) == len(line))

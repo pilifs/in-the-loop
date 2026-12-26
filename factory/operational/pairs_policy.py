@@ -40,9 +40,18 @@ def read(path, limit=8192, *, private=False):
         return raw
 
 
-def replace_file(path, raw):
-    """Private from creation, including while replacing a permit or publication witness."""
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as file:
+def replace_file(path, raw, *, staging=None):
+    """Private from creation, including while replacing a permit or publication witness.
+
+    Commands can change a permit at the same time, so each writes a file of its own. A caller that
+    is the only writer names its file and so discards whatever a sudden stop left there.
+    """
+    if staging:
+        staging.unlink(missing_ok=True)
+        file = open(staging, "xb", opener=lambda name, flags: os.open(name, flags, 0o600))
+    else:
+        file = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    with file:
         tmp = Path(file.name)
         try:
             file.write(raw)

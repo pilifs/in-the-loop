@@ -29,7 +29,7 @@
       "selector": "factory/operational/test_pairs_store.py::Publication.test_a_full_read_yields_an_unservable_prefix_and_resumes_at_the_safe_event",
       "strategy": "unit",
       "claim": "An interrupted first read cannot expose a board or skip earlier handoffs on resumption.",
-      "control": "Growth within an attempt keeps the safe cursor. A changed journal between attempts, a new selector or implementation and damaged bytes start from zero.",
+      "control": "Growth within and between attempts keeps the safe cursor. A replaced journal, a missing or changed anchor, a new selector or implementation and damaged bytes start from zero.",
       "reason": "An invented clock and independently paged event kinds force the stopping point and expose the exact cursors.",
       "demonstration": {
         "kind": "historical",

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-26T18:24:09.943Z",
-  "duration_seconds": 177301,
+  "ended": "2026-12-26T19:31:26.477Z",
+  "duration_seconds": 181337,
   "stats": {
     "turns": 161,
-    "api_calls": 1188,
-    "tool_calls": 1597,
+    "api_calls": 1215,
+    "tool_calls": 1634,
     "tool_errors": 23,
-    "compactions": 12,
+    "compactions": 13,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 2688,
-      "output_tokens": 1458643,
-      "cache_read_input_tokens": 316172832,
-      "cache_creation_input_tokens": 5348467
+      "input_tokens": 2742,
+      "output_tokens": 1484256,
+      "cache_read_input_tokens": 319271652,
+      "cache_creation_input_tokens": 5499245
     }
   },
   "tools": {
-    "Bash": 1519,
+    "Bash": 1556,
     "Monitor": 23,
     "TaskStop": 19,
     "ToolSearch": 11,
@@ -228,14 +228,28 @@
         "cache_creation_input_tokens": 296997
       },
       "peak_context_tokens": 318548
+    },
+    {
+      "index": 13,
+      "started": "2026-12-26T19:19:01.009Z",
+      "ended": "2026-12-26T19:31:26.477Z",
+      "turns": 0,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 25613,
+        "cache_read_input_tokens": 3098820,
+        "cache_creation_input_tokens": 150778
+      },
+      "peak_context_tokens": 172329
     }
   ],
   "log": {
-    "sha256": "e4b5b7d5a77fef6e2b3a40d7da69e0d404e7769946e8af4ec76850fc05441d1d",
-    "bytes": 13413731,
-    "lines": 13338,
+    "sha256": "3d44e01c5eb78f6aabfb95bc3244ffa2ca1aeef1061fb51f58ec6cf94bf36c0f",
+    "bytes": 13748755,
+    "lines": 13638,
     "gzip_bytes": null,
-    "cutId": "638e69596ac5f184ed524d660b1f91e0e4c0cd63f52a3165099a093d88b365c1",
+    "cutId": "63c6769a8075f2c6948703cb63c2b126c79b7c62df5415718481fa4e288546ad",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -1056,6 +1070,14 @@
       "summary": "Job results · 10 passed",
       "body": "Outputs applied for 9 of the 10 job(s); 1 declared or produced none. 20261226-155039-ask-merged-io-t3-9f26cb65: passed: 1 passed step(s) in 37.6s, peak 231.7 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-t4-b1672d7a: passed: 1 passed step(s) in 1m16s, peak 368.8 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-t5-b463ad2e: passed: 1 passed step(s) in 24.2s, peak 933.1 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-u1-13d164fd: passed: 1 passed step(s) in 9m17s, peak 937.4 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-u3-c0babd51: passed: 1 passed step(s) in 41.2s, peak 255.2 MiB (estimated 4m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-io-u6-5a6a0dca: passed: 1 passed step(s) in 37.4s, peak 229.2 MiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261226-155039-ask-merged-programs-programs-d2b063af: passed: 11 passed step(s) in 10m18s, peak 3.4 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261226-155039-ask-merged-random-random-floats-6e401140: passed: 1 passed step(s) in 54.5s, peak 244.1 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261226-155039-ask-merged-random-random-pairs-program-4292fa2a: passed: 1 passed step(s) in 14m27s, peak 486.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261226-155039-ask-merged-random-random-years-c2cbdefb: passed: 1 passed step(s) in 26m02s, peak 687.7 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "e4b5b7d5a77fef6e2b3a40d7da69e0d404e7769946e8af4ec76850fc05441d1d"
+    },
+    {
+      "change_id": "pmmszqkvmowzsyzuoqttxqqowyxppzrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Discard any leftover at the reserved pairs witness name",
+      "body": "The repair for esc-49d1b8e54f1044bf81d1cc9809e574c0 checked the mode, links and contents of an interrupted witness before discarding it. A leftover with mode 644, as after a plain copy, or with zero bytes, as a power cut can leave, refused every later publication. The page stayed unavailable until a person removed the file.\n\nOnly the holder of the store's writer lock uses that name, and the file is never read or promoted. The writer now removes whatever lies there and creates its own file exclusively. Removing a link leaves its target alone.\n\nVerified with the guard, which now covers both cases, the quick series (232 of 232, 214 replays) and an invented store. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3d44e01c5eb78f6aabfb95bc3244ffa2ca1aeef1061fb51f58ec6cf94bf36c0f"
     }
   ],
   "logs": {
@@ -1776,6 +1798,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "1d3d2d54c3327fa2238b6bfd09d971d600e4df8a8759e6b833f3b7bf41dbdcf8",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "3d44e01c5eb78f6aabfb95bc3244ffa2ca1aeef1061fb51f58ec6cf94bf36c0f": {
+      "url": null,
+      "bytes": 13748755,
+      "lines": 13638,
+      "gzip_bytes": null,
+      "cutId": "63c6769a8075f2c6948703cb63c2b126c79b7c62df5415718481fa4e288546ad",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
