@@ -595,7 +595,7 @@ class Fixture(unittest.TestCase):
         self.repository.mkdir()
         Quiet.seen = []
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(self.repository)))
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()   # it looks this often whether it is to stop
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}/"
@@ -864,34 +864,35 @@ class WhatThePinJobFinds(Fixture):
 
     # guards: esc-9248288247824aef8feceefd20471776
     @cost("tool")
-    def test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties(self):
-        # Create a shallow bare mirror with depth=1 (lacking self.parent, which is before self.fix).
+    def test_a_first_pin_that_completes_a_shallow_mirror_gives_a_readable_lock(self):
+        """VF-150, with real Git and the whole way to the lock. A second pin would find a complete mirror and say `held`,
+        so only the first one shows whether the lock takes what the pin job wrote."""
         shallow = self.dir / "shallow.git"
         self.git("clone", "--quiet", "--bare", "--depth=1", self.upstream.as_uri(), str(shallow))
         self.assertTrue(setup.is_shallow(shallow))
-        # Without a url, pin flags the shallow mirror blocker explicitly.
-        no_url = self.request()
-        no_url["sources"][0] = {"name": "made-up", "mirror": str(shallow)}
-        blocked = self.pin(no_url)
-        self.assertEqual(blocked["state"], "blocked")
-        self.assertTrue(self.entry(blocked, "source:made-up").get("shallow"))
+        asked = self.request(sources=[{"name": "made-up", "mirror": str(shallow)}])
+        asked["cases"][0]["revisions"] = {"parent": self.parent}      # the commit that the mirror lacks
+        blocked = self.pin(asked)
+        self.assertEqual((blocked["state"], self.entry(blocked, "source:made-up").get("shallow")), ("blocked", True))
         self.assertTrue(any("shallow clone" in p for p in blocked["problems"]), blocked["problems"])
-        # With an allowed url, obtain() automatically unshallows the mirror so self.parent is pinned cleanly.
-        with_url = self.request()
-        with_url["sources"][0] = {"name": "made-up", "mirror": str(shallow), "url": self.upstream.as_uri()}
-        pinned = self.pin(with_url)
-        self.assertEqual(pinned["state"], "pinned", pinned["problems"])
-        self.assertFalse(setup.is_shallow(shallow))
+        # With a source that may be asked, the same pin fetches the rest of the history.
+        asked["sources"][0]["url"] = self.upstream.as_uri()
+        pinned = self.pin(asked)
+        self.assertEqual((pinned["state"], pinned["problems"], setup.is_shallow(shallow)), ("pinned", [], False))
         self.assertEqual(self.entry(pinned, "source:made-up")["how"], "unshallowed")
-        # The lock's schema has to know the word too: proof-03-stateful-io pinned twice for that (2026-12-23).
-        self.assertEqual(setup.lock_problems(lock(entries=[self.entry(pinned, "source:made-up")])), [])
-        # A Gradle rebuild whose version is absent reports `gradle.properties`, not `its root POM`.
-        gradle_req = self.request()
-        gradle_req["sources"].append({"name": "dep", "mirror": str(self.mirror)})
-        gradle_req["cases"][0]["rebuild"] = [{"source": "dep", "branch": "main", "version": "9.9.9-SNAPSHOT", "tool": "gradle", "provides": ["org.x"]}]
-        gradle_blocked = self.pin(gradle_req)
-        self.assertEqual(gradle_blocked["state"], "blocked")
-        self.assertTrue(any("gradle.properties" in p and "root POM" not in p for p in gradle_blocked["problems"]), gradle_blocked["problems"])
+        with unittest.mock.patch.object(setup, "batch_rows", return_value={"pin": {"id": "the-pin-job"}}), \
+                unittest.mock.patch.object(setup, "output_of", return_value=(json.dumps(pinned).encode(), "passed")):
+            composed = setup.compose_lock(asked, "request.json", {"jobs": []})
+        self.assertEqual((composed["state"], setup.lock_problems(composed)), ("pinned", []))
+
+    @cost("tool")
+    def test_a_gradle_rebuild_without_its_version_names_gradle_properties(self):
+        asked = self.request()
+        asked["sources"].append({"name": "dep", "mirror": str(self.mirror)})
+        asked["cases"][0]["rebuild"] = [{"source": "dep", "branch": "main", "version": "9.9.9-SNAPSHOT", "tool": "gradle", "provides": ["org.x"]}]
+        blocked = self.pin(asked)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertTrue(any("gradle.properties" in p and "root POM" not in p for p in blocked["problems"]), blocked["problems"])
 
     @cost("tool")
     def test_fallback_rebuild_emits_rebuild_entries_from_profile_input_repositories(self):

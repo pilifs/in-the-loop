@@ -45,10 +45,16 @@
       "control": "Each invalid sibling is rejected at entries/0/how."
     },
     {
-      "selector": "jobs/test_setup.py::WhatThePinJobFinds.test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties",
+      "selector": "jobs/test_setup.py::WhatThePinJobFinds.test_a_first_pin_that_completes_a_shallow_mirror_gives_a_readable_lock",
+      "replaces": "jobs/test_setup.py::WhatThePinJobFinds.test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#first-pin-of-a-shallow-mirror"
+      },
       "strategy": "local Git",
-      "claim": "The pin job completes a shallow mirror and its actual first entry is readable.",
-      "control": "With no source URL the pin stays blocked."
+      "claim": "The pin job completes a real shallow mirror, and the lock composed from its first answer is readable.",
+      "control": "With no source URL the pin stays blocked and names the shallow clone.",
+      "reason": "The earlier test also covered a Gradle rebuild and was too slow for the quick run."
     }
   ],
   "differential": {
