@@ -1,0 +1,42 @@
+{
+  "id": "esc-fc2c582a2320402788c1bb508b19bd44",
+  "date": "2026-12-26",
+  "classification": "new requirement",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_history.py",
+    "factory/test_dispatch_standing.py"
+  ],
+  "head": "28f140cd7d740906ee8ae4a2940c2818ecaefc51",
+  "originalRun": "ffb28d3d04f648559d27d844bf82f381",
+  "detectingRun": "jet-7 disposable relay exercise",
+  "expected": "Warn once after two minutes when a Claude relay has no outcome. Keep the ten-minute stop.",
+  "symptom": "An interrupted relay stayed silent until automatic sending stopped.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unreported-relay",
+  "invariant": "A reminder can request the missing result but never repeat or confirm a delivery.",
+  "cause": "The wait only recognized a missing outcome at its final deadline.",
+  "miss": "missing scenario",
+  "whyMissed": "The original design stopped on an unknown result but included no reminder.",
+  "lesson": "Exercise recovery before the deadline with the original offer still outstanding.",
+  "next": "Keep this boundary check with the standing dispatcher.",
+  "strategy": "dispatch-standing",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Boundaries.test_remind_only_once_for_an_open_relay",
+      "strategy": "unit",
+      "claim": "One reminder for an unreported Claude offer names both explicit outcomes after two minutes.",
+      "control": "An earlier look, a queue offer and an immediate second wait issue no reminder. The ten-minute stop remains.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unreported-relay"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "An interrupted relay stayed silent until automatic sending stopped.",
+    "fixed": "One reminder for an unreported Claude offer names both explicit outcomes after two minutes.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unreported-relay"
+  }
+}

@@ -1,6 +1,7 @@
 """Immutable numbered groups and one atomic decision for a frozen subset."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 import re
 import uuid
@@ -59,9 +60,18 @@ def reserved(work, packet):
     return False
 
 
-def submit(d, actor, file, *, single=False):
+@dataclass(frozen=True)
+class Fallback:
+    packet: dict
+    pages: list
+    queue: str | None
+    marker: str
+    generation: int
+
+
+def submit(d, actor, file, *, single=False, fallback=None):
     path = Path(file).absolute()
-    data = decode(read_file(path))
+    data = dict(messages=[fallback.packet], windows={}) if fallback else decode(read_file(path))
     require(isinstance(data, dict) and {"messages", "windows"} <= data.keys() <= {"messages", "windows", "yours"},
             "expected messages, windows and optionally yours")
     packets, windows = data["messages"], data["windows"]
@@ -98,15 +108,20 @@ def submit(d, actor, file, *, single=False):
             if d.programs:
                 d.programs.check(d, seat["name"], caller)
         labels = {n: windows.get(n) for n in names}
-        require(all(type(w) is int and 0 <= w <= 99999 for w in labels.values()), "supply a window number for each seat")
+        require(fallback or all(type(w) is int and 0 <= w <= 99999 for w in labels.values()), "supply a window number for each seat")
         ref = key(["draft", d.scope, uuid.uuid4().hex])
         doc = rules.freeze(raw, scope=d.scope, occurrence=ref, author=author, seats=[t[0] for t in entries])
         doc.update(origin=origin, group=dict(number=number, index=len(refs)+1, windows=labels,
-                                            pages=freeze_pages(d, packet, path.parent)))
+                                            pages=fallback.pages if fallback else freeze_pages(d, packet, path.parent)))
         facts = dict(scope=d.scope, author=origin["owner"], document=d.vault.save(canonical(doc)))
         changes.extend([event(actor, "DispatchDraft", ref, facts), itl.put(slot(ref), "open", 0)])
         refs.append(ref)
     group = dict(number=number, refs=refs, origin=origin, scope=d.scope, single=single, yours=manual)
+    if fallback:
+        require(refs, "use the direct channel for this request")
+        changes.append(itl.put(fallback.marker, number, fallback.generation))
+        if fallback.queue:
+            group["queue"] = fallback.queue
     facts = dict(scope=d.scope, document=d.vault.save(canonical(group)))
     changes.append(event(actor, "DispatchGroup", group_id(number), facts))
     d.work.apply(*changes)
@@ -144,7 +159,9 @@ def label(doc):
 def describe(d, doc):
     from .dispatch_line import review
     info, packet = doc["group"], doc["packet"]
-    people = [f"{s['name']} (window {info['windows'][s['name']]}, {s['client']})" for s in doc["recipients"]]
+    people = [f"{s['name']} (window {info['windows'][s['name']]}, {s['client']})"
+              if info["windows"][s["name"]] is not None else f"{s['name']} ({s['client']})"
+              for s in doc["recipients"]]
     lines = [f"{label(doc)} · " + ", ".join(people), "Expires " + packet["expires"],
              quoted(packet["message"]), quoted(packet["everybody"])]
     for section in packet["sections"]:
@@ -162,6 +179,11 @@ def listing(d, number):
     group, docs = frozen(d, number)
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
+    if "queue" in group:
+        from .dispatch_history import taken, assignment
+        old = d.work.value(taken(group["queue"]))[0]
+        if old:
+            lines.append(f"Earlier assignment of {group['queue']} · " + assignment(d, old))
     pending = []
     for doc in docs:
         lines.extend(describe(d, doc))
@@ -235,6 +257,13 @@ def release(d, selector, payload, signature):
         batch, issuance = d.issuance(manifest, proof, chat_actor=actor)
         changes.extend([*guards(snapshot), *issuance])
         batches.append((label(doc), batch))
+    if "queue" in group:
+        from .dispatch_history import taken
+        from .dispatch_list import GRANT
+        from .dispatch_standing import reservation
+        ref, generation = d.work.value(GRANT)
+        changes.extend([itl.check(name=GRANT, generation=generation),
+                        reservation(d, ref, taken(group["queue"]), batches[0][1])])
     for manifest in envelope["messages"]:
         d.expiry(manifest["expires"])
     if actor:
@@ -304,7 +333,8 @@ def receipts(desk, batches, *, concise=False):
                 lines.append(f"{number} · {row['name']} · {reasons.get(outcome, outcome)}")
             if outcome == "offered":
                 window = desk.manifest(batch)["group"]["windows"][row["name"]]
-                pastes.extend([f"Paste once in window {window} for {row['name']}",
+                target = f"in window {window} " if window is not None else ""
+                pastes.extend([f"Paste once {target}for {row['name']}",
                                Notice(row["name"], "paste", row["delivery"]).line])
         if counts:
             total = "1 window" if len(rows) == 1 else f"{len(rows)} windows"

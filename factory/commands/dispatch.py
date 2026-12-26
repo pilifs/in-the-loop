@@ -26,6 +26,28 @@ def dispatch():
     return Answer(["Rehearsal only. No client is contacted."], next="dispatch demo")
 
 
+@command("dispatch list", CHANGE)
+@participant
+def work_list(desk, actor, file):
+    """Freeze an unsigned list of queue entries, work pages and eligible pairs."""
+    from ..services.dispatch_list import freeze
+    from ..services.dispatch_approval import executable
+    program = executable(desk.d)
+    number = freeze(desk.d, actor, file)
+    return Answer([f"Work list {number} frozen. Review with {program} show {number}.",
+                   f"Only the person may sign it in a terminal with {program} open --standing {number}."],
+                  dict(list=number))
+
+
+@command("dispatch send", CHANGE)
+@participant
+def send(desk, actor, file):
+    """Schedule a listed start, landed close or question. Show any ordinary approval still needed."""
+    from ..services.dispatch_standing import send as schedule
+    lines, data = schedule(desk, actor, file)
+    return Answer(lines, dict(data, lines=lines), whole=True)
+
+
 @command("dispatch group", CHANGE)
 @participant
 def group(desk, actor, file, *, single=False):
@@ -39,9 +61,22 @@ def group(desk, actor, file, *, single=False):
 @command("dispatch show")
 @participant
 def show(desk, actor, group):
-    """Display a frozen group directly without approving or delivering."""
+    """Show a group, work list L1 or today for the last 24 hours."""
     from ..services.dispatch_groups import frozen, listing
     from ..rules.pair_dispatch import landed
+    if group == "today":
+        from ..services.dispatch_history import today
+        lines = today(desk.d, actor)
+        return Answer(lines, lines, whole=True)
+    if group.startswith("L"):
+        from ..services import dispatch_list as lists
+        book = lists.frozen(desk.d, group)
+        if actor.get("kind") != "person":
+            from ..services.dispatch_permission import origin
+            if actor != origin(desk.d)[1]:
+                raise Refused("only the actions advisor or the person can show a standing list")
+        lines = lists.describe(desk.d, book)
+        return Answer(lines, lines, whole=True)
     _, docs = frozen(desk.d, group)
     if any(landed(s) for doc in docs for s in doc["packet"]["sections"]):
         if actor.get("kind") == "person":
@@ -125,7 +160,8 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
     """Wait for unread messages, your --draft or --group, or deliver with --landings.
 
     A recipient can wait up to 300 seconds. The Claude actions advisor can
-    wait up to eight hours. Only --landings offers notices for approved messages.
+    wait up to eight hours. With --landings it offers notices and reports
+    new handoffs, reviews and closures under standing permission.
     """
     if landings:
         if draft or group:

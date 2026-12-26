@@ -185,6 +185,8 @@ def select(draft, expiry, *, exclude=(), edit=None):
                 message=body, everybody=doc["everybody"], recipients=chosen, sections=sections)
     if "group" in draft:
         selected["group"] = draft["group"]
+    if "standing" in draft:
+        selected["standing"] = draft["standing"]
     return selected
 
 

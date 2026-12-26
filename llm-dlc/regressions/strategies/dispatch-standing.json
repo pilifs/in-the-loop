@@ -1,0 +1,245 @@
+{
+  "id": "dispatch-standing",
+  "behavior": "Which work did the person allow the actions advisor to schedule?",
+  "paths": [
+    "factory/services/dispatch_list.py",
+    "factory/services/dispatch_permission.py",
+    "factory/services/dispatch_prompt.py",
+    "factory/rules/standing.py",
+    "factory/services/dispatch_history.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/commands/dispatch.py"
+  ],
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The dispatcher rejects an ordinary grant, altered list, longer lifetime or broader quota.",
+      "tests": [
+        "factory/test_dispatch_standing.py::WorkList.test_grant_needs_the_signed_list_and_limits"
+      ],
+      "reason": "Vary one field at a time around an independently constructed permission. The verifier stands in for the terminal signature.",
+      "alternative": "factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The exact close prompt cannot expand into approval or opening a grant.",
+      "tests": [
+        "factory/test_dispatch_standing.py::WorkList.test_only_close_accepts_a_plain_prompt"
+      ],
+      "reason": "Check an exact string and adjacent invalid forms. A single prompt record cannot establish the language boundary.",
+      "alternative": "factory/test_dispatch_groups.py::Selectors.test_only_the_attended_typed_command_can_reach_the_approval_path"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The displayed bytes remain frozen and a changed work page cannot be scheduled.",
+      "tests": [
+        "factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy"
+      ],
+      "reason": "A digest alone cannot show which bytes are opened when the original file changes.",
+      "alternative": "factory/test_dispatch_standing.py::WorkList.test_grant_needs_the_signed_list_and_limits",
+      "shrink": "Use one temporary page, change it after saving and compare display and eligibility."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Pause the thirty-minute clock during work, including in a long Codex turn.",
+      "tests": [
+        "replay:standing:made-up/busy"
+      ],
+      "rule": "factory/rules/standing.py::idle_seconds",
+      "origin": "synthetic",
+      "expected": "The clock at each poll is absent from the journal. The first stop lasts 600 seconds. After a second busy interval it takes another 1,200 seconds at a stop to reach the third miss."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the signed pair, entry and pages become a start.",
+      "reason": "Enumerate changes to each input and check exact page membership. The clock replay has no signed audience.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_work_comes_from_signed_entry"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A status question can address only one seat with no additional page.",
+      "reason": "A saved permission omits rejected text. Check single questions and adjacent invalid forms separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_question_is_for_one_seat_and_carries_no_instruction"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A confirmed message interrupts three misses and an unknown delivery stops the next send.",
+      "reason": "The clock replay covers consecutive overdue messages only.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_confirmation_breaks_the_streak_and_unknown_stops_now"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reopening never resets the day limit or allows a second unconfirmed message for the same seat.",
+      "reason": "Check both sides of the 24 hour boundary with a full window. This assumes delivery evidence can be recovered.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_limits_across_lists_and_after_a_restart"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unknown outcome persists by digest even after a later acknowledgment.",
+      "reason": "A decision replay assumes the journal can accept the stop marker. Check its exact encoding and subsequent projection.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_durable_stop_is_a_digest_and_survives_the_receipt"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only matching handoff and review revisions allow a close.",
+      "reason": "The history replay has no pair evidence. Compare matching evidence with a later revision and check Git separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_close_needs_a_current_matching_review"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reading a delivered notice checks the precise permission generation even during a relay.",
+      "reason": "An idle timer does not exercise concurrent replacement. Check the actual generation condition and a stale return of the same identifier.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_replacement_and_first_read_use_the_same_permission_generation"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a wholly unread, retired selection can free work for reassignment.",
+      "reason": "Hold the first seat fixed and vary the second outcome. A single recorded journal state cannot cover all transitions.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_unread_retired_batch_can_release_a_claim_only_as_a_whole"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An absent Claude session cannot produce a relay target.",
+      "reason": "The client listing can change between polls. Check the missing and present cases against the same actor. The live listing remains a separate assumption.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_no_relay_target_when_recipient_is_absent"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Ordinary review freezes precisely the replacement page even with spaces in the name.",
+      "reason": "Directory and file operations determine the reviewed bytes. A recorded digest assumes that step succeeded.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_ordinary_review_copies_the_exact_changed_page"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy",
+      "shrink": "One temporary page, one later edit and a stand-in for journal submission."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "With the same owners, the obsolete entry can be scheduled for another eligible team.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_round_change_only_lapses_its_pending_message"
+      ],
+      "reason": "A new owner still halts every automatic offer. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unread expired ordinary entry can be assigned again.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_expired_ordinary_claim"
+      ],
+      "reason": "Any recorded read keeps it reserved. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An undeclared event stops opening before the signer is used.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_open_needs_a_declared_kind"
+      ],
+      "reason": "A declared kind with no messages is ready. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Distinguish a healthy relay, an unknown outcome and a paste waiting for a person.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_relay_grace_and_waiting_paste"
+      ],
+      "reason": "Vary the clock and one command state. The idle replay assumes a delivered offer.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Rebuild the approved contents even when the advisor has endorsed a selection.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_verify_rebuilds_the_packet_and_pages"
+      ],
+      "reason": "Use a complete derived message as a control and independently vary the common text and page list. Signature verification is separate.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Stop or a changed page at offer time prevents an automatic attempt.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_offer_rechecks_active_grant_and_page"
+      ],
+      "reason": "The time replay assumes permission and frozen content. Substitute the two checks independently at the last gate.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Report an answer and a stop exactly once across repeated waits.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_wait_claims_each_fact_and_the_stop_once"
+      ],
+      "reason": "An idle timer alone cannot demonstrate the stored cursor. Repeat the operation with an in-memory journal and inspect the returned lines.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An obsolete offer neither remains visible nor blocks a new message.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_lapsed_offer_cannot_hold_a_new_round_or_reach_its_partner"
+      ],
+      "reason": "A first read before the change preserves the right to acknowledge. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unrelated journal write does not invalidate the first receipt for an offered notice.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_first_receipt_pins_only_affected_assignments"
+      ],
+      "reason": "The partner assignment and its owner are pinned. A new offer still requires an unchanged journal head. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One reminder for an unreported Claude offer names both explicit outcomes after two minutes.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_remind_only_once_for_an_open_relay"
+      ],
+      "reason": "An earlier look, a queue offer and an immediate second wait issue no reminder. The ten-minute stop remains. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A standing approval must record the actual scheduling session.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_approval_records_the_scheduling_session"
+      ],
+      "reason": "The valid session, the person and an unrelated session carry the identical signed selection. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "esc-f559665b5ef047efb5fdd8347f8aa1c7",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_standing.py",
+    "factory/test_dispatch_standing.py"
+  ],
+  "head": "b19e5cc8bb31af253449a13a9ac4c911eedcce44",
+  "originalRun": "992b810f31dc42a8a10245e27bb0f6a6",
+  "detectingRun": "jet-7 review · expired-ordinary-work",
+  "expected": "An expired ordinary approval cannot start work. Its entry may return to the queue if no recipient collected it.",
+  "symptom": "A wholly unread expired ordinary approval left its entry permanently assigned.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#expired-ordinary-work",
+  "invariant": "An expired ordinary approval cannot start work. Its entry may return to the queue if no recipient collected it.",
+  "cause": "Only reservations from a standing approval could expire.",
+  "miss": "missing scenario",
+  "whyMissed": "The old exercise reassigned a retired standing grant, never an ordinary group.",
+  "lesson": "Exercise both origins of the same queue reservation.",
+  "next": "Keep this boundary check with the standing dispatcher.",
+  "strategy": "dispatch-standing",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Boundaries.test_expired_ordinary_claim",
+      "strategy": "unit",
+      "claim": "An unread expired ordinary entry can be assigned again.",
+      "control": "Any recorded read keeps it reserved.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#expired-ordinary-work"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A wholly unread expired ordinary approval left its entry permanently assigned.",
+    "fixed": "An unread expired ordinary entry can be assigned again.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#expired-ordinary-work"
+  }
+}

@@ -14,6 +14,9 @@ from .dispatch_approval import executable
 from .dispatch_delivery import Deliveries
 from .dispatch_installation import connect
 from .dispatch_permission import endorse
+from .dispatch_list import NUMBER as LIST
+
+DISPLAY = rf"(?:{groups.NUMBER}|{LIST}|today)"
 from .dispatch_routes import offer
 from .pair_dispatch import roster, still_current
 
@@ -24,7 +27,9 @@ def recognize(record):
     prompt = record.get("prompt")
     if not isinstance(prompt, str) or len(prompt) > 512:
         return None
-    if match := re.fullmatch(rf"dispatch-show ({groups.NUMBER})", prompt):
+    if prompt in ("dispatch-close", "/dispatch-close"):
+        return "close", ""
+    if match := re.fullmatch(rf"dispatch-show ({DISPLAY})", prompt):
         return "show", match[1]
     word = prompt.removeprefix("dispatch-approve ")
     if word != prompt and groups.SELECTOR.fullmatch(word):
@@ -43,6 +48,20 @@ def check_sender(d, session, word):
 
 def answer(d, session, command):
     action, word = command
+    if action == "show" and word == "today":
+        from .dispatch_history import today
+        return "\n".join(today(d, itl.agent("claude", session)))
+    if action == "close" or (action == "show" and word.startswith("L")):
+        from . import dispatch_list as lists, dispatch_permission as permission
+        from .pair_dispatch import guards
+        _, who, snapshot = permission.origin(d)
+        require(who == itl.agent("claude", session), "only the actions window can use this command")
+        if action == "close":
+            permission.close_both(d, guards(snapshot))
+            return "Chat and standing permissions closed. Nothing sent."
+        lines = lists.describe(d, lists.frozen(d, word), full=False)
+        lines.append(f"Full frozen pages in your terminal · {executable(d)} show {word}")
+        return "\n".join(lines)
     check_sender(d, session, word)
     if action == "show":
         return "\n".join(groups.listing(d, word))
@@ -59,7 +78,7 @@ def expansion(record):
     action = name.removeprefix("dispatch-")
     require(isinstance(word, str) and len(word) <= 480, "invalid command arguments")
     if action == "show":
-        require(re.fullmatch(groups.NUMBER, word), "use /dispatch-show GROUP")
+        require(re.fullmatch(DISPLAY, word), "use /dispatch-show GROUP")
     else:
         require(groups.SELECTOR.fullmatch(word), "use /dispatch-approve GROUP-all or GROUP-N,M")
     require(record.get("command_source") in ("projectSettings", "userSettings")
@@ -122,7 +141,13 @@ def hook():
         elif word:
             result = approve(connect(), record["session_id"], word, record["prompt_id"])
         elif command:
-            result = dict(decision="block", reason=answer(connect(), record["session_id"], command))
+            response = answer(connect(), record["session_id"], command)
+            if command[0] == "close":
+                result = dict(systemMessage=response, hookSpecificOutput=dict(
+                    hookEventName="UserPromptSubmit",
+                    additionalContext=response + " Confirm this in one sentence. Do not schedule any work."))
+            else:
+                result = dict(decision="block", reason=response)
         else:
             return 0
     except Problem as exc:
