@@ -1,0 +1,115 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2aeb8-a925-76b2-9921-6ad7305b0e8e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "There are a lot of agents running right now and I am having trouble keeping track of work, so we are running out of assignments. Can you do a detailed analysis for me on current + upcoming work for al",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T19:42:10.016Z",
+  "ended": "2026-12-26T22:00:48.639Z",
+  "duration_seconds": 94719,
+  "stats": {
+    "turns": 7,
+    "api_calls": 249,
+    "tool_calls": 441,
+    "tool_errors": 3,
+    "compactions": 2,
+    "peak_context_tokens": 268857,
+    "usage": {
+      "input_tokens": 1079552,
+      "output_tokens": 109228,
+      "cache_read_input_tokens": 35784772,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 239,
+    "Bash": 201,
+    "send_message_to_user_async": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T19:42:10.016Z",
+      "ended": "2026-12-26T00:28:34.383Z",
+      "turns": 2,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 492744,
+        "output_tokens": 42077,
+        "cache_read_input_tokens": 14735732,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 256283
+    },
+    {
+      "index": 1,
+      "started": "2026-12-26T00:28:34.400Z",
+      "ended": "2026-12-26T20:46:52.106Z",
+      "turns": 3,
+      "api_calls": 132,
+      "usage": {
+        "input_tokens": 517890,
+        "output_tokens": 60929,
+        "cache_read_input_tokens": 20012271,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 268857
+    },
+    {
+      "index": 2,
+      "started": "2026-12-26T20:46:52.117Z",
+      "ended": "2026-12-26T22:00:48.639Z",
+      "turns": 2,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 68918,
+        "output_tokens": 6222,
+        "cache_read_input_tokens": 1036769,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 79822
+    }
+  ],
+  "log": {
+    "sha256": "c4cc974a42c430abc05007e9dea5821ef93227834f10e46a444927e50d65738d",
+    "bytes": 4885030,
+    "lines": 1909,
+    "gzip_bytes": null,
+    "cutId": "fd8cba1a1f6e9200dad4d2944b753c3bca1267e735244ce2991024a4a381c906",
+    "generation": 1,
+    "stream": "01a2aeb8-a925-76b2-9921-6ad7305b0e8e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "svzwvwxmsrnvnkvswqlwsykzqpyyrwoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release portion 0 of the older proofs",
+      "body": "VF-055, at the user's word: rows 197, 312 and 313 of older-example-proofs. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c4cc974a42c430abc05007e9dea5821ef93227834f10e46a444927e50d65738d"
+    }
+  ],
+  "logs": {
+    "c4cc974a42c430abc05007e9dea5821ef93227834f10e46a444927e50d65738d": {
+      "url": null,
+      "bytes": 4885030,
+      "lines": 1909,
+      "gzip_bytes": null,
+      "cutId": "fd8cba1a1f6e9200dad4d2944b753c3bca1267e735244ce2991024a4a381c906",
+      "stream": "01a2aeb8-a925-76b2-9921-6ad7305b0e8e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
