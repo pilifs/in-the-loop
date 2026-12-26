@@ -1920,6 +1920,11 @@ The checks for area imports, queue and credential ownership, and workflow replay
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. A test that hasn't run three times yet also runs, and so does one whose own text changed.
 
+Three slow times can all come from the same busy hours, and a test that is left out gets no new one. So each quick run also has
+one second for such tests, picked at random from those that the change reaches, and names them: `usually left out, now measured
+again`. One quick time brings a test back. A test whose least time is over a second never fits and waits for `--slow`. If one of
+them fails, treat it like any other failure. `--dry-run` picks anew, so it can name others than the run after it.
+
 A long test file is divided, so that the others don't wait for it: if it takes more than its fair share of the run (the time of
 all files by the number of processes, and at least 10 seconds), groups of its tests run side by side, each in a process of its
 own. The file still has one result and one log. A repeat runs only the cases that failed, in one process. So no test can rely on an earlier one of its file. A

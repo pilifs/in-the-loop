@@ -1712,9 +1712,11 @@ def run_tier(
     known = quick_tests.times() if here else {}
     reached = runs
     if tier == "default" and part and not slow:
-        runs, left = quick_tests.only(runs, doc, changed or (), parents, Path(root), known)
+        runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known)
         if left:
             print(f"  {left} tests that take over {quick_tests.LIMIT} s are left {'out' if files else 'for --slow'}")
+        if again:
+            print("  usually left out, now measured again: " + ", ".join(again))
     # The replays run beside the tests, or for a change of theirs alone.
     guards = linked_guards(Path(root).resolve(), changed, doc, reached, runs, replay_selected and bool(runs or replay_only)) if changed else None
     if part:

@@ -1,6 +1,7 @@
 {
   "id": "esc-c31b58c80e764430acb5762472fd30e8",
   "date": "2026-12-26",
+  "strategy": "quick-selection",
   "classification": "escape",
   "stage": "review",
   "component": "Quick test selection",
@@ -23,8 +24,23 @@
   "miss": "missing scenario",
   "whyMissed": "The three samples guard against one slow start. All three can come from the same busy hours.",
   "lesson": "Check which guards a later commit will run, not only that they ran in the commit that changed them.",
-  "gap": "Recorded only. This round changes no product behavior, so no guard exists yet.",
-  "owner": "Test selection maintainer",
-  "next": "Decide whether a test left out gets a new time now and then, or whether the import share counts at all.",
-  "settledBy": "A quick test with three samples from a busy host returns to the quick run without a change to its text."
+  "next": "Look at the line \"usually left out, now measured again\" in a few quick runs. A test whose least time is over a second still waits for --slow.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out",
+      "strategy": "unit",
+      "claim": "A test of 0.03 s whose last three times were 0.48 to 0.61 s returns to the quick run by itself and stays there.",
+      "control": "A test of 5 s never runs, a test that is gone takes no room, and what is measured again in one run takes at most a second by its recorded times.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "At a9502fa5cfe7 the quick test is still left out after 30 quick runs.",
+    "fixed": "With one second for tests left out it runs in more than half of the 30 runs and is in the last one.",
+    "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
+  }
 }

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T01:52:29.647Z",
-  "duration_seconds": 237343,
+  "ended": "2026-12-26T15:56:54.195Z",
+  "duration_seconds": 288008,
   "stats": {
-    "turns": 84,
-    "api_calls": 1512,
-    "tool_calls": 2052,
-    "tool_errors": 35,
-    "compactions": 15,
+    "turns": 85,
+    "api_calls": 1552,
+    "tool_calls": 2104,
+    "tool_errors": 36,
+    "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3182,
-      "output_tokens": 2365634,
-      "cache_read_input_tokens": 482963593,
-      "cache_creation_input_tokens": 8305231
+      "input_tokens": 3264,
+      "output_tokens": 2427561,
+      "cache_read_input_tokens": 489094921,
+      "cache_creation_input_tokens": 8519043
     }
   },
   "tools": {
-    "Bash": 2010,
+    "Bash": 2062,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -269,14 +269,28 @@
         "cache_creation_input_tokens": 348634
       },
       "peak_context_tokens": 370810
+    },
+    {
+      "index": 16,
+      "started": "2026-12-26T02:47:28.900Z",
+      "ended": "2026-12-26T15:56:54.195Z",
+      "turns": 1,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 82,
+        "output_tokens": 61927,
+        "cache_read_input_tokens": 6131328,
+        "cache_creation_input_tokens": 213812
+      },
+      "peak_context_tokens": 235691
     }
   ],
   "log": {
-    "sha256": "dfadb5ed080ecc823bf8dc2f062ef4c18782e6d38200e3c97cb8a1e89bc5753b",
-    "bytes": 18090354,
-    "lines": 16272,
+    "sha256": "e3510f5ce443481eb82b7cc0e18e4af2c61e0c53da7bba4cf112d54a9198023a",
+    "bytes": 18567976,
+    "lines": 16694,
     "gzip_bytes": null,
-    "cutId": "33a165a3096a4226bdf1680e10d2bc1b6303cc618ea93d1106a5dd654f7df57f",
+    "cutId": "2b85b349309b74b7aee9acfcd96e10e8a7b54e1d347bda114d01b608365e617f",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1553,6 +1567,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "dfadb5ed080ecc823bf8dc2f062ef4c18782e6d38200e3c97cb8a1e89bc5753b"
+    },
+    {
+      "change_id": "tsnvmzlukvyztrmmzqqrzorlkoyrpkxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure tests again that a busy machine put out of the quick run",
+      "body": "The quick run leaves a test out when its last three times are all over 0.2 seconds, and a test left out got no new time. Three slow starts in the same busy hours therefore kept a quick test out until its text changed (esc-c31b58c80e76, found in round mat-4). Of 1,602 tests left out on 26 December, 336 had once taken at most 0.2 seconds.\n\nEach quick run now has one second for such tests, drawn at random from those the change reaches and counted by their least recorded time. One quick time brings a test back, and a test of over a second never fits. The run names the tests it drew.\n\nThe new test fails on the old code after 30 runs and notices seven deliberate faults. The same large change took 14.2 seconds with the second and 14.9 without it, medians of 13 runs each in turns. Quick tests: 234 of 235 files pass. The one failure, test_a_log_closes_while_the_writer_is_measuring_the_session, is on the line already and has its correction in 1f7c4bbdfeaf. Slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e3510f5ce443481eb82b7cc0e18e4af2c61e0c53da7bba4cf112d54a9198023a"
     }
   ],
   "logs": {
@@ -2822,6 +2844,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e3510f5ce443481eb82b7cc0e18e4af2c61e0c53da7bba4cf112d54a9198023a": {
+      "url": null,
+      "bytes": 18567976,
+      "lines": 16694,
+      "gzip_bytes": null,
+      "cutId": "2b85b349309b74b7aee9acfcd96e10e8a7b54e1d347bda114d01b608365e617f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

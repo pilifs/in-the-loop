@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import random
 import sys
 import tempfile
 import textwrap
@@ -32,13 +33,13 @@ class QuickTests(unittest.TestCase):
 
     def only(self, known, changed=(), shown=PARENT):
         files = sorted({*known, "tools/test_new.py", "llm-dlc/tools/test_architecture.py"})
-        inventory = {"python": [{"file": file, "name": name} for file in files for name in known.get(file, ["T.test"])]}
+        inventory = {"python": [{"file": file, "name": name} for file in files for name in known.get(file, ["T.test"]) if name != "T.test_gone"]}
         with mock.patch.object(quick_tests.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=shown)):
-            kept, left = quick_tests.only([("cargo test", [], {}, None), *((file, [], {}, None) for file in files)], inventory, changed, ["parent"], self.root, known)
+            kept, left, self.again = quick_tests.only([("cargo test", [], {}, None), *((file, [], {}, None) for file in files)], inventory, changed, ["parent"], self.root, known)
         return {label: env.get("ITL_TESTS_LEFT_OUT", "").split() for label, _, env, _ in kept}, left
 
     def test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started(self):
-        kept, left = self.only({"tools/test_some.py": {"T.test_a": [0.1], "T.test_b": [3.0, 0.9, 0.8]}, "tools/test_slow.py": {"T.test_c": [2.0] * 3},
+        kept, left = self.only({"tools/test_some.py": {"T.test_a": [0.1], "T.test_b": [3.0, 1.9, 1.8]}, "tools/test_slow.py": {"T.test_c": [2.0] * 3},
                                 "tools/test_busy.py": {"T.test_d": [0.05, 4.0, 4.0]}, "llm-dlc/tools/test_architecture.py": {"T.test_e": [1.7] * 3},
                                 "tools/test_twice.py": {"T.test_g": [9.0, 9.0]}, "factory/test_borders.py": {"T.test_f": [0.3] * 3}})
         self.assertEqual(kept, {"cargo test": [], "tools/test_some.py": ["T.test_b"], "tools/test_busy.py": [],  # it was quick once: the computer was busy
@@ -50,6 +51,30 @@ class QuickTests(unittest.TestCase):
             "T.test_valid": [0.4], "T.test_mixed": [0.7, "bad"], "T.test_empty": [],
             "T.test_negative": [-7], "T.test_infinite": [float("inf")], "T.test_bool": [True]}}))
         self.assertEqual(quick_tests.times(cache), {"tools/test_some.py": {"T.test_valid": [0.4]}})
+
+    # guards: esc-c31b58c80e764430acb5762472fd30e8
+    def test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out(self):
+        self.addCleanup(random.setstate, random.getstate())
+        random.seed(1)
+        file, times, runs, ran = "tools/test_some.py", self.root / "times.json", 30, Counter()
+        takes = {"T.test_quick": 0.03, "T.test_medium": 0.7, "T.test_other": 0.8, "T.test_slow": 5.0}  # by themselves
+        times.write_text(json.dumps({file: {**{test: [seconds] * 3 for test, seconds in takes.items()}, "T.test_quick": [0.565, 0.611, 0.48],
+                                            "T.test_gone": [0.21] * 3}}))
+        for _ in range(runs):
+            known = quick_tests.times(times)
+            left = self.only(known)[0].get(file, known[file])
+            started = [test for test in takes if test not in left]
+            self.assertIn("T.test_gone", left)  # the second is for tests that exist
+            self.assertCountEqual(self.again, [f"{file}::{test}" for test in started if min(known[file][test]) > quick_tests.LIMIT])
+            self.assertLessEqual(sum(min(known[file][test]) for test in started if min(known[file][test]) > quick_tests.LIMIT), 1)
+            quick_tests.save([{"target": file, "leftOut": True, "setup": {},
+                               "cases": [{"name": f"m.{test}", "status": "passed", "seconds": takes[test]} for test in started]}], times)
+            ran.update(started)
+        self.assertNotIn("T.test_quick", left)
+        self.assertGreater(ran["T.test_quick"], runs / 2)  # one new time is enough
+        self.assertEqual(ran["T.test_slow"], 0)
+        for test in ("T.test_medium", "T.test_other"):  # they take turns, as the second they share has room for one
+            self.assertTrue(0 < ran[test] < runs, ran)
 
     def test_a_test_whose_own_text_changed_runs_however_slow_and_comments_do_not_count(self):
         (self.root / "tools").mkdir()
