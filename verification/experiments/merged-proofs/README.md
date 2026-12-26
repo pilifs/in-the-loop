@@ -15,12 +15,52 @@ Use the full command after both portions. Keep the report in a fresh private fil
 the checkout. It can include witnesses, reasons and native statistics. Only counts and
 the disposition go to the terminal.
 
+### When a result is held
+
+Use only the full plan and wait for the operator to confirm that its sole absent
+current receipt is the held result. Append `--on-hold "$HOLD_NUMBER"`. Keep the
+question of which job is absent out of logs and reports. Do not use per-part
+comparisons, publish subtotals or refresh the tables during a hold.
+
+This mode skips the absent job before reading its previous answers. It checks
+every other row, including step checks and the selected random profiles. Missing
+outputs, changed work, malformed receipts and failed jobs still count as errors.
+The terminal reports the disposition and hold number. The private report omits
+the roster and all verdict totals. It lists discrepancies and new combinations
+of proof rules, using the earlier full pass as the expectation for the partial
+review. A previous JVM refutation still stops a contradictory proof. Keep the
+private report out of shared messages. The full second look remains pending.
+Use the ordinary full matrix only when the hold has been settled by the user.
+
 | Exit | Meaning | Action |
 |---|---|---|
 | 3 | Stop, even if other evidence is missing | Notify the user and the merge pair immediately. Keep the evidence private. |
 | 2 | Incomplete comparison | Resolve the missing or inconsistent evidence before interpreting totals. |
 | 1 | Differences, qualifications or proofs to review | Read the individual rows and the separate random comparisons. |
 | 0 | Compared without a flag | Retain the report with its scope and both revisions. |
+
+## Prepare the five manifests
+
+After both campaigns have been published, use [prepare.py](prepare.py) with the
+full source commit named by the operator and one UTC creation time for all five
+batches. Use a fresh label and keep the plan outside the checkout.
+
+```sh
+python3 verification/experiments/merged-proofs/prepare.py \
+  "$SOURCE" "$CREATED" --label "$LABEL" --out "$PRIVATE"
+```
+
+The timestamp has the form `2026-12-26T15:00:00+00:00`. To print one manifest,
+replace `--out "$PRIVATE"` with `--part tables`, `--part random`, `--part months`,
+`--part io` or `--part programs`. The helper only prepares inputs. It needs the
+local writer line, the published develop reference and the reviewed Git objects.
+It checks registrations, templates, case sources, test names and counter fields.
+The arithmetic generator has two reviewed versions. The additional profile in
+the final review is outside the explicit selection.
+
+Keep the saved `plan.json` together with all five inputs. Check test execution and
+the actual checker identities again after collection. New evidence replaces the
+older answers in the current tables, with earlier measurements retained as history.
 
 ## Read the evidence
 

@@ -12,33 +12,39 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-26T01:38:58.570Z",
-  "duration_seconds": 115643,
+  "ended": "2026-12-26T19:08:41.172Z",
+  "duration_seconds": 178625,
   "stats": {
-    "turns": 16,
-    "api_calls": 1353,
-    "tool_calls": 2562,
-    "tool_errors": 25,
+    "turns": 18,
+    "api_calls": 1556,
+    "tool_calls": 2963,
+    "tool_errors": 28,
     "compactions": 4,
     "peak_context_tokens": 550595,
     "usage": {
-      "input_tokens": 2296841,
-      "output_tokens": 474090,
-      "cache_read_input_tokens": 296387001,
+      "input_tokens": 2776590,
+      "output_tokens": 552592,
+      "cache_read_input_tokens": 374762406,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1324,
-    "Bash": 1120,
-    "apply_patch": 107,
-    "wait": 6,
-    "send_message_to_user_async": 4,
-    "request_user_input_async": 1
+    "exec": 1514,
+    "Bash": 1314,
+    "apply_patch": 112,
+    "send_message_to_user_async": 8,
+    "wait": 7,
+    "sleep": 6,
+    "request_user_input_async": 2
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/ask-1/prepare.py",
     "~/.cache/in-the-loop/reports/ask-1/validate.py",
+    "~/.cache/in-the-loop/reports/ask-2/draft/README.md",
+    "~/.cache/in-the-loop/reports/ask-2/draft/compare.py",
+    "~/.cache/in-the-loop/reports/ask-2/draft/proof_evidence.py",
+    "~/.cache/in-the-loop/reports/ask-2/draft/test_held.py",
+    "~/.cache/in-the-loop/reports/ask-2/months-repair/prepare.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/job_copies_until_itl.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/pipeline.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/repository_cleanup.py",
@@ -161,24 +167,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:41:27.134Z",
-      "ended": "2026-12-26T01:38:58.570Z",
-      "turns": 2,
-      "api_calls": 208,
+      "ended": "2026-12-26T19:08:41.172Z",
+      "turns": 4,
+      "api_calls": 411,
       "usage": {
-        "input_tokens": 283682,
-        "output_tokens": 71388,
-        "cache_read_input_tokens": 34231262,
+        "input_tokens": 763431,
+        "output_tokens": 149890,
+        "cache_read_input_tokens": 112606667,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 286710
+      "peak_context_tokens": 471954
     }
   ],
   "log": {
-    "sha256": "6f713bb1549aaaee2fca89505cabf7a76dbc106d15606bbe388b67aeba8bcf04",
-    "bytes": 14489707,
-    "lines": 10819,
+    "sha256": "339523255136d04298da865079a91ff22422b10fa8a640c2a00faef5f28e7b82",
+    "bytes": 16090328,
+    "lines": 12374,
     "gzip_bytes": null,
-    "cutId": "dc7960e9f2a531f96c40d17970070d02f54727220090dac6133d519eb0cae6a6",
+    "cutId": "ccf1afc3716d448b4c943df0472c9a024aa9af23f8c4284ac97ce5126518bb0a",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -463,6 +469,14 @@
       "summary": "Test job recovery across runner and keeper restarts",
       "body": "Follow an interrupted attempt through release, replacement, staging and collection in disposable directories. Check that the keeper still requests a commit for an unadmitted receipt, that a remote result prevents duplicate work and that invalid job files leave their sibling eligible.\n\nLink the existing stop-reason demonstration and add a synthetic keeper replay. Record two pre-existing gaps involving reused process numbers and unreadable staging directories. Production code stays unchanged.\n\nThe quick selection passed 231 tests and matched 210 saved cases. Guide links and test registration passed. No live jobs or slower tests ran.",
       "log_sha256": "6f713bb1549aaaee2fca89505cabf7a76dbc106d15606bbe388b67aeba8bcf04"
+    },
+    {
+      "change_id": "wtqtvtvppwnyuruwmrkwsoyxypwxyzyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check measurement outputs and withhold partial proof totals",
+      "body": "Keep a measurement part unchanged when assigning the run label. The original months command changed both and no longer wrote the folder it promised. Check commands, row names and outputs together. Preserve the failed command as a replay and test all planned destinations in memory.\n\nAllow an operator-confirmed hold to leave the comparison open. Distinguish an absent receipt from a failed job or missing outputs. Report exceptions without a partial roster and keep contradictions visible even if the report cannot be saved.\n\nThe quick checks passed 211 tests and matched 214 replays, including both guards of the manifest error. No slower checks, checker executions or queue operations were started.",
+      "log_sha256": "339523255136d04298da865079a91ff22422b10fa8a640c2a00faef5f28e7b82"
     }
   ],
   "logs": {
@@ -733,6 +747,15 @@
       "lines": 10819,
       "gzip_bytes": null,
       "cutId": "dc7960e9f2a531f96c40d17970070d02f54727220090dac6133d519eb0cae6a6",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "339523255136d04298da865079a91ff22422b10fa8a640c2a00faef5f28e7b82": {
+      "url": null,
+      "bytes": 16090328,
+      "lines": 12374,
+      "gzip_bytes": null,
+      "cutId": "ccf1afc3716d448b4c943df0472c9a024aa9af23f8c4284ac97ce5126518bb0a",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

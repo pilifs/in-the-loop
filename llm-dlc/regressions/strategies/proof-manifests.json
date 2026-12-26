@@ -1,0 +1,36 @@
+{
+  "id": "proof-manifests",
+  "behavior": "Does a relabelled measurement still write its declared output?",
+  "paths": ["verification/experiments/merged-proofs/prepare.py", "verification/measurement_commands.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Only the positional run label changes in the first months command.",
+      "tests": ["replay:proof-manifests:20261226-155039-ask-merged-months-a5-months-57ccda79"],
+      "rule": "verification/measurement_commands.py::relabel_table",
+      "origin": "observed",
+      "expected": "The registered row is A5-months and the issued output ends in A5-months. The part must keep its original name."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The same recipe emits the registered months part and separate plain and step-checked table runs.",
+      "tests": ["verification/experiments/merged-proofs/test_prepare.py::ManifestOutputs.test_relabelling_keeps_the_months_part_and_both_table_destinations"],
+      "reason": "Replaying the isolated label operation cannot show whether the recipe calls it or keeps both output paths.",
+      "alternative": "replay:proof-manifests:20261226-155039-ask-merged-months-a5-months-57ccda79"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Each expanded job is checked once against its row before the plan is returned.",
+      "tests": ["verification/experiments/merged-proofs/test_prepare.py::ManifestOutputs.test_every_expanded_job_is_checked_before_the_plan_is_returned"],
+      "reason": "The manifest enumeration supplies an independent set of 76 row keys. Checking this set alone cannot detect an ineffective validation.",
+      "alternative": "verification/experiments/merged-proofs/test_prepare.py::ManifestOutputs.test_a_command_and_its_promised_folder_must_both_agree_with_the_row"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A mismatched command, promise or row is refused even if the other two agree.",
+      "tests": ["verification/experiments/merged-proofs/test_prepare.py::ManifestOutputs.test_a_command_and_its_promised_folder_must_both_agree_with_the_row"],
+      "reason": "The expected paths follow the documented label and part rules. One recorded months command omits explicit random output paths and stateful case arguments.",
+      "alternative": "replay:proof-manifests:20261226-155039-ask-merged-months-a5-months-57ccda79"
+    }
+  ]
+}
