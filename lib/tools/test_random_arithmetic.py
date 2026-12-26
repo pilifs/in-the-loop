@@ -28,12 +28,21 @@ class Methods(unittest.TestCase):
             self.assertNotEqual(one, other, profile)
 
     def test_every_pair_of_values_can_be_tried(self):
-        for profile in arithmetic.PROFILES:
+        for profile in set(arithmetic.PROFILES) - {"whole"}:
             for method in arithmetic.methods(profile, 3, 200):
                 (a0, a1), (b0, b1) = method.ranges
                 self.assertLess((a1 - a0 + 1) * (b1 - b0 + 1), 10_000_000, profile)
                 for kind, (low, high) in zip(method.kinds, method.ranges):
                     self.assertTrue(-arithmetic.END[kind] <= low <= high < arithmetic.END[kind], (profile, kind, low, high))
+
+    def test_whole_leaves_out_no_value_and_runs_at_a_few(self):
+        for method in arithmetic.methods("whole", 1, 60):
+            for name, kind, (low, high) in zip("ab", method.kinds, method.ranges):
+                self.assertEqual((low, high), (-arithmetic.END[kind], arithmetic.END[kind] - 1))
+                self.assertIn(f"{name} >= {arithmetic.literal(low, kind)} && {name} <= {arithmetic.literal(high, kind)}", method.guard())
+            self.assertEqual(len(method.inputs), 3)
+            self.assertTrue(all(low <= n <= high for pair in method.inputs for n, (low, high) in zip(pair, method.ranges)), method.inputs)
+            self.assertIn(f"at({method.number}, (a, b) -> Arithmetic.f{method.number}(", method.trial())
 
     def test_the_guard_of_an_array_admits_as_many_as_the_jvm_tries(self):
         for method in arithmetic.methods("inputs", 1, 50):
@@ -89,6 +98,13 @@ class Claims(unittest.TestCase):
         asked = [(claim, true) for _, claim, true in arithmetic.claims(method, "5 1 7 -3 9 0 3 0 1 0 2 0 0")]
         self.assertEqual(asked[4:], [("result >= (-3)", True), ("result <= 9", True), ("(result & 7) != 3", False), ("(result & 7) != 0", True)])
 
+    def test_a_claim_about_the_whole_range_names_the_input_that_decides_it(self):
+        method = arithmetic.methods("whole", 1, 1)[0]
+        method.kind, method.kinds, method.inputs = "int", ["long", "int"], [(-1, 7), (-2**63, 0)]
+        self.assertEqual([(claim, true) for _, claim, true in arithmetic.claims(method, "12 -3")], [
+            ("a != (-1L) || b != 7 || result != 12", False), ("a != (-1L) || b != 7 || result == 12", True),
+            ("a != (-9223372036854775808L) || b != 0 || result != (-3)", False), ("a != (-9223372036854775808L) || b != 0 || result == (-3)", True)])
+
     def test_only_a_decided_answer_can_be_wrong(self):
         for verdict, true, wrong in [("verified", True, False), ("verified", False, True), ("violation", True, True), ("violation", False, False),
                                      ("unverifiable", True, False), ("unverifiable", False, False)]:
@@ -101,15 +117,20 @@ class Claims(unittest.TestCase):
 
 
 class Comparison(unittest.TestCase):
-    def compared(self, *options):
+    def compared(self, *options, profile="ends"):
         with tempfile.TemporaryDirectory() as folder:
             checker, out = Path(folder) / "checker", Path(folder) / "out"
             checker.write_text(PROVES_ALL)
             checker.chmod(0o755)
-            run = subprocess.run([sys.executable, arithmetic.__file__, "--checker", checker, "--profile", "ends", *options, "--out", out],
+            run = subprocess.run([sys.executable, arithmetic.__file__, "--checker", checker, "--profile", profile, *options, "--out", out],
                                  capture_output=True, text=True)
             self.assertEqual(run.returncode, 1, run.stderr)
             return json.loads((out / "summary.json").read_text()), run.stdout
+
+    def test_whole_is_refused_a_second_version(self):
+        with mock.patch("sys.stderr"), self.assertRaises(SystemExit) as stopped:
+            arithmetic.main(["--checker", "checker", "--java-home", "jdk", "--profile", "whole", "--pairs"])
+        self.assertEqual(stopped.exception.code, 2)
 
     @cost("tool")
     def test_two_versions_that_differ_are_told_from_two_that_agree(self):
@@ -131,6 +152,12 @@ class Comparison(unittest.TestCase):
         self.assertGreaterEqual(len(summary["wrong"]), 4)
         self.assertTrue(all(not one["true"] and one["method"].startswith("    static ") for one in summary["wrong"]))
         self.assertIn("WRONG: verified for a false claim", said)
+
+    @cost("tool")
+    def test_a_checker_that_proves_everything_is_wrong_at_every_input_the_jvm_ran(self):
+        summary, _ = self.compared("--methods", "4", profile="whole")
+        self.assertEqual(summary["rows"][0]["answers"], {"another result there: verified": 12, "its result there: verified": 12})
+        self.assertTrue(len(summary["wrong"]) == 12 and all(not one["true"] and " || result != " in one["claim"] for one in summary["wrong"]))
 
 
 if __name__ == "__main__":

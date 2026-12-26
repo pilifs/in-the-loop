@@ -1,0 +1,64 @@
+{
+  "id": "esc-6efc07226d954776a818d923a46a6810",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "checker arithmetic",
+  "paths": [
+    "lib/src/bmc/bits.rs"
+  ],
+  "head": "d7b0da80f5603fa425d7c824d55fd655353a377c",
+  "originalRun": "proof-01-arithmetic",
+  "detectingRun": "proof-01-arithmetic-review",
+  "brief": "proof-01-arithmetic",
+  "symptom": "Half of a product of a sum of four longs and the least long was proved to be -2^62 only where the sum leaves 1 by 4.",
+  "expected": "A sum of 3 refutes the claim.",
+  "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found",
+  "invariant": "A number that the checker computes for itself is exact, or the rule that needs it is not used.",
+  "cause": "A number of the checker's own wrapped",
+  "miss": "missing scenario",
+  "whyMissed": "Four products of 2^126 add up to 2^128, where the bound on the sum wrapped to zero. No test and no random method had four such terms.",
+  "lesson": "Size a circuit with checked arithmetic, and test it with the most terms of the largest size.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::bits::tests::a_sum_can_need_more_than_twice_the_width_of_a_long",
+      "strategy": "unit",
+      "claim": "The check whether a sum wraps is right for four products of two least longs.",
+      "control": "A sum that fits a long is still said to.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+      }
+    },
+    {
+      "selector": "lib/tests/arithmetic.rs::a_claim_about_many_longs_is_refuted_where_it_is_wrong",
+      "strategy": "tool",
+      "claim": "The claim about four longs is refuted where the sum leaves 3.",
+      "control": "The claim that holds for every sum is proved.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": {
+      "oneInFour": "verified",
+      "oddAlone": "unverifiable"
+    },
+    "fixed": {
+      "oneInFour": "refuted",
+      "oddAlone": "verified"
+    },
+    "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+  },
+  "improvement": {
+    "cause": "The checker computes offsets, widths and counts in numbers of a fixed width, and a release build wraps them silently.",
+    "change": "Build releases with overflow-checks = true, so that a check ends where such a number wraps.",
+    "example": "The width of a sum and the count of choices both stop such a build. 186 registered rows take 846 s with it and 836 s without, and come out the same.",
+    "limit": "An offset that wraps in the words a rule builds does not stop it. The user decides whether to make the change."
+  },
+  "next": "Decide on overflow checks in the release build.",
+  "fix": "2188423a4897ffddc3b6f3c06be73e49a18a0bae"
+}

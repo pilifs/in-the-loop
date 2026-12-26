@@ -2326,6 +2326,7 @@ mod tests {
 
     /// Four products of two minimum longs add to 2^128. Neither sizing the circuit nor
     /// computing the sum inside it can discard that carry.
+    // guards: esc-6efc07226d954776a818d923a46a6810
     #[test]
     fn a_sum_can_need_more_than_twice_the_width_of_a_long() {
         let mut b = Blaster::new();

@@ -36,6 +36,12 @@ The profiles choose what the methods look like:
     collections maps, sets and lists of boxed numbers, enums, nested arrays and recursion
     inputs      an array or a String as the first input, of every length up to three and with every content from a few values
     loops       loops that go round more often than they are unwound, which the checker closes with an invariant
+    whole       numbers of any size, taken apart as a clock does or added up and multiplied by the largest factors
+
+The last profile leaves out no value, because some rules are used only for more values than a JVM can try. The JVM runs each
+of its methods at three inputs, near zero, a power of two or an end of the range or anywhere. Each claim is about one of them:
+that the method returns something else there, and that it returns what it does. So a rule that loses inputs shows. It has no
+--pairs, since a few inputs do not show that two versions agree.
 
 With JVMCONTRACT_CHECK_STEPS=1 the checker holds each of its steps to real arithmetic and stops at a wrong one, which
 counts as a wrong answer. It finds more than the answers show.
@@ -59,7 +65,7 @@ import sys
 import tempfile
 import time
 
-PROFILES = ("plain", "wide", "calendar", "years", "ends", "edges", "identities", "paths", "divisors", "zeros", "library", "arrays", "floats", "objects", "strings", "collections", "inputs", "loops")
+PROFILES = ("plain", "wide", "calendar", "years", "ends", "edges", "identities", "paths", "divisors", "zeros", "library", "arrays", "floats", "objects", "strings", "collections", "inputs", "loops", "whole")
 SMALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 24, 25, 30, 31, 32, 60, 64, 100, 127, 128]
 LARGE = [255, 256, 365, 366, 400, 719, 1000, 1024, 1440, 1461, 3600, 4096, 7200, 10000, 36524, 36525, 65535, 65536,
          86400, 100000, 146097, 604800, 1000000]
@@ -259,6 +265,16 @@ public class Tried {
         SAID[i] = apart + first;
     }
 
+    /** What a method returns at some pairs. */
+    static void at(int i, Method method, long... pairs) {
+        SAID[i] = "";
+        try {
+            for (int n = 0; n < pairs.length; n += 2) SAID[i] += (n == 0 ? "" : " ") + method.at(pairs[n], pairs[n + 1]);
+        } catch (RuntimeException e) {
+            SAID[i] = "throws";
+        }
+    }
+
     static void tried(int i, long a0, long a1, long b0, long b1, Method method) {
         long[] all = new long[Math.toIntExact((a1 - a0 + 1) * (b1 - b0 + 1))];
         int n = 0;
@@ -314,23 +330,33 @@ class Method:
 
     def __init__(self, number, profile, r):
         self.number, self.profile, self.r, self.given, self.helper = number, profile, r, None, ""
-        self.kinds = [r.choice(["int", "int", "long"]) for _ in "ab"]
-        self.ranges = [self.range(n, kind) for n, kind in zip(self.sizes(), self.kinds)]
+        whole = profile == "whole"
+        self.kinds = [r.choice(["int", "long", "long"] if whole else ["int", "int", "long"]) for _ in "ab"]
+        self.ranges = [(-END[kind], END[kind] - 1) for kind in self.kinds] if whole else [self.range(n, kind) for n, kind in zip(self.sizes(), self.kinds)]
         if profile == "inputs":
             self.give()
         self.names = list(zip("ab", self.kinds))[bool(self.given):]
         self.lines = []
         if profile == "calendar":
             self.take_apart()
-        if profile in ("years", "paths", "divisors", "zeros", "arrays") + PROGRAMS:
+        if profile in ("years", "paths", "divisors", "zeros", "arrays", "whole") + PROGRAMS:
             getattr(self, "over_" + profile)()
-        few = {"calendar": (1, 3), "years": (0, 1), "identities": (0, 2), "paths": (0, 0), "divisors": (0, 0), "zeros": (0, 0), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4), "objects": (0, 2), "strings": (0, 1), "collections": (0, 1), "inputs": (0, 1), "loops": (0, 1)}.get(profile, (2, 7))
+        few = {"calendar": (1, 3), "years": (0, 1), "identities": (0, 2), "paths": (0, 0), "divisors": (0, 0), "zeros": (0, 0), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4), "objects": (0, 2), "strings": (0, 1), "collections": (0, 1), "inputs": (0, 1), "loops": (0, 1), "whole": (0, 1)}.get(profile, (2, 7))
         for i in range(r.randint(*few)):
             self.assign(f"v{i}")
         self.kind = r.choice(["int", "long"])
-        self.result = self.identity() if profile == "identities" else self.all() if profile in ("years", "paths", "divisors", "zeros") + PROGRAMS else self.last()
+        self.result = self.identity() if profile == "identities" else self.all() if profile in ("years", "paths", "divisors", "zeros", "whole") + PROGRAMS else self.last()
+
+        self.inputs = [tuple(self.anywhere(kind) for kind in self.kinds) for _ in range(3)] if whole else []
 
     # The inputs
+
+    def anywhere(self, kind):
+        """A number of any size, most of them where a rule may be off by one or run out of bits."""
+        r, end = self.r, END[kind]
+        n = r.choice([r.choice([0, 1, -1, 2]), r.choice([-end, 1 - end, end - 2, end - 1]), r.choice([-1, 1]) * (end - r.choice(SMALL + LARGE + HUGE)),
+                      r.choice([-1, 1]) * (1 << r.randrange(end.bit_length() - 1)) + r.choice([-1, 0, 1]), r.choice([-1, 1]) * r.getrandbits(r.randint(1, end.bit_length() - 1)), r.randrange(-end, end)])
+        return max(-end, min(n, end - 1))
 
     def sizes(self):
         r = self.r
@@ -367,7 +393,7 @@ class Method:
         r = self.r
         if self.profile in ("wide", "calendar", "years") and r.random() < .55:
             return r.choice([1, 1, -1]) * r.choice(CALENDAR)
-        if self.profile == "edges" and r.random() < .35:
+        if self.profile in ("edges", "whole") and r.random() < .35:
             return r.choice([-1, 1]) * (r.choice([END[kind], END[kind], END[kind] // 2, 2**31]) - r.choice([0, 1, 2, 7, 400, 70_000]))
         n = r.choice(r.choices([SMALL, LARGE, HUGE], [60, 33, 7])[0])
         n = min(n + (r.choice([-1, 1]) if r.random() < .1 else 0), 2**31 - 1)
@@ -845,6 +871,32 @@ class Method:
             self.lines.append(f"if (m {r.choice(['>', '<', '=='])} {n(r.choice([0, 9, 10, 11, 1]))}) y{r.choice(['++', '--'])};")
         self.names += [(name, kind) for name in "zyqm"]
 
+    def over_whole(self):
+        """Units and cycles of a number that may have an offset, often one near an end of the range, and sums that no long can hold."""
+        r, kind = self.r, self.r.choice(["int", "long", "long", "long"])
+        n, end, some = lambda value: literal(value, kind), END[kind], lambda: r.choice(SMALL + LARGE)  # noqa: E731
+        far = lambda: r.choice([-1, 1]) * r.choice([end - r.choice([0, 1, 7, 1000]), end // some(), r.getrandbits(r.randint(1, end.bit_length() - 1)), some()])  # noqa: E731
+        a, b = (name if of == kind else f"({kind}) {name}" for name, of in self.names)
+        unit, d, small, down = some(), some(), some(), r.random() < .7
+        over = lambda x, y: f"Math.floorDiv({x}, {n(y)})" if down else f"{x} / {n(y)}"  # noqa: E731
+        left = lambda x, y: r.choice([f"Math.floorMod({x}, {n(y)})" if down else f"{x} % {n(y)}", f"{x} - {over(x, y)} * {n(y)}"])  # noqa: E731
+        z = a + r.choice(["", "", f" + {n(some())}", f" + {n(far())}"])
+        if r.random() < .4:
+            z = f"{a} * {n(r.choice([1, -1, 2, unit, far()]))} + {b} * {n(r.choice([0, 1, -1, unit, far()]))} + {n(r.choice([0, far()]))}"
+        self.lines += [f"{kind} z = {z};", f"{kind} y = {over('z', unit)};", f"{kind} q = {left(r.choice('yyyz'), d)};",
+                       f"{kind} m = {r.choice([over('q', small), left('q', small), over('y', d), 'z - y'])} + {n(r.choice([0, 0, far()]))};"]
+        self.names += [(name, kind) for name in "zyqm"]
+        if r.random() < .5:
+            # The sum of four products of the least long with any other needs more than 128 bits.
+            box = {"int": "Integer", "long": "Long"}[kind]
+            words = [a, b, f"{a} * {b}", f"({a} & {b})", f"{box}.reverse({a})", f"{box}.reverseBytes({b})", "y"]
+            factor, by = r.choice([-end, -end, end // 2, far()]), r.choice([r.choice([2, 4, 8, 64]), some()])
+            self.lines.append(f"{kind} w = ({' + '.join(r.sample(words, r.choice([1, 2, 3, 4, 4, 4, 5])))}) * {n(factor)} {r.choice('//%')} {n(by)};")
+            self.names.append(("w", kind))
+        if r.random() < .3:
+            self.lines.append(f"int s = {r.choice(['z', 'y', 'm', a])} {r.choice(['<', '<=', '==', '!='])} {r.choice(['m', 'q', b, 'z + ' + n(far())])} ? 1 : 0;")
+            self.names.append(("s", "int"))
+
     def over_years(self):
         """What a count up to one year and up to another near it are apart, which is small and depends on what the year leaves."""
         r, kind = self.r, self.r.choice(["int", "long", "long"])
@@ -958,6 +1010,9 @@ class Method:
 
     def trial(self, classes=("Arithmetic",)):
         (k, l), ends = self.kinds, ", ".join(literal(n, "long") for limits in self.ranges for n in limits)
+        if self.inputs:
+            at = ", ".join(literal(n, "long") for pair in self.inputs for n in pair)
+            return f"        all.add(pool.submit(() -> at({self.number}, (a, b) -> {classes[0]}.f{self.number}(({k}) a, ({l}) b), {at})));\n"
         first = f"{self.given[0]}Of(cells(a, {literal(self.given[1], 'long')}, {self.given[2]}))" if self.given else f"({k}) a"
         calls = ", ".join(f"(a, b) -> {name}.f{self.number}({first}, ({l}) b)" for name in classes)
         return f"        all.add(pool.submit(() -> {'compared' if len(classes) > 1 else 'tried'}({self.number}, {ends}, {calls})));\n"
@@ -978,8 +1033,12 @@ def methods(profile, seed, count):
 
 def claims(method, said):
     """The claims about a method for which the JVM gave these numbers, and whether each is true."""
-    rare, _, absent, least, greatest, *ends = map(int, said.split())
     n = lambda value: literal(value, method.kind)  # noqa: E731
+    if method.inputs:
+        at = [" || ".join(f"{name} != {literal(value, kind)}" for name, kind, value in zip("ab", method.kinds, pair)) for pair in method.inputs]
+        return [claim for where, result in zip(at, map(int, said.split())) for claim in
+                [("another result there", f"{where} || result != {n(result)}", False), ("its result there", f"{where} || result == {n(result)}", True)]]
+    rare, _, absent, least, greatest, *ends = map(int, said.split())
     found = [("never its rarest", f"result != {n(rare)}", False),
              ("between its ends", f"result >= {n(least)} && result <= {n(greatest)}", True)]
     if -END[method.kind] <= absent < END[method.kind] and absent > rare:
@@ -1111,8 +1170,10 @@ def main(argv=None):
     home = args.java_home or os.environ.get("JAVA_HOME") or (javac := shutil.which("javac")) and Path(javac).resolve().parents[1]
     if not args.checker or not home:
         parser.error("name the checker and a JDK")
+    if args.pairs and "whole" in (args.profile or []):
+        parser.error("the profile whole has no pairs: a few inputs do not show that two versions agree")
     rows, wrong, reasons = [], [], collections.Counter()
-    for profile in args.profile or PROFILES:
+    for profile in args.profile or [name for name in PROFILES if not (args.pairs and name == "whole")]:
         for seed in args.seeds:
             row, found = compare(args.checker, home, profile, seed, args.methods, args.seconds, args.jobs, args.pairs, args.unwind)
             rows.append(row)

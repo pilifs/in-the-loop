@@ -7,6 +7,7 @@ import measure
 
 
 class JacksonReplay(unittest.TestCase):
+    # guards: esc-7fcee0dc83ab4bad864cd72830d8ec7f
     def test_a_witness_has_to_refute_the_claim_that_was_asked(self):
         case = json.loads((measure.HERE / "registration.json").read_text())["cases"]["A2"]
         checks = {check["id"]: check for check in case["checks"]}

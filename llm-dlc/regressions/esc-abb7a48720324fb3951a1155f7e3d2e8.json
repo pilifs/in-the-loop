@@ -1,0 +1,36 @@
+{
+  "id": "esc-abb7a48720324fb3951a1155f7e3d2e8",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "checker arithmetic",
+  "paths": [
+    "lib/src/bmc/bits/remainders.rs"
+  ],
+  "head": "d7b0da80f5603fa425d7c824d55fd655353a377c",
+  "originalRun": "proof-01-arithmetic",
+  "detectingRun": "proof-01-arithmetic-review",
+  "brief": "proof-01-arithmetic",
+  "symptom": "What a number leaves by several divisors stopped a build with overflow checks where their common multiple needs more than 128 bits.",
+  "expected": "The step is left out there, as a release build does.",
+  "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#what-the-runs-found-in-our-own-tools",
+  "invariant": "A number that the checker computes for itself is exact, or the rule that needs it is not used.",
+  "cause": "A number of the checker's own wrapped",
+  "miss": "missing scenario",
+  "whyMissed": "The test tried all pairs of divisors up to 40. The product of three divisors near the largest long was not among them.",
+  "lesson": "Check that a result can be represented before computing with it.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::bits::remainders::tests::two_remainders_are_one_by_the_common_multiple",
+      "strategy": "unit",
+      "claim": "A common multiple that does not fit gives no remainder.",
+      "control": "Every pair of divisors up to 40 agrees with counting.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#what-the-runs-found-in-our-own-tools"
+      }
+    }
+  ],
+  "next": "Keep the large divisors when the step changes.",
+  "fix": "2188423a4897ffddc3b6f3c06be73e49a18a0bae"
+}

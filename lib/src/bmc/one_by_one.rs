@@ -208,6 +208,7 @@ mod tests {
     }
 
     /// An overflowing count of choices must never turn a reachable failure into a proof over an empty list.
+    // guards: esc-ad7fcdc605e94105913f46538ff2880d
     #[test]
     fn too_many_choices_leave_the_counterexample_reachable() {
         // With wrapping counts the 128th boolean restarts the list after the first 16. At 175 even the

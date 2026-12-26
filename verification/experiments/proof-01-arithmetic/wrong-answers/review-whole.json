@@ -1,0 +1,196 @@
+{
+ "head": "d7b0da80f560",
+ "note": "A local run, no job. Forty seeds with 40 methods each. All 42 wrong answers are counted, and the first one is kept for each of the 14 methods.",
+ "checker": "eb705a4c974b9869aa21da38164c7fb0ff1f8a12909422bcf577d2350e7eeccc",
+ "settings": {},
+ "java": "JAVA_RUNTIME_VERSION=\"25.0.5+8-LTS\"",
+ "seconds": 2,
+ "unwind": null,
+ "jobs": 5,
+ "rows": [
+  {
+   "profile": "whole",
+   "seeds": "1-40",
+   "methods": 1600,
+   "questions": 9600,
+   "answers": {
+    "another result there: violation": 4745,
+    "its result there: verified": 4765,
+    "another result there: verified": 39,
+    "its result there: unverifiable": 35,
+    "another result there: unverifiable": 16
+   },
+   "wrong": 42
+  }
+ ],
+ "wrong": [
+  {
+   "profile": "whole",
+   "seed": 4,
+   "method": "    static int f22(long a, long b) {\n        long z = a + 9223372036854774808L;\n        long y = Math.floorDiv(z, 366L);\n        long q = Math.floorMod(y, 86400L);\n        long m = Math.floorDiv(q, 7L) + 0L;\n        long w = (Long.reverse(a) + y + Long.reverseBytes(b)) * (-9223372036854775808L) / 1440L;\n        int s = z < m ? 1 : 0;\n        return (int) z * 3 + (int) w * 1000;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 1L || b != 1L || result != 477216347",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "477216347 -1636657276 693383714",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 5,
+   "method": "    static int f35(long a, long b) {\n        long z = a;\n        long y = Math.floorDiv(z, 604800L);\n        long q = y - Math.floorDiv(y, 1000000L) * 1000000L;\n        long m = q - Math.floorDiv(q, 15L) * 15L + 15250284452471L;\n        long w = ((a & b) + a + y + Long.reverse(a)) * (-9223372036854775808L) / 25L;\n        long v0 = a - m;\n        return (int) m * 1000 + (int) z * 31;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 2480315039430869381L || b != 1513942149614714L || result != 2112733883",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "2112733883 -1954311264 -1954324202",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 6,
+   "method": "    static int f9(long a, long b) {\n        long z = a + 7200L;\n        long y = Math.floorDiv(z, 86400L);\n        long q = y - Math.floorDiv(y, 86400L) * 86400L;\n        long m = Math.floorDiv(q, 365L) + 0L;\n        return (int) z * 100 + (int) m * 31 + (int) y * 3;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != (-7459111887867300732L) || b != (-9223372036854765808L) || result != (-1123690636)",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "-1123690636 723200 -1736422634",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 10,
+   "method": "    static int f36(long a, long b) {\n        long z = a;\n        long y = Math.floorDiv(z, 15L);\n        long q = Math.floorMod(y, 65535L);\n        long m = Math.floorMod(q, 12L) + 0L;\n        long w = ((a & b)) * (-1966208432109604L) / 2L;\n        int v0 = (int) y & 65535;\n        return (int) y * 1 + (int) z * 1000 + (int) m * 100 + (int) v0 * 1;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 93L || b != (-6L) || result != 93612",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "93612 2004350554 1504860506",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 14,
+   "method": "    static long f19(long a, long b) {\n        long z = a;\n        long y = Math.floorDiv(z, 100L);\n        long q = y - Math.floorDiv(y, 7200L) * 7200L;\n        long m = Math.floorMod(q, 10000L) + 0L;\n        int s = y == q ? 1 : 0;\n        long v0 = (long) s * 9223372036854705808L + b;\n        return (long) s * 100L + (long) v0 * 1L;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 23L || b != 9223372036854775778L || result != (-69930L)",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "-69930 1 -69931",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 15,
+   "method": "    static long f36(long a, long b) {\n        long z = a;\n        long y = Math.floorDiv(z, 36525L);\n        long q = Math.floorMod(y, 7200L);\n        long m = Math.floorMod(q, 127L) + 65535L;\n        long w = (b + (a & b) + Long.reverse(a)) * 4611686018427387904L / 2L;\n        int s = a == q ? 1 : 0;\n        return (long) z * 1L + (long) w * 3L + (long) s * 1000L + (long) m * 1000L;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 0L || b != 1L || result != 6917529027706617856L",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "6917529027706617856 -2305843009148043352 4611686018493009648",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 18,
+   "method": "    static int f8(long a, long b) {\n        long z = a * 1L + b * 4096L + (-202126L);\n        long y = Math.floorDiv(z, 4096L);\n        long q = Math.floorMod(y, 65535L);\n        long m = Math.floorDiv(q, 1461L) + 0L;\n        int s = a != z + 416250204270L ? 1 : 0;\n        long v0 = (long) s >> 8;\n        return (int) v0 * 1 + (int) s * 1 + (int) y * 1;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != (-100860L) || b != 42793631L || result != 42793558",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "42793558 -48 -49",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 20,
+   "method": "    static int f12(long a, long b) {\n        long z = a;\n        long y = Math.floorDiv(z, 1461L);\n        long q = y - Math.floorDiv(y, 86400L) * 86400L;\n        long m = Math.floorMod(q, 127L) + 0L;\n        long v0 = y / (-7199L);\n        return (int) z * 1 + (int) m * 1;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 0L || b != (-4232433895032035153L) || result != 0",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "0 2 5662554",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 21,
+   "method": "    static long f14(long a, long b) {\n        long z = a * 1L + b * 0L + 0L;\n        long y = Math.floorDiv(z, 86400L);\n        long q = Math.floorMod(y, 36524L);\n        long m = Math.floorDiv(q, 10L) + 0L;\n        int s = a == m ? 1 : 0;\n        return (long) z * 1L + (long) y * 100L + (long) m * 31L + (long) s * 100L;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 1L || b != 1L || result != 1L",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "1 224281799 2",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 30,
+   "method": "    static int f26(long a, long b) {\n        long z = a + 128L;\n        long y = Math.floorDiv(z, 36525L);\n        long q = Math.floorMod(y, 7200L);\n        long m = Math.floorDiv(q, 127L) + (-4320351405108048L);\n        int s = a != m ? 1 : 0;\n        return (int) y * 3 + (int) z * 100;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 0L || b != (-23573856334708791L) || result != 12800",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "1314784207 12800 12900",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 31,
+   "method": "    static int f2(long a, long b) {\n        long z = a;\n        long y = Math.floorDiv(z, 604800L);\n        long q = y - Math.floorDiv(y, 10000L) * 10000L;\n        long m = q - Math.floorDiv(q, 1440L) * 1440L + 0L;\n        long w = (Long.reverseBytes(b)) * (-9223372036854775808L) / 4096L;\n        long v0 = Math.floorDiv(z + 8L, (-36525L));\n        return (int) z * 1 + (int) w * 1 + (int) m * 1000 + (int) v0 * 3;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != (-9223372036854775553L) || b != 0L || result != (-1314443255)",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "-1314443255 -15152284 875116",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 33,
+   "method": "    static int f1(long a, int b) {\n        long z = a + 12L;\n        long y = Math.floorDiv(z, 16L);\n        long q = y - Math.floorDiv(y, 36524L) * 36524L;\n        long m = Math.floorMod(q, 1000L) + (-9223372036854775801L);\n        return (int) q * 1000 + (int) y * 1;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-2147483648) && b <= 2147483647",
+   "claim": "a != 9008345728454572630L || b != (-2147483647) || result != 1699501622",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "1699501622 -1888808025 -509225288",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 34,
+   "method": "    static int f3(long a, long b) {\n        long z = a;\n        long y = Math.floorDiv(z, 7L);\n        long q = Math.floorMod(y, 36524L);\n        long m = Math.floorDiv(q, 9L) + 0L;\n        long w = (y + Long.reverseBytes(b) + Long.reverse(a)) * 9223372036854774808L % 64L;\n        int s = y != m ? 1 : 0;\n        return (int) y * 3 + (int) z * 1 + (int) w * 31 + (int) q * 3;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != (-1025L) || b != (-12687L) || result != 107913",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "107913 613607416 1420534584",
+   "problem": null
+  },
+  {
+   "profile": "whole",
+   "seed": 34,
+   "method": "    static long f7(long a, long b) {\n        long z = a * 2L + b * 384307168202282325L + 0L;\n        long y = Math.floorDiv(z, 31L);\n        long q = Math.floorMod(y, 127L);\n        long m = z - y + 0L;\n        long w = (b + a * b + (a & b) + Long.reverse(a)) * (-9223372036854775808L) / 64L;\n        int s = m == m ? 1 : 0;\n        return (long) w * 1L + (long) s * 100L + (long) z * 3L;\n    }\n",
+   "guard": "a >= (-9223372036854775808L) && a <= 9223372036854775807L && b >= (-9223372036854775808L) && b <= 9223372036854775807L",
+   "claim": "a != 31L || b != (-9223372036854775799L) || result != 1008806316530991381L",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "1008806316530991381 1152923703630102615 4467570830351526842",
+   "problem": null
+  }
+ ]
+}

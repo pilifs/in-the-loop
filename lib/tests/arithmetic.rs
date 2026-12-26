@@ -681,6 +681,26 @@ fn a_number_put_together_from_parts_divides_into_them() {
     }
 }
 
+/// Claims for which a rule works with numbers that are larger than a long or than 128 bits: an offset in the units of a clock, which
+/// is that large for the years of an ordinary calendar too, and the sum of four products. A rule that loses an input there proves a
+/// claim that is wrong at it, and so the two that are wrong for some inputs have to be refuted at one of these.
+// guards: esc-90c28bb1089a4eed8fe03fda99c91c80 esc-6efc07226d954776a818d923a46a6810
+#[test]
+fn a_claim_about_many_longs_is_refuted_where_it_is_wrong() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Whole") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Whole"));
+    for method in ["upToTwelve", "oddAlone"] {
+        let answer = asked(&classes, "Whole", method, "true");
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+    }
+    for guard in ["true", "millis >= -62167219200000L && millis <= 253402300799999L"] {
+        let millis = refuted_at(&asked(&classes, "Whole", "twelveIsLater", guard));
+        assert!(millis < 0 && millis.rem_euclid(86_400_000) >= 84_000_000, "{millis} is in another part of its day");
+    }
+    refuted_at(&asked(&classes, "Whole", "oneInFour", "true"));
+}
+
 /// A claim about few inputs is decided by trying them, whatever its circuits compute: powers modulo a prime by two ways
 /// to multiply, over 1,024 pairs, with the one pair that is an exception. What the JVM is free to choose, as which boxes
 /// are one object, is still open beside the inputs. The last claim is about every two longs. Where the inputs are too many,

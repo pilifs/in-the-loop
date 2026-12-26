@@ -12,31 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T15:17:53.690Z",
-  "duration_seconds": 132130,
+  "ended": "2026-12-26T01:34:42.157Z",
+  "duration_seconds": 169138,
   "stats": {
-    "turns": 6,
-    "api_calls": 2739,
-    "tool_calls": 3517,
-    "tool_errors": 28,
-    "compactions": 22,
+    "turns": 7,
+    "api_calls": 2869,
+    "tool_calls": 3735,
+    "tool_errors": 34,
+    "compactions": 23,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 5492,
-      "output_tokens": 4587882,
-      "cache_read_input_tokens": 889994295,
-      "cache_creation_input_tokens": 11977767
+      "input_tokens": 5752,
+      "output_tokens": 4785573,
+      "cache_read_input_tokens": 926234185,
+      "cache_creation_input_tokens": 12935993
     }
   },
   "tools": {
-    "Bash": 3488,
-    "TaskStop": 12,
-    "Read": 7,
+    "Bash": 3702,
+    "TaskStop": 13,
+    "Read": 9,
     "ToolSearch": 7,
-    "Write": 3
+    "Write": 4
   },
   "files_touched": [
     "lib/src/bmc/rounds.rs",
+    "lib/tests/fixtures/arithmetic/Whole.java",
     "lib/tools/random_arithmetic.py",
     "verification/experiments/proof-01-arithmetic/measure.py"
   ],
@@ -352,24 +353,38 @@
     {
       "index": 22,
       "started": "2026-12-25T14:46:56.975Z",
-      "ended": "2026-12-25T15:17:53.690Z",
-      "turns": 3,
-      "api_calls": 79,
+      "ended": "2026-12-26T00:36:08.081Z",
+      "turns": 4,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 70977,
-        "cache_read_input_tokens": 16326825,
-        "cache_creation_input_tokens": 266214
+        "input_tokens": 218,
+        "output_tokens": 122671,
+        "cache_read_input_tokens": 28030491,
+        "cache_creation_input_tokens": 818327
       },
-      "peak_context_tokens": 280331
+      "peak_context_tokens": 564456
+    },
+    {
+      "index": 23,
+      "started": "2026-12-26T00:38:30.003Z",
+      "ended": "2026-12-26T01:34:42.157Z",
+      "turns": 0,
+      "api_calls": 101,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 145997,
+        "cache_read_input_tokens": 24536224,
+        "cache_creation_input_tokens": 406113
+      },
+      "peak_context_tokens": 418456
     }
   ],
   "log": {
-    "sha256": "cf63526ef03302a1278d17f881910bb0165f7c00eb298940603fb706d305eed5",
-    "bytes": 29382938,
-    "lines": 21641,
+    "sha256": "b52d69eeadd1164881368a691a5d0059e94e81ab87bdf2b4cdbe16f47b9aca0b",
+    "bytes": 31273583,
+    "lines": 23014,
     "gzip_bytes": null,
-    "cutId": "55f0a1a64a0385132483d8bd07e984de23d154ffdaa16ba36aaf0b139d34b349",
+    "cutId": "45b820d86845a365ba20678a50120c3dd583afa339e7e27397bd0a3be4f4ebe2",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -806,6 +821,14 @@
       "summary": "Stop counting input combinations past the search limits",
       "body": "Counting 175 boolean arguments could overflow twice, leaving an empty list of inputs in a wrapping build. Saturate the list budget and return as soon as the partition budget is exceeded. The new harness reproduced both panics in turn and now finds the failure at zero. All 12 listing and partition tests, the changed tests, 70 replays and the tier lint passed.",
       "log_sha256": "cf63526ef03302a1278d17f881910bb0165f7c00eb298940603fb706d305eed5"
+    },
+    {
+      "change_id": "ummnytxntotnrpuyvquuxvxosxwolpux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test whole ranges and report three false proofs the review found",
+      "body": "The review before landing corrected three rules that let the checker prove false claims: the offset of an input that is written in a clock's units, the width of the check whether a sum wraps, and the count of input choices. The results page only called them fixes. It now says what they did. For a method that takes milliseconds apart into days and seconds and divides the rest by 7,000, a guard of more than eleven years left no input, so even `false` was proved. The page also accounts for all 15 failed jobs. It had left out the five without a JDK and the replay of a wrong overload.\n\nNo registered answer rests on these rules. A build of the measured checker that notes them asked 186 of the 192 rows again, and the other six are open. The measured checker also refutes `false` under the guard of each of the 120 proved rows about one version. The corrected checker answers the 186 rows the same. All of these were local runs. No job has measured the corrected checker yet.\n\nThe random comparison could not show these mistakes, because a JVM tries every input of its methods. The new profile `whole` leaves out no value and asks about three inputs that the JVM ran. The checker as it was handed over gives 42 wrong answers there, in 14 of 1,600 methods. The corrected one gives none in 4,000, and none in 1,600 more with overflow and step checks.\n\nFive escape records name the test that guards each correction, and every one of these tests fails with the old rule put back. Two safeguards are proposed there and on the page, and wait for the user: asking the checker's own encoding for the input that a proof calls not vacuous, and overflow checks in release builds, which cost about one percent on the registered rows.\n\n8 of 8 groups of quick tests and 70 replays pass. One timing test of the JBMC runner failed on a loaded machine, and passed on the retry and three times alone. The slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b52d69eeadd1164881368a691a5d0059e94e81ab87bdf2b4cdbe16f47b9aca0b"
     }
   ],
   "logs": {
@@ -1292,6 +1315,15 @@
       "lines": 21641,
       "gzip_bytes": null,
       "cutId": "55f0a1a64a0385132483d8bd07e984de23d154ffdaa16ba36aaf0b139d34b349",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "b52d69eeadd1164881368a691a5d0059e94e81ab87bdf2b4cdbe16f47b9aca0b": {
+      "url": null,
+      "bytes": 31273583,
+      "lines": 23014,
+      "gzip_bytes": null,
+      "cutId": "45b820d86845a365ba20678a50120c3dd583afa339e7e27397bd0a3be4f4ebe2",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

@@ -1,0 +1,49 @@
+{
+  "id": "esc-ad7fcdc605e94105913f46538ff2880d",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "checker inputs",
+  "paths": [
+    "lib/src/bmc/bits/trials.rs",
+    "lib/src/bmc/one_by_one.rs"
+  ],
+  "head": "d7b0da80f5603fa425d7c824d55fd655353a377c",
+  "originalRun": "proof-01-arithmetic",
+  "detectingRun": "proof-01-arithmetic-review",
+  "brief": "proof-01-arithmetic",
+  "symptom": "A claim that an int is never zero was proved for a method with 175 boolean parameters beside it.",
+  "expected": "Zero refutes the claim, whatever the booleans are.",
+  "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found",
+  "invariant": "A number that the checker computes for itself is exact, or the rule that needs it is not used.",
+  "cause": "A number of the checker's own wrapped",
+  "miss": "missing scenario",
+  "whyMissed": "The count of choices wraps from 128 inputs of two values on, and only from 175 on is the list of inputs empty. No test had that many parameters.",
+  "lesson": "Stop counting at the limit that is asked for.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::one_by_one::tests::too_many_choices_leave_the_counterexample_reachable",
+      "strategy": "unit",
+      "claim": "The failure at zero is found beside 175 boolean parameters.",
+      "control": "The tests of few choices still try each of them.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": {
+      "175 booleans": "verified",
+      "128 booleans": "refuted"
+    },
+    "fixed": {
+      "175 booleans": "refuted",
+      "128 booleans": "refuted"
+    },
+    "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+  },
+  "next": "Keep a method with more inputs than a count can hold when either limit changes.",
+  "fix": "9249656e4acfd4c8082e6b26c7857cfeadbfac2e"
+}

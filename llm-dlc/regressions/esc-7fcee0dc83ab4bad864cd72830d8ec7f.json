@@ -1,0 +1,36 @@
+{
+  "id": "esc-7fcee0dc83ab4bad864cd72830d8ec7f",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "proof-01 measurement",
+  "paths": [
+    "verification/experiments/proof-01-arithmetic/measure.py"
+  ],
+  "head": "d7b0da80f5603fa425d7c824d55fd655353a377c",
+  "originalRun": "proof-01-arithmetic",
+  "detectingRun": "proof-01-arithmetic-review",
+  "brief": "proof-01-arithmetic",
+  "symptom": "A JVM value that agrees with the claim that was asked could count as its refutation, because every claim about divBy1000 was judged by the division by 1,000.",
+  "expected": "A counterexample counts only if the JVM's value contradicts the registered guard and claim.",
+  "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#what-the-runs-found-in-our-own-tools",
+  "invariant": "A replay judges a counterexample by the claim that was asked.",
+  "cause": "An oracle written for one claim was used for all",
+  "miss": "missing scenario",
+  "whyMissed": "The script had no test. None of 369 saved decisions depends on the difference.",
+  "lesson": "Derive the expected value of a replay from the registered claim, and refuse a claim it cannot be derived from.",
+  "guards": [
+    {
+      "selector": "verification/experiments/proof-01-arithmetic/test_measure.py::JacksonReplay.test_a_witness_has_to_refute_the_claim_that_was_asked",
+      "strategy": "unit",
+      "claim": "The same JVM value refutes one claim about minus one and agrees with another.",
+      "control": "Values that contradict the claim are still refutations.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#what-the-runs-found-in-our-own-tools"
+      }
+    }
+  ],
+  "next": "Extend the oracle with a test when a claim with another postcondition is registered.",
+  "fix": "3b16e495dc1114d683ab8fea1b4c321dfc2661a2"
+}

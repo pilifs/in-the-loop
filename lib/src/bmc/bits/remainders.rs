@@ -121,6 +121,7 @@ mod tests {
     use super::*;
 
     /// Two remainders, by every two divisors up to 40, against the numbers counted one by one.
+    // guards: esc-abb7a48720324fb3951a1155f7e3d2e8
     #[test]
     fn two_remainders_are_one_by_the_common_multiple() {
         // The first two divisors have a common multiple that fits, the third takes it past i128.

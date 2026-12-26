@@ -1093,6 +1093,7 @@ pub(super) mod tests {
 
     /// A large origin scales with its unit, and several other long arguments can push
     /// the cycle count past a long. Neither may rule out even one input.
+    // guards: esc-90c28bb1089a4eed8fe03fda99c91c80
     #[test]
     fn large_offsets_leave_the_whole_input_range() {
         for (offset, others) in [(i64::MAX, 0), (0, 6)] {
