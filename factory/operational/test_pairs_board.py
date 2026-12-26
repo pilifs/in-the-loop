@@ -93,7 +93,8 @@ class Mapping(unittest.TestCase):
             return pairs_board.board(cut, desk.LINE_OUTSIDE, **INFO)["rounds"][0]
 
         for team, names in (("ink", ("INK", "in-r")), ("zip", ("zi-r", "ZIP")), ("mat", ("MAT", "ma-r")),
-                            ("age", ("AGE", "ad-r"))):
+                            ("age", ("AGE", "ad-r")), ("prf", ("PRF", "pr-r")), ("merge", ("pr-r", "PRF")),
+                            ("door", ("INK", "in-r")), ("ask", ("SET", "se-r"))):
             shown = row(team, team+"-123", *names)
             self.assertEqual(shown["label"], team+"-123")
             self.assertEqual(tuple(s["label"] for s in shown["seats"]), names)
@@ -106,6 +107,10 @@ class Mapping(unittest.TestCase):
             self.assertRegex(shown["label"], r"^round-[a-f0-9]{12}$")
             for seat in shown["seats"]:
                 self.assertRegex(seat["label"], r"^seat-[a-f0-9]{12}$")
+        other = row("door", "ink-1", "SET", "se-r")
+        self.assertRegex(other["label"], r"^round-[a-f0-9]{12}$")
+        for seat in other["seats"]:
+            self.assertRegex(seat["label"], r"^seat-[a-f0-9]{12}$")
         unknown = row("new", "new-1", "INK", "in-r")
         self.assertTrue(unknown["label"].startswith("round-"))
         self.assertTrue(all(s["label"].startswith("seat-") for s in unknown["seats"]))

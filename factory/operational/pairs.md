@@ -48,12 +48,14 @@ record at every check. A repack makes it locate the record again.
 
 | Team | Participants | Team | Participants |
 |---|---|---|---|
-| age | AGE, ad-r, ag-r | mat | MAT, ma-r |
-| axe | AXE, ax-r | oco | OCO, oc-r |
-| ink | INK, in-r | set | SET, se-r |
-| jet | JET, je-r | sha | SHA, sh-r |
-| lab | LAB, la-r | spy | SPY, sp-r |
-| | | zip | ZIP, zi-r |
+| age | AGE, ad-r, ag-r | merge | PRF, pr-r |
+| ask | SET, se-r | oco | OCO, oc-r |
+| axe | AXE, ax-r | prf | PRF, pr-r |
+| door | INK, in-r | set | SET, se-r |
+| ink | INK, in-r | sha | SHA, sh-r |
+| jet | JET, je-r | spy | SPY, sp-r |
+| lab | LAB, la-r | zip | ZIP, zi-r |
+| mat | MAT, ma-r | | |
 
 ## Authorize and start
 
