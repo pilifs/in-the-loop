@@ -170,6 +170,14 @@ def run_records_id(folder: Path) -> list | None:
     return [str(folder.resolve()), st.st_dev, st.st_ino] if stat_.S_ISDIR(st.st_mode) else None
 
 
+def run_records_there(which: list) -> bool:
+    """Whether a noted folder can be read and is still that very one: not gone, replaced or a link since then."""
+    try:
+        return run_records_id(Path(which[0])) == which
+    except OSError:
+        return False
+
+
 def note_run_records(which: list) -> Path:
     """Note that this archive waits for a folder's run records (sync.seal_run_records). Each commit has a note of its own."""
     text = json.dumps(which).encode()
@@ -2083,7 +2091,7 @@ class Archive:
                 "disk": {"free_bytes": usage.free, "reserve_bytes": int(os.environ.get("ITL_ORIGINALS_RESERVE", RESERVE))},
                 "unverified_runs": [{"run": r["run"], "job": r["job"], "occurrences": r["n"]} for r in unverified],
                 "marks_waiting": self.marks_waiting(),
-                "run_records_owed": [(which[0], run_records_id(Path(which[0])) == which) for which in run_records_owed()],
+                "run_records_owed": [(which[0], run_records_there(which)) for which in run_records_owed()],
                 # Until an occurrence is remote_verified its only copies are on this machine: the source and the spool.
                 "exposure": f"{local_only:,} original bytes are on this machine only" if local_only else "none: every sealed original is remote_verified",
                 "errors": [dict(r) for r in self.db.execute(
@@ -3283,7 +3291,7 @@ def main(argv: list[str] | None = None) -> int:
                 if status["marks_waiting"]:
                     print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
                 for folder, there in status["run_records_owed"]:
-                    print(f"  run records not archived yet: {folder}, " + ("the next commit or sync tries again" if there else "gone or replaced since"))
+                    print(f"  run records not archived yet: {folder}, " + ("the next commit or sync tries again" if there else "gone, replaced or not readable"))
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":

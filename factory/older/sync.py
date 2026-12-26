@@ -215,6 +215,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
+from stat import S_ISREG
 
 import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
@@ -2304,28 +2305,31 @@ def seal_run_records(folder: Path | None = None, missed: list[str] | None = None
     Nothing here fails a sync or a commit. What can't be sealed is counted on stderr and in `missed`, without a name since
     session logs become public. The hook log has the details. The folder stays owed in the archive (artifacts.run_records_owed),
     also when this process is killed, and the next commit or sync of any workspace tries it again."""
-    sealed, failed, details = 0, Counter(), []
+    sealed, failed = 0, []  # each failure with what it hit, and whether that is this workspace's
     try:
         if folder is None and LOOP_SUMMARIES != OWN_LOOP_SUMMARIES or artifacts.off():
             return 0
         own = artifacts.run_records_id(Path(folder or LOOP_SUMMARIES))
         for each in [own, *(owed for owed in artifacts.run_records_owed() if owed != own)]:
-            if each and artifacts.run_records_id(Path(each[0])) == each:  # not gone, replaced or a link since then
-                with _alone_in(each[0]) as alone:
-                    if alone or each == own:  # a commit elsewhere leaves it to the one at work there
-                        sealed += _seal_records_in(each, each == own, failed, details)
+            try:
+                if each and artifacts.run_records_there(each):
+                    with _alone_in(each[0]) as alone:
+                        if alone or each == own:  # a commit elsewhere leaves it to the one at work there
+                            sealed += _seal_records_in(each, each == own, failed)
+            except Exception as exc:
+                failed.append((exc, each[0], each == own))
     except Exception as exc:
-        failed[type(exc).__name__] += 1
-        details.append(traceback.format_exc())
+        failed.append((exc, "the archive", True))
     if failed:
-        text = (f"run records NOT archived yet ({', '.join(f'{n} {what}' for what, n in failed.items())}). What is committed stands. "
+        kinds = Counter(type(exc).__name__ + ("" if own else " in another workspace") for exc, _, own in failed)
+        text = (f"run records NOT archived yet ({', '.join(f'{n} {kind}' for kind, n in kinds.items())}). What is committed stands. "
                 "The next commit or sync tries again, and the hook log has the details")
         if missed is not None:
             missed.append(text)
         with contextlib.suppress(OSError):
             print(text, file=sys.stderr)
         with contextlib.suppress(OSError):
-            log("\n".join(details))
+            log("\n".join(f"{what}\n{''.join(traceback.format_exception(exc))}" for exc, what, _ in failed))
     return sealed
 
 
@@ -2344,38 +2348,46 @@ def _alone_in(folder):
         os.close(held)
 
 
-def _seal_records_in(which: list, own: bool, failed: Counter, details: list[str]) -> int:
-    folder, memo_path, todo = Path(which[0]), artifacts.home() / "run-records-sealed.json", []
+def _seal_records_in(which: list, own: bool, failed: list) -> int:
+    folder, memo_path, todo, before = Path(which[0]), artifacts.home() / "run-records-sealed.json", [], len(failed)
     workspace = folder.parents[1].name
+
+    def miss(exc, path):
+        if not isinstance(exc, FileNotFoundError) or os.path.lexists(path):  # a file that is gone since it was listed is no failure
+            failed.append((exc, path, own))
+
     try:
         memo = json.loads(memo_path.read_text())
     except (OSError, ValueError):
         memo = {}
     notes = artifacts.run_records_notes(which)  # a later one is of a commit that can know of newer files: it stays
-    for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
-        with contextlib.suppress(FileNotFoundError):  # gone since it was listed
-            rel, st = path.relative_to(folder).as_posix(), path.stat()
-            if memo.get(f"{workspace}/{rel}") != [st.st_size, st.st_mtime_ns]:
-                todo.append((rel, path, [st.st_size, st.st_mtime_ns]))
-    if todo and own:  # owed from here on, also when this process is killed
+    for at, _, names in os.walk(folder, onerror=lambda exc: miss(exc, exc.filename)):
+        for path in (Path(at, name) for name in names):
+            try:
+                st = path.lstat()
+            except OSError as exc:
+                miss(exc, path)
+                continue
+            rel, mark = path.relative_to(folder).as_posix(), [st.st_size, st.st_mtime_ns]
+            if S_ISREG(st.st_mode) and memo.get(f"{workspace}/{rel}") != mark:
+                todo.append((rel, path, mark))
+    if own and (todo or len(failed) > before):  # owed from here on, also when this process is killed
         notes.append(artifacts.note_run_records(which))
-    sealed, before, archive = 0, failed.total(), artifacts.Archive() if todo else None
+    sealed, archive = 0, artifacts.Archive() if todo else None
     try:
-        for rel, path, mark in todo:
+        for rel, path, mark in sorted(todo):
             try:
                 if archive.capture_stream(path, f"run-records/{workspace}/{rel}", "run-record", f"llm-dlc/loop-summaries/{rel}",
                                           notes={"workspace": workspace, "stage": "sealed at a sync of the workspace"}):
                     sealed += 1
                 memo[f"{workspace}/{rel}"] = mark
             except Exception as exc:  # the other files don't wait for this one
-                if path.exists():
-                    failed[type(exc).__name__ + ("" if own else " in another workspace")] += 1
-                    details.append(f"{path}\n{traceback.format_exc()}")
+                miss(exc, path)
     finally:
         if archive:
             archive.close()
             artifacts.write_durably(memo_path, json.dumps(memo, indent=1, sort_keys=True).encode())
-    for note in notes if failed.total() == before else ():
+    for note in notes if len(failed) == before else ():
         note.unlink(missing_ok=True)
     perf.count("run record segments sealed", sealed)
     if sealed:

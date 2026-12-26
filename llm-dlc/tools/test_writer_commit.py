@@ -321,6 +321,23 @@ class Archiving(Committed):
         self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
 
     # guards: esc-a8a693e313334bb392629ea3e65f8a2e
+    def test_a_folder_that_cannot_be_read_stays_owed_and_holds_up_no_other(self):
+        for level, said in ((0, "(1 PermissionError in another workspace)"), (2, "")):
+            with self.subTest(level=level):
+                for name in (f"healthy {level}", f"shut {level}"):
+                    self.work_in(name)
+                    self.cut_off()
+                shut, unread = self.record.parents[level], {row for row in self.owed if f"shut {level}" in row[0]}
+                self.addCleanup(shut.chmod, 0o700)
+                shut.chmod(0)
+                self.work_in("another")
+                self.plain()
+                self.assertIn(said, self.said.getvalue())
+                self.assertEqual((self.archived(), self.waiting(), self.shown()), (self.owed - unread, [f"shut {level}"], [level == 0]))
+                shut.chmod(0o700)
+                self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
+
+    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
     def test_only_the_very_folder_that_is_owed_is_caught_up(self):
         """Another one in its place, or a link to one, is not this workspace's. What was owed stays visible."""
         self.cut_off()

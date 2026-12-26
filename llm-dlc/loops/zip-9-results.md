@@ -45,8 +45,9 @@ The archiving now comes directly after the commit, before the workspace is refre
 
 - Each commit makes a note of its own and removes only those that were there before it listed the files. Otherwise one of two commits at once would remove the note of a newer file that the other couldn't archive.
 - The note names the folder by its real path, device and inode. If it is gone, a link or another folder by then, nothing is read there, and the status says so.
+- A folder that can't be read, or only a part of it, stays owed and holds up no other one.
 - A commit elsewhere skips a folder while a commit there is archiving it. Otherwise both would store the same part.
 
-Twenty-four deliberate faults, each put in alone and only in memory, were noticed: twenty-one in this part and three in the question for a session's commits.
+Twenty-six deliberate faults, each put in alone and only in memory, were noticed: twenty-three in this part and three in the question for a session's commits.
 
-**What stays:** a file that can't be archived and is rewritten or deleted before the next try is lost to the archive. The failure was said at the time. The clients' display of the hook's answer was not tried with a real client, and the whole rehearsal job has not run.
+**What stays:** a file that can't be archived and is rewritten or deleted before the next try is lost to the archive. The failure was said at the time. If the archive can't even take the note, only the next commit or sync of the same workspace catches up. The clients' display of the hook's answer was not tried with a real client, and the whole rehearsal job has not run.
