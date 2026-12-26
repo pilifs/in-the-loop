@@ -1,5 +1,6 @@
 {
   "id": "esc-7cdd9a4125c14f88adbe77a7c7e4a98e",
+  "strategy": "offline-recovery",
   "date": "2026-12-25",
   "classification": "escape",
   "stage": "review",
@@ -27,11 +28,23 @@
         "kind": "historical",
         "evidence": "llm-dlc/loops/oco-6-results.md#replies-that-opencode-continues-by-itself"
       },
-      "claim": "A continued or retried reply settles with the text of its last step, and three empty replies end as failed.",
+      "reason": "The message reader checks ownership and settlement before transcript projection.",
+      "claim": "The reader accepts OpenCode's own continuations, joins a cut reply to its continuation, follows a retry and fails after three empty replies.",
       "control": "A follow-up with another text, for the wrong reason or after a complete reply is still refused."
+    },
+    {
+      "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_projection_keeps_replies_across_continuation_notices",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-7-results.md#opencode-continuation-notices"
+      },
+      "reason": "The reader test never calls project. The two native steps must survive independently for transcript accounting.",
+      "claim": "Projection omits the client notice and preserves both assistant rows, their usage and the output-limit marker.",
+      "control": "A user message with identical text stays in the history. An unknown message kind is rejected."
     }
   ],
-  "next": "Compare the fixed follow-up texts with the source when the pinned OpenCode version changes.",
+  "next": "At the next authorized offline release trial, script a successful retry and a cut reply. Recheck the follow-up texts when the pinned version changes.",
   "differential": {
     "kind": "historical",
     "selector": "llm-dlc/tools/test_client_continuity.py::MessageReplay.test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step",

@@ -990,11 +990,27 @@ class Conversation(unittest.TestCase):
         self.fault = None
         self.operation("prompt", "after summary")
 
+    def check_stopped_compaction(self, pending, phase, before):
+        self.public.update(checkpoint=sha256(self.path.read_bytes()), operation="compact",
+                           attemptId=pending["attempt"], promptSha256=pending["promptSha256"])
+        continuity.persist(self.host, self.public)
+        report = self.inspect()
+        self.assertEqual((report["phase"], report["cuts"], report["gap"]), (phase, before["cuts"] + 1, False))
+        if phase == "settled":
+            # The saved summary is one model call with counts(3).
+            self.assertEqual((report["turn"]["steps"], report["turn"]["total_tokens"]), (1, 57))
+            self.assertEqual(report["totals"]["total_tokens"], before["totals"]["total_tokens"] + 57)
+        else:
+            self.assertEqual((report["turn"]["steps"], report["sha256"], report["totals"]),
+                             (0, before["sha256"], before["totals"]))
+
     # guards: esc-9d66ef9c7d87491fa16471ba3343b4ce
     def test_pi_compact_response_can_follow_abort_or_precede_it(self):
         self.initialize("pi")
         self.operation("prompt", "first")
-        for late, saved in [(False, False), (True, False), (True, True)]:
+        for late, phase in [(False, "cancelled"), (True, "cancelled"), (True, "failed"), (True, "settled")]:
+            before = self.inspect()
+            saved = phase == "settled"
             binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
             pending = binding.begin("compact")
             session = self.pi(binding)
@@ -1003,6 +1019,9 @@ class Conversation(unittest.TestCase):
             answer = dict(type="response", id="compact", command="compact", success=saved)
             abort = dict(type="response", id="abort", command="abort", success=True)
             responses = [abort, answer] if late else [answer, abort]
+            if phase == "failed":
+                # The compact RPC can answer late even when Pi has already announced a refusal.
+                responses.insert(0, dict(type="compaction_end", reason="manual", aborted=False, errorMessage="refused"))
             for command in ("get_state", "get_entries"):
                 responses.append(dict(type="response", id=command, command=command, success=True,
                                       data=session.request(command)))
@@ -1014,12 +1033,28 @@ class Conversation(unittest.TestCase):
             with patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()):
                 session.cancel(transcript.Recorder(binding))
             self.assertEqual(binding.record["state"], "ready")
-            self.public.update(checkpoint=sha256(self.path.read_bytes()), operation="compact",
-                               attemptId=pending["attempt"], promptSha256=pending["promptSha256"])
-            continuity.persist(self.host, self.public)
-            self.assertEqual(self.inspect()["phase"], "settled" if saved else "cancelled")
+            self.check_stopped_compaction(pending, phase, before)
         self.operation("prompt", "after summary")
-        self.assertEqual(self.inspect()["compactions"], 1)
+        report = self.inspect()
+        self.assertEqual((report["compactions"], report["totals"]["total_tokens"]), (1, 3 * 57))
+
+    def test_pi_compaction_without_a_proven_end_stays_pending(self):
+        self.initialize("pi")
+        self.operation("prompt", "first")
+        ready = self.path.read_bytes()
+        for confirmed, succeeded in [(False, False), (True, True)]:
+            # Pi did not confirm the stop, or it reported a summary that its history lacks.
+            self.path.write_bytes(ready)
+            binding = continuity.Binding(self.path, json.loads(ready))
+            binding.begin("compact")
+            pending = self.path.read_bytes()
+            session, recorder = self.pi(binding), transcript.Recorder(binding)
+            session.stop = lambda: None
+            session.abort_confirmed, session.compact_succeeded = confirmed, succeeded
+            with (patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()),
+                  self.assertRaisesRegex(Problem, "ambiguous Pi compaction")):
+                session.cancel(recorder)
+            self.assertEqual((self.path.read_bytes(), recorder.gap), (pending, False))
 
     def test_refused_pi_compaction_keeps_the_prefix_and_can_be_retried(self):
         self.prepare_capture("pi")
@@ -1041,6 +1076,7 @@ class Conversation(unittest.TestCase):
     def unsent_request(self, client):
         self.initialize(client)
         self.operation("prompt", "first")
+        first = self.inspect()
         previous = self.path.read_bytes()
         binding = continuity.Binding(self.path, json.loads(previous))
         session = self.open_code(binding) if client == "opencode" else self.pi(binding)
@@ -1057,8 +1093,11 @@ class Conversation(unittest.TestCase):
         self.assertEqual(json.loads(self.path.read_bytes())["state"], "pending")
         binding.withdraw()
         self.assertEqual(self.path.read_bytes(), previous)
+        self.assertEqual(self.inspect(), first)
         self.operation("prompt", "second")
-        self.assertEqual(self.inspect()["phase"], "settled")
+        second = self.inspect()
+        self.assertEqual((second["phase"], second["cuts"]), ("settled", first["cuts"] + 2))
+        self.assertEqual((second["turn"]["total_tokens"], second["totals"]["total_tokens"]), (57, 114))
 
     # guards: esc-ea78203e17474a798b19df49d3ccd18b
     def test_opencode_takes_back_an_intent_that_was_never_sent(self):
@@ -1072,8 +1111,9 @@ class Conversation(unittest.TestCase):
     def test_a_stop_does_not_rename_a_compaction_that_pi_had_refused(self):
         self.initialize("pi")
         self.operation("prompt", "first")
+        before = self.inspect()
         binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
-        binding.begin("compact")
+        pending = binding.begin("compact")
         session, recorder = self.pi(binding), transcript.Recorder(binding)
         session.events.append(dict(type="compaction_end", reason="manual", aborted=False, errorMessage="refused"))
         session.stop = lambda: setattr(session, "abort_confirmed", True)
@@ -1085,6 +1125,9 @@ class Conversation(unittest.TestCase):
         self.assertFalse(recorder.gap)
         self.assertEqual((binding.record["state"], binding.record["last"]["phase"]), ("ready", "failed"))
         self.assertEqual([c["phase"] for c in binding.record["transcript"]], ["running", "settled", "failed"])
+        self.check_stopped_compaction(pending, "failed", before)
+        self.operation("prompt", "after refusal")
+        self.assertEqual(self.inspect()["totals"]["total_tokens"], 2 * 57)
 
     def test_failed_before_tool_opencode(self):
         self.failed_attempt("opencode", "early")
@@ -1573,6 +1616,26 @@ class Conversation(unittest.TestCase):
         with self.assertRaisesRegex(Problem, "missing retained"):
             scripted.opencode_context([dict(type="compaction", status="completed", summary="ok",
                                             metadata=dict(keepID="missing"))], False)
+
+    # guards: esc-7cdd9a4125c14f88adbe77a7c7e4a98e
+    def test_opencode_projection_keeps_replies_across_continuation_notices(self):
+        # Ownership is checked before projection. Give the user and the notice identical invented text.
+        self.client = "opencode"
+        prompt = dict(id="u", type="user", text="Continue.")
+        notice = dict(prompt, id="n", type="synthetic")
+        answer = dict(id="a2", type="assistant", model=self.info["model"], content=[text("done")],
+                      finish="stop", **self.counts(2))
+        for content, finish in [([], "stop"), ([text("part")], "length")]:
+            with self.subTest(finish=finish):
+                first = dict(answer, id="a1", content=content, finish=finish, **self.counts(1))
+                rows = opencode_transcript.project([prompt, first, notice, answer], self.trace)
+                self.assertEqual([(row["type"], row["message"]["content"]) for row in rows],
+                                 [("user", "Continue."), ("assistant", content), ("assistant", [text("done")])])
+                self.assertEqual(rows[1]["message"].get("stop_reason"), "length" if finish == "length" else None)
+                self.assertEqual(rows[2]["parentUuid"], rows[1]["uuid"])
+                self.assertEqual([r["message"]["usage"]["input_tokens"] for r in rows[1:]], [11, 22])
+        with self.assertRaisesRegex(ValueError, "unsupported OpenCode transcript message"):
+            opencode_transcript.project([prompt, dict(notice, type="unknown"), answer], self.trace)
 
     def test_opencode_context_keeps_the_messages_beside_the_summary(self):
         # With two exchanges, OpenCode keeps the newest one word for word and refers to its first message.
