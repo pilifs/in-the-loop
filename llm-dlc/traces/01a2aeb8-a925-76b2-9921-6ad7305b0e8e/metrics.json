@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a2aeb8-a925-76b2-9921-6ad7305b0e8e",
+  "source": {"log_sha256":"c4cc974a42c430abc05007e9dea5821ef93227834f10e46a444927e50d65738d","log_lines":1909,"redaction_policy":12},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":7,"commands":0,"commits":1,"compactions":2,"subagents":0,"tool_errors":3,"peak_context_tokens":268857,"api_calls":249,"tool_calls":441,"input_tokens":1079552,"output_tokens":109228,"thinking_tokens":12541,"cache_read_tokens":35784772,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":27.319452,"uncached_usd":299.283712,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":94718623,"agent_ms":82460691,"model_ms":82266254,"tool_ms":716384,"busy_ms":82468863,"compaction_ms":0,"paused_ms":90911809},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":249,"tool_calls":441,"input_tokens":1079552,"output_tokens":109228,"thinking_tokens":12541,"cache_read_tokens":35784772,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":27.319452,"uncached_usd":299.283712,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"max","api_calls":249,"tool_calls":441,"input_tokens":1079552,"output_tokens":109228,"thinking_tokens":12541,"cache_read_tokens":35784772,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":27.319452,"uncached_usd":299.283712,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":239,"errors":2,"no_result":0,"total_ms":269310,"median_ms":638,"max_ms":10218,"result_chars":1579238},
+    {"name":"Bash","calls":201,"errors":1,"no_result":0,"total_ms":650685,"median_ms":80,"max_ms":88791,"result_chars":1915310},
+    {"name":"send_message_to_user_async","calls":1,"errors":0,"no_result":0,"total_ms":17,"median_ms":17,"max_ms":17,"result_chars":17}
+  ],
+  "by_bash_family": [
+    {"family":"date","calls":56,"errors":1,"no_result":0,"total_ms":322628,"median_ms":559,"max_ms":88791,"result_chars":398005},
+    {"family":"cat","calls":34,"errors":0,"no_result":0,"total_ms":216821,"median_ms":507,"max_ms":48405,"result_chars":397542},
+    {"family":"sed","calls":31,"errors":0,"no_result":0,"total_ms":6018,"median_ms":1,"max_ms":4508,"result_chars":416085},
+    {"family":"python3","calls":27,"errors":0,"no_result":0,"total_ms":75854,"median_ms":354,"max_ms":31433,"result_chars":330331},
+    {"family":"rg","calls":11,"errors":0,"no_result":0,"total_ms":839,"median_ms":1,"max_ms":383,"result_chars":101084},
+    {"family":"umask","calls":9,"errors":0,"no_result":0,"total_ms":2419,"median_ms":232,"max_ms":727,"result_chars":1377},
+    {"family":"ls","calls":7,"errors":0,"no_result":0,"total_ms":17637,"median_ms":9,"max_ms":16959,"result_chars":54653},
+    {"family":"git","calls":5,"errors":0,"no_result":0,"total_ms":82,"median_ms":1,"max_ms":80,"result_chars":28480},
+    {"family":"head","calls":4,"errors":0,"no_result":0,"total_ms":4,"median_ms":1,"max_ms":1,"result_chars":56021},
+    {"family":"pwd","calls":3,"errors":0,"no_result":0,"total_ms":4610,"median_ms":0,"max_ms":4610,"result_chars":27963},
+    {"family":"shell","calls":3,"errors":0,"no_result":0,"total_ms":2246,"median_ms":581,"max_ms":1665,"result_chars":6431},
+    {"family":"agy","calls":2,"errors":0,"no_result":0,"total_ms":491,"median_ms":445,"max_ms":445,"result_chars":60151},
+    {"family":"dispatch","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":1181},
+    {"family":"grep","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":2784},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":40},
+    {"family":"mktemp","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":38},
+    {"family":"nl","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":17810},
+    {"family":"sha256sum","calls":1,"errors":0,"no_result":0,"total_ms":334,"median_ms":334,"max_ms":334,"result_chars":5547},
+    {"family":"tail","calls":1,"errors":0,"no_result":0,"total_ms":600,"median_ms":600,"max_ms":600,"result_chars":5792},
+    {"family":"test","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":842},
+    {"family":"timeout","calls":1,"errors":0,"no_result":0,"total_ms":100,"median_ms":100,"max_ms":100,"result_chars":3153}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-25","api_calls":97,"tool_calls":182,"input_tokens":492744,"output_tokens":42077,"thinking_tokens":3489,"cache_read_tokens":14735732,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":11.519326,"uncached_usd":123.510888,"unpriced_calls":0},
+    {"date":"2026-12-26","api_calls":152,"tool_calls":259,"input_tokens":586808,"output_tokens":67151,"thinking_tokens":9052,"cache_read_tokens":21049040,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":15.800126,"uncached_usd":175.772824,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-25T19:42:10.101Z","ended":"2026-12-26T00:28:34.383Z","prompts":2,"peak_context_tokens":256283,"api_calls":97,"tool_calls":182,"input_tokens":492744,"output_tokens":42077,"thinking_tokens":3489,"cache_read_tokens":14735732,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":11.519326,"uncached_usd":123.510888,"unpriced_calls":0},
+    {"index":1,"started":"2026-12-26T00:28:34.583Z","ended":"2026-12-26T20:46:52.106Z","prompts":3,"peak_context_tokens":268857,"api_calls":132,"tool_calls":226,"input_tokens":517890,"output_tokens":60929,"thinking_tokens":8164,"cache_read_tokens":20012271,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":14.585193,"uncached_usd":166.678448,"unpriced_calls":0},
+    {"index":2,"started":"2026-12-26T20:47:26.363Z","ended":"2026-12-26T22:00:48.480Z","prompts":2,"peak_context_tokens":79822,"api_calls":20,"tool_calls":33,"input_tokens":68918,"output_tokens":6222,"thinking_tokens":888,"cache_read_tokens":1036769,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.214933,"uncached_usd":9.094376,"unpriced_calls":0}
+  ],
+  "compactions": [
+    {"ts":"2026-12-26T00:28:34.400Z","line":779,"window":1,"trigger":null,"pre_tokens":259335,"post_tokens":null,"ms":null},
+    {"ts":"2026-12-26T20:46:52.117Z","line":1764,"window":2,"trigger":null,"pre_tokens":271606,"post_tokens":null,"ms":null}
+  ],
+  "pauses": [
+    {"start":"2026-12-25T19:59:16.738Z","end":"2026-12-25T22:00:32.204Z","ms":7275466,"line":712,"after_prompt":0},
+    {"start":"2026-12-25T22:01:56.489Z","end":"2026-12-26T00:27:23.150Z","ms":8726661,"line":777,"after_prompt":1},
+    {"start":"2026-12-26T01:07:17.969Z","end":"2026-12-26T20:45:48.040Z","ms":70710071,"line":1762,"after_prompt":4},
+    {"start":"2026-12-26T20:50:11.602Z","end":"2026-12-26T22:00:11.213Z","ms":4199611,"line":1869,"after_prompt":5}
+  ],
+  "commits": [
+    {"index":0,"change_id":"svzwvwxmsrnvnkvswqlwsykzqpyyrwoo","summary":"Release portion 0 of the older proofs","log_sha256":"c4cc974a42c430abc05007e9dea5821ef93227834f10e46a444927e50d65738d","log_lines":1909,"log_bytes":4885030,"log_gzip_bytes":1035044,"ts":"2026-12-26T22:00:48.639Z","api_calls":249,"tool_calls":441,"input_tokens":1079552,"output_tokens":109228,"thinking_tokens":12541,"cache_read_tokens":35784772,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":27.319452,"uncached_usd":299.283712,"unpriced_calls":0,"prompts":7,"agent_ms":82460691,"tool_errors":3}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-25T19:42:10.101Z","end":"2026-12-25T19:59:16.556Z","line":14,"window":0,"commit":0,"chars":354,"text":"There are a lot of agents running right now and I am having trouble keeping track of work, so we are running out of assignments. Can you do a detailed analysis for me on current + upcoming work for a…","api_calls":88,"tool_calls":168,"input_tokens":223909,"output_tokens":36223,"thinking_tokens":3274,"cache_read_tokens":12776757,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":8.350896,"uncached_usd":105.454248,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":1026455,"model_ms":923517,"tool_ms":503112,"busy_ms":1026455,"peak_context_tokens":232369,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":88,"usd":8.350896}]},
+    {"index":1,"kind":"human","ts":"2026-12-25T22:00:32.374Z","end":"2026-12-26T00:28:34.383Z","line":716,"window":0,"commit":0,"chars":180,"text":"Can you do another quick review? I just sent a set of actions out through main:18, so consider those, and then share exactly what I should do considering your plan + current state.","api_calls":9,"tool_calls":14,"input_tokens":268835,"output_tokens":5854,"thinking_tokens":215,"cache_read_tokens":1958975,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.16843,"uncached_usd":18.05664,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":8882009,"model_ms":8870563,"tool_ms":14511,"busy_ms":8882009,"peak_context_tokens":256283,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":9,"usd":3.16843}]},
+    {"index":2,"kind":"human","ts":"2026-12-26T00:28:34.583Z","end":"2026-12-26T00:34:42.140Z","line":790,"window":1,"commit":0,"chars":2849,"text":"Can you look into how to make Antigravity work with our message dispatch system? See note from another agent: Not yet. The program only accepts an approval typed by you in main:18's window. That's on…","api_calls":49,"tool_calls":73,"input_tokens":105343,"output_tokens":11442,"thinking_tokens":2305,"cache_read_tokens":3817117,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.827275,"uncached_usd":31.83736,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":367557,"model_ms":339090,"tool_ms":52831,"busy_ms":375729,"peak_context_tokens":114485,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":49,"usd":2.827275}]},
+    {"index":3,"kind":"human","ts":"2026-12-26T00:34:42.151Z","end":"2026-12-26T00:37:35.831Z","line":1135,"window":1,"commit":0,"chars":326,"text":"Please save your findings about Antigravity and the dispatcher in ~/.cache/in-the-loop/reports/antigravity-dispatch-2026-12-26.md, with what each way costs in tokens. je-r's round jet-7 asks the same…","api_calls":11,"tool_calls":18,"input_tokens":11645,"output_tokens":6710,"thinking_tokens":1091,"cache_read_tokens":1309466,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.885348,"uncached_usd":10.837288,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":173680,"model_ms":169794,"tool_ms":5189,"busy_ms":173680,"peak_context_tokens":126097,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":11,"usd":0.885348}]},
+    {"index":4,"kind":"human","ts":"2026-12-26T00:50:03.394Z","end":"2026-12-26T20:46:52.106Z","line":1225,"window":1,"commit":0,"chars":590,"text":"I'd like to do some more work on logging any escaped defects (escaped could mean: caught on review, or caught after merge into mainline), and ensuring that we write tests for them. I believe some mac…","api_calls":72,"tool_calls":135,"input_tokens":400902,"output_tokens":42777,"thinking_tokens":4768,"cache_read_tokens":14885688,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.87257,"uncached_usd":124.0038,"unpriced_calls":0,"tool_errors":2,"models":["gpt-6.3-astra"],"agent_ms":71808712,"model_ms":71768116,"tool_ms":131944,"busy_ms":71808712,"peak_context_tokens":268857,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":72,"usd":10.87257}]},
+    {"index":5,"kind":"human","ts":"2026-12-26T20:47:26.363Z","end":"2026-12-26T20:50:11.407Z","line":1775,"window":2,"commit":0,"chars":2015,"text":"Help me analyze this proposed by main:18 Q29: how to harden the dispatcher Today any agent under your account can use sudo without a password, and your account is in the Docker group, which gives muc…","api_calls":14,"tool_calls":23,"input_tokens":59865,"output_tokens":5321,"thinking_tokens":797,"cache_read_tokens":586609,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.926405,"uncached_usd":5.384632,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.3-astra"],"agent_ms":165044,"model_ms":158587,"tool_ms":7713,"busy_ms":165044,"peak_context_tokens":69170,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":14,"usd":0.926405}]},
+    {"index":6,"kind":"human","ts":"2026-12-26T22:00:11.246Z","end":"2026-12-26T22:00:48.480Z","line":1873,"window":2,"commit":0,"chars":2793,"text":"Can you help me answer these questions? je-r has paused jet-10 with two questions only you can answer (21:56 UTC), because they decide what I may do by myself under a blanket approval. 1. Which defec…","api_calls":6,"tool_calls":10,"input_tokens":9053,"output_tokens":901,"thinking_tokens":91,"cache_read_tokens":450160,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.288528,"uncached_usd":3.709744,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":37234,"model_ms":36587,"tool_ms":1084,"busy_ms":37234,"peak_context_tokens":79822,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":6,"usd":0.288528}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":249,"tools":441,"bytes":268952,"sha256":"5ec784dc6ee5b5e372251afde52f897ecb30cce9df8979297cac340dbe3e13b0"},
+  "cache_events": []
+}
