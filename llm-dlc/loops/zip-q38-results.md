@@ -27,3 +27,19 @@ Twenty-seven deliberate faults, each put in alone and only in memory, were notic
 ## Clearing a hold does not end the guard's refusal
 
 Found while testing how a part comes back, and not repaired here. `held_results.py clear` promises that everything goes on. But if the collection of the case was replaced on the line before, the guard doesn't look at the decision and still refuses its text. So a cleared case can't land, and a part that was left out stays out. The tests show the return with a guard that no longer excludes anything. Whether a cleared case should pass is a person's decision.
+
+### Decided and repaired in round zip-10
+
+The user decided on 26 December 2026 that clearing means that everything of this hold may go on. The collect, the guard and the page check get the replaced collections from one function, `inventories` in [`held_line.py`](../../factory/landing/held_line.py). It now leaves out cleared holds, after it has checked their private list as before.
+
+| A cleared result, its collection replaced before | Before, on `0435c244fe6cb318339b4f7ed543afda8e9c3273` | Now |
+| --- | --- | --- |
+| the next collect | leaves it out | brings it |
+| the landing, and the check before a push | refused | pass |
+| a page that had left its text out | leaves it out again | whole again |
+| the hold is kept again | refused | refused at once |
+| an old replaced commit as a parent | refused | refused |
+
+This was gone through once with the real collector, keeper, writer and replacement on a made-up repository. The three new guards fail on the earlier code with these refusals. Fourteen deliberate faults, each alone and only in memory, were noticed.
+
+**What stays:** if the staged copy of a result was released before anybody held the case, no collect can bring it back. Its files are only in the replaced history. Restoring them from there as a new commit was tried on the made-up repository and passes.

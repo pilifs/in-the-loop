@@ -122,7 +122,7 @@ class TracePages(unittest.TestCase):
 
     def publish(self, authority, services, submission, before, files, message, **options):
         """Stands for the writer. Its own check of the commit is an independent search for the three made-up words."""
-        said = self.mode.get("excluded") and any(word.encode() in data for word in (CASE, JOB, CLAIM) for name, data in files.items()
+        said = self.mode.get("excluded") and self.hold["state"] != held_results.CLEARED and any(word.encode() in data for word in (CASE, JOB, CLAIM) for name, data in files.items()
                                                  if (name, git_blob_id(data, 40)) not in self.approved)
         if said or self.refuses:
             result = {"state": "blocked", "reason": f"candidate refused: {held_results.STOPPED} (H1). Check the retained collection"}
@@ -177,6 +177,17 @@ class TracePages(unittest.TestCase):
         self.assertEqual((self.renders[2:], self.line), (["all"], whole), "but not once the hold has ended")
         self.render(page("one", "manifest.json"))
         self.assertEqual(self.renders[3:], [["one"]], "everything only once")
+
+    # guards: esc-57b548d0d1444d92b2be6476b273308c
+    def test_clearing_the_hold_brings_the_text_back_and_keeping_it_again_takes_it_out(self):
+        whole = self.whole()
+        self.render()
+        left_out = dict(self.line)
+        for state, pages in ((held_results.CLEARED, whole), (held_results.KEPT, left_out)):
+            self.hold["state"] = state
+            self.render()
+            self.assertEqual(self.line, pages, state)
+        self.assertEqual(self.renders, ["all"] * 3)
 
     def test_an_approved_version_of_a_page_stays_whole_in_its_place(self):
         whole = self.whole()

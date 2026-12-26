@@ -1,0 +1,40 @@
+{
+  "id": "cleared-hold",
+  "behavior": "What may go on once a person has cleared a hold whose collection was replaced on the line?",
+  "paths": [
+    "factory/landing/held_line.py",
+    "jobs/held_back.py",
+    "llm-dlc/tools/held_results.py"
+  ],
+  "blocker": "The words of a real hold are private. No saved input may contain them.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Every gate follows the decision of the moment, for each hold by itself.",
+      "tests": [
+        "llm-dlc/tools/test_held_line.py::LetGo.test_a_cleared_result_goes_the_whole_way_and_is_refused_once_it_is_kept_again",
+        "llm-dlc/tools/test_held_line.py::LetGo.test_each_of_two_holds_that_share_text_counts_for_itself"
+      ],
+      "reason": "The gates are the real ones. The two holds, their private lists and the repository are made up.",
+      "alternative": "llm-dlc/tools/test_held_line.py::Replacement.test_only_a_pinned_replacement_while_paused_then_refuse_even_a_clean_tree_with_an_old_parent"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Clearing opens no replaced commit, and nothing passes while the holds or the private list can't be read.",
+      "tests": [
+        "llm-dlc/tools/test_held_line.py::LetGo.test_clearing_opens_no_old_commit_and_needs_records_that_can_be_read"
+      ],
+      "reason": "Each missing record is asked for alone, with a cleared hold.",
+      "alternative": "llm-dlc/tools/test_held_line.py::Replacement.test_visible_retired_commits_and_copied_messages_are_excluded_even_after_another_pause"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Left-out text returns to its page after clearing and leaves it again after keeping.",
+      "tests": [
+        "llm-dlc/tools/test_trace_pages.py::TracePages.test_clearing_the_hold_brings_the_text_back_and_keeping_it_again_takes_it_out"
+      ],
+      "reason": "The pages are compared with a rendering without a hold.",
+      "alternative": "llm-dlc/tools/test_projection_history.py::MetricsHistory.test_a_late_request_labels_the_actual_input_once_and_a_noop_creates_no_commit"
+    }
+  ]
+}

@@ -48,7 +48,8 @@ machine. Only the user reads it and decides, in their private terminal, with [`h
   its own `comparison.json`, `routing.json` and `handoff.json`.
 - **The results of other jobs go on.** A collect leaves out each job that would bring a held file, together with its row in the
   day's index and its line in the commit message. If its files are in the main checkout already, the next collect takes them out
-  again and keeps a copy, so leave them there. Once the user clears the case, its result is collected like any other.
+  again and keeps a copy, so leave them there. Once the user clears the case, its result is collected like any other,
+  also if its collection [was replaced on the line](specification.md#isolate-a-kept-collection-before-a-checkpoint) before.
 - **A job's own folder goes only as a whole.** Whoever holds a file in it holds the folder. If the user keeps it, `--may-go` has to
   name everything in it before its result is collected.
 - **A case the user keeps stays private.** They can name parts that may be published all the same, such as `runs`.
