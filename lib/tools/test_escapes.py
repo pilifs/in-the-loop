@@ -94,7 +94,34 @@ class Escapes(unittest.TestCase):
             self.assertCountEqual(group["ids"], [first["id"], repeat["id"]])
             self.assertEqual((group["defects"], group["sightings"]), (2, 1))
 
-    # guards: esc-7cceeef719564c5ea95658e00ab147fd
+    # guards: esc-d5d46656954e4cd2b60c61a3ca3f258d
+    def test_a_merge_including_the_fix_cannot_establish_when_the_fault_landed(self):
+        import git_objects
+
+        first, fix, merged = ("a"*40, "b"*40, "c"*40)
+        (self.root / "audit.md").write_text("# Order\n")
+        row = capture(self.root, classification="escape", firstFailure=first, integrated=merged,
+                      fix=fix, landedAtDetection="yes", landingEvidence="audit.md#order")
+
+        def read(result, **fields):
+            capture(self.root, **{**row, **fields})
+
+            def ancestor(root, *args, **kwargs):
+                self.assertEqual(args[:3], ("merge-base", "--is-ancestor", fix))
+                return SimpleNamespace(returncode=1 if args[3] == first else result)
+
+            with (mock.patch.object(escapes, "_commits", return_value={first, fix, merged}),
+                  mock.patch.object(git_objects, "git", side_effect=ancestor)):
+                return tests.escapes(needs_work=True).data["followUp"][0]
+
+        self.assertEqual(read(1)["landedAtDetection"], "yes")
+        for code in (0, 128):
+            self.assertEqual(read(code)["landedAtDetection"], "unknown")
+            self.assertEqual(read(code)["integrated"], "unknown")
+        self.assertEqual(read(1, integrated=fix)["landedAtDetection"], "unknown")
+        self.assertEqual(read(1, firstFailure=fix)["landedAtDetection"], "unknown")
+
+    # guards: esc-7cceeef719564c5ea95658e00ab147fd esc-5abb12dee55e42beb32f153f2d68ac4b
     def test_each_guard_and_each_landing_fact_needs_its_own_current_evidence(self):
         import guard_links
 
@@ -122,7 +149,8 @@ class Escapes(unittest.TestCase):
             with mock.patch.object(replay, "ask", side_effect=AssertionError("follow-up must never replay")):
                 return tests.escapes("VF-150", needs_work=True).data["followUp"][0]
 
-        with mock.patch.object(escapes, "_commits", return_value={ch*40 for ch in "abcd"}):
+        with (mock.patch.object(escapes, "_commits", return_value={ch*40 for ch in "abcd"}),
+              mock.patch.object(escapes, "_without_fix", return_value=True)):
             item = read()
             self.assertEqual(item["needs"], ["proof", "confirmation"])
             self.assertEqual(item["unproved"], [guards[1]["selector"]])
@@ -133,6 +161,11 @@ class Escapes(unittest.TestCase):
             self.assertEqual(read(fix="stale")["fix"], "unknown")
             guards[1]["demonstration"] = proof
             self.assertEqual(read(confirmedBy=proof["evidence"])["needs"], [])
+            for ref, expected, landed in [("check.md#", ["proof", "confirmation"], "unknown"), ("check.md", [], "yes")]:
+                proof["evidence"] = ref
+                result = read(landedAtDetection="yes", landingEvidence=ref, confirmedBy=ref)
+                self.assertEqual((result["needs"], result["landedAtDetection"]), (expected, landed))
+            proof["evidence"] = "check.md#control"
             case.write_text(text.replace(marker, "", 1))
             self.assertEqual(read()["unlinked"], [guards[0]["selector"]])
             self.assertEqual(read()["unproved"], [guards[0]["selector"]])

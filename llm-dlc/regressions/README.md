@@ -27,8 +27,9 @@ Keep an earlier review comment in the review notes. Count only a confirmed escap
   containing the fault. Use full Git IDs. Keep the original `head` and the first failure intact.
   Record `landedAtDetection` as `yes` or `no` only with a `landingEvidence` page and known
   `firstFailure`. A yes also needs `integrated`. A later fix or merge cannot supply this answer.
-  Missing objects and unresolved references leave the fact unknown. Use repository-relative
-  Markdown paths and current heading fragments for evidence.
+  A reported faulty version equal to the fix or containing it is unusable. Missing objects,
+  failed ancestry checks and unresolved references leave the fact unknown. Use repository-relative
+  Markdown paths with current heading fragments. For a whole page omit the `#` too.
 
 ## Choose a strategy
 

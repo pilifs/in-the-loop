@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-26T01:37:59.290Z",
-  "duration_seconds": 231579,
+  "ended": "2026-12-26T01:47:07.020Z",
+  "duration_seconds": 232126,
   "stats": {
     "turns": 33,
-    "api_calls": 5426,
-    "tool_calls": 11244,
+    "api_calls": 5454,
+    "tool_calls": 11304,
     "tool_errors": 135,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6185644,
-      "output_tokens": 1696897,
-      "cache_read_input_tokens": 1512725553,
+      "input_tokens": 6205310,
+      "output_tokens": 1706777,
+      "cache_read_input_tokens": 1519502080,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5504,
-    "exec": 5183,
-    "apply_patch": 354,
+    "Bash": 5527,
+    "exec": 5211,
+    "apply_patch": 363,
     "sleep": 184,
     "send_message_to_user_async": 17,
     "request_user_input_async": 1,
@@ -296,11 +296,14 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2900aca33e374ebea38717eab081288b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-298578a76ffb41e1a799a7988159e74d.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c21deb4aef149f49880f2d4f1688c79.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c60a0a8b44a48a3b9e51688cbf40633.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5abb12dee55e42beb32f153f2d68ac4b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-d5d46656954e4cd2b60c61a3ca3f258d.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-f8fcbe02fc3a4fa1a7e2269cbabb234b.json",
@@ -486,24 +489,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-26T01:37:59.290Z",
+      "ended": "2026-12-26T01:47:07.020Z",
       "turns": 2,
-      "api_calls": 248,
+      "api_calls": 276,
       "usage": {
-        "input_tokens": 231758,
-        "output_tokens": 64711,
-        "cache_read_input_tokens": 33890229,
+        "input_tokens": 251424,
+        "output_tokens": 74591,
+        "cache_read_input_tokens": 40666756,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 233787
+      "peak_context_tokens": 253203
     }
   ],
   "log": {
-    "sha256": "b294a6d4639376c7a0cd165a103a769f5bed94c391c65d6aac4429d574678f88",
-    "bytes": 51905828,
-    "lines": 44383,
+    "sha256": "e99592c8c19702b1c415eab6ed44d2e9e81d8efcef238d0e149999ed6894dbcd",
+    "bytes": 52092424,
+    "lines": 44613,
     "gzip_bytes": null,
-    "cutId": "80a141de576882c825dead9f16a3a08f164685244ee17b0943b158893f0df9f7",
+    "cutId": "62d226984c8c4d26ce9f49207c7cb0a7b6d1c9513fd86ed81abd673e7fd42d1e",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1396,6 +1399,14 @@
       "summary": "Keep stale demonstrations and ambiguous markers visible in review",
       "body": "A removed heading must stop counting towards the demonstration total. An orphan marker for a linked record also needs attention. Keep failure details with the affected entry. The synthetic stale, clean and orphan controls and the seven-marker merge fixture passed. Run e08fc681aa3846dcba3308e3547c5867 passed 1,810 quick tests and 210 saved cases. No slower tests ran.",
       "log_sha256": "b294a6d4639376c7a0cd165a103a769f5bed94c391c65d6aac4429d574678f88"
+    },
+    {
+      "change_id": "uznrwvrlptxmmllmtwuvlrsosnpoqrux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject misleading landing evidence and proofs without a link",
+      "body": "The submitted reader counted a fix or a later merge as a faulty observation, accepted an empty heading and let a stale demonstration hide a lost link. Retain unknown on unavailable ancestry and require both current facts for each proof. The bounded Git and reference controls now pass. The new replay differs on 6f2020275dee and matches here. Run 8d14672e03294f848c68cae4aabf5af2 passed 1,813 quick tests and 211 saved cases. Slower tests stayed out.",
+      "log_sha256": "e99592c8c19702b1c415eab6ed44d2e9e81d8efcef238d0e149999ed6894dbcd"
     }
   ],
   "logs": {
@@ -2323,6 +2334,15 @@
       "lines": 44383,
       "gzip_bytes": null,
       "cutId": "80a141de576882c825dead9f16a3a08f164685244ee17b0943b158893f0df9f7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e99592c8c19702b1c415eab6ed44d2e9e81d8efcef238d0e149999ed6894dbcd": {
+      "url": null,
+      "bytes": 52092424,
+      "lines": 44613,
+      "gzip_bytes": null,
+      "cutId": "62d226984c8c4d26ce9f49207c7cb0a7b6d1c9513fd86ed81abd673e7fd42d1e",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

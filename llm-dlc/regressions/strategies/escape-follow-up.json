@@ -5,6 +5,21 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "A past demonstration is unusable while the guard itself is unlinked.",
+      "tests": ["replay:escape-review:made-up/missing-link"],
+      "rule": "factory/briefs/regression_record.py::follow_up",
+      "origin": "synthetic",
+      "expected": "Restoring the marker is necessary before crediting the demonstration. Keep the selector on the unproved list."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Do not use a fix or its descendants as evidence of when the faulty revision landed.",
+      "tests": ["lib/tools/test_escapes.py::Escapes.test_a_merge_including_the_fix_cannot_establish_when_the_fault_landed"],
+      "reason": "The lookup must distinguish positive, negative and unavailable ancestry answers for each observed commit.",
+      "alternative": "replay:escape-review:made-up/partial"
+    },
+    {
+      "strategy": "replay",
       "claim": "A linked second guard and a later correction leave distinct questions open.",
       "tests": ["replay:escape-review:made-up/partial"],
       "rule": "factory/briefs/regression_record.py::follow_up",

@@ -1,0 +1,37 @@
+{
+  "id": "esc-5abb12dee55e42beb32f153f2d68ac4b",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "escape follow-up",
+  "strategy": "escape-follow-up",
+  "guards": [
+    {
+      "selector": "lib/tools/test_escapes.py::Escapes.test_each_guard_and_each_landing_fact_needs_its_own_current_evidence",
+      "claim": "An empty fragment cannot establish proof, landing or confirmation.",
+      "control": "A page without a fragment and a page with a current heading both qualify.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-a-results.md#empty-fragment"
+      }
+    }
+  ],
+  "paths": [
+    "lib/tools/escapes.py"
+  ],
+  "originalRun": "axe-2",
+  "detectingRun": "axe-2 review",
+  "head": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "submitted": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "firstFailure": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/escape-a-results.md#this-rounds-handoff",
+  "symptom": "The reference proof.md# satisfied proof, confirmation and landing evidence without naming a section.",
+  "evidence": "llm-dlc/loops/escape-a-results.md#empty-fragment",
+  "invariant": "A supplied fragment must identify a current heading.",
+  "cause": "The reader treated an empty fragment as an omitted one.",
+  "miss": "missing scenario",
+  "whyMissed": "The fixture tested a deleted heading but never an empty one.",
+  "lesson": "Check both page-only links and empty fragments.",
+  "next": "Check both page-only links and empty fragments."
+}

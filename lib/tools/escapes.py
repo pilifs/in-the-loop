@@ -1,5 +1,6 @@
 """Small, tracked accounts of defects found after handoff. No local history is needed to read them."""
 from collections import Counter, defaultdict
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -115,6 +116,16 @@ def _commits(root, rows):
     return set()
 
 
+def _without_fix(root, fix, revision):
+    """Only an explicit negative ancestry result rules out a merge containing the correction."""
+    import git_objects
+    try:
+        with git_objects.offline():
+            return git_objects.git(root, "merge-base", "--is-ancestor", fix, revision, timeout=5).returncode == 1
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def _evidence(root, rows, anchors):
     """A stale or missing page cannot substantiate a demonstration or confirmation."""
     found, pages = set(), {}
@@ -125,8 +136,8 @@ def _evidence(root, rows, anchors):
         for ref in refs:
             if not isinstance(ref, str):
                 continue
-            name, _, anchor = ref.partition("#")
-            if not name.endswith(".md") or not regression_record._path(name):
+            name, sep, anchor = ref.partition("#")
+            if (sep and not anchor) or not name.endswith(".md") or not regression_record._path(name):
                 continue
             path = root / name
             if path not in pages:
@@ -143,6 +154,7 @@ def _evidence(root, rows, anchors):
 
 def follow_ups(root, rows, links, anchors):
     commits = _commits(root, rows)
+    without_fix = cache(_without_fix)
     evidence = _evidence(Path(root).resolve(), rows, anchors)
     by_guard = {(r["id"], g["selector"]): g for r in rows for g in r.get("guards", [])}
     linked, demonstrated = defaultdict(set), defaultdict(set)
@@ -155,7 +167,13 @@ def follow_ups(root, rows, links, anchors):
             demonstrated[g["escape"]].add(g["selector"])
     for row in rows:
         key = row["id"]
-        yield regression_record.follow_up(row, linked[key], demonstrated[key], commits, evidence)
+        fix = row.get("fix")
+        earlier = set()
+        if isinstance(fix, str) and fix in commits:
+            for rev in (row.get("firstFailure"), row.get("integrated")):
+                if isinstance(rev, str) and rev in commits and rev != fix and without_fix(root, fix, rev):
+                    earlier.add(rev)
+        yield regression_record.follow_up(row, linked[key], demonstrated[key], commits, evidence, earlier)
 
 
 def outstanding(root, rows, data, anchors):

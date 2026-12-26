@@ -66,3 +66,34 @@ with those paths. Supply a read-only view of both parents for replacement checks
 parent history report that part as unknown. Never import or run the candidate's test code.
 Discard the advisory on a stale preview. Return affected IDs and selectors for one owner to
 reconcile. This proposal adds no admission veto and this round changes no writer code.
+
+## This round's handoff
+
+The reviewer found three independent faults after the 01:38 UTC handoff of
+`6f2020275dee` on 26 December. The submitted revision was outside the writer line at
+`aebdf3fccce1` when they were reported. All three observations were recorded before
+correction. The isolated controls below ran under the experiment limits.
+
+### Later correction
+
+The [landing-date check](../regressions/esc-d5d46656954e4cd2b60c61a3ca3f258d.json)
+accepted the correction, a merge containing it and a first failure equal to the correction.
+A temporary Git history contained the original fault and two separate merges, one of
+the fault and one of its correction. The submitted reader answered yes for all three bad
+inputs and for the actual faulty landing. The revised reader leaves the three bad inputs
+unknown and retains yes for the control. An unavailable ancestry check also leaves it unknown.
+
+### Empty fragment
+
+The [reference check](../regressions/esc-5abb12dee55e42beb32f153f2d68ac4b.json) accepted
+`proof.md#` as a whole page. On the submitted code this cleared proof and confirmation
+and supported a landing claim. The corrected reader keeps both obligations and leaves the
+landing unknown. A reference to the page alone or to a current heading still works.
+
+### Missing link
+
+The [missing-link case](../regressions/esc-2c60a0a8b44a48a3b9e51688cbf40633.json)
+retains a demonstration after the corresponding source link disappears.
+`replay.py run escape-review --code 6f2020275dee` omitted the selector and its proof
+obligation in `made-up/missing-link`. The corrected rule keeps both. The first guard in
+`made-up/partial` still has both facts and remains clear on both revisions.

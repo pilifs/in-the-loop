@@ -1,0 +1,41 @@
+{
+  "id": "esc-2c60a0a8b44a48a3b9e51688cbf40633",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "escape follow-up",
+  "strategy": "escape-follow-up",
+  "guards": [
+    {
+      "selector": "replays/escape-review/made-up-missing-link.json",
+      "caseId": "made-up/missing-link",
+      "digest": "6255085feff946c43bb6fa0b732bc01a76d4f91e099692b82ddea8a2f2248fbd",
+      "claim": "A recorded demonstration without a current link leaves proof outstanding.",
+      "control": "In made-up/partial the first guard has both facts and needs no proof.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-a-results.md#missing-link",
+        "digest": "6255085feff946c43bb6fa0b732bc01a76d4f91e099692b82ddea8a2f2248fbd"
+      }
+    }
+  ],
+  "paths": [
+    "factory/briefs/regression_record.py",
+    "replays/escape-review/component.py"
+  ],
+  "originalRun": "axe-2",
+  "detectingRun": "axe-2 review",
+  "head": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "submitted": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "firstFailure": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/escape-a-results.md#this-rounds-handoff",
+  "symptom": "A demonstration without a link hid the missing proof from the replayed decision.",
+  "evidence": "llm-dlc/loops/escape-a-results.md#missing-link",
+  "invariant": "A proof requires a current link to the exact guard.",
+  "cause": "The decision trusted a demonstration after its link disappeared.",
+  "miss": "missing scenario",
+  "whyMissed": "The ordinary reader supplied consistent sets, hiding the contradictory input.",
+  "lesson": "Replay a demonstration after losing the corresponding marker.",
+  "next": "Replay a demonstration after losing the corresponding marker."
+}
