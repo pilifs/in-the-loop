@@ -916,7 +916,7 @@ class RealReceipts(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.spool, self.staged, self.folder = (self.root / name for name in ("verification/.state", f"verification/.state/results/{SECOND}", f"{DAY}/{SECOND}"))
-        job = {"schema": pipeline.JOB_SCHEMA, "id": SECOND, "title": "made up", "steps": [{"run": "true"}], "outputs": ["made"], "resources": {}}
+        job = {"schema": pipeline.JOB_SCHEMA, "id": SECOND, "steps": [{"run": "true"}], "outputs": ["made"], "resources": {}}
         for name, text in {"verification/pipeline.toml": "[runner]\nafter_collect = []\n", f"verification/jobs/2026/12/24/{SECOND}.json": json.dumps(job)}.items():
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(text)
@@ -978,8 +978,16 @@ class RealReceipts(unittest.TestCase):
         receipt = json.loads(path.read_bytes())
         self.stays_with(path, pipeline.json_bytes({**receipt, "collected": {**receipt["collected"], "applied": []}}))    # its saved checksum tells
         (self.spool / "last-collect.json").unlink()    # a collect that was cut off has saved none, so the fields alone have to tell
-        for other in ({**receipt, "summary": "edited"}, {**receipt, "note": "only here"}, {key: value for key, value in receipt.items() if key != "usage"}):
+        self.assertIsNone(receipt["title"], "the made-up job has none, and an empty field that is gone is a difference too")
+        for other in ({**receipt, "summary": "edited"}, {**receipt, "note": "only here"}, {key: value for key, value in receipt.items() if key != "title"}):
             self.stays_with(path, pipeline.json_bytes(other))
+        no_difference = set()
+        for name in receipt:    # the same question without the way there, which would take too long for each
+            path.write_text(json.dumps({**receipt, name: "edited"}))
+            if held_back._complete(pipeline, self.staged, self.folder, SECOND, {}):
+                no_difference.add(name)
+        self.assertEqual(no_difference, {"$schema", "attention", "changesDiff"})
+        path.write_text(json.dumps(receipt))
         self.comes_out()
 
     def test_it_stays_if_the_digest_is_of_another_staged_receipt(self):
