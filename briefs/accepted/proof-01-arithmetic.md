@@ -394,17 +394,18 @@ This is an open direction within the admitted run limits. A cycle advances it th
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `363345128f48267e056f2e343412e3340fa4dad9`
 
-Not yet executed.
+Domain run proof-01-arithmetic landed at 363345128f48267e056f2e343412e3340fa4dad9.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | running | agy / gemini-4-neon (high) | `9e0220e8-95f` | unknown | `tvrtkolpvywm` |
 | setup | 4 | original | established | ? / ? (?) | `—` | $9.68 | `88fc2a75483f` |
 | domain | 1 | original | running | claude / claude-opus-5-6 (max) | `fe8142b2-346` | unknown | `lmlypyvlzsos` |
-| review | 1 | original | running | codex / gpt-6.3-astra (max) | `af857991-eca` | unknown | `kntlqmqusvzu` |
-| final | 1 | original | running | claude / claude-opus-5-6 (max) | `fe8142b2-346` | unknown | `yomurzpsztut` |
+| review | 1 | original | failed | codex / gpt-6.3-astra (max) | `af857991-eca` | $61.19 | `363345128f48` |
+| final | 1 | original | established | claude / claude-opus-5-6 (max) | `fe8142b2-346` | $24.74 | `363345128f48` |
+| domain | 2 | original | established | ? / ? (?) | `—` | $10.51 | `363345128f48` |
 
 ### Runtime Bindings
 
@@ -414,8 +415,9 @@ Not yet executed.
 | setup | running | new | phase-start | `9e0220e8-95f8-4109-8477-ff286463bfb3` | — |
 | setup | completed | — | — | `—` | — |
 | domain | running | new | phase-start | `fe8142b2-3469-476f-8353-9df28d8b8125` | — |
-| review | running | previous | phase-start | `af857991-eca7-4872-8fb9-82efb0c77971` | — |
-| final | running | fixed | phase-start | `fe8142b2-3469-476f-8353-9df28d8b8125` | — |
+| domain | completed | — | — | `—` | — |
+| review | failed | previous | phase-start | `af857991-eca7-4872-8fb9-82efb0c77971` | — |
+| final | completed | fixed | phase-start | `fe8142b2-3469-476f-8353-9df28d8b8125` | — |
 
 ### Durable Changelog
 
@@ -424,6 +426,7 @@ Not yet executed.
 | 2026-12-23T22:32:36Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
 | 2026-12-24T02:35:17Z | 1 → 1 | setup-handoff | proof-01-arithmetic-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-01-arithmetic-setup.md |
 | 2026-12-25T15:49:09Z | 1 → 1 | review-notes | proof-01-arithmetic-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-01-arithmetic-review |
+| 2026-12-26T01:56:53Z | 1 → 1 | result-recorded | brief_queue.py | result-recorded | Landed proof-01-arithmetic at 363345128f48267e056f2e343412e3340fa4dad9 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -461,6 +464,24 @@ Not yet executed.
       "at": "2026-12-23T22:32:36Z",
       "kind": "created"
     },
+    "land-bind-4f05cfbfa5169c": {
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "4f05cfbfa5169c"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-83a9d471e6609b": {
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "83a9d471e6609b"
+      ],
+      "kind": "runtime-binding"
+    },
     "land-bind-8af6b4754f3630": {
       "at": "2026-12-24T02:35:16Z",
       "causalOrder": [
@@ -470,12 +491,56 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "land-bind-d4f6dcd4034de1": {
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "d4f6dcd4034de1"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-83a9d471e6609b": {
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-4f05cfbfa5169c": {
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "4f05cfbfa5169c"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-83a9d471e6609b": {
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "83a9d471e6609b"
+      ],
+      "kind": "run-recorded"
+    },
     "land-run-8af6b4754f3630": {
       "at": "2026-12-24T02:35:16Z",
       "causalOrder": [
         "2026-12-24T02:35:16Z",
         "1-land",
         "8af6b4754f3630"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-d4f6dcd4034de1": {
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "d4f6dcd4034de1"
       ],
       "kind": "run-recorded"
     },
@@ -626,21 +691,67 @@ Not yet executed.
       "priorDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "priorRevision": 1,
       "reason": "Recorded pre-landing review & fixer notes from proof-01-arithmetic-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-26T01:56:53Z",
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ],
+      "changes": [],
+      "eventId": "land-res-83a9d471e6609b",
+      "eventRef": "land-res-83a9d471e6609b",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "newRevision": 1,
+      "priorDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "priorRevision": 1,
+      "reason": "Landed proof-01-arithmetic at 363345128f48267e056f2e343412e3340fa4dad9"
     }
   ],
   "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ],
+      "consumedRevision": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ],
+      "publicationState": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ],
+      "resultRevision": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ],
+      "status": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ],
+      "summary": [
+        "2026-12-26T01:56:53Z",
+        "land-res-83a9d471e6609b"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+    "consumedRevision": 1,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "363345128f48267e056f2e343412e3340fa4dad9",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run proof-01-arithmetic landed at 363345128f48267e056f2e343412e3340fa4dad9."
   },
   "runs": [
     {
@@ -712,50 +823,86 @@ Not yet executed.
       "workspace": "stream-2"
     },
     {
-      "at": "2026-12-25T15:18:50Z",
+      "at": "2026-12-26T01:56:53Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "kntlqmqusvzulmmywszskulutzlmtqyq",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-25T15:18:50Z",
-        "0-launch",
-        "306cc040c7f8a6"
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "4f05cfbfa5169c"
       ],
       "client": "codex",
       "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "effort": "max",
-      "eventId": "launch-run-306cc040c7f8a6",
+      "endedAt": "2026-12-25T15:59:56Z",
+      "eventId": "land-run-4f05cfbfa5169c",
+      "landedRevision": "363345128f48267e056f2e343412e3340fa4dad9",
       "model": "gpt-6.3-astra",
       "phase": "review",
       "runId": "proof-01-arithmetic-review",
       "session": "af857991-eca7-4872-8fb9-82efb0c77971",
       "startedAt": "2026-12-25T15:18:50Z",
-      "status": "running",
+      "status": "failed",
+      "usage": {
+        "source": "single-proof-01-arithmetic-review/turns.jsonl",
+        "unknownTurns": 1,
+        "usd": 61.1887
+      },
       "workspace": "stream-2"
     },
     {
-      "at": "2026-12-26T00:12:28Z",
+      "at": "2026-12-26T01:56:53Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "yomurzpsztutmpzuvvlorllzwlrppttt",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-26T00:12:28Z",
-        "0-launch",
-        "2b32bb4bcdc974"
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "d4f6dcd4034de1"
       ],
       "client": "claude",
       "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "effort": "max",
-      "eventId": "launch-run-2b32bb4bcdc974",
+      "endedAt": "2026-12-26T01:51:28Z",
+      "eventId": "land-run-d4f6dcd4034de1",
+      "landedRevision": "363345128f48267e056f2e343412e3340fa4dad9",
       "model": "claude-opus-5-6",
       "phase": "final",
       "runId": "proof-01-arithmetic-final",
       "session": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "startedAt": "2026-12-26T00:12:28Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-01-arithmetic-final/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 24.7449
+      },
       "workspace": "stream-2"
+    },
+    {
+      "at": "2026-12-26T01:56:53Z",
+      "attempt": 2,
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "83a9d471e6609b"
+      ],
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "endedAt": "2026-12-25T15:17:54Z",
+      "eventId": "land-run-83a9d471e6609b",
+      "landedRevision": "363345128f48267e056f2e343412e3340fa4dad9",
+      "phase": "domain",
+      "runId": "proof-01-arithmetic",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-01-arithmetic/turns.jsonl",
+        "unknownTurns": 1,
+        "usd": 10.5071
+      }
     }
   ],
   "runtimeBindings": [
@@ -860,19 +1007,35 @@ Not yet executed.
       "workspace": "stream-2"
     },
     {
-      "at": "2026-12-25T15:18:50Z",
+      "at": "2026-12-26T01:56:53Z",
+      "attempt": 2,
+      "causalOrder": [
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "83a9d471e6609b"
+      ],
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "eventId": "land-bind-83a9d471e6609b",
+      "landedRevision": "363345128f48267e056f2e343412e3340fa4dad9",
+      "phase": "domain",
+      "revision": 1,
+      "run": "proof-01-arithmetic",
+      "state": "completed"
+    },
+    {
+      "at": "2026-12-26T01:56:53Z",
       "attempt": 1,
       "baseRevision": "kntlqmqusvzulmmywszskulutzlmtqyq",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-25T15:18:50Z",
-        "0-launch",
-        "306cc040c7f8a6"
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "4f05cfbfa5169c"
       ],
       "client": "codex",
       "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "effort": "max",
-      "eventId": "launch-bind-306cc040c7f8a6",
+      "eventId": "land-bind-4f05cfbfa5169c",
       "hostAdmission": {
         "admitted": {
           "cycles": 3,
@@ -884,6 +1047,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "363345128f48267e056f2e343412e3340fa4dad9",
       "model": "gpt-6.3-astra",
       "phase": "review",
       "requestedSession": "previous",
@@ -895,23 +1059,23 @@ Not yet executed.
       "revision": 1,
       "run": "proof-01-arithmetic-review",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "failed",
       "workspace": "stream-2"
     },
     {
-      "at": "2026-12-26T00:12:28Z",
+      "at": "2026-12-26T01:56:53Z",
       "attempt": 1,
       "baseRevision": "yomurzpsztutmpzuvvlorllzwlrppttt",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-26T00:12:28Z",
-        "0-launch",
-        "2b32bb4bcdc974"
+        "2026-12-26T01:56:53Z",
+        "1-land",
+        "d4f6dcd4034de1"
       ],
       "client": "claude",
       "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "effort": "max",
-      "eventId": "launch-bind-2b32bb4bcdc974",
+      "eventId": "land-bind-d4f6dcd4034de1",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -923,6 +1087,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "363345128f48267e056f2e343412e3340fa4dad9",
       "model": "claude-opus-5-6",
       "phase": "final",
       "resolvedSession": {
@@ -933,7 +1098,7 @@ Not yet executed.
       "revision": 1,
       "run": "proof-01-arithmetic-final",
       "selectionRule": "fixed",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-2"
     }
   ],
