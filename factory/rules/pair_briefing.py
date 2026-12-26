@@ -58,8 +58,12 @@ def _slot(entry):
     require({s["role"] for s in seats} == {"worker", "reviewer"} and seats[0]["owner"] != seats[1]["owner"])
 
 
-def _review(entry):
-    fields(entry, "key kind ref until state summary waitingFor")
+def _review(entry, at):
+    fields(entry, "key kind ref until state summary waitingFor descriptive reviewBy")
+    require(type(entry["descriptive"]) is bool)
+    require(type(entry["reviewBy"]) is int and at < entry["reviewBy"] <= entry["until"])
+    if entry["descriptive"]:
+        require(entry["state"] in ("working", "waiting", "other"))
     state, waiting = entry["state"], entry["waitingFor"]
     require(state in ("working", "decision", "waiting", "unassigned", "other"))
     text(entry["summary"], 320)
@@ -95,7 +99,7 @@ def _record(state, batch, revision, at):
     slots = state.setdefault("slots", {})
     reviews = state.setdefault("reviews", {})
     items = state.setdefault("items", {})
-    affected, touched = {}, set()
+    affected, touched = defaultdict(set), set()
     for entry in batch["changes"]:
         require(type(entry) is dict and valid_key(entry.get("key")) and valid_key(entry.get("ref")))
         k, kind = entry["key"], entry["kind"]
@@ -128,7 +132,9 @@ def _record(state, batch, revision, at):
                 _slot(entry)
                 saved["birth"] = old["birth"] if old else revision
             elif kind == "review":
-                _review(entry)
+                saved.setdefault("reviewBy", entry["until"])
+                saved.setdefault("descriptive", False)
+                _review(dict(entry, descriptive=saved["descriptive"], reviewBy=saved["reviewBy"]), at)
             else:
                 require(kind in AREAS)
                 _item(entry)
@@ -142,11 +148,11 @@ def _record(state, batch, revision, at):
             for row in (old, table.get(k)):
                 if row:
                     for owner in row["subjects"]:
-                        affected[owner] = ("queue" if row["kind"] == "task" else "question", None)
+                        affected[owner].add(("queue" if row["kind"] == "task" else "question", None))
         elif target == "slot":
-            affected[k] = ("assignment", None)
+            affected[k].add(("assignment", None))
         elif kind == "withdraw":
-            affected[k] = ("question", None)
+            affected[k].add(("question", None))
     require(len(slots) <= 65 and (not slots or GENERAL in slots) and len(items) <= 128)
     require(sum(row["kind"] == "headline" for row in items.values()) <= 1)
     require(reviews.keys() <= slots.keys())
@@ -170,19 +176,24 @@ def _mark(state, before, affected, revision, at):
     for subject, deps in graph.items():
         for dep in deps | before.get(subject, set()):
             parents[dep].add(subject)
-    pending = deque(sorted(affected))
+    direct = set(affected)
+    pending = deque(sorted(direct))
     marks = state.setdefault("marks", {})
     while pending:
         subject = pending.popleft()
-        if subject in graph:
-            kind, role = affected[subject]
-            marks[subject] = dict(kind=kind, role=role, revision=revision, at=at)
         for dependent in sorted(parents[subject]):
             if dependent not in affected:
-                affected[dependent] = ("linked", subject)
                 pending.append(dependent)
+            if dependent not in direct:
+                affected[dependent].add(("linked", subject))
     for subject in marks.keys() - graph.keys():
         del marks[subject]
+    for subject in graph.keys() & affected.keys():
+        prior = marks.get(subject, {})
+        marks[subject] = {k: v for k, v in prior.items()
+                          if v["kind"] != "linked" or v["role"] in graph[subject]}
+        for kind, role in affected[subject]:
+            marks[subject][kind + "/" + (role or "")] = dict(kind=kind, role=role, revision=revision, at=at)
 
 
 def apply(state, batch, revision, at):
@@ -192,14 +203,12 @@ def apply(state, batch, revision, at):
     if batch["op"] == "record":
         changes = _record(state, batch, revision, at)
     else:
-        observe(state, batch, revision, at)
-        source = batch["source"]
-        changes = {}
-        for subject, slot in state.get("slots", {}).items():
-            by_ref = state.get("facts", {}).get(subject, {}).get(source, {})
-            fact = max(by_ref.values(), key=lambda f: f["seq"], default=None)
-            if source in slot["sources"] and fact and fact["revision"] == revision:
-                changes[subject] = (fact["kind"], fact.get("role"))
+        changes = defaultdict(set)
+        for event in observe(state, batch, revision, at):
+            subject = event["subject"]
+            slot = state.get("slots", {}).get(subject)
+            if slot and batch["source"] in slot["sources"]:
+                changes[subject].add((event["kind"], event.get("role")))
     _mark(state, before, changes, revision, at)
     return state
 
@@ -215,10 +224,10 @@ def _gap(row, subject, kind):
 def _fresh(row, subject, review, expires, mark, now):
     if not review:
         row.update(freshness="unreviewed", reasons=[])
-    elif now >= expires:
-        row.update(freshness="aged", reasons=[_why("age", subject, expires)])
     elif mark["revision"] > review:
         row.update(freshness="changed", reasons=[_why(mark["kind"], subject, mark["at"])])
+    elif now >= expires:
+        row.update(freshness="aged", reasons=[_why("age", subject, expires)])
     else:
         row.update(freshness="current", reasons=[])
 
@@ -248,6 +257,24 @@ def _links_at_cut(rows):
                 pending.append(row)
 
 
+def _reasons(row, events, ids, binding, review):
+    """Keep the last occurrence of each kind and source. Never transfer a report to a successor."""
+    result = []
+    for event in sorted(events.values(), key=lambda e: (e["kind"] not in ("assignment", "group"),
+                                                        -e["revision"], e["kind"], e["role"] or "")):
+        if event["revision"] <= review["revision"]:
+            continue
+        kind, role = event["kind"], event["role"]
+        who = ids[role] if kind == "linked" else row["id"]
+        seat = None
+        if kind in ("report", "advice"):
+            if binding and event["revision"] < binding["revision"]:
+                continue
+            seat = next((s["id"] for s in row["seats"] if s["role"] == role), None)
+        result.append(_why(kind, who, event["at"], seat))
+    return result[:8]
+
+
 def project(state, scope, epoch, version, at):
     """Produce a complete wire document from a bounded set of current facts."""
     facts = state.get("facts", {})
@@ -259,7 +286,8 @@ def project(state, scope, epoch, version, at):
         return key([scope, epoch, *parts])[:32]
 
     slots = state.get("slots", {})
-    marks = state.get("marks", {})
+    events = state.get("marks", {})
+    marks = {s: max(changes.values(), key=lambda x: x["revision"]) for s, changes in events.items()}
     reviews = state.get("reviews", {})
     items = state.get("items", {})
     ids = {s: opaque("subject", s, slot["birth"]) for s, slot in slots.items()}
@@ -269,6 +297,9 @@ def project(state, scope, epoch, version, at):
         for record in table.values():
             if record["until"] > at:
                 until = min(until, record["until"])
+    for review in reviews.values():
+        if review["reviewBy"] > at:
+            until = min(until, review["reviewBy"])
     if slots and slots[GENERAL]["until"] <= at:
         slots, items = {}, {}
 
@@ -301,25 +332,28 @@ def project(state, scope, epoch, version, at):
         if missing:
             _gap(row, ids[s], missing)
         else:
-            _fresh(row, ids[s], review and review["revision"], review and review["until"], mark, at)
+            _fresh(row, ids[s], review and review["revision"], review and review["reviewBy"], mark, at)
             if row["freshness"] == "changed":
-                why = row["reasons"][0]
-                if mark["kind"] == "linked":
-                    why["subjectId"] = ids[mark["role"]]
-                else:
-                    why["seatId"] = next((seat["id"] for seat in seats if seat["role"] == mark["role"]), None)
+                row["reasons"] = _reasons(row, events[s], ids, binding, review)
             if row["freshness"] == "current" and review["state"] == "unassigned" and binding["round"] is not None:
                 _gap(row, ids[s], "assignment")
         subjects[s] = row
 
     for item in items.values():
-        if at >= item["until"]:
+        if at >= item["until"] and item["kind"] in ("question", "answer", "hold", "task"):
             for owner in item["subjects"]:
                 _gap(subjects[owner], ids[owner], "queue" if item["kind"] == "task" else "question")
     _links_at_cut(subjects)
     for s, row in subjects.items():
         if row["freshness"] == "current":
             row.update({field: reviews[s][field] for field in ("state", "summary", "waitingFor")})
+        elif row["freshness"] in ("changed", "aged"):
+            review = reviews[s]
+            binding = state.get("bindings", {}).get(s)
+            if (review["descriptive"] and at < review["until"] and review["revision"] >= slots[s]["revision"]
+                    and (not binding or review["revision"] >= binding["revision"])
+                    and all(r["kind"] in ("age", "report", "advice", "writer", "job") for r in row["reasons"])):
+                row["earlier"] = review["summary"]
 
     complete = bool(subjects) and all(row["freshness"] != "unknown" for row in subjects.values())
     output = []

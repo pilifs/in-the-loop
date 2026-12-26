@@ -1,0 +1,86 @@
+{
+  "id": "pair-briefing-read",
+  "behavior": "Can an invented advisor register yield a current and appropriately withheld briefing without touching the board?",
+  "paths": [
+    "factory/rules/pair_briefing.py",
+    "factory/rules/pair_briefing_sources.py",
+    "factory/services/pair_briefing.py",
+    "factory/services/pair_briefing_store.py"
+  ],
+  "blocker": "The contract omits input positions, private references, withheld inputs and the witness. No real source is authorized. The synthetic history in the projection tests drives the production reducer and the store tests verify replay separately.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an eligible fresh disclosure from the authorized inputs survives expiry or loss of coverage.",
+      "tests": [
+        "factory/test_pair_briefing.py::Projection.test_missing_inputs_and_uncertain_assignment_suppress_text_and_expire",
+        "factory/test_pair_briefing.py::Projection.test_source_doubt_is_scoped_but_disclosure_refusal_wins_globally",
+        "factory/test_pair_briefing.py::Projection.test_false_claims_and_unknown_fields_cannot_confer_authority",
+        "factory/test_pair_briefing.py::Projection.test_a_side_note_can_age_without_losing_an_independent_review",
+        "factory/test_pair_briefing.py::Projection.test_descriptive_context_never_outlives_eligibility_or_a_binding"
+      ],
+      "reason": "The same frozen clock, planned evidence, reference set and binding give exact hidden fields. This cannot attest a person's wording.",
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "New occurrences invalidate the affected subjects, including through removed links and cycles, without advancing other reviews.",
+      "tests": [
+        "factory/test_pair_briefing.py::Projection.test_same_content_is_a_new_arrival_and_reviews_do_not_spread",
+        "factory/test_pair_briefing.py::Projection.test_edges_are_retired_cycles_stop_and_older_evidence_never_becomes_current",
+        "factory/test_pair_briefing.py::Projection.test_questions_answers_holds_and_withdrawals_are_explicit",
+        "factory/test_pair_briefing.py::Projection.test_an_unrelated_writer_change_does_not_review_or_dirty_a_pair",
+        "factory/test_pair_briefing.py::Projection.test_distinct_warnings_survive_later_reports_and_owner_changes",
+        "factory/test_pair_briefing.py::Projection.test_renewal_keeps_reviews_and_selection_but_retirement_is_a_change"
+      ],
+      "reason": "A tiny graph, explicit review times and a known unaffected row distinguish a repeated event from a replay. A live observation rate is outside this test.",
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A source keeps a separate occurrence cursor and cannot supersede another reference.",
+      "tests": [
+        "factory/test_pair_briefing_sources.py::Observations.test_a_different_job_cannot_clear_a_refusal_gap_or_expiry",
+        "factory/test_pair_briefing_sources.py::Observations.test_same_report_twice_advances_evidence_but_a_heartbeat_only_moves_the_cursor",
+        "factory/test_pair_briefing_sources.py::Observations.test_only_the_previous_batch_on_that_source_can_repeat",
+        "factory/test_pair_briefing_sources.py::Observations.test_only_assignment_can_replace_or_renew_a_binding",
+        "factory/test_pair_briefing_sources.py::Observations.test_refusal_requires_recovery_for_that_source_and_subject",
+        "factory/test_pair_briefing_sources.py::Observations.test_reference_bound_counts_distinct_entries_and_rejects_a_whole_batch",
+        "factory/test_pair_briefing_sources.py::Observations.test_sources_are_separate_and_only_accept_their_own_closed_shapes",
+        "factory/test_pair_briefing_sources.py::Observations.test_invalid_or_oversized_input_leaves_no_partial_state",
+        "factory/test_pair_briefing_sources.py::Observations.test_renewal_preserves_the_occurrence_and_a_check_preserves_the_assignment",
+        "factory/test_pair_briefing_sources.py::Observations.test_retiring_an_old_assignment_does_not_retire_the_current_one",
+        "factory/test_pair_briefing_sources.py::Observations.test_a_bad_renewal_or_retirement_rejects_the_entire_batch"
+      ],
+      "reason": "Fixed source sequences expose retries, gaps and replacement without a producer. Only an owner can establish actual source completeness.",
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the trusted committed register can recover an interrupted or damaged publication.",
+      "tests": [
+        "factory/test_pair_briefing_store.py::FixtureStore.test_a_database_restore_cannot_revive_withdrawn_text",
+        "factory/test_pair_briefing_store.py::FixtureStore.test_interruption_before_commit_requires_the_same_input",
+        "factory/test_pair_briefing_store.py::FixtureStore.test_interruption_after_commit_resumes_from_the_new_cut",
+        "factory/test_pair_briefing_store.py::FixtureStore.test_explicit_rebuild_can_abandon_an_input_that_never_committed",
+        "factory/test_pair_briefing_store.py::FixtureStore.test_only_a_verified_register_can_rebuild_the_projection"
+      ],
+      "reason": "Only a file and a separate SQLite transaction can leave evidence of a stop on either side of COMMIT.",
+      "alternative": "factory/test_pair_briefing.py::Projection.test_source_doubt_is_scoped_but_disclosure_refusal_wins_globally",
+      "shrink": "Use a temporary home, the smallest private database and a fixed clock. Vary one seal or transaction boundary at a time."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Reads and cursor updates honor the fixture boundary and the sole writer.",
+      "tests": [
+        "factory/test_pair_briefing_store.py::FixtureStore.test_private_named_fixture_only_and_reads_never_create",
+        "factory/test_pair_briefing_store.py::FixtureStore.test_restart_incremental_heartbeat_and_explicit_replay",
+        "factory/test_pair_briefing_store.py::FixtureStore.test_conflict_competing_writer_expiry_and_withdrawal",
+        "factory/test_pair_briefing.py::Rehearsal.test_inputs_do_not_open_any_real_source_and_reads_never_publish"
+      ],
+      "reason": "An in-memory graph cannot show whether reads advance a cursor, escape a private directory or open a live database.",
+      "alternative": "factory/test_pair_briefing.py::Projection.test_source_doubt_is_scoped_but_disclosure_refusal_wins_globally",
+      "shrink": "Use a temporary home, the smallest private database and a fixed clock. Vary one seal or transaction boundary at a time."
+    }
+  ]
+}

@@ -67,7 +67,7 @@ covering every source position accepted so far. The following fields complete it
 | Kind | Other fields and meaning |
 |---|---|
 | slot | `seats`, `sources`, `dependsOn` as above. Declare every required source, at least one. Include journal for a pair. The general row has no seats or journal. Replace the slot to change dependencies. |
-| review | Key of the slot, `state`, `summary`, `waitingFor`. The last field is nullable except for waiting or decision. Use other and null on general. Unassigned needs an explicit idle binding. |
+| review | Key of the slot, `state`, `summary`, `waitingFor`. The last field is nullable except for waiting or decision. Use other and null on general. Unassigned needs an explicit idle binding. Optional `reviewBy` and `descriptive` control older context. |
 | title, question, answer, recommendation, task, hold, later, note, headline | `subjects` (nonempty owners), `dependsOn` (including all owners), `title`, `body`, nullable `gate` and nullable `queueId`. A numbered task needs a queue observation on every owner. Answer supersedes the question at the same key and for the same subjects. A hold is reported work context only. |
 
 A roster contains one general slot and at most 64 pairs. Use a distinct slot for
@@ -82,6 +82,14 @@ The actions role may contribute questions, answers, holds or later items and
 withdraw its own. An advisor must explicitly confirm a contribution before its text
 can appear. Advisor items carry their own review. Updating an item also marks the
 affected subjects for review. A batch may include their individual reviews.
+
+By default a summary disappears when its review goes out of date. Only a purely
+descriptive working, waiting or other summary may be marked `"descriptive":true`.
+An optional `reviewBy` clock, no later than `until`, sets an earlier recheck time.
+After a new report or recheck deadline the last eligible description can appear in
+`earlier`. It never carries a recommendation, decision, capacity or state. Display it
+separately with its review time and warning. A changed seat or slot, missing evidence,
+withdrawal or the hard `until` deadline takes it away.
 
 Two operations have no `until`. Confirm an unexpired item without changing its text
 or expiry using `{"kind":"confirm","key":"date","ref":"checked"}`. Withdraw a slot,
@@ -106,11 +114,19 @@ not a report of its absence.
 | writer, job, watcher, queue, group, metric | Same as the source |
 | list | queue |
 
-Every event carries `seq`, `subject`, `kind`, `status`, `ref` and `until`. A known
+Every ordinary observation carries `seq`, `subject`, `kind`, `status`, `ref` and `until`. A known
 assignment also has the exact `binding` fields above. A null round means explicitly
 idle. A new binding observation can represent an owner change without a new report.
 Report and advice require `role`. Only `{"seq":1,"kind":"heartbeat"}` has no other
 fields. It advances its own source without invalidating a review.
+
+To extend a still-known, unexpired fact without a new occurrence use
+`{"kind":"renew","seq":3,"subject":"ochre","ref":"owners","until":4122444800000}`.
+Use the same subject and reference on the owning source. An unchanged active
+assignment can also extend a binding without changing the seat IDs or selection.
+To end a fact use `{"kind":"retire","seq":4,"subject":"ochre","ref":"progress"}`.
+Retirement invalidates affected reviews and frees a reference. It cannot remove a
+refusal. A required source with no remaining evidence is missing.
 
 Use a stable reference for each independently required fact. Two jobs need two
 references. Keep at most 2,048 facts across 128 historical subjects. A known observation
@@ -135,7 +151,10 @@ without accepting any input. The projection checks dependencies over the previou
 and new edges, with a visited set for cycles. A selected subject review cannot renew
 the others. A current item needs a review covering its dependencies. A missing source
 yields a gap, an absent roster yields empty arrays and partial coverage, and an
-expired review is aged. No stale descriptive text or live cross-links are emitted.
+expired review is aged. An expired side note ages independently. If a question,
+answer, hold or task expires, the linked work is uncertain until reconciled.
+The latest warnings per kind and seat survive later arrivals, up to eight, with
+assignment and group warnings first. No live cross-links are emitted.
 The interpreter is unknown and `canRefresh` is always false.
 
 `read NAME` returns a valid document for at most 60 seconds and never beyond an

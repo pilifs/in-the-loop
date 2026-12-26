@@ -40,10 +40,18 @@ def _check(event, source, seq):
     kind = event.get("kind")
     if kind == "heartbeat" and event.keys() == {"seq", "kind"}:
         return
-    fields = {"seq", "kind", "subject", "status", "until", "ref"}
-    if (kind not in _KINDS[source] or event.get("status") not in ("known", "missing", "withheld")
-            or not valid_key(event.get("subject")) or not valid_key(event.get("ref"))
-            or not _integer(event.get("until"))):
+    fields = {"seq", "kind", "subject", "ref"}
+    if not valid_key(event.get("subject")) or not valid_key(event.get("ref")):
+        raise ValueError("invalid observation reference")
+    if kind == "retire" and event.keys() == fields:
+        return
+    fields.add("until")
+    if not _integer(event.get("until")):
+        raise ValueError("invalid observation deadline")
+    if kind == "renew" and event.keys() == fields:
+        return
+    fields.add("status")
+    if kind not in _KINDS[source] or event.get("status") not in ("known", "missing", "withheld"):
         raise ValueError("invalid source observation")
     if kind in ("report", "advice"):
         fields.add("role")
@@ -64,8 +72,52 @@ def _check(event, source, seq):
         raise ValueError("unexpected source fields")
 
 
+def _apply(source, refs, bindings, event, revision, at):
+    """Change the staged tables. Return the fact that warrants a new review, if any."""
+    subject, ref, kind = event["subject"], event["ref"], event["kind"]
+    old = refs.get(ref)
+    binding = bindings.get(subject) if source == "journal" else None
+    current = binding and binding["ref"] == ref
+    if kind == "retire":
+        if not old or old["status"] == "withheld":
+            raise ValueError("cannot retire this observation")
+        del refs[ref]
+        if current:
+            del bindings[subject]
+        return old
+
+    until = event["until"]
+    if kind == "renew":
+        if not old or old["status"] != "known" or not at < old["until"] < until:
+            raise ValueError("cannot renew this observation")
+        refs[ref] = dict(old, until=until)
+        if current and old["kind"] == "assignment":
+            bindings[subject] = dict(binding, until=until)
+        return None
+
+    if until <= at:
+        raise ValueError("expired observation")
+    if source == "journal":
+        if event["status"] != "known":
+            bindings.pop(subject, None)
+        elif kind == "assignment":
+            owners = event["binding"]
+            if current and binding["until"] > at and all(binding[k] == v for k, v in owners.items()):
+                bindings[subject] = dict(binding, until=until)
+                # A report sharing this reference has its own deadline.
+                if old["kind"] == "assignment":
+                    refs[ref] = dict(old, until=until)
+                return None
+            bindings[subject] = dict(owners, ref=ref, revision=revision, at=at, until=until)
+    # Losing sight of a reference cannot undo its refusal, even after expiry.
+    if event["status"] == "missing" and old and old["status"] == "withheld":
+        return event if binding else None
+    refs[ref] = dict(deepcopy(event), revision=revision, at=at)
+    return event
+
+
 def observe(state, batch, revision, at):
-    """Apply a whole batch or none. The caller checks the register's base revision."""
+    """Apply a whole batch or none and return the effective occurrences in source order."""
     if (not isinstance(batch, dict) or batch.keys() != {"op", "base", "source", "after", "events"}
             or batch["op"] != "observe" or batch["source"] not in SOURCES
             or not _integer(batch["base"], 0) or not _integer(batch["after"], 0)
@@ -79,30 +131,49 @@ def observe(state, batch, revision, at):
     previous = state.get("positions", {}).get(source)
     position = {"seq": events[-1]["seq"], "digest": key([source, after, events])}
     if previous == position:
-        return
+        return []
     if after != (previous["seq"] if previous else 0):
         raise ValueError("source gap or overlap")
-    facts = [event for event in events if event["kind"] != "heartbeat"]
-    if any(event["until"] <= at for event in facts):
-        raise ValueError("expired observation")
-    current = state.get("facts", {})
-    if len(current.keys() | {event["subject"] for event in facts}) > 128:
-        raise ValueError("too many observation subjects")
-    retained = sum(len(refs) for sources in current.values() for refs in sources.values())
-    incoming = {(event["subject"], event["ref"]) for event in facts}
-    if retained + sum(ref not in current.get(subject, {}).get(source, {}) for subject, ref in incoming) > 2048:
-        raise ValueError("too many observation references")
 
-    for event in facts:
-        subject, ref = event["subject"], event["ref"]
-        refs = state.setdefault("facts", {}).setdefault(subject, {}).setdefault(source, {})
-        # Losing sight of a reference cannot undo its refusal, even after expiry.
-        if event["status"] != "missing" or refs.get(ref, {}).get("status") != "withheld":
-            refs[ref] = dict(deepcopy(event), revision=revision, at=at)
-        if source == "journal":
-            bindings = state.setdefault("bindings", {})
-            if event["status"] != "known":
-                bindings.pop(subject, None)
-            elif event["kind"] == "assignment":
-                bindings[subject] = dict(event["binding"], revision=revision, at=at, until=event["until"])
+    # Stage only the affected source tables. Facts and bindings are replaced,
+    # never edited in place, so a failed later event leaves the whole cut intact.
+    current = state.get("facts", {})
+    bindings = state.get("bindings", {}).copy()
+    staged = {}
+    changes = []
+    for event in events:
+        if event["kind"] == "heartbeat":
+            continue
+        subject = event["subject"]
+        if subject not in staged:
+            staged[subject] = current.get(subject, {}).get(source, {}).copy()
+        changed = _apply(source, staged[subject], bindings, event, revision, at)
+        if changed:
+            changes.append({k: changed[k] for k in ("subject", "kind", "role") if k in changed})
+
+    # Retiring an entry frees its place, including for a replacement in this batch.
+    retained = sum(len(refs) for sources in current.values() for refs in sources.values())
+    subjects = set(current)
+    for subject, refs in staged.items():
+        before = current.get(subject, {})
+        retained += len(refs) - len(before.get(source, {}))
+        if refs:
+            subjects.add(subject)
+        elif before.keys() == {source}:
+            subjects.remove(subject)
+    if retained > 2048 or len(subjects) > 128:
+        raise ValueError("too many observation references or subjects")
+
+    for subject, refs in staged.items():
+        sources = state.setdefault("facts", {}).setdefault(subject, {})
+        saved = sources.setdefault(source, {})
+        saved.clear()
+        saved.update(refs)
+        if not saved:
+            del sources[source]
+            if not sources:
+                del state["facts"][subject]
+    if source == "journal" and staged:
+        state["bindings"] = bindings
     state.setdefault("positions", {})[source] = position
+    return changes

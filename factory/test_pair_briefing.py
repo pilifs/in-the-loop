@@ -216,6 +216,60 @@ class Projection(unittest.TestCase):
         self.assertEqual(current["subjects"][0]["reviewedAtMs"], a["reviewedAtMs"])
 
 
+    def test_distinct_warnings_survive_later_reports_and_owner_changes(self):
+        self.add(source("journal", event("amber", owner="replaced"), after=3))
+        self.add(record(slot("amber", owner="replaced")))
+        self.add(source("journal", event("amber", "report"), after=4))
+        self.add(source("journal", event("amber", "report"), after=5))
+        row = self.read()["subjects"][0]
+        self.assertEqual({r["kind"] for r in row["reasons"]}, {"assignment", "report"})
+        self.assertEqual(len(row["reasons"]), 2)
+        self.assertIsNone(row["earlier"])
+        self.add(record(review("amber")))
+        self.assertEqual(self.read()["subjects"][0]["reasons"], [])
+
+    def test_a_side_note_can_age_without_losing_an_independent_review(self):
+        self.add(record(dict(item("extra", "amber", kind="later"), until=120), review("amber")))
+        before = self.read()
+        self.at = 120
+        doc = self.read()
+        self.assertEqual(doc["coverage"], "complete")
+        self.assertEqual(before["subjects"], doc["subjects"])
+        self.assertEqual(doc["items"][0]["freshness"], "aged")
+        quiet(doc["items"][0], self)
+        self.add(record(dict(item("hold", "amber", kind="hold"), until=130), review("amber")))
+        self.at = 130
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "unknown")
+
+    def test_descriptive_context_never_outlives_eligibility_or_a_binding(self):
+        entry = dict(review("amber"), summary="The pair compared sample labels.",
+                     descriptive=True, reviewBy=150, until=200)
+        self.add(record(entry))
+        self.at = 150
+        self.assertEqual(self.read()["subjects"][0]["earlier"], entry["summary"])
+        self.add(source("journal", event("amber", "report"), after=3))
+        row = self.read()["subjects"][0]
+        self.assertEqual((row["freshness"], row["summary"], row["earlier"]), ("changed", None, entry["summary"]))
+        self.add(source("journal", event("amber", owner="later"), after=4))
+        self.add(record(slot("amber", owner="later")))
+        self.assertIsNone(self.read()["subjects"][0]["earlier"])
+        self.add(record(dict(entry, reviewBy=170)))
+        self.at = 200
+        self.assertIsNone(self.read()["subjects"][0]["earlier"])
+
+    def test_renewal_keeps_reviews_and_selection_but_retirement_is_a_change(self):
+        self.add(record(slot("amber", sources=["journal", "job"])))
+        jobs = [dict(event("amber", "job"), ref=name) for name in ("first", "second")]
+        self.add(source("job", *jobs))
+        self.add(record(review("amber")))
+        doc = self.read()
+        self.add(source("job", dict(kind="renew", subject="amber", ref="second", until=END+200), after=2))
+        self.add(source("journal", event("amber", until=END+100), after=3))
+        self.assertEqual(self.read()["subjects"], doc["subjects"])
+        self.assertEqual(self.read()["selectionRevision"], doc["selectionRevision"])
+        self.add(source("job", dict(kind="retire", subject="amber", ref="first"), after=3))
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "changed")
+
 class Rehearsal(unittest.TestCase):
     def test_inputs_do_not_open_any_real_source_and_reads_never_publish(self):
         from factory import run
