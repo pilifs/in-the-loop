@@ -1,0 +1,38 @@
+# Which guards the quick run leaves out
+
+Part B of the work on escaped defects, 26 December 2026, on `224688f36c1a`. A guard is a test that a
+[record of an escaped defect](../regressions/README.md) names. The quick run leaves some of them out, and until now
+it didn't say so.
+
+## The inventory matcher
+
+The [check of the action inventory](../../factory/test_commands.py) once refused a listed Rust function because its
+pattern knew `pub(crate) fn` only. `26a3d5be5da4` had already corrected the pattern, without a test of its own.
+The pattern is now the function `declared`, which the inventory check and a new quick test share.
+
+| Pattern of | Real `run` in `agents/git.rs` | Eight forms of a declaration | Absent name and five look-alikes |
+|---|---|---|---|
+| `98e7268abd4b`, where the defect was found | not found | misses the three with `super` or `in` | none found |
+| `26a3d5be5da4`, the correction | found | all found | none found |
+| this round | found | all found | none found |
+
+The look-alikes are a longer name at either end, a comment, a call and an import.
+[The record](../regressions/esc-73221f6cd91d47faa80456236431a888.json) stays `pre-existing` and has its guard and fix now.
+No second record was needed.
+
+The related control for a finding that nobody has recorded was already isolated in `5984d052974d`. It looks in a temporary
+folder before and after adding a record. [That record](../regressions/esc-f8fcbe02fc3a4fa1a7e2269cbabb234b.json) only lacked its fix.
+
+## The power cut guard
+
+The [record](../regressions/esc-0c51c7c1de9b45ee869e31ec913d6162.json) had a comparison for the defect but none for its guard.
+The program inside [the guard](../../engine/tools/test_power_cut.py) ran once against the simulator of three revisions,
+in a temporary folder under the limits of `experiment.py`. It took about 0.1 s each time.
+
+| Simulator of | Exit | Child collected before the disks go | Guard |
+|---|---|---|---|
+| `60532d27d239`, before the fix | 143 | no | fails |
+| `e464817dca27`, the fix | 143 | yes | passes |
+| `224688f36c1a` | 143 | yes | passes |
+
+The registered test itself takes over 0.2 s, so it waits for the slower tests.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:26:11.831Z",
-  "duration_seconds": 228566,
+  "ended": "2026-12-26T01:28:23.341Z",
+  "duration_seconds": 235897,
   "stats": {
-    "turns": 82,
-    "api_calls": 1451,
-    "tool_calls": 1967,
-    "tool_errors": 30,
-    "compactions": 14,
+    "turns": 83,
+    "api_calls": 1477,
+    "tool_calls": 2014,
+    "tool_errors": 31,
+    "compactions": 15,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3056,
-      "output_tokens": 2262427,
-      "cache_read_input_tokens": 467056397,
-      "cache_creation_input_tokens": 7944006
+      "input_tokens": 3110,
+      "output_tokens": 2308336,
+      "cache_read_input_tokens": 471816194,
+      "cache_creation_input_tokens": 8189440
     }
   },
   "tools": {
-    "Bash": 1925,
+    "Bash": 1972,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -245,24 +245,38 @@
     {
       "index": 14,
       "started": "2026-12-25T23:14:27.101Z",
-      "ended": "2026-12-25T23:26:11.831Z",
-      "turns": 1,
-      "api_calls": 22,
+      "ended": "2026-12-25T23:29:05.306Z",
+      "turns": 2,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 32664,
-        "cache_read_input_tokens": 3767119,
-        "cache_creation_input_tokens": 201503
+        "input_tokens": 62,
+        "output_tokens": 38710,
+        "cache_read_input_tokens": 5362125,
+        "cache_creation_input_tokens": 214094
       },
-      "peak_context_tokens": 223054
+      "peak_context_tokens": 235973
+    },
+    {
+      "index": 15,
+      "started": "2026-12-26T00:23:57.456Z",
+      "ended": "2026-12-26T01:28:23.341Z",
+      "turns": 0,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 39863,
+        "cache_read_input_tokens": 3164791,
+        "cache_creation_input_tokens": 232843
+      },
+      "peak_context_tokens": 254394
     }
   ],
   "log": {
-    "sha256": "9facbdc900e9550d1cd7544c81153934f140cd8331dd1fc8cba359a2b41d90e0",
-    "bytes": 17159654,
-    "lines": 15601,
+    "sha256": "5585dd243faaa0256c8d6478a74a57e54934005222304dda0544cb25cf224258",
+    "bytes": 17725706,
+    "lines": 15961,
     "gzip_bytes": null,
-    "cutId": "e475739e8d56bed3cfc5f71dc55b4e096c280b9c0524ed0496214fef710c84b2",
+    "cutId": "38aa097775bfe4f1791b83b3f7a7e5c5edc25c5487a61a24d6585dee9dd3899e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1459,6 +1473,14 @@
       "summary": "Ask an agent for --whole with a Rust test's name too",
       "body": "A finding of la-r's review. test_costs.py run --test NAME limits only the Rust tests and still starts every Python test, so an agent could start the whole run that way without --whole. The option now counts as a selection only together with --only rust, and the refusal names that command.\n\nTested with stand-ins that start no test. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9facbdc900e9550d1cd7544c81153934f140cd8331dd1fc8cba359a2b41d90e0"
+    },
+    {
+      "change_id": "qyvvxrlltwuwzmuxptprmqwvslpvksnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the inventory matcher a guard and complete three records",
+      "body": "The check of the action inventory once refused a listed Rust function, because its pattern knew only one scope. 26a3d5be5da4 corrected the pattern without a test of its own. The pattern is now a function that the check and a new quick test share. The test finds each accepted form and refuses an absent name and five look-alikes. The pattern of 98e7268abd4b misses three of the forms and the real declaration.\n\nThe record of that defect has its guard and fix now, so no second record was added. The record about looking up an unknown finding only lacked its fix. The power cut guard has its missing comparison: its program fails with the simulator from before the fix and passes since. That program ran in a temporary folder, the registered test did not run, because it is one of the slower ones.\n\nQuick run ea5a15f322ee43599a6fab6e9e7cdba2 passed 5 of 5 targets and 209 saved cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5585dd243faaa0256c8d6478a74a57e54934005222304dda0544cb25cf224258"
     }
   ],
   "logs": {
@@ -2656,6 +2678,15 @@
       "lines": 15601,
       "gzip_bytes": null,
       "cutId": "e475739e8d56bed3cfc5f71dc55b4e096c280b9c0524ed0496214fef710c84b2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5585dd243faaa0256c8d6478a74a57e54934005222304dda0544cb25cf224258": {
+      "url": null,
+      "bytes": 17725706,
+      "lines": 15961,
+      "gzip_bytes": null,
+      "cutId": "38aa097775bfe4f1791b83b3f7a7e5c5edc25c5487a61a24d6585dee9dd3899e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
