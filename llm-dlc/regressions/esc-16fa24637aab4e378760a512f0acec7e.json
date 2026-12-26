@@ -1,0 +1,39 @@
+{
+  "id": "esc-16fa24637aab4e378760a512f0acec7e",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory Pairs briefing contract",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/vectors.json"
+  ],
+  "head": "07c9c760f90e398961a89d5e9c1293650869ede8",
+  "fix": "b9c607a6b65a698a08f644d5dc91d8980e92414f",
+  "originalRun": "mat-8",
+  "detectingRun": "mat-8",
+  "symptom": "A report dated one millisecond after the row’s last evidence passed validation.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#a-reason-after-the-evidence-clock",
+  "strategy": "pairs-briefing-contract",
+  "expected": "A report later than the evidence clock is rejected.",
+  "invariant": "The evidence time covers the latest reported source occurrence.",
+  "cause": "Reason times were checked against the envelope only.",
+  "miss": "missing scenario",
+  "whyMissed": "The original tests advanced evidence and reason together.",
+  "lesson": "Vary one clock inside the validity window while fixing the others.",
+  "owner": "Factory Pairs briefing",
+  "next": "Keep this negative case and its independent control in the portable release checks.",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_briefing.py::Briefing.test_a_report_cannot_be_newer_than_its_evidence_clock",
+      "strategy": "unit",
+      "claim": "A report later than the evidence clock is rejected.",
+      "control": "A report at the evidence time is accepted. Age can advance without source evidence.",
+      "reason": "Vary one clock inside the validity window while fixing the others.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#a-reason-after-the-evidence-clock"
+      }
+    }
+  ]
+}

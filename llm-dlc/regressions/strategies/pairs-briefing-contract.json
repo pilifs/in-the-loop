@@ -1,0 +1,112 @@
+{
+  "id": "pairs-briefing-contract",
+  "behavior": "Do both sides of a proposed Pairs briefing have one independently checkable contract?",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/briefing.schema.json",
+    "factory/contracts/pairs_briefing_v1.sha256"
+  ],
+  "blocker": "This offline resource has no production event or provider. The pinned synthetic vectors and clock comparisons cover wire claims only.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The separately pinned release accepts the synthetic exchange and rejects invalid shapes, relationships, clocks and statuses.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_pair_ids_in_the_same_selection_can_request_interpretation",
+      "reason": "The independent manifest digest and the verdicts for each frozen vector are the oracle. These examples do not establish a viewer's behavior."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A substituted, linked or extra file cannot silently change a release.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_extra_changed_or_linked_files_cannot_replace_the_pinned_release"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "A parsed object omits filesystem entries and symlink identity.",
+      "shrink": "Copy one bundle into a temporary directory and vary one entry or the supplied pin."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Pairs board parser still recognizes only its original read and rejects every briefing operation.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_the_board_only_accepts_its_original_read"
+      ],
+      "alternative": "factory/operational/test_pairs_wire.py::PairsWire.test_pin_covers_schema_checker_readme_and_every_example",
+      "reason": "A fixed request line and all five proposed operations distinguish the two interfaces. No real listener or client is covered."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A refresh intent contains subject IDs and no actor, approval, command or message. Frozen targets match the confirmed roster.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_only_pair_ids_in_the_same_selection_can_request_interpretation"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "An independently chosen idle subject and unauthorized extra fields test scope. This cannot demonstrate authorization, idempotency or delivery."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A selected interpretation leaves other warnings in place and missing evidence suppresses positive claims.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_review_is_local_and_unavailable_facts_do_not_make_a_claim"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Check each invented row at a fixed position against the expected review set, including an unaffected recommendation. No real source selection or publication is exercised."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A populated partial view must identify an unknown row.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_a_partial_briefing_must_explain_the_missing_evidence"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Remove the identifying gap while keeping all displayed claims current. A single example cannot verify a separate viewer implementation."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A report later than the evidence clock is rejected.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_a_report_cannot_be_newer_than_its_evidence_clock"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Vary one clock inside the validity window while fixing the others. A single example cannot verify a separate viewer implementation."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A repeated reason with a different timestamp is still a duplicate.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_a_repeated_report_keeps_one_reason_with_the_latest_time"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Vary only the time, then only the kind. A single example cannot verify a separate viewer implementation."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A replacement at the first selected target is evaluated as a negative example.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_a_vector_can_replace_a_single_array_member"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Replace a whole list element and verify the base example separately. A single example cannot verify a separate viewer implementation."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A known roster and a ready interpreter allow a refresh. A target whose evidence cannot be read ends as unavailable.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_a_gap_in_one_place_never_blocks_the_review_of_the_others"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Let one condition fail while all the others hold. The checker says nothing about a separate viewer."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Ordinary sentences are accepted. A group selection and the dispatcher's prompt commands are refused in every displayed text.",
+      "tests": [
+        "factory/test_pairs_briefing.py::Briefing.test_only_a_copyable_approval_is_refused_and_not_an_ordinary_word"
+      ],
+      "alternative": "factory/test_pairs_briefing.py::Briefing.test_only_the_pinned_release_and_its_vectors_agree",
+      "reason": "Try a text rule on real sentences and on the exact form it is meant to stop. The checker says nothing about a separate viewer."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "esc-cc055e06c92d58c3a996f1ec6f43f165",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory Pairs briefing contract",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/vectors.json"
+  ],
+  "head": "07c9c760f90e398961a89d5e9c1293650869ede8",
+  "fix": "b8e1684db02180e5457924aafeb8e91f0b241a2a",
+  "originalRun": "mat-8",
+  "detectingRun": "mat-8",
+  "symptom": "Eight forbidden words refused ordinary sentences such as “Fixing the paste step.” and let the selection 16-all pass, which a person types to approve a group of messages.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#forbidden-words",
+  "strategy": "pairs-briefing-contract",
+  "expected": "Ordinary sentences are accepted. A group selection and the dispatcher's prompt commands are refused in every displayed text.",
+  "invariant": "A briefing never holds a text that approves something when copied.",
+  "cause": "The list named verbs instead of the forms that the dispatcher reads. The first correction covered a whole group and a comma-separated selection but missed one message.",
+  "miss": "weak assertion",
+  "whyMissed": "The examples were written to fit the list, and the operator's own sentences were not tried.",
+  "lesson": "Try a text rule on real sentences and on the exact form it is meant to stop.",
+  "owner": "Factory Pairs briefing",
+  "next": "Compare the forms with the dispatcher's selector whenever that changes.",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_briefing.py::Briefing.test_only_a_copyable_approval_is_refused_and_not_an_ordinary_word",
+      "strategy": "unit",
+      "claim": "Ordinary sentences are accepted. A group selection and the dispatcher's prompt commands are refused in every displayed text.",
+      "control": "A range using the word to and a reference to group 16 stay ordinary text. A single selection and an ambiguous numeric range are refused.",
+      "reason": "Try a text rule on real sentences and on the exact form it is meant to stop.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#forbidden-words"
+      }
+    }
+  ]
+}

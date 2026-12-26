@@ -1,0 +1,39 @@
+{
+  "id": "esc-332e94e3147b4549a522ee93bbfac043",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory Pairs briefing contract",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/vectors.json"
+  ],
+  "head": "07c9c760f90e398961a89d5e9c1293650869ede8",
+  "fix": "b9c607a6b65a698a08f644d5dc91d8980e92414f",
+  "originalRun": "mat-8",
+  "detectingRun": "mat-8",
+  "symptom": "A mutation ending in an array index raised TypeError before checking the proposed body.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#an-array-member-in-a-vector",
+  "strategy": "pairs-briefing-contract",
+  "expected": "A replacement at the first selected target is evaluated as a negative example.",
+  "invariant": "The same documented path syntax applies to intermediate and final array positions.",
+  "cause": "The final assignment always passed a string key to the holder.",
+  "miss": "missing scenario",
+  "whyMissed": "Every mutation ended in an object field.",
+  "lesson": "Replace a whole list element and verify the base example separately.",
+  "owner": "Factory Pairs briefing",
+  "next": "Keep this negative case and its independent control in the portable release checks.",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_briefing.py::Briefing.test_a_vector_can_replace_a_single_array_member",
+      "strategy": "unit",
+      "claim": "A replacement at the first selected target is evaluated as a negative example.",
+      "control": "The original selected target stays unchanged in the accepted corpus.",
+      "reason": "Replace a whole list element and verify the base example separately.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#an-array-member-in-a-vector"
+      }
+    }
+  ]
+}

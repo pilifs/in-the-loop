@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T19:36:10.646Z",
-  "duration_seconds": 254714,
+  "ended": "2026-12-26T21:02:27.385Z",
+  "duration_seconds": 259891,
   "stats": {
-    "turns": 48,
-    "api_calls": 3259,
-    "tool_calls": 5652,
+    "turns": 50,
+    "api_calls": 3378,
+    "tool_calls": 5888,
     "tool_errors": 83,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4940343,
-      "output_tokens": 1011379,
-      "cache_read_input_tokens": 855113935,
+      "input_tokens": 5074474,
+      "output_tokens": 1064819,
+      "cache_read_input_tokens": 884293097,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2821,
-    "Bash": 2418,
-    "apply_patch": 201,
-    "followup_task": 87,
+    "exec": 2930,
+    "Bash": 2535,
+    "apply_patch": 207,
+    "followup_task": 89,
     "send_message": 71,
-    "spawn_agent": 32,
+    "spawn_agent": 34,
     "list_agents": 6,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
@@ -55,8 +55,13 @@
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
     "~/code/in-the-loop-factory-views/factory/commands/open_jobs.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
+    "~/code/in-the-loop-factory-views/factory/contracts/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/check.py",
+    "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/CASES.md",
+    "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/README.md",
+    "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/check.py",
+    "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/vectors.json",
     "~/code/in-the-loop-factory-views/factory/older/sync.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
     "~/code/in-the-loop-factory-views/factory/operational/attempt_history.py",
@@ -108,6 +113,7 @@
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_pairs_briefing.py",
     "~/code/in-the-loop-factory-views/factory/test_pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
@@ -115,6 +121,7 @@
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-8-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
@@ -126,6 +133,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-891ae29607bc471dbc0f4b6f18b43c20.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
@@ -313,24 +321,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T19:36:10.646Z",
-      "turns": 1,
-      "api_calls": 177,
+      "ended": "2026-12-26T21:02:27.385Z",
+      "turns": 3,
+      "api_calls": 296,
       "usage": {
-        "input_tokens": 185295,
-        "output_tokens": 39534,
-        "cache_read_input_tokens": 19826681,
+        "input_tokens": 319426,
+        "output_tokens": 92974,
+        "cache_read_input_tokens": 49005843,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178754
+      "peak_context_tokens": 302864
     }
   ],
   "log": {
-    "sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859",
-    "bytes": 32645256,
-    "lines": 25975,
+    "sha256": "9ec096182134a75086f66e4f1268f43db6144ee023996c078ef35931b190ddd8",
+    "bytes": 33743434,
+    "lines": 26934,
     "gzip_bytes": null,
-    "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
+    "cutId": "ce19bed1c96ec7234e52c258151dbf8dcb00246f1de3e9bce23322637f71e9b0",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1039,6 +1047,38 @@
       "summary": "Record recovery from a damaged pairs witness staging file",
       "body": "After handoff, the reviewer found that a damaged staging file kept later updates from publishing. The expanded test failed on the first zero-filled file and passed with the reviewer’s repair. Link the same check to both the original leftover and this recovery fault.\n\nThe quick series passed 232 targets and 214 replays. Three sudden stops on the combined reader left at most one unfinished file. A successful publication reclaimed it.",
       "log_sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859"
+    },
+    {
+      "change_id": "qqmvznpvsnwposszzxktuqqqmpuxwuvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Define the offline Pairs briefing contract and review receipts",
+      "body": "Pin seven closed wire shapes, their meaning and invented acceptance and rejection cases. Distinguish a review intent from authority to act on work. Keep document coverage, interpretation clocks and request receipts separate. The checker enforces byte, clock, dependency and target constraints without a service or live session.\n\nThe new inventory selects dedicated tests on any release change. The existing board, provider and routes are unchanged. The standalone copy passed its checker and the quick series passed 250 targets and 215 replays.",
+      "log_sha256": "3790807e5698c60c125ec03a92eced85e97ef2b4b304b8df582dab1e50890a35"
+    },
+    {
+      "change_id": "vqqkonuunzukxkowuwwrwzznlrtrtywu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard missing evidence and retired owners in the briefing contract",
+      "body": "Take the reviewer’s gap and clock corrections and record four independent failures against the original examples. A change of seat binding prevents reuse of an earlier summary even without an assignment warning. Keep all text ineligible if disclosure cannot be established and account for passive polling in the proposed session limits.\n\nThe offline checker passed, as did 36 quick targets and 215 saved cases. The four new guards discriminated between the initial handoff and the reviewer’s revision.",
+      "log_sha256": "a9b7c30e88ea6a69b897baa5970d1d43fed1d93dd34d7b894831b0b49d0caa29"
+    },
+    {
+      "change_id": "voypkxqmlvwnlrotpkktzotrsurnoxmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject single-message approval forms in briefing display text",
+      "body": "The public Pairs guide includes a single message number as well as a list or the whole group. An ambiguous hyphenated range therefore has to be written out in words. Keep ordinary descriptions of work and independently check every presentation field.\n\nThe extended test failed on the preceding checker. The updated bundle passed its offline corpus, 36 quick targets and 215 replays.",
+      "log_sha256": "997d02ca37ef4f42a78d832f6e24d990ea38c25d6bf6171526f941e451cd3a8d"
+    },
+    {
+      "change_id": "qmmkuunuxokmtymwlyqvqktpmvvwpqmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the display text guard to the complete selection check",
+      "body": "Keep the initial observation and the first correction in the evidence. Point the fix at the revision which covers a single message as well as multiple messages and the whole group. The quick series passed 250 targets and 215 replays.",
+      "log_sha256": "9ec096182134a75086f66e4f1268f43db6144ee023996c078ef35931b190ddd8"
     }
   ],
   "logs": {
@@ -1705,6 +1745,42 @@
       "lines": 25975,
       "gzip_bytes": null,
       "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "3790807e5698c60c125ec03a92eced85e97ef2b4b304b8df582dab1e50890a35": {
+      "url": null,
+      "bytes": 33337336,
+      "lines": 26522,
+      "gzip_bytes": null,
+      "cutId": "d900f9cae96abd26f0b2023a66ae74ea52564ba399c0f94eeefdbb20f3067d10",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "a9b7c30e88ea6a69b897baa5970d1d43fed1d93dd34d7b894831b0b49d0caa29": {
+      "url": null,
+      "bytes": 33564311,
+      "lines": 26727,
+      "gzip_bytes": null,
+      "cutId": "46d7b7dd79209b6432caf299f5a6fed37dd1fbfa97a3b277df08a79621ba9e93",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "997d02ca37ef4f42a78d832f6e24d990ea38c25d6bf6171526f941e451cd3a8d": {
+      "url": null,
+      "bytes": 33716542,
+      "lines": 26893,
+      "gzip_bytes": null,
+      "cutId": "8e75ccb5382abe83a406afac89dbe789a6845d491f2bffbd9779b944847a18c2",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "9ec096182134a75086f66e4f1268f43db6144ee023996c078ef35931b190ddd8": {
+      "url": null,
+      "bytes": 33743434,
+      "lines": 26934,
+      "gzip_bytes": null,
+      "cutId": "ce19bed1c96ec7234e52c258151dbf8dcb00246f1de3e9bce23322637f71e9b0",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

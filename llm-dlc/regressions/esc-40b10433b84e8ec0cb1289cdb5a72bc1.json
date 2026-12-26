@@ -1,0 +1,39 @@
+{
+  "id": "esc-40b10433b84e8ec0cb1289cdb5a72bc1",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory Pairs briefing contract",
+  "paths": [
+    "factory/contracts/pairs_briefing_v1/check.py",
+    "factory/contracts/pairs_briefing_v1/vectors.json"
+  ],
+  "head": "07c9c760f90e398961a89d5e9c1293650869ede8",
+  "fix": "594b305598add8784e8aa90e1880f0625203c6b2",
+  "originalRun": "mat-8",
+  "detectingRun": "mat-8",
+  "symptom": "Partial coverage never allowed a refresh. One seat without an owner or one unreadable source stopped the review of all pairs for as long as it lasted.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#a-gap-that-blocked-every-refresh",
+  "strategy": "pairs-briefing-contract",
+  "expected": "A known roster and a ready interpreter allow a refresh. A target whose evidence cannot be read ends as unavailable.",
+  "invariant": "A gap limits its own target only.",
+  "cause": "The refresh flag was tied to complete coverage instead of a known roster.",
+  "miss": "missing scenario",
+  "whyMissed": "Every partial example had an interpreter that was not ready, so the coverage rule never decided alone.",
+  "lesson": "Let one condition fail while all the others hold.",
+  "owner": "Factory Pairs briefing",
+  "next": "Keep a partial example with a ready interpreter in the release.",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_briefing.py::Briefing.test_a_gap_in_one_place_never_blocks_the_review_of_the_others",
+      "strategy": "unit",
+      "claim": "A known roster and a ready interpreter allow a refresh. A target whose evidence cannot be read ends as unavailable.",
+      "control": "Without a roster the flag stays refused.",
+      "reason": "Let one condition fail while all the others hold.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-8-results.md#a-gap-that-blocked-every-refresh"
+      }
+    }
+  ]
+}
