@@ -48,7 +48,7 @@
       "tests": [
         "factory/test_dispatch_recipient.py::Recipient.test_brief_journal_failure_does_not_wake_the_window"
       ],
-      "reason": "Delay five observations and inspect the bounded backoff, then allow an eligible message. A persistent outage needs operator attention.",
+      "reason": "Separate two outages by a good quiet observation and verify that the backoff resets. A persistent outage needs operator attention.",
       "alternative": "factory/test_dispatch_recipient.py::Recipient.test_only_a_collectible_message_wakes_the_wait"
     },
     {

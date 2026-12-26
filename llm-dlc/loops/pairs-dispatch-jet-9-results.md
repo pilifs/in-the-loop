@@ -57,12 +57,22 @@ paste. The reviewer observed it in five of six simulated landings and one
 of twelve ordinary approvals. A real client took 31 seconds from approval
 to writing the answer in a disposable trial.
 
+The guard now keeps the same signed message pending at 299 seconds, with
+the manual line visible in the overview. At 300 seconds the advisor offers
+the line once. In the corrected trial there were no premature prompts in
+the six landings or twelve ordinary approvals.
+
 ## A wait without a reader
 
 On the same handoff the opposite order consumed a paste without showing it.
 If the advisor observed the wait before it ended, the command became
 `offered`. The landing wait then dropped the seat from its pending results.
 The manual fallback in the overview still worked.
+
+The new guard first failed because the advisor ended its wait after consuming
+the invisible offer. It now observes no write while the recipient is waiting.
+After interruption, the first advisor pass offers a paste and the second
+pass makes no new offer.
 
 ## Replacement during a wait
 
@@ -98,8 +108,7 @@ automatic paste for the remaining notice and no repeat. The quick checks use
 299 and 300 seconds and the reverse order, where the advisor sees the running
 wait before the client receives an ID.
 
-On the revised dispatcher the reviewer observed zero premature prompts
-in six landings and twelve ordinary approvals. A simulated 90-second
-journal outage delayed delivery without ending the original wait. A
+A simulated 90-second journal outage delayed delivery without ending the
+original wait. A
 failed timestamp write and a short write both left the returned ID
 available. Neither the time nor the lock can substitute for a receipt.

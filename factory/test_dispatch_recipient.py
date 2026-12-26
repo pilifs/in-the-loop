@@ -105,6 +105,14 @@ class Recipient(DispatchFixture, unittest.TestCase):
         self.timer.monotonic.side_effect = (0, 30)
         self.assertNotIn("wait --seconds 28800", "\n".join(wait(self.desk, self.actor, seconds=30).lines))
         self.assertFalse(recipient.listening(self.d, self.owner))
+        for client in ("codex", "claude"):
+            actor = itl.agent(client, "another")
+            self.timer.monotonic.side_effect = (0, 300, 0, 0)
+            with patch.object(self.d.work, "events", return_value=[]) as events:
+                self.desk.inbox(actor, 300)
+                self.assertNotIn("read", events.call_args.kwargs["command_state"])
+                self.desk.inbox(actor)
+                self.assertIn("read", events.call_args.kwargs["command_state"])
 
     def test_only_a_collectible_message_wakes_the_wait(self):
         def absent(d, op, *args):
@@ -136,6 +144,8 @@ class Recipient(DispatchFixture, unittest.TestCase):
 
         def retry(**query):
             if self.timer.sleep.call_count == 5:
+                return []  # A successful quiet observation resets the failure budget.
+            if self.timer.sleep.call_count == 11:
                 return events(**query)
             if self.timer.sleep.call_count == 3:
                 raise itl.Unavailable("journal temporarily unavailable")
@@ -144,7 +154,8 @@ class Recipient(DispatchFixture, unittest.TestCase):
         self.d.work.events.side_effect = retry
         self.timer.sleep.side_effect = None
         self.assertEqual(self.desk.inbox(self.actor, 28800), [self.ref])
-        self.assertEqual([c.args[0] for c in self.timer.sleep.call_args_list], [5, 10, 20, 40, 60])
+        backoff = [5, 10, 20, 40, 60]
+        self.assertEqual([c.args[0] for c in self.timer.sleep.call_args_list], [*backoff, 5, *backoff])
         self.assertFalse(recipient.listening(self.d, self.owner))
 
     def test_only_antigravity_gets_the_background_reminder_after_ack_and_close(self):
@@ -232,6 +243,9 @@ class Recipient(DispatchFixture, unittest.TestCase):
         self.assertTrue(watch.needs_watch(rows))
         self.assertIn("collecting", "\n".join(groups.receipts(self.desk, self.selection)))
         self.assertNotIn("Paste", "\n".join(terminal.summary(self.d, self.batch, rows)))
+        with patch.object(line, "sender", side_effect=Problem("different advisor")) as check:
+            self.assertFalse(self.overview()[0]["paste"])
+            check.assert_called_once_with(self.d, self.doc, self.sender)
         self.desk.read(self.ref, self.actor)
         self.assertFalse(watch.needs_watch(self.desk.status(self.batch)))
         self.assertEqual(self.drain(), ([], [], False))
