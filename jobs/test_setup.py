@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,7 @@ import test_formats  # noqa: E402
 import test_readiness  # noqa: E402
 from test_formats import Repo  # noqa: E402
 from test_readiness import BUILD, Quiet  # noqa: E402
+from test_runner_rules import run_steps  # noqa: E402
 
 del test_formats, test_readiness   # their tests are their own: only the helpers are used here
 
@@ -595,7 +597,7 @@ class Fixture(unittest.TestCase):
         self.repository.mkdir()
         Quiet.seen = []
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(self.repository)))
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()   # it looks this often whether it is to stop
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}/"
@@ -864,34 +866,45 @@ class WhatThePinJobFinds(Fixture):
 
     # guards: esc-9248288247824aef8feceefd20471776
     @cost("tool")
-    def test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties(self):
-        # Create a shallow bare mirror with depth=1 (lacking self.parent, which is before self.fix).
+    def test_a_first_pin_that_completes_a_shallow_mirror_gives_a_readable_lock(self):
+        """VF-150, with real Git and the whole way to the lock. A second pin would find a complete mirror and say `held`,
+        so only the first one shows whether the lock takes what the pin job wrote."""
+        try:
+            import jsonschema  # noqa: F401
+        except ImportError:
+            self.skipTest("VF-150 unverified without jsonschema")
         shallow = self.dir / "shallow.git"
         self.git("clone", "--quiet", "--bare", "--depth=1", self.upstream.as_uri(), str(shallow))
         self.assertTrue(setup.is_shallow(shallow))
-        # Without a url, pin flags the shallow mirror blocker explicitly.
-        no_url = self.request()
-        no_url["sources"][0] = {"name": "made-up", "mirror": str(shallow)}
-        blocked = self.pin(no_url)
-        self.assertEqual(blocked["state"], "blocked")
-        self.assertTrue(self.entry(blocked, "source:made-up").get("shallow"))
+        asked = self.request(sources=[{"name": "made-up", "mirror": str(shallow)}])
+        asked["cases"][0]["revisions"] = {"parent": self.parent}      # the commit that the mirror lacks
+        blocked = self.pin(asked)
+        self.assertEqual((blocked["state"], self.entry(blocked, "source:made-up").get("shallow")), ("blocked", True))
         self.assertTrue(any("shallow clone" in p for p in blocked["problems"]), blocked["problems"])
-        # With an allowed url, obtain() automatically unshallows the mirror so self.parent is pinned cleanly.
-        with_url = self.request()
-        with_url["sources"][0] = {"name": "made-up", "mirror": str(shallow), "url": self.upstream.as_uri()}
-        pinned = self.pin(with_url)
-        self.assertEqual(pinned["state"], "pinned", pinned["problems"])
-        self.assertFalse(setup.is_shallow(shallow))
-        self.assertEqual(self.entry(pinned, "source:made-up")["how"], "unshallowed")
-        # The lock's schema has to know the word too: proof-03-stateful-io pinned twice for that (2026-12-23).
-        self.assertEqual(setup.lock_problems(lock(entries=[self.entry(pinned, "source:made-up")])), [])
-        # A Gradle rebuild whose version is absent reports `gradle.properties`, not `its root POM`.
-        gradle_req = self.request()
-        gradle_req["sources"].append({"name": "dep", "mirror": str(self.mirror)})
-        gradle_req["cases"][0]["rebuild"] = [{"source": "dep", "branch": "main", "version": "9.9.9-SNAPSHOT", "tool": "gradle", "provides": ["org.x"]}]
-        gradle_blocked = self.pin(gradle_req)
-        self.assertEqual(gradle_blocked["state"], "blocked")
-        self.assertTrue(any("gradle.properties" in p and "root POM" not in p for p in gradle_blocked["problems"]), gradle_blocked["problems"])
+        # With a source that may be asked, the same pin fetches the rest of the history.
+        asked["sources"][0]["url"] = self.upstream.as_uri()
+        pinned = self.pin(asked)
+        self.assertEqual((pinned["state"], pinned["problems"], setup.is_shallow(shallow)), ("pinned", [], False))
+        mirror = self.entry(pinned, "source:made-up")
+        self.assertEqual(mirror["how"], "unshallowed")
+        with unittest.mock.patch.object(setup, "batch_rows", return_value={"pin": {"id": "the-pin-job"}}), \
+                unittest.mock.patch.object(setup, "output_of", return_value=(json.dumps(pinned).encode(), "passed")):
+            composed = setup.compose_lock(asked, "request.json", {"jobs": []})
+        self.assertEqual((composed["state"], setup.lock_problems(composed)), ("pinned", []))
+        # The lock holds the entry as the pin job wrote it, and its reader looks at that word.
+        self.assertIn(mirror, composed["entries"])
+        place = composed["entries"].index(mirror)
+        composed["entries"][place]["how"] = "other"
+        self.assertEqual([p.split(":")[0] for p in setup.lock_problems(composed)], [f"entries/{place}/how"])
+
+    @cost("tool")
+    def test_a_gradle_rebuild_without_its_version_names_gradle_properties(self):
+        asked = self.request()
+        asked["sources"].append({"name": "dep", "mirror": str(self.mirror)})
+        asked["cases"][0]["rebuild"] = [{"source": "dep", "branch": "main", "version": "9.9.9-SNAPSHOT", "tool": "gradle", "provides": ["org.x"]}]
+        blocked = self.pin(asked)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertTrue(any("gradle.properties" in p and "root POM" not in p for p in blocked["problems"]), blocked["problems"])
 
     @cost("tool")
     def test_fallback_rebuild_emits_rebuild_entries_from_profile_input_repositories(self):
@@ -1391,6 +1404,58 @@ class WhatThePinJobFinds(Fixture):
         self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "name": "other"}))
         self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "run": rel_step["run"].replace("made-up/released-S48.json", "other/released-S48.json")}))
         self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "run": rel_step["run"].replace("verification/setups/made-up/request.json", "verification/setups/../made-up/request.json")}))
+
+    # guards: esc-76957f5e1d654eaa966e70b12e7606eb
+    @cost("tool")
+    def test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one(self):
+        """VF-133: the match ran in the job's empty home, where git found no mirror, and ended before it compared anything.
+        From the generated row through the runner's step loop to the match itself, which is called in this process with the
+        environment that the runner gives it and the home that a process in its box finds."""
+        import pipeline
+        if not (box := sandbox.prefix()) or subprocess.run([*box, "true"], capture_output=True).returncode:
+            self.skipTest("this host cannot take a step's network away (bubblewrap)")
+        releases = self.dir / "releases"
+        releases.mkdir()
+        with zipfile.ZipFile(releases / "sources.jar", "w") as z:
+            z.writestr("a/B.java", "class B { int answer() { return 42; } }\n")
+        (releases / "classes.jar").write_bytes(b"the released classes\n")
+        asked = self.request(sources=[{"name": "made-up", "mirror": "~/mirrors/made-up.git"}])
+        asked["cases"][0]["released"] = {"candidates": [{"coordinates": "g:made-up:1.1", "sources": str(releases / "sources.jar"), "jar": str(releases / "classes.jar")}]}
+        where = "verification/setups/made-up/request.json"
+
+        def match(**over):
+            """The generated row, with fields changed: whose program ran, the home it had and whether that was empty, what it
+            found (the release that matches, or where git saw no mirror), what it first told the storage volume that it reads, and how the step ended."""
+            def play(command, cwd, env, box):
+                program, _, arguments = command.partition("jobs/setup.py ")
+                home, *there = subprocess.run([*box, "sh", "-c", "echo ~; ls -A ~"], env=env, check=True, capture_output=True, text=True).stdout.splitlines()
+                seen.update(program=program, home=home, empty=not there)
+                with unittest.mock.patch.dict(os.environ, {**env, "HOME": home}, clear=True), contextlib.chdir(cwd), contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        code = setup.main(shlex.split(arguments))
+                        seen["found"] = [e["coordinates"] for e in json.loads(Path(where).with_name("released-S48.json").read_text())["entries"]]
+                        return code
+                    except subprocess.CalledProcessError as error:
+                        seen["found"] = (error.returncode, error.cmd[error.cmd.index("-C") + 1])
+                        return 1
+            seen, folder = {}, Path(tempfile.mkdtemp(dir=self.dir))
+            setup.write_json(folder / "work" / where, asked)
+            with unittest.mock.patch.dict(os.environ, {"HOME": str(self.dir)}), unittest.mock.patch.object(setup.storage, "configured") as volume:
+                manifest = setup.pin_manifest(asked, where)
+                row, = (r["override"] for r in manifest["rows"] if r["row"] == "released-S48")
+                step, = run_steps({**manifest["template"], **row, **over}, folder, play, storageLease="a lease", alone=folder / "box")
+            declared = [call.args[0] for call in volume.return_value.declared_read.call_args_list][:1]
+            return {**seen, "declared": declared, "status": step["status"]}
+
+        # The runner's own program in the runner's own home. One that the job names doesn't count.
+        self.assertEqual(match(environment={"network": "none", "variables": {"HOME": "/named/by/the/job"}}),
+                         {"program": f"{sys.executable} -I {pipeline.CODE}/", "home": str(self.dir), "empty": False, "found": ["g:made-up:1.1"],
+                          "declared": ["~/mirrors/made-up.git"], "status": "passed"})
+        # An ordinary task and a row for another case keep the empty home. Git ends with 128 there, as it did in the finding.
+        for over in ({"purpose": "build"}, {"case": "S49"}):
+            with self.subTest(over):
+                self.assertEqual(match(**over), {"program": "python3 ", "home": "/run/itl-home", "empty": True, "found": (128, "/run/itl-home/mirrors/made-up.git"),
+                                                 "declared": [], "status": "failed"})
 
     @cost("tool")
     def test_released_enforces_declared_read_when_storage_volume_is_active(self):

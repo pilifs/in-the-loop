@@ -1,0 +1,211 @@
+# Setup and test evidence
+
+SPY and sp-r · spy-10 · 26 December 2026 · starting revision `767597632e2dd52a4110a8cd5a73423aba37821b`
+
+This round checked whether the tests around setup and test evidence notice the faults that they are there for.
+
+- Each of the six cases below has a quick test that fails on the code before its repair.
+- Two new defects are [still open](#still-open). A test report less than two seconds old counts for the next step too, and the
+  user can be asked to allow a source that the request doesn't name.
+- Only tests and records changed, no product code.
+
+The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
+in temporary folders, under `lib/tools/experiment.py`.
+
+## First pin of a shallow mirror
+
+[VF-150](../../verification/findings.md#vf-150-a-pin-job-that-completes-a-shallow-mirror-writes-a-word-the-input-lock-refuses): the first pin job completed a shallow mirror and called that
+`unshallowed`, a word that the lock refused. A second pin found the mirror complete and said `held`, which hid the fault.
+One of the three guards had no demonstration, and the quick run left it out.
+
+`jobs/test_setup.py::WhatThePinJobFinds.test_a_first_pin_that_completes_a_shallow_mirror_gives_a_readable_lock` replaces it.
+It uses real Git and goes on to the composed lock, which must hold the pin's own entry and refuse any other word in it.
+The other half, about a Gradle rebuild, is now a test of its own.
+
+| Code | First pin of a shallow mirror |
+|---|---|
+| `aca4df77ca7b`, 15 December, the first to complete a mirror | The lock refuses `entries/0/how` |
+| `da185afa0a32`, 23 December, the fix | Readable lock |
+| Today | Readable lock |
+
+The old test took 0.5 s, over the quick run's limit of 0.2 s. Half of that was repeated Git work. The rest was waiting for the
+made-up web server, which looked only twice a second whether it should stop. It now looks every 10 ms, and the new test takes 0.15 s.
+
+## Setup wait on each client
+
+[VF-151](../../verification/findings.md#vf-151-a-setup-agent-on-codex-or-antigravity-leaves-no-mark-of-the-jobs-it-waits-for): `jobs/setup.py wait` marked its batch only if it saw the run loop's variables, and
+only Claude Code passes them on. The guard
+`llm-dlc/tools/test_single_run.py::BriefNamed.test_a_setup_agent_on_any_client_marks_the_batch_it_waits_for` stays as it was. This is its demonstration:
+
+| Code | Claude Code | Codex | Antigravity |
+|---|---|---|---|
+| `1244d48c3109`, 25 December, before the fix | Batch marked | No mark | No mark |
+| `a1149c48e5cd`, the fix | Batch marked | Batch marked | Batch marked |
+| Today | Batch marked | Batch marked | Batch marked |
+
+A made-up marker can't show that a real client leaves one. That stays open in the
+[record](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) for the next setup with Codex or Antigravity.
+
+## Which reports count for a step
+
+C8 of the [28 November review](in-the-loop-generic-jobs-pipeline-brief-results.md#the-review-of-2026-11-28-what-three-fresh-readers-found):
+a step kept its promise with tests that an earlier step had run. The tests since then give the reader a time of their own,
+so they can't show which time the runner takes.
+
+`jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it` sends two steps through
+the runner's own loop. Both look for reports in the same folders, on a clock that the test sets.
+
+| Code | First step's report, 3 s old | The same, 0.125 s old, tests named |
+|---|---|---|
+| `f6975038c1ee`, 28 November, before the fix | Counted for the second step | Counted for the second step |
+| `fcc0f945fc11`, the fix | Left out | Counted for the second step |
+| `835e798a2944`, 10 December | Left out | Left out |
+| Today | Left out | Left out |
+
+The second step's own report counts once, even if two patterns find it. A step that promises no test passes without one.
+
+**A tie counts for the step that starts.** That is the rule of the [reader](../../jobs/evidence.py), and it fits the runner's order:
+it reads the clock after one step has ended and before the next one starts. The time alone doesn't prove who wrote a report.
+
+## A report less than two seconds old
+
+This is open and recorded as [esc-4a42201c1312459b89f34985792f679c](../regressions/esc-4a42201c1312459b89f34985792f679c.json).
+Unless a promise names its tests, the runner takes two seconds off the step's start. The [guide](../../jobs/README.md) says that
+only reports since the start count. Four made-up pairs of steps on `767597632e2d`, the second right after the first:
+
+| Second step | Outcome |
+|---|---|
+| Writes no report | **Passed**, with the first step's test |
+| Writes its own report | Passed, with **both** steps' tests |
+| Writes no report, and the first one's is 2.2 s old | Failed, no test |
+| Writes no report, and names its tests | Failed, no test |
+
+The 5,643 results in this repository show no such case. They hold 433 steps that were counted by their reports, and 96 of them
+came after another step of the same job. In none of these pairs can the two search patterns find the same file. A report that
+the earlier step wrote outside its own pattern would not show.
+
+Some margin may be needed, but a far shorter one. Of 20,000 files that were written on this machine right after the clock was
+read, four had an earlier time, by less than a millisecond.
+
+## Home of a release match
+
+[VF-133](../../verification/findings.md#vf-133-setuppy-released-looks-for-the-git-mirror-under-the-jobs-empty-home-so-a-released-inputs-fallback-cannot-run)
+was seen in use on 14 December. A setup fell back to released jars, and all eight match jobs ended in under a second. The runner
+had given the step an empty home, and Git found no mirror there. Two tests cover the rule for the step and the match itself.
+Neither goes through the runner's choice of a home.
+
+`jobs/test_setup.py::WhatThePinJobFinds.test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one`
+connects them. It takes the row that a setup generates, sends it through the runner's step loop, looks into the step's real box
+and runs the match with the home that it finds there.
+
+| Code | Home of the generated match | Outcome |
+|---|---|---|
+| `2d2ec22de2be`, 14 December | Empty | Git ends with 128, as in the finding |
+| `28020cf491b1`, 15 December, the fix | The runner's | The release matches |
+| Today | The runner's | The release matches |
+
+An ordinary task and a row for another case still get an empty home, and a home that the job names changes nothing.
+
+**Which code failed.** The results of all eight jobs name the commit of the runner's checkout, `176a09160042`, and the digest of
+its code, `1cc34a2bf9ee`. The [record](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) takes that commit as its head.
+The finding names the line about half an hour later, `2d2ec22de2be`. Its runner code has the same digest, so the first row holds
+for both commits. The digest alone would fit any commit with that code.
+
+**What this test leaves to others.** It only notes which file the match declares first to the storage volume, on a stand-in.
+Whether the volume refuses a foreign file is for `WhatThePinJobFinds.test_released_enforces_declared_read_when_storage_volume_is_active`
+to show. That test and the one for the rule last took 1 and 0.5 s. The quick run leaves them out, so they did not run in this round.
+
+## Which operation is admitted
+
+C6 of the same review: a request committed in another workspace was never admitted, because the watcher looked for its operation
+in its own checkout only. The first repair looked at the asking job's commit too, but in a way that always failed, and a handler
+hid the error. The end-to-end test takes seconds and only removes the file.
+
+`jobs/test_delayed_setup.py::AnAdmission.test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds`
+calls the real `resolve` once on a small repository. Four jobs wait there, and the line has gone on since they were committed.
+
+| The request's file in this checkout | What `resolve` does |
+|---|---|
+| As committed | Writes a job that runs on the asking commit |
+| Missing | The same, and writes the committed operation beside the job |
+| Holds another operation | Writes no job, says whose operation it is and leaves the file alone |
+| Missing, and committed nowhere | Writes no job and says where it looked |
+
+The missing file on the code of the time:
+
+| Code | Missing file |
+|---|---|
+| `236ed48fbae4`, 28 November, before a repair | "Cannot be read here", no job |
+| `c37eda3d12ff`, the first repair | "Cannot be read here", no job |
+| `9a30cdfa3ffe`, the second repair | A job, but on the commit that admits it |
+| `a22a3412eaaa`, 1 December | A job on the asking commit |
+
+`AnAdmission.test_the_runner_takes_a_job_on_the_commit_that_it_names_and_any_other_on_its_own` checks the runner's side: its own
+list has such a job on the asking commit, although the line went on before the job was admitted.
+
+## One resolution for each key
+
+R2 of the same review had two parts. The first was a second job for a request that already had one. Each way into it now has
+a quick test in `jobs/test_delayed_setup.py`:
+
+- `AnAdmission.test_a_second_look_before_the_commit_writes_no_second_job_and_a_new_request_gets_one`
+- `AnAdmission.test_asking_again_writes_no_job_beside_one_that_is_on_its_way`
+
+| Code | A second look before the first job is committed | `--again` while the first job is on its way |
+|---|---|---|
+| `9a30cdfa3ffe`, 28 November | Writes a second job | Writes another job |
+| `b211acef85bf`, the fix | Says that one is written and not committed | Names the job on its way |
+| Today | Says that one is written and not committed | Names the job on its way |
+
+The second part was two resolutions of one request at the same time: a late failure could write its receipt over a ready one.
+An earlier test starts two of them, but nothing fixes their order, and it takes about a second.
+`jobs/test_readiness.py::TwoResolutionsAtOnce.test_the_second_finds_the_first_ones_receipt_and_another_key_does_not_wait_for_either`
+takes 7 ms and sets the order. The first resolution is at work until the second one has come and a request with another key is ready.
+The second one's task would then fail, if it ever ran.
+
+| Code | Receipt that stays | The second one |
+|---|---|---|
+| `236ed48fbae4`, 28 November | The second one's, failed | Runs its task and fails |
+| `c37eda3d12ff`, a lock for each key | The first one's, ready | Runs nothing and hands out the first one's receipt |
+| Today | The first one's, ready | Runs nothing and hands out the first one's receipt |
+
+## A source that nobody asked for
+
+This is open and recorded as [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json).
+If a request needs a source that isn't allowed yet, the view and the waiting job ask the user to allow it. They read the
+operation from the file in this checkout and don't check that it is the one the key names. On `767597632e2d`:
+
+| The request's file in this checkout | Source that the user is asked to allow |
+|---|---|
+| As committed, missing or unreadable | The one in the committed request |
+| Holds another operation | The one in **that** operation |
+
+`resolve` does check the key. It writes no job in the last case and says why.
+
+## Planted faults
+
+Each fault went alone into a copy of the code. The last column has the quick tests that the starting revision had for the same files.
+
+| Part | Faults | Noticed by today's guard | Noticed by the quick tests from before |
+|---|---|---|---|
+| First pin of a shallow mirror | 9 | 9 | 6 |
+| Setup wait, guard unchanged | 5 | 5 | 5 |
+| Reports of a step | 8 | 8 | 2 |
+| Home of a release match | 9 | 9 | 1 |
+| Admission of a request | 14 | 14 | 2 |
+| Two resolutions at once | 6 | 6 | 0 |
+
+C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were seen again after a handoff.
+
+## Still open
+
+| What | Owner | Record |
+|---|---|---|
+| A report less than two seconds old counts for the next step | Job runner maintainer | [esc-4a42201c1312459b89f34985792f679c](../regressions/esc-4a42201c1312459b89f34985792f679c.json) |
+| The user is asked for the source of another operation | Job runner maintainer | [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json) |
+| A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
+| A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
+| Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
+
+The slower tests did not run in this round. One exception was a mistake: the old test of the shallow mirror was started three times by its
+name, 0.3 s each, to see where its time went. No project was fetched, and no run or job was started.

@@ -1,0 +1,41 @@
+{
+  "id": "release-match",
+  "behavior": "Which step may use the runner's own home?",
+  "paths": [
+    "jobs/pipeline.py",
+    "jobs/setup.py",
+    "jobs/sandbox.py"
+  ],
+  "blocker": "What a step finds in its home depends on a real box and on Git. A saved answer would assume both.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The generated match finds its mirror in the runner's home. An ordinary task and a row for another case find an empty one.",
+      "tests": [
+        "jobs/test_setup.py::WhatThePinJobFinds.test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one"
+      ],
+      "reason": "The rule alone can't show which home a process finds, or that the match looks for the mirror there.",
+      "alternative": "jobs/test_setup.py::WhatThePinJobFinds.test_storage_service_step_recognizes_generated_released_jobs_and_rejects_forgeries",
+      "shrink": "One mirror, one release and three steps. The match itself is a call in the test's own process."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a match exactly as the setup writes it is a service of the runner.",
+      "tests": [
+        "jobs/test_setup.py::WhatThePinJobFinds.test_storage_service_step_recognizes_generated_released_jobs_and_rejects_forgeries"
+      ],
+      "reason": "Each forgery changes one field: the case, the step's name, the output folder or the path of the request.",
+      "alternative": "jobs/test_setup.py::WhatThePinJobFinds.test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A match reads only what its request names, and nothing of another job or of the journal.",
+      "tests": [
+        "jobs/test_setup.py::WhatThePinJobFinds.test_released_enforces_declared_read_when_storage_volume_is_active"
+      ],
+      "reason": "Real paths and links decide this. The connecting test only records what the match declares.",
+      "alternative": "jobs/test_setup.py::WhatThePinJobFinds.test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one",
+      "shrink": "One volume with one foreign file and one link."
+    }
+  ]
+}

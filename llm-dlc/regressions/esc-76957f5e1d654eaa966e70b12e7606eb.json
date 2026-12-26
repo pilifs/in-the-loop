@@ -1,0 +1,53 @@
+{
+  "id": "esc-76957f5e1d654eaa966e70b12e7606eb",
+  "vf": "VF-133",
+  "strategy": "release-match",
+  "date": "2026-12-14",
+  "classification": "escape",
+  "stage": "use",
+  "component": "Released inputs of a setup",
+  "paths": [
+    "jobs/pipeline.py",
+    "jobs/setup.py",
+    "jobs/sandbox.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::storage_service_step",
+    "jobs/pipeline.py::Runner.run_steps",
+    "jobs/setup.py::released"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spring-04-batch setup",
+  "head": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+  "fix": "28020cf491b17372433ca2e12071acfb9f2c15ff",
+  "expected": "A generated release match reads the mirror that its request names and compares every candidate.",
+  "symptom": "All eight release matches of a setup ended in under a second. Git found no mirror under the job's empty home, so no candidate was compared.",
+  "evidence": "verification/findings.md#vf-133-setuppy-released-looks-for-the-git-mirror-under-the-jobs-empty-home-so-a-released-inputs-fallback-cannot-run",
+  "invariant": "A generated match runs as the runner's own service in the runner's home. Every other step on a storage volume finds an empty one.",
+  "cause": "The runner took only the pin for a service of its own. It treated the match as an ordinary task.",
+  "miss": "missing integration",
+  "whyMissed": "The tests of the match ran it in their own home. None went through the home that the runner gives a step.",
+  "lesson": "Follow a generated step through the runner's choice of its home to the first file that it reads there.",
+  "guards": [
+    {
+      "selector": "jobs/test_setup.py::WhatThePinJobFinds.test_a_generated_match_reads_the_mirror_in_the_runners_home_and_every_other_step_finds_an_empty_one",
+      "strategy": "tool",
+      "claim": "The generated row runs the runner's own program in the runner's home, finds its mirror there and matches the release.",
+      "control": "An ordinary task and a row for another case find an empty home and no mirror. A home that the job names changes nothing.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#home-of-a-release-match"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "2d2ec22de2be gives the generated match an empty home, and Git ends with 128. Its runner code has the digest that the failed jobs recorded for 176a09160042, the head.",
+    "fixed": "28020cf491b1 gives it the runner's home, and the release matches.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#home-of-a-release-match"
+  },
+  "gap": "The two earlier tests, of the rule for the step and of the files a match may read, take 0.5 and 1 s. The quick run leaves them out.",
+  "owner": "Integrated test operator",
+  "next": "Read both in the user's next run of the slower tests. The faster stop of their made-up web server may bring them back into the quick run.",
+  "settledBy": "Both pass there, or an ordinary quick run selects them."
+}

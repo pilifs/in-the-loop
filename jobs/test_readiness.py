@@ -10,6 +10,7 @@ namespace, cannot reach. That it cannot is part of what the consumer checks.
 
 import contextlib
 import errno
+import fcntl
 import functools
 import hashlib
 import http.server
@@ -119,7 +120,7 @@ class NestedBuild(unittest.TestCase):
         self.addCleanup(patched.stop)
         Quiet.seen = []
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(self.repository)))
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()   # it looks this often whether it is to stop
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}/"
@@ -299,6 +300,59 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
         self.assertEqual((again["state"], again.get("reused"), [a["state"] for a in again["attempts"]]), ("ready", None, ["ready"]))
         self.assertEqual(self.store.check(receipt["key"])["state"], "satisfied")
         self.assertEqual(tampered.read_bytes(), b"<project><packaging>pom</packaging></project>\n")
+
+
+class TwoResolutionsAtOnce(unittest.TestCase):
+    """R2: a late failure wrote its receipt over a ready one. The lock, the store and the receipts are real, the task is played."""
+
+    def test_the_second_finds_the_first_ones_receipt_and_another_key_does_not_wait_for_either(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("base", "checkout"):
+            (folder / name).mkdir()
+        store, ran, receipts = readiness.Store(folder / "store"), [], {}
+        first_works, second_came, other_is_ready, first_is_ready = (threading.Event() for _ in range(4))
+
+        def resolve(name, task="one"):
+            operation = {"schema": readiness.OPERATION, "title": task, "describes": {"task": task}, "level": "builds", "base": {"path": str(folder / "base")},
+                         "repositories": [], "task": {"steps": [{"name": "build", "run": "played"}]}, "outputs": [{"path": "built.txt"}]}
+            receipts[name] = readiness.resolve(operation, store, folder / "checkout", folder / name, [], by={"job": name})
+
+        def lock(file, how, flock=fcntl.flock):
+            if threading.current_thread().name == "second":
+                second_came.set()
+            flock(file, how)
+
+        def played(operation, view, out, cwd, log, *_, **__):
+            name = threading.current_thread().name
+            ran.append(name)
+            log.write_text("")
+            if name == "first":
+                first_works.set()
+                ran.append(("the second came", second_came.wait(5), "the other is ready", other_is_ready.wait(5)))
+            if name == "second":      # without the lock it gets here, and fails once the first one's receipt is there
+                second_came.set()
+                first_is_ready.wait(5)
+            else:
+                (out / "built.txt").write_text("built")
+            return name != "second", [{"name": "build", "run": "played", "exitCode": int(name == "second"), "logStart": 0, "logEnd": 0}], {}
+
+        with unittest.mock.patch.object(readiness, "run_consumer", played), unittest.mock.patch.object(fcntl, "flock", lock):
+            first, second = (threading.Thread(target=resolve, args=(name,), name=name) for name in ("first", "second"))
+            first.start()
+            first_works.wait(5)
+            second.start()
+            second_came.wait(5)
+            resolve("other", "another")
+            other_is_ready.set()
+            first.join(10)
+            first_is_ready.set()
+            second.join(10)
+        # The store keeps the first one's receipt, and the second one hands out exactly that.
+        kept = store.receipt(receipts["first"]["key"])
+        self.assertEqual((kept["state"], kept["resolvedBy"]["job"], kept["attempts"], store.verify(kept["key"])), ("ready", "first", [], []))
+        self.assertEqual((receipts["first"], receipts["second"]), (kept, {**kept, "reused": True}))
+        self.assertEqual((receipts["other"]["state"], receipts["other"]["resolvedBy"]["job"], receipts["other"]["key"] == kept["key"]), ("ready", "other", False))
+        self.assertEqual(ran, ["first", "MainThread", ("the second came", True, "the other is ready", True)])
 
 
 class WhatARealGraphAsksFor(NestedBuild):

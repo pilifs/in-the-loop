@@ -1,4 +1,5 @@
-"""The runner's own decisions about clocks, reservations and results, and how it lays a job's tree, without starting a job."""
+"""The runner's own decisions about clocks, reports, reservations and results, and how it lays a job's tree, without starting a job."""
+import os
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,29 @@ def attention(plan=None, **step):
     return result["attention"]
 
 
+def run_steps(job, folder, play, **entry):
+    """What the runner records of JOB's steps, by its own loop in folders under FOLDER. PLAY(command, cwd, env, box) stands in
+    for each process and gives its exit code. ENTRY is what the runner prepared, such as the lease of a storage volume."""
+    work, attempt = folder / "work", folder / "attempt"
+    work.mkdir(exist_ok=True)
+    (attempt / "logs").mkdir(parents=True)
+    runner = pipeline.Runner.__new__(pipeline.Runner)
+    runner.stopping, runner.isolation, runner.state, runner.wrapper = False, "none", folder / "state", folder / "wrapper"
+    runner.runner = dict(stall_window=5, max_timeout=30, job_oom_score_adj=None, data_root=str(folder / "volume"), storage_journal=str(folder / "journal"))
+    result = dict(sourceCommit="a" * 40, startedAt="2026-12-26T00:00:00+00:00", steps=[], limits=dict(cpus=1, memoryLimitBytes=1 << 30, timeoutSeconds=30))
+
+    def run(step, command, cwd, env, log, *_):
+        log.touch()
+        began = pipeline.time.time()
+        return dict(exitCode=play(command, cwd, env, step.prefix), wallSeconds=pipeline.time.time() - began, cancelled=False, timedOut=False, oomKills=0)
+
+    with mock.patch.object(pipeline, "git", return_value=mock.Mock(stdout="tree")), mock.patch.object(pipeline.Step, "run", run), \
+            mock.patch.object(pipeline.sandbox, "probe", return_value={"enforced": True}):
+        runner.run_steps(dict(id="made-up", schema=pipeline.JOB_SCHEMA_V2, **job), work, attempt, result,
+                         dict(steps=[], attempt=mock.Mock(id="made-up-1", bulk=attempt), **entry))
+    return result["steps"]
+
+
 class Clocks(unittest.TestCase):
     def test_a_steps_own_timeout_can_only_lower_the_jobs_and_zero_seconds_is_a_timeout(self):
         for own, limit in (("1m30s", 90.0), ("20m", 600), ("0s", 0), (0, 600), (None, 600)):
@@ -36,6 +60,45 @@ class Clocks(unittest.TestCase):
         for second in range(6, 900, 30):
             self.assertIsNone(busy.stop(second, lambda: (float(second), 9)))
         self.assertEqual(busy.stop(901, self.fail), "ceiling")
+
+
+class WhoseReports(unittest.TestCase):
+    """C8 of the review of 28 November: a step passed on tests that an earlier step had run."""
+
+    def second(self, age, writes=None, **promise):
+        """Two steps with one promise look for reports in the same place. The first one's is AGE seconds old when the second
+        starts, which writes its own WRITES seconds later, or none. What the second step is held to have run."""
+        clock = mock.Mock(**{"time.return_value": 1000.0})
+
+        def play(name, cwd, *_):
+            later = 0 if name == "first" else writes
+            if later is not None:
+                report = cwd / name / "TEST-made-up.xml"
+                report.parent.mkdir()
+                report.write_text(f'<testsuite name="{name}"><testcase classname="made.Up" name="works"/></testsuite>')
+                os.utime(report, (clock.time() + later,) * 2)
+            clock.time.return_value += age
+            return 0
+
+        promise = {"min": 1, "reports": ["*/TEST-*.xml", "**/*.xml"], **promise}      # both patterns find each report
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pipeline, "time", clock):
+            first, second = run_steps({"steps": [{"name": name, "run": name, "promises": {"tests": promise}} for name in ("first", "second")],
+                                       "stopOnFailure": False}, Path(folder), play)
+        counted, = second["evidence"]
+        self.assertEqual(first["evidence"][0]["suites"], ["first"])
+        return second["status"], counted["executed"], counted["suites"]
+
+    def test_a_report_counts_only_for_the_step_that_wrote_it(self):
+        # The runner reads the clock after the step before has ended and before it starts the next one. So a report with
+        # exactly that time counts for the next one, as the reader has it.
+        own, none = ("passed", 1, ["second"]), ("failed", 0, [])
+        named = {"population": ["made.Up.works"], "changed": ["made.Up.works"]}
+        # Without names a report under two seconds old still counts. That is open: esc-4a42201c1312459b89f34985792f679c.
+        for promise, ages in (({}, [3]), (named, [3, 0.125])):
+            for age in ages:
+                with self.subTest(names=bool(promise), age=age):
+                    self.assertEqual([self.second(age, writes, **promise) for writes in (0, 1, None)], [own, own, none])
+        self.assertEqual(self.second(3, min=0), ("passed", 0, []))      # a step may promise that none need run
 
 
 class TheTreeOfAJob(unittest.TestCase):

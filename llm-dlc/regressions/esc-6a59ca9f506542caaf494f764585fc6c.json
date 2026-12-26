@@ -1,0 +1,31 @@
+{
+  "id": "esc-6a59ca9f506542caaf494f764585fc6c",
+  "strategy": "request-admission",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Readiness requests",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::request_operation",
+    "jobs/pipeline.py::lifecycle_view"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-10",
+  "head": "767597632e2dd52a4110a8cd5a73423aba37821b",
+  "expected": "The user is asked only for a source that the committed request names.",
+  "symptom": "A file with a request's name held another operation. The view and the waiting job asked the user to allow that operation's source.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#a-source-that-nobody-asked-for",
+  "invariant": "A request is the operation that its key names, whoever reads it.",
+  "cause": "The file in the working copy comes first and its key isn't checked. Only resolve checks it.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests leave the file as committed or remove it. None puts another valid operation in its place.",
+  "lesson": "Besides a missing and a damaged file, try a valid one that belongs to something else.",
+  "guards": [],
+  "gap": "The view still reads the file without checking its key. This round changed no product code.",
+  "owner": "Job runner maintainer",
+  "next": "Check the key where the operation is read, and go on to the asking commit if it differs. Then let the admission test look at the view's source too.",
+  "settledBy": "With another operation in the request's file, the view names the committed request's source."
+}

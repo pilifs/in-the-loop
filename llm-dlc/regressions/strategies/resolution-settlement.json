@@ -1,0 +1,29 @@
+{
+  "id": "resolution-settlement",
+  "behavior": "What do two resolutions of one request leave behind?",
+  "paths": [
+    "jobs/readiness.py"
+  ],
+  "blocker": "The answer depends on a real lock and on what the store holds when it is taken.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The second resolution waits, finds the ready receipt and runs nothing. A late failure can't replace that receipt, and another key doesn't wait.",
+      "tests": [
+        "jobs/test_readiness.py::TwoResolutionsAtOnce.test_the_second_finds_the_first_ones_receipt_and_another_key_does_not_wait_for_either"
+      ],
+      "reason": "Events fix the order of both. The lock, the store and the receipts are real, and the task is played.",
+      "alternative": "jobs/test_readiness.py::OneRequestResolvesTheWholeTask.test_two_resolutions_of_one_request_at_once_are_one_resolution_and_the_second_finds_its_receipt"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Two resolutions with a real task and a real repository ask for each file once.",
+      "tests": [
+        "jobs/test_readiness.py::OneRequestResolvesTheWholeTask.test_two_resolutions_of_one_request_at_once_are_one_resolution_and_the_second_finds_its_receipt"
+      ],
+      "reason": "The played task fetches nothing. Nothing fixes the order here, so one may end before the other starts.",
+      "alternative": "jobs/test_readiness.py::TwoResolutionsAtOnce.test_the_second_finds_the_first_ones_receipt_and_another_key_does_not_wait_for_either",
+      "shrink": "One small build and five files from a made-up web server."
+    }
+  ]
+}
