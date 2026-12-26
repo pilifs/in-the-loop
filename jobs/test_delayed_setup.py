@@ -92,7 +92,7 @@ class AnAdmission(unittest.TestCase):
         self.enterContext(mock.patch.dict(os.environ, {"VERIFY_READINESS_DIR": str(self.root / "store")}))
         self.git("init", "-q", "-b", "main", "--template=")
         (self.root / "verification").mkdir()
-        (self.root / "verification/pipeline.toml").write_text("[runner]\nfetch_allow = []\n")
+        (self.root / "verification/pipeline.toml").write_text('[runner]\nfetch_allow = []\nfetch_unlisted = "refuse"\n')
 
     def git(self, *args):
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "maintenance.auto=false", *args],
@@ -115,10 +115,10 @@ class AnAdmission(unittest.TestCase):
             "purpose": "build", "environment": {"network": "none"}, "steps": [{"run": "true"}], "resources": {"cpus": 1, "memory": "256M", "duration": "1m"},
             "submitted": {"at": "2026-12-26T00:00:00+00:00", "by": "a test"}, **fields})
 
-    def ask(self, name):
+    def ask(self, name, *repositories):
         """A job that needs the operation NAME, and that beside it, as `submit` writes them. The operation's file."""
         operation = {"schema": readiness.OPERATION, "title": f"Build {name}", "describes": {"task": name}, "level": "builds", "base": {"path": "/nowhere"},
-                     "repositories": [], "task": {"steps": [{"name": "build", "run": "true"}]}, "outputs": [{"path": "built.txt"}]}
+                     "repositories": list(repositories), "task": {"steps": [{"name": "build", "run": "true"}]}, "outputs": [{"path": "built.txt"}]}
         key = self.keys[name] = readiness.key(operation)
         self.job(name, needs=[{"readiness": key}])
         return self.write(f"readiness/{key}.json", operation)
@@ -141,21 +141,48 @@ class AnAdmission(unittest.TestCase):
     @cost("tool")
     def test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds(self):
         """C6: the watcher looked for the operation in its own checkout and skipped a request committed elsewhere, at every look."""
-        same, missing, replaced, nowhere = (self.ask(name) for name in ("same", "missing", "replaced", "nowhere"))
-        wanted = json.loads(missing.read_text())
+        same, missing, damaged, replaced, nowhere = (self.ask(name) for name in ("same", "missing", "damaged", "replaced", "nowhere"))
+        wanted = [json.loads(path.read_text()) for path in (missing, damaged)]
         nowhere.unlink()
         asked = self.commit()
-        # The line goes on: one operation is gone here, and another one is in the file of a third.
+        # The line goes on: one operation is gone here, one file is damaged, and another operation is in the file of a third.
         missing.unlink()
+        damaged.write_text("[1]")
         replaced.write_bytes(same.read_bytes())
         self.commit()
         said = self.resolve()
-        runs_on = {name: job if isinstance(job := said[name], str) else job.get("source", {}).get("revision", "the commit that admits it") for name in ("same", "missing")}
-        self.assertEqual(runs_on, {"same": asked, "missing": asked})
+        runs_on = {name: job if isinstance(job := said[name], str) else job.get("source", {}).get("revision", "the commit that admits it") for name in ("same", "missing", "damaged")}
+        self.assertEqual(runs_on, dict.fromkeys(runs_on, asked))
         self.assertIn(f"is not the operation of that key (its own is {self.keys['same'][:12]})", said["replaced"])
         self.assertIn("cannot be read here, nor at the commit of a job that asks", said["nowhere"])
         # What was asked for is written here beside its job. A file that says something else stays as it is.
-        self.assertEqual((json.loads(missing.read_text()), replaced.read_bytes(), nowhere.exists()), (wanted, same.read_bytes(), False))
+        self.assertEqual([json.loads(path.read_text()) for path in (missing, damaged)], wanted)
+        self.assertEqual((replaced.read_bytes(), nowhere.exists()), (same.read_bytes(), False))
+
+    # guards: esc-6a59ca9f506542caaf494f764585fc6c
+    @cost("tool")
+    def test_the_user_is_asked_only_for_sources_that_the_committed_requests_name(self):
+        """The view took whatever lay in a request's file here, and asked for the source of another operation."""
+        source = "https://{}.example.invalid/".format
+        requests = {name: self.ask(name, source(name)) for name in ("same", "missing", "damaged", "replaced", "nowhere", "here")}
+        requests["nowhere"].unlink()
+        here = requests["here"].rename(self.root / "here")
+        self.commit()
+        here.rename(requests["here"])
+        requests["missing"].unlink()
+        requests["damaged"].write_text("{")
+        other = self.ask("other", source("other")).read_bytes()
+        for name in ("replaced", "nowhere"):
+            requests[name].write_bytes(other)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.pipeline.main(["view"]), 0)
+        view, asks = json.loads(out.getvalue()), ("same", "missing", "damaged", "replaced", "here")
+        self.assertEqual({row["url"]: row["wantedBy"] for row in view["sources"]["asked"]}, {source(name): [f"20261226-000000-{name}"] for name in asks})
+        why = {row["title"]: [name for name in (*requests, "other") if source(name) in row["why"]] for row in view["jobs"] if row["state"] == "waiting"}
+        self.assertEqual(why, {**{f"The job {name}": [name] for name in asks}, "The job nowhere": []})
+        # A file that is JSON and no operation is passed over too.
+        requests["damaged"].write_text("[1]")
+        self.assertEqual(self.pipeline.request_operation(self.keys["damaged"], ["HEAD"])["title"], "Build damaged")
 
     @cost("tool")
     def test_the_runner_takes_a_job_on_the_commit_that_it_names_and_any_other_on_its_own(self):

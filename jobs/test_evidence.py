@@ -4,10 +4,12 @@
   python3 jobs/test_evidence.py
 """
 
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -77,6 +79,35 @@ class WhichTestsExecuted(unittest.TestCase):
         stale = evidence.tests({"reports": ["build/test-results/**/*.xml"]}, self.work, self.log, since=written + 60)
         self.assertEqual((stale["source"], stale["executed"]), ("none", 0))          # an earlier step's, or one committed with the source
         self.assertEqual(evidence.tests({"reports": ["build/test-results/**/*.xml"]}, self.work, self.log, since=written - 60)["executed"], 3)
+
+    # guards: esc-4a42201c1312459b89f34985792f679c
+    def test_a_step_starts_after_every_file_from_before_and_before_every_later_one(self):
+        """Files get the time in steps of their file system. One written just before the step has the time that the next one gets."""
+        def around(n):
+            files = [self.work / f"{when}-{n}" for when in ("before", "after")]
+            files[0].touch()
+            began = evidence.started(self.work / f"{n}.log")
+            files[1].touch()
+            return files[0].stat().st_mtime, began, files[1].stat().st_mtime
+        for n in range(8):
+            before, began, after = around(n)
+            self.assertTrue(before < began <= after, (n, before, began, after))
+
+        def played(now, back=0, speed=1):
+            """The same by a made-up clock that is set BACK during the first wait, on a file system that counts in two seconds."""
+            def touch(path):
+                path.open("a").close()
+                os.utime(path, (now // 2 * 2,) * 2)
+
+            def wait(seconds):
+                nonlocal now, back
+                now, back = now + speed * seconds - back, 0
+            with mock.patch.object(Path, "touch", touch), mock.patch.object(evidence.time, "sleep", wait):
+                return around(f"{now} {back} {speed}")
+        self.assertEqual(played(1000), (1000, 1002, 1002))
+        self.assertEqual(played(1002.5, back=1), (1002, 1004, 1004))
+        with self.assertRaisesRegex(OSError, "can't be told from older ones"):
+            played(1000, speed=0)
 
     def test_a_step_that_ran_no_test_has_not_kept_its_promise_whatever_it_exited_with(self):
         """VF-070, item 11: the build stopped at the test compile and the script around it exited 0."""

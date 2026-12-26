@@ -33,7 +33,7 @@ def run_steps(job, folder, play, **entry):
     result = dict(sourceCommit="a" * 40, startedAt="2026-12-26T00:00:00+00:00", steps=[], limits=dict(cpus=1, memoryLimitBytes=1 << 30, timeoutSeconds=30))
 
     def run(step, command, cwd, env, log, *_):
-        log.touch()
+        log.open("a").close()
         began = pipeline.time.time()
         return dict(exitCode=play(command, cwd, env, step.prefix), wallSeconds=pipeline.time.time() - began, cancelled=False, timedOut=False, oomKills=0)
 
@@ -63,42 +63,47 @@ class Clocks(unittest.TestCase):
 
 
 class WhoseReports(unittest.TestCase):
-    """C8 of the review of 28 November: a step passed on tests that an earlier step had run."""
+    """C8 of the review of 28 November: a step passed on tests that an earlier step had run. Until 26 December it still did
+    if the report was less than two seconds old."""
 
-    def second(self, age, writes=None, **promise):
-        """Two steps with one promise look for reports in the same place. The first one's is AGE seconds old when the second
-        starts, which writes its own WRITES seconds later, or none. What the second step is held to have run."""
-        clock = mock.Mock(**{"time.return_value": 1000.0})
-
+    def second(self, writes=None, **promise):
+        """Two steps with one promise look for reports in the same place. The first one writes its report as the last thing it
+        does. The second one's has the time of its start and WRITES seconds, or there is none. What it is held to have run."""
         def play(name, cwd, *_):
-            later = 0 if name == "first" else writes
-            if later is not None:
+            if name == "first" or writes is not None:
                 report = cwd / name / "TEST-made-up.xml"
                 report.parent.mkdir()
                 report.write_text(f'<testsuite name="{name}"><testcase classname="made.Up" name="works"/></testsuite>')
-                os.utime(report, (clock.time() + later,) * 2)
-            clock.time.return_value += age
+                if name == "second":
+                    log, = (cwd.parent / "attempt/logs").glob("2-*")      # nothing has been written there since the step began
+                    os.utime(report, ns=(log.stat().st_mtime_ns + writes * 10 ** 9,) * 2)
             return 0
 
         promise = {"min": 1, "reports": ["*/TEST-*.xml", "**/*.xml"], **promise}      # both patterns find each report
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pipeline, "time", clock):
+        with tempfile.TemporaryDirectory() as folder:
             first, second = run_steps({"steps": [{"name": name, "run": name, "promises": {"tests": promise}} for name in ("first", "second")],
                                        "stopOnFailure": False}, Path(folder), play)
         counted, = second["evidence"]
         self.assertEqual(first["evidence"][0]["suites"], ["first"])
         return second["status"], counted["executed"], counted["suites"]
 
+    # guards: esc-4a42201c1312459b89f34985792f679c
     def test_a_report_counts_only_for_the_step_that_wrote_it(self):
-        # The runner reads the clock after the step before has ended and before it starts the next one. So a report with
-        # exactly that time counts for the next one, as the reader has it.
         own, none = ("passed", 1, ["second"]), ("failed", 0, [])
-        named = {"population": ["made.Up.works"], "changed": ["made.Up.works"]}
-        # Without names a report under two seconds old still counts. That is open: esc-4a42201c1312459b89f34985792f679c.
-        for promise, ages in (({}, [3]), (named, [3, 0.125])):
-            for age in ages:
-                with self.subTest(names=bool(promise), age=age):
-                    self.assertEqual([self.second(age, writes, **promise) for writes in (0, 1, None)], [own, own, none])
-        self.assertEqual(self.second(3, min=0), ("passed", 0, []))      # a step may promise that none need run
+        for promise in ({}, {"population": ["made.Up.works"], "changed": ["made.Up.works"]}):
+            with self.subTest(names=bool(promise)):
+                self.assertEqual([self.second(writes, **promise) for writes in (0, 1, None)], [own, own, none])
+        self.assertEqual(self.second(min=0), ("passed", 0, []))      # a step may promise that none need run
+        self.assertEqual(self.second(1, aggregate=True), ("passed", 2, ["first", "second"]))      # or count the whole job's
+
+    def test_only_a_step_whose_own_reports_are_read_waits_for_its_start(self):
+        reports = {"min": 1, "reports": ["*.xml"]}
+        promises = {"none": None, "log": {"min": 1}, "log alone": {**reports, "reader": "repository-test-runner"},
+                    "whole job": {**reports, "aggregate": True}, "own reports": reports}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pipeline.evidence, "started", return_value=0) as started:
+            run_steps({"steps": [{"name": name, "run": name, **({"promises": {"tests": promise}} if promise else {})} for name, promise in promises.items()],
+                       "stopOnFailure": False}, Path(folder), lambda *_: 0)
+        self.assertEqual([call.args[0].name for call in started.call_args_list], ["5-own-reports.log"])
 
 
 class TheTreeOfAJob(unittest.TestCase):

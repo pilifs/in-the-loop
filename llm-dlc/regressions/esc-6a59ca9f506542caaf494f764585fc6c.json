@@ -23,9 +23,28 @@
   "miss": "missing scenario",
   "whyMissed": "The tests leave the file as committed or remove it. None puts another valid operation in its place.",
   "lesson": "Besides a missing and a damaged file, try a valid one that belongs to something else.",
-  "guards": [],
-  "gap": "The view still reads the file without checking its key. This round changed no product code.",
-  "owner": "Job runner maintainer",
-  "next": "Check the key where the operation is read, and go on to the asking commit if it differs. Then let the admission test look at the view's source too.",
-  "settledBy": "With another operation in the request's file, the view names the committed request's source."
+  "guards": [
+    {
+      "selector": "jobs/test_delayed_setup.py::AnAdmission.test_the_user_is_asked_only_for_sources_that_the_committed_requests_name",
+      "strategy": "tool",
+      "claim": "The view and each waiting job name only the source of their own request, although another operation or a damaged file lies in its place.",
+      "control": "A request that is here as committed, missing here or only here is asked for as before. One that was committed nowhere asks for nothing.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-source-that-nobody-asked-for"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 665fa90888f3 the user is asked for the source of the other operation, also for a request that was committed nowhere.",
+    "fixed": "The committed request's own source is asked for, and none for the request that was committed nowhere.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-source-that-nobody-asked-for"
+  },
+  "next": "Check the key wherever a request's file is read.",
+  "fix": "39506add8010dbb3621cf37431273345a572485f",
+  "related": [
+    "esc-690c8dc551074234a9b20f4f534e24e3",
+    "esc-7b9fd59a29b04835a096209489918b3e"
+  ]
 }

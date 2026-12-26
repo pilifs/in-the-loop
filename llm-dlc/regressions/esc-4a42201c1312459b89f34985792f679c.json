@@ -24,9 +24,35 @@
   "miss": "missing integration",
   "whyMissed": "The reader's tests bring a time of their own. No test let the runner choose it for two steps in a row.",
   "lesson": "Check a time limit through the caller that sets it, just inside and just outside.",
-  "guards": [],
-  "gap": "The margin is still there. This round changed no product code. The new test for two steps in a row leaves this case out and names this record.",
-  "owner": "Job runner maintainer",
-  "next": "Shorten the margin to what a file system's clock needs, or take the start from a file written at that moment. Then let the new test check a report 0.125 seconds old without names too.",
-  "settledBy": "A second step without a test fails, however fresh the first one's report is. Its own report with exactly the start's time still counts."
+  "guards": [
+    {
+      "selector": "jobs/test_runner_rules.py::WhoseReports.test_a_report_counts_only_for_the_step_that_wrote_it",
+      "strategy": "unit",
+      "claim": "A step that writes no report fails, although the step before it wrote one as its last act. A report of its own counts once and alone.",
+      "control": "Its own report counts with exactly the time of its start and with a later one. A step that promises no test passes without one, and one that counts the whole job's gets both.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-report-less-than-two-seconds-old"
+      }
+    },
+    {
+      "selector": "jobs/test_evidence.py::WhichTestsExecuted.test_a_step_starts_after_every_file_from_before_and_before_every_later_one",
+      "strategy": "unit",
+      "claim": "Every file from before is older than the start that the runner takes, and no later one is. If the time of files stands still, there is no start.",
+      "control": "The same holds on a simulated file system that counts in two seconds, and with a clock that is set back meanwhile.",
+      "reason": "The start is a rule of its own. The runner's loop shows it on this machine's file system only.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-report-less-than-two-seconds-old"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 665fa90888f3 the second step passes with the first one's test. With a report of its own, both count.",
+    "fixed": "The second step fails without a report, and only its own counts.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-report-less-than-two-seconds-old"
+  },
+  "next": "Keep the start and the times of the reports on one file system when changing where a step's log lies.",
+  "fix": "a7d4f535f467fc34488959af6b7fd42d8cddbe03"
 }

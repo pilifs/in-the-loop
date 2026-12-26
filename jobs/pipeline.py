@@ -2981,7 +2981,12 @@ class Runner:
             # After its children stop, keep that directory with this attempt's private logs.
             diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
-            step_started = time.time()
+            promise = (spec.get("promises") or {}).get("tests")
+            since = None
+            if promise and evidence.by_reports(promise):
+                # Reports written since the step began, and no older: an earlier step's, or ones committed with the
+                # source, are not tests this step ran.
+                since = dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else evidence.started(log)
             outcome = step.run(run, cwd, step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
             if diagnostics.exists():
@@ -3018,13 +3023,8 @@ class Runner:
                 record["phase"] = spec.get("phase") or "other"
                 record["network"] = offline or {"mode": network, "enforced": False,
                                                 **({"why": "the host's network, as the runner's machine gives it"} if network == "host" else {})}
-            promise = (spec.get("promises") or {}).get("tests")
             if promise is not None and record["status"] in ("passed", "failed"):
                 # The exit code went as expected; what the step promised besides is read from its reports or its log.
-                # Reports written since the step began, and no older: an earlier step's, or ones committed with the
-                # source, are not tests this step ran.
-                since = (dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else
-                         step_started - (0 if "population" in promise else 2))
                 tests = evidence.tests(promise, work, log, since=since)
                 record["evidence"] = [tests]
                 if tests["unmet"]:
@@ -3676,15 +3676,14 @@ def readiness_answer(config, known, heard=None, *, readonly=False):
 
 def request_operation(key, commits=()):
     """A readiness request's operation: in the working copy, or at the commit of a job that asks for it (it is
-    committed with that job, which may have been in another workspace). None when it is in neither."""
-    try:
-        return json.loads((ROOT / readiness.FOLDER / f"{key}.json").read_text())
-    except (OSError, ValueError):
-        for commit in commits:
-            try:
-                return json.loads(show(commit or "", f"{readiness.FOLDER}/{key}.json"))
-            except Exception:  # noqa: BLE001  (any way of not finding it there is the same answer)
-                continue
+    committed with that job, which may have been in another workspace). Another operation in its file is not the
+    request. None when it is in neither."""
+    name = f"{readiness.FOLDER}/{key}.json"
+    for read in ((ROOT / name).read_text, *(functools.partial(show, commit or "", name) for commit in commits)):
+        with suppress(Exception):  # any way of not finding it there is the same answer
+            operation = json.loads(read())
+            if readiness.key(operation) == key:
+                return operation
     return None
 
 
@@ -3885,9 +3884,9 @@ def cmd_resolve(args):
         key = request["key"]
         path = ROOT / readiness.FOLDER / f"{key}.json"
         try:
-            here = isinstance(json.loads(path.read_text()), dict)
+            here = json.loads(path.read_text())
         except (OSError, ValueError):
-            here = False
+            here = None
         # The job that asks may have been committed in another workspace, and its operation with it: it is then read
         # at that job's commit (a row's `source`) or at the queue's head, and written here, so that the commit which
         # admits the resolution job carries what it resolves.
@@ -3907,13 +3906,14 @@ def cmd_resolve(args):
         if not consumers and not forced:
             skipped.append({"key": key, "why": "no active consumer requests this operation"})
             continue
+        # Whoever admits the job commits this file with it, so another operation in it is not passed over here.
+        if isinstance(here, dict) and readiness.key(here) != key:
+            skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} is not the operation of that key (its own is {readiness.key(here)[:12]})"})
+            continue
         operation = request_operation(key, [*asking, *view["snapshot"]["queueHeads"]])
         if operation is None:
             skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} cannot be read here, nor at the commit of a job that asks: "
                                                "the request's operation is committed with the job that asks"})
-            continue
-        if readiness.key(operation) != key:
-            skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} is not the operation of that key (its own is {readiness.key(operation)[:12]})"})
             continue
         # One resolution of a key at a time: a job written and not yet committed counts (a second `resolve` before
         # the commit wrote a second job), and `--again` does not write beside one that is on its way.
@@ -3998,7 +3998,7 @@ def cmd_resolve(args):
         if not args.dry_run:
             published = ordered({"$schema": schema_ref(target, "job.schema.json", True), **job})
             attempt = begin_submission(published)
-            if not here:
+            if not isinstance(here, dict):
                 write_json(path, operation)
             write_json(target, published)
             job_moment(config["runner"]["state_dir"], job["id"], "written", by="resolve")

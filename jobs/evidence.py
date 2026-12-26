@@ -27,6 +27,7 @@ import json
 import glob
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -53,6 +54,19 @@ LOG_SUMMARIES = [
 def _count(text: str, word: str) -> int:
     m = re.search(rf"(\d+) {word}", text)
     return int(m[1]) if m else 0
+
+
+def started(log: Path) -> float:
+    """When a step starts, in the time that its file system gives to files, which lags behind the clock. The step's LOG, still
+    empty, is touched until its time moves on. Every file from before is older than the answer then, and no later one is."""
+    log.touch()
+    before = log.stat().st_mtime
+    for n in range(12):       # four seconds in all, because the coarsest file systems count in two
+        time.sleep(.001 * 2 ** n)
+        log.touch()
+        if (now := log.stat().st_mtime) > before:
+            return now
+    raise OSError(f"the time of new files in {log.parent} doesn't move on, so the step's own reports can't be told from older ones")
 
 
 def from_reports(root: Path, patterns: list[str], since: float | None = None, population=None, *, set_aside=()) -> dict | None:
@@ -246,13 +260,18 @@ def from_log(log: Path, *, repository_only=False) -> dict | None:
     return None
 
 
+def by_reports(promise: dict) -> bool:
+    """Whether a promise of tests is held to JUnit XML reports. Otherwise the log says what ran."""
+    return bool(promise.get("reports")) and promise.get("reader") != "repository-test-runner"
+
+
 def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> dict:
     """The record of a step that promised tests: what executed, by the best source there is, or that nothing says
     any did (`source: none`, executed 0), which is a fact of its own and not a count of zero from a report."""
     specific = promise.get("reader") == "repository-test-runner"
     named = promise.get("population")
     record = None
-    if promise.get("reports") and not specific:
+    if by_reports(promise):
         aside = exclusions(work, promise, since)
         record = from_reports(work, promise["reports"], since, named, set_aside=aside)
     if record is None and named is None:

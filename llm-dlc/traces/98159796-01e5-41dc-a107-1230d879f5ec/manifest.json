@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:35:30.064Z",
-  "duration_seconds": 417347,
+  "ended": "2026-12-26T17:44:15.005Z",
+  "duration_seconds": 421472,
   "stats": {
-    "turns": 127,
-    "api_calls": 3621,
-    "tool_calls": 5656,
-    "tool_errors": 76,
-    "compactions": 49,
+    "turns": 129,
+    "api_calls": 3698,
+    "tool_calls": 5742,
+    "tool_errors": 77,
+    "compactions": 50,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7472,
-      "output_tokens": 8022135,
-      "cache_read_input_tokens": 1217650759,
-      "cache_creation_input_tokens": 24648935
+      "input_tokens": 7632,
+      "output_tokens": 8169297,
+      "cache_read_input_tokens": 1246003620,
+      "cache_creation_input_tokens": 25022317
     }
   },
   "tools": {
-    "Bash": 5483,
+    "Bash": 5569,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,38 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:35:30.064Z",
-      "turns": 0,
-      "api_calls": 96,
+      "ended": "2026-12-26T17:29:45.832Z",
+      "turns": 2,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 132637,
-        "cache_read_input_tokens": 26297111,
-        "cache_creation_input_tokens": 400599
+        "input_tokens": 292,
+        "output_tokens": 218032,
+        "cache_read_input_tokens": 48687077,
+        "cache_creation_input_tokens": 542757
       },
-      "peak_context_tokens": 422150
+      "peak_context_tokens": 566144
+    },
+    {
+      "index": 50,
+      "started": "2026-12-26T17:29:47.528Z",
+      "ended": "2026-12-26T17:44:15.005Z",
+      "turns": 0,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 62,
+        "output_tokens": 61767,
+        "cache_read_input_tokens": 5962895,
+        "cache_creation_input_tokens": 231224
+      },
+      "peak_context_tokens": 252775
     }
   ],
   "log": {
-    "sha256": "885f18a88d115b1428fcde6138c31226c801e545b08f719b195b02ed02882ffe",
-    "bytes": 52224401,
-    "lines": 43653,
+    "sha256": "8dae3a728be4a7af8eaad775ec65a391b693242179b0aa245ca0fa2a2f49d90a",
+    "bytes": 52973546,
+    "lines": 44381,
     "gzip_bytes": null,
-    "cutId": "d07b1ec7a480540298647e82756e5f8e0faed12ca7ac6f658b0168aaa1ce066d",
+    "cutId": "cdef2e93623b62299e5f9deaebcb66a61ba01f0063e776d68227908ea8e90a89",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3204,6 +3218,46 @@
       "summary": "Tidy the admission tests and two sentences of the results page",
       "body": "A helper kept an argument that no test uses any more. On the page, one sentence said that a test fixes the order of two resolutions, which could be read as a repair, and another said product where it meant project.\n\nVerified by the quick run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "885f18a88d115b1428fcde6138c31226c801e545b08f719b195b02ed02882ffe"
+    },
+    {
+      "change_id": "tsmzkvrpslmkyzrwswqpmmponptvqkpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a step only to test reports written since it began",
+      "body": "A job step can promise to run tests, and the runner checks that against the step's reports. It took two seconds off the start of the step, because a file's time can lag behind the clock. So a step that ran no test passed if the step before it had written a report less than two seconds earlier. Steps with named tests had no such margin, and there a report with exactly the file time of the start was refused.\n\nThe runner now takes the start from the file system. It touches the step's log, still empty, until the file's time moves on. Every report from before is older then, however recent it is, and no later one is. That takes about a millisecond for each step.\n\nThe test for two steps in a row works with real files now. It fails on 665fa90888f3 and passes here. Another one checks the start itself, also on a simulated file system that counts in two seconds. Fifteen faults planted one at a time in a copy were all noticed, and the start was right in 3,000 tries on two file systems. This repairs esc-4a42201c1312459b89f34985792f679c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "95ec735381cfac0f6780fa19c654bf2558b959bf000e71d38e13bbaa35bae960"
+    },
+    {
+      "change_id": "kpmrskmmnvwxvrwulqwsrskurvsxrtku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the user only for sources that the committed request names",
+      "body": "If a job waits for something that needs a source which isn't allowed yet, the view asks the user to allow it. It read the request from the file of that name in this checkout, whatever the file held. If another operation lay there, the user was asked for a source that nobody had requested. JSON that is no operation at all, such as a list, made the whole view fail.\n\nThe view now takes that file only if it holds the operation that its name says, and the committed request otherwise. The resolve command still refuses to write a job while another operation lies there, because whoever admits the job commits that file with it. All 658 requests in the repository fit their names, so none is passed over now.\n\nThe new test looks at six requests in one view: as committed, missing, damaged or replaced here, only here, and committed nowhere. It fails on 665fa90888f3 and passes here. Eight faults planted one at a time in a copy were all noticed. This repairs esc-6a59ca9f506542caaf494f764585fc6c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a0fd44c3d2ee8b316432098f1dec73b43753b62a146c210c96f838212e73690d"
+    },
+    {
+      "change_id": "lwqprqnmqvrvymktptvvxtynstukvtyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start a step without a time only if its reports aren't read",
+      "body": "The runner takes the start of a step from the file system, by touching the step's log until the file's time moves on. Three things about that were not good yet.\n\nIt took the last time even if that was no later than the first one. With a clock that stands still or is set back meanwhile, a report of the step before could count again. The start must now be later, compared as the reports are compared. If there is no later time within four seconds, the step doesn't start and the job ends with an error instead of a verdict.\n\nEvery step waited, although only the reports of a step are compared with its start. Steps without test reports, and those that count the reports of the whole job, no longer wait.\n\nThe waits also double now, from a millisecond on. So one touch is enough here, and twelve cover a file system that counts in two seconds.\n\nThe two tests got made-up clocks and a step that counts the whole job's reports. Twenty-one faults planted one at a time in a copy were all noticed, and the start was right in 3,000 more tries on two file systems. Both points came from the review of 4258db63d1c6 and belong to esc-4a42201c1312459b89f34985792f679c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bee653b780e6ddab6db3179024b7f091c3dff028006fee0aa997900815e0c0a2"
+    },
+    {
+      "change_id": "xnlpxyzyztozyxlwmrymzvvpmxkrnpvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start a step without a wait if its log says which tests ran",
+      "body": "A job may name test reports and still ask for the summary of this repository's own test runner. The reports aren't read then, but the step waited for its file time all the same. With a clock that stands still, it would have been refused for reports that nobody reads.\n\nThe runner and the reader of the reports now ask the same question. A new test takes one step of each kind and holds that only the one whose own reports are read waits. Five faults planted one at a time in a copy were all noticed. The point came from the review and belongs to esc-4a42201c1312459b89f34985792f679c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5f29887ccb4613c7246f23098ff6fd2503d243f45e5d59f950dc3b838b46a1b1"
+    },
+    {
+      "change_id": "ulywzluvkunvmkzrkklvxsmpvzuvpxlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the two repairs in their records and record two more defects",
+      "body": "The records of the two repaired faults now name their fix. The page of the round before tells the repairs, with what counted before and what counts now.\n\nTwo more defects turned up around the file of a setup request. They are recorded and left as they are, because the round was limited to the two repairs. The submit command accepts a job even if another operation or a damaged file has its request's name, and leaves that file. The commit then lacks the request (esc-690c8dc551074234a9b20f4f534e24e3). The resolve command ends with an error if such a file holds a JSON object that is no operation, and then other requests get no answer either (esc-7b9fd59a29b04835a096209489918b3e). The review found the second one. Both were seen in made-up repositories on 665fa90888f3 too.\n\nThe strategy for requests now claims only the damaged files that its test tries. The page no longer mentions a count over the repository's own requests, because this work uses made-up data only.\n\nVerified by the quick run and the link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8dae3a728be4a7af8eaad775ec65a391b693242179b0aa245ca0fa2a2f49d90a"
     }
   ],
   "logs": {
@@ -5076,6 +5130,51 @@
       "lines": 43653,
       "gzip_bytes": null,
       "cutId": "d07b1ec7a480540298647e82756e5f8e0faed12ca7ac6f658b0168aaa1ce066d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "95ec735381cfac0f6780fa19c654bf2558b959bf000e71d38e13bbaa35bae960": {
+      "url": null,
+      "bytes": 52537447,
+      "lines": 43963,
+      "gzip_bytes": null,
+      "cutId": "75c700d22b414c37e62d8165cabfc2a3dac3475cb79363729a53043f8155a682",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a0fd44c3d2ee8b316432098f1dec73b43753b62a146c210c96f838212e73690d": {
+      "url": null,
+      "bytes": 52623980,
+      "lines": 44041,
+      "gzip_bytes": null,
+      "cutId": "396c2a06186bf77dd132ce51fea317b65ffb4a109dfdac993a79dac8b60842cc",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "bee653b780e6ddab6db3179024b7f091c3dff028006fee0aa997900815e0c0a2": {
+      "url": null,
+      "bytes": 52887753,
+      "lines": 44309,
+      "gzip_bytes": null,
+      "cutId": "840b85a0ab26adaf2560e8e62f3e8e5ec8342b61630fbfaaf541ea5c502d02f0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5f29887ccb4613c7246f23098ff6fd2503d243f45e5d59f950dc3b838b46a1b1": {
+      "url": null,
+      "bytes": 52937443,
+      "lines": 44351,
+      "gzip_bytes": null,
+      "cutId": "2f9bc882474f94f98dac4ec978da446c35e901e7a799a4eb2c3c8d8e7a8ce0ff",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "8dae3a728be4a7af8eaad775ec65a391b693242179b0aa245ca0fa2a2f49d90a": {
+      "url": null,
+      "bytes": 52973546,
+      "lines": 44381,
+      "gzip_bytes": null,
+      "cutId": "cdef2e93623b62299e5f9deaebcb66a61ba01f0063e776d68227908ea8e90a89",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
