@@ -336,11 +336,17 @@ def command_lock(directory: Path):
         yield
 
 
+def allows_more(line: str) -> bool:
+    """Whether LINE allows another cycle: a count above zero, or no limit. Only such a line takes back a stop, the one left
+    for the agent (`publish_locked`) and the one on record (`single_run.queue_command`)."""
+    return re.fullmatch(r"inf|\+|[+=]?0*[1-9]\d*", "".join(line.split())) is not None
+
+
 def publish_locked(directory: Path, line: str):
     """Append under command_lock, including the close that flushes the line.
 
-    `stop` is also left for the agent of the cycle under way, or of the one that is just starting. A later line takes
-    that back, unless it only lowers the count."""
+    `stop` is also left for the agent of the cycle under way, or of the one that is just starting, until a later line
+    allows another cycle."""
     cleaned = " ".join(line.split())
     if not cleaned:
         return
@@ -348,7 +354,7 @@ def publish_locked(directory: Path, line: str):
         f.write(cleaned + "\n")
     if cleaned == "stop":
         (directory / STOP).touch()
-    elif not cleaned.startswith("-"):
+    elif allows_more(cleaned):
         (directory / STOP).unlink(missing_ok=True)
 
 

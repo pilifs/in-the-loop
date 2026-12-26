@@ -83,6 +83,8 @@ program in an unrelated scope with a limit is still refused, and a job keeps the
 
 ### `cycles +0` takes a stop from the agent
 
+[Repaired in round ink-11](ink-11-limit-and-stop-results.md#only-more-work-takes-a-stop-back). It was:
+
 After `single_run.py stop NAME`, `cycles NAME +0` changes no count, but it removes the note that the agent would read after its next tool
 call. The stop stays on record, and `status` says "the cycle ends by itself". The run then stops only at the end of its cycle, which can take
 hours. sp-r named the case in the review of VF-157 as an unlikely one. It was repeated here on a made-up run.

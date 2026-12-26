@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T15:50:21.315Z",
-  "duration_seconds": 287676,
+  "ended": "2026-12-26T15:51:52.632Z",
+  "duration_seconds": 287767,
   "stats": {
     "turns": 79,
-    "api_calls": 1577,
-    "tool_calls": 2180,
+    "api_calls": 1579,
+    "tool_calls": 2182,
     "tool_errors": 25,
     "compactions": 17,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3328,
-      "output_tokens": 2848266,
-      "cache_read_input_tokens": 520616606,
-      "cache_creation_input_tokens": 9137549
+      "input_tokens": 3332,
+      "output_tokens": 2852962,
+      "cache_read_input_tokens": 521091219,
+      "cache_creation_input_tokens": 9142804
     }
   },
   "tools": {
-    "Bash": 2105,
+    "Bash": 2107,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -296,24 +296,24 @@
     {
       "index": 17,
       "started": "2026-12-26T02:30:52.831Z",
-      "ended": "2026-12-26T15:50:21.315Z",
+      "ended": "2026-12-26T15:51:52.632Z",
       "turns": 0,
-      "api_calls": 32,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 49407,
-        "cache_read_input_tokens": 5373637,
-        "cache_creation_input_tokens": 215080
+        "input_tokens": 68,
+        "output_tokens": 54103,
+        "cache_read_input_tokens": 5848250,
+        "cache_creation_input_tokens": 220335
       },
-      "peak_context_tokens": 236631
+      "peak_context_tokens": 241886
     }
   ],
   "log": {
-    "sha256": "ae6b35f3026b002e16b4fe8d56f5d803cf8a7dbc81e49a858433d71166e8db55",
-    "bytes": 21118176,
-    "lines": 17266,
+    "sha256": "93d007aeff5ccb25faf68988d607d815e92449ae9209f5482d2f4df2357b1774",
+    "bytes": 21138521,
+    "lines": 17284,
     "gzip_bytes": null,
-    "cutId": "19d178b166cb0b30a41b6fff50d18279010162d2e98b6bdf1491c09aa754b7e6",
+    "cutId": "09d8f845e9a8c2d9e89275203e4f84b5700bed6cd6c1a6317b0ecb353022fc6c",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1917,6 +1917,14 @@
       "summary": "Start experiments for an agent with a memory limit",
       "body": "An agent whose own scripts have the memory limit of VF-152 could not start an experiment. The limit puts each Python program into a scope of 16 GiB before it begins, and experiment.py left no scope that has a limit. replay.py break, and replay.py save without a case name, refused as well.\n\nexperiment.py now leaves this one scope for its own of 1 GiB, no swap and one minute. It knows the scope by its name, its place and its four limits. An unrelated scope with a limit is still refused, even with the same limits, and so is a job's step. A job keeps the limits it has. Who has the memory limit is unchanged.\n\nThe new test goes through all three commands and fails on the revisions before this one. Twelve deliberate faults are noticed. Started for real by an agent with the limit, an experiment ran under 1 GiB, and one in an unrelated scope of 2 GiB was refused. 232 quick targets and 213 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ae6b35f3026b002e16b4fe8d56f5d803cf8a7dbc81e49a858433d71166e8db55"
+    },
+    {
+      "change_id": "yqnquzvnzlumukqwpnzzqusomnwqtlzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only a command that allows more work take a stop back",
+      "body": "After single_run.py stop, cycles NAME +0 changed no count but removed the note that the agent reads after its next tool call. The stop stayed on record, so the run looked stopped while its agent could go on for hours. 00 did the same.\n\nconductor.py and single_run.py each had a rule of their own for this. Now one function has it: a count above zero, + or inf takes back the note and the recorded stop together, and every other line leaves both.\n\nOne documented command changes with it. After a stop, cycles NAME 0 used to withdraw the note and let the cycle end by itself. It allows no other cycle, so it now leaves the stop, as the user asked for this round. Without a stop before it, 0 works as it did. cycles also says now whether the run ends with its cycle and whether the agent is told.\n\nThe new test sends 17 lines after a stop, after 0 and after neither, and fails on the revisions before this one. Nine deliberate faults are noticed, and the loop's own reading of the lines agrees. 232 quick targets and 213 replays pass. The slower tests, the end-to-end ones of a stopped run among them, have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "93d007aeff5ccb25faf68988d607d815e92449ae9209f5482d2f4df2357b1774"
     }
   ],
   "logs": {
@@ -3258,6 +3266,15 @@
       "lines": 17266,
       "gzip_bytes": null,
       "cutId": "19d178b166cb0b30a41b6fff50d18279010162d2e98b6bdf1491c09aa754b7e6",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "93d007aeff5ccb25faf68988d607d815e92449ae9209f5482d2f4df2357b1774": {
+      "url": null,
+      "bytes": 21138521,
+      "lines": 17284,
+      "gzip_bytes": null,
+      "cutId": "09d8f845e9a8c2d9e89275203e4f84b5700bed6cd6c1a6317b0ecb353022fc6c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

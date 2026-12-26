@@ -178,7 +178,7 @@ class ConductorTest(unittest.TestCase):
         self.assertIsNone(conductor.give_stop(run, {}), "it knows")
         self.assertEqual(look(), 0)
         (run / conductor.GIVEN).unlink()  # the loop ends the cycle
-        for line, left in (("stop", True), ("-1", True), ("0", False), ("stop", True), ("+1", False)):
+        for line, left in (("stop", True), ("-1", True), ("0", True), ("+0", True), ("+1", False)):
             conductor.publish_locked(run, line)
             self.assertEqual((run / conductor.STOP).exists(), left, line)
         self.assertIsNone(conductor.give_stop(run, {}), "taken back")
