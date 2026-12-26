@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:15:30.983Z",
-  "duration_seconds": 416148,
+  "ended": "2026-12-26T16:25:07.748Z",
+  "duration_seconds": 416724,
   "stats": {
     "turns": 127,
-    "api_calls": 3578,
-    "tool_calls": 5610,
+    "api_calls": 3601,
+    "tool_calls": 5634,
     "tool_errors": 75,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7386,
-      "output_tokens": 7951832,
-      "cache_read_input_tokens": 1202488377,
-      "cache_creation_input_tokens": 24515393
+      "input_tokens": 7432,
+      "output_tokens": 7994900,
+      "cache_read_input_tokens": 1209935887,
+      "cache_creation_input_tokens": 24590331
     }
   },
   "tools": {
-    "Bash": 5437,
+    "Bash": 5461,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:15:30.983Z",
+      "ended": "2026-12-26T16:25:07.748Z",
       "turns": 0,
-      "api_calls": 53,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 62334,
-        "cache_read_input_tokens": 11134729,
-        "cache_creation_input_tokens": 267057
+        "input_tokens": 154,
+        "output_tokens": 105402,
+        "cache_read_input_tokens": 18582239,
+        "cache_creation_input_tokens": 341995
       },
-      "peak_context_tokens": 288608
+      "peak_context_tokens": 363546
     }
   ],
   "log": {
-    "sha256": "0a5a8784b896092b9b58ace7af4094755e3aa4e6c489419f00c066919403f022",
-    "bytes": 51803732,
-    "lines": 43291,
+    "sha256": "735a40ed4dfdcebe1507d78bb07cf8c5c66f06826004b4d11f691da3b7422204",
+    "bytes": 52023506,
+    "lines": 43482,
     "gzip_bytes": null,
-    "cutId": "ca3bd8bd3fd6545a6cc5d042068c66e9165cfa0a77785e0d7513bfc30918b076",
+    "cutId": "03aefcdd7460b618d062fc291090867e44f62cd54f34d0ac31d6783dab96157c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3148,6 +3148,14 @@
       "summary": "Say exactly what the count of older test reports shows",
       "body": "The page and the commit before last said that no result in the repository is affected by the two-second margin. The count behind that compared search patterns as text, and only with the step right before. It now works out whether two patterns could find the same file, against every earlier step of a job. None of the 96 pairs can. A report that an earlier step wrote outside its own pattern would not show, and the page says so.\n\nThe page also no longer says that no margin is needed. Four of 20,000 files had a time up to a millisecond before the clock reading that came first, so a repair may need a short one. The rule for a tie is named as the reader's rule, not as proof of who wrote the report.\n\nThe reviewer found this. Verified by the quick run. No product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0a5a8784b896092b9b58ace7af4094755e3aa4e6c489419f00c066919403f022"
+    },
+    {
+      "change_id": "ostwzspsuusssrkrwvpuvxzrszykxkqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check which request is admitted, on which commit and how often",
+      "body": "A job can ask for something to be prepared, and the watcher then writes a resolution job for it. The review of 28 November found two faults there. A request committed in another workspace was never admitted (C6), and a request could get a second job (R2). The end-to-end tests of both take seconds, so ordinary commits leave them out, and C6's only removes the request's file.\n\nFour quick tests now call the real command on a small repository. The committed operation counts, whether this checkout holds the same file, none or another one, and the job runs on the asking commit. A written job counts before its commit, and asking again writes none beside one on its way. Three of the four fail on 9a30cdfa3ffe. Those about the second job pass from b211acef85bf on, all of them from a22a3412eaaa.\n\nThis showed a defect that is still there. The view asks the user to allow the source of another operation if that one lies in the request's file here. It is recorded as esc-6a59ca9f506542caaf494f764585fc6c and not repaired. The command itself refuses such a file.\n\nVerified by the quick run and by ten faults planted one at a time in a copy, all noticed. The quick tests from before noticed one of nine. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "735a40ed4dfdcebe1507d78bb07cf8c5c66f06826004b4d11f691da3b7422204"
     }
   ],
   "logs": {
@@ -4957,6 +4965,15 @@
       "lines": 43291,
       "gzip_bytes": null,
       "cutId": "ca3bd8bd3fd6545a6cc5d042068c66e9165cfa0a77785e0d7513bfc30918b076",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "735a40ed4dfdcebe1507d78bb07cf8c5c66f06826004b4d11f691da3b7422204": {
+      "url": null,
+      "bytes": 52023506,
+      "lines": 43482,
+      "gzip_bytes": null,
+      "cutId": "03aefcdd7460b618d062fc291090867e44f62cd54f34d0ac31d6783dab96157c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

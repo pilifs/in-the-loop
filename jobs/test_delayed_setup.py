@@ -75,6 +75,112 @@ class APersonsAnswer(unittest.TestCase):
         self.assertEqual((at_terminal, with_each, without), (True, [False] * len(marks), [False] * 3))
 
 
+class AnAdmission(unittest.TestCase):
+    """The real `resolve` in this process, on a repository that holds jobs and what they ask for. Nothing runs."""
+
+    @classmethod
+    def setUpClass(cls):
+        with contextlib.suppress(ImportError):
+            import jsonschema  # noqa: F401  (the first `resolve` loads it, which takes longer than the rest of a test)
+
+    def setUp(self):
+        import pipeline
+        self.pipeline, self.keys = pipeline, {}
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(pipeline, "ROOT", self.root))
+        self.enterContext(mock.patch.object(pipeline, "offline", return_value={"enforced": True}))      # no box is started to try it out
+        self.enterContext(mock.patch.dict(os.environ, {"VERIFY_READINESS_DIR": str(self.root / "store")}))
+        self.git("init", "-q", "-b", "main", "--template=")
+        (self.root / "verification").mkdir()
+        (self.root / "verification/pipeline.toml").write_text("[runner]\nfetch_allow = []\n")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "maintenance.auto=false", *args],
+                              cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, *paths):
+        self.git("add", "-A", *(paths or ["verification"]))
+        self.git("commit", "-q", "-m", "a made-up state of the line")
+        return self.git("rev-parse", "HEAD")
+
+    def write(self, path, document):
+        path = self.root / "verification" / path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(document))
+        return path
+
+    def job(self, name, **fields):
+        self.write(f"jobs/20261226-000000-{name}.json", {
+            "schema": "itl-job/v2", "id": f"20261226-000000-{name}", "title": f"The job {name}", "description": "A made-up job of a test that runs nothing.",
+            "purpose": "build", "environment": {"network": "none"}, "steps": [{"run": "true"}], "resources": {"cpus": 1, "memory": "256M", "duration": "1m"},
+            "submitted": {"at": "2026-12-26T00:00:00+00:00", "by": "a test"}, **fields})
+
+    def ask(self, name):
+        """A job that needs the operation NAME, and that beside it, as `submit` writes them. The operation's file."""
+        operation = {"schema": readiness.OPERATION, "title": f"Build {name}", "describes": {"task": name}, "level": "builds", "base": {"path": "/nowhere"},
+                     "repositories": [], "task": {"steps": [{"name": "build", "run": "true"}]}, "outputs": [{"path": "built.txt"}]}
+        key = self.keys[name] = readiness.key(operation)
+        self.job(name, needs=[{"readiness": key}])
+        return self.write(f"readiness/{key}.json", operation)
+
+    def resolve(self, *argv):
+        """What `resolve` did for each operation by its name: the job that it wrote and its file, or why it wrote none."""
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.pipeline.main(["resolve", "--json", *(self.keys.get(a, a) for a in argv)]), 0)
+        said, names = json.loads(out.getvalue()), {key: name for name, key in self.keys.items()}
+        return {names[row["key"]]: {**json.loads((self.root / row["path"]).read_text()), "file": row["path"]} if "path" in row else row["why"]
+                for row in said["written"] + said["skipped"]}
+
+    @cost("tool")
+    def test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds(self):
+        """C6: the watcher looked for the operation in its own checkout and skipped a request committed elsewhere, at every look."""
+        same, missing, replaced, nowhere = (self.ask(name) for name in ("same", "missing", "replaced", "nowhere"))
+        wanted = json.loads(missing.read_text())
+        nowhere.unlink()
+        asked = self.commit()
+        # The line goes on: one operation is gone here, and another one is in the file of a third.
+        missing.unlink()
+        replaced.write_bytes(same.read_bytes())
+        self.commit()
+        said = self.resolve()
+        runs_on = {name: job if isinstance(job := said[name], str) else job.get("source", {}).get("revision", "the commit that admits it") for name in ("same", "missing")}
+        self.assertEqual(runs_on, {"same": asked, "missing": asked})
+        self.assertIn(f"is not the operation of that key (its own is {self.keys['same'][:12]})", said["replaced"])
+        self.assertIn("cannot be read here, nor at the commit of a job that asks", said["nowhere"])
+        # What was asked for is written here beside its job. A file that says something else stays as it is.
+        self.assertEqual((json.loads(missing.read_text()), replaced.read_bytes(), nowhere.exists()), (wanted, same.read_bytes(), False))
+
+    @cost("tool")
+    def test_the_runner_takes_a_job_on_the_commit_that_it_names_and_any_other_on_its_own(self):
+        """C6: a resolution names the asking commit, and by the time it is admitted the line has gone on."""
+        self.job("earlier")
+        asked = self.commit()
+        self.job("resolution", source={"revision": asked})
+        self.job("later")
+        admitted = self.commit()
+        source = {job["title"]: revision for job, _, revision in self.pipeline.queued_jobs(["HEAD"])}
+        self.assertEqual(source, {"The job earlier": asked, "The job resolution": asked, "The job later": admitted})
+
+    @cost("tool")
+    def test_a_second_look_before_the_commit_writes_no_second_job_and_a_new_request_gets_one(self):
+        """R2: a job counted only once it was committed."""
+        self.ask("one")
+        self.ask("another")
+        self.commit()
+        first, second = self.resolve("one"), self.resolve()
+        self.assertEqual(list(first), ["one"])
+        self.assertIn(f"a resolution job for it is written and not committed yet ({first['one']['file']})", second["one"])
+        self.assertEqual((second["another"]["purpose"], second["another"]["labels"]["readiness"]), ("resolve", [self.keys["another"]]))
+
+    @cost("tool")
+    def test_asking_again_writes_no_job_beside_one_that_is_on_its_way(self):
+        """R2: `--again` wrote one all the same."""
+        self.ask("one")
+        self.job("resolves-one", purpose="resolve", labels={"readiness": [self.keys["one"]]})
+        self.commit()
+        self.assertEqual(self.resolve("one", "--again"), {"one": "resolution job 20261226-000000-resolves-one for it has not finished: its receipt answers the request"})
+
+
 @cost("tool")
 @unittest.skipUnless(sandbox.probe()["enforced"], "this host cannot take a step's network away (bubblewrap)")
 class DelayedSetup(unittest.TestCase):

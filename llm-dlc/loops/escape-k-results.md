@@ -102,3 +102,58 @@ The first row is exactly the code of the failed jobs. Their results hold its dig
 for another case still get an empty home, and a home that the job names changes nothing.
 
 The two earlier tests last took 0.5 and 1 s. The quick run leaves them out, so they did not run in this round.
+
+## Which operation is admitted
+
+C6 of the same review: a request committed in another workspace was never admitted, because the watcher looked for its operation
+in its own checkout only. The first repair looked at the asking job's commit too, but in a way that always failed, and a handler
+hid the error. The end-to-end test takes seconds and only removes the file.
+
+`jobs/test_delayed_setup.py::AnAdmission.test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds`
+calls the real `resolve` once on a small repository. Four jobs wait there, and the line has gone on since they were committed.
+
+| The request's file in this checkout | What `resolve` does |
+|---|---|
+| As committed | Writes a job that runs on the asking commit |
+| Missing | The same, and writes the committed operation beside the job |
+| Holds another operation | Writes no job, says whose operation it is and leaves the file alone |
+| Missing, and committed nowhere | Writes no job and says where it looked |
+
+The missing file on the code of the time:
+
+| Code | Missing file |
+|---|---|
+| `236ed48fbae4`, 28 November, before a repair | "Cannot be read here", no job |
+| `c37eda3d12ff`, the first repair | "Cannot be read here", no job |
+| `9a30cdfa3ffe`, the second repair | A job, but on the commit that admits it |
+| `a22a3412eaaa`, 1 December | A job on the asking commit |
+
+`AnAdmission.test_the_runner_takes_a_job_on_the_commit_that_it_names_and_any_other_on_its_own` checks the runner's side: its own
+list has such a job on the asking commit, although the line went on before the job was admitted.
+
+## One resolution for each key
+
+R2 of the same review had two parts. The first was a second job for a request that already had one. Each way into it now has
+a quick test in `jobs/test_delayed_setup.py`:
+
+- `AnAdmission.test_a_second_look_before_the_commit_writes_no_second_job_and_a_new_request_gets_one`
+- `AnAdmission.test_asking_again_writes_no_job_beside_one_that_is_on_its_way`
+
+| Code | A second look before the first job is committed | `--again` while the first job is on its way |
+|---|---|---|
+| `9a30cdfa3ffe`, 28 November | Writes a second job | Writes another job |
+| `b211acef85bf`, the fix | Says that one is written and not committed | Names the job on its way |
+| Today | Says that one is written and not committed | Names the job on its way |
+
+## A source that nobody asked for
+
+This is open and recorded as [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json).
+If a request needs a source that isn't allowed yet, the view and the waiting job ask the user to allow it. They read the
+operation from the file in this checkout and don't check that it is the one the key names. On `767597632e2d`:
+
+| The request's file in this checkout | Source that the user is asked to allow |
+|---|---|
+| As committed, missing or unreadable | The one in the committed request |
+| Holds another operation | The one in **that** operation |
+
+`resolve` does check the key. It writes no job in the last case and says why.
