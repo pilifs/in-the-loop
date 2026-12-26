@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -245,6 +246,7 @@ class Deliveries(unittest.TestCase):
                     self.fail("copy failed")
                 copying.assert_called_once()
 
+    # guards: esc-a30af8d4d91a4521886b168eb3da5cbe
     @cost("tool")
     def test_a_copy_of_the_ledger_leaves_it_in_use_here(self):
         """The live ledger was damaged on 21 and 22 December 2026: a copy dropped this process's locks, and the next
@@ -259,6 +261,45 @@ class Deliveries(unittest.TestCase):
             subprocess.run([sys.executable, "-c", another, str(ledger.path)], check=True)
             self.assertTrue(log.exists(), "the other process deleted the write-ahead log")
             self.assertEqual(log.stat().st_ino, in_use)
+
+    # guards: esc-a30af8d4d91a4521886b168eb3da5cbe
+    @cost("tool")
+    def test_a_copy_of_the_ledger_drops_none_of_its_locks(self):
+        """Two locks: the one of an open connection keeps others from taking the ledger over, and that of a change keeps them from writing."""
+        other = """import sqlite3, sys
+for line in sys.stdin:
+    ledger = sqlite3.connect(sys.argv[1], timeout=0)
+    try:
+        answer = ledger.execute(line).fetchone()
+    except sqlite3.OperationalError as refused:
+        answer = refused
+    ledger.close()
+    print(answer, flush=True)
+"""
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as opened:
+            path = Path(tmp) / "events.sqlite"
+            ledger = opened.enter_context(contextlib.closing(sqlite3.connect(path, isolation_level=None)))
+            for line in ("PRAGMA synchronous=OFF", "PRAGMA journal_mode=WAL", "CREATE TABLE progress(name, value)",
+                         "INSERT INTO progress VALUES('journal', 'cursor')"):
+                ledger.execute(line)
+            process = opened.enter_context(subprocess.Popen([sys.executable, "-I", "-S", "-c", other, str(path)], text=True,
+                                                            stdin=subprocess.PIPE, stdout=subprocess.PIPE))
+
+            def ask(line):
+                print(line, file=process.stdin, flush=True)
+                return process.stdout.readline().strip()
+
+            write, take_over, no = "BEGIN IMMEDIATE", "PRAGMA journal_mode=DELETE", "database is locked"
+            ledger.execute("BEGIN IMMEDIATE")
+            self.assertEqual((ask(write), ask(take_over)), (no, no))
+            with snapshot(SimpleNamespace(directory=Path(tmp))) as copy:
+                self.assertEqual(copy.cursor(), "cursor")
+                self.assertEqual((ask(write), ask(take_over)), (no, no), "during the copy")
+            self.assertEqual((ask(write), ask(take_over)), (no, no), "after the copy")
+            ledger.execute("COMMIT")
+            self.assertEqual((ask(write), ask(take_over)), ("None", no), "the change is over")
+            ledger.close()
+            self.assertEqual(ask(take_over), "('delete',)", "nobody has the ledger open")
 
 
 if __name__ == "__main__":

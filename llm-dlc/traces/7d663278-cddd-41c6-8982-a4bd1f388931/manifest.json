@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T01:35:05.362Z",
-  "duration_seconds": 359076,
+  "ended": "2026-12-26T01:35:42.691Z",
+  "duration_seconds": 359113,
   "stats": {
     "turns": 141,
-    "api_calls": 2389,
-    "tool_calls": 3781,
+    "api_calls": 2390,
+    "tool_calls": 3782,
     "tool_errors": 54,
     "compactions": 36,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5046,
-      "output_tokens": 4255953,
-      "cache_read_input_tokens": 707041302,
-      "cache_creation_input_tokens": 17776317
+      "input_tokens": 5048,
+      "output_tokens": 4257242,
+      "cache_read_input_tokens": 707389553,
+      "cache_creation_input_tokens": 17779650
     }
   },
   "tools": {
-    "Bash": 3673,
+    "Bash": 3674,
     "Read": 30,
     "Write": 22,
     "TaskStop": 15,
@@ -573,24 +573,24 @@
     {
       "index": 36,
       "started": "2026-12-26T00:13:34.575Z",
-      "ended": "2026-12-26T01:35:05.362Z",
+      "ended": "2026-12-26T01:35:42.691Z",
       "turns": 1,
-      "api_calls": 43,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 87865,
-        "cache_read_input_tokens": 8926216,
-        "cache_creation_input_tokens": 394731
+        "input_tokens": 92,
+        "output_tokens": 89154,
+        "cache_read_input_tokens": 9274467,
+        "cache_creation_input_tokens": 398064
       },
-      "peak_context_tokens": 348253
+      "peak_context_tokens": 351586
     }
   ],
   "log": {
-    "sha256": "547c9807e992e3e46fe968f8e0818c003ab9451a56f8c832e10cade61d55c59a",
-    "bytes": 38451620,
-    "lines": 29267,
+    "sha256": "4b4cef0ebbe7ba4156c607c9b514117b72576a78e12c9468c43635213328dbc8",
+    "bytes": 38461628,
+    "lines": 29275,
     "gzip_bytes": null,
-    "cutId": "ecc4a8884b3984da4b98c906f6df2854adb15751db16ad6481241cc64f7c0253",
+    "cutId": "f669454c6e9fec4b78125390d056432a30a5cacd1d5f71a66967e3c712a8e555",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1861,6 +1861,14 @@
       "summary": "Test moves and deletions beside a merge in the quick run",
       "body": "The two tests that guard VF-156 build real jj repositories and take six to nine seconds, so a commit's quick run leaves them out. The new test_writer_commit.py runs the real commit function with a small stand-in for jj and Git, in 10 ms.\n\nOne test moves a file in four ways and names the old end, the new end or both. Both ends are committed together or held back together, and the whole merge then equals the files on disk. The other deletes a file whose copy was committed before, which jj doesn't name.\n\nTried against three earlier versions of writer_commit.py: both tests fail on the two before the fix and pass on the fix. The faults don't depend on each other, so VF-156 gets two records. Neither counts as an escape, because both faults were on the line before the change whose review found them. The slower tests did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "547c9807e992e3e46fe968f8e0818c003ab9451a56f8c832e10cade61d55c59a"
+    },
+    {
+      "change_id": "zvxvvmrkkkxxmskzowvouppqmvymzuzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test the ledger's locks during a copy in the quick run",
+      "body": "The test that guards VF-142 takes just over 0.2 s, so a commit's quick run leaves it out. A quick one stands beside it now and takes about 50 ms. A second process asks for two locks before, during and after a copy of a made-up ledger: the one that keeps it from writing into an open change, and the one that keeps it from taking the ledger over.\n\nWith the ledger code from before the fix the second process can take the ledger over during the copy. With the fix it can't until the ledger is closed. VF-142 has its own record now. It leaves open what damaged the live ledger on 21 and 22 December, because that can't be proven afterwards. The slower test did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4b4cef0ebbe7ba4156c607c9b514117b72576a78e12c9468c43635213328dbc8"
     }
   ],
   "logs": {
@@ -2824,6 +2832,15 @@
       "lines": 29267,
       "gzip_bytes": null,
       "cutId": "ecc4a8884b3984da4b98c906f6df2854adb15751db16ad6481241cc64f7c0253",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "4b4cef0ebbe7ba4156c607c9b514117b72576a78e12c9468c43635213328dbc8": {
+      "url": null,
+      "bytes": 38461628,
+      "lines": 29275,
+      "gzip_bytes": null,
+      "cutId": "f669454c6e9fec4b78125390d056432a30a5cacd1d5f71a66967e3c712a8e555",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

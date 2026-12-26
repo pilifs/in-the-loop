@@ -39,6 +39,18 @@ deletions as real jj did in round ink-6.
 - **Two records, and neither counts as an escape.** The faults are independent: without the rule for moves only the first test fails, and
   without the search for unnamed deletions only the second. Both were on the line before the change whose review found them.
 
+## Copy of the ledger
+
+[`test_commit_writer.py`](../tools/test_commit_writer.py), `test_a_copy_of_the_ledger_drops_none_of_its_locks`, VF-142. A second process asks for two locks before, during and
+after a copy of a made-up ledger.
+
+| The second process wants to | Copy in the same process (`aa3b502e79c0`) | Copy by `cp` (`1475e1baa1ce` and today) |
+| --- | --- | --- |
+| write into an open change | refused | refused, and allowed once the change is over |
+| take the ledger over | **allowed during the copy** | refused until the ledger is closed |
+
+This shows that the old copy dropped a lock. It doesn't prove what damaged the live ledger on 21 and 22 December.
+
 ## The slower tests
 
 None of them ran in this round. What their authors recorded when they fixed the faults, and whether the test still has the same text:
