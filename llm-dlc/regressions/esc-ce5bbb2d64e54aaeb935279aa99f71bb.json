@@ -16,12 +16,12 @@
   "expected": "An experiment starts under its own, tighter limits.",
   "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#an-experiment-does-not-start-for-an-agent-with-a-memory-limit",
   "invariant": "The limit of an agent's scripts keeps no tool of the repository from working.",
-  "cause": "The limit moves Python before experiment.py begins, and experiment.py refuses any scope that has a limit of its own.",
+  "cause": "The limit moves Python before experiment.py begins, and experiment.py refuses a scope with a limit unless it is its own or a job's.",
   "miss": "missing integration",
   "whyMissed": "Each of the two was tried alone. No trial started experiment.py from an agent with the limit.",
   "lesson": "Try a new limit with every repository command that sets limits of its own.",
   "gap": "Not repaired in this round and without a guard. Until then an experiment runs in the form that CLAUDE.md gives for a probe.",
   "owner": "INK",
-  "next": "The user decides whether and by whom it is repaired. Negative: a program in a scope of the memory limit starts an experiment, refused today. Control: any other scope with a limit is still refused.",
+  "next": "The user decides whether and by whom it is repaired. Negative: a program in a scope of the memory limit starts an experiment, refused today. Control: an unrelated scope with a limit is still refused, and a job keeps its own limits.",
   "settledBy": "An experiment started by an agent with the limit runs under 1 GiB."
 }

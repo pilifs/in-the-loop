@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T01:31:09.384Z",
-  "duration_seconds": 236124,
+  "ended": "2026-12-26T01:32:52.485Z",
+  "duration_seconds": 236227,
   "stats": {
-    "turns": 77,
-    "api_calls": 1536,
-    "tool_calls": 2124,
+    "turns": 78,
+    "api_calls": 1540,
+    "tool_calls": 2129,
     "tool_errors": 25,
     "compactions": 16,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3242,
-      "output_tokens": 2792593,
-      "cache_read_input_tokens": 511850917,
-      "cache_creation_input_tokens": 8908665
+      "input_tokens": 3252,
+      "output_tokens": 2796820,
+      "cache_read_input_tokens": 513341819,
+      "cache_creation_input_tokens": 8915696
     }
   },
   "tools": {
-    "Bash": 2049,
+    "Bash": 2054,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -282,24 +282,24 @@
     {
       "index": 16,
       "started": "2026-12-25T23:55:27.081Z",
-      "ended": "2026-12-26T01:31:09.384Z",
-      "turns": 2,
-      "api_calls": 62,
+      "ended": "2026-12-26T01:32:52.485Z",
+      "turns": 3,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 102046,
-        "cache_read_input_tokens": 15308505,
-        "cache_creation_input_tokens": 345969
+        "input_tokens": 142,
+        "output_tokens": 106273,
+        "cache_read_input_tokens": 16799407,
+        "cache_creation_input_tokens": 353000
       },
-      "peak_context_tokens": 369356
+      "peak_context_tokens": 376387
     }
   ],
   "log": {
-    "sha256": "f545c045767e3be33c9fe3abb1a8588bc62f8e14418e079d86756202408f6496",
-    "bytes": 20564536,
-    "lines": 16828,
+    "sha256": "c3ef4601bba55e467d9118e71ed9dda03e996d8cdade65f66bcf2dc7fdb3a13b",
+    "bytes": 20592475,
+    "lines": 16863,
     "gzip_bytes": null,
-    "cutId": "4ece228d15967e4230aafc5e05859ad3ee3a09912e14f754e5f4b4249dc4f2fa",
+    "cutId": "af7e85103b0f547f778dca5876ba2deb08e6fa011942798503f49950727bf5c8",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1887,6 +1887,14 @@
       "summary": "Tell the tickets apart and cover a commit between compactions",
       "body": "From in-r's review. The test of a ticket that goes on used one receipt for two tickets, so an answer that went to the wrong one would have passed. Each has its own now. The quick compaction test keeps one watch over three questions, and checks that only the one after a commit says so.\n\nThe two open faults name who keeps track of them, what fails today and what must stay as it is. The page keeps the original delay of VF-157 apart from the fault with cycles +0, which came with its repair.\n\nOnly tests, records and text. The quick tests pass, no slower test has run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f545c045767e3be33c9fe3abb1a8588bc62f8e14418e079d86756202408f6496"
+    },
+    {
+      "change_id": "knvpnrvrznxrwkxtzkzlvwysmmxkrzrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say rightly which scopes an experiment accepts",
+      "body": "in-r checked the control that the last commit gave for a repair of experiment.py. It was wrong: a job's scope is accepted and keeps its limits. Only an unrelated scope with a limit is refused. The page, the record and VF-152 say so now. Text only, the quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c3ef4601bba55e467d9118e71ed9dda03e996d8cdade65f66bcf2dc7fdb3a13b"
     }
   ],
   "logs": {
@@ -3210,6 +3218,15 @@
       "lines": 16828,
       "gzip_bytes": null,
       "cutId": "4ece228d15967e4230aafc5e05859ad3ee3a09912e14f754e5f4b4249dc4f2fa",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c3ef4601bba55e467d9118e71ed9dda03e996d8cdade65f66bcf2dc7fdb3a13b": {
+      "url": null,
+      "bytes": 20592475,
+      "lines": 16863,
+      "gzip_bytes": null,
+      "cutId": "af7e85103b0f547f778dca5876ba2deb08e6fa011942798503f49950727bf5c8",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

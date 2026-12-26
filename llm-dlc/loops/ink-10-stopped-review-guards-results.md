@@ -71,12 +71,13 @@ in-r repeated both, with a made-up stop and a made-up scope.
 
 `python3 lib/tools/experiment.py -- COMMAND` answers "Cannot move an experiment outside its current limits. Queue it as a job." for every
 agent that has the limit of [VF-152](../../verification/findings.md#vf-152-an-agents-own-script-without-a-memory-limit-took-down-its-whole-window-and-other-sessions-work).
-The limit puts each Python program into a scope of 16 GiB before it begins, and `experiment.py` leaves no scope that has a limit of its own.
+The limit puts each Python program into a scope of 16 GiB before it begins, and `experiment.py` leaves no scope that has a limit. It knows only
+its own scopes and those of jobs, whose limits it keeps.
 `replay.py break` and `replay.py save` without a case name ask the same check. Seen on 26 December by INK, for whom the limit is on.
 The experiments of this round ran in the form that `CLAUDE.md` gives for a probe, with the limits of `experiment.py`: 1 GiB, no swap, one minute.
 
 To check a repair: a program in a scope of 16 GiB made by the memory limit starts an experiment, which runs under 1 GiB. As a control, a
-program in any other scope with a limit, such as a job's step, is still refused.
+program in an unrelated scope with a limit is still refused, and a job keeps the limits it has.
 
 ### `cycles +0` takes a stop from the agent
 
