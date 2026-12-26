@@ -753,8 +753,9 @@ Each check reads the decision anew. Once the user clears the hold, new text of i
 generated pages. Pages that had left it out get it back with the next rendering. Waiting and kept holds refuse, so
 keeping it again stops at once what hasn't left yet. Every hold counts for itself, also for text that two of them share.
 The replaced commits stay refused as parents, and nothing passes while the holds or the private inventory can't be read.
-The next collect brings the result back if its staged copy still waits. If that copy was released before the hold, only
-the replaced history has the files. Then the operator restores them from there onto the current line as a new commit.
+The next collect brings the result back if its staged copy is still there. Once that copy was released, as after a landing
+before the case was kept, only the replaced history has the files. Then the operator restores them from there onto the
+current line as a new commit.
 
 A backup from before the swap restores the original history without the new barrier.
 Keep that writer paused, stop the consumers and repeat the isolation before resuming.

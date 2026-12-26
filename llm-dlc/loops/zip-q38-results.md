@@ -42,4 +42,4 @@ The user decided on 26 December 2026 that clearing means that everything of this
 
 This was gone through once with the real collector, keeper, writer and replacement on a made-up repository. The three new guards fail on the earlier code with these refusals. Fourteen deliberate faults, each alone and only in memory, were noticed.
 
-**What stays:** if the staged copy of a result was released before anybody held the case, no collect can bring it back. Its files are only in the replaced history. Restoring them from there as a new commit was tried on the made-up repository and passes.
+**What stays:** if the staged copy of a result was already released, as after a landing before the case was kept, no collect can bring it back. Its files are only in the replaced history. Restoring them from there as a new commit was tried on the made-up repository and passes.

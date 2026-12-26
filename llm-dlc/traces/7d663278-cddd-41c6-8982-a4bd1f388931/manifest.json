@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T19:21:44.329Z",
-  "duration_seconds": 423075,
+  "ended": "2026-12-26T19:22:10.124Z",
+  "duration_seconds": 423101,
   "stats": {
     "turns": 151,
-    "api_calls": 2605,
-    "tool_calls": 4070,
+    "api_calls": 2606,
+    "tool_calls": 4071,
     "tool_errors": 60,
     "compactions": 40,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5502,
-      "output_tokens": 4615519,
-      "cache_read_input_tokens": 764918766,
-      "cache_creation_input_tokens": 18996565
+      "input_tokens": 5504,
+      "output_tokens": 4617180,
+      "cache_read_input_tokens": 765191607,
+      "cache_creation_input_tokens": 18999510
     }
   },
   "tools": {
-    "Bash": 3959,
+    "Bash": 3960,
     "Read": 30,
     "Write": 23,
     "TaskStop": 16,
@@ -630,24 +630,24 @@
     {
       "index": 40,
       "started": "2026-12-26T18:50:06.106Z",
-      "ended": "2026-12-26T19:21:44.329Z",
+      "ended": "2026-12-26T19:22:10.124Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 24,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 42520,
-        "cache_read_input_tokens": 4331732,
-        "cache_creation_input_tokens": 251292
+        "input_tokens": 48,
+        "output_tokens": 44181,
+        "cache_read_input_tokens": 4604573,
+        "cache_creation_input_tokens": 254237
       },
-      "peak_context_tokens": 272843
+      "peak_context_tokens": 275788
     }
   ],
   "log": {
-    "sha256": "2b3bc148f9ce5ac0b67dd354820a3106bea46c9615ca72520cdef27bb1b6d816",
-    "bytes": 41372567,
-    "lines": 31526,
+    "sha256": "de4d2c9809cf943312a226a661571cc8b2d14ef5a4501e174a8a21ffbe0f3a2f",
+    "bytes": 41383990,
+    "lines": 31535,
     "gzip_bytes": null,
-    "cutId": "e141b4f2fde112e5af6738f94be53bea5bd20cf390cc155cae28dace2088b025",
+    "cutId": "b02e8bf45481a4d7c49e5e98833a956046b3e37b8d287a55470c47bd7f5d1d55",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2094,6 +2094,14 @@
       "summary": "Let everything of a cleared hold go on after its collection was replaced",
       "body": "The user decided that clearing a hold means that everything of it may go on. If its collection had been replaced on the line before, the collect still left the result out, the writer and the check before a push still refused its text, and trace pages still left it out.\n\nAll of them get the replaced collections from held_line.inventories. It now leaves out holds that are cleared at that moment, after it has checked their private list as before. Waiting and kept holds refuse as before, each for itself, and keeping a hold again stops at once what has not left yet. The replaced commits stay refused as parents. If the holds or a private list cannot be read, the answer is an ordinary refusal.\n\nChecked with made-up holds and repositories only: three new guards fail on the earlier code with these refusals, a fourth test covers old parents and unreadable records, and fourteen deliberate faults were noticed. A cleared result went the whole way once through the real collector, keeper, writer and replacement. Slower tests were not run. Settles esc-57b548d0d1444d92b2be6476b273308c.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2b3bc148f9ce5ac0b67dd354820a3106bea46c9615ca72520cdef27bb1b6d816"
+    },
+    {
+      "change_id": "xspmxnvrlzsmkssvnqzrkoqryulzrqkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the record of the cleared hold's repair",
+      "body": "The record names the commit with the repair. The guide now says exactly when no collect can bring a result back: once its staged copy was released, which can happen while a case only waits.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "de4d2c9809cf943312a226a661571cc8b2d14ef5a4501e174a8a21ffbe0f3a2f"
     }
   ],
   "logs": {
@@ -3228,6 +3236,15 @@
       "lines": 31526,
       "gzip_bytes": null,
       "cutId": "e141b4f2fde112e5af6738f94be53bea5bd20cf390cc155cae28dace2088b025",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "de4d2c9809cf943312a226a661571cc8b2d14ef5a4501e174a8a21ffbe0f3a2f": {
+      "url": null,
+      "bytes": 41383990,
+      "lines": 31535,
+      "gzip_bytes": null,
+      "cutId": "b02e8bf45481a4d7c49e5e98833a956046b3e37b8d287a55470c47bd7f5d1d55",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
