@@ -500,6 +500,7 @@ class Merges(unittest.TestCase):
             self.assertEqual(f.authority.call("show", f"{mine}:{path}").decode(), text)
         self.assertEqual([path for path in gone if path in files or (root / path).exists()], [], "a deleted file came back")
 
+    # guards: esc-c37a65f2dd2344a8874b0fcc7f3b945e
     @cost("tool")
     def test_only_beside_a_merge_keeps_both_ends_of_a_move_for_the_whole_merge(self):
         # VF-156: the new end was committed alone, with the other side's text, and the next commit brought the old file back.
@@ -529,6 +530,7 @@ class Merges(unittest.TestCase):
         self.whole_merge(f, root, theirs, gone=[" é.txt", "both", "lib/line.txt"],
                          there={"lib/é.txt": "their note\n", "both.txt": "1\n2\n3\ntheir last line\n", "lib/own.txt": "the line moved on\n"})
 
+    # guards: esc-e9f8d1664136489a9c6d46f1d4f4a611
     @cost("tool")
     def test_a_copy_beside_a_merge_is_a_file_of_its_own_and_its_original_can_still_be_deleted(self):
         f, root, ours, theirs = self.merge_in_progress(True)

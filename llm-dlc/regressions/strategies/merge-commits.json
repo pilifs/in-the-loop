@@ -1,0 +1,48 @@
+{
+  "id": "merge-commits",
+  "behavior": "What does a commit take beside a merge in progress?",
+  "paths": [
+    "factory/landing/writer_commit.py"
+  ],
+  "blocker": "The decision asks jj and Git between its steps. A saved case would need their answers as plain input to one rule.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Commit both ends of a move or hold both back, whichever of them is named.",
+      "tests": [
+        "llm-dlc/tools/test_writer_commit.py::BesideAMerge.test_the_two_ends_of_a_move_are_committed_together_or_held_back_together"
+      ],
+      "reason": "Four moves with three selections each. The stand-in for jj knows files as a whole, so it can't show a conflict inside one.",
+      "alternative": "llm-dlc/tools/test_writer_merges.py::Merges.test_only_beside_a_merge_keeps_both_ends_of_a_move_for_the_whole_merge"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Hold back or commit a deletion that jj doesn't name.",
+      "tests": [
+        "llm-dlc/tools/test_writer_commit.py::BesideAMerge.test_a_file_deleted_after_its_copy_was_committed_does_not_come_back"
+      ],
+      "reason": "The stand-in names no deletion beside an equal file, as real jj did in the round that fixed it. A later jj can answer differently.",
+      "alternative": "llm-dlc/tools/test_writer_merges.py::Merges.test_a_copy_beside_a_merge_is_a_file_of_its_own_and_its_original_can_still_be_deleted"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The commit, the merge's tree and the files on disk after a move.",
+      "tests": [
+        "llm-dlc/tools/test_writer_merges.py::Merges.test_only_beside_a_merge_keeps_both_ends_of_a_move_for_the_whole_merge"
+      ],
+      "reason": "Only real jj decides which files it pairs.",
+      "alternative": "llm-dlc/tools/test_writer_commit.py::BesideAMerge.test_the_two_ends_of_a_move_are_committed_together_or_held_back_together",
+      "shrink": "The cases stand in the quick test. Keep one real move of each kind."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The merge's tree and the files on disk after a copy and a later deletion.",
+      "tests": [
+        "llm-dlc/tools/test_writer_merges.py::Merges.test_a_copy_beside_a_merge_is_a_file_of_its_own_and_its_original_can_still_be_deleted"
+      ],
+      "reason": "Only real jj shows that its diff names nothing here.",
+      "alternative": "llm-dlc/tools/test_writer_commit.py::BesideAMerge.test_a_file_deleted_after_its_copy_was_committed_does_not_come_back",
+      "shrink": "Keep the one sequence of copy, commit, deletion and merge."
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+"""What a commit takes and holds back, with a stand-in for jj and Git. It is quick, so it runs with every change.
+
+test_writer_merges.py has the same with real repositories. Those take seconds, so a commit leaves them out."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+from factory.landing import commit_writer
+from factory.landing import writer_commit
+
+
+class Merging:
+    """A merge in progress as {path: text}. `disk` is the working copy, `mine` the line, and `theirs` the other side.
+
+    jj names a moved file as one change with two ends. If a file is gone and an equal one was there before, it names neither. Real
+    jj did both in round ink-6 (VF-156). A file with three different texts is a conflict here, since no text is ever joined."""
+
+    def __init__(self, base, line, theirs):
+        self.base, self.trees = base, {"mine": base | line, "theirs": base | theirs}
+        self.trees["disk"] = self.merged()
+
+    def join(self, base, ours, theirs):
+        self.disputed = sorted(p for p in base | ours | theirs if len({base.get(p), ours.get(p), theirs.get(p)}) == 3)
+        joined = {p: (ours if theirs.get(p) == base.get(p) else theirs).get(p) for p in base | ours | theirs}
+        return {p: text for p, text in joined.items() if text is not None}
+
+    def merged(self):
+        return self.join(self.base, self.trees["mine"], self.trees["theirs"])
+
+    def changes(self, revision):
+        """What a revision changes in its parents, as pairs of an old and a new path. One of them is None unless a file moved."""
+        before, after = self.merged() if revision == "disk" else self.trees["mine"], self.trees[revision]
+        new = [p for p in after if after[p] != before.get(p)]
+        alike = {p: next((q for q in after if after[q] == before[p]), None) for p in before if p not in after}
+        return ([(p, q) for p, q in alike.items() if q in new] + [(p, None) for p, q in alike.items() if not q]
+                + [(None, q) for q in new if q not in alike.values()])
+
+    def jj(self, folder, *args, **_):
+        paths = [json.loads(arg.removeprefix("root-file:")) for arg in args if arg.startswith("root-file:")]
+        if args[0] == "log" and folder != "scratch":
+            return "disk mine theirs"
+        if args[0] == "log":
+            self.trees["kept"] = dict(self.trees["@"])
+            return "kept"
+        if args[0] == "diff":
+            moves = args[-1].startswith("if(status ==")  # asks for moves alone
+            return "".join(f"\0{p}\0" for pair in self.changes(args[2]) if all(pair) or not moves for p in pair if p)
+        if args[:2] == ("file", "list"):
+            return "".join(f"\0{p}\0" for p in self.trees[args[3]] if p in paths)
+        if args[0] == "rebase":
+            self.trees["@"] = self.join(self.merged(), self.trees[args[-1]], self.trees["@"])
+            return ""
+        assert args[0] == "restore", args
+        for path in paths:
+            self.trees["@"].pop(path, None)
+            if path in (source := self.trees[args[2]]):
+                self.trees["@"][path] = source[path]
+        return ""
+
+    def git(self, *args, **_):
+        assert args[0] == "diff" and "--diff-filter=D" in args, args
+        return "".join(p + "\0" for p in self.trees[args[-2]] if p not in self.trees[args[-1]]).encode()
+
+    @contextlib.contextmanager
+    def preparation(self, root, parents, **_):
+        self.trees["@"] = self.merged() if len(parents) > 1 else dict(self.trees[parents[0]])
+        yield "scratch"
+
+    def prepare(self, services, authority, source, parents, paths, message, **_):
+        with self.preparation(None, parents):
+            writer_commit.take("scratch", source, paths)
+        self.trees["made"] = self.trees["@"]
+        return "made", "change", []
+
+
+class Committed(unittest.TestCase):
+    """writer_commit.commit in a private workspace. What it decides is real, and so is what it does after the commit."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.services = mock.Mock(**{"state.running_session.return_value": "me", "traces.sid_of.return_value": "me"})
+        self.authority = mock.Mock(root=self.root, **{"request.return_value": {"attempt": "one", "candidate": "made"}, "receipt.return_value": None,
+                                                      "ancestor.return_value": False, "changes.return_value": ["a"]})
+        for place, name in (("factory.base.places", "watcher_root"), ("factory.landing.writer_checks", "Evidence"),
+                            ("capture_store", "register_activity"), ("factory.landing.commit_origin", "Operation"),
+                            *(("factory.landing.writer_commit", name) for name in ("check_sizes", "private_phase", "update_view"))):
+            self.enterContext(mock.patch(f"{place}.{name}"))
+
+    def commit(self, *only):
+        """The exit status or the refusal, and what was printed."""
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            try:
+                return writer_commit.commit(self.services, self.authority, list(only) or None, "Mine"), out.getvalue()
+            except commit_writer.WriterError as refused:
+                return str(refused), out.getvalue()
+
+
+class BesideAMerge(Committed):
+    def setUp(self):
+        super().setUp()
+        for name in ("jj", "preparation", "prepare"):
+            self.enterContext(mock.patch.object(writer_commit, name, lambda *args, _name=name, **how: getattr(self.repo, _name)(*args, **how)))
+        self.enterContext(mock.patch.object(writer_commit, "conflicts", lambda _: self.repo.disputed))
+        self.authority.call = lambda *args, **how: self.repo.git(*args, **how)
+
+    def merging(self):
+        """A new merge in progress. Returns its working copy."""
+        self.repo = Merging({"both": "b", "line": "l", "other": "o"}, {"line": "l2"}, {"both": "b, edited", "added": "a"})
+        return self.repo.trees["disk"]
+
+    def made(self, *only):
+        """Commit, and put the line there. The status, the paths that the commit changes, and those it names as held back."""
+        code, out = self.commit(*only)
+        before = self.repo.trees["mine"]
+        after = self.repo.trees["mine"] = self.repo.trees.pop("made", before)
+        held = [line.split(": ")[1] for line in out.splitlines() if line.startswith("NOT in the commit: ")]
+        return code, sorted(p for p in before | after if before.get(p) != after.get(p)), sorted(held)
+
+    # guards: esc-c37a65f2dd2344a8874b0fcc7f3b945e
+    def test_the_two_ends_of_a_move_are_committed_together_or_held_back_together(self):
+        for old, new, why in (("added", "moved", "the other side added the file"), ("both", "moved", "the other side edited it"),
+                              ("line", "added", "it replaces a file of the other side"), ("line", "moved", None)):
+            for named in ((old,), (new,), (old, new)):
+                with self.subTest(f"{old} to {new}", why=why, named=named):
+                    disk = self.merging()
+                    disk[new] = disk.pop(old)
+                    disk.update(note="mine", other="not named")
+                    alone = why is None and len(named) == 2
+                    self.assertEqual(self.made("note", *named), (0, sorted(["note", old, new]), []) if alone else (1, ["note"], sorted([old, new])))
+                    self.assertEqual(self.repo.trees["mine"]["other"], "o")
+                    self.assertEqual(self.made()[0], 0)
+                    self.assertEqual(self.repo.trees["mine"], disk, "the whole merge is what is on disk")
+
+    # guards: esc-e9f8d1664136489a9c6d46f1d4f4a611
+    def test_a_file_deleted_after_its_copy_was_committed_does_not_come_back(self):
+        disk = self.merging()
+        disk.update(copy=disk["added"], other="not named")
+        self.assertEqual(self.made("copy"), (0, ["copy"], []))
+        del disk["added"]  # a copy leaves its original, which can still go
+        self.assertEqual(self.repo.changes("disk"), [(None, "other")], "jj names no deletion")
+        self.assertEqual(self.made("added"), ("no path named after --only has a change that a commit could take", [], ["added"]))
+        self.assertEqual(self.made(), (0, ["both", "other"], []))
+        self.assertEqual(self.repo.trees["mine"], disk)
+
+
+if __name__ == "__main__":
+    unittest.main()

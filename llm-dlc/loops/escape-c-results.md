@@ -22,6 +22,23 @@ it has its lock files.
   one on the name of the step's own attempt, even if it was there before. Only the writer's lock keeps others away from these refs.
 - The second test lists every file that recovery and maintenance open. A lock in use, an unreadable one and four others are never opened.
 
+## Moves and deletions beside a merge
+
+[`test_writer_commit.py`](../tools/test_writer_commit.py), class `BesideAMerge`, VF-156. `writer_commit.commit` is real. A stand-in answers for jj and Git, and names moves and
+deletions as real jj did in round ink-6.
+
+| Code | Two ends of a move | Deletion after a committed copy |
+| --- | --- | --- |
+| `192166b0c5d4`, before the reviewed change | fails | fails |
+| `f67d8ea24631`, before the fix | fails for all four moves | fails: nothing is held back or named |
+| `8133a1d7b02c`, the fix, and today | passes | passes |
+
+- Four moves, each with the old name, the new name and both named: a file that the other side added, one that it edited, one put in place of its
+  file, and one that stands alone. Only the last is committed, and only if both ends are named.
+- After each partial commit the whole merge is committed and has to equal the files on disk. An edit that nobody named stays out until then.
+- **Two records, and neither counts as an escape.** The faults are independent: without the rule for moves only the first test fails, and
+  without the search for unnamed deletions only the second. Both were on the line before the change whose review found them.
+
 ## The slower tests
 
 None of them ran in this round. What their authors recorded when they fixed the faults, and whether the test still has the same text:
