@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T23:52:26.290Z",
-  "duration_seconds": 109438,
+  "ended": "2026-12-26T00:02:32.221Z",
+  "duration_seconds": 110044,
   "stats": {
     "turns": 35,
-    "api_calls": 554,
-    "tool_calls": 643,
+    "api_calls": 557,
+    "tool_calls": 645,
     "tool_errors": 6,
     "compactions": 3,
     "peak_context_tokens": 566427,
     "usage": {
-      "input_tokens": 1354,
-      "output_tokens": 471084,
-      "cache_read_input_tokens": 160592720,
-      "cache_creation_input_tokens": 2198072
+      "input_tokens": 1360,
+      "output_tokens": 473435,
+      "cache_read_input_tokens": 161851908,
+      "cache_creation_input_tokens": 2203570
     }
   },
   "tools": {
-    "Bash": 602,
+    "Bash": 604,
     "CronCreate": 14,
     "CronDelete": 13,
     "ToolSearch": 5,
@@ -89,24 +89,24 @@
     {
       "index": 3,
       "started": "2026-12-25T18:16:31.789Z",
-      "ended": "2026-12-25T23:52:26.290Z",
+      "ended": "2026-12-26T00:02:32.221Z",
       "turns": 1,
-      "api_calls": 161,
+      "api_calls": 164,
       "usage": {
-        "input_tokens": 394,
-        "output_tokens": 112801,
-        "cache_read_input_tokens": 48507678,
-        "cache_creation_input_tokens": 396697
+        "input_tokens": 400,
+        "output_tokens": 115152,
+        "cache_read_input_tokens": 49766866,
+        "cache_creation_input_tokens": 402195
       },
-      "peak_context_tokens": 418440
+      "peak_context_tokens": 423938
     }
   ],
   "log": {
-    "sha256": "f78a8897c3e4edfd36bed2efea74aecb080dff4e90d81e4af6c7ace8bcbda1f5",
-    "bytes": 4939412,
-    "lines": 5423,
+    "sha256": "4f87c1423e38a3d88153ae50b39fc397002436204d207119662899bc16804193",
+    "bytes": 4956641,
+    "lines": 5446,
     "gzip_bytes": null,
-    "cutId": "9a7ce29c4d5a4722a9cb59fff67498d8d3875d18422b12791dc67e25a7745aa1",
+    "cutId": "e48a4fa0663aa26b6d38e298d37ab37ce42af0cbb84579613c5829b56e867236",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -639,6 +639,14 @@
       "summary": "Name the fault records in the tests that guard them",
       "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f78a8897c3e4edfd36bed2efea74aecb080dff4e90d81e4af6c7ace8bcbda1f5"
+    },
+    {
+      "change_id": "lztvyuyqxzqkktlpywsvrszmszwwzlou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-01-arithmetic to the brief queue",
+      "body": "`brief_queue.py release proof-01-arithmetic` puts it back where it was. In it, a provider's filter stopped proof-01-arithmetic-review in round 2 of 3. A person, at their terminal ended the review there, so rounds 2 to 3 never finished. The reason given: My exception of 25 December 2026: the review ends after round 1 of 3",
+      "log_sha256": "4f87c1423e38a3d88153ae50b39fc397002436204d207119662899bc16804193"
     }
   ],
   "logs": {
@@ -1035,6 +1043,15 @@
       "lines": 5423,
       "gzip_bytes": null,
       "cutId": "9a7ce29c4d5a4722a9cb59fff67498d8d3875d18422b12791dc67e25a7745aa1",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "4f87c1423e38a3d88153ae50b39fc397002436204d207119662899bc16804193": {
+      "url": null,
+      "bytes": 4956641,
+      "lines": 5446,
+      "gzip_bytes": null,
+      "cutId": "e48a4fa0663aa26b6d38e298d37ab37ce42af0cbb84579613c5829b56e867236",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }

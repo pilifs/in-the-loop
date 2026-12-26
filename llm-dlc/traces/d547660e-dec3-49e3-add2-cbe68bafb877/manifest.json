@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-25T23:51:58Z",
-  "duration_seconds": 15657,
+  "ended": "2026-12-26T00:11:06Z",
+  "duration_seconds": 16805,
   "stats": {
     "turns": 7,
-    "api_calls": 366,
-    "tool_calls": 660,
+    "api_calls": 388,
+    "tool_calls": 716,
     "tool_errors": 22,
-    "compactions": 3,
-    "peak_context_tokens": 507860,
+    "compactions": 4,
+    "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 2481805,
-      "output_tokens": 497110,
-      "cache_read_input_tokens": 105962871,
+      "input_tokens": 2607454,
+      "output_tokens": 511994,
+      "cache_read_input_tokens": 112326425,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 325,
-    "Read": 233,
-    "manage_task": 65,
-    "Write": 20,
+    "Bash": 348,
+    "Read": 259,
+    "manage_task": 71,
+    "Write": 21,
     "update_steps": 11,
     "Edit": 6
   },
@@ -46,6 +46,7 @@
     "~/.cache/in-the-loop/reports/prf-2-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-3-pr-r.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/draft-again-bugs.md",
+    "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-bits-review.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-early-hazards.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-independent-places-1-3.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-runtime-answer.md",
@@ -104,24 +105,38 @@
     {
       "index": 3,
       "started": "2026-12-25T23:22:11Z",
-      "ended": "2026-12-25T23:51:58Z",
+      "ended": "2026-12-26T00:08:27Z",
       "turns": 2,
-      "api_calls": 111,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 571465,
-        "output_tokens": 94807,
-        "cache_read_input_tokens": 32941711,
+        "input_tokens": 621002,
+        "output_tokens": 99917,
+        "cache_read_input_tokens": 38915283,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 478455
+      "peak_context_tokens": 511871
+    },
+    {
+      "index": 4,
+      "started": "2026-12-26T00:08:27Z",
+      "ended": "2026-12-26T00:11:06Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 76112,
+        "output_tokens": 9774,
+        "cache_read_input_tokens": 389982,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 73942
     }
   ],
   "log": {
-    "sha256": "113c224f85134381fe9d46033d9b7fdad64ba5058b8c59d4669bc5a6d9e6c8dc",
-    "bytes": 5724798,
-    "lines": 1096,
+    "sha256": "0893ee04b4d7cc304bc7ecbe69437b6f2d1b28d92a6212d009da76f9567c3b07",
+    "bytes": 6001732,
+    "lines": 1181,
     "gzip_bytes": null,
-    "cutId": "05be3a10baa8cb907c9cbc4e8f9cbacdb03cd32541aea68a38ac8a59fe95682a",
+    "cutId": "af7e7a4f15ce0699c80095e88c05e585f055d611bbdd552f5bb19c61e71d7b70",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -166,6 +181,14 @@
       "summary": "Name the fault records in the tests that guard them",
       "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "113c224f85134381fe9d46033d9b7fdad64ba5058b8c59d4669bc5a6d9e6c8dc"
+    },
+    {
+      "change_id": "lztvyuyqxzqkktlpywsvrszmszwwzlou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-01-arithmetic to the brief queue",
+      "body": "`brief_queue.py release proof-01-arithmetic` puts it back where it was. In it, a provider's filter stopped proof-01-arithmetic-review in round 2 of 3. A person, at their terminal ended the review there, so rounds 2 to 3 never finished. The reason given: My exception of 25 December 2026: the review ends after round 1 of 3",
+      "log_sha256": "0893ee04b4d7cc304bc7ecbe69437b6f2d1b28d92a6212d009da76f9567c3b07"
     }
   ],
   "logs": {
@@ -211,6 +234,15 @@
       "lines": 1096,
       "gzip_bytes": null,
       "cutId": "05be3a10baa8cb907c9cbc4e8f9cbacdb03cd32541aea68a38ac8a59fe95682a",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "0893ee04b4d7cc304bc7ecbe69437b6f2d1b28d92a6212d009da76f9567c3b07": {
+      "url": null,
+      "bytes": 6001732,
+      "lines": 1181,
+      "gzip_bytes": null,
+      "cutId": "af7e7a4f15ce0699c80095e88c05e585f055d611bbdd552f5bb19c61e71d7b70",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }

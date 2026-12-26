@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-25T23:52:15.237Z",
-  "duration_seconds": 112630,
+  "ended": "2026-12-26T00:10:16.026Z",
+  "duration_seconds": 113711,
   "stats": {
-    "turns": 154,
-    "api_calls": 695,
-    "tool_calls": 1371,
-    "tool_errors": 15,
+    "turns": 167,
+    "api_calls": 739,
+    "tool_calls": 1420,
+    "tool_errors": 16,
     "compactions": 10,
     "peak_context_tokens": 565214,
     "usage": {
-      "input_tokens": 1672,
-      "output_tokens": 1243961,
-      "cache_read_input_tokens": 213038913,
-      "cache_creation_input_tokens": 5635711
+      "input_tokens": 1784,
+      "output_tokens": 1266980,
+      "cache_read_input_tokens": 227180785,
+      "cache_creation_input_tokens": 5690429
     }
   },
   "tools": {
-    "Bash": 1354,
+    "Bash": 1401,
     "ToolSearch": 5,
     "TaskStop": 4,
+    "ListAgents": 3,
     "Read": 3,
-    "ListAgents": 2,
+    "SendMessage": 2,
     "CronCreate": 1,
-    "SendMessage": 1,
     "Write": 1
   },
   "files_touched": [
@@ -185,24 +185,24 @@
     {
       "index": 10,
       "started": "2026-12-25T23:27:06.027Z",
-      "ended": "2026-12-25T23:52:15.237Z",
-      "turns": 12,
-      "api_calls": 40,
+      "ended": "2026-12-26T00:10:16.026Z",
+      "turns": 25,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 60647,
-        "cache_read_input_tokens": 8437187,
-        "cache_creation_input_tokens": 247373
+        "input_tokens": 214,
+        "output_tokens": 83666,
+        "cache_read_input_tokens": 22579059,
+        "cache_creation_input_tokens": 302091
       },
-      "peak_context_tokens": 294250
+      "peak_context_tokens": 353775
     }
   ],
   "log": {
-    "sha256": "f5811375e77d2cc60f51bc48da51310bc8e5b5e549e4ec22a3bf3375ef71d25b",
-    "bytes": 13928085,
-    "lines": 10511,
+    "sha256": "734652c6d762d83f794210e62db11f41fde2c11ec6f0df634a181347eba734bb",
+    "bytes": 14190226,
+    "lines": 10925,
     "gzip_bytes": null,
-    "cutId": "67f42e3ab8fbfbc53f9bf5a6e56dad5c6b5372fb68beb17d44ae26c4f1d8610a",
+    "cutId": "8faa66b6834514dc85e3e36c24b006fb57ac45cd69a144e7871c4b4ead194ed6",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -783,6 +783,14 @@
       "summary": "Name the fault records in the tests that guard them",
       "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f5811375e77d2cc60f51bc48da51310bc8e5b5e549e4ec22a3bf3375ef71d25b"
+    },
+    {
+      "change_id": "lztvyuyqxzqkktlpywsvrszmszwwzlou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-01-arithmetic to the brief queue",
+      "body": "`brief_queue.py release proof-01-arithmetic` puts it back where it was. In it, a provider's filter stopped proof-01-arithmetic-review in round 2 of 3. A person, at their terminal ended the review there, so rounds 2 to 3 never finished. The reason given: My exception of 25 December 2026: the review ends after round 1 of 3",
+      "log_sha256": "734652c6d762d83f794210e62db11f41fde2c11ec6f0df634a181347eba734bb"
     }
   ],
   "logs": {
@@ -1251,6 +1259,15 @@
       "lines": 10511,
       "gzip_bytes": null,
       "cutId": "67f42e3ab8fbfbc53f9bf5a6e56dad5c6b5372fb68beb17d44ae26c4f1d8610a",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "734652c6d762d83f794210e62db11f41fde2c11ec6f0df634a181347eba734bb": {
+      "url": null,
+      "bytes": 14190226,
+      "lines": 10925,
+      "gzip_bytes": null,
+      "cutId": "8faa66b6834514dc85e3e36c24b006fb57ac45cd69a144e7871c4b4ead194ed6",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T00:05:26.600Z",
-  "duration_seconds": 230981,
+  "ended": "2026-12-26T00:08:17.398Z",
+  "duration_seconds": 231152,
   "stats": {
-    "turns": 75,
-    "api_calls": 1496,
-    "tool_calls": 2079,
+    "turns": 76,
+    "api_calls": 1502,
+    "tool_calls": 2084,
     "tool_errors": 25,
     "compactions": 16,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3154,
-      "output_tokens": 2731402,
-      "cache_read_input_tokens": 500272393,
-      "cache_creation_input_tokens": 8759049
+      "input_tokens": 3168,
+      "output_tokens": 2735356,
+      "cache_read_input_tokens": 501612468,
+      "cache_creation_input_tokens": 8768232
     }
   },
   "tools": {
-    "Bash": 2004,
+    "Bash": 2009,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -282,24 +282,24 @@
     {
       "index": 16,
       "started": "2026-12-25T23:55:27.081Z",
-      "ended": "2026-12-26T00:05:26.600Z",
-      "turns": 0,
-      "api_calls": 22,
+      "ended": "2026-12-26T00:08:17.398Z",
+      "turns": 1,
+      "api_calls": 28,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 40855,
-        "cache_read_input_tokens": 3729981,
-        "cache_creation_input_tokens": 196353
+        "input_tokens": 58,
+        "output_tokens": 44809,
+        "cache_read_input_tokens": 5070056,
+        "cache_creation_input_tokens": 205536
       },
-      "peak_context_tokens": 217904
+      "peak_context_tokens": 227801
     }
   ],
   "log": {
-    "sha256": "60566494b623ade2ea5a7c41b15a01d81e59e17de0e3259771da6c4a799724a0",
-    "bytes": 20091115,
-    "lines": 16460,
+    "sha256": "ca2760ac55abc3ab1f41a0447166cb2e3aa53de911bfc2e76119415b550ff839",
+    "bytes": 20124849,
+    "lines": 16511,
     "gzip_bytes": null,
-    "cutId": "774e9fde1001b44f5830e104aa37a4d8f1266a0413d9ea98e8aca24b57c1bd31",
+    "cutId": "ab8ab949c27dadfb2f4b3db9e76f7f6b8efb0d9c4ab0f206ce7f1d333476bd99",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1855,6 +1855,14 @@
       "summary": "Let the trial run of ending a review store nothing",
       "body": "With a commit writer, release NAME --end-review --dry-run looked up the brief as a launch does. That lookup makes up for gaps: it stores the brief's text again or records its approval. in-r found it with a stand-in writer. The trial run now only reads, and refuses with the name of what is missing. The command itself asks the same way, so both give the same answer.\n\nThe fault is recorded with a guard that fails on the first commit of this series. The records of the three earlier faults name their fix. Made-up queues only. The quick tests pass, other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "60566494b623ade2ea5a7c41b15a01d81e59e17de0e3259771da6c4a799724a0"
+    },
+    {
+      "change_id": "lztvyuyqxzqkktlpywsvrszmszwwzlou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-01-arithmetic to the brief queue",
+      "body": "`brief_queue.py release proof-01-arithmetic` puts it back where it was. In it, a provider's filter stopped proof-01-arithmetic-review in round 2 of 3. A person, at their terminal ended the review there, so rounds 2 to 3 never finished. The reason given: My exception of 25 December 2026: the review ends after round 1 of 3",
+      "log_sha256": "ca2760ac55abc3ab1f41a0447166cb2e3aa53de911bfc2e76119415b550ff839"
     }
   ],
   "logs": {
@@ -3151,6 +3159,15 @@
       "lines": 16460,
       "gzip_bytes": null,
       "cutId": "774e9fde1001b44f5830e104aa37a4d8f1266a0413d9ea98e8aca24b57c1bd31",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ca2760ac55abc3ab1f41a0447166cb2e3aa53de911bfc2e76119415b550ff839": {
+      "url": null,
+      "bytes": 20124849,
+      "lines": 16511,
+      "gzip_bytes": null,
+      "cutId": "ab8ab949c27dadfb2f4b3db9e76f7f6b8efb0d9c4ab0f206ce7f1d333476bd99",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-25T23:53:02Z",
-  "duration_seconds": 83487,
+  "ended": "2026-12-26T00:07:10Z",
+  "duration_seconds": 84335,
   "stats": {
-    "turns": 17,
-    "api_calls": 706,
-    "tool_calls": 1034,
-    "tool_errors": 47,
+    "turns": 18,
+    "api_calls": 744,
+    "tool_calls": 1068,
+    "tool_errors": 51,
     "compactions": 6,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 6698785,
-      "output_tokens": 868554,
-      "cache_read_input_tokens": 193667864,
+      "input_tokens": 6840739,
+      "output_tokens": 897929,
+      "cache_read_input_tokens": 201409422,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 537,
-    "Read": 382,
-    "Write": 53,
+    "Bash": 560,
+    "Read": 389,
+    "Write": 54,
     "Edit": 37,
     "manage_task": 19,
-    "schedule": 3,
-    "update_steps": 3
+    "update_steps": 6,
+    "schedule": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/sh-r/adopt-provenance.txt",
@@ -81,7 +81,8 @@
     "~/.cache/in-the-loop/sh-r/sha5-note-git-upg-perms.txt",
     "~/.cache/in-the-loop/sh-r/sha5-note-jj-config-id.txt",
     "~/.cache/in-the-loop/sh-r/sha5-note-jj-merge-at.txt",
-    "~/.cache/in-the-loop/sh-r/sha5-note-pruned-rewrite.txt"
+    "~/.cache/in-the-loop/sh-r/sha5-note-pruned-rewrite.txt",
+    "~/.cache/in-the-loop/sh-r/sha9-a0-note.md"
   ],
   "context_windows": [
     {
@@ -171,24 +172,24 @@
     {
       "index": 6,
       "started": "2026-12-25T23:37:02Z",
-      "ended": "2026-12-25T23:53:02Z",
-      "turns": 1,
-      "api_calls": 26,
+      "ended": "2026-12-26T00:07:10Z",
+      "turns": 2,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 179695,
-        "output_tokens": 16818,
-        "cache_read_input_tokens": 2883945,
+        "input_tokens": 321649,
+        "output_tokens": 46193,
+        "cache_read_input_tokens": 10625503,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 158655
+      "peak_context_tokens": 258868
     }
   ],
   "log": {
-    "sha256": "58c0acd7fc1db313e028b82151e31132a947363ebcbe90bcd3431486e315ac3e",
-    "bytes": 7651421,
-    "lines": 1937,
+    "sha256": "c9f820dd1fe011117a299471314d12db1570b954b407cc4c8387902d52f32519",
+    "bytes": 7877324,
+    "lines": 2019,
     "gzip_bytes": null,
-    "cutId": "bd1154bc4f1c3b4829afa1ddd4a3411a804132b7e42ab0374f5b1d7bc5b915ef",
+    "cutId": "2113577c631077fd1ef2190eae96c29b901f0d5777a2f18353fc5911288b9713",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -537,6 +538,14 @@
       "summary": "Name the fault records in the tests that guard them",
       "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "58c0acd7fc1db313e028b82151e31132a947363ebcbe90bcd3431486e315ac3e"
+    },
+    {
+      "change_id": "lztvyuyqxzqkktlpywsvrszmszwwzlou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-01-arithmetic to the brief queue",
+      "body": "`brief_queue.py release proof-01-arithmetic` puts it back where it was. In it, a provider's filter stopped proof-01-arithmetic-review in round 2 of 3. A person, at their terminal ended the review there, so rounds 2 to 3 never finished. The reason given: My exception of 25 December 2026: the review ends after round 1 of 3",
+      "log_sha256": "c9f820dd1fe011117a299471314d12db1570b954b407cc4c8387902d52f32519"
     }
   ],
   "logs": {
@@ -807,6 +816,15 @@
       "lines": 1937,
       "gzip_bytes": null,
       "cutId": "bd1154bc4f1c3b4829afa1ddd4a3411a804132b7e42ab0374f5b1d7bc5b915ef",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "c9f820dd1fe011117a299471314d12db1570b954b407cc4c8387902d52f32519": {
+      "url": null,
+      "bytes": 7877324,
+      "lines": 2019,
+      "gzip_bytes": null,
+      "cutId": "2113577c631077fd1ef2190eae96c29b901f0d5777a2f18353fc5911288b9713",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }

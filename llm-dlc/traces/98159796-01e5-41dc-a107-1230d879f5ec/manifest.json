@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T23:10:07.479Z",
-  "duration_seconds": 354624,
+  "ended": "2026-12-26T00:09:46.572Z",
+  "duration_seconds": 358203,
   "stats": {
-    "turns": 124,
-    "api_calls": 3305,
-    "tool_calls": 5198,
+    "turns": 125,
+    "api_calls": 3315,
+    "tool_calls": 5208,
     "tool_errors": 70,
-    "compactions": 45,
+    "compactions": 46,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6828,
-      "output_tokens": 7510318,
-      "cache_read_input_tokens": 1121264441,
-      "cache_creation_input_tokens": 22930739
+      "input_tokens": 6850,
+      "output_tokens": 7516194,
+      "cache_read_input_tokens": 1122012305,
+      "cache_creation_input_tokens": 22993505
     }
   },
   "tools": {
-    "Bash": 5042,
+    "Bash": 5052,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -714,7 +714,7 @@
     {
       "index": 45,
       "started": "2026-12-25T22:46:24.140Z",
-      "ended": "2026-12-25T23:10:07.479Z",
+      "ended": "2026-12-26T00:06:16.249Z",
       "turns": 2,
       "api_calls": 60,
       "usage": {
@@ -724,14 +724,28 @@
         "cache_creation_input_tokens": 289781
       },
       "peak_context_tokens": 311332
+    },
+    {
+      "index": 46,
+      "started": "2026-12-26T00:06:16.081Z",
+      "ended": "2026-12-26T00:09:46.572Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 5876,
+        "cache_read_input_tokens": 747864,
+        "cache_creation_input_tokens": 62766
+      },
+      "peak_context_tokens": 84754
     }
   ],
   "log": {
-    "sha256": "0ae1ad03cc6a5c9421b000e36c248bf9a7c051d578a0f372b0321594c74310e5",
-    "bytes": 48025285,
-    "lines": 40186,
+    "sha256": "9408bdfc56b5b694d6ec94edffceebae3db9d53ce192dd252ab8a3844683c1bf",
+    "bytes": 48079153,
+    "lines": 40313,
     "gzip_bytes": null,
-    "cutId": "70087ba1bb43566a8916635e63623716cda0899fe7b9c997e85dbca79993b5ba",
+    "cutId": "c1136da2a164c36066386616d41ff9ee45a89d33a96de2995d3307ba7a4b2c2a",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3026,6 +3040,14 @@
       "summary": "Name the fault records in six more tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0ae1ad03cc6a5c9421b000e36c248bf9a7c051d578a0f372b0321594c74310e5"
+    },
+    {
+      "change_id": "lztvyuyqxzqkktlpywsvrszmszwwzlou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-01-arithmetic to the brief queue",
+      "body": "`brief_queue.py release proof-01-arithmetic` puts it back where it was. In it, a provider's filter stopped proof-01-arithmetic-review in round 2 of 3. A person, at their terminal ended the review there, so rounds 2 to 3 never finished. The reason given: My exception of 25 December 2026: the review ends after round 1 of 3",
+      "log_sha256": "9408bdfc56b5b694d6ec94edffceebae3db9d53ce192dd252ab8a3844683c1bf"
     }
   ],
   "logs": {
@@ -4781,6 +4803,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84ef58a8e0d00a146700957cd63471fa690a4cd8209150328cf03d69f9e85ed2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9408bdfc56b5b694d6ec94edffceebae3db9d53ce192dd252ab8a3844683c1bf": {
+      "url": null,
+      "bytes": 48079153,
+      "lines": 40313,
+      "gzip_bytes": null,
+      "cutId": "c1136da2a164c36066386616d41ff9ee45a89d33a96de2995d3307ba7a4b2c2a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
