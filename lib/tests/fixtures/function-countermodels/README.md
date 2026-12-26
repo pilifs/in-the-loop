@@ -55,7 +55,8 @@ The checker is right without the rule. In a copy built with `bmc::Options::calls
 - `interned`, `same` and `tagged` are violations;
 - `filled` and `copied` stop at the gaps `Arrays.fill` and `System.arraycopy`;
 - `overflowed` stops at "calls nested deeper than 64";
-- `exhausted` stops at "an array of computed size".
+- `exhausted` stops at "an array of computed size". Since 2026-12-24 such an array has its length, and one longer than
+  any JVM makes throws, so `exhausted` is a violation at one of the two largest lengths.
 
 **`--no-shared-callees` does not turn the rule off.** Its help says "Prove each callee as written, instead of taking
 a callee unchanged in both versions as one function in both". With it, all seven are still Verified, each with

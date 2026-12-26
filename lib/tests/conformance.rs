@@ -223,7 +223,7 @@ fn corpus() -> Vec<Case> {
             .outside("[0];@0", "returns 2", "no two the same array"),
         Case::new("writeThrough", &[("[]", "returns 7"), ("[1]", "returns 7")]).holds(None, "result == 7", &[], V),
         Case::new("flags", &[("1", "returns 7"), ("0", "returns 6")]).holds(None, "result == (n > 0 ? 7 : 6)", &[], V).refuted(None, "result != 7", &[], X),
-        Case::new("afterLoop", &[("0", "returns 130"), ("4", "returns 136")]).holds(Some("n >= 0 && n <= 3000"), "result < 200", &[], U).refuted(None, "result != 136", &[], X),
+        Case::new("afterLoop", &[("0", "returns 130"), ("4", "returns 136")]).holds(Some("n >= 0 && n <= 3000"), "result < 200", &[], V).refuted(None, "result != 136", &[], X),
         // Null arrays.
         Case::new("length", &[("[1,2]", "returns 2")])
             .holds(None, "result >= 0", &[], V)
@@ -703,8 +703,10 @@ fn conformance(engines: &[Mode], recorded: bool) -> Option<Vec<String>> {
                 // solving there, as it is meant to.
                 Some(a) if claim.native == Verdict::Verified => {
                     let ids: Vec<&str> = a.gaps.iter().map(|g| g.id.split('@').next().unwrap()).collect();
+                    let listed = |list: &[(&str, &str, &[&str])]| list.iter().any(|(method, assume, gaps)| *method == case.method && claim.assume == Some(*assume) && ids == *gaps);
                     match ADVISED_ON_EXCLUDED_PATHS.iter().find(|(method, assume, _)| *method == case.method && claim.assume == Some(*assume)) {
                         Some((_, _, gaps)) if ids == *gaps => advised.push(format!("{} ({}; strict: {:?}, the gaps on paths its precondition excludes)", case.method, ids.join(", "), claim.native)),
+                        _ if listed(ADVISED_ON_CODE_STRICT_RUNS) => advised.push(format!("{} ({}; strict: {:?}, which runs the JDK's code where the scan sees gaps)", case.method, ids.join(", "), claim.native)),
                         _ => failures.push(format!("{label}: --gaps advised asks for contracts where strict proves the claim: {}", run.outcome.output)),
                     }
                 }
@@ -777,6 +779,15 @@ fn the_corpus_agrees_with_the_jvm_on_the_tools_own_checker() {
 /// them as JDK calls (V3 of `llm-dlc/loops/application-core-values.md`) where an input reaches them.
 /// In listCopyMutable, writes to the new ArrayList are also confined to positive inputs.
 /// In listSearch the query is an Integer. The static scan also visits equals on arbitrary Object receivers.
+/// A claim strict proves while `--gaps advised` stops on calls that strict runs as the JDK's own code: a `HashSet` made, filled and
+/// listed. The scan and the engine disagree there, in both checkers that were merged (each of their builds proves `afterLoop` under
+/// strict where it can, and asks for these five contracts under advised). It shows since the merge, because proof-01 wrote the case
+/// and proof-03 proves the claim. Listed with exactly those gaps, so that a change of either is noticed.
+const ADVISED_ON_CODE_STRICT_RUNS: &[(&str, &str, &[&str])] = &[
+    ("afterLoop", "n >= 0 && n <= 3000", &["jdk-constructor:java.util.HashSet.<init>()V", "jdk-reference-method:java.util.Iterator.next()Ljava/lang/Object;",
+        "jdk-reference-method:java.util.Set.iterator()Ljava/util/Iterator;", "jdk-primitive-method:java.util.Iterator.hasNext()Z", "jdk-primitive-method:java.util.Set.add(Ljava/lang/Object;)Z"]),
+];
+
 const ADVISED_ON_EXCLUDED_PATHS: &[(&str, &str, &[&str])] = &[
     ("listChange", "n == 0 || n == 8", &["jdk-primitive-method:java.util.List.addAll(Ljava/util/Collection;)Z", "jdk-primitive-method:java.util.List.remove(Ljava/lang/Object;)Z"]),
     ("listCopyMutable", "n <= 0", &["jdk-primitive-method:java.util.ArrayList.add(Ljava/lang/Object;)Z"]),

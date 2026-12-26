@@ -60,7 +60,7 @@
 //! | `nop`, `aconst_null`, `iconst`, `lconst`, `bipush`/`sipush`, `ldc` of an int or a long, `iload`/`lload`/`aload`, `istore`/`lstore`/`astore`, `pop`, `pop2`, `dup`, `dup_x1`, `dup_x2`, `dup2`, `dup2_x1`, `dup2_x2`, `swap`, `iinc` | implemented |
 //! | `iadd` … `lxor` (arithmetic, shifts, bitwise), `i2l`, `l2i`, `i2b`, `i2c`, `i2s`, `lcmp` | implemented bit for bit; `idiv`, `irem`, `ldiv`, `lrem` throw `ArithmeticException` on zero |
 //! | `ifeq` …, `if_icmpeq` …, `if_acmpeq`/`if_acmpne`, `ifnull`, `ifnonnull`, `goto`, `tableswitch`, `lookupswitch`, `ireturn` … `return` | implemented; a loop's back edge counts against the unwinding bound, per entry of the loop (an outer loop's back edge or a new call starts an inner loop's count again), and a path that needs another iteration goes on from an invariant of the loop where the engine finds one ([`loops`], [`Options::invariants`]); `if_acmp`, `ifnull` and `ifnonnull` on a symbolic reference are formulas over its guards |
-//! | `newarray`, `arraylength`, `iaload` … `saload`, `iastore` … `sastore` on arrays of primitives | implemented, up to [`Options::max_array_length`] cells; `ArrayIndexOutOfBoundsException`, `NegativeArraySizeException`, and `NullPointerException` on null |
+//! | `newarray`, `arraylength`, `iaload` … `saload`, `iastore` … `sastore` on arrays of primitives | implemented, up to [`Options::max_array_length`] cells, and past it as the length and what was done to the array ([`fills`]); `ArrayIndexOutOfBoundsException`, `NegativeArraySizeException`, and `NullPointerException` on null |
 //! | `multianewarray` | implemented for bounded shapes with primitive or reference cells. Each allocated row has a fresh identity, trailing unspecified dimensions stay null, and any negative dimension throws before allocation. |
 //! | `anewarray`, `aaload`/`aastore` on arrays of references, and an array's `clone()` | implemented as for primitives, a cell holding an object or null; an `aaload` at an index that is not a constant gives a symbolic reference, the reference of each cell under `index == i` ([`Choice`]), and splits no path; an `aastore` at such an index splits the path per cell ([`Engine::concrete_index`]); a cell may hold a symbolic reference, which an `aastore` stores as it is when every object it may be is of the element type (as `List.of`'s varargs array holds a harness's picks), and splits per object otherwise; `clone()` a new array of the same class and elements; a null array or invalid index throws before the component check, and an incompatible in-bounds store throws `ArrayStoreException` without changing a cell |
 //! | `new`, `getfield`, `putfield`, `invokestatic`, `invokespecial`, `invokevirtual`, `invokeinterface` of the application's own methods | implemented: objects with fields, calls inlined, a virtual call dispatched on its receiver's class, `NullPointerException` on a null receiver; a field resolved as the JVM resolves it (JVMS §5.4.3.2), so a field a subclass declares again is a second one. Through a symbolic reference, `getfield` chooses among its objects' fields by the guards and `putfield` writes each under its guard, `NullPointerException` where it is null; a call on one, or any other instruction that needs its object (`checkcast`, `athrow`, a monitor, an array instruction, a JDK call's argument), splits the path per object first ([`Engine::concrete_ref`]) |
@@ -132,6 +132,7 @@ mod arraycopy;
 mod bulk;
 pub mod boundary;
 mod decode;
+mod fills;
 mod array_list;
 mod calendar;
 mod class_tables;
@@ -151,7 +152,9 @@ mod trig;
 pub mod gaps;
 mod byte_views;
 mod reference_handles;
+mod field_handles;
 pub mod bytes;
+pub mod linear;
 pub mod locale;
 mod cycles;
 mod lookups;
@@ -196,7 +199,8 @@ pub struct Options {
     pub timeout: Duration,
     /// How many paths may be explored before the engine gives up.
     pub max_paths: u64,
-    /// The longest an array parameter may be, as JBMC's `--max-nondet-array-length`.
+    /// The longest an array parameter may be, as JBMC's `--max-nondet-array-length`. Above [`MOST_CELLS`] a parameter has no
+    /// cells, and what is read of it is ([`fills`]): the bound a JVM has then costs no more than any other.
     pub max_array_length: u32,
     /// How many paths are explored each on its own before the paths that meet are merged ([`Engine::merge`]): a
     /// small search is cheaper unmerged, every solver call being about one concrete path, and merging pays once
@@ -217,6 +221,8 @@ pub struct Options {
     /// Whether a loop that goes round more often than `unwind` is covered by an invariant the engine looks for
     /// ([`loops`]). Off, a path that needs another iteration ends the run with no verdict, whatever the loop.
     pub invariants: bool,
+    /// What becomes of a path that needs another iteration, where one is looked for.
+    pub past: Past,
     /// What a gap does to the path that reaches it ([`gaps::GapMode`]): ends it (strict) or is assumed.
     pub gaps: GapMode,
     /// Under advised, the contracts that close gaps (`--contracts`, [`crate::gap_contracts`]): the engine applies
@@ -281,6 +287,23 @@ pub struct Options {
     pub part: one_by_one::Part,
 }
 
+/// What becomes of a path that goes round a loop more often than the bound.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum Past {
+    /// The loop is given an invariant of its further iterations, from the state the path is in there ([`loops`]).
+    #[default]
+    Covered,
+    /// The same, but each of these loops, by class, method and head, is given one of all its iterations where it is
+    /// entered, and is not unwound at all.
+    FromEntry(std::sync::Arc<std::collections::BTreeSet<LoopAt>>),
+    /// The path is given up and the others go on: what is found is found within the bound, and finding nothing is no answer. Once
+    /// one was given up the run has no longer than this, from its start.
+    GivenUp(Duration),
+}
+
+/// A loop: its class by internal name, its method and the pc of its head.
+pub type LoopAt = (String, String, u32);
+
 /// A static method whose calls run a method of the claim's class ([`crate::harness::expr::CLAIM_CLASS`]) of the same
 /// descriptor instead: a checked summary of it, or the induction hypothesis of the proof of one ([`crate::summary`]).
 /// The calls the harness and the claim's class make themselves run the method as it is.
@@ -342,7 +365,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new(), repeats: Default::default(), part: Default::default() }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new(), repeats: Default::default(), part: Default::default(), past: Past::Covered }
     }
 }
 
@@ -381,6 +404,24 @@ impl Parameters {
 /// stage that has one, and goes on to the next path only while no path has given one in the first stage.
 pub const STAGES: &[(i64, i64)] = &[(0, 20), (-100_000, 100_000)];
 
+/// The most cells that the engine holds of one array, each on its own. A caller's array that may be longer is held as what
+/// is read of it ([`fills`]).
+const MOST_CELLS: u32 = 1 << 16;
+
+/// Beside such an array, the most elements for which an array of a computed length gets cells.
+const FEW_CELLS: u32 = 8;
+
+/// The most elements of such an array that a counterexample is written down with.
+const MOST_SHOWN: usize = 1 << 16;
+
+/// What the reason for no verdict begins with where a violation was found and every input of it is too long to be written down
+/// ([`crate::attempts`]).
+pub const TOO_LONG: &str = "a counterexample was found, and none whose arrays have";
+
+/// How much of the solver's work it is worth, in conflicts, to see whether an array too long to be written down could be shorter by
+/// one bit of its length ([`Engine::too_long`]).
+const SHORTER: u64 = 500;
+
 /// The most questions to the solver in making a witness the least input ([`Engine::least`]).
 const LEAST_QUESTIONS: usize = 2048;
 
@@ -388,6 +429,9 @@ const LEAST_QUESTIONS: usize = 2048;
 #[derive(Debug, Clone)]
 pub struct Outcome {
     pub verdict: Verdict,
+    /// Whether the input is a candidate that a JVM has to decide about ([`Engine::await_jvm`]). There is no verdict then: a
+    /// run without one has no input otherwise.
+    pub needs_jvm: bool,
     /// The violating input by parameter slot, as decimal numbers (a boolean as 0 or 1, a char by its code).
     pub raw_inputs: BTreeMap<u32, String>,
     /// The violating input's array parameters by slot, their elements as `raw_inputs` spells values, or `None`
@@ -420,6 +464,8 @@ pub struct Outcome {
     pub parts: u64,
     /// See [`Stats::step_checks`].
     pub step_checks: u64,
+    /// Answers from linear arithmetic during search, including implications between loop candidates.
+    pub arithmetic_answers: u64,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -472,6 +518,12 @@ pub struct Outcome {
     /// The loops that go round more often than the bound and that an invariant covers ([`loops`]), each as
     /// `p.C.m at pc N`: a proof holds of all their iterations, and a witness past one is run before it is believed.
     pub loops: Vec<String>,
+    /// What those invariants say of two numbers together, each as `p.C.m at pc N: Bounded.count = Source.at`: two
+    /// cursors that every further iteration moves alike, or a counter and what it runs up to.
+    pub relations: Vec<String>,
+    /// Methods that allocated an array without individual cells ([`Engine::new_large_array`]).
+    /// The length and any recorded writes remain available. A witness still needs replay.
+    pub large_arrays: Vec<String>,
     /// The loops whose unwinding ran out at the bound, covered by an invariant or not ([`loops::Exhausted`]): each
     /// with how often it goes round and the bound that covers it, where its code says so.
     pub exhausted: Vec<Exhausted>,
@@ -546,6 +598,7 @@ impl Outcome {
             cycles: self.cycles.clone(),
             parts: self.parts,
             step_checks: self.step_checks,
+            arithmetic_answers: self.arithmetic_answers,
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -572,12 +625,15 @@ impl Outcome {
             assumed: self.assumed.clone(),
             assumption_ids: self.assumption_ids.clone(),
             loops: self.loops.clone(),
+            relations: self.relations.clone(),
+            large_arrays: self.large_arrays.clone(),
             exhausted_unwinding: self.exhausted.clone(),
             tied: self.tied,
             summaries_reused: self.summaries_reused,
             calls_as_one_function: self.calls_as_one_function,
             calls_related: self.calls_related,
             calls_as_written: self.calls_as_written,
+            needs_jvm: self.needs_jvm,
         }
     }
 
@@ -596,6 +652,7 @@ impl Outcome {
             }
         };
         format!("{:?}: {} paths, {} merged at joins, {} solver calls ({:.2} s), {} gates evaluated in path models ({:.2} s), {} of {} divisions and {} of {} multiplications built in full, {}{} variables, {} clauses, {:.2} s{gaps}{}", self.verdict, self.paths, self.merges, self.solves, self.solving, self.evaluated, self.evaluating, self.refined, self.divisions, self.refined_multiplications, self.multiplications, if self.word_operations > 0 { format!("{} word-level operations given as terms, ", self.word_operations) } else { String::new() }, self.variables, self.clauses, self.seconds, self.problem.as_deref().map(|p| format!("; {p}")).unwrap_or_default())
+            + &arithmetic_summary(self.arithmetic_answers)
             + &self.call_boundary.as_ref().map(|calls| format!("; solver boundary [{calls}]")).unwrap_or_default()
             + &self.transcript.as_ref().map(|t| format!("; solver calls written to {}", t.display())).unwrap_or_default()
     }
@@ -645,6 +702,9 @@ pub struct Stats {
     /// where they are not, or where no input was tried.
     #[serde(skip_serializing_if = "is_zero")]
     pub step_checks: u64,
+    /// Arithmetic answers during search, separate from SAT calls.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub arithmetic_answers: u64,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -695,6 +755,12 @@ pub struct Stats {
     /// The loops beyond the bound that an invariant covers ([`Outcome::loops`]); absent when there is none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub loops: Vec<String>,
+    /// What those invariants say of two numbers together ([`Outcome::relations`]); absent when they say nothing.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub relations: Vec<String>,
+    /// Methods that allocated arrays without individual cells ([`Outcome::large_arrays`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub large_arrays: Vec<String>,
     /// The loops whose unwinding ran out at the bound ([`Outcome::exhausted`]), each with its class, method, line,
     /// trip count and the `--unwind` that covers it where the checker reads one; absent when there is none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -714,9 +780,25 @@ pub struct Stats {
     /// Whether the check ran again with every call as written ([`Outcome::calls_as_written`]).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub calls_as_written: bool,
+    /// Whether the run left an input for a JVM to decide about ([`Outcome::needs_jvm`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub needs_jvm: bool,
+}
+
+fn arithmetic_summary(answers: u64) -> String {
+    match answers {
+        0 => String::new(),
+        1 => "; linear arithmetic gave one answer during search".into(),
+        n => format!("; linear arithmetic gave {n} answers during search"),
+    }
 }
 
 impl Stats {
+    /// Whether a large allocation required a memory assumption ([`Engine::new_large_array`]).
+    pub(crate) fn assumes_memory(&self) -> bool {
+        !self.large_arrays.is_empty()
+    }
+
     /// The words of a verdict for the loops an invariant covers: `; 2 loops beyond the bound covered by invariants
     /// the checker found and proved (p.C.m at pc 4, p.C.n at pc 9)`, or nothing; then, in a pair of versions, for the
     /// calls taken as one function of both ([`ties`]), or for a check run again with every call as written.
@@ -726,6 +808,7 @@ impl Stats {
             1 => format!("; 1 loop beyond the bound covered by an invariant the checker found and proved ({})", self.loops[0]),
             n => format!("; {n} loops beyond the bound covered by invariants the checker found and proved ({})", self.loops.join(", ")),
         };
+        out.push_str(&arithmetic_summary(self.arithmetic_answers));
         if self.calls_as_one_function > 0 {
             out.push_str(&format!("; {} calls of methods both versions share taken as one function of both, {} of them related to an earlier call by their inputs", self.calls_as_one_function, self.calls_related));
         }
@@ -809,7 +892,8 @@ enum Val {
     J(Bits),
     R(Option<usize>),
     C(Rc<Choice>),
-    /// A reference from a qualified JVM snapshot whose referent is unavailable. Only transport is executable.
+    /// A reference whose referent is unavailable: one that a qualified JVM snapshot left out, or the JVM's default charset. Only
+    /// transport is executable.
     Unobserved(Rc<str>),
     /// A bound factory product. Only its admitted access modes can observe it.
     Handle(ArrayHandle),
@@ -819,6 +903,8 @@ enum Val {
 enum ArrayHandle {
     ByteView(byte_views::ByteView),
     ObjectElements,
+    /// An instance field of a class of the image, by its place in [`Engine::field_handles`].
+    Field(usize),
 }
 
 impl Val {
@@ -907,7 +993,7 @@ struct Obj {
     /// Metadata of a copy returned by a qualified reflective lookup on this path.
     member: Option<Rc<reflection::Member>>,
     /// Which allocation made the object: the copies of it on the paths that split after it was made share the
-    /// number, and no other object has it. Only [`align`] reads it, to pair an object with itself.
+    /// number. Within a heap the number is unique: loop summaries use it to name fields and array cells.
     made: u64,
     /// Whether the object was there when the method a summary is proved of was entered ([`Engine::in_summary`]).
     given: bool,
@@ -917,12 +1003,16 @@ struct Obj {
     /// Of an array of numbers past a summarized loop ([`loops`]): its cells hold any values, and `array.cells` is
     /// what they were once, which nothing reads. A read of a cell is then any value, a write changes nothing, and
     /// what would read the cells in bulk does not take it for an array ([`Obj::as_array`]) and is refused. A table
-    /// of a thousand words a loop writes at an index it computes is this and no fresh word for each cell.
+    /// of a thousand words a loop writes at an index it computes is this and no fresh word for each cell. An array
+    /// larger than the engine holds cells for is this from the first, with no cells ([`Obj::is_large`]).
     unknown: bool,
     /// Of such an array, in a pair of versions: the name of what its cells hold, the summary that made them any
     /// values and each write since ([`ties`]), so that two reads of one content at one index are one value. `None`
     /// where it is not kept: a read is then a value of its own.
     content: Option<u64>,
+    /// Of an array the engine has no cells of ([`Obj::is_large`]): what is known of what it holds ([`fills`]). `None` in a pair
+    /// of versions, and where a read is any value.
+    fill: Option<fills::Fill>,
     /// Made by a JDK call under `--gaps assume` that declares a class that is not final ([`Engine::assumed`]): the
     /// JDK's object is of that class or of any below it (`HashSet.clone()`, declared `Object`, returns a `HashSet`),
     /// and `class` is only the declared one. What the object's class would decide beyond what the declared class
@@ -969,7 +1059,13 @@ impl Obj {
     }
 
     fn new(class: &str) -> Obj {
-        Obj { class: class.to_string(), bytecode_new: false, fields: BTreeMap::new(), array: None, limit: None, same: Vec::new(), lambda: None, regex: None, member: None, made: MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed), given: false, before: false, unknown: false, content: None, assumed: false }
+        Obj { class: class.to_string(), bytecode_new: false, fields: BTreeMap::new(), array: None, limit: None, same: Vec::new(), lambda: None, regex: None, member: None, made: MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed), given: false, before: false, unknown: false, content: None, fill: None, assumed: false }
+    }
+
+    /// Whether the object is an array that the engine holds no cell of ([`Engine::new_large_array`]): its length is known, and
+    /// of what it holds as much as [`Obj::fill`] says.
+    fn is_large(&self) -> bool {
+        self.unknown && self.array.as_ref().is_some_and(|a| a.cells.is_empty() && a.refs.is_empty())
     }
 
     /// The array the object is, where its cells are known: not a String's content.
@@ -1094,14 +1190,20 @@ struct Frame {
     symbolic_heads: std::collections::BTreeSet<u32>,
     /// Enclosing initializer loops that actually took a back edge past `--unwind` under the concrete allowance.
     extended_heads: std::collections::BTreeSet<u32>,
-    /// The loops, by head, that the frame is in past the bound, in the state an invariant gives ([`loops`]): a
-    /// back edge to one ends the path, and they are forgotten as the counts are.
-    summarized: std::collections::BTreeSet<u32>,
+    /// The loops, by head, that the frame is in past the bound, in the state an invariant gives ([`loops`]), each with whether
+    /// that state stands for every one an iteration leads to: a back edge to such a loop ends the path. They are forgotten
+    /// as the counts are.
+    summarized: BTreeMap<u32, bool>,
+    /// By loop head, the states an invariant was shown of where an iteration may lead to one of another structure, since the
+    /// loop was last entered afresh: a path back at the head ends where one of them stands for it ([`Engine::back_at`]).
+    stood: BTreeMap<u32, Rc<Vec<Rc<loops::Stands>>>>,
+    /// How many structures the state at each loop's head has had past the bound, counted and forgotten as the back edges are.
+    structures: BTreeMap<u32, u32>,
 }
 
 impl Frame {
     fn new(class: Rc<ClassFile>, method: String, code: Rc<Decoded>, locals: Vec<Option<Val>>) -> Frame {
-        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), conditions: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default() }
+        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), conditions: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default(), stood: Default::default(), structures: Default::default() }
     }
 
     fn pc(&self) -> u32 {
@@ -1158,6 +1260,9 @@ struct Path {
     statics: BTreeMap<(String, String), Val>,
     /// The loop an iteration of which the path runs to find the loop's invariant ([`loops`]).
     probing: Option<loops::Probe>,
+    /// What the path has next before any instruction: mostly an invariant of the loop whose bound it went past, once the other
+    /// paths that get to its head have joined it ([`loops::Due`]).
+    due: Option<Box<loops::Due>>,
     /// Whether the path is past a loop an invariant covers: its state then stands for more than the states a run
     /// reaches, and a computed index into a large array is not followed ([`loops`]).
     loose: bool,
@@ -1229,10 +1334,22 @@ enum Literal {
     /// The private Character cache as read by valueOf on its ASCII branch.
     AsciiBoxes,
     LineSeparator,
+    /// `String.CASE_INSENSITIVE_ORDER` ([`strings::IGNORING_CASE`]).
+    IgnoringCase,
     /// `Boolean.TRUE` or `Boolean.FALSE` ([`runtime::truth_constant`]).
     Truth(bool),
     /// A wrapper's mandated cache entry, distinct for each class and small value.
     CachedIntegral(&'static str, i32),
+    /// The `BigInteger` its class keeps for a small value, the one magnitude array the two of a sign apart share, and
+    /// its table of the positive or of the negative ones ([`ClassPath::small_integers`]).
+    SmallInteger(i32),
+    SmallMagnitude(u32),
+    SmallIntegers(bool),
+    /// The `Unsafe` and the lookup of the class named that an admitted class of the image asks for ([`field_handles`]).
+    Unsafe,
+    LookupOf(String),
+    /// What `Runtime.getRuntime()` returns ([`Engine::platform_memory`]).
+    Runtime,
 }
 
 /// Where a path waits at a join point: for each frame, outermost first, where it is in the method, then the class
@@ -1285,9 +1402,14 @@ fn choose(b: &mut Blaster, g: Lit, x: &Val, y: &Val) -> Option<Val> {
 /// Makes every copy of `choice` in the path's state (locals, stacks, static fields, objects' fields) the known
 /// reference `target`, once the path has taken the option of `target`.
 fn substitute(path: &mut Path, choice: &Rc<Choice>, target: Option<usize>) {
+    exchange(path, choice, &Val::R(target));
+}
+
+/// Makes every copy of `choice` in the path's state `value`.
+fn exchange(path: &mut Path, choice: &Rc<Choice>, value: &Val) {
     let fix = |v: &mut Val| {
         if matches!(v, Val::C(c) if Rc::ptr_eq(c, choice) || **c == **choice) {
-            *v = Val::R(target);
+            *v = value.clone();
         }
     };
     for frame in &mut path.frames {
@@ -1336,9 +1458,10 @@ fn frames_alike(a: &Path, b: &Path) -> bool {
 }
 
 /// Whether two objects, one of each of two paths, can be one object that is the first on its path and the second
-/// on the other: the same class, the same fields of the same kinds, the same kind of content.
+/// on the other: the same class, known or assumed on both, the same fields of the same kinds, the same kind of content.
 fn alike(o: &Obj, q: &Obj) -> bool {
     o.class == q.class
+        && o.assumed == q.assumed
         && o.limit == q.limit
         && o.lambda == q.lambda
         && o.regex == q.regex
@@ -1381,16 +1504,12 @@ fn align(into: &Path, other: &Path) -> Option<Vec<usize>> {
         (map[j], taken[i]) = (Some(i), true);
         paired.push_back((i, j));
     }
-    // More than one object may have a number: a merged heap keeps both of two copies that were not alike.
-    let mut made: HashMap<u64, Vec<usize>> = HashMap::new();
-    for (i, o) in into.objects.iter().enumerate() {
-        made.entry(o.made).or_default().push(i);
-    }
+    let made: HashMap<u64, usize> = into.objects.iter().enumerate().map(|(i, o)| (o.made, i)).collect();
     for (j, q) in other.objects.iter().enumerate() {
         if map[j].is_some() {
             continue;
         }
-        if let Some(&i) = made.get(&q.made).and_then(|copies| copies.iter().find(|&&i| !taken[i] && alike(&into.objects[i], q))) {
+        if let Some(&i) = made.get(&q.made).filter(|&&i| !taken[i] && alike(&into.objects[i], q)) {
             (map[j], taken[i]) = (Some(i), true);
             paired.push_back((i, j));
         }
@@ -1431,6 +1550,11 @@ fn align(into: &Path, other: &Path) -> Option<Vec<usize>> {
         if let Some(key) = right.thread_local_key {
             if map[key] != left.thread_local_key { return None; }
         }
+    }
+    // Appending a second copy under the same allocation number would make by_allocation
+    // forget one of them. Keep the paths separate if the copies could not be paired.
+    if map.iter().zip(&other.objects).any(|(place, object)| place.is_none() && made.contains_key(&object.made)) {
+        return None;
     }
     let mut next = into.objects.len();
     Some(
@@ -1615,6 +1739,13 @@ const MOST_MODELS: usize = 16;
 /// decided on some runs and not others.
 const PROBE_CONFLICTS: u64 = 10_000;
 
+/// The work a question is given before its numbers are looked at ([`linear`]), in the solver's conflicts. Most questions are answered
+/// sooner, in a millisecond or two, which looking takes as well.
+const BEFORE_NUMBERS: u64 = 200;
+
+/// The work the solver has on a question that its numbers did not answer in a few steps, before they are given many.
+const FIRST_CONFLICTS: u64 = 10_000;
+
 /// The fewest paths the search for a smaller witness runs past the first violation, when fewer ran before it
 /// ([`Engine::witness_budget`]).
 const WITNESS_PATHS: u64 = 64;
@@ -1642,8 +1773,17 @@ struct Engine<'a> {
     merges: u64,
     merge_after: u64,
     merge_heaps_after: u64,
-    /// Whether a loop beyond the bound is given an invariant ([`Options::invariants`]).
+    /// How many of the paths do not count for that: those of a loop's iterations, outside of it ([`Engine::iterate`]).
+    aside: u64,
+    /// Whether a loop beyond the bound is given an invariant ([`Options::invariants`]). Not in an attempt that gives a path up at
+    /// the bound ([`Past::GivenUp`]).
     invariants: bool,
+    /// Whether a loop is done at once where the code is one of those whose outcome is known exactly ([`divisors`], [`rounds`]):
+    /// [`Options::invariants`] as it was asked for. Such an outcome is no invariant, it is the state the loop leaves, so an attempt
+    /// within the bound has it too, as every check had before there were attempts.
+    loops_at_once: bool,
+    /// [`Options::past`].
+    past: Past,
     unwind: u32,
     started: Instant,
     deadline: Instant,
@@ -1652,6 +1792,13 @@ struct Engine<'a> {
     /// [`PROBE_CONFLICTS`] conflicts. Counted in work, not time, so that the witness reported is the same on every
     /// machine and every run, as the probes are (VF-010).
     witness_budget: Option<(u64, u64)>,
+    /// Whether each class met so far runs with assertions, as a JVM was told: one bit a class ([`runtime::ASSERTIONS`]).
+    assertions: Vec<Lit>,
+    /// An input that breaks the claim if a JVM shows it to ([`Engine::await_jvm`]).
+    awaiting: Option<Input>,
+    /// The classes that may not as well be initialized before a loop that is the first to use them
+    /// ([`Engine::initialise_early`]).
+    late: std::collections::HashSet<String>,
     max_paths: u64,
     paths: u64,
     /// The harness's scalar parameters: slot, type and bits, for reading the input off a model.
@@ -1659,6 +1806,19 @@ struct Engine<'a> {
     /// The harness's array parameters: slot, element type, length and cells, for reading the input off a model
     /// (the cells as made; a path writes into its own copy of the object).
     arrays: Vec<(u32, Type, Bits, Vec<Bits>)>,
+    /// The array parameters of any length: slot, element type, length and what the caller's array holds ([`fills`]).
+    texts: Vec<(u32, Type, Bits, fills::Fill)>,
+    /// The buffers a loop was seen to fill from a text ([`Engine::buffered`]), by allocation: the text, and the allocation of the array
+    /// it was taken from.
+    pieces: HashMap<u64, (fills::Fill, u64)>,
+    /// What [`fills::front`] said of a content, by its name, the text's and how long the array is.
+    fronts: HashMap<(u64, u64, Bits), (Bits, Bits)>,
+    /// The arrays in which the loop whose invariant is looked for lays down a piece of a text, by allocation ([`Engine::lay`]).
+    lays: HashMap<u64, loops::Lays>,
+    /// How many searches kept such a piece.
+    searches: u64,
+    /// What [`fills::laid`] said of a content, by its name and the search's.
+    laid: HashMap<(u64, u64), Option<fills::Laid>>,
     /// What the models the run used take for granted beyond the bytecode (the default locale, under
     /// [`strings::LOCALE_ASSUMPTION`]), for the statement.
     assumed: std::collections::BTreeSet<String>,
@@ -1684,6 +1844,10 @@ struct Engine<'a> {
     assumption_ids: BTreeMap<String, String>,
     /// The loops an invariant covered past the bound ([`loops`]), for the outcome.
     loops: std::collections::BTreeSet<String>,
+    /// What the invariants of those loops say of two numbers together, each with its loop ([`Engine::related`]).
+    relations: std::collections::BTreeSet<String>,
+    /// Methods that allocated arrays without individual cells ([`Engine::new_large_array`]).
+    large_arrays: std::collections::BTreeSet<String>,
     /// The loops whose unwinding ran out at the bound, by class, method and head ([`loops::Exhausted`]).
     exhausted: BTreeMap<(String, String, u32), Exhausted>,
     /// The gaps met on a path that is past no loop's invariant: a gap that is not among them was met only where
@@ -1694,9 +1858,22 @@ struct Engine<'a> {
     ended_past: bool,
     /// While an iteration is run to find a loop's invariant: the arrays read or written at an index that is no
     /// constant, by allocation, each with the index ([`loops`]).
-    indexed: Option<Vec<(u64, Bits)>>,
+    indexed: Option<Vec<loops::Indexed>>,
+    /// The input whose way is taken at each branch while a loop is followed under it ([`loops`]), with no question to the solver.
+    guided: Option<Model>,
+    /// The states in which the paths of an iteration leave its loop, while one is run to find the loop's invariant ([`loops`]).
+    leaving: Option<Vec<Path>>,
+    /// The differences computed in that iteration, each by what was taken from what ([`Engine::subtracted`]).
+    differed: Vec<loops::Differed>,
+    /// The numbers it compares, two at a time.
+    compared: Vec<(Bits, Bits)>,
     /// The same loops by class, method and head, for [`Engine::summarize_at_entry`].
     known_loops: HashMap<(String, String, u32), loops::Known>,
+    /// Of each loop whose head has had states of several structures, the locals that every iteration run so far leaves greater
+    /// or less ([`Engine::ends_throughout`]).
+    measured: HashMap<(String, String, u32), std::collections::BTreeSet<(usize, bool)>>,
+    /// The instance fields a class of the image has asked for a handle of ([`field_handles`]).
+    field_handles: Vec<field_handles::FieldHandle>,
     /// The values a pair of versions' two runs share where they run the same code from the same state ([`ties`]).
     ties: ties::Ties,
     /// Each `String[]` parameter's own array, by slot: its length, and for each cell whether it is null, and the
@@ -1707,6 +1884,8 @@ struct Engine<'a> {
     /// own array it is, or null.
     choices: Vec<(u32, Vec<(Lit, Option<u32>)>)>,
     max_array_length: u32,
+    /// Whether the caller's arrays may have any length, so that they have no cells ([`fills`]).
+    any_length: bool,
     /// One literal per entry of [`STAGES`], true when every parameter is in the range; built at the first
     /// violation, so that a proof pays nothing for them.
     stage_lits: Vec<Option<Lit>>,
@@ -1725,6 +1904,8 @@ struct Engine<'a> {
     runs: HashMap<String, bool>,
     /// The observed initializers ([`Options::observed`]).
     observed: std::sync::Arc<crate::observed::Observations>,
+    /// What stands for the JVM's default charset once the code asked for it ([`Engine::default_charset`]).
+    default_charset: Option<Rc<str>>,
     previous: Option<std::sync::Arc<crate::relocate::Previous>>,
     /// [`Options::calls_as_one_function`].
     calls_as_one_function: bool,
@@ -1823,7 +2004,12 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             Some(transcript::Transcript::create(&path, &header).map_err(|e| Error::new(format!("cannot write the transcript {}: {e}", path.display())))?)
         }
     };
+    let certified = transcript.is_some();
     let mut b = Blaster::over(solver, transcript);
+    // A certificate is of what the solver said, so that nothing else may answer there.
+    if options.max_array_length > MOST_CELLS && !certified && !b.takes_terms() {
+        b.keep_numbers(8);
+    }
     // Emit a gate when an assertion or a solver query first observes it.
     b.defer();
     let mut engine = Engine {
@@ -1837,15 +2023,27 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         merges: 0,
         merge_after: options.merge_after,
         merge_heaps_after: options.merge_heaps_after,
-        invariants: options.invariants,
+        aside: 0,
+        invariants: options.invariants && !matches!(options.past, Past::GivenUp(_)),
+        loops_at_once: options.invariants,
+        past: options.past.clone(),
         unwind: options.unwind,
         started,
         deadline: started + options.timeout,
         witness_budget: None,
+        assertions: Vec::new(),
+        awaiting: None,
+        late: Default::default(),
         max_paths: options.max_paths,
         paths: 0,
         params: Vec::new(),
         arrays: Vec::new(),
+        texts: Vec::new(),
+        pieces: HashMap::new(),
+        fronts: HashMap::new(),
+        lays: HashMap::new(),
+        searches: 0,
+        laid: HashMap::new(),
         string_arrays: Vec::new(),
         object_arrays: Vec::new(),
         assumed: Default::default(),
@@ -1862,14 +2060,24 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         read_backs_proved: 0,
         assumption_ids: Default::default(),
         loops: Default::default(),
+        relations: Default::default(),
+        large_arrays: Default::default(),
         exhausted: Default::default(),
         met_exactly: Default::default(),
         ended_past: false,
         known_loops: Default::default(),
+        measured: Default::default(),
+        field_handles: Vec::new(),
         ties: Default::default(),
         indexed: None,
+        guided: None,
+        leaving: None,
+        differed: Vec::new(),
+        compared: Vec::new(),
         choices: Vec::new(),
-        max_array_length: options.max_array_length,
+        // The arrays that a method makes have cells up to a small bound where a caller's may have any length.
+        max_array_length: if options.max_array_length > MOST_CELLS { FEW_CELLS } else { options.max_array_length },
+        any_length: options.max_array_length > MOST_CELLS,
         stage_lits: vec![None; STAGES.len()],
         gap_mode: options.gaps,
         met: BTreeMap::new(),
@@ -1886,6 +2094,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         supers: HashMap::new(),
         runs: HashMap::new(),
         observed: options.observed.clone(),
+        default_charset: None,
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
         cycles: options.cycles.clone(),
@@ -1913,6 +2122,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
     let jdk = gaps::jdk_release();
     let outcome = |engine: &Engine, verdict: Verdict, input: Input, stage: Option<String>, problem: Option<String>| Outcome {
         verdict,
+        needs_jvm: false,
         raw_inputs: input.scalars,
         raw_arrays: input.arrays,
         raw_same: input.same,
@@ -1929,6 +2139,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         cycles: engine.cycles.iter().map(|input| input.cycle()).collect(),
         parts: 0,
         step_checks: engine.b.step_checks(),
+        arithmetic_answers: engine.b.arithmetic_answers,
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -1958,6 +2169,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         assumed: engine.assumed.iter().map(|a| a.to_string()).collect(),
         assumption_ids: engine.assumption_ids.clone(),
         loops: engine.loops.iter().cloned().collect(),
+        relations: engine.relations.iter().cloned().collect(),
+        large_arrays: engine.large_arrays.iter().cloned().collect(),
         exhausted: engine.exhausted.values().cloned().collect(),
         tied: engine.ties.shared,
         summaries_reused: engine.ties.reused,
@@ -2000,9 +2213,17 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 _ => None,
             };
             if let Some((element, bound, class)) = held {
+                if bound > MOST_CELLS && (is_string(t) || is_string(&element)) {
+                    break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: a java.lang.String of up to {bound} code units (the most is {MOST_CELLS})"))));
+                }
                 let length = engine.b.fresh(32);
                 let zero = engine.b.constant(0, 32);
-                let most = engine.b.constant(i64::from(bound), 32);
+                // A caller has no array that the JVM would refuse to make.
+                let longest = crate::interp::LONGEST_ARRAY as u32;
+                if bound > longest {
+                    engine.assumed.insert(format!("no array has more than {longest} elements, the most that HotSpot gives one"));
+                }
+                let most = engine.b.constant(i64::from(bound.min(longest)), 32);
                 cond.push(engine.b.sle(&zero, &length));
                 cond.push(engine.b.sle(&length, &most));
                 if is_string(&element) {
@@ -2028,6 +2249,13 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     objects.push(Obj { array: Some(Array { element, length, cells: Vec::new(), refs }), ..Obj::new(&class) });
                 } else if let Some(shape) = &object_shape {
                     engine.object_arrays.push(reference_inputs::InputArray::allocate(shape, slot, length, bound, &mut engine.b, &mut objects, &mut cond));
+                } else if bound > MOST_CELLS {
+                    if options.previous.is_some() {
+                        break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: an array parameter of up to {bound} elements in a pair of versions (the most is {MOST_CELLS})"))));
+                    }
+                    let fill = fills::any();
+                    engine.texts.push((slot, element.clone(), length.clone(), fill.clone()));
+                    objects.push(Obj { array: Some(Array { element, length, cells: Vec::new(), refs: Vec::new() }), unknown: true, fill: Some(fill), ..Obj::new(&class) });
                 } else {
                     let cells: Vec<Bits> = (0..bound).map(|_| engine.b.fresh(cell_width(&element))).collect();
                     engine.arrays.push((slot, element.clone(), length.clone(), cells.clone()));
@@ -2118,7 +2346,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 Err(stop) => break 'search Ok(stopped(&engine, stop)),
             }
         }
-        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models, undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false };
+        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models, undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false, due: None };
         let snapshots = engine.observed.clone();
         for (root, _) in snapshots.iter().filter(|(_, o)| o.joint_fields.is_some()) {
             if let Err(stop) = engine.take_observed(&mut first, root) {
@@ -2134,9 +2362,17 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         let mut best: Option<(usize, Input)> = None;
         let mut platform_failures = FALSE;
         let mut unqualified = None;
+        // The first path that was given up at the bound.
+        let mut given_up = None;
         // Whether every such candidate was on a path past a loop's invariant: the exhausted unwinding is then the
         // first stop ([`past_exhausted`]).
         let mut unqualified_only_past = true;
+        // The first violating path that only arrays too long to be written down take, and whether every such path was past an
+        // invariant. Another path may have a shorter one, as it does where the first to fail is an overflow.
+        let mut long: Option<String> = None;
+        let mut long_only_past = true;
+        // Whether a path ended at a gap, which is on record where it did.
+        let mut at_gap = false;
         let violation = |engine: &Engine, best: Option<(usize, Input)>| {
             let (stage, input) = best.expect("a violation");
             let stage = STAGES.get(stage).map(|(lo, hi)| format!("[{lo}:{hi}]"));
@@ -2145,7 +2381,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         loop {
             if let Some((paths, work)) = engine.witness_budget {
                 if engine.paths >= paths || engine.b.work() >= work {
-                    break 'search Ok(violation(&engine, best));
+                    break;
                 }
             }
             let path = match engine.next_path() {
@@ -2157,18 +2393,42 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("more than {} paths; the budget is spent", engine.max_paths))) });
             }
             match engine.run(path) {
-                Ok(End::Returned) | Ok(End::Infeasible) | Ok(End::Parked) | Ok(End::Gap) | Ok(End::Back(..)) | Ok(End::Left) => {}
+                Ok(End::Returned) | Ok(End::Infeasible) | Ok(End::Parked) | Ok(End::Back(..)) | Ok(End::Left) => {}
+                Ok(End::Gap) => at_gap = true,
                 Ok(End::Violation(mut cond, platform)) => {
+                    // Before anything of the input is held fixed.
+                    let short = match engine.with_short_texts(&mut cond) {
+                        Ok(short) => short,
+                        Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                    };
                     if let Some(why) = platform {
                         match engine.qualify_platform_failure(&mut cond, &mut platform_failures) {
                             Ok(true) => {}
                             Ok(false) => {
                                 unqualified = Some(why);
                                 unqualified_only_past &= engine.ended_past;
+                                if !short {
+                                    continue;
+                                }
+                                match engine.await_jvm(&cond, why) {
+                                    Ok(true) if best.is_none() => engine.bound_the_rest(started),
+                                    Ok(_) => {}
+                                    Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                                }
                                 continue;
                             }
                             Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { stopped(&engine, stop) }),
                         }
+                    }
+                    if !short {
+                        long_only_past &= engine.ended_past;
+                        if long.is_none() {
+                            match engine.too_long(&cond) {
+                                Ok(why) => long = Some(why),
+                                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                            }
+                        }
+                        continue;
                     }
                     let (stage, input) = match engine.staged_input(&cond) {
                         Ok(found) => found,
@@ -2180,14 +2440,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     };
                     if best.as_ref().is_none_or(|(s, _)| stage < *s) {
                         if best.is_none() {
-                            if engine.b.set_work_limit(None) {
-                                let (paths, work) = (engine.paths, engine.b.work());
-                                engine.witness_budget = Some((paths + paths.max(WITNESS_PATHS), work + work.max(PROBE_CONFLICTS)));
-                            } else {
-                                // A solver with no conflict limit is given as long again as the first took, at least a second.
-                                let elapsed = started.elapsed();
-                                engine.deadline = engine.deadline.min(Instant::now() + elapsed.max(Duration::from_secs(1)));
-                            }
+                            engine.bound_the_rest(started);
                         }
                         best = Some((stage, input));
                     }
@@ -2196,6 +2449,13 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                     }
                 }
                 Ok(End::Unwound(what)) => {
+                    if let Past::GivenUp(most) = options.past {
+                        if given_up.is_none() {
+                            engine.deadline = started.checked_add(most).map_or(engine.deadline, |end| engine.deadline.min(end));
+                            given_up = Some(what);
+                        }
+                        continue;
+                    }
                     break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("a loop was not fully unwound with --unwind {} ({what})", options.unwind))) })
                 }
                 Err(Stop::Unsupported(what)) => {
@@ -2206,6 +2466,11 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         if best.is_some() {
             break 'search Ok(violation(&engine, best));
+        }
+        if let Some(problem) = long {
+            let exhausted: Vec<Exhausted> = engine.exhausted.values().cloned().collect();
+            let problem = if long_only_past { past_exhausted(problem, &exhausted, true) } else { problem };
+            break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(problem)));
         }
         if !engine.met.is_empty() && (engine.gap_mode.refuses() || engine.met.keys().any(|g| !g.kind.assumable())) {
             let refused: BTreeMap<Gap, std::collections::BTreeSet<Site>> = engine.met.iter().filter(|(g, _)| engine.gap_mode.refuses() || !g.kind.assumable()).map(|(g, s)| (g.clone(), s.clone())).collect();
@@ -2220,12 +2485,22 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             let problem = past_exhausted(problem, &exhausted, unqualified_only_past);
             break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(problem)));
         }
+        if let Some(what) = given_up {
+            break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("a loop was not fully unwound with --unwind {} ({what})", options.unwind))));
+        }
+        if at_gap {
+            break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some("a path ended at a gap that is not on the run's record".into())));
+        }
         Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None))
     };
     engine.hold_notes();
     // The transcript ends with how the run ended; one that could not be written fails the run, which was asked for it.
     let mut result = result;
     if let Ok(out) = &mut result {
+        if let Some(input) = engine.awaiting.take().filter(|_| out.verdict == Verdict::Unverifiable) {
+            out.needs_jvm = true;
+            (out.raw_inputs, out.raw_arrays, out.raw_same) = (input.scalars, input.arrays, input.same);
+        }
         let last = format!("{:?}{}", out.verdict, out.problem.as_deref().map(|p| format!(": {p}")).unwrap_or_default());
         if let Some(written) = engine.b.finish_transcript(&last.replace('\n', " ")) {
             let path = out.transcript.clone().unwrap_or_default();
@@ -2302,7 +2577,7 @@ pub fn run_for_proof(entries: &[std::path::PathBuf], models: bool, class: &str, 
 pub fn run_for_proof_with(entries: &[std::path::PathBuf], models: bool, class: &str, method: &str, unwind: u32, max_array_length: u32, timeout: Duration, gaps: &GapSetting, parameters: &Parameters, summaries: &[Summary], pure: Option<(String, String, String)>, own_induction: bool, frame: Option<(String, String, String)>, closed_frame: bool, effects: &[Effect], work: &std::path::Path) -> Result<crate::jbmc::JbmcResult, Error> {
     let cp = crate::witness::classpath(entries.iter().chain(&gaps.class_dir).map(std::path::PathBuf::as_path))?.with_models(models).with_previous(gaps.previous.clone());
     let paired = gaps.previous.as_ref().filter(|p| p.fresh_states).cloned();
-    let outcome = check(&cp, class, method, &Options { scope: gaps.scope.clone(), unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
+    let outcome = check(&cp, class, method, &Options { scope: gaps.scope.clone(), unwind, timeout, max_array_length, gaps: gaps.mode, contracts: gaps.contracts.clone(), observed: gaps.observed.clone(), models: gaps.models.clone(), stand_ins: gaps.stand_ins.clone(), previous: paired, past: gaps.past.clone(), parameters: parameters.clone(), summaries: std::sync::Arc::new(summaries.to_vec()), pure, own_induction, frame, closed_frame, effects: std::sync::Arc::new(effects.to_vec()), ..Options::default() })?;
     let log = work.join("bmc.log");
     let _ = std::fs::write(&log, format!("jvmcontract's own checker on {class}.{method}\n{}\n", outcome.summary()));
     let pass = lrat::Pass::capture(&outcome,&log)?;
@@ -2462,7 +2737,7 @@ impl<'a> Engine<'a> {
     /// loop's exit a join, the paths resumed in the order of the loops they are in. Before that the engine merges
     /// what is of one shape where two ways in meet, and nothing else.
     fn eager(&self) -> bool {
-        self.paths > self.merge_heaps_after
+        self.paths - self.aside > self.merge_heaps_after
     }
 
     /// Runs one path to its end, or, once `Options::merge_after` paths have been explored, to a join point, where
@@ -2470,10 +2745,16 @@ impl<'a> Engine<'a> {
     fn run(&mut self, mut path: Path) -> Result<End, Stop> {
         let mut steps: u64 = 0;
         loop {
-            if path.probing.as_ref().is_some_and(|probe| probe.left(&path)) {
-                return Ok(End::Left);
+            if let Some(probe) = &path.probing {
+                if probe.left(&path) {
+                    self.leaving.iter_mut().for_each(|leaving| leaving.push(path.clone()));
+                    return Ok(End::Left);
+                }
+                if probe.returned(&path) {
+                    return Ok(End::Back(0, Some(Box::new(path))));
+                }
             }
-            if !path.resumed && self.paths > self.merge_after {
+            if !path.resumed && path.due.is_none() && self.paths - self.aside > self.merge_after && self.guided.is_none() {
                 let frame = path.frames.last().expect("a frame");
                 let eager = self.eager();
                 if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) || path.returned {
@@ -2484,13 +2765,51 @@ impl<'a> Engine<'a> {
                     return Ok(End::Parked);
                 }
             }
-            (path.resumed, path.returned) = (false, false);
-            if self.summarize_at_entry(&mut path)? {
+            if let Some(due) = path.due.take() {
+                let end = match *due {
+                    loops::Due::Invariant(wanted) if !path.resumed => {
+                        path.frames.iter_mut().for_each(Frame::forget_dead);
+                        let mut key = join_key(&path, self.eager());
+                        // After the paths that are still in the loop's body, which may come to wait here too.
+                        *key.last_mut().expect("a frame").0.last_mut().expect("its instruction") = (wanted.last(&path), u32::MAX);
+                        path.due = Some(Box::new(loops::Due::Invariant(wanted)));
+                        self.waiting.entry(key).or_default().push(path);
+                        return Ok(End::Parked);
+                    }
+                    loops::Due::Invariant(wanted) => {
+                        path.resumed = false;
+                        self.cover(&mut path, &wanted)?
+                    }
+                    loops::Due::Jump(target) => match self.jump(&mut path, target)? {
+                        Some(End::Back(head, _)) if path.probing.as_ref().is_some_and(|p| p.is(path.frames.len(), head)) => {
+                            return Ok(End::Back(head, Some(Box::new(path))));
+                        }
+                        end => end,
+                    },
+                    loops::Due::Return(head, from) => self.back_at(&mut path, head, from)?,
+                    loops::Due::Violation(cond, platform) => Some(End::Violation(cond, platform)),
+                };
+                if let Some(end) = end {
+                    self.ended_past = path.loose;
+                    return Ok(end);
+                }
                 continue;
+            }
+            (path.resumed, path.returned) = (false, false);
+            match if self.guided.is_none() { self.summarize_at_entry(&mut path)? } else { None } {
+                Some(loops::Covered::GoesOn) => continue,
+                Some(_) => {
+                    self.ended_past = path.loose;
+                    return Ok(End::Back(0, None));
+                }
+                None => {}
             }
             steps += 1;
             if steps % 256 == 0 && Instant::now() > self.deadline {
                 return Err(Stop::Budget("the engine did not finish within the time limit".into()));
+            }
+            if self.guided.is_some() {
+                self.settle_operands(&mut path);
             }
             match self.step(&mut path)? {
                 Some(End::Back(head, _)) if path.probing.as_ref().is_some_and(|probe| probe.is(path.frames.len(), head)) => return Ok(End::Back(head, Some(Box::new(path)))),
@@ -2518,6 +2837,11 @@ impl<'a> Engine<'a> {
         }
         if c == FALSE || path.cond.contains(&-c) {
             return Ok(Sides::Else);
+        }
+        if let Some(mut model) = self.guided.take() {
+            let holds = self.b.holds(&mut model, c);
+            self.guided = Some(model);
+            return Ok(if holds { Sides::Then } else { Sides::Else });
         }
         if let Some(holds) = self.b.known_by_size(&path.cond, c) {
             self.decide(path, if holds { c } else { -c });
@@ -2716,12 +3040,64 @@ impl<'a> Engine<'a> {
             }
             assumptions.pop();
         }
+        if !self.solve(&assumptions)? {
+            return Err(Stop::Budget("the solver changed its mind about a violating path".into()));
+        }
+        self.least(&mut assumptions)?;
+        Ok((STAGES.len(), self.input()))
+    }
+
+    /// Adds to the condition of a violating path that the arrays that may have any length ([`fills`]) are as short as one of a few
+    /// bounds, where a violation has such ones: the input is written down with every element, and a question about short arrays
+    /// is an easier one. `false` where none is short enough to be written down. The solver's model is an input either way.
+    fn with_short_texts(&mut self, cond: &mut Vec<Lit>) -> Result<bool, Stop> {
+        if self.texts.is_empty() {
+            return Ok(true);
+        }
+        for most in [FEW_CELLS as usize, 1 << 10, MOST_SHOWN] {
+            let most = self.b.constant(most as i64, 32);
+            let lengths: Vec<Bits> = self.texts.iter().map(|(_, _, length, _)| length.clone()).collect();
+            let short: Vec<Lit> = lengths.iter().map(|length| self.b.sle(length, &most)).collect();
+            cond.push(self.b.all(&short));
+            if self.solve(cond)? {
+                return Ok(true);
+            }
+            cond.pop();
+        }
         if !self.solve(cond)? {
             return Err(Stop::Budget("the solver changed its mind about a violating path".into()));
         }
+        Ok(false)
+    }
+
+    /// Why the violating path of condition `cond` gives no counterexample, where its arrays are too long to be written down, and
+    /// how long they have to be. The lengths are the only part of the input that is looked for, from the highest bit down, each
+    /// with little work: the other paths are still to be run, and a bit with no quick answer stays as it is.
+    fn too_long(&mut self, cond: &[Lit]) -> Result<String, Stop> {
         let mut assumptions = cond.to_vec();
-        self.least(&mut assumptions)?;
-        Ok((STAGES.len(), self.input()))
+        if !self.solve(&assumptions)? {
+            return Err(Stop::Budget("the solver changed its mind about a violating path".into()));
+        }
+        let lengths: Vec<Bits> = self.texts.iter().map(|(_, _, length, _)| length.clone()).collect();
+        let mut found: Vec<i64> = lengths.iter().map(|length| self.b.eval(length)).collect();
+        for (n, length) in lengths.iter().enumerate() {
+            for (k, &bit) in length.iter().enumerate().rev().filter(|(_, bit)| **bit != TRUE && **bit != FALSE) {
+                assumptions.push(-bit);
+                if found[n] >> k & 1 == 0 {
+                    continue;
+                }
+                // eval reads the SAT model. A successful arithmetic probe only
+                // supplies a snapshot and can leave the solver unsatisfied.
+                if self.by_solver(&assumptions, SHORTER)? == Some(true) {
+                    found = lengths.iter().map(|length| self.b.eval(length)).collect();
+                } else {
+                    assumptions.pop();
+                    assumptions.push(bit);
+                }
+            }
+        }
+        let found: Vec<String> = found.iter().map(i64::to_string).collect();
+        Ok(format!("{TOO_LONG} {MOST_SHOWN} elements or fewer, the most that are written down. One has arrays of {} elements, in the order of the parameters", found.join(" and ")))
     }
 
     /// In a run that covered a loop by an invariant ([`loops`]), makes the solver's model of `assumptions` the
@@ -2736,11 +3112,12 @@ impl<'a> Engine<'a> {
     /// byte guard on 6.3.7, whose violating path is found after four minutes and asks some 300 questions of a
     /// formula of millions of variables, 0.2 s each). The model the solver is left with is the input.
     fn least(&mut self, assumptions: &mut Vec<Lit>) -> Result<(), Stop> {
-        if self.loops.is_empty() {
+        if self.loops.is_empty() && self.texts.is_empty() {
             return Ok(());
         }
         let mut numbers: Vec<Bits> = self.params.iter().map(|(_, _, bits)| bits.clone()).collect();
-        let arrays: Vec<(Type, Bits, Vec<Bits>)> = self.arrays.iter().map(|(_, element, length, cells)| (element.clone(), length.clone(), cells.clone())).collect();
+        let arrays: Vec<(Type, Bits, Vec<Bits>)> = self.arrays.iter().map(|(_, element, length, cells)| (element.clone(), length.clone(), cells.clone()))
+            .chain(self.texts.iter().map(|(_, element, length, _)| (element.clone(), length.clone(), Vec::new()))).collect();
         let (mut asked, mut holds) = (0, true);
         let mut next = arrays.into_iter();
         // Half the time the run has left is the descent's: the violation is found already, and stands without it.
@@ -2827,13 +3204,17 @@ impl<'a> Engine<'a> {
                     string_element((!self.b.value(*null)).then(|| cells[..m].iter().map(|c| (self.b.eval(c) & 0xFFFF) as u16).collect::<Vec<u16>>()).as_deref())
                 }).collect());
             }
+            if let Some((_, element, length, fill)) = self.texts.iter().find(|(s, ..)| *s == own) {
+                let n = usize::try_from(self.b.eval(length)).unwrap_or(0).min(MOST_SHOWN);
+                return Some(self.text_shown(fill, n).into_iter().map(|value| unsigned(element, value).to_string()).collect());
+            }
             let (_, element, length, cells) = self.arrays.iter().find(|(s, ..)| *s == own)?;
             let n = usize::try_from(self.b.eval(length)).unwrap_or(0).min(cells.len());
             Some(cells[..n].iter().map(|c| unsigned(element, self.b.eval(c)).to_string()).collect())
         };
         // Which array each parameter holds (its own, unless it is a choice), and the first parameter to hold each.
         let mut first: BTreeMap<u32, u32> = BTreeMap::new();
-        let mut slots: Vec<u32> = self.arrays.iter().map(|(s, ..)| *s).chain(self.string_arrays.iter().map(|(s, ..)| *s))
+        let mut slots: Vec<u32> = self.arrays.iter().map(|(s, ..)| *s).chain(self.texts.iter().map(|(s, ..)| *s)).chain(self.string_arrays.iter().map(|(s, ..)| *s))
             .chain(self.object_arrays.iter().map(|a| a.slot)).collect();
         slots.sort_unstable();
         for slot in &slots {
@@ -2892,29 +3273,90 @@ impl<'a> Engine<'a> {
     /// clock's. A solver with no conflict limit ([`sat::Sat::set_work_limit`]) gets a fixed one-second probe.
     /// Prior expensive probes must never double the next call's timeout.
     fn probe(&mut self, assumptions: &[Lit]) -> Result<Option<bool>, Stop> {
-        let budget = self.b.work().max(PROBE_CONFLICTS);
-        let answer = if self.b.set_work_limit(Some(budget)) {
-            let answer = self.solve_until(assumptions, self.deadline, Some(budget));
-            self.b.set_work_limit(None);
-            answer?
-        } else {
-            let until = self.deadline.min(Instant::now() + Duration::from_secs(1));
-            self.solve_until(assumptions, until, None)?
-        };
+        // proof-01: where the whole probe had no answer, the check may have to start again another way.
+        let answer = self.within(assumptions, self.b.work().max(PROBE_CONFLICTS))?;
         match answer.is_none().then(|| self.without_an_answer()).flatten() {
             Some(again) => Err(again),
             None => Ok(answer),
         }
     }
 
+    /// Asks the solver for `work` conflicts at most, or for a second where it takes no conflict limit: `None` when it did
+    /// not answer.
+    ///
+    /// What is hard to say of the numbers is often easy for the solver, and the other way round: each has a little before either has
+    /// much.
+    fn within(&mut self, assumptions: &[Lit], work: u64) -> Result<Option<bool>, Stop> {
+        if !self.b.keeps_numbers() {
+            return self.by_solver(assumptions, work);
+        }
+        for (steps, work) in [(linear::FIRST_STEPS, work.min(FIRST_CONFLICTS)), (linear::MOST_STEPS, work.saturating_sub(FIRST_CONFLICTS))] {
+            if work > 0 {
+                let said = self.by_numbers(assumptions, steps)?;
+                let answer = if said.is_none() { self.by_solver(assumptions, work)? } else { said };
+                if answer.is_some() {
+                    return Ok(answer);
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    /// What the numbers say that the assumptions speak of, where that is kept ([`linear`]). Of a model there is only a copy to be had
+    /// ([`bits::Blaster::snapshot`]).
+    fn by_numbers(&mut self, assumptions: &[Lit], steps: u32) -> Result<Option<bool>, Stop> {
+        if !self.b.keeps_numbers() {
+            return Ok(None);
+        }
+        if Instant::now() > self.deadline {
+            return Err(Stop::Budget("the engine did not finish within the time limit".into()));
+        }
+        Ok(match self.b.by_numbers(assumptions, steps) {
+            bits::ByNumbers::Refuted => Some(false),
+            bits::ByNumbers::Holds => Some(true),
+            bits::ByNumbers::Open(_) => None,
+        })
+    }
+
+    /// The same, of the solver alone.
+    fn by_solver(&mut self, assumptions: &[Lit], work: u64) -> Result<Option<bool>, Stop> {
+        let answer = if self.b.set_work_limit(Some(work)) {
+            let answer = self.solve_until(assumptions, self.deadline, Some(work));
+            self.b.set_work_limit(None);
+            answer?
+        } else {
+            let until = self.deadline.min(Instant::now() + Duration::from_secs(1));
+            self.solve_until(assumptions, until, None)?
+        };
+        Ok(answer)
+    }
+
     /// Asks the solver until it answers with a real model or no model, refining the operations a model gets wrong:
     /// `None` when it did not answer by `until`, or within `conflicts` conflicts over all its calls here (a call
     /// goes some way past its limit, as far on every run, before the solver looks at it).
+    ///
+    /// Where the solver has not answered after a little work ([`BEFORE_NUMBERS`]), what the literals say of numbers is looked at
+    /// ([`linear`]), and once more after some ([`FIRST_CONFLICTS`]). It may answer that there is no model, or say what one may be: then
+    /// the solver is asked for that one.
     fn solve_until(&mut self, assumptions: &[Lit], until: Instant, conflicts: Option<u64>) -> Result<Option<bool>, Stop> {
         if let Some(answer) = self.b.tried(assumptions) {
             return Ok(Some(answer));
         }
+        let answer = self.asked_until(assumptions, until, conflicts);
+        if conflicts.is_none() && self.b.keeps_numbers() {
+            self.b.set_work_limit(None);
+        }
+        answer
+    }
+
+    fn asked_until(&mut self, assumptions: &[Lit], until: Instant, conflicts: Option<u64>) -> Result<Option<bool>, Stop> {
         let started = self.b.work();
+        // The work after which the numbers are looked at, and how many steps they have then.
+        let mut looks: &[(u64, u32)] = &[(BEFORE_NUMBERS, linear::FIRST_STEPS), (FIRST_CONFLICTS, linear::MOST_STEPS)];
+        if !self.b.keeps_numbers() || conflicts.is_some() {
+            looks = &[];
+        }
+        let mut fits: Vec<Lit> = Vec::new();
         loop {
             let now = Instant::now();
             if now > self.deadline {
@@ -2923,19 +3365,40 @@ impl<'a> Engine<'a> {
             if now > until {
                 return Ok(None);
             }
+            let mut limit = None;
             if let Some(conflicts) = conflicts {
                 let spent = self.b.work() - started;
                 if spent >= conflicts {
                     return Ok(None);
                 }
-                self.b.set_work_limit(Some(conflicts - spent));
+                limit = Some(conflicts - spent);
+            }
+            let little = if fits.is_empty() { looks.first().map(|(work, _)| *work) } else { Some(BEFORE_NUMBERS) };
+            if little.is_some() {
+                limit = little;
+            }
+            if conflicts.is_some() || self.b.keeps_numbers() {
+                self.b.set_work_limit(limit);
             }
             self.b.set_timeout((until - now).as_secs_f32());
-            let answered = self.b.solve_with(assumptions);
+            let answered = if fits.is_empty() { self.b.solve_with(assumptions) } else { self.b.solve_with(&[assumptions, &fits].concat()) };
             match answered {
+                None | Some(false) if !fits.is_empty() => fits.clear(),
                 None => {
                     if let Some(reason) = self.b.stop_reason() {
                         return Err(Stop::Budget(reason));
+                    }
+                    if let Some(((_, steps), rest)) = looks.split_first() {
+                        looks = rest;
+                        match self.b.by_numbers(assumptions, *steps) {
+                            bits::ByNumbers::Refuted => return Ok(Some(false)),
+                            // Some of who asks reads the solver's model.
+                            bits::ByNumbers::Holds => fits = self.b.fitting(),
+                            bits::ByNumbers::Open(lits) => fits = lits,
+                        }
+                    }
+                    if little.is_some() || !fits.is_empty() {
+                        continue;
                     }
                     return Ok(None);
                 }
@@ -2944,6 +3407,11 @@ impl<'a> Engine<'a> {
                 // proof that two versions compute one remainder differently builds no divider.
                 // Only of the operations the assumptions depend on: any other decides nothing of them.
                 Some(true) => {
+                    let disagreeing = self.b.disagreeing(assumptions);
+                    if !disagreeing.is_empty() {
+                        disagreeing.into_iter().for_each(|(i, j)| self.b.agree(i, j));
+                        continue;
+                    }
                     let among = self.b.operations_under(assumptions);
                     match (self.b.inconsistent_pair(&among), self.b.wrong_operation(&among)) {
                         (None, None) => return Ok(Some(true)),
@@ -3001,8 +3469,9 @@ impl<'a> Engine<'a> {
         // Paths that differ only in what they left behind are of one shape once that is gone: each loads the
         // literals any of them loaded (a literal's object is the same whenever it is first loaded), and keeps only
         // the objects its state still reaches, numbered in the order the state reaches them ([`collect`]).
-        // Heaps of two shapes are merged only once the paths are many ([`Engine::eager`]).
-        let heaps = self.eager();
+        // Heaps of two shapes are merged only once the paths are many ([`Engine::eager`]), or before a loop's
+        // invariant is looked for, where each path left alone is a whole search of its own.
+        let heaps = self.eager() || group.iter().any(|p| p.due.is_some());
         if group.len() > 1 {
             let literals: std::collections::BTreeSet<Literal> = group.iter().flat_map(|p| p.literals.keys().cloned()).collect();
             for path in &mut group {
@@ -3016,6 +3485,7 @@ impl<'a> Engine<'a> {
                         Literal::Locale(_) => locale::LOCALE,
                         Literal::Level(_) => runtime::LEVEL,
                         Literal::Thread => "java/lang/Thread",
+                        Literal::Runtime => runtime::RUNTIME,
                         Literal::EmptyMap => runtime::EMPTY_MAP,
                         Literal::CollectionsEmptyList => throwables::EMPTY_LIST,
                         Literal::CollectionsEmptySet => "java/util/Collections$EmptySet",
@@ -3028,8 +3498,14 @@ impl<'a> Engine<'a> {
                         Literal::RawMemory => byte_views::RAW,
                         Literal::AsciiBoxes => "[Ljava/lang/Character;",
                         Literal::LineSeparator => STRING,
+                        Literal::IgnoringCase => strings::IGNORING_CASE,
                         Literal::Truth(_) => runtime::BOOLEAN,
                         Literal::CachedIntegral(class, _) => class,
+                        Literal::SmallInteger(_) => runtime::BIG_INTEGER,
+                        Literal::SmallMagnitude(_) => "[I",
+                        Literal::SmallIntegers(_) => "[Ljava/math/BigInteger;",
+                        Literal::Unsafe => "jdk/internal/misc/Unsafe",
+                        Literal::LookupOf(_) => "java/lang/invoke/MethodHandles$Lookup",
                     };
                     self.literal(path, literal.clone(), class);
                 }
@@ -3037,6 +3513,7 @@ impl<'a> Engine<'a> {
                     collect(path);
                 }
             }
+            self.write_defaults(&mut group);
             self.initialise_alike(&mut group);
             if self.b.has_positions() {
                 group.sort_by_cached_key(|path| self.constants(path));
@@ -3070,6 +3547,86 @@ impl<'a> Engine<'a> {
             self.merges += 1;
         }
         merged
+    }
+
+    /// Whether what `object` has nothing of under `key` is Java's default: every write to it is among its fields, and
+    /// the key is that of a field a class declares.
+    fn holds_default(&self, object: &Obj, key: &str) -> bool {
+        self.written_whole(object) && self.declares(&object.class, key)
+    }
+
+    /// Whether every write to `object` since it was made is among its fields: one this run made with `new`, of a class
+    /// whose methods it runs. Of an input, an object the JDK returned or one that was there before, a missing field is
+    /// a value not known.
+    fn written_whole(&self, object: &Obj) -> bool {
+        object.bytecode_new && !object.given && !object.before && !object.assumed && !object.unknown
+            && (self.cp.is_application(&object.class) || self.cp.state_image_class(&object.class).is_some())
+    }
+
+    /// Whether `key` is that of a field which an object of `class` has and a class whose methods this run runs
+    /// declares. What the engine keeps among the fields for itself is no such field. Where the binding of a
+    /// `ThreadLocal`, the list of an exception's suppressed ones or an identity hash is missing, nothing has asked for
+    /// it yet, and the first to ask gets `initialValue()`, an empty list or any number: never null or zero because it
+    /// was missing.
+    fn declares(&self, class: &str, key: &str) -> bool {
+        self.declared(class, key).is_some()
+    }
+
+    /// The descriptor of the field `key` that an object of `class` has and a class whose methods this run runs declares.
+    fn declared(&self, class: &str, key: &str) -> Option<String> {
+        let mut above = Some(class.to_string());
+        while let Some(c) = above {
+            let run = if self.cp.is_application(&c) { self.cp.application(&c).ok().flatten() } else { self.cp.checker_class(&c) };
+            if let Some(field) = run.and_then(|cf| cf.fields.iter().find(|f| !f.is_static() && self.cp.field_key(class, &c, &f.name) == key).map(|f| f.descriptor.clone())) {
+                return Some(field);
+            }
+            above = self.cp.load(&c).ok().flatten().and_then(|loaded| loaded.class.super_class.clone());
+        }
+        None
+    }
+
+    /// Writes out, on each path of a join point, the default that a field holds there where another path wrote the
+    /// same object's field and this one has not yet: the object is then of one shape on both, and stays one object.
+    /// A counter no constructor sets is written first on the paths that count. What else is kept of an object is no
+    /// field ([`Engine::declares`]), and the paths that differ in it keep two objects.
+    fn write_defaults(&self, group: &mut [Path]) {
+        let mut first: HashMap<u64, (usize, usize)> = HashMap::new();
+        let mut uneven: BTreeMap<u64, BTreeMap<String, Val>> = BTreeMap::new();
+        for (p, path) in group.iter().enumerate() {
+            for (o, object) in path.objects.iter().enumerate() {
+                let &mut (q, n) = first.entry(object.made).or_insert((p, o));
+                if !object.fields.keys().eq(group[q].objects[n].fields.keys()) && self.written_whole(object) {
+                    uneven.entry(object.made).or_default();
+                }
+            }
+        }
+        if uneven.is_empty() {
+            return;
+        }
+        let mut declared: HashMap<(&str, &str), bool> = HashMap::new();
+        for object in group.iter().flat_map(|path| &path.objects) {
+            let Some(defaults) = uneven.get_mut(&object.made) else { continue };
+            for (key, value) in &object.fields {
+                if defaults.contains_key(key) || !*declared.entry((&object.class, key)).or_insert_with(|| self.declares(&object.class, key)) {
+                    continue;
+                }
+                let default = match value {
+                    Val::I(bits) => Val::I(self.b.constant(0, bits.len())),
+                    Val::J(bits) => Val::J(self.b.constant(0, bits.len())),
+                    Val::R(_) | Val::C(_) => Val::R(None),
+                    Val::Unobserved(_) | Val::Handle(_) => continue,
+                };
+                defaults.insert(key.clone(), default);
+            }
+        }
+        for object in group.iter_mut().flat_map(|path| &mut path.objects) {
+            if !self.written_whole(object) {
+                continue;
+            }
+            for (key, default) in uneven.get(&object.made).into_iter().flatten() {
+                object.fields.entry(key.clone()).or_insert_with(|| default.clone());
+            }
+        }
     }
 
     /// Makes the paths of a join point alike in the classes whose initialization does nothing: a class with no
@@ -3212,6 +3769,12 @@ impl<'a> Engine<'a> {
             if o.unknown != q.unknown || o.content != q.content {
                 o.content = None;
             }
+            if o.unknown || q.unknown {
+                o.fill = match (o.filling(), q.filling()) {
+                    (Some(x), Some(y)) => Some(fills::either(takes_into, &x, &y)),
+                    _ => None,
+                };
+            }
             o.unknown |= q.unknown;
             let unknown = o.unknown;
             if let (Some(x), Some(y)) = (&mut o.array, &q.array) {
@@ -3256,6 +3819,15 @@ impl<'a> Engine<'a> {
                 *taken = (*taken).min(g.back_edges.get(head).copied().unwrap_or(0));
                 *taken > 0
             });
+            // A state that stands for the one path's later ones stands for the merged path's where the other's come of it too.
+            for (head, stood) in &mut f.stood {
+                let theirs = g.stood.get(head);
+                Rc::make_mut(stood).retain(|stands| theirs.is_some_and(|theirs| theirs.iter().any(|other| Rc::ptr_eq(stands, other))));
+            }
+            for (&head, &had) in &g.structures {
+                let count = f.structures.entry(head).or_insert(0);
+                *count = had.max(*count);
+            }
         }
         into.models.extend(other.models.iter().take(MOST_MODELS.saturating_sub(into.models.len())).cloned());
     }
@@ -3310,7 +3882,7 @@ impl<'a> Engine<'a> {
             }
             match MethodDescriptor::parse(descriptor).map(|d| d.ret) {
                 Ok(Type::Object(class)) => {
-                    let r = engine.alloc(path, &class);
+                    let r = engine.assumed(path, &class);
                     engine.push(path, Val::R(Some(r)));
                 }
                 Ok(Type::Void) => {}
@@ -3344,10 +3916,11 @@ impl<'a> Engine<'a> {
             }
             Sides::Undecided { model_takes_then: false } => {
                 let twin = self.split_undecided(path, c, false);
-                if let Some(mut twin) = self.settle(twin)? {
-                    if met(self, &mut twin)?.is_none() {
-                        self.pending.push(twin);
-                    }
+                if let Some(twin) = self.settle(twin)? {
+                    let mut continuing = std::mem::replace(path, twin);
+                    go_on(self, &mut continuing);
+                    self.pending.push(continuing);
+                    return met(self, path);
                 }
                 go_on(self, path);
                 Ok(None)
@@ -3388,9 +3961,11 @@ impl<'a> Engine<'a> {
                 // The throwing side cannot wait undecided: whether the exception leaves the harness is judged as
                 // it is thrown.
                 let twin = self.split_undecided(path, c, false);
-                if let Some(mut twin) = self.settle(twin)? {
-                    throw(self, &mut twin, exception)?;
-                    self.pending.push(twin);
+                if let Some(twin) = self.settle(twin)? {
+                    let mut continuing = std::mem::replace(path, twin);
+                    go_on(self, &mut continuing);
+                    self.pending.push(continuing);
+                    return throw(self, path, exception);
                 }
                 go_on(self, path);
                 Ok(None)
@@ -3525,8 +4100,10 @@ impl<'a> Engine<'a> {
                 }
                 let array = path.objects[o].array.as_ref().expect("an array");
                 check_kind(*kind, &array.element)?;
-                let width = cell_width(&array.element);
+                let (element, length) = (array.element.clone(), array.length.clone());
+                let width = cell_width(&element);
                 self.index_used(path, o, &index);
+                let array = path.objects[o].array.as_ref().expect("an array");
                 // Past a summarized loop a computed index into a large array is not followed ([`loops`]).
                 let constant = self.b.constant_value(&index);
                 let loose = path.objects[o].unknown || (path.loose && array.cells.len() > loops::LOOSE_CELLS && constant.is_none());
@@ -3540,9 +4117,9 @@ impl<'a> Engine<'a> {
                 } else {
                     self.b.select_cell(&array.cells, &index, width)
                 };
-                let value = self.b.extend_cell(&array.element, &value);
-                let value = if array.element.slots() == 2 { Val::J(value) } else { Val::I(value) };
-                let in_bounds = self.b.ult(&index, &array.length);
+                let value = self.b.extend_cell(&element, &value);
+                let value = if element.slots() == 2 { Val::J(value) } else { Val::I(value) };
+                let in_bounds = self.b.ult(&index, &length);
                 self.branch_throw(path, -in_bounds, "java/lang/ArrayIndexOutOfBoundsException", value)
             }
             Insn::ArrayStore(kind) => {
@@ -3583,6 +4160,7 @@ impl<'a> Engine<'a> {
                         // What the cells hold is named by what it was and this write ([`ties`]).
                         let before = engine.content(path, o);
                         path.objects[o].content = engine.written(before, &index, &stored);
+                        path.objects[o].fill = path.objects[o].fill.as_ref().map(|fill| fills::stored(fill, &index, &stored));
                         path.objects[o].unknown = true;
                         engine.advance(path);
                         return;
@@ -3605,8 +4183,8 @@ impl<'a> Engine<'a> {
                 let element = match kind {
                     ArrayKind::Int => Type::Int,
                     ArrayKind::Long => Type::Long,
-                    ArrayKind::Byte => Type::Byte,
                     ArrayKind::Boolean => Type::Boolean,
+                    ArrayKind::Byte => Type::Byte,
                     ArrayKind::Char => Type::Char,
                     ArrayKind::Short => Type::Short,
                     ArrayKind::Float => Type::Float,
@@ -3614,7 +4192,7 @@ impl<'a> Engine<'a> {
                     ArrayKind::Ref => return unsupported("arrays of references"),
                 };
                 let count = self.pop_int(path)?;
-                let cells = self.new_array_cells(path, &count)?;
+                let Some(cells) = self.number_cells(path, &count)? else { return self.new_large_array(path, element, count) };
                 let negative = self.b.negative(&count);
                 let width = cell_width(&element);
                 self.branch_throw_or(path, negative, "java/lang/NegativeArraySizeException", move |engine, path| {
@@ -3698,15 +4276,130 @@ impl<'a> Engine<'a> {
         })
     }
 
+    /// Split at the parameter bound unless one path already covers every length.
+    /// On the large side, keep the length and track writes over the initial zeros
+    /// with [`fills`]. A pair of versions keeps only the length. In either case
+    /// assume enough memory up to [`crate::interp::LONGEST_ARRAY`].
+    fn new_large_array(&mut self, path: &mut Path, element: Type, count: Bits) -> Step {
+        let class = Type::Array(Box::new(element)).descriptor();
+        self.push(path, Val::I(count.clone()));
+        if self.any_length {
+            return self.of_any_size(path, &count, &class, Self::make_large_array);
+        }
+        let most = self.b.constant(i64::from(self.max_array_length), 32);
+        let large = self.b.slt(&most, &count);
+        self.branch_exception_or(path, large, &class, Self::make_large_array, |_, path| path.resumed = true)
+    }
+
+    /// Makes an array of `count` elements, or throws where that is negative. The operands are on the stack.
+    fn of_any_size(&mut self, path: &mut Path, count: &Bits, class: &str, make: fn(&mut Self, &mut Path, &str) -> Step) -> Step {
+        let negative = self.b.negative(count);
+        if negative != FALSE && !path.cond.contains(&-negative) {
+            return self.branch_throw_or(path, negative, "java/lang/NegativeArraySizeException", |_, path| path.resumed = true);
+        }
+        make(self, path, class)
+    }
+
+    /// A large `Arrays.copyOf` keeps the shorter prefix over zeros when the source is tracked.
+    fn new_large_copy(&mut self, path: &mut Path, original: usize, length: &Bits, held: usize) -> Step {
+        let class = path.objects[original].class.clone();
+        let make: fn(&mut Self, &mut Path, &str) -> Step = |engine, path, class| {
+            let length = engine.pop_int(path)?;
+            let Val::R(Some(original)) = engine.pop(path)? else { unreachable!("pushed above") };
+            let fill = path.objects[original].filling().map(|source| {
+                let (zero, had) = (engine.b.constant(0, 32), path.objects[original].array.as_ref().expect("an array").length.clone());
+                let shorter = engine.b.slt(&length, &had);
+                let n = engine.b.ite_bits(shorter, &length, &had);
+                fills::copied(&fills::zeros(), &zero, &n, &source, &zero)
+            });
+            engine.push(path, Val::I(length));
+            engine.make_large_array_of(path, class, fill)
+        };
+        // The call runs again on the side within the bound, its arguments back on the stack.
+        self.push(path, Val::R(Some(original)));
+        self.push(path, Val::I(length.clone()));
+        if self.any_length {
+            return self.of_any_size(path, length, &class, make);
+        }
+        let most = self.b.constant((held as i64 + 1).max(i64::from(self.max_array_length)), 32);
+        let large = self.b.slt(&most, length);
+        self.branch_exception_or(path, large, &class, make, |_, path| path.resumed = true)
+    }
+
+    /// `Arrays.copyOf` of an array of which the engine has no cells: the copy has them where its length is within the bound.
+    fn copy_of_large(&mut self, path: &mut Path, original: usize, length: &Bits) -> Step {
+        let Some(cells) = self.number_cells(path, length)? else { return self.new_large_copy(path, original, length, 0) };
+        let (element, had) = { let a = path.objects[original].array.as_ref().expect("an array"); (a.element.clone(), a.length.clone()) };
+        let (fill, width) = (path.objects[original].filling().expect("its caller asked"), cell_width(&element));
+        let zero = self.b.constant(0, width);
+        let copied = (0..cells).map(|i| {
+            let here = self.b.constant(i as i64, 32);
+            let inside = self.b.slt(&here, &had);
+            let value = self.filled_at(path, &fill, &here, width);
+            self.b.ite_bits(inside, &value, &zero)
+        }).collect();
+        let (negative, length, class) = (self.b.negative(length), length.clone(), path.objects[original].class.clone());
+        self.branch_throw_or(path, negative, "java/lang/NegativeArraySizeException", move |engine, path| {
+            path.objects.push(Obj { array: Some(Array { element, length, cells: copied, refs: Vec::new() }), ..Obj::new(&class) });
+            let o = path.objects.len() - 1;
+            engine.push(path, Val::R(Some(o)));
+            engine.advance(path);
+        })
+    }
+
+    /// The array of the length on the stack, or the error of a length that no JVM gives an array.
+    fn make_large_array(&mut self, path: &mut Path, class: &str) -> Step {
+        self.make_large_array_of(path, class, Some(fills::zeros()))
+    }
+
+    fn make_large_array_of(&mut self, path: &mut Path, class: &str, fill: Option<fills::Fill>) -> Step {
+        let length = self.pop_int(path)?;
+        let refused = self.b.slt(&self.b.constant(i64::from(crate::interp::LONGEST_ARRAY), 32), &length);
+        let class = class.to_string();
+        self.branch_exception_or(path, refused, "java/lang/OutOfMemoryError", Self::throw_class_only, move |engine, path| engine.hold_large_array(path, &class, length, fill))
+    }
+
+    fn hold_large_array(&mut self, path: &mut Path, class: &str, length: Bits, fill: Option<fills::Fill>) {
+        let Ok(Type::Array(element)) = Type::parse(class) else { unreachable!("an array's class") };
+        let top = path.frames.last().expect("a frame");
+        self.large_arrays.insert(format!("{}.{}", top.class.name.replace('/', "."), top.method));
+        self.assumed.insert("the JVM has the memory for every array of up to 2147483645 elements that is asked for".into());
+        path.loose = true;
+        path.objects.push(Obj { array: Some(Array { element: *element, length, cells: Vec::new(), refs: Vec::new() }), unknown: true, fill: fill.filter(|_| self.previous.is_none()), ..Obj::new(class) });
+        self.push(path, Val::R(Some(path.objects.len() - 1)));
+        self.advance(path);
+    }
+
+    /// [`Engine::array_cells`], for an array the engine makes every cell of.
+    fn new_array_cells(&mut self, path: &Path, count: &Bits) -> Result<usize, Stop> {
+        self.array_cells(path, count)?.ok_or_else(|| {
+            let top = path.frames.last().expect("a frame");
+            let size = self.b.constant_value(count).map_or("computed size".into(), |n| format!("{n} elements"));
+            Stop::Unsupported(format!("an array of {size} beyond the checked local allocation limit (in {}.{})", top.class.name.replace('/', "."), top.method))
+        })
+    }
+
+    /// [`Engine::array_cells`], for an array of numbers, which can do without ([`fills`]). Where the caller's arrays may have any
+    /// length, one of a computed length does so as soon as it may be longer than the bound: each cell copied from such an array
+    /// would be one more place of it to compare with every other.
+    fn number_cells(&mut self, path: &Path, count: &Bits) -> Result<Option<usize>, Stop> {
+        if !self.any_length || self.b.constant_value(count).is_some() {
+            return self.array_cells(path, count);
+        }
+        let mut longer = path.cond.clone();
+        longer.push(self.b.slt(&self.b.constant(i64::from(self.max_array_length), 32), count));
+        Ok(if self.solve(&longer)? { None } else { Some(self.max_array_length as usize) })
+    }
+
     /// How many cells a new array of `count` elements has: its size when that is a constant (none when it is
     /// negative, which throws), and otherwise the bound, once the solver shows the size is within it on the path;
     /// or the cells of the largest array the path holds. For a larger local allocation, find its maximum
-    /// by SAT under the actual path condition, up to the same ceiling as a constant allocation.
-    fn new_array_cells(&mut self, path: &Path, count: &Bits) -> Result<usize, Stop> {
-        Ok(match self.b.constant_value(count) {
+    /// by SAT under the actual path condition, up to the same ceiling as a constant allocation: `None` past that.
+    fn array_cells(&mut self, path: &Path, count: &Bits) -> Result<Option<usize>, Stop> {
+        Ok(Some(match self.b.constant_value(count) {
             Some(n) if n < 0 => 0,
             Some(n) if n <= 1 << 16 => n as usize,
-            Some(n) => return unsupported(format!("an array of {n} elements")),
+            Some(_) => return Ok(None),
             None => {
                 // A computed size: within the bound, as a copy of a parameter is; within one more, as a table over
                 // the positions of a bounded String is (`new boolean[s.length() + 1]`) and the parts a String splits
@@ -3741,8 +4434,7 @@ impl<'a> Engine<'a> {
                             engine.solve(&conditions)
                         };
                         if low >= high || exceeds(self, high)? {
-                            let top = path.frames.last().expect("a frame");
-                            return unsupported(format!("an array of computed size beyond the checked local allocation limit (in {}.{})", top.class.name.replace('/', "."), top.method));
+                            return Ok(None);
                         }
                         while high - low > 1 {
                             let mid = low + (high - low)/2;
@@ -3752,7 +4444,7 @@ impl<'a> Engine<'a> {
                     }
                 }
             }
-        })
+        }))
     }
 
     /// Makes the index of an `aastore` (`depth` 1, under the value) a constant, when it is not one and the array
@@ -4086,13 +4778,25 @@ impl<'a> Engine<'a> {
             frame.back_edges.retain(|&head, _| head <= target || head > from);
             frame.symbolic_heads.retain(|&head| head <= target || head > from);
             frame.extended_heads.retain(|&head| head <= target || head > from);
-            frame.summarized.retain(|&head| head <= target || head > from);
+            frame.summarized.retain(|&head, _| head <= target || head > from);
+            frame.structures.retain(|&head, _| head <= target || head > from);
+            frame.stood.retain(|&head, _| head <= target || head > from);
             // Back at the head of a loop an invariant covers: the head's state stands for this one.
-            if frame.summarized.contains(&target) {
+            if frame.summarized.get(&target) == Some(&true) {
                 return Ok(Some(End::Back(target, None)));
+            }
+            if frame.stood.contains_key(&target) {
+                return self.back_at(path, target, from);
             }
             let count = frame.back_edges.entry(target).or_insert(0);
             *count += 1;
+            if self.guided.is_some() {
+                if *count > loops::INNER_TURNS {
+                    return Ok(Some(End::Unwound("a loop goes round too often to follow it".into())));
+                }
+                frame.at = to;
+                return Ok(None);
+            }
             let before = frame.conditions.insert(target, path.cond.len());
             if *count > self.unwind {
                 // With small parameters as constants, a loop that goes round without a new condition is followed to its end.
@@ -4104,7 +4808,7 @@ impl<'a> Engine<'a> {
                     }
                 }
                 if frame.in_initializer && !frame.symbolic_heads.contains(&target)
-                    && !path.loose && path.probing.is_none() && self.indexed.is_none()
+                    && self.indexed.is_none()
                 {
                     if *count > loops::INITIALIZER_EDGES {
                         return self.initializer_limit(path, target, from);
@@ -4113,8 +4817,11 @@ impl<'a> Engine<'a> {
                     frame.at = to;
                     return Ok(None);
                 }
-                // Past the bound: an invariant of the further iterations, or the loop is left unwound ([`loops`]).
-                return self.summarize(path, target, from);
+                // Past the bound a loop that its code says goes round a few more times is followed to its end. Any other gets
+                // an invariant of the further iterations, or is left unwound ([`loops`]).
+                if !self.ends_soon(path, target, from)? {
+                    return self.summarize(path, target, from);
+                }
             }
         }
         path.frames.last_mut().expect("a frame").at = to;
@@ -4248,6 +4955,35 @@ impl<'a> Engine<'a> {
         }
     }
 
+    /// What is left of the run once an input that breaks the claim is at hand: as much work again as it took to find, for a
+    /// smaller one or one that needs nothing of the JVM.
+    fn bound_the_rest(&mut self, started: Instant) {
+        if self.b.set_work_limit(None) {
+            let (paths, work) = (self.paths, self.b.work());
+            self.witness_budget = Some((paths + paths.max(WITNESS_PATHS), work + work.max(PROBE_CONFLICTS)));
+        } else {
+            // A solver with no conflict limit is given as long again as the first took, at least a second.
+            self.deadline = self.deadline.min(Instant::now() + started.elapsed().max(Duration::from_secs(1)));
+        }
+    }
+
+    /// The path condition `cond` breaks the claim, on a JVM that chose for `why` as the path says. Where that is an assertion
+    /// setting, keeps an input that breaks it with every assertion off, as a JVM has them unless it is told otherwise, and
+    /// says whether this is the first: a run on a JVM decides about it, and the checker gives no verdict of its own. The
+    /// other things a JVM chooses (a hash, the clock) are none that a second run would repeat.
+    fn await_jvm(&mut self, cond: &[Lit], why: &str) -> Result<bool, Stop> {
+        if why != runtime::ASSERTIONS || self.awaiting.is_some() {
+            return Ok(false);
+        }
+        let mut off = cond.to_vec();
+        off.extend(self.assertions.iter().map(|flag| -flag));
+        if !self.solve(&off)? {
+            return Ok(false);
+        }
+        self.awaiting = Some(self.staged_input(&off)?.1);
+        Ok(true)
+    }
+
     /// Hold the initial input graph fixed, including row lengths, contents and aliases.
     /// Only input-derived literals appear here, and the greatest number of the Integer cache: a JVM keeps the boxes up to
     /// 127 unless it is told to keep more, so an input that fails there is a counterexample. Class assertion settings and
@@ -4265,6 +5001,7 @@ impl<'a> Engine<'a> {
             fixed.extend_from_slice(length);
             fixed.extend(cells.iter().flatten().copied());
         }
+        for (_, _, length, _) in &self.texts { fixed.extend_from_slice(length); }
         for (_, length, strings) in &self.string_arrays {
             fixed.extend_from_slice(length);
             for (null, units, cells) in strings {
@@ -4280,6 +5017,7 @@ impl<'a> Engine<'a> {
         for literal in &mut fixed {
             if !self.b.value(*literal) { *literal = -*literal; }
         }
+        for name in self.texts.iter().map(|(_, _, _, fill)| fill.name()).collect::<Vec<_>>() { fixed.extend(self.b.holding(name)); }
         let here = self.b.all(cond);
         *covered = self.b.or(*covered, here);
         fixed.push(-*covered);
@@ -4320,7 +5058,7 @@ impl<'a> Engine<'a> {
             return self.invoke_static(path, &class.name, &factory);
         }
         let insn = frame.code.insns[frame.at].clone();
-        if !self.observed.is_empty() {
+        if !self.observed.is_empty() || self.default_charset.is_some() {
             if let Some(reason) = frame.stack.iter().find_map(|v| match v { Val::Unobserved(s) => Some(s.clone()), _ => None }) {
                 if let Some(step) = self.transport_unobserved(path, &class, &insn, &reason) { return step; }
             }
@@ -4516,7 +5254,7 @@ impl<'a> Engine<'a> {
                     }
                     (Kind::Int, Narrow::Byte) => {
                         let x = self.pop_int(path)?;
-                        let t = self.b.trunc(&x, 8);
+                        let t = self.b.cast(&x, 8);
                         Val::I(self.b.sext(&t, 32))
                     }
                     (Kind::Int, Narrow::Char) => {
@@ -4547,6 +5285,8 @@ impl<'a> Engine<'a> {
                 // The branch on what it leaves is one comparison of the longs.
                 let frame = path.frames.last().expect("a frame");
                 if let Some(&Insn::If(cond, target)) = frame.code.insns.get(frame.at + 1) {
+                    // proof-03: what a loop tests is noted for the search of its invariant.
+                    self.tested(&x, &y);
                     let c = if !equal { self.compare_on(path, cond, &x, &y) } else if matches!(cond, Cond::Eq | Cond::Le | Cond::Ge) { TRUE } else { FALSE };
                     self.advance(path);
                     return self.conditional(path, c, target);
@@ -4569,12 +5309,14 @@ impl<'a> Engine<'a> {
             Insn::If(cond, target) => {
                 let x = self.pop_int(path)?;
                 let zero = self.b.constant(0, 32);
+                self.tested(&x, &zero);
                 let c = self.compare_on(path, cond, &x, &zero);
                 return self.conditional(path, c, target);
             }
             Insn::IfICmp(cond, target) => {
                 let y = self.pop_int(path)?;
                 let x = self.pop_int(path)?;
+                self.tested(&x, &y);
                 let c = self.compare_on(path, cond, &x, &y);
                 return self.conditional(path, c, target);
             }
@@ -4650,6 +5392,15 @@ impl<'a> Engine<'a> {
                     return Ok(None);
                 }
                 let frame = path.frames.last().expect("a frame");
+                // `in == System.in`: a stream may read its source in another way where that is the terminal. No reference of a run
+                // is that object, since a read of the field for any other use is refused. That it is none is as the JVM starts.
+                if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/lang/System", "in", "Ljava/io/InputStream;")
+                    && matches!(frame.code.insns.get(frame.at + 1), Some(Insn::IfACmp(..))) {
+                    let input = self.alloc(path, "java/io/InputStream");
+                    self.push(path, Val::R(Some(input)));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 if self.cp.properties_store_fence(&class, &member, frame.code.insns.get(frame.at + 1)) {
                     path.frames.last_mut().expect("a frame").at += 2;
                     return Ok(None);
@@ -4695,6 +5446,12 @@ impl<'a> Engine<'a> {
                         return Ok(None);
                     }
                 }
+                if let Some((constant, ty)) = runtime::integer_constant(&declaring, &member.name, &member.descriptor).filter(|_| !self.is_observed(&declaring) && self.cp.small_integers()) {
+                    let object = self.literal(path, constant, ty);
+                    self.push(path, Val::R(Some(object)));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 if (declaring.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/lang/ref/SoftReference", "clock", "J")
                     && class.name == declaring && path.frames.last().is_some_and(|f| matches!(f.method.as_str(), "<init>" | "get")) {
                     self.reads(path, || "reads the GC soft-reference clock".into())?;
@@ -4721,6 +5478,12 @@ impl<'a> Engine<'a> {
                     }).clone();
                     path.unbound_platform_value = Some(reason);
                     self.push(path, value);
+                    self.advance(path);
+                    return Ok(None);
+                }
+                if (declaring.as_str(), member.name.as_str(), member.descriptor.as_str()) == (STRING, "CASE_INSENSITIVE_ORDER", "Ljava/util/Comparator;") {
+                    let order = self.literal(path, Literal::IgnoringCase, strings::IGNORING_CASE);
+                    self.push(path, Val::R(Some(order)));
                     self.advance(path);
                     return Ok(None);
                 }
@@ -5712,7 +6475,7 @@ impl<'a> Engine<'a> {
                 path.objects[o].fields.insert("value".into(), Val::I(self.b.constant(i64::from(*truth), 32)));
                 o
             }
-            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::RawMemory | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder => self.alloc(path, class),
+            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::RawMemory | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder | Literal::Unsafe | Literal::LookupOf(_) | Literal::Runtime | Literal::IgnoringCase => self.alloc(path, class),
             Literal::LineSeparator => {
                 let o = self.alloc(path, STRING);
                 path.objects[o].limit = Some(runtime::LINE_SEPARATOR.into());
@@ -5729,6 +6492,28 @@ impl<'a> Engine<'a> {
                 let value = i64::from(*n);
                 let word = if class == "java/lang/Long" { Val::J(self.b.constant(value, 64)) } else { Val::I(self.b.constant(value, 32)) };
                 path.objects[o].fields.insert("value".into(), word);
+                o
+            }
+            Literal::SmallMagnitude(n) => {
+                let o = self.alloc(path, class);
+                let cells: Vec<Bits> = if *n == 0 { Vec::new() } else { vec![self.b.constant(i64::from(*n), 32)] };
+                path.objects[o].array = Some(Array { element: Type::Int, length: self.b.constant(cells.len() as i64, 32), cells, refs: Vec::new() });
+                o
+            }
+            Literal::SmallInteger(n) => {
+                let magnitude = self.literal(path, Literal::SmallMagnitude(n.unsigned_abs()), "[I");
+                let o = self.alloc(path, class);
+                let number = |n: i32| Val::I(self.b.constant(i64::from(n), 32));
+                // The four it computes when first asked are not computed yet, or are what computing them gives.
+                let fields = [("signum", number(n.signum())), ("mag", Val::R(Some(magnitude))), ("bitCountPlusOne", number(0)), ("bitLengthPlusOne", number(0)), ("lowestSetBitPlusTwo", number(0)), ("firstNonzeroIntNumPlusTwo", number(0))];
+                path.objects[o].fields.extend(fields.map(|(name, value)| (name.to_string(), value)));
+                o
+            }
+            Literal::SmallIntegers(positive) => {
+                let sign = if *positive { 1 } else { -1 };
+                let refs = std::iter::once(Val::R(None)).chain((1..=runtime::SMALL_INTEGERS).map(|n| Val::R(Some(self.literal(path, Literal::SmallInteger(sign * n), runtime::BIG_INTEGER))))).collect();
+                let o = self.alloc(path, class);
+                path.objects[o].array = Some(Array { element: Type::object(runtime::BIG_INTEGER), length: self.b.constant(i64::from(runtime::SMALL_INTEGERS) + 1, 32), cells: Vec::new(), refs });
                 o
             }
             Literal::AsciiBoxes => {
@@ -5864,11 +6649,15 @@ impl<'a> Engine<'a> {
     fn invoke_static(&mut self, path: &mut Path, caller: &str, member: &crate::classfile::MemberRef) -> Step {
         if let Some(step) = self.boundary(path, caller, member, None) { return step; }
         self.one_box_for_several(path, member, true);
+        if let Some(step) = self.field_handle_factory(path, caller, member) { return step; }
+        if let Some(step) = self.clock_instant(path, member) { return step; }
+        if let Some(step) = self.platform_memory(path, member, None) { return step; }
+        if let Some(step) = self.default_charset(path, member) { return step; }
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
         }
-        if let Some(provider) = self.cp.data_input_access(caller, &path.frames.last().expect("a frame").method, member) {
+        if let Some(provider) = self.cp.data_stream_access(caller, &path.frames.last().expect("a frame").method, member) {
             let access = self.literal(path, Literal::JavaLangAccess(provider.clone()), &provider);
             self.push(path, Val::R(Some(access)));
             self.advance(path);
@@ -5886,12 +6675,11 @@ impl<'a> Engine<'a> {
             && !self.cp.runs_model(caller) && self.cp.known_concurrent_table() {
             let stack = &path.frames.last().expect("a frame").stack;
             if let [.., Val::R(Some(o)), Val::I(index), Val::R(update)] = stack.as_slice() {
-                let target = &path.objects[*o];
+                let (o, index) = (*o, index.clone());
                 let node = "java/util/concurrent/ConcurrentHashMap$Node";
-                if target.class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;"
+                if path.objects[o].class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;"
                     && update.is_none_or(|r| self.cp.is_subtype(&path.objects[r].class, node))
-                    && target.as_array().is_some_and(|a| matches!(
-                        (self.b.constant_value(index), self.b.constant_value(&a.length)), (Some(i), Some(n)) if i >= 0 && i < n)) {
+                    && self.table_index(path, o, &index)? {
                     return self.array_insn(path, &Insn::ArrayStore(ArrayKind::Ref));
                 }
             }
@@ -5900,15 +6688,12 @@ impl<'a> Engine<'a> {
         if self.cp.concurrent_table_read(&member.owner, &member.name, &member.descriptor) {
             let stack = &path.frames.last().expect("a frame").stack;
             if let [.., Val::R(Some(o)), Val::I(index)] = stack.as_slice() {
-                if path.objects[*o].class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;" {
-                    if let Some(a) = path.objects[*o].as_array() {
-                        if matches!((self.b.constant_value(index), self.b.constant_value(&a.length)), (Some(i), Some(n)) if i >= 0 && i < n) {
-                            return self.array_insn(path, &Insn::ArrayLoad(ArrayKind::Ref));
-                        }
-                    }
+                let (o, index) = (*o, index.clone());
+                if path.objects[o].class == "[Ljava/util/concurrent/ConcurrentHashMap$Node;" && self.table_index(path, o, &index)? {
+                    return self.array_insn(path, &Insn::ArrayLoad(ArrayKind::Ref));
                 }
             }
-            return unsupported("ConcurrentHashMap.tabAt requires a known in-bounds index on a Node array");
+            return unsupported("ConcurrentHashMap.tabAt requires an in-bounds index on a Node array");
         }
         let descriptor = MethodDescriptor::parse(&member.descriptor).map_err(|e| Stop::Unsupported(e.to_string()))?;
         if caller == "jdk/internal/util/Preconditions" && member.owner == caller && member.name == "outOfBoundsCheckIndex"
@@ -6193,7 +6978,8 @@ impl<'a> Engine<'a> {
         match treatment {
             JdkCall::Exact => self.call_jdk_static(path, &member.owner, &member.name, &member.descriptor, &descriptor, args),
             JdkCall::Refused => unsupported(format!("{}.{}{}", member.owner.replace('/', "."), member.name, member.descriptor)),
-            JdkCall::Gap(kind) => match self.format_string(path, member, &args) {
+            // proof-03's rule for the same call did not apply where purity or a frame is checked: neither does this one.
+            JdkCall::Gap(kind) => match if self.pure.is_none() && self.frame.is_none() { self.format_string(path, member, &args) } else { None } {
                 Some(step) => step,
                 None => Ok(self.meet(path, kind, &member.owner, &member.name, &member.descriptor)),
             },
@@ -6276,16 +7062,30 @@ impl<'a> Engine<'a> {
             .is_some_and(|c| self.cp.is_subtype("java/lang/Integer", c));
         // Each reference argument is known before the call is made of it: its cast below reads its class, and
         // the method called may need it known, which it could no longer ask of this instruction once the
-        // receiver is gone from the stack (a split runs the instruction again).
-        for depth in 0..called.params.len() {
+        // receiver is gone from the stack (a split runs the instruction again). A method of the application takes one of
+        // several objects as it is, where each of them passes the casts: a boxed number that no one reads is one path, not
+        // one for each value the box may have.
+        let whichever = kind == 6 && self.cp.is_application(&target.owner);
+        let arguments = path.frames.last().expect("a frame").stack[receiver_at + 1..].to_vec();
+        let types: Vec<(&Type, &Type)> = lambda.instantiated.params.iter().zip(&takes.params[lambda.captured..]).collect();
+        let passes: Vec<bool> = arguments.iter().zip(&types).map(|(v, (from, to))| {
+            whichever && from.is_reference() && to.is_reference() && v.options().is_some_and(|options| options.iter().filter_map(|(_, t)| *t).all(|o| {
+                let object = &path.objects[o];
+                !object.assumed && object.is_instance(self.cp, &class_of(from)) && object.is_instance(self.cp, &class_of(to))
+            }))
+        }).collect();
+        for (depth, _) in passes.iter().rev().enumerate().filter(|(_, passes)| !**passes) {
             if let Some(step) = self.concrete_ref(path, depth) {
                 return step;
             }
         }
-        let arguments = path.frames.last().expect("a frame").stack[receiver_at + 1..].to_vec();
         let mut adapted = Vec::with_capacity(arguments.len());
-        for ((v, src), dst) in arguments.into_iter().zip(&lambda.instantiated.params).zip(&takes.params[lambda.captured..]) {
-            match self.adapt_lambda_value(path, v, src, dst) {
+        for ((v, (from, to)), passes) in arguments.into_iter().zip(types).zip(passes) {
+            if passes {
+                adapted.push(v);
+                continue;
+            }
+            match self.adapt_lambda_value(path, v, from, to) {
                 Ok(v) => adapted.push(v), Err(step) => return step,
             }
         }
@@ -6330,6 +7130,50 @@ impl<'a> Engine<'a> {
         }
     }
 
+    /// A call without arguments on a reference to one of several objects ([`Choice`]) that all run the same method, one
+    /// that does nothing but return a field of its receiver: the field of whichever object it is, as a `getfield` on
+    /// the reference gives it. A path per object would leave each with another object in the field the reference came
+    /// from, which is as many states at a loop's head as a boxed number has values there. `None` where the call may be
+    /// more than its bytecode (a contract, a scope, a pair of versions, a method proved for its callers).
+    fn getter_of_any(&mut self, path: &mut Path, special: bool, member: &crate::classfile::MemberRef, descriptor: &MethodDescriptor) -> Option<Step> {
+        let plain = !special && descriptor.params.is_empty() && !self.scope.active() && self.previous.is_none() && self.pure.is_none() && self.frame.is_none();
+        if !plain || self.effects.iter().any(|e| e.name == member.name) || self.stand_ins.iter().any(|s| s.name == member.name) || self.contracts.keys().any(|gap| gap.name == member.name) {
+            return None;
+        }
+        let Some(Val::C(choice)) = path.frames.last()?.stack.last().cloned() else { return None };
+        let mut run: Option<(Rc<ClassFile>, crate::classfile::Method)> = None;
+        for o in choice.0.iter().filter_map(|(_, t)| *t) {
+            let object = &path.objects[o];
+            if object.assumed || object.unknown || object.lambda.is_some() || object.regex.is_some() || object.is_array() {
+                return None;
+            }
+            let (cf, method) = if runtime::boxes(&object.class) {
+                self.cp.numeric_image_method(&object.class, &member.name, &member.descriptor).filter(|_| object.fields.contains_key("value"))?
+            } else {
+                self.cp.checker_method(&object.class, &member.name, &member.descriptor).filter(|(cf, _)| self.cp.is_application(&cf.name))?
+            };
+            if run.as_ref().is_some_and(|(other, _)| other.name != cf.name) {
+                return None;
+            }
+            run = Some((cf, method));
+        }
+        let (cf, method) = run?;
+        if method.is_static() || method.is_abstract() {
+            return None;
+        }
+        let code = self.code(&cf, &method.name, &method.descriptor).ok()?;
+        let [Insn::Load(Kind::Ref, 0), Insn::GetField(index), Insn::Return(Some(_))] = code.insns[..] else { return None };
+        let field = cf.pool.member(index).ok()?;
+        // A result narrower than the field would be cut by the return.
+        let reference = |descriptor: &str| descriptor.starts_with(['L', '[']);
+        let returned = member.descriptor.strip_prefix("()")?;
+        if returned != field.descriptor && !(reference(returned) && reference(&field.descriptor)) {
+            return None;
+        }
+        path.frames.last_mut()?.stack.pop();
+        Some(self.get_field(path, &choice, &field.owner, &field.name, &field.descriptor))
+    }
+
     /// An `invokespecial`, `invokevirtual` or `invokeinterface` of `member` from the class `caller`, the receiver
     /// and the arguments on the stack.
     fn invoke_instance(&mut self, path: &mut Path, caller: &str, special: bool, member: &crate::classfile::MemberRef) -> Step {
@@ -6337,6 +7181,9 @@ impl<'a> Engine<'a> {
         if !special { self.one_box_for_several(path, member, false); }
         // The receiver is dispatched on, so it is known first; so are the arguments of a call that is not
         // into the application, whose models and contracts take known references.
+        if let Some(step) = self.getter_of_any(path, special, member, &descriptor) {
+            return step;
+        }
         if let Some(step) = self.concrete_ref(path, descriptor.params.len()) {
             return step;
         }
@@ -6349,6 +7196,7 @@ impl<'a> Engine<'a> {
             return match handle {
                 ArrayHandle::ByteView(view) => self.byte_view_access(path, view, member, receiver_at, special),
                 ArrayHandle::ObjectElements => self.reference_array_access(path, member, &descriptor, receiver_at, special),
+                ArrayHandle::Field(handle) => self.field_handle_access(path, handle, member, &descriptor, receiver_at),
             };
         }
         // A lambda's object, called by its interface's method: the method it stands for runs ([`Lambda`]).
@@ -6433,12 +7281,16 @@ impl<'a> Engine<'a> {
             if path.objects[o].given {
                 self.reads(path, || "reads an array that was there before the call (clone)".into())?;
             }
-            let copy = Obj { array: path.objects[o].array.clone(), unknown: path.objects[o].unknown, content: path.objects[o].content, ..Obj::new(&path.objects[o].class) };
+            let copy = Obj { array: path.objects[o].array.clone(), unknown: path.objects[o].unknown, content: path.objects[o].content, fill: path.objects[o].fill.clone(), ..Obj::new(&path.objects[o].class) };
             path.objects.push(copy);
             let r = path.objects.len() - 1;
             self.push(path, Val::R(Some(r)));
             self.advance(path);
             return Ok(None);
+        }
+        // What `String.CASE_INSENSITIVE_ORDER` says of two Strings is what `compareToIgnoreCase` does.
+        if let (false, strings::IGNORING_CASE, "compare", [Val::R(one), Val::R(two)]) = (special, path.objects[o].class.as_str(), member.name.as_str(), args.as_slice()) {
+            return self.compare_ignoring_case(path, *one, *two);
         }
         // A String method the engine models on the content it holds, whichever type the call names: a
         // String's `equals` and `hashCode` are its own when a map calls them on a key it holds as an Object.
@@ -6459,6 +7311,8 @@ impl<'a> Engine<'a> {
             }
             if let Some(step) = self.object_hash(path, o, special, member) { return step; }
             if let Some(step) = self.fresh_thread_local(path, o, special, member, &args) { return step; }
+            if let Some(step) = self.field_handle_call(path, caller, o, member, &args) { return step; }
+            if let Some(step) = self.platform_memory(path, member, Some(o)) { return step; }
             // A hash collision between two Spring entry references reaches their
             // inherited Object.equals. An override still dispatches to its own body.
             if member.name == "equals" && member.descriptor == "(Ljava/lang/Object;)Z"
@@ -6476,8 +7330,9 @@ impl<'a> Engine<'a> {
                 && matches!(member.descriptor.as_str(), "([BLjava/nio/charset/Charset;)V" | "([BIILjava/nio/charset/Charset;)V") {
                 if let Some(step) = self.decode_bytes(path, o, &args) { return step; }
             }
-            if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) ==
-                ("jdk/internal/access/JavaLangAccess", "decodeASCII", "([BI[CII)I")
+            if matches!((member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()),
+                ("jdk/internal/access/JavaLangAccess", "decodeASCII" | "uncheckedDecodeASCII", "([BI[CII)I")
+                | ("jdk/internal/access/JavaLangAccess", "encodeASCII" | "uncheckedEncodeASCII", "([CI[BII)I"))
                 && matches!(path.statics.get(&("sun/nio/cs/UTF_8".into(), "JLA".into())), Some(Val::R(Some(r))) if *r == o) {
                 if let Some((cf, method)) = self.cp.find_method(&path.objects[o].class, &member.name, &member.descriptor) {
                     let mut full = vec![Val::R(Some(o))];
@@ -6548,8 +7403,10 @@ impl<'a> Engine<'a> {
                     return self.enter_method(path, &member.owner, cf, method, full);
                 }
             }
-            if ClassPath::heap_buffer_class(&path.objects[o].class)
-                && !path.objects[o].assumed && !path.objects[o].given && ClassPath::heap_buffer_owner(&member.owner) {
+            if (ClassPath::heap_buffer_class(&path.objects[o].class) || path.objects[o].class == "java/nio/StringCharBuffer")
+                && !path.objects[o].assumed && !path.objects[o].given
+                // A char buffer is a CharSequence, and is called as one by code that reads any.
+                && (ClassPath::heap_buffer_owner(&member.owner) || member.owner == "java/lang/CharSequence") {
                 let target = if special { member.owner.clone() } else {
                     self.cp.find_method(&path.objects[o].class, &member.name, &member.descriptor)
                         .map(|(cf, _)| cf.name.clone()).unwrap_or_default()
@@ -6612,7 +7469,7 @@ impl<'a> Engine<'a> {
             }
             // Only a box whose value was initialized by its constructor or the JVM cache.
             let wrapper = path.objects[o].class.as_str();
-            if !special && matches!(wrapper, "java/lang/Character" | "java/lang/Boolean" | "java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double") && path.objects[o].fields.contains_key("value")
+            if !special && runtime::boxes(wrapper) && path.objects[o].fields.contains_key("value")
                 && self.cp.numeric_image_method(wrapper, &member.name, &member.descriptor).is_some_and(|(_, m)| !m.is_static()) {
                 let wrapper = wrapper.to_owned();
                 let mut full = vec![Val::R(Some(o))];
@@ -6849,7 +7706,9 @@ impl<'a> Engine<'a> {
         if path.frames.len() == 1 && name != "<clinit>" {
             // The harness's guard is behind the path. The inputs it leaves are tried where they are few.
             let words: Vec<Bits> = self.params.iter().filter(|(_, t, _)| !matches!(t, Type::Float | Type::Double)).map(|(_, _, word)| word.clone()).collect();
-            let inputs = self.b.list(&path.cond, &words).filter(|_| words.len() == self.params.len() && self.arrays.is_empty() && self.string_arrays.is_empty() && self.object_arrays.is_empty());
+            let inputs = self.b.list(&path.cond, &words).filter(|_| words.len() == self.params.len() && self.arrays.is_empty() && self.string_arrays.is_empty() && self.object_arrays.is_empty()
+                // proof-03's texts of any length are inputs that no list of the parameters holds.
+                && self.texts.is_empty());
             if let Some(inputs) = inputs {
                 // No two paths take one input, so there are not too many of them to be kept apart.
                 self.merge_after = self.merge_after.max(self.paths + 2 * inputs as u64);
@@ -7085,12 +7944,53 @@ impl<'a> Engine<'a> {
         }
     }
 
-    /// A conditional jump to `target`, else fall through.
+    /// A choice the JVM made when it started (its byte order, whether assertions are on) kept as the value that code
+    /// stores by it: `if L; push x; goto M; L: push y; M: …`, as javac writes `$assertionsDisabled = !enabled` and
+    /// `NATIVE_ORDER = big ? BIG_ENDIAN : LITTLE_ENDIAN`. A path that split here would run everything after it twice, and
+    /// most code only stores the choice. Where some of it does depend on it, the path splits there.
+    fn keeps_platform_choice(&mut self, path: &mut Path, c: Lit, then: usize) -> bool {
+        let frame = path.frames.last().expect("a frame");
+        let (at, code, pool) = (frame.at, &frame.code, &frame.class.pool);
+        let Some([fallen, Insn::Goto(end), jumped]) = code.insns.get(at + 1..at + 4) else { return false };
+        if then != at + 3 || code.index.get(end) != Some(&(at + 4)) {
+            return false;
+        }
+        let by_the_jvm = |((owner, name), value): (&(String, String), &Val)| (owner == "<VM>" || name.starts_with("<VM.")) && matches!(value, Val::I(bits) if bits[0].abs() == c.abs());
+        if !path.statics.iter().any(by_the_jvm) {
+            return false;
+        }
+        let pushed = |insn: &Insn| match insn {
+            Insn::IConst(n) => Some(Val::I(self.b.constant(i64::from(*n), 32))),
+            // A field the path has written, of a class that is initialized, where nothing forbids reading it.
+            Insn::GetStatic(field) => {
+                let field = pool.member(*field).ok().filter(|m| matches!(path.classes.get(&m.owner), Some(ClassState::Done | ClassState::InProgress)))?;
+                self.check_static_field_read(path, &field.owner, &field.name, &field.descriptor).ok()?;
+                path.statics.get(&(field.owner.clone(), field.name.clone())).cloned()
+            }
+            _ => None,
+        };
+        let (Some(fallen), Some(jumped)) = (pushed(fallen), pushed(jumped)) else { return false };
+        let Some(value) = choose(&mut self.b, c, &jumped, &fallen) else { return false };
+        self.push(path, value);
+        path.frames.last_mut().expect("a frame").at = at + 4;
+        true
+    }
+
+    /// Run a branch's jump on that branch alone. In particular, a back edge can
+    /// finish an induction step while the fall-through still reaches an assertion.
+    /// next_path settles a deferred branch before jump uses any of its models.
+    fn queue_jump(&mut self, mut branch: Path, target: u32) {
+        branch.due = Some(Box::new(loops::Due::Jump(target)));
+        self.pending.push(branch);
+    }
+
     fn conditional(&mut self, path: &mut Path, c: Lit, target: u32) -> Step {
         let frame = path.frames.last().expect("a frame");
         let then = *frame.code.index.get(&target).ok_or_else(|| Stop::Unsupported(format!("jump to no instruction at pc {target}")))?;
-        let fall = frame.at + 1;
-        let backward = then <= frame.at;
+        let (fall, backward) = (frame.at + 1, then <= frame.at);
+        if self.keeps_platform_choice(path, c, then) {
+            return Ok(None);
+        }
         if backward {
             // Count the back edge on the side that takes it; `jump` does the counting once the side is chosen.
             match self.sides(path, c)? {
@@ -7116,18 +8016,8 @@ impl<'a> Engine<'a> {
                     return self.jump(path, target);
                 }
                 Sides::Undecided { model_takes_then: false } => {
-                    let mut twin = self.split_undecided(path, c, false);
-                    if let Some(end) = self.jump(&mut twin, target)? {
-                        // The twin hit the unwinding bound, which counts only if it is feasible.
-                        if !matches!(end, End::Infeasible) {
-                            if let Some(twin) = self.settle(twin)? {
-                                *path = twin;
-                                return Ok(Some(end));
-                            }
-                        }
-                    } else {
-                        self.pending.push(twin);
-                    }
+                    let twin = self.split_undecided(path, c, false);
+                    self.queue_jump(twin, target);
                     path.frames.last_mut().expect("a frame").at = fall;
                     return Ok(None);
                 }
@@ -7144,16 +8034,8 @@ impl<'a> Engine<'a> {
             let c = self.b.eq(&key, &k);
             match self.sides(path, c)? {
                 Sides::Both { then_models, else_models } => {
-                    let mut twin = self.split(path, c, then_models, else_models, true);
-                    if let Some(end) = self.jump(&mut twin, target)? {
-                        if !matches!(end, End::Infeasible) {
-                            // The twin hit the unwinding bound: report it as the path's own end.
-                            *path = twin;
-                            return Ok(Some(end));
-                        }
-                    } else {
-                        self.pending.push(twin);
-                    }
+                    let twin = self.split(path, c, then_models, else_models, true);
+                    self.queue_jump(twin, target);
                 }
                 Sides::Then => {
                     path.cond.push(c);
@@ -7168,17 +8050,8 @@ impl<'a> Engine<'a> {
                     return self.jump(path, target);
                 }
                 Sides::Undecided { model_takes_then: false } => {
-                    let mut twin = self.split_undecided(path, c, false);
-                    if let Some(end) = self.jump(&mut twin, target)? {
-                        if !matches!(end, End::Infeasible) {
-                            if let Some(twin) = self.settle(twin)? {
-                                *path = twin;
-                                return Ok(Some(end));
-                            }
-                        }
-                    } else {
-                        self.pending.push(twin);
-                    }
+                    let twin = self.split_undecided(path, c, false);
+                    self.queue_jump(twin, target);
                 }
             }
         }
@@ -7204,7 +8077,10 @@ impl<'a> Engine<'a> {
         let x = if width == 64 { self.pop_long(path)? } else { self.pop_int(path)? };
         let r = match op {
             ArithOp::Add => self.b.add(&x, &y),
-            ArithOp::Sub => self.b.sub(&x, &y),
+            ArithOp::Sub => {
+                self.subtracted(path, &x, &y);
+                self.b.sub(&x, &y)
+            }
             ArithOp::Mul => match self.multiplied_back(path, &x, &y)? {
                 Some(product) => product,
                 None => self.b.mul_lazy(&x, &y),
@@ -7446,14 +8322,35 @@ impl Blaster {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::classfile::flags;
     use crate::classfile::writer::{ClassWriter, CodeBuilder, MethodWriter};
 
     /// A path under these conditions, with nothing on it.
     fn path_on(cond: Vec<Lit>) -> Path {
-        Path { frames: Vec::new(), cond, models: Vec::new(), undecided: false, resumed: false, objects: Vec::new(), literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false }
+        Path { frames: Vec::new(), cond, models: Vec::new(), undecided: false, resumed: false, objects: Vec::new(), literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false, due: None }
+    }
+
+    // guards: esc-a609bd0c7ff8400290fd221788e8a302
+    #[test]
+    fn a_join_cannot_give_two_live_objects_one_loop_allocation_number() {
+        let key = Obj::new("java/lang/ThreadLocal");
+        let first = Path {
+            frames: Vec::new(), cond: Vec::new(), models: Vec::new(), undecided: false, resumed: false, objects: vec![key],
+            literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(),
+            statics: BTreeMap::from([(("Caller".into(), "key".into()), Val::R(Some(0)))]),
+            probing: None, due: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(),
+            ..path_on(Vec::new())
+        };
+        let mut second = first.clone();
+        assert_eq!(align(&first, &second), Some(vec![0]));
+        second.objects[0].fields.insert(thread_locals::BINDING.into(), Val::R(None));
+        assert!(align(&first, &second).is_none());
+        assert!(align(&second, &first).is_none());
+        // Different keys really are different allocations and can coexist.
+        second.objects[0].made = Obj::new("java/lang/ThreadLocal").made;
+        assert_eq!(align(&first, &second), Some(vec![1]));
     }
 
     /// A call's record names its result by the object's number ([`ties::Call`]), and a later call of the same code
@@ -7625,7 +8522,7 @@ mod tests {
 
     /// A harness-shaped class: `static void check(int a, int b)` whose body `build` writes, failing by throwing an
     /// `AssertionError` at the label `fail`.
-    pub(super) fn harness(descriptor: &str, build: impl FnOnce(&mut CodeBuilder, &mut ClassWriter, crate::classfile::writer::Label)) -> ClassPath {
+    pub(crate) fn harness(descriptor: &str, build: impl FnOnce(&mut CodeBuilder, &mut ClassWriter, crate::classfile::writer::Label)) -> ClassPath {
         let mut writer = ClassWriter::new("Check");
         writer.default_constructor();
         let mut code = CodeBuilder::new();
@@ -8104,6 +9001,11 @@ mod tests {
         assert_eq!(out.verdict, Verdict::Verified, "{:?}", out.problem);
         assert_eq!(out.loops, ["Check.check at pc 3"]);
         assert!(out.assumed.is_empty(), "i grows: the loop ends: {:?}", out.assumed);
+
+        // Where the question about all that may hold at its head together gets no answer, each is asked about by itself.
+        let apart = check(&cp, "Check", "check", &Options { unwind: 4, solver: sat::Brief::boxed, ..Options::default() }).unwrap();
+        assert_eq!((apart.verdict, &apart.loops), (Verdict::Verified, &out.loops), "{:?}", apart.problem);
+        assert!(apart.solves > out.solves, "{} calls, {} together", apart.solves, out.solves);
     }
 
     /// The one exhausted loop of a run of `check()` at `--unwind 4` with no invariant looked for: its trip count, the
@@ -8147,6 +9049,38 @@ mod tests {
         assert_eq!(out.exhausted[0].covering_unwind, Some(65));
         // Counting down by 3 from 100 while it is positive: 34 times.
         assert_eq!(exhausted_at_4(&counted(100, Cond::Le, 0, -3)).0, Some(34));
+        // for (int i = 0; i < 70L; i++) {}: an int counter widened against a long.
+        let cp = harness("()V", |code, writer, _| {
+            let limit = writer.pool.long(70);
+            let (top, done) = (code.label(), code.label());
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.op(0x85); // i2l
+            code.ldc2(limit);
+            code.op(0x94); // lcmp
+            code.if_zero(Cond::Ge, done);
+            code.iinc(1, 1);
+            code.goto(top);
+            code.bind(done);
+        });
+        assert_eq!(exhausted_at_4(&cp).0, Some(70));
+        // for (int i = 0; i < 40000; i++) {}: a limit too large for the instruction.
+        let cp = harness("()V", |code, writer, _| {
+            let limit = writer.pool.integer(40_000);
+            let (top, done) = (code.label(), code.label());
+            code.iconst(0);
+            code.store(Kind::Int, 1);
+            code.bind(top);
+            code.load(Kind::Int, 1);
+            code.ldc(limit);
+            code.if_icmp(Cond::Ge, done);
+            code.iinc(1, 1);
+            code.goto(top);
+            code.bind(done);
+        });
+        assert_eq!(exhausted_at_4(&cp).0, Some(40_000));
         // The limit is the parameter: no constant, and nothing is offered or said.
         let cp = harness("(I)V", |code, _, _| {
             let (top, done) = (code.label(), code.label());
@@ -8487,6 +9421,38 @@ mod tests {
         assert!(e.to_string().starts_with("cannot write the transcript"), "{e}");
     }
 
+
+    // guards: esc-71fe72b58b9b40f79df987f325ab2ac2
+    #[test]
+    fn a_covered_jump_cannot_end_its_sibling_branch() {
+        for switch in [false, true] {
+            // do {} while (x == 1); throw new AssertionError();
+            let cp = harness("(I)V", |code, _, fail| {
+                let head = code.label();
+                code.bind(head);
+                code.load(Kind::Int, 0);
+                if switch {
+                    // lookupswitch with a direct back edge, default to the next instruction.
+                    let at = code.pc() as i32;
+                    code.op(0xab);
+                    while code.pc() % 4 != 0 { code.op(0); }
+                    for word in [code.pc() as i32 + 16 - at, 1, 1, -at] {
+                        for byte in word.to_be_bytes() { code.op(byte); }
+                    }
+                } else {
+                    code.iconst(1);
+                    code.if_icmp(Cond::Eq, head);
+                }
+                code.goto(fail);
+            });
+            for solver in [sat::Brief::no_probes as fn() -> Box<dyn sat::Sat>, sat::cadical] {
+                let past = Past::FromEntry(std::sync::Arc::new([("Check".into(), "check".into(), 0)].into()));
+                let out = check(&cp, "Check", "check", &Options { solver, past, unwind: 1, ..Options::default() }).unwrap();
+                assert_eq!(out.verdict, Verdict::Violation, "switch={switch}: {:?}", out.problem);
+                assert_eq!(out.raw_inputs[&0], "0");
+            }
+        }
+    }
 
     #[test]
     fn the_engine_gives_its_solver_nothing_but_clauses_limits_and_calls() {
@@ -9050,7 +10016,7 @@ mod tests {
     }
 
     #[test]
-    fn a_new_array_is_within_the_bound_or_beyond_the_engine_and_cells_are_as_wide_as_their_elements() {
+    fn a_new_array_has_its_cells_up_to_the_bound_and_its_length_past_it_and_cells_are_as_wide_as_their_elements() {
         // new int[2][1] gives each row a different identity and independent zeroed cells.
         let matrix = harness("()V", |code, w, fail| {
             let ty = w.pool.class("[[I");
@@ -9121,16 +10087,31 @@ mod tests {
         let out = run(&cp);
         assert_eq!(out.verdict, Verdict::Verified, "{:?} {:?} {}", out.problem, out.raw_arrays, out.paths);
 
-        // An array of a size the engine cannot bound is beyond it.
-        let cp = harness("(I)V", |code, _, _| {
+        // The requested length is known even without individual cells. A negative size throws.
+        let as_long_as_asked = |shift: u8, by: i32| harness("(I)V", |code, _, fail| {
             code.load(Kind::Int, 0);
+            code.iconst(by);
+            code.op(shift);
+            code.store(Kind::Int, 1);
+            code.load(Kind::Int, 1);
             code.op_u8(0xbc, 10);
-            code.op(0x57);
+            code.store(Kind::Ref, 2);
+            code.load(Kind::Ref, 2);
+            code.op(0xbe);
+            code.load(Kind::Int, 1);
+            code.if_icmp(Cond::Ne, fail);
         });
-        let out = run(&cp);
-        assert_eq!(out.verdict, Verdict::Unverifiable, "{:?}", out.problem);
-        assert!(out.problem.as_deref().unwrap_or("").contains("computed size"), "{:?}", out.problem);
-
+        // An int shifted right by two may be negative. Without its sign and shifted by one it may be a length that no JVM
+        // gives an array, and by two it is neither.
+        for (shift, by, thrown) in [(0x7a, 2, "NegativeArraySizeException"), (0x7c, 1, "OutOfMemoryError")] {
+            let out = run(&as_long_as_asked(shift, by));
+            assert_eq!(out.verdict, Verdict::Unverifiable, "{:?}", out.problem);
+            assert!(out.problem.as_deref().unwrap_or("").contains(&format!("an uncaught java.lang.{thrown}")), "{:?}", out.problem);
+        }
+        let out = run(&as_long_as_asked(0x7c, 2));
+        assert_eq!(out.verdict, Verdict::Verified, "{:?}", out.problem);
+        assert_eq!(out.large_arrays, ["Check.check"]);
+        assert!(out.assumed.iter().any(|a| a.contains("has the memory")), "{:?}", out.assumed);
         // A byte array's cell keeps eight bits: 200 stored reads back as -56; a char's sixteen, without sign.
         let cp = harness("([B[C)V", |code, _, fail| {
             let ok = code.label();

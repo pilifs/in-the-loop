@@ -101,6 +101,25 @@ public final class SpringStartup {
         return retry.get() == null && retry.get() == null && retry.calls == 2;
     }
 
+    /** A key made with a supplier asks it once, and again after the binding is removed; a binding set stands before it. */
+    public static boolean supplied() {
+        int[] calls = {0};
+        Object token = new Object();
+        ThreadLocal<Object> key = ThreadLocal.withInitial(() -> { calls[0]++; return token; });
+        if (calls[0] != 0 || key.get() != token || key.get() != token || calls[0] != 1) return false;
+        key.set(key);
+        if (key.get() != key || calls[0] != 1) return false;
+        key.remove();
+        if (key.get() != token || calls[0] != 2) return false;
+        if (ThreadLocal.withInitial(() -> null).get() != null) return false;
+        try {
+            ThreadLocal.withInitial(null);
+            return false;
+        } catch (NullPointerException expected) {
+            return true;
+        }
+    }
+
     public static boolean split() {
         String input = new String("word");
         String[] miss = input.split("\n");
@@ -266,7 +285,7 @@ public final class SpringStartup {
     }
 
     public static void main(String[] args) throws Exception {
-        if (!metadata() || !bindings() || !overridingInitialValue() || !split() || !locks() || !writer() || !membership()
+        if (!metadata() || !bindings() || !overridingInitialValue() || !supplied() || !split() || !locks() || !writer() || !membership()
                 || !cacheKeys() || !indexSize() || !queueState() || !registeredQueue() || !mapCallbacks()
                 || !queueDelivery() || !arrayForEach() || !nestedHolds(true) || !nestedHolds(false)
                 || !zones() || !writeRanges() || !guardedLines())

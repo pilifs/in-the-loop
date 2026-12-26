@@ -422,7 +422,8 @@ impl Blaster {
             };
             let of = match (self.leaves.get(&v), self.defs[v]) {
                 (Some(&leaf), _) => leaf | KNOWN,
-                (None, Def::Input | Def::Word(_)) => OTHER,
+                // What an array holds ([`super::Read`]) is something other than the positions, like an input.
+                (None, Def::Input | Def::Word(_) | Def::Read(_)) => OTHER,
                 (None, Def::And(x, y) | Def::Xor(x, y)) => known(&self.of, &mut stack, &mut [x, y].into_iter()),
                 (None, Def::Ite(c, x, y)) => known(&self.of, &mut stack, &mut [c, x, y].into_iter()),
                 (None, Def::Lazy(i)) => {
@@ -690,7 +691,7 @@ impl Blaster {
                 continue;
             }
             match self.defs[v] {
-                Def::Input | Def::Word(_) => return None,
+                Def::Input | Def::Word(_) | Def::Read(_) => return None,
                 Def::And(x, y) | Def::Xor(x, y) => stack.extend([x, y].map(|l| l.unsigned_abs() as usize)),
                 Def::Ite(c, x, y) => stack.extend([c, x, y].map(|l| l.unsigned_abs() as usize)),
                 Def::Lazy(i) => {

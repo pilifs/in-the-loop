@@ -111,6 +111,14 @@ impl Engine<'_> {
     /// The same by a divisor that the path leaves only a few values, such as the common divisor of a small number and any
     /// other. Its value may be zero as well, which throws.
     pub(super) fn divided_by_few(&mut self, path: &mut Path, x: &Bits, y: &Bits) -> Result<Option<(Bits, Bits)>, Stop> {
+        // Not in the attempt that covers the loops from their entry ([`crate::attempts`]), which proof-01's checker never made: there
+        // the code past a loop's entry runs on states of every iteration, and a division for each value that the divisor can have
+        // is several times the operations, each pair of which the solver has to be told about. A hash with a key of up to eight
+        // bytes (`loops.Rounds#digest`) took over 200 seconds this way where either checker alone takes under 15. Every other
+        // attempt divides as before.
+        if matches!(self.past, super::Past::FromEntry(_)) {
+            return Ok(None);
+        }
         let values = match self.one_of.get(y) {
             Some(values) => values.clone(),
             None => {

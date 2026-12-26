@@ -1,0 +1,1050 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2adf6-55c3-7362-b931-6886f6752877",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/proof-03-stateful-io.md`. You are reviewing the unlanded commits `0dad3736c209..4afa8eb0a445` produced by `proof-03-stateful-io` in th",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T16:08:52.431Z",
+  "ended": "2026-12-25T20:00:49.844Z",
+  "duration_seconds": 13917,
+  "stats": {
+    "turns": 8,
+    "api_calls": 1193,
+    "tool_calls": 2249,
+    "tool_errors": 36,
+    "compactions": 4,
+    "peak_context_tokens": 427992,
+    "usage": {
+      "input_tokens": 1960493,
+      "output_tokens": 341163,
+      "cache_read_input_tokens": 318676328,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 1182,
+    "Bash": 1031,
+    "apply_patch": 36
+  },
+  "files_touched": [
+    "lib/README.md",
+    "lib/src/bmc/fills.rs",
+    "lib/src/bmc/linear.rs",
+    "lib/src/bmc/loops.rs",
+    "lib/src/bmc/loops/heaps.rs",
+    "lib/src/bmc/loops/stated.rs",
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/runtime.rs",
+    "lib/src/bmc/ties.rs",
+    "lib/src/classfile/bytecode.rs",
+    "lib/src/interp/mod.rs",
+    "lib/tests/claims.rs",
+    "lib/tests/fixtures/claims/claims/Lengths.java",
+    "lib/tests/fixtures/claims/claims/OneThread.java",
+    "lib/tests/loop_countermodels.rs",
+    "lib/tests/pairing.rs",
+    "lib/tests/random_programs.rs",
+    "llm-dlc/loops/proof-03-stateful-io-results.md",
+    "verification/experiments/proof-03-stateful-io/measure.py",
+    "verification/experiments/proof-03-stateful-io/report.py",
+    "verification/experiments/proof-03-stateful-io/sweep_results.py",
+    "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T16:08:52.431Z",
+      "ended": "2026-12-25T16:35:48.028Z",
+      "turns": 1,
+      "api_calls": 153,
+      "usage": {
+        "input_tokens": 388671,
+        "output_tokens": 47892,
+        "cache_read_input_tokens": 40116695,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 396977
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T16:35:48.035Z",
+      "ended": "2026-12-25T17:18:37.943Z",
+      "turns": 2,
+      "api_calls": 236,
+      "usage": {
+        "input_tokens": 407543,
+        "output_tokens": 71037,
+        "cache_read_input_tokens": 58923048,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 388495
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T17:18:37.948Z",
+      "ended": "2026-12-25T17:59:18.997Z",
+      "turns": 1,
+      "api_calls": 255,
+      "usage": {
+        "input_tokens": 421721,
+        "output_tokens": 68055,
+        "cache_read_input_tokens": 80913744,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 427992
+    },
+    {
+      "index": 3,
+      "started": "2026-12-25T17:59:19.005Z",
+      "ended": "2026-12-25T19:11:08.716Z",
+      "turns": 2,
+      "api_calls": 317,
+      "usage": {
+        "input_tokens": 396416,
+        "output_tokens": 95747,
+        "cache_read_input_tokens": 82163955,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 402801
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T19:11:08.723Z",
+      "ended": "2026-12-25T20:00:49.844Z",
+      "turns": 2,
+      "api_calls": 232,
+      "usage": {
+        "input_tokens": 346142,
+        "output_tokens": 58432,
+        "cache_read_input_tokens": 56558886,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 353187
+    }
+  ],
+  "log": {
+    "sha256": "e239eb47f6841b6421883ec7d242cf60f431640fc15ae518c7638637ed5de860",
+    "bytes": 15896115,
+    "lines": 9576,
+    "gzip_bytes": null,
+    "cutId": "1b2294ea81db0d665d5f21a7ab7765a16890e99c064c7e27ecc6dce2786d9399",
+    "generation": 1,
+    "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lymyrkkxxwmsmktvuopqkxtvtqvwmnvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share array history when sampling copies within a buffer",
+      "body": "A copy from an array into itself refers to the previous contents twice. Recomputing each reference doubled the work per copy while following sample inputs through a loop. Reuse each evaluated history within one sample and discard the cache before evaluating another input. The new regression failed on the original code. All six fills tests, test inventory lint, 1,022 selected checks and 70 saved replays passed.",
+      "log_sha256": "64f1a8433f600232614efc8eec42fa9ad0bdc34acb816f2410ea3fcd3a995838"
+    },
+    {
+      "change_id": "oyzuonunwrvynnoypmxrnwuqpptppmsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require a completed JVM replay for stateful I/O refutations",
+      "body": "A failed JVM process used to look like a true predicate on an inverted control. Check the single replay and the full point counts, reject reported startup failures, and match the target, guard, assertion and strict proof mode to the registration. Check proofs from checker-only batches against the other measured JVM points before writing either report. Four new unit tests, test inventory lint, guide links, 1,275 selected checks and 70 replays passed. The available measurements still give no conflicts.",
+      "log_sha256": "2af33a258d5b0c85a79ef7e7300a7a55b1bb598b2f4a7ea25608cd052f0b8c69"
+    },
+    {
+      "change_id": "rvsqxrorlnlsmvvlovswwknzmpomumuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "State the bounds of the reader, archive and decimal checks",
+      "body": "Qualify the history and chunk generators, identify the reconstructed Commons IO dependency and document the values the frozen scale controls actually encode. Reconcile the transfer totals and JVM prediction exception with the measured results. The registration check, 27 selected checks, 70 saved replays and the link check passed.",
+      "log_sha256": "117c88e2010e3663d80d092e3fc8a2ffc59f0404ee3b95d99031f1015e0911f2"
+    },
+    {
+      "change_id": "nownnmukvznqkruzsokpszuytvszwrus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Describe repeated unwinding attempts and their shared budget",
+      "body": "The third loop strategy can run the checker at several larger bounds. Document its five-second minimum request, remaining-time cap and entries in search.runs. Checked against lib/src/attempts.rs and its late-failure test. The link check, 88 selected checks and 70 replays passed.",
+      "log_sha256": "9f4aa082708850c1726fb50a4dbd78dfb740aa7c9d0337224fabd902b395061b"
+    },
+    {
+      "change_id": "syvrlooyuroqwznpxszvuynyzwoylovq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the pre-landing review of stateful I/O",
+      "body": "Attach the review findings and verification results to the delivery record. The slow run passed 181 of 183 suites. The two failing checks and three differing historical landings agree with current integration tooling. All 70 saved replays agree. The authored definition and settings are unchanged, and the annotation passed the selected checks and link validation.",
+      "log_sha256": "e88aa80991ddbc7b479cc05928b5a63f1043f26c4f00824a030a5de1e9dc8eb6"
+    },
+    {
+      "change_id": "svtkqrwtkxylynktuzpoqxqzwkrynrnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the old stream decisions against later records and JVMs",
+      "body": "Matched the 96 coupled rows by frozen statement, caller, deployment and side. All 54 decisions recur after both fixes and four open rows changed in settled. Checked 2,267 archived outputs against their digests and gap modes, examined the benchmark assumptions and compared the 471 any-length rows with JVM observations. The registration, link check, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "896c6a3597ff1b305852e00e28892d5856ff7fb9506daebc9a175ded9001ae24"
+    },
+    {
+      "change_id": "nkqzqyvzqqwtwxyuxttkmzolxsnppuop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck weakened loop conditions and keep heap names unique",
+      "body": "An entry condition can weaken without changing the number of candidates. Require the same statements before reusing an iteration. A heap join now keeps paths apart if it would append two objects with one allocation number. Loop comparisons retain thread-local keys and refuse untracked first writes. Leave arithmetic outside JVM word widths to the bit solver. Eleven targeted Rust unit tests, 72 affected Python checks, 70 saved replays, link checks and test inventory lint passed. JVM and solver comparisons are reserved for the queue.",
+      "log_sha256": "986c9f2b21ee251286b022b8403b4073ca631404dda28a5443ecb4fc4b9e120e"
+    },
+    {
+      "change_id": "oqynyuxypumqwnvonpyxvkusvwtowrts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check late loop failures and preserve the JDK epoch identity",
+      "body": "Use the selected JDK's Instant.create so a wall-clock reading of zero can be the shared epoch. Add eight JVM counterexamples and passing controls for loop and array rules, and require a decision on the default refill seed. The Java cases ran as expected, with the clock control checked on Temurin 21 and 25. The three Rust test binaries compiled. Inventory lint, links, 82 selected Python checks and 70 saved replays passed. Proof and random comparisons follow in the queue.",
+      "log_sha256": "75d2b269167ac66f9829f2036d9766a9120db28f36d1a6034731c485298a8f29"
+    },
+    {
+      "change_id": "ktsowrrynowxsqksstsnvxmxwnlnrktq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue JVM and loop comparisons (verification pending)",
+      "body": "Job 20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6 checks prepared revision 6c7153f3e345fb8821b4085b77a1405df5167cd5. Six steps require test counts for the loop and array controls, an assumed return in both merge orders, the clock, generated programs compared with the JVM and 240 seeds compared with the bit solver. The submission passed the dry run, 27 selected checks and 70 saved replays.",
+      "log_sha256": "9b3f71ecdaae6558951448a7915110adf98c2aef584dd816f635885ee03a28fa"
+    },
+    {
+      "change_id": "vnyuvuzlypqtvmoyvxwwyknouxpyuvrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate the reviewed stream checker from historical measurements",
+      "body": "The receipt of 20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6 matches checker source 6c7153f3e345. All six steps passed. Record 45 executed tests, the JVM and arithmetic comparisons, the scope of the earlier trials and the remaining combined-checker work. Verified the source library trees, the guide links, 27 selected checks and 70 saved replays.",
+      "log_sha256": "9685d4002b6f5164361ff16aa0c3898512b520fa1ef2ba9dac787cb021b9b957"
+    },
+    {
+      "change_id": "lqkntmplvlkwpnstssnvrstnktmvnvqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the stateful I/O soundness review and outstanding merge",
+      "body": "Attach the record checks, per-rule conditions and 54 deferred slow tests to the durable delivery. The authored brief and settings retain their digest. Record the induction correction with its evidence. The admitted job passed all 45 tests at 6c7153f3e345. Proof-01 has not landed. The watcher still needs the merged comparison. Strict brief parsing, test inventory lint, link validation, 27 quick checks and 70 replays passed.",
+      "log_sha256": "2aff4a44c5e3180a1a94cb6a7323a9cd541a9b76f51107b7d6969168babd784c"
+    },
+    {
+      "change_id": "zwsqwykmksorntzqrxnsurntwlzmxypm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check a second loop over a shared array (verification pending)",
+      "body": "Job 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 asks the checker built from 6c7153f3e345fb8821b4085b77a1405df5167cd5 whether two versions agree after a shared loop fills a table and another loop writes a different first element. The JVM returned 1 and 2 separately. Check whether the paired proof keeps treating the table contents as equal after those writes. The job records both observations and the checker answer. The job preview, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "f67699bc6c9d455d2349dcf6cf7b4466c9039e7042050acadd85338764010de2"
+    },
+    {
+      "change_id": "kktnlkznuomrytonysmvrmpxmsowwvtm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retire shared array contents after a later loop writes them",
+      "body": "In a paired proof, unknown cells can still have a common name. Treating a later write as a no-op could equate two versions even if the second loop stores different constants. Mark the cells as changed when their content name changes or disappears. Include object origin, cell representation and pending thread-local keys in the summary key. Decline reuse for assumed classes and reflective members.\n\nThe new fixture returns 1 and 2 on the JVM. Its Rust test binary compiled. Five targeted unit tests, 86 affected quick Python checks, inventory lint, 70 saved replays and guide links passed. The proof comparison runs through the queue on prepared revisions, with 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 measuring the earlier tree.",
+      "log_sha256": "60dd5ada49f4065e43c294174f28faf32f584180ed10c5e432b46b6241e0a7d6"
+    },
+    {
+      "change_id": "lpvzunwxxxnnsqvtzqvqllskvomukvzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound both branches of an array history during loop discovery",
+      "body": "A self-copy or two paths that share previous writes can double the search for a text or a first write at each layer. Share the existing 64-entry search budget between the branches. On exhaustion discard the candidate while preserving the actual write history.\n\nThe new test covers both forms of sharing and checks reads after the search. It and two related Rust unit tests passed, as did 80 affected quick Python checks, 70 saved replays, inventory lint and links.",
+      "log_sha256": "80378f0a136f8701c1f6810281007efaec73a176386f30db1bf8153d7e2ceaa8"
+    },
+    {
+      "change_id": "vxpqxlyklnwkvzswoywrvsvmotryknqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare successive loops on both checkers (verification pending)",
+      "body": "Job 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 ran both JVMs but passed bytes to a reader that requires text and saved no verdict. 20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4 asks the same question as text on 6c7153f3e345fb8821b4085b77a1405df5167cd5. 20261225-173212-compare-the-corrected-array-summaries-wi-19d40416eaec compares it with 30374af398da22703f7a5843547807eaa912aeb3 and runs the paired and stateful I/O tests including generated comparisons.\n\nBoth jobs passed the preview. I checked all three verdict forms against the text reader, compiled the step scripts, and ran 27 quick checks and 70 saved replays.",
+      "log_sha256": "1be00d644c27dfa1e9cb10132195e4c0c576145582122f97a2810856ada3e01a"
+    },
+    {
+      "change_id": "tyzvnstzlrupoouwsllllmwxtmkqqspq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check stream proofs against JVM replays from every batch",
+      "body": "A passing set of point checks cannot outweigh a counterexample replayed on the same side in a different batch. Report that conflict and require agreement of the search and statement gap modes for a strict proof. Describe coupled by the fix its checker predates, since running the earlier build alone does not show a verdict depended on the bug.\n\nTwo regression checks failed before the change. All four qualification tests, 1,368 quick checks, 70 saved replays and inventory lint passed. The 16 tables covering the named changes, transfer and any-length laws matched the collected records. All 501 questions matched their registration.",
+      "log_sha256": "da71240ab716921fafbb7d61fdbefb55bb99240c7608c13bdddb5db5d8f886fd"
+    },
+    {
+      "change_id": "xvxxpokztsnotrlwztwouqkopymzxnns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check boolean and byte array copies (verification pending)",
+      "body": "Job 20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1 asks whether the native checker at 30374af398da22703f7a5843547807eaa912aeb3 can prove that a cross-type array copy succeeds. Its Java caller sees ArrayStoreException on JDK 21 and 25 at lengths 0, 1 and 100000. The decoder currently combines the two array creation instructions. The job preview, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "8fd2f6f4d0ebf2820fa5f0cd885e028fe3df7ab6a488c381a0fc1101c2068228"
+    },
+    {
+      "change_id": "psyntnzonrkqqpyxktqqptxyyvmwxxwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep boolean and byte allocations distinct during array copies",
+      "body": "The decoder turned both newarray operands into byte arrays. Job 20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1 on 30374af398da proved that copying a boolean array to a byte array would succeed, although a JVM rejected the copy even with zero elements. Keep the allocated type through the checker and interpreter, including arbitrary-length arrays. The shared baload and bastore instructions still handle both.\n\nThe new decoder regression failed before the change. Both decoder tests now pass. JDK 21 and 25 passed the positive and negative controls at lengths 0, 1 and 100000. The claims test compiled, 86 quick Python checks, 70 saved replays, inventory lint and links passed. Proofs run separately on the prepared checker.",
+      "log_sha256": "b6f4a3e2344d890c5336da496159c3e22ddfc37335e754a5d291a305c611ee23"
+    },
+    {
+      "change_id": "myytmtpszskyzvyswxkounzyvmytvzny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat the two array counterexamples (verification pending)",
+      "body": "On 9871ab90a1b8d5ed388ee4cc79a52e4cc2807634, job 20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472 repeats the two false claims and the original JVM witnesses. Job 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3 checks paired comparisons, stateful I/O, the decoder, generated JVM programs and arithmetic. The added type checks cover a valid copy and a rejected copy in both the checker and the interpreter.\n\nThe previews, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "9cf621bb9526ee796e09b19ff941bb218d2c2e6226c2128af9d73049e1d8302c"
+    },
+    {
+      "change_id": "uwswkpvlpozxykymzvkkvynsnkkquukr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record both false array proofs and their corrected verdicts",
+      "body": "The final checker at 9871ab90a1b8 refuted the paired equality at x = 0 and the mixed copy at n = 0. Both inputs failed independently on a JVM. The earlier paired summary was not used by the 2,267 single-side stream measurements. Keep earlier results qualified until the checkers are combined and the questions repeated.\n\nThe admitted receipts for 20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472 and 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3 match that tree. Both strict claims were refuted, and all 73 tests passed with no skips. All 98 JVM rows from coupled repeat, including both JVM-only sides of I5.3-archive. The finding check, links, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "d0a59fdbb3c56aa0f24860c8b0e87c857dbd64fca670ab287afd012b72ee654f"
+    },
+    {
+      "change_id": "txvvoksnluwwrykmkpwplnzkxvmmzztp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record both corrected proofs and the remaining integration checks",
+      "body": "Append the complete review through brief_records.py. It lists the induction and heap conditions, every changed or missing verdict, the two new counterexamples and the slow selection left out of this review. A strict parse confirmed the original body, settings, definition digest and previous annotations are unchanged. The list printed all 1,166 current tests omitted by the quick selection. No slow run was started.\n\nThe final queued proofs and all 73 tests passed on the prepared checker. The notes passed 27 quick checks, 70 saved replays, inventory lint and link checks. Both proof-01 runs still show as unlanded. The watcher owns the combined run and admission.",
+      "log_sha256": "bd8057660757832232f08a1e6e785377b5bccd4362509eddbd060db906e6e5d5"
+    },
+    {
+      "change_id": "qrwlwkmnlsnwrotptrnklpuqwwvrlwvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat ten Java verdict cases on the baseline (verification pending)",
+      "body": "Job 20261225-181547-repeat-ten-java-verdict-cases-before-cor-603b210b51b5 asks the checker built from 9ad09ed1b58c0d93d4ba4765dec65a0dda6a7be1 for all ten reported cases and their controls. The JVM gives a different result on the small heap and under COMPAT encoding. Record a solver abort separately from a verdict. The local JVM witnesses, submission preview, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "5dfaeee1bcfd65ab32670d7b67cd313725a578cf3237736f796574a4424af67d"
+    },
+    {
+      "change_id": "xlroznqsnxuwxnntlupqxqyoyvzqkzwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build the baseline for all ten Java cases (verification pending)",
+      "body": "The generic workload looked for an installed checker, so 20261225-181547-repeat-ten-java-verdict-cases-before-cor-603b210b51b5 ran no steps. Job 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015 uses the verification workload to build the checker from the same prepared revision 9ad09ed1b58c0d93d4ba4765dec65a0dda6a7be1. The cases and the predicted outcomes are unchanged. Preview, quick checks and saved replays passed.",
+      "log_sha256": "4fc28e050b283987362e2693fdf4a5a05e8a42e724c65b2e2789f12ca3b229ac"
+    },
+    {
+      "change_id": "wwvqsmsmrkqymmzwokluvnpylnrumzuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse stale byte arrays in the Base64 encoder",
+      "body": "Use the same check for current cells as the other bulk readers. Both a summarized loop and a computed write following an unrelated large allocation made the backing vector stale. The baseline job 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015 proved both false claims and refuted the fully unwound control.\n\nChecked all supplied inputs on the JVM, compiled the claims test and ran the quick Python selection, test inventory lint and saved replays. The native proofs will run together on the prepared checker.",
+      "log_sha256": "c9024a452da59d58ed4368c28e00cfeca525eaa0c5cf8617cb09035c919a2cff"
+    },
+    {
+      "change_id": "tqsouquuzrkwxqlyqqmvmnqurqosrtlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse loop summaries across a crossing backward branch",
+      "body": "An exit must not lead to another iteration that the induction step never ran. Reject intervals with a backward entry through the tail, a branch to a lower head from inside or an exception transfer that could re-enter. Check this before summary reuse too.\n\nThe JVM witnesses exercise a late write, a throw and a retry after a repair. The baseline incorrectly verified the first at both bounds. Checked the witnesses, compiled the countermodels and ran the quick Python checks, inventory lint and saved replays. Checker regression tests follow through the queue.",
+      "log_sha256": "cdb21a42ccd95375bb2ac1e92c0fef4d5f1630866089b70e198c482ce42df2ac"
+    },
+    {
+      "change_id": "kzkqulunxkkszkwwzrmulukktqzsstwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the exit when a sibling branch ends at a covered loop",
+      "body": "A switch target or an undecided backward branch now takes its jump when its own path runs. Its end can no longer replace the path through the remaining cases or the exit. Deliver a probe's back edge to induction and settle undecided targets before using their models. Also keep the immediate end of a throwing or unsupported sibling and preserve the uncertainty of assumed returns there.\n\nAdded an undecided-probe regression for both branch instructions and Java controls for the difficult product and the weakened entry condition. Checked the JVM witnesses, compilation, quick Python checks, tier lint and saved replays. Native comparisons follow through the queue.",
+      "log_sha256": "64108d1f9bb8180ffb2cc92dd36af9b9df73bf10129e81ec36a182c1d79a40ee"
+    },
+    {
+      "change_id": "uqxrqyuppkvxvwxlnsrtxslkkmsrprzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check boolean array casts, type tests and range copies",
+      "body": "The separate allocation fix in 9871ab90a1b8 is already present. The baseline job on 9ad09ed1b58c confirmed all four independent cast and instanceof verdicts. Keep those cases as a regression and check the same type through fill and copyOfRange on an array of computed length.\n\nJDK 21 and 25 ran the witnesses. Two decoder tests, claims compilation, inventory lint and a clean selection of quick Python checks and saved replays passed after the inventory refresh. The range proof follows in the queue.",
+      "log_sha256": "3813afce31a6448c142c56d671f26cac4bcff36dd084b476dcf9c4f291a9c5cf"
+    },
+    {
+      "change_id": "snxtpkqploywtwyzxtypzlvxqlokvzno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test six array and loop cases (verification pending)",
+      "body": "Job 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316 checks the JVM and native regressions on 8a5f4e1f38390128bb0b9ecc567bf85d5383df4b, including the undecided probe with a direct switch back edge. Preview, affected quick Python checks and saved replays passed.",
+      "log_sha256": "02a501533d5dc96a17c791003e236d67a17c757834d7b6c2922b23e9e46f1c0e"
+    },
+    {
+      "change_id": "onsxnxtwymxswlxnvqqynxywxtwwkkyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow smaller usable heaps in Runtime memory readings",
+      "body": "A 2 MiB heap with Serial GC reports less than 2 MiB of usable memory. Allow every nonnegative reading, also for totalMemory and freeMemory, and leave claims depending on the machine open. Keep the old positive guard as a negative control.\n\nJDK 21 and 25 both returned zero for the independent test. Checked compilation, the affected quick Python checks, inventory lint, links and saved replays. The queue will repeat the five affected CPIO questions on each side.",
+      "log_sha256": "74c70b840a7d6353eb823cc855cd557859a878f4e0636267c30cc7064faec5ae"
+    },
+    {
+      "change_id": "uzoyoltyptrosvnpspkluvlprkrnrwun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the JVM default charset out of the fixed charset model",
+      "body": "A VM using COMPAT under the C locale can choose US-ASCII. Remove the unconditional UTF-8 body from the model and rebuild its embedded class. Keep explicit standard charsets and the separate observed-startup path intact.\n\nThe direct query and stream reader both changed their answers on JDK 21 and 25. Checked embedded model parity, compilation, quick Python checks, tier lint, links and saved replays. The strict controls follow in the queue.",
+      "log_sha256": "32036e0cd3882a7ad855a1538c734d611a9e8fdf0f977e343c798004fc6f3bd3"
+    },
+    {
+      "change_id": "nyytnrwmwqvvrpuzmpzvvvlmunuoslul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish signed zero in JVM equivalence harnesses",
+      "body": "Canonicalize floating-point observations before comparing them, including array elements, record components and fields. Keep NaN agreement and leave explicit user result relations alone. Render the same comparison in the Java view.\n\nThe generated harness test checks both conversions in bytecode. Checked the Java witnesses, compilation, harness generation, the Python quick selection, inventory lint, links and saved replays. The paired executions follow in the queue.",
+      "log_sha256": "1f4f93ff482fff4c95e29cd832257e1d3adac973d07b698a8fff7e4b3083c100"
+    },
+    {
+      "change_id": "rlomuolrsumpsmxnztvtqmwwwvtpnqxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read large counterexample lengths from a satisfied solver",
+      "body": "Use the bounded SAT query when shortening a witness that exceeds the reporting limit. The arithmetic engine can provide a separate snapshot without a current SAT model. The old code aborted at a bound of 100000 and reported a stale length at the maximum bound.\n\nThe Java control crosses the threshold at length 70001. Checked the JVM, test compilation, quick Python checks, inventory lint and saved replays. The queued CLI regression requires exit 1 with the same open verdict and length at both bounds.",
+      "log_sha256": "dda5626c7acb60b87a0f37f66f8a92b7896e69baf6f4e03b0d939198405d2c8e"
+    },
+    {
+      "change_id": "qqmnsvkntrpvuozzwnxxqxnmnzkkmmpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat the ten cases and CPIO evidence (verification pending)",
+      "body": "Use prepared revision 4af140cf348a0329848ac29264c654456114eecf for all three jobs. 20261225-183743-check-all-ten-java-verdict-cases-after-c-f8b7beacb108 repeats the ten cases and controls with the same Java sources. 20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4 repeats both sides of the five CPIO questions that named the heap floor. 20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb checks the new regressions and earlier loop, array and paired suites, with generated JVM comparisons and arithmetic against the bit solver.\n\nAll three submission previews, the selected quick checks and saved replays passed.",
+      "log_sha256": "f4391585012fb5a8a7402ce47dfc52fb729941bc6eb275eeecd082ecaac70e35"
+    },
+    {
+      "change_id": "wllzvzsornuovoxwzxpvnmmqxxmwpwkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep arithmetic choices tied to the fact that introduced them",
+      "body": "The same bits can first be read as a zero extension and later be recorded as a sum. Backtracking keeps the names used in learned clauses. Give the sign and overflow alternatives distinct names. Likewise separate a conditional gate from the comparisons of its literal in either polarity. Decline arithmetic shortcuts for mismatched operand widths.\n\nA direct test of the two decompositions failed before the fix. It and the width controls passed afterwards, along with the affected quick Python selection, saved replays and test inventory lint. No Java verdict is known to depend on the collision. Random comparisons follow in the queue.",
+      "log_sha256": "f65cfa17ba669c4d46413fbc869f76bbdd6b88ec68404f9ca936a07ff02350d9"
+    },
+    {
+      "change_id": "lqlwlnklvoksnolltyvkrpytwklkppky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat the cases after the arithmetic fix (verification pending)",
+      "body": "Test b86070ea4e428f32beae7e13d4cdce9cb2688816 after the learned-choice fix. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9 covers the new regression, stream and paired cases, generated programs and arithmetic comparisons. 20261225-184426-repeat-java-counterexamples-after-separa-198c232d323f runs the identical ten cases and controls including both array bounds at which arithmetic reasoning is used. Both job previews, quick checks and saved replays passed.",
+      "log_sha256": "abb82cec7a73b3f7f6fad76f4a30a234d2e7d2e8fda98ef298402c1b09d768ed"
+    },
+    {
+      "change_id": "oqrqyuwstxsrnrstxttvuoomorxkvkpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain the limits on loop exits and array observations",
+      "body": "Document which paths must continue after a covered branch and why crossing loop edges preclude a summary. Describe unknown bytes, field defaults, distinct arithmetic choices and the limits of the suggested witness lengths. Point to the Java countermodels and the forced branch probe. Guide links, affected quick Python tests and saved replays passed.",
+      "log_sha256": "8506e56fbcd4d5ea7878df51186de2b484f95b9786d309504d58cf17b6b34885"
+    },
+    {
+      "change_id": "oxmslkopmwpvkstxlyzplzmlzrpuvsnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate the two CPIO settings (verification pending)",
+      "body": "The JVM measurements repeated, but all ten checker answers now stop at Charset.defaultCharset in AbstractStreamBuilder. The later gap masks any dependence on the heap floor. Job 20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7 uses 89bae68e73851b354a1138052aeb8245d7ad951a between those changes to check the heap question while keeping the old implicit UTF-8 model. These observations can only diagnose the dependency.\n\nThe job preview, selected quick checks and saved replays passed.",
+      "log_sha256": "0379e3aa3357138843a1369bf602fc51122f1d0be40f5fd5b5d3a8efc7b7569f"
+    },
+    {
+      "change_id": "nqznpkyqyulzuzonrtlnqxnnztloxotu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the CPIO charset refusal in the results",
+      "body": "All 157,764 JVM points for I4.6 through I4.10 repeated on the two original deployments. Job 20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4 on 4af140cf348a0329848ac29264c654456114eecf stopped at the separate default charset call in AbstractStreamBuilder, outside the observed initializer. Keep these ten answers open and exclude the diagnostic using the old charset model from the current columns.\n\nThe reporting regression failed before the change. Five evidence tests then passed. Checked the registration and deployment digests, raw answers, updated table and totals, inventory lint, guide links, quick Python checks and saved replays.",
+      "log_sha256": "b69bdffa89ddf3518f1cb1a8652458ffe71fb1fae5055f34a5c7a23e3716c307"
+    },
+    {
+      "change_id": "kywxswtykovppmosqluwrypmtplwlsqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use floating array instructions in equivalence checks",
+      "body": "The expanded case 9 control in 20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb could not compare double array results. The generator used iaload for both floating types. Emit faload and daload for observations and the matching stores for copied inputs. Exercise both array widths as well as both scalar widths and distinct NaN encodings.\n\nThe harness test counts the decoded loads and stores in both generated methods. The JVM confirmed the two signs in both arrays. Checked compilation, inventory lint, 49 quick Python checks and 70 saved replays. The complete comparison is repeated through the queue.",
+      "log_sha256": "efe9c9a19609b39a574097110f531147f6a9d62963b9709b48d3c066e3503f87"
+    },
+    {
+      "change_id": "qzsxzkmpvrxqlsxpplytkmtyzmowswrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retest both floating array widths (verification pending)",
+      "body": "Repeat the ten original Java cases on 3faa65e6fef1dab78ca3533c665d73f8f26986a8 in 20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9. In 20261225-185432-test-stream-and-floating-array-regressio-bfa26e7335b7 rerun both the failed pairing control and all the earlier suites, including the arithmetic comparisons and the emitted bytecode check.\n\nBoth previews, affected quick Python tests and saved replays passed.",
+      "log_sha256": "6466c6939e3b1994a71d184c97084e69fc10169d289381f0f4e4c0b870b9acfe"
+    },
+    {
+      "change_id": "xozrmslsvuzlzxzsxpsmunlputrurxun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the ten verdicts and the reopened CPIO questions",
+      "body": "The final comparison against the same Java sources on 3faa65e6fef1dab78ca3533c665d73f8f26986a8 matches the JVM witnesses or leaves the claim open. A diagnostic at 89bae68e7385 separates the older implicit charset model from the memory change. Five CPIO proofs need stronger evidence even there. The five refutations repeated.\n\nMatched the receipts, library trees and output digests. 20261225-185432-test-stream-and-floating-array-regressio-bfa26e7335b7 passed 85 tests without skips and 20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9 passed all 21 checks. The registered JVM points and replay comparisons showed no conflict. Finding IDs, links, quick checks and saved replays passed.",
+      "log_sha256": "7cecd6aa0a013eff1c6346ba10addba84f4d695487ed952fc141ece9732aebf1"
+    },
+    {
+      "change_id": "mqxxsswktmyyosusqvlnksrqsmmqpuvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the ten case dispositions and remaining integration work",
+      "body": "Append the fourth-round notes using the durable brief tool. The authored body, settings, definition digest and three earlier review annotations remain unchanged. Verified the exact list of 58 tests left out of the quick selection. No slow run was started.\n\nThe final queue receipts match 3faa65e6fef1, with all ten cases and 85 tests passing. The CPIO checks retain the default charset refusal. Both proof-01 runs are still unlanded, so the watcher retains the combined comparison. Checked the brief parser, links, quick tests and saved replays.",
+      "log_sha256": "a6d6a579053276f1893558885ba7e58aafb369ba6cd219887bcc1df16b24b736"
+    },
+    {
+      "change_id": "vtxzqksltkyytwwxvvyptwsvvtotwnst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check ten Java cases at the review head (verification pending)",
+      "body": "Job 20261225-192626-check-ten-java-cases-and-the-exact-loop-2815a5304bdb repeats the ten independent cases at e2de711ce3e46b3878d1b10dd0b0a4c528b98149. The library tree matches 3faa65e6fef1. Require both strict gap settings and the actual Base64, branch and invariant witnesses in addition to checking verdicts. The preview, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "227c50f2ac761745169c3d7826f80ff92b87e0db48b4acd52385ab3e005e9b3e"
+    },
+    {
+      "change_id": "qvnooqqlpuytnrxllsrwykmxyuukqmzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse array overloads that the interpreter cannot replay",
+      "body": "Only the two-array equality routine and the copies without a result class have these native implementations. A range tried to read an integer as a reference, the comparator was ignored, and reference copies kept the wrong class. Leave those four operations to a JVM.\n\nAll four observations held on JDK 21 and 25. Reproduced the panic and three wrong answers in the old interpreter. The new Java fixture and tool test checked all four refusals. Inventory lint, 27 quick Python checks and 70 saved replays passed.",
+      "log_sha256": "f4443355a6ce5da798c3e42fa38effbeec896cf3b8a3051c11cda2f22eededd7"
+    },
+    {
+      "change_id": "zmxntryolmytopnlmvpqtqvvqvxnvokr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve signed zero and canonical NaNs in array replays",
+      "body": "Check the interpreter alongside the case 9 equivalence harness. The old Arrays.equals model accepted opposite signs of zero and rejected different NaN payloads. Use the same primitive comparison as boxed values and hash NaNs by canonical bits as in proof-01.\n\nThe Java witnesses held on JDK 21 and 25 and failed in the old interpreter. Both replay tests passed, as did inventory lint, 27 quick Python checks and 70 saved replays.",
+      "log_sha256": "f0503ad2675ce842ef54232ef1f8dd70bea0df6d4e98b4b06e8cf26ee491e9e8"
+    },
+    {
+      "change_id": "zqlkomrkppnstxvxmrurmymzsltvnmwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the boolean component type when replaying array hashes",
+      "body": "The case 6 allocation fix preserved the class, but Arrays.hashCode still hashed false and true as integers. Use the JVM boolean hash constants as in proof-01. Keep the byte array calculation unchanged.\n\nThe old interpreter failed the Java comparison that JDK 21 and 25 passed. Both replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "a70c2cf7463d46cf2916fa55678598ec4372f378fd0310ddcfefa99b2fd39c1e"
+    },
+    {
+      "change_id": "pypvxrssqwkkxttqvnxvzwmlqoyvvxlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Narrow boxed floating values through the JVM conversion",
+      "body": "The interpreter converted boxed doubles and floats to long before narrowing to int, byte or short. This lost saturation at the int limits. Use the existing bytecode conversions, matching the proof-01 fix in e7aad024b7 without taking in the unlanded line.\n\nThe JVM control covers both signs of 2^32, the int limit, a fraction, NaN and infinity on JDK 21 and 25. It failed in the original interpreter. Both replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "016be6e01262eea238ea1a45ba4cf0f35ce62e6e36bd0fe7e6813f5d46f91784"
+    },
+    {
+      "change_id": "yrkspqrrmusmlqyrorqwqpklsywyrvwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call equals on the query when replaying list searches",
+      "body": "Use the query as receiver in contains, indexOf, lastIndexOf, containsAll and removal. Walk backwards for lastIndexOf and retain the immutable list identity rules. Read the live elements after callbacks, preserve replacements on removal and refuse a structural change during a search.\n\nThe old interpreter missed the JVM answers for an asymmetric query, a callback replacing a later element and a structural mutation. The Java controls passed on JDK 21 and 25. All three targeted replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "f0466a5fce6af053bf17ffccd32e363fb8ec4ae8fba4d2379af4efd4587a22e1"
+    },
+    {
+      "change_id": "ktvsxmssktrlovnnwlvmplwqzltzxkkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name linear arithmetic in native proof reports",
+      "body": "Report successful arithmetic queries and implied loop conditions separately from SAT calls. Omit the count when zero. Certificate runs disable this engine. The existing random comparison checks the count against decisions and implications. Update the guide and fix obsolete length-only descriptions of large array contents.\n\nCompiled the library and claims tests. Two arithmetic unit tests, inventory lint, guide links, 84 quick checks and 70 saved replays passed. The command-line proof and random comparisons follow in the queue.",
+      "log_sha256": "e72d78d07f3d537c5d5ea6c89f9a4aac1f519708f58b91f7522068ef8831aeed"
+    },
+    {
+      "change_id": "zznmuzryxnvyxyyvmyuxmlounyoqumrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check replay and arithmetic evidence (verification pending)",
+      "body": "Use prepared 7bd6130eef4c37e65922c82e382881a59669ceb4 for both jobs. 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a repeats the ten cases and checks a positive and negative control for the arithmetic report. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf checks 94 tests including Java replay, list and array observations, stream proofs and both the generated Java and bit solver comparisons.\n\nBoth previews, 27 affected quick checks and 70 saved replays passed.",
+      "log_sha256": "c2cf19cf04f8341a4f3f968ff7a6787ffdfb14fa29f54e68beb94880f167104f"
+    },
+    {
+      "change_id": "oztvnmkovnyyrroolwkwylllkorwpqsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep arithmetic answers in stream measurement records",
+      "body": "A measurement of a new checker should preserve the count of arithmetic answers beside its SAT calls. The old reader dropped that field even when the native answer recorded it. Earlier outputs keep their original meaning.\n\nThe reader regression failed with the old selection of fields. All five evidence tests, inventory lint, 1,251 quick Python checks and 70 saved replays passed.",
+      "log_sha256": "3d8619139a0f98ccffa3d40b11294d7d740cbbd3739c4f253284686294ed0495"
+    },
+    {
+      "change_id": "nkmvvnnztmqwpyrlvzrpmkmqutkzpwto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the replay corrections and arithmetic controls",
+      "body": "The admitted receipts for 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf and 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a match 7bd6130eef4c. The 21 original checks and witnesses repeated. A further range proof named its arithmetic answer. All 94 tests passed without skips and the generated comparisons showed no JVM conflict.\n\nMatched 142 historical receipts and the output hashes of 2,287 strict results. All coupled verdicts repeated and the two any-length batches agreed with the JVM evidence. Verified the change note digests, findings, guide links, 27 quick checks and 70 saved replays.",
+      "log_sha256": "b7348861a367d27a8b40b80cd6ad68105962d1f4916a7a7e6ef47fba60b92937"
+    },
+    {
+      "change_id": "ktsrnpusrrurwlrknoxrymzoltrkwzpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the replay review and pending checker integration",
+      "body": "Append one delivery annotation through the durable brief tool. The authored text and definition agree with the frozen input, all four previous annotations remain intact and the definition digest is unchanged. The exclusion list expands against the pinned inventory to the 1,456 current test names skipped in the combined quick selection. No slow tests were started.\n\nBoth final job receipts match the admitted tree. Only proof-01 setup has landed, so the combined comparison remains with the watcher. Strict parsing, guide links, 27 quick Python checks and 70 saved replays passed.",
+      "log_sha256": "e239eb47f6841b6421883ec7d242cf60f431640fc15ae518c7638637ed5de860"
+    }
+  ],
+  "logs": {
+    "64f1a8433f600232614efc8eec42fa9ad0bdc34acb816f2410ea3fcd3a995838": {
+      "url": null,
+      "bytes": 2309649,
+      "lines": 648,
+      "gzip_bytes": null,
+      "cutId": "9308cc0d09db2e9296b9f51d1cbabfd5e3fc1f051267d2f68395a5538f3a54bb",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "2af33a258d5b0c85a79ef7e7300a7a55b1bb598b2f4a7ea25608cd052f0b8c69": {
+      "url": null,
+      "bytes": 2503722,
+      "lines": 806,
+      "gzip_bytes": null,
+      "cutId": "9b3613e1cdaf6e6db18a3a9bbe7c0ee0bbe8573e28282be430fd2eac13b6d5a6",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "117c88e2010e3663d80d092e3fc8a2ffc59f0404ee3b95d99031f1015e0911f2": {
+      "url": null,
+      "bytes": 2547170,
+      "lines": 848,
+      "gzip_bytes": null,
+      "cutId": "bc3466a11797d6405a3bd2e33a84f5d26c5e9cd05388b4d4b740b80a183b96d4",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "9f4aa082708850c1726fb50a4dbd78dfb740aa7c9d0337224fabd902b395061b": {
+      "url": null,
+      "bytes": 3102005,
+      "lines": 1179,
+      "gzip_bytes": null,
+      "cutId": "8066aae95661783b3bdc0f12ee2df766f53dcb0040d7091c81ed1a09f58381d3",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "e88aa80991ddbc7b479cc05928b5a63f1043f26c4f00824a030a5de1e9dc8eb6": {
+      "url": null,
+      "bytes": 3138768,
+      "lines": 1234,
+      "gzip_bytes": null,
+      "cutId": "233a70114325f08a70d2d7d672c901269c159140ed80eb5c2ab23d074da2a9ad",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "896c6a3597ff1b305852e00e28892d5856ff7fb9506daebc9a175ded9001ae24": {
+      "url": null,
+      "bytes": 4661948,
+      "lines": 1835,
+      "gzip_bytes": null,
+      "cutId": "5a6b691d5c4cd0e76bace87a88cf8f4da04e3de2a2c333cde672bd487bec057a",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "986c9f2b21ee251286b022b8403b4073ca631404dda28a5443ecb4fc4b9e120e": {
+      "url": null,
+      "bytes": 5417260,
+      "lines": 2148,
+      "gzip_bytes": null,
+      "cutId": "e70ceb153933c62b7868b606c85225173d6e71c192c74ea64d15de2a2cc80d85",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "75d2b269167ac66f9829f2036d9766a9120db28f36d1a6034731c485298a8f29": {
+      "url": null,
+      "bytes": 5749908,
+      "lines": 2386,
+      "gzip_bytes": null,
+      "cutId": "31c73bd15e14625634e5f99d4f11308e172c092a5ae4cbb9a754fd59a8d48cbc",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "9b3f71ecdaae6558951448a7915110adf98c2aef584dd816f635885ee03a28fa": {
+      "url": null,
+      "bytes": 5823985,
+      "lines": 2472,
+      "gzip_bytes": null,
+      "cutId": "a446248a412927087d69bbf97c14842fb60313909bd352a829cfa77fc25ba59c",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "9685d4002b6f5164361ff16aa0c3898512b520fa1ef2ba9dac787cb021b9b957": {
+      "url": null,
+      "bytes": 6224832,
+      "lines": 2939,
+      "gzip_bytes": null,
+      "cutId": "2512000ee037e6e92ef7f0d79117338ad56390b699dd08498e419575f26a1283",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "2aff4a44c5e3180a1a94cb6a7323a9cd541a9b76f51107b7d6969168babd784c": {
+      "url": null,
+      "bytes": 6306574,
+      "lines": 3036,
+      "gzip_bytes": null,
+      "cutId": "2d461e755a141ccb04b44ac89541413b5730c721881972b3a98c05588272e2a1",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f67699bc6c9d455d2349dcf6cf7b4466c9039e7042050acadd85338764010de2": {
+      "url": null,
+      "bytes": 8154599,
+      "lines": 3336,
+      "gzip_bytes": null,
+      "cutId": "2ce495832aa26cb6dde5e59b4f8404e8fd563b98664ab63da3b2b36808bd6de8",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "60dd5ada49f4065e43c294174f28faf32f584180ed10c5e432b46b6241e0a7d6": {
+      "url": null,
+      "bytes": 8415899,
+      "lines": 3623,
+      "gzip_bytes": null,
+      "cutId": "e3b78cc87b113faf01c13cbaa2849a0b42128b93bac0770c23735345514ba828",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "80378f0a136f8701c1f6810281007efaec73a176386f30db1bf8153d7e2ceaa8": {
+      "url": null,
+      "bytes": 8579023,
+      "lines": 3832,
+      "gzip_bytes": null,
+      "cutId": "ee891455766076df2d137caa90cfb841555231767427c86eb1ae84e429706ab2",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "1be00d644c27dfa1e9cb10132195e4c0c576145582122f97a2810856ada3e01a": {
+      "url": null,
+      "bytes": 8611899,
+      "lines": 3892,
+      "gzip_bytes": null,
+      "cutId": "81d03ce704460d8d534a8d2aa42b99f077ff10529b1dca2b287767451d9dc869",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "da71240ab716921fafbb7d61fdbefb55bb99240c7608c13bdddb5db5d8f886fd": {
+      "url": null,
+      "bytes": 8869779,
+      "lines": 4061,
+      "gzip_bytes": null,
+      "cutId": "cb28a84b8b44e0a099fe58a4b0d43292ccd3d1c974b5fce01d55fb33366b00ff",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "8fd2f6f4d0ebf2820fa5f0cd885e028fe3df7ab6a488c381a0fc1101c2068228": {
+      "url": null,
+      "bytes": 9249671,
+      "lines": 4304,
+      "gzip_bytes": null,
+      "cutId": "387f86af63758a677c4bb6a0594f5951d0dbed9afa15c87efb57bfdf1733c8d0",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "b6f4a3e2344d890c5336da496159c3e22ddfc37335e754a5d291a305c611ee23": {
+      "url": null,
+      "bytes": 9397034,
+      "lines": 4537,
+      "gzip_bytes": null,
+      "cutId": "f025cf51c2cead8166fece1e5c7270aa8ef8bc57285ffc0b10ad0d7a5696bfac",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "9cf621bb9526ee796e09b19ff941bb218d2c2e6226c2128af9d73049e1d8302c": {
+      "url": null,
+      "bytes": 9429935,
+      "lines": 4591,
+      "gzip_bytes": null,
+      "cutId": "48c64654f5a2c0052a32c87c14eddd73a1e0953d7f4a1ef62dcd32772c9d0051",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "d0a59fdbb3c56aa0f24860c8b0e87c857dbd64fca670ab287afd012b72ee654f": {
+      "url": null,
+      "bytes": 9870698,
+      "lines": 5132,
+      "gzip_bytes": null,
+      "cutId": "55d83bb05d49895a217704daae17baa63dee5fb29afd9b97a2c2476f50ab592a",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "bd8057660757832232f08a1e6e785377b5bccd4362509eddbd060db906e6e5d5": {
+      "url": null,
+      "bytes": 9912124,
+      "lines": 5181,
+      "gzip_bytes": null,
+      "cutId": "63ca460ecd4824928736509b7200fa7d40ea177ad923fcb74ae757e8e69782d4",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "5dfaeee1bcfd65ab32670d7b67cd313725a578cf3237736f796574a4424af67d": {
+      "url": null,
+      "bytes": 10488896,
+      "lines": 5450,
+      "gzip_bytes": null,
+      "cutId": "97ad570dd119c248c643b9b62f80c800df81a2b0021ac82c4a394414f6e707e2",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "4fc28e050b283987362e2693fdf4a5a05e8a42e724c65b2e2789f12ca3b229ac": {
+      "url": null,
+      "bytes": 11073851,
+      "lines": 5651,
+      "gzip_bytes": null,
+      "cutId": "cab978de453cb32afe39a319dd921b7c1fb2f0694149242618a85935b623d2a5",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "c9024a452da59d58ed4368c28e00cfeca525eaa0c5cf8617cb09035c919a2cff": {
+      "url": null,
+      "bytes": 11364958,
+      "lines": 5935,
+      "gzip_bytes": null,
+      "cutId": "3d6de8ef7cc1584f0fa52a6e3ce72e66ccdef6c369fc401eee88bfd76f218a82",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "cdb21a42ccd95375bb2ac1e92c0fef4d5f1630866089b70e198c482ce42df2ac": {
+      "url": null,
+      "bytes": 11420255,
+      "lines": 5984,
+      "gzip_bytes": null,
+      "cutId": "156539f43b9b150fee8694efa5ac0223adac04f002d9522ef6acd668a8933233",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "64108d1f9bb8180ffb2cc92dd36af9b9df73bf10129e81ec36a182c1d79a40ee": {
+      "url": null,
+      "bytes": 11547038,
+      "lines": 6084,
+      "gzip_bytes": null,
+      "cutId": "9a20f5a873c4615fabfdf9f831a55aeaf1cf4ed64f1172013376469e347b2ecf",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "3813afce31a6448c142c56d671f26cac4bcff36dd084b476dcf9c4f291a9c5cf": {
+      "url": null,
+      "bytes": 11614199,
+      "lines": 6168,
+      "gzip_bytes": null,
+      "cutId": "c749f431f1dc33a44b06b8cdea3c95332f1ae51a7d963b693ed7a97ebd9ba51f",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "02a501533d5dc96a17c791003e236d67a17c757834d7b6c2922b23e9e46f1c0e": {
+      "url": null,
+      "bytes": 11626310,
+      "lines": 6195,
+      "gzip_bytes": null,
+      "cutId": "e2dc3d9927589d8b904e8117b856839bb5aaab55029ac21ac331a7736ef76a02",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "74c70b840a7d6353eb823cc855cd557859a878f4e0636267c30cc7064faec5ae": {
+      "url": null,
+      "bytes": 11677012,
+      "lines": 6234,
+      "gzip_bytes": null,
+      "cutId": "109a5ba31bd06e372023a08cfe966672d8fb8cd00415fb2bab7eae0b19c6249a",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "32036e0cd3882a7ad855a1538c734d611a9e8fdf0f977e343c798004fc6f3bd3": {
+      "url": null,
+      "bytes": 11760908,
+      "lines": 6306,
+      "gzip_bytes": null,
+      "cutId": "27bb2fa720b6c4bb67a1575481b89b536b75d2deca7e23ae836c419fba570093",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "1f4f93ff482fff4c95e29cd832257e1d3adac973d07b698a8fff7e4b3083c100": {
+      "url": null,
+      "bytes": 11807658,
+      "lines": 6363,
+      "gzip_bytes": null,
+      "cutId": "c333643fb53bf753c2e9709d56fd718a2cf782518fe104b3454a1e542248621e",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "dda5626c7acb60b87a0f37f66f8a92b7896e69baf6f4e03b0d939198405d2c8e": {
+      "url": null,
+      "bytes": 11854225,
+      "lines": 6418,
+      "gzip_bytes": null,
+      "cutId": "4658341e35cb58b9c87c8e43c4b81ed824c232f06ebca36644850b64a7e4d894",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f4391585012fb5a8a7402ce47dfc52fb729941bc6eb275eeecd082ecaac70e35": {
+      "url": null,
+      "bytes": 11911016,
+      "lines": 6464,
+      "gzip_bytes": null,
+      "cutId": "f8a29f21557ba2dd4744ee32627f2ecd2ff2e7eb7379839c62262f9454f6ec73",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f65cfa17ba669c4d46413fbc869f76bbdd6b88ec68404f9ca936a07ff02350d9": {
+      "url": null,
+      "bytes": 12231818,
+      "lines": 6728,
+      "gzip_bytes": null,
+      "cutId": "0a1217c22223ca557fb7be75e73adc1569a956235fc9d912df3049e5ef215445",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "abb82cec7a73b3f7f6fad76f4a30a234d2e7d2e8fda98ef298402c1b09d768ed": {
+      "url": null,
+      "bytes": 12287125,
+      "lines": 6794,
+      "gzip_bytes": null,
+      "cutId": "981c4b58e0eb7a936fc8459b1dac9115d8fd30570abd4a6d3501af49b48ee472",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "8506e56fbcd4d5ea7878df51186de2b484f95b9786d309504d58cf17b6b34885": {
+      "url": null,
+      "bytes": 12352151,
+      "lines": 6859,
+      "gzip_bytes": null,
+      "cutId": "ebb450f2abace75c8e4b948d32df2751b7f3c34a80e14e0ae847c5fd60384bb8",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "0379e3aa3357138843a1369bf602fc51122f1d0be40f5fd5b5d3a8efc7b7569f": {
+      "url": null,
+      "bytes": 12498768,
+      "lines": 7011,
+      "gzip_bytes": null,
+      "cutId": "6afde3b6f0189a81e8b7045c544e427960bac544df931036cbfc7dd0a10d232a",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "b69bdffa89ddf3518f1cb1a8652458ffe71fb1fae5055f34a5c7a23e3716c307": {
+      "url": null,
+      "bytes": 12723436,
+      "lines": 7204,
+      "gzip_bytes": null,
+      "cutId": "577c4d5f3c3fa254e634bcce87ec44ff602e8b4d3237189ba0dafb06b1071ade",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "efe9c9a19609b39a574097110f531147f6a9d62963b9709b48d3c066e3503f87": {
+      "url": null,
+      "bytes": 12777846,
+      "lines": 7302,
+      "gzip_bytes": null,
+      "cutId": "e4bc7f4c00d80cd001a750651cc87df1942cab7feacffc88fd07fdf2f5c397a7",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "6466c6939e3b1994a71d184c97084e69fc10169d289381f0f4e4c0b870b9acfe": {
+      "url": null,
+      "bytes": 12804227,
+      "lines": 7336,
+      "gzip_bytes": null,
+      "cutId": "decc0272fdccb3de347bbe3f48cf486028f08efdf6f923599d32a69a088ca509",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "7cecd6aa0a013eff1c6346ba10addba84f4d695487ed952fc141ece9732aebf1": {
+      "url": null,
+      "bytes": 13113784,
+      "lines": 7710,
+      "gzip_bytes": null,
+      "cutId": "03319443af1fc3074075c3862264da735b841cee7a457b5352682b748f73f98c",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "a6d6a579053276f1893558885ba7e58aafb369ba6cd219887bcc1df16b24b736": {
+      "url": null,
+      "bytes": 13141726,
+      "lines": 7739,
+      "gzip_bytes": null,
+      "cutId": "4c57bd820575023716999de49af66fa87555c7959ab14b00caa4cfb6aa7af0e7",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "227c50f2ac761745169c3d7826f80ff92b87e0db48b4acd52385ab3e005e9b3e": {
+      "url": null,
+      "bytes": 13597166,
+      "lines": 7989,
+      "gzip_bytes": null,
+      "cutId": "7cfd23d5907bdac54fc6dbbcf8d937cadf3c0c36eda6f6a94f9b883b6e148f5c",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f4443355a6ce5da798c3e42fa38effbeec896cf3b8a3051c11cda2f22eededd7": {
+      "url": null,
+      "bytes": 14777688,
+      "lines": 8378,
+      "gzip_bytes": null,
+      "cutId": "39fc3df724877aeef3e5778564c6c1a834e68383a459cddfa7c92fd417a7dfce",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f0503ad2675ce842ef54232ef1f8dd70bea0df6d4e98b4b06e8cf26ee491e9e8": {
+      "url": null,
+      "bytes": 14856654,
+      "lines": 8460,
+      "gzip_bytes": null,
+      "cutId": "f4f281dc8e93a3334570dd291e79a1662b8b8b73d87fbdddcf6d1dcb0c08beea",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "a70c2cf7463d46cf2916fa55678598ec4372f378fd0310ddcfefa99b2fd39c1e": {
+      "url": null,
+      "bytes": 14924225,
+      "lines": 8536,
+      "gzip_bytes": null,
+      "cutId": "37ddee254c8999c2d5a0ec76c0f190ab78a2bdf053b931e7a717a3c7b22c2ecd",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "016be6e01262eea238ea1a45ba4cf0f35ce62e6e36bd0fe7e6813f5d46f91784": {
+      "url": null,
+      "bytes": 14958897,
+      "lines": 8605,
+      "gzip_bytes": null,
+      "cutId": "c535d8e4d8bb2d3834bcdeed3ce7947cfab8a8887a1cea9da303a0e9b173950f",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f0466a5fce6af053bf17ffccd32e363fb8ec4ae8fba4d2379af4efd4587a22e1": {
+      "url": null,
+      "bytes": 15059463,
+      "lines": 8746,
+      "gzip_bytes": null,
+      "cutId": "10cf4ecea4921ca73514d547bdbe4732f49a7fc9434686e7dcda904f3f177621",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "e72d78d07f3d537c5d5ea6c89f9a4aac1f519708f58b91f7522068ef8831aeed": {
+      "url": null,
+      "bytes": 15273949,
+      "lines": 8903,
+      "gzip_bytes": null,
+      "cutId": "12a98e4e63ecb344d4633e2e93bb312f3d948b64351ea09c1525656c8d603884",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "c2cf19cf04f8341a4f3f968ff7a6787ffdfb14fa29f54e68beb94880f167104f": {
+      "url": null,
+      "bytes": 15302931,
+      "lines": 8963,
+      "gzip_bytes": null,
+      "cutId": "7eb65f2289be12ebcbb3b5f925660fdf43bc870bcfd1aa7a5d4f35dccb9995ee",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "3d8619139a0f98ccffa3d40b11294d7d740cbbd3739c4f253284686294ed0495": {
+      "url": null,
+      "bytes": 15596742,
+      "lines": 9176,
+      "gzip_bytes": null,
+      "cutId": "8c4113479ceb49e11395d81bb31e08cb89e027b80936cc01aec5f302fc0d2d3f",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "b7348861a367d27a8b40b80cd6ad68105962d1f4916a7a7e6ef47fba60b92937": {
+      "url": null,
+      "bytes": 15866433,
+      "lines": 9521,
+      "gzip_bytes": null,
+      "cutId": "56a0301af5488e149658632299571011a1ae8bc254fcbddda925df232d53e2b7",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "e239eb47f6841b6421883ec7d242cf60f431640fc15ae518c7638637ed5de860": {
+      "url": null,
+      "bytes": 15896115,
+      "lines": 9576,
+      "gzip_bytes": null,
+      "cutId": "1b2294ea81db0d665d5f21a7ab7765a16890e99c064c7e27ecc6dce2786d9399",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-3"
+}

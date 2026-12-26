@@ -1,0 +1,43 @@
+{
+  "id": "esc-71fe72b58b9b40f79df987f325ab2ac2",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "loop invariants",
+  "paths": [
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/loops.rs",
+    "lib/src/bmc/sat.rs"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "8e500075b2f673cdb71b22948509405a6671cbb2",
+  "symptom": "The claim that lo.L.g36 returns 0 was verified with --unwind 1. A JVM returns 1 for a, b and c of 0.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "A side of a branch that ends at a covered loop leaves the other side to be followed.",
+  "cause": "The end of a jump back to a covered loop was reported as the end of both sides. That was right while such an end stopped the whole check, and no longer once the loop was covered.",
+  "miss": "missing integration",
+  "lesson": "When an end of a path gets a new meaning, look at each place that reports it for two paths.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::tests::a_covered_jump_cannot_end_its_sibling_branch",
+      "strategy": "unit",
+      "claim": "The assertion behind the loop is reached although one side jumps back.",
+      "control": "A conditional branch and a switch are both asked."
+    },
+    {
+      "selector": "lib/tests/loop_countermodels.rs::loop_exits_survive_a_weaker_entry_and_a_backwards_test",
+      "strategy": "tool",
+      "claim": "The false claims about f2 and g6 are refuted.",
+      "control": "A JVM runs the inputs of both and of g36, whose product is dearer."
+    }
+  ],
+  "next": "Keep the undecided branch in the unit test when the order of the paths changes.",
+  "differential": {
+    "kind": "historical",
+    "failure": "4afa8eb0a445 verified the claim. 0dad3736c209 refuted it.",
+    "fixed": "d385f49aab85 refutes it at 0, 0 and 0.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

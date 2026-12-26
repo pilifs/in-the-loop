@@ -90,7 +90,8 @@ pub fn render(stated: Option<&Statement>, search: Option<&Search>) -> String {
         }
         for run in &search.runs {
             let stage = run.stage.as_deref().map(|s| format!(" {s}")).unwrap_or_default();
-            let _ = write!(out, "    {} {}{stage}: {}, {}", run.checker, run.purpose, seconds(run.seconds), run.ended);
+            let attempt = run.attempt.as_ref().map(|a| format!(", loops {} at --unwind {}", a.loops, a.unwind)).unwrap_or_default();
+            let _ = write!(out, "    {} {}{stage}{attempt}: {}, {}", run.checker, run.purpose, seconds(run.seconds), run.ended);
             if let Some(p) = &run.profile.phases {
                 let mut named: Vec<(&str, f64)> = p.named().into_iter().filter(|(_, s)| *s >= 0.0005).collect();
                 named.sort_by(|a, b| b.1.total_cmp(&a.1));

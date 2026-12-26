@@ -1,0 +1,126 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3",
+  "title": "Test stream and paired proofs after correcting boolean arrays",
+  "description": "Test the final array decoder and the handling of arbitrary lengths in native proofs and interpreter replays. Check the mixed array failure and a valid copy in claims.Lengths. Repeat paired and loop tests and generated comparisons against the JVM and bit solver on this revision.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Seven Rust steps meet their minimum counts. The false mixed array claim has a reproduced violation and the valid flag copy is proved. Neither the paired table nor any generated false property is proved.",
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-25T17:44:39+00:00",
+    "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+    "run": "single-proof-03-stateful-io-review",
+    "turn": {
+      "leg": 2,
+      "cycle": 2
+    }
+  },
+  "source": {
+    "revision": "9871ab90a1b8d5ed388ee4cc79a52e4cc2807634"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 3.0,
+    "memory": "6G",
+    "duration": "8m",
+    "timeout": "28m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Paired loops and their JVM results",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test pairing -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 25
+        }
+      }
+    },
+    {
+      "name": "Eight boundary cases and the loop countermodels",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loop_countermodels -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 8
+        }
+      }
+    },
+    {
+      "name": "Positive and negative stream invariants",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loops -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 20
+        }
+      }
+    },
+    {
+      "name": "The epoch, unknown state and arbitrary-length arrays",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test claims -- --test-threads 2 --nocapture --exact atomics_locks_and_the_clock_are_what_one_thread_sees_of_them what_no_path_asked_for_yet_is_no_default_where_paths_meet what_an_array_of_any_length_holds_is_known_wherever_it_is_read a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "name": "Assumed returns in both join orders",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test heap -- --test-threads 2 --nocapture --exact what_a_jdk_call_returned_and_an_object_made_are_not_one_where_paths_meet",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    },
+    {
+      "name": "Generated programs against the JVM including default refills",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test random_programs -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "name": "Array allocation, history and arithmetic compared with the bit solver",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool RANDOM_NUMBERS=0..240 cargo test --locked --offline --profile test-fast -j 3 --lib -- --test-threads 2 --nocapture bmc::linear::tests:: bmc::fills::tests:: classfile::bytecode::tests::",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 11
+        }
+      }
+    }
+  ],
+  "stopOnFailure": false,
+  "format": 10
+}

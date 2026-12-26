@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316",
+  "title": "Test the first six Java verdict cases",
+  "description": "Execute the new fast controls against their JVM programs and strict native queries. Force incomplete branch probes in the unit test and check that neither a covered back edge nor an array with stale cells hides a contradiction.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Five tests execute without skips or disagreement with the JVM. Crossing loop exits may stay open.",
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-25T18:31:59+00:00",
+    "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+    "run": "single-proof-03-stateful-io-review",
+    "turn": {
+      "leg": 3,
+      "cycle": 1
+    }
+  },
+  "source": {
+    "revision": "8a5f4e1f38390128bb0b9ecc567bf85d5383df4b"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 3.0,
+    "memory": "6G",
+    "duration": "4m",
+    "timeout": "16m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Direct back edges on an undecided test or a switch",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --lib -- --test-threads 2 --nocapture --exact bmc::tests::a_covered_jump_cannot_end_its_sibling_branch",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    },
+    {
+      "name": "Crossing edges and the weakened entry check",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loop_countermodels -- --test-threads 2 --nocapture --exact a_continue_to_an_outer_loop_cannot_hide_a_write_or_a_throw loop_exits_survive_a_weaker_entry_and_a_backwards_test",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 2
+        }
+      }
+    },
+    {
+      "name": "Array contents and component types",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test claims -- --test-threads 2 --nocapture --exact base64_needs_the_current_bytes_even_after_an_unrelated_allocation boolean_allocations_keep_their_class_through_casts_and_slices",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 2
+        }
+      }
+    }
+  ],
+  "stopOnFailure": false,
+  "format": 10
+}

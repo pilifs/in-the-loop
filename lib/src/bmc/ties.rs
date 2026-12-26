@@ -39,7 +39,8 @@
 //! and an object's class where the two versions' classes agree on everything a call from outside the fingerprint
 //! can reach (the superclasses and interfaces, the fields, the methods that are neither static nor private). An
 //! object whose class differs keeps its own name, and its states are tied on its own side only. An object that is
-//! a lambda, or an array whose cells hold any values not named, makes the state one with no key: nothing is tied.
+//! a lambda, a reflective member or of uncertain runtime class, or an array whose cells hold any values not named,
+//! makes the state one with no key: nothing is tied.
 //!
 //! **Why this is sound.** Every free bit is what some run gives it: a tied place's bits, in a run, are the place's
 //! value when the loop is last at its head, a function of the state at the summary. Two summaries of one key are
@@ -286,6 +287,7 @@ impl Engine<'_> {
         for v in &frame.stack {
             self.value(&mut key, Some(v), &mut numbers, &mut queue)?;
         }
+        self.value(&mut key, Some(&Val::R(frame.thread_local_key)), &mut numbers, &mut queue)?;
         let mut statics: Vec<(String, String, &Val)> = path.statics.iter().filter(|((c, _), _)| read(c)).map(|((c, n), v)| (unprefixed(c, &previous), n.clone(), v)).collect();
         statics.sort_by(|x, y| (&x.0, &x.1).cmp(&(&y.0, &y.1)));
         if statics.windows(2).any(|w| (&w[0].0, &w[0].1) == (&w[1].0, &w[1].1)) {
@@ -312,14 +314,16 @@ impl Engine<'_> {
             let o = queue[next];
             next += 1;
             let obj = &path.objects[o];
-            if obj.lambda.is_some() {
+            // Two instances of the same declared type may have different runtime
+            // classes or denote different members. The key cannot identify them.
+            if obj.lambda.is_some() || obj.assumed || obj.member.is_some() {
                 return None;
             }
             let class = self.class_key(&obj.class, &previous);
             let literal = literals.get(&o).map_or(-1, |l| self.ties.name(l));
             let limit = obj.limit.as_ref().map_or(-1, |l| self.ties.name(l));
             let regex = obj.regex.as_ref().map_or(-1, |r| self.ties.name(&format!("{r:?}")));
-            key.extend([class, obj.given as i64, literal, limit, regex, obj.fields.len() as i64]);
+            key.extend([class, obj.given as i64, obj.before as i64, obj.bytecode_new as i64, obj.unknown as i64, literal, limit, regex, obj.fields.len() as i64]);
             for (name, v) in &obj.fields {
                 let n = self.ties.name(&unprefixed(name, &previous));
                 key.push(n);
@@ -482,14 +486,17 @@ impl Engine<'_> {
 
     /// A cell of the array `o` read at `index`, which the path does not follow: any value, the same for one
     /// content and one index.
-    pub(super) fn loose_read(&mut self, path: &Path, o: usize, index: &Bits, width: usize) -> Bits {
+    pub(super) fn loose_read(&mut self, path: &mut Path, o: usize, index: &Bits, width: usize) -> Bits {
         match self.content(path, o) {
             Some(content) => {
                 let mut place = vec![READ];
                 bits_into(&mut place, index);
                 self.ties.bits(&mut self.b, content, place, width).0
             }
-            None => self.b.fresh(width),
+            None => match path.objects[o].fill.clone() {
+                Some(fill) => self.filled_at(path, &fill, index, width),
+                None => self.b.fresh(width),
+            },
         }
     }
 }

@@ -188,7 +188,7 @@ impl Engine<'_> {
                         return Some(Err(stop));
                     }
                 }
-                let array = path.objects[*input].array.as_ref()?;
+                let array = path.objects[*input].as_array()?;
                 if array.element != Type::Byte { return None; }
                 let n = usize::try_from(self.b.constant_value(&array.length)?).ok()?;
                 let bytes = array.cells.get(..n)?.iter().map(|b| self.b.constant_value(b).map(|v| v as u8)).collect::<Option<Vec<_>>>()?;
@@ -523,6 +523,9 @@ impl Engine<'_> {
                         return Some(Err(stop));
                     }
                 }
+                if path.objects[original].is_large() && path.objects[original].fill.is_some() {
+                    return Some(self.copy_of_large(path, original, length));
+                }
                 let from = path.objects[original].as_array()?.clone();
                 let class = path.objects[original].class.clone();
                 let negative = self.b.negative(length);
@@ -541,8 +544,13 @@ impl Engine<'_> {
                         assumptions.push(beyond);
                         match self.solve(&assumptions) {
                             Ok(false) => held + 1,
-                            Ok(true) => match self.new_array_cells(path, length) {
+                            Ok(true) if holds_references(&from.element) => match self.new_array_cells(path, length) {
                                 Ok(cells) => cells,
+                                Err(stop) => return Some(Err(stop)),
+                            },
+                            Ok(true) => match self.number_cells(path, length) {
+                                Ok(Some(cells)) => cells,
+                                Ok(None) => return Some(self.new_large_copy(path, original, length, held)),
                                 Err(stop) => return Some(Err(stop)),
                             },
                             Err(stop) => return Some(Err(stop)),

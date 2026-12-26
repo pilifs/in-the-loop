@@ -169,7 +169,8 @@ impl Blaster {
                     continue;
                 }
                 let inputs = match self.def(v) {
-                    Def::Input | Def::Lazy(_) | Def::Word(_) => return None,
+                    // A table is looked up by inputs alone: what an array that may hold anything holds is none of them.
+                    Def::Input | Def::Lazy(_) | Def::Word(_) | Def::Read(_) => return None,
                     Def::And(a, b) | Def::Xor(a, b) => [a, b, FALSE],
                     Def::Ite(c, a, b) => [c, a, b],
                 };
@@ -207,7 +208,7 @@ impl Blaster {
                 continue;
             }
             match self.def(v) {
-                Def::Input | Def::Lazy(_) | Def::Word(_) => return None,
+                Def::Input | Def::Lazy(_) | Def::Word(_) | Def::Read(_) => return None,
                 Def::And(a, b) | Def::Xor(a, b) => stack.extend([a, b].map(|l| l.unsigned_abs() as usize)),
                 Def::Ite(c, a, b) => stack.extend([a, b, c].map(|l| l.unsigned_abs() as usize).into_iter().filter(|&v| v != 1)),
             }

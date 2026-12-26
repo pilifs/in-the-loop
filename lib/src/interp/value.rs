@@ -230,11 +230,12 @@ pub enum Native {
     String(JStr),
     /// An immutable `java.util.List` from `List.of`/`List.copyOf`, or an `ArrayList`.
     List { elements: Vec<Value>, mutable: bool },
-    /// `java.util.Set` from `Set.of`, in the order given, which a JVM changes from run to run. A set made with `new` is an
-    /// instance of the JDK's own class (`ClassPath::collection_code`).
-    Set { elements: Vec<Value>, mutable: bool },
-    /// `java.util.Map` from `Map.of`, likewise.
-    Map { entries: Vec<(Value, Value)>, mutable: bool },
+    /// `java.util.Set` from `Set.of`, or a `HashSet`/`LinkedHashSet`, its elements in the order they came. `in_order` says
+    /// that a JVM lists them so too, as it does those of a `LinkedHashSet`. A `HashSet` lists them by their hashes, and
+    /// `Set.of` by the JVM's start.
+    Set { elements: Vec<Value>, mutable: bool, in_order: bool },
+    /// `java.util.Map` from `Map.of`, or a `HashMap`/`LinkedHashMap`: pairs in the order they came, as for a set.
+    Map { entries: Vec<(Value, Value)>, mutable: bool, in_order: bool },
     /// `java.lang.StringBuilder`.
     StringBuilder(JStr),
     /// A boxed primitive: `Integer`, `Long`, `Boolean`, ...: the class name and the value.

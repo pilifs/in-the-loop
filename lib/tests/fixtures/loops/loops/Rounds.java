@@ -69,13 +69,44 @@ public final class Rounds {
         return seen;
     }
 
-    /** An array made anew in each iteration: the loop changes a reference, which no invariant of numbers covers. */
+    /** An array made anew in each iteration: nothing can tell it from the one it takes the place of. */
     public static int renewed(int n) {
         int[] last = new int[1];
         for (int i = 0; i < n; i++) {
             last = new int[last.length];
         }
         return last.length;
+    }
+
+    /** A chain with one link more after each iteration: its loop's head has another structure each time. */
+    public static boolean chained(int n) {
+        Link last = null;
+        for (int i = 0; i < n; i++) {
+            last = new Link(last);
+        }
+        return n < 2 || last.before != null;
+    }
+
+    /** A text with one unit more after each iteration, which no invariant of numbers says anything of. */
+    public static boolean gathered(int n) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            text.append('x');
+        }
+        return text.length() == Math.max(n, 0);
+    }
+
+    /** The two claims as a harness states them. */
+    public static void gathers(int n) {
+        if (!gathered(n)) {
+            throw new AssertionError();
+        }
+    }
+
+    public static void chains(int n) {
+        if (!chained(n)) {
+            throw new AssertionError();
+        }
     }
 
     /** A cell of the table the class's initializer fills in 128 iterations. */
@@ -115,5 +146,13 @@ public final class Rounds {
     static final class Counter {
         static int total;
         int count;
+    }
+
+    static final class Link {
+        final Link before;
+
+        Link(Link before) {
+            this.before = before;
+        }
     }
 }

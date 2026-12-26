@@ -1,0 +1,36 @@
+{
+  "id": "esc-a609bd0c7ff8400290fd221788e8a302",
+  "date": "2026-12-25",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "loop invariants",
+  "paths": [
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/loops/heaps.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "f5d809809a49dc6545c3966303146a007fba6a56",
+  "symptom": "Two paths that were joined could leave two live objects with one allocation number, by which a covered loop names what it writes. The loop would then forget one of them. No wrong verdict is known.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "Within one heap an allocation number names one object.",
+  "cause": "A join kept both copies of an object that it could not pair. The checker of the shared line at 0dad3736c209 does so too.",
+  "miss": "missing integration",
+  "lesson": "Look for who reads a number as a name before a join repeats it.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::tests::a_join_cannot_give_two_live_objects_one_loop_allocation_number",
+      "strategy": "unit",
+      "claim": "Such paths stay apart.",
+      "control": "Two different objects can be joined."
+    }
+  ],
+  "next": "Take this side in the merge with proof-01.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The test fails on 4afa8eb0a445, which joins the two paths.",
+    "fixed": "It passes.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

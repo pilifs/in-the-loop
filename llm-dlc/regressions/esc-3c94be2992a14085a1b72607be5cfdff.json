@@ -1,0 +1,44 @@
+{
+  "id": "esc-3c94be2992a14085a1b72607be5cfdff",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "exact arithmetic",
+  "paths": [
+    "lib/src/bmc/bits.rs",
+    "lib/src/bmc/linear.rs",
+    "lib/src/bmc/mod.rs",
+    "verification/experiments/proof-03-stateful-io/measure.py"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "6dfe189c2f4c6cfda97fdc1b3fcd881162c7fda1",
+  "symptom": "A proof whose questions exact arithmetic had answered named only CaDiCaL as what decided it, and the measurements didn't keep the difference.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "A proof names every engine whose word it rests on.",
+  "cause": "The count of solver calls was there from before, and I added no count for the new engine. 7bd6130eef4c added it to the checker and this fix to the measurements.",
+  "miss": "missing integration",
+  "lesson": "A new engine that can decide a question needs its place in the statement of a proof.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::linear::tests::what_the_numbers_say_is_what_the_solver_says",
+      "strategy": "unit",
+      "claim": "The count is the number of answers that arithmetic gave.",
+      "control": "Each answer is compared with the solver."
+    },
+    {
+      "selector": "verification/experiments/proof-03-stateful-io/test_stateful_io.py::Evidence.test_only_the_registered_strict_statement_counts",
+      "strategy": "unit",
+      "claim": "The measurement keeps the count of the checker.",
+      "control": "An outcome with another target, guard or gap mode decides nothing."
+    }
+  ],
+  "next": "Count the arithmetic of proof-01 in the same place when the two are merged.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The outcome had no such count.",
+    "fixed": "search.native.arithmetic_answers and the proof line give it.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

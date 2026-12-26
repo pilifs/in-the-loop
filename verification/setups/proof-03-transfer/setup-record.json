@@ -1,0 +1,988 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "proof-03-transfer",
+  "request": "verification/setups/proof-03-transfer/request.json",
+  "folder": "verification/setups/proof-03-transfer",
+  "askedBy": "the domain agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+  "lock": {
+    "path": "verification/setups/proof-03-transfer/input-lock.json",
+    "state": "pinned",
+    "entries": 14
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "asked": [
+    {
+      "case": "T1",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/932",
+      "revisions": {
+        "parent": "841736875c179084964a688753c3857003e709a1",
+        "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "T2",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/879",
+      "revisions": {
+        "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+        "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "T3",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/905",
+      "revisions": {
+        "parent": "b35bb9a9a4079fde3eafd9f87965c759e9de6bc8",
+        "fix": "c2114db0c6abc7a6454787653291d3576317a265"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "T4",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/868",
+      "revisions": {
+        "parent": "274cd956de35dc664a2caca200c2d73b2b37efdc",
+        "fix": "774079888218e1c4e433699a9391a6abaa74bb2d"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "T6",
+      "source": "commons-csv",
+      "pullRequest": "https://github.com/apache/commons-csv/pull/613",
+      "revisions": {
+        "parent": "d8e12423b47109c76196bbae454726a114cf7c07",
+        "fix": "871f7457b9373c8668a2324f4d662b18e74d63d3"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "T1",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc",
+      "operation": "verification/readiness/1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc.json",
+      "job": {
+        "id": "20261224-081200-proof-03-transfer-t1-landed-tests-7e75a3f3",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1083,
+        "bytes": 156719002,
+        "seconds": 1.766,
+        "reused": 1083,
+        "reusedBytes": 156719002,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1889,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 34,
+      "lock": [
+        "revision:commons-io@841736875c179084964a688753c3857003e709a1",
+        "revision:commons-io@8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "6550fb1524b9e03a01be7bedfd81da53d861379792ba07a2c242558ca01c6c33",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.14.jar",
+                "sha256": "6f9159206c4c7950c7ce571b534dcc6457cc27b960146724fbe70c552dd55b97"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/input/CharSequenceReader.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 11
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.14.jar",
+                "sha256": "6f9159206c4c7950c7ce571b534dcc6457cc27b960146724fbe70c552dd55b97"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/input/CharSequenceReader.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 23,
+          "failures": 6,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCount(long)[2]",
+            "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCount(long)[3]",
+            "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountFromStart(int)[2]",
+            "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountFromStart(int)[3]",
+            "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountInSubSequence(long)[2]",
+            "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountInSubSequence(long)[3]"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 23,
+        "failures": 6,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCount(long)[2]",
+          "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCount(long)[3]",
+          "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountFromStart(int)[2]",
+          "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountFromStart(int)[3]",
+          "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountInSubSequence(long)[2]",
+          "org.apache.commons.io.input.CharSequenceReaderTest.testSkipLargeCountInSubSequence(long)[3]"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "7cf780248e2f49658cad846f5c86bdff3ff1d6cb8326a45a79bc046865a3de40",
+        "files": 2,
+        "bytes": 1254547,
+        "kept": "~/.cache/in-the-loop/readiness/produced/7cf780248e2f49658cad846f5c86bdff3ff1d6cb8326a45a79bc046865a3de40"
+      }
+    },
+    {
+      "case": "T2",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32",
+      "operation": "verification/readiness/106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32.json",
+      "job": {
+        "id": "20261224-081200-proof-03-transfer-t2-landed-tests-8695f652",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1074,
+        "bytes": 155929172,
+        "seconds": 1.896,
+        "reused": 1074,
+        "reusedBytes": 155929172,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1878,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 115,
+      "lock": [
+        "revision:commons-io@16bcc65a493123dfc1eeba7b3943a69acf03e47c",
+        "revision:commons-io@4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "74f6c251cdfa9479d30d0ab2f6ce951d72a30cc935fafc9a63a2300076a34553",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.14.jar",
+                "sha256": "6f9159206c4c7950c7ce571b534dcc6457cc27b960146724fbe70c552dd55b97"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/input/BOMInputStream$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 55
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.14.jar",
+                "sha256": "6f9159206c4c7950c7ce571b534dcc6457cc27b960146724fbe70c552dd55b97"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/input/BOMInputStream$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 61,
+          "failures": 5,
+          "errors": 0,
+          "skipped": 1,
+          "failing": [
+            "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[1]",
+            "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[2]",
+            "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[3]",
+            "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[4]",
+            "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMarkShortStream"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 61,
+        "failures": 5,
+        "errors": 0,
+        "skipped": 1,
+        "failing": [
+          "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[1]",
+          "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[2]",
+          "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[3]",
+          "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMark(boolean, boolean)[4]",
+          "org.apache.commons.io.input.BOMInputStreamTest.testResetWithoutMarkShortStream"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "8b5e730faae55d15e881d40858e4d45a3ddf2e2a437721c6ab494b536727ad34",
+        "files": 2,
+        "bytes": 1250904,
+        "kept": "~/.cache/in-the-loop/readiness/produced/8b5e730faae55d15e881d40858e4d45a3ddf2e2a437721c6ab494b536727ad34"
+      }
+    },
+    {
+      "case": "T3",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed",
+      "operation": "verification/readiness/55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed.json",
+      "job": {
+        "id": "20261224-081200-proof-03-transfer-t3-landed-tests-a2bee5a7",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1074,
+        "bytes": 155929172,
+        "seconds": 1.629,
+        "reused": 1074,
+        "reusedBytes": 155929172,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1878,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 103,
+      "lock": [
+        "revision:commons-io@b35bb9a9a4079fde3eafd9f87965c759e9de6bc8",
+        "revision:commons-io@c2114db0c6abc7a6454787653291d3576317a265",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "74f6c251cdfa9479d30d0ab2f6ce951d72a30cc935fafc9a63a2300076a34553",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.14.jar",
+                "sha256": "6f9159206c4c7950c7ce571b534dcc6457cc27b960146724fbe70c552dd55b97"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/input/BOMInputStream$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 48
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.14.jar",
+                "sha256": "6f9159206c4c7950c7ce571b534dcc6457cc27b960146724fbe70c552dd55b97"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/input/BOMInputStream$1.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 56,
+          "failures": 7,
+          "errors": 0,
+          "skipped": 1,
+          "failing": [
+            "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadBufferedPrefixes",
+            "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadBulkAcrossPrefix",
+            "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadCountsBytes",
+            "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadEmptyAndTruncatedInput",
+            "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadMarkReset",
+            "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadSkip",
+            "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadThrowsAfterPrefix"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 56,
+        "failures": 7,
+        "errors": 0,
+        "skipped": 1,
+        "failing": [
+          "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadBufferedPrefixes",
+          "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadBulkAcrossPrefix",
+          "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadCountsBytes",
+          "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadEmptyAndTruncatedInput",
+          "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadMarkReset",
+          "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadSkip",
+          "org.apache.commons.io.input.BOMInputStreamTest.testAfterReadThrowsAfterPrefix"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "4c042f90aa587010ee5133b09f3a16d9a9fc47a4f586a348514c5c67c9ca0845",
+        "files": 2,
+        "bytes": 1245477,
+        "kept": "~/.cache/in-the-loop/readiness/produced/4c042f90aa587010ee5133b09f3a16d9a9fc47a4f586a348514c5c67c9ca0845"
+      }
+    },
+    {
+      "case": "T4",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1",
+      "operation": "verification/readiness/76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1.json",
+      "job": {
+        "id": "20261224-081200-proof-03-transfer-t4-landed-tests-d7244dde",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1297,
+        "bytes": 165940176,
+        "seconds": 1.914,
+        "reused": 1297,
+        "reusedBytes": 165940176,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 2286,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 94,
+      "lock": [
+        "revision:commons-io@274cd956de35dc664a2caca200c2d73b2b37efdc",
+        "revision:commons-io@774079888218e1c4e433699a9391a6abaa74bb2d",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "42fc90bc68c30caf625bb745528eb5132c6a6051ac287fc41d986d3bd6e88879",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.10.jar",
+                "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/output/AbstractByteArrayOutputStream$InputStreamConstructor.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 46
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.10.jar",
+                "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-io-2.23.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/io/output/AbstractByteArrayOutputStream$InputStreamConstructor.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "does-not-build",
+          "tests": 0,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "upstreamTestDiscrimination": false
+        },
+        "upstreamTestDiscrimination": false
+      },
+      "transplant": {
+        "verdict": "does-not-build",
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [],
+        "upstreamTestDiscrimination": false
+      },
+      "upstreamTestDiscrimination": false,
+      "retainedArtifacts": {
+        "sha256": "4562dafa0611c0288b8acbf0a94232db9433915acfd1d957120088e8e27abcfa",
+        "files": 2,
+        "bytes": 1227582,
+        "kept": "~/.cache/in-the-loop/readiness/produced/4562dafa0611c0288b8acbf0a94232db9433915acfd1d957120088e8e27abcfa"
+      }
+    },
+    {
+      "case": "T6",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3",
+      "operation": "verification/readiness/1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3.json",
+      "job": {
+        "id": "20261224-081200-proof-03-transfer-t6-landed-tests-14400c95",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1285,
+        "bytes": 164923894,
+        "seconds": 2.706,
+        "reused": 1285,
+        "reusedBytes": 164923894,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 2282,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 326,
+      "lock": [
+        "revision:commons-csv@871f7457b9373c8668a2324f4d662b18e74d63d3",
+        "revision:commons-csv@d8e12423b47109c76196bbae454726a114cf7c07",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ],
+      "bundle": "267a48d441e5ac7d071f3c774698eacaaa6ea85e880227565516556fc228c7fd",
+      "template": {
+        "profile": [],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 2,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-csv-1.15.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/csv/ExtendedBufferedReader.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 162
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.12.19.jar",
+                "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-21.0.13-9-LTS",
+          "jdk": "21.0.13+9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": "21.0.13+9-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            ".": {
+              "entries": 2,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "commons-csv-1.15.0-SNAPSHOT.jar",
+            "entry": "org/apache/commons/csv/ExtendedBufferedReader.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 168,
+          "failures": 0,
+          "errors": 2,
+          "skipped": 4,
+          "failing": [
+            "org.apache.commons.csv.CSVParserTest.testGetBytePositionMultiCharacterDelimiterWithSupplementaryCharacter",
+            "org.apache.commons.csv.ExtendedBufferedReaderTest.testReadingSupplementaryCharacterTracksBytes"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 168,
+        "failures": 0,
+        "errors": 2,
+        "skipped": 4,
+        "failing": [
+          "org.apache.commons.csv.CSVParserTest.testGetBytePositionMultiCharacterDelimiterWithSupplementaryCharacter",
+          "org.apache.commons.csv.ExtendedBufferedReaderTest.testReadingSupplementaryCharacterTracksBytes"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "9efceeeae4d413c147c33ad8c1c2def8154145d6916238d2fa9ca24b230ad963",
+        "files": 2,
+        "bytes": 123688,
+        "kept": "~/.cache/in-the-loop/readiness/produced/9efceeeae4d413c147c33ad8c1c2def8154145d6916238d2fa9ca24b230ad963"
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "the domain agent of proof-03-stateful-io",
+      "what": "Build Commons CSV on JDK 21, as the profiles of the other Commons projects do.",
+      "why": "The pom compiles for Java 8 with --release, so the template would take a JDK 8. The project's own workflow builds on 8, 11, 17, 21, 25 and 26. Both pins built on 21.0.13 and 326 tests ran.",
+      "case": "T6",
+      "rely": "may",
+      "at": "2026-12-24T13:51:46+00:00",
+      "n": 1
+    }
+  ],
+  "rely": {
+    "may": [
+      "T1 landed-tests: ready at `tests-run` by receipt `1b102f1c6305`: the task ran through with no network on the base and the bundle the receipt names, and 34 test(s) executed.",
+      "T1 landed-tests: at the fix, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 1b102f1c6305 --module MODULE`), not by hand.",
+      "T1 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.14.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T1 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T1 landed-tests: at the parent, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 1b102f1c6305 --module MODULE`), not by hand.",
+      "T1 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.14.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T1 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T1 landed-tests: landed tests transplanted onto the parent code failed (6 failing out of 23 test(s)): upstream test discrimination confirmed.",
+      "T2 landed-tests: ready at `tests-run` by receipt `106145bdc823`: the task ran through with no network on the base and the bundle the receipt names, and 115 test(s) executed.",
+      "T2 landed-tests: at the fix, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 106145bdc823 --module MODULE`), not by hand.",
+      "T2 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.14.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T2 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T2 landed-tests: at the parent, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 106145bdc823 --module MODULE`), not by hand.",
+      "T2 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.14.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T2 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T2 landed-tests: landed tests transplanted onto the parent code failed (5 failing out of 61 test(s)): upstream test discrimination confirmed.",
+      "T3 landed-tests: ready at `tests-run` by receipt `55b93dc3aae2`: the task ran through with no network on the base and the bundle the receipt names, and 103 test(s) executed.",
+      "T3 landed-tests: at the fix, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 55b93dc3aae2 --module MODULE`), not by hand.",
+      "T3 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.14.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T3 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T3 landed-tests: at the parent, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 55b93dc3aae2 --module MODULE`), not by hand.",
+      "T3 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.14.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T3 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T3 landed-tests: landed tests transplanted onto the parent code failed (7 failing out of 56 test(s)): upstream test discrimination confirmed.",
+      "T4 landed-tests: ready at `tests-run` by receipt `76931398ce46`: the task ran through with no network on the base and the bundle the receipt names, and 94 test(s) executed.",
+      "T4 landed-tests: at the fix, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 76931398ce46 --module MODULE`), not by hand.",
+      "T4 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T4 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T4 landed-tests: at the parent, the runtime closure was kept: .: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 76931398ce46 --module MODULE`), not by hand.",
+      "T4 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T4 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T6 landed-tests: ready at `tests-run` by receipt `1c6227b50d7a`: the task ran through with no network on the base and the bundle the receipt names, and 326 test(s) executed.",
+      "T6 landed-tests: at the fix, the runtime closure was kept: .: 2 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 1c6227b50d7a --module MODULE`), not by hand.",
+      "T6 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T6 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T6 landed-tests: at the parent, the runtime closure was kept: .: 2 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 1c6227b50d7a --module MODULE`), not by hand.",
+      "T6 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.12.19.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "T6 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "T6 landed-tests: landed tests transplanted onto the parent code failed (2 failing out of 168 test(s)): upstream test discrimination confirmed.",
+      "revision `8b35938f980905e35a0f5274d0afaf5f2d5e2bd9` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `c2114db0c6abc7a6454787653291d3576317a265` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `774079888218e1c4e433699a9391a6abaa74bb2d` of commons-io: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "revision `871f7457b9373c8668a2324f4d662b18e74d63d3` of commons-csv: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
+      "T6: Build Commons CSV on JDK 21, as the profiles of the other Commons projects do. (the domain agent of proof-03-stateful-io: The pom compiles for Java 8 with --release, so the template would take a JDK 8. The project's own workflow builds on 8, 11, 17, 21, 25 and 26. Both pins built on 21.0.13 and 326 tests ran.)"
+    ],
+    "mayNot": [
+      "T4 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.",
+      "revision `841736875c179084964a688753c3857003e709a1` of commons-io is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
+      "revision `16bcc65a493123dfc1eeba7b3943a69acf03e47c` of commons-io is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
+      "revision `b35bb9a9a4079fde3eafd9f87965c759e9de6bc8` of commons-io is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
+      "revision `274cd956de35dc664a2caca200c2d73b2b37efdc` of commons-io is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`).",
+      "revision `d8e12423b47109c76196bbae454726a114cf7c07` of commons-csv is pinned by its id alone: signed, key not held: not checked (key `530AA5F25C25011F`)."
+    ]
+  },
+  "unprofiled": [
+    {
+      "case": "T6",
+      "repository": "apache/commons-csv",
+      "profile": "jobs/profiles/apache/commons-csv.json",
+      "kind": "setting",
+      "lacking": [
+        "jdk: 21"
+      ],
+      "revisions": [
+        "871f7457b9373c8668a2324f4d662b18e74d63d3",
+        "d8e12423b47109c76196bbae454726a114cf7c07"
+      ]
+    }
+  ]
+}

@@ -600,6 +600,10 @@ fn dates_and_zone_offsets_run_as_the_jdk_computes_them() {
     let today = asked(&classes, "Dates", "today", "true");
     assert!(today.verdict == Verdict::Unverifiable && today.problem.as_ref().unwrap().contains("java.time.LocalDate.now()"), "{today:?}");
 
+    // An offset is made without `ZoneId`'s initializer, which builds a map the checker does not run. A use of `ZoneId` itself runs it.
+    let names = asked(&classes, "Dates", "shortNames", "true");
+    assert!(names.verdict == Verdict::Unverifiable && names.problem.as_ref().unwrap().contains("java.time.ZoneId.<clinit>"), "{names:?}");
+
     let text = asked(&classes, "Dates", "constantText", "true");
     if text.problem.as_ref().is_some_and(|p| p.contains("java.util.concurrent.atomic.AtomicReferenceArray")) {
         // This JDK keeps its offsets in an array of atomic references, which the checker does not run.
@@ -936,7 +940,11 @@ fn a_few_choices_of_an_input_are_taken_one_by_one() {
             refuted_at(&answer);
             assert_eq!(answer.counterexample.as_ref().unwrap().inputs[1].value, Some(wrong.into()), "{method}");
         }
-        assert_eq!(answer.search.unwrap().native.unwrap().parts, parts, "{method}");
+        // Since the merge with proof-03's attempts the first one stays within the bound. Where it finds the input by itself, nothing
+        // is taken in parts. No attempt is recorded then ([`jvmcontract::attempts`]).
+        let within = answer.search.as_ref().unwrap().runs.iter().all(|run| run.attempt.is_none());
+        let found = answer.search.unwrap().native.unwrap().parts;
+        assert!(found == parts || within && found == 0, "{method}: {found} parts");
     }
 }
 

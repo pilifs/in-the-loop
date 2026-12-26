@@ -21,6 +21,7 @@
 //!
 //! Every verdict can be written as SARIF ([`sarif`]) for GitHub code scanning and SonarQube.
 
+pub mod attempts;
 pub mod advice;
 pub mod alignment;
 pub mod api;

@@ -107,6 +107,12 @@ pub enum GapKind {
     Monitor,
 }
 
+/// What the scan calls a question about the JVM's memory.
+const MEMORY: &str = "Runtime's memory figures (any number above HotSpot's floor, counterexamples require reachability)";
+
+/// What the scan calls the raw operations on their own fields that the image's atomic classes and locks make.
+const RAW_FIELD: &str = "a raw operation of java.util.concurrent on its own field (one executing thread)";
+
 impl GapKind {
     pub fn name(self) -> &'static str {
         match self {
@@ -398,6 +404,8 @@ pub struct GapSetting {
     pub stand_ins: std::sync::Arc<Vec<super::StandIn>>,
     /// The previous version of a pair the check holds beside the new one ([`crate::relocate::Previous`]).
     pub previous: Option<std::sync::Arc<crate::relocate::Previous>>,
+    /// What becomes of a path that goes round a loop more often than the bound.
+    pub past: super::Past,
 }
 
 impl From<GapMode> for GapSetting {
@@ -571,7 +579,8 @@ pub fn modelled_jdk_call(owner: &str, name: &str, descriptor: &str) -> bool {
 /// How the engine treats an instance call `owner.name(descriptor)` that runs JDK code: the one classification the
 /// engine and the scan share. A call the engine models on content it holds ([`modelled_jdk_call`]) is no gap.
 pub fn jdk_instance_call(cp: &ClassPath, owner: &str, name: &str, descriptor: &str) -> JdkCall {
-    if modelled_jdk_call(owner, name, descriptor) {
+    // An exception made of its cause alone takes the cause's text ([`super::throwables::wraps_cause`]).
+    if modelled_jdk_call(owner, name, descriptor) || (name == "<init>" && super::throwables::wraps_cause(cp, owner, descriptor)) {
         return JdkCall::Exact;
     }
     unmodelled_instance_call(cp, owner, name, descriptor)
@@ -679,9 +688,20 @@ fn initializers_of(cp: &ClassPath, class: &str, out: &mut Vec<String>, seen: &mu
 /// order of a recursive enumeration that lists an interface's superinterfaces before it; for an interface, nothing.
 /// Application classes only: a JDK class is taken to be initialized already, and so is a class of a JDK package
 /// that an entry of the class path holds (`javax.servlet`'s), unless the check has the observed state of its
-/// initializer ([`crate::observed`]).
+/// initializer ([`crate::observed`]). Of a JDK class whose state the checker holds ([`ClassPath::state_image_class`])
+/// it is the nearest superclass whose state it holds too.
 pub fn initialization_supers(cp: &ClassPath, class: &str) -> Vec<String> {
-    let Ok(Some(cf)) = cp.application(class) else { return Vec::new() };
+    let Ok(Some(cf)) = cp.application(class) else {
+        let mut above = cp.state_image_class(class).and_then(|cf| cf.super_class.clone());
+        while let Some(name) = above {
+            // But `ZoneId`, which proof-01 holds for `ZoneOffset`: its initializer builds a map of short names, which the checker does
+            // not run, and does nothing else (Temurin 21 and 25). As before the merge it is taken to be initialized here. A use of
+            // `ZoneId` itself initializes it, and meets that gap (merge-1, rule 2, agreed with the reviewer).
+            if cp.state_image_class(&name).is_some() { return if name == "java/time/ZoneId" { Vec::new() } else { vec![name] }; }
+            above = cp.load(&name).ok().flatten().and_then(|loaded| loaded.class.super_class.clone());
+        }
+        return Vec::new();
+    };
     if cf.is_interface() {
         return Vec::new();
     }
@@ -1266,6 +1286,7 @@ impl<'a> Walker<'a> {
         if !put && (self.cp.numeric_assertion_flag(&declaring, name, descriptor)
             || (declaring.as_str(), name, descriptor) == ("java/io/File", "separatorChar", "C")
             || (declaring.as_str(), name, descriptor) == ("java/util/Arrays$LegacyMergeSort", "userRequested", "Z")
+            || (declaring.as_str(), name, descriptor) == ("java/lang/String", "CASE_INSENSITIVE_ORDER", "Ljava/util/Comparator;")
             || (name == "TYPE" && descriptor == "Ljava/lang/Class;" && Type::for_wrapper(&declaring).is_some())
             || ((declaring.as_str(), name, descriptor) == ("java/util/Collections", "EMPTY_LIST", "Ljava/util/List;") && self.cp.collections_empty_singleton("emptyList"))) { return; }
         let what = format!("{}.{name}", declaring.replace('/', "."));
@@ -1353,6 +1374,12 @@ impl<'a> Walker<'a> {
                     let member = cf.pool.member(index).map_err(|e| Error::new(e.to_string()))?;
                     if super::runtime::enum_identity_read(&cf.name, name, &member) {
                         *self.scan.exact.entry("Enum.hashCode (all stable JVM identity hashes)".into()).or_default() += 1;
+                    } else if self.cp.one_thread_class(&cf.name) && super::field_handles::answered(&member) {
+                        *self.scan.exact.entry(RAW_FIELD.into()).or_default() += 1;
+                    } else if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) == ("java/time/Instant", "now", "()Ljava/time/Instant;") && self.cp.state_image_class(&member.owner).is_some() {
+                        *self.scan.exact.entry("Instant.now (any instant, counterexamples require reachability)".into()).or_default() += 1;
+                    } else if super::runtime::asks_for_memory(&member) {
+                        *self.scan.exact.entry(MEMORY.into()).or_default() += 1;
                     } else if member.owner == "java/lang/Enum" && member.name == "valueOf"
                         && member.descriptor == "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;"
                         && self.cp.enum_values_field(&cf.name).is_some() && self.cp.enum_lookup_image() {
@@ -1397,6 +1424,14 @@ impl<'a> Walker<'a> {
                 Insn::InvokeSpecial(index) | Insn::InvokeVirtual(index) | Insn::InvokeInterface(index) => {
                     let member = cf.pool.member(index).map_err(|e| Error::new(e.to_string()))?;
                     let special = matches!(insn, Insn::InvokeSpecial(_));
+                    if self.cp.one_thread_class(&cf.name) && super::field_handles::answered(&member) {
+                        *self.scan.exact.entry(RAW_FIELD.into()).or_default() += 1;
+                        continue;
+                    }
+                    if super::runtime::asks_for_memory(&member) {
+                        *self.scan.exact.entry(MEMORY.into()).or_default() += 1;
+                        continue;
+                    }
                     if special && member.name == "<init>"
                         && self.cp.numeric_image_method(&member.owner, &member.name, &member.descriptor).is_some() {
                         self.enqueue(&member.owner, &member.name, &member.descriptor);

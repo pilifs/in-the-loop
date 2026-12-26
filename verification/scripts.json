@@ -5011,6 +5011,158 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/proof-03-stateful-io/manifest.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-03-stateful-io/measure.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 158,
+   "lastJob": "20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "89bae68e73851b354a1138052aeb8245d7ad951a",
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+   },
+   "tests": [
+    "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+   ],
+   "code": [
+    "verification/experiments/proof-03-stateful-io/manifest.py",
+    "verification/experiments/proof-03-stateful-io/registry.py"
+   ],
+   "pages": [
+    "briefs/accepted/proof-03-stateful-io.md",
+    "itl/changes/2026/12/counters-that-move-together-37a7dc7f9817852f.md",
+    "llm-dlc/regressions/esc-3c94be2992a14085a1b72607be5cfdff.json",
+    "llm-dlc/regressions/esc-8f53dd76302047e0ae0a33d5483ffbd5.json",
+    "verification/experiments/proof-03-stateful-io/any-length-laws.manifest.json",
+    "verification/experiments/proof-03-stateful-io/any-length.manifest.json"
+   ],
+   "pagesCount": 21,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-03-stateful-io/registry.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/proof-03-stateful-io/manifest.py",
+    "verification/experiments/proof-03-stateful-io/measure.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-03-stateful-io/report.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+   },
+   "tests": [
+    "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+   ],
+   "code": [],
+   "pages": [
+    "briefs/accepted/proof-03-stateful-io.md",
+    "llm-dlc/regressions/esc-8f53dd76302047e0ae0a33d5483ffbd5.json"
+   ],
+   "pagesCount": 2,
+   "records": [
+    "llm-dlc/loops/proof-03-stateful-io-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/proof-03-stateful-io/sweep_results.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+   },
+   "tests": [
+    "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+   ],
+   "code": [
+    "verification/experiments/proof-03-stateful-io/measure.py",
+    "verification/experiments/proof-03-stateful-io/report.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/proof-03-stateful-io/test_stateful_io.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/counters-that-move-together-37a7dc7f9817852f.md",
+    "lib/tests/costs.json",
+    "llm-dlc/regressions/esc-3c94be2992a14085a1b72607be5cfdff.json",
+    "llm-dlc/regressions/esc-8f53dd76302047e0ae0a33d5483ffbd5.json"
+   ],
+   "pagesCount": 4,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/proof-assembly-line/cost_collision.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
@@ -12168,14 +12320,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 446,
+  "of": 452,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 17,
-   "supported campaign replay": 292,
+   "test": 18,
+   "supported campaign replay": 296,
    "historical-only tool": 103,
-   "orphan candidate": 31
+   "orphan candidate": 32
   }
  }
 }
