@@ -1,0 +1,497 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-225600-older-example-proofs-313-b59148fa",
+  "title": "Decide 4 older tasks of example 313 again",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.6s, peak 70.4 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4",
+  "attention": [
+    "declared output verification/experiments/older-proofs-again/results/changed was not produced",
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-225600-older-example-proofs-313-b59148fa.json",
+    "sha256": "70c62ef0ddaa7af385d9a0593b5acaeb77d3c2d42e3eb9e95cffd5d4c5eb1a08",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-225600-older-example-proofs-313-b59148fa",
+      "title": "Decide 4 older tasks of example 313 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 313-commons-lang-signed-zero-max that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+      "case": "313",
+      "batch": {
+        "id": "older-example-proofs",
+        "row": "313",
+        "work": "b59148fa27009c01e203aed2ac23ddd93d0379dfa68fe817514c67bba2f69e6f"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T22:56:00+00:00"
+      },
+      "source": {
+        "revision": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e"
+      },
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 313 numeric-fix,numeric-parent,raw-bits-fix,raw-bits-parent 60"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/313.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/changed",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-225600-older-example-proofs-313-b75ab4c7"
+    }
+  },
+  "sourceCommit": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e",
+  "runnerRoles": {
+    "source": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "cc0d4d0111d1dd23feae88a86007179456e50edf",
+        "digest": "6c16ca5fb84184e98057f8b052b94624d9bdd51d32aa9b3f4252c6dbf3726cea",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "cc0d4d0111d1dd23feae88a86007179456e50edf",
+        "digest": "6c16ca5fb84184e98057f8b052b94624d9bdd51d32aa9b3f4252c6dbf3726cea",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-26T22:01:17+00:00",
+  "finishedAt": "2026-12-26T22:06:19+00:00",
+  "wallSeconds": 302.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "cae999f4622f45d7b538c96dd21a2760",
+      "sequence": 3,
+      "active": [
+        1,
+        2
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 82383388672
+        }
+      ]
+    },
+    "code": {
+      "digest": "6c16ca5fb84184e98057f8b052b94624d9bdd51d32aa9b3f4252c6dbf3726cea",
+      "commit": "cc0d4d0111d1dd23feae88a86007179456e50edf",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 73789440,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.5,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 313 numeric-fix,numeric-parent,raw-bits-fix,raw-bits-parent 60",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.400960253959056,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 0.601,
+      "cpuSeconds": 0.459,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 73789440,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 16,
+        "bytes": 1451,
+        "sha256": "335820c36a5826ecfed752d2c2af54bfa184b408d47dd802bd6af8f7784fc049",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:not-executed": 4
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 3,
+          "text": "313-commons-lang-signed-zero-max: not-executed (task numeric-fix: unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready)",
+          "groups": [
+            "313",
+            "task numeric-fix: unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 6,
+          "text": "313-commons-lang-signed-zero-max: not-executed (task numeric-parent: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready)",
+          "groups": [
+            "313",
+            "task numeric-parent: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 9,
+          "text": "313-commons-lang-signed-zero-max: not-executed (task raw-bits-fix: unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready)",
+          "groups": [
+            "313",
+            "task raw-bits-fix: unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 12,
+          "text": "313-commons-lang-signed-zero-max: not-executed (task raw-bits-parent: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready)",
+          "groups": [
+            "313",
+            "task raw-bits-parent: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready"
+          ]
+        }
+      ],
+      "tail": [
+        "JVMCONTRACT_SOLVER=bitwuzla-finite: no Bitwuzla at /run/itl-home/tools/bitwuzla/current. Its tasks will give no verdict. Set JVMCONTRACT_BITWUZLA.",
+        "313-commons-lang-signed-zero-max: running task numeric-fix (target route)",
+        "313-commons-lang-signed-zero-max: not-executed (task numeric-fix: unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready)",
+        "Not executed: 313-commons-lang-signed-zero-max",
+        "313-commons-lang-signed-zero-max: running task numeric-parent (target route)",
+        "313-commons-lang-signed-zero-max: not-executed (task numeric-parent: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready)",
+        "Not executed: 313-commons-lang-signed-zero-max",
+        "313-commons-lang-signed-zero-max: running task raw-bits-fix (target route)",
+        "313-commons-lang-signed-zero-max: not-executed (task raw-bits-fix: unsupported: prepare (example-targets-runtime): revision fix is failed, not artifacts-ready)",
+        "Not executed: 313-commons-lang-signed-zero-max",
+        "313-commons-lang-signed-zero-max: running task raw-bits-parent (target route)",
+        "313-commons-lang-signed-zero-max: not-executed (task raw-bits-parent: unsupported: prepare (example-targets-runtime): revision parent is failed, not artifacts-ready)",
+        "Not executed: 313-commons-lang-signed-zero-max",
+        "",
+        "build.py exited 1",
+        "313-commons-lang-signed-zero-max: 0 of 4 verdicts are the same; changed or missing: numeric-fix, numeric-parent, raw-bits-fix, raw-bits-parent"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/313.json",
+      "change": "added",
+      "bytes": 3674,
+      "sha256": "d6564a0567372adc685aa9017b1d626b8e0652a9a0a0a59df3c97c6e57b424dc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-26T22:10:57+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/313.json"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/313.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "633e1bb9835e171bcea6efca11cb1200f713553bc8f8bc44079f314d99116d74",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 4266602496
+    }
+  },
+  "attempt": {
+    "id": "20261223-225600-older-example-proofs-313-b59148fa.001.373375",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-225600-older-example-proofs-313-b59148fa/001-373375",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "07af7a5ae8ad775b8f35530a1dd53783fe482158",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/07af7a5ae8ad775b8f35530a1dd53783fe482158/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 300.9,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/313.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-225600-older-example-proofs-313-b59148fa.001.373375"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false,
+      "state": "missing",
+      "files": {},
+      "producer": "20261223-225600-older-example-proofs-313-b59148fa.001.373375"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 255917.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 302.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 300.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-26T22:00:08+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-26T22:01:17+00:00",
+      "admittedAt": "2026-12-26T22:01:17+00:00",
+      "startedAt": "2026-12-26T22:01:17+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 69.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "open",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 4
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261226T220619Z-3888892ab2c88eb1",
+      "outputs": "20261226T220619Z-42783938faf56535",
+      "diff": "20261226T220619Z-4571036b78d5f279",
+      "workdir": "20261226T220726Z-58220077aa3ca32e"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-225600-older-example-proofs-313-b59148fa.001.373375",
+    "generation": "991c1149da3f6f7ac5dbdc26a16d6162",
+    "access": "ordinary",
+    "review": {
+      "members": 147,
+      "bytes": 871946,
+      "allocation": "163ffd10c33d25b9704dd05c17bbffdc",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 253003730944,
+    "peakBytes": 4266586112,
+    "endBytes": 4266586112,
+    "retainedBytes": 4266586112,
+    "samples": 20,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4266565632,
+        "bytes": 4266565632,
+        "inodes": 158168
+      }
+    }
+  }
+}

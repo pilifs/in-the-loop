@@ -1,0 +1,531 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-225600-older-example-proofs-312-b4aa2fec",
+  "title": "Decide 4 older tasks of example 312 again",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 10.7s, peak 128.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4",
+  "attention": [
+    "declared output verification/experiments/older-proofs-again/results/changed was not produced",
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-225600-older-example-proofs-312-b4aa2fec.json",
+    "sha256": "39f3777cbfa22ba56fc1151da1589ff2cf516c0da3930bc1b30b9f21bd305254",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-225600-older-example-proofs-312-b4aa2fec",
+      "title": "Decide 4 older tasks of example 312 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 312-invoice-ordered-rate-jars that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+      "case": "312",
+      "batch": {
+        "id": "older-example-proofs",
+        "row": "312",
+        "work": "b4aa2fec9c309e41fd5f8094ed602281a5afef1eefd01dde7b14719924bdf2d9"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T22:56:00+00:00"
+      },
+      "source": {
+        "revision": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e"
+      },
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 312 invoice-values,rate-three-first,rate-two-first,zero-only 60"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/312.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/changed",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-225600-older-example-proofs-312-2883c1f0"
+    }
+  },
+  "sourceCommit": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e",
+  "runnerRoles": {
+    "source": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "cc0d4d0111d1dd23feae88a86007179456e50edf",
+        "digest": "6c16ca5fb84184e98057f8b052b94624d9bdd51d32aa9b3f4252c6dbf3726cea",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "cc0d4d0111d1dd23feae88a86007179456e50edf",
+        "digest": "6c16ca5fb84184e98057f8b052b94624d9bdd51d32aa9b3f4252c6dbf3726cea",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-26T22:01:17+00:00",
+  "finishedAt": "2026-12-26T22:06:29+00:00",
+  "wallSeconds": 312.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "cae999f4622f45d7b538c96dd21a2760",
+      "sequence": 2,
+      "active": [
+        1
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 82382962688
+        }
+      ]
+    },
+    "code": {
+      "digest": "6c16ca5fb84184e98057f8b052b94624d9bdd51d32aa9b3f4252c6dbf3726cea",
+      "commit": "cc0d4d0111d1dd23feae88a86007179456e50edf",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 134545408,
+    "wallSeconds": 10.7,
+    "cpuSeconds": 19.5,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 287.7080737599754,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 287.908,
+      "cpuSeconds": 127.234,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1757196288,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 250,
+        "sha256": "5cde8728d202546232b16227509acd2ab9955ee4f995a14eb54e3ae4819b9d08",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-312-b4aa2fec/20261223-225600-older-example-proofs-312-b4aa2fec.001.7d72f4/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 4m 47s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 312 invoice-values,rate-three-first,rate-two-first,zero-only 60",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 10.499515254981816,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 10.7,
+      "cpuSeconds": 19.458,
+      "cpuThrottledSeconds": 0.767,
+      "peakMemoryBytes": 134545408,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 15,
+        "bytes": 1288,
+        "sha256": "19ef37ca1d26d2c10071d8e63d37bdc8fa988289958c3ea8c4f70970c20765d6",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:not-executed": 4
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 2,
+          "text": "312-invoice-ordered-rate-jars: not-executed (task invoice-values: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready)",
+          "groups": [
+            "312",
+            "task invoice-values: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 5,
+          "text": "312-invoice-ordered-rate-jars: not-executed (task rate-three-first: unsupported: prepare (example-targets-runtime): revision three-first is failed, not artifacts-ready)",
+          "groups": [
+            "312",
+            "task rate-three-first: unsupported: prepare (example-targets-runtime): revision three-first is failed, not artifacts-ready"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 8,
+          "text": "312-invoice-ordered-rate-jars: not-executed (task rate-two-first: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready)",
+          "groups": [
+            "312",
+            "task rate-two-first: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "not-executed",
+          "line": 11,
+          "text": "312-invoice-ordered-rate-jars: not-executed (task zero-only: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready)",
+          "groups": [
+            "312",
+            "task zero-only: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready"
+          ]
+        }
+      ],
+      "tail": [
+        "312-invoice-ordered-rate-jars: running task invoice-values (target route)",
+        "312-invoice-ordered-rate-jars: not-executed (task invoice-values: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready)",
+        "Not executed: 312-invoice-ordered-rate-jars",
+        "312-invoice-ordered-rate-jars: running task rate-three-first (target route)",
+        "312-invoice-ordered-rate-jars: not-executed (task rate-three-first: unsupported: prepare (example-targets-runtime): revision three-first is failed, not artifacts-ready)",
+        "Not executed: 312-invoice-ordered-rate-jars",
+        "312-invoice-ordered-rate-jars: running task rate-two-first (target route)",
+        "312-invoice-ordered-rate-jars: not-executed (task rate-two-first: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready)",
+        "Not executed: 312-invoice-ordered-rate-jars",
+        "312-invoice-ordered-rate-jars: running task zero-only (target route)",
+        "312-invoice-ordered-rate-jars: not-executed (task zero-only: unsupported: prepare (example-targets-runtime): revision two-first is failed, not artifacts-ready)",
+        "Not executed: 312-invoice-ordered-rate-jars",
+        "",
+        "build.py exited 1",
+        "312-invoice-ordered-rate-jars: 0 of 4 verdicts are the same; changed or missing: invoice-values, rate-three-first, rate-two-first, zero-only"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/312.json",
+      "change": "added",
+      "bytes": 3516,
+      "sha256": "9e50e672b150cfba840801b22330c3efac9a11f04f2dd48b7cd418af084832ee",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-26T22:10:56+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/312.json"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/312.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "dd59b2710f874f992b3fc78e071730ac0b8c5ceb5120cf6d2bed3e5c4730cb72",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 4266491904
+    }
+  },
+  "attempt": {
+    "id": "20261223-225600-older-example-proofs-312-b4aa2fec.001.7d72f4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-225600-older-example-proofs-312-b4aa2fec/001-7d72f4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "07af7a5ae8ad775b8f35530a1dd53783fe482158",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/07af7a5ae8ad775b8f35530a1dd53783fe482158/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 300.8,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/312.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-225600-older-example-proofs-312-b4aa2fec.001.7d72f4"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false,
+      "state": "missing",
+      "files": {},
+      "producer": "20261223-225600-older-example-proofs-312-b4aa2fec.001.7d72f4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 255917.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 312.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 300.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 10.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 19.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 10.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-26T22:00:07+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-26T22:01:17+00:00",
+      "admittedAt": "2026-12-26T22:01:17+00:00",
+      "startedAt": "2026-12-26T22:01:17+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 70.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "open",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 4
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261226T220629Z-518462e6fd2274b6",
+      "outputs": "20261226T220629Z-570409e692b8fde6",
+      "diff": "20261226T220629Z-61118556dc7ceaea",
+      "workdir": "20261226T220821Z-8805950a1c29c9ba"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-225600-older-example-proofs-312-b4aa2fec.001.7d72f4",
+    "generation": "d97639843ba7f8b3accb9a5ad2c8d0a4",
+    "access": "ordinary",
+    "review": {
+      "members": 139,
+      "bytes": 741992,
+      "allocation": "6fc2b128dc7d07a5485d02748e2313c7",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 253003759616,
+    "peakBytes": 4266471424,
+    "endBytes": 4266471424,
+    "retainedBytes": 4266471424,
+    "samples": 21,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4266450944,
+        "bytes": 4266450944,
+        "inodes": 158170
+      }
+    }
+  }
+}

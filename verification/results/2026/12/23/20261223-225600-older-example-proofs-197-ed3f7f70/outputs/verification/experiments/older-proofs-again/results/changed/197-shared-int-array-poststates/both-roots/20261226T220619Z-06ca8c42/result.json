@@ -1,0 +1,302 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "5ddf937d4617705f",
+    "format": 1,
+    "example": "197",
+    "statement": {
+      "approach": "target",
+      "task": "both-roots",
+      "kind": "equivalence",
+      "relation": "preservation",
+      "target": "arrays.Update#apply([I[I)I",
+      "revisions": [
+        "reference",
+        "skipped-write"
+      ],
+      "expected": "refuted",
+      "gaps": "strict",
+      "claim": {
+        "task": "both-roots",
+        "kind": "equivalence",
+        "relation": "preservation",
+        "target": "arrays.Update#apply([I[I)I",
+        "file": "claims/both-roots.json",
+        "sha256": "c7d6ee12941aea228e209ced76aa88a6dfa960e2c2bdd1d004bb6511565de6c9",
+        "property": "both-roots",
+        "claimKind": "preservation",
+        "statement": "Both versions agree on the final contents of both roots for every admitted input heap.",
+        "assume": "(left == null || ((left.length < 1 || (left[0] >= 0 && left[0] <= 1)) && (left.length < 2 || (left[1] >= 0 && left[1] <= 1)))) && (right == null || ((right.length < 1 || (right[0] >= 0 && right[0] <= 1)) && (right.length < 2 || (right[1] >= 0 && right[1] <= 1))))",
+        "assert": null,
+        "throws": [],
+        "nullable": [
+          "left",
+          "right"
+        ],
+        "mayAlias": [
+          "left,right"
+        ],
+        "observations": [
+          {
+            "kind": "array-parameter",
+            "parameter": "left"
+          },
+          {
+            "kind": "array-parameter",
+            "parameter": "right"
+          }
+        ],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {
+          "unwind": 8,
+          "maxArrayLength": 2
+        },
+        "explicitBounds": {
+          "maxArrayLength": 2,
+          "unwind": 8
+        },
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": "strict",
+        "parent": null,
+        "controls": [
+          {
+            "id": "root-driver",
+            "kind": "driver",
+            "path": "driver/arrays/RootCases.java",
+            "sha256": "aa08a4dab75223b756d23790de1ad2db8f5422ff54690da47baa6b37436e33d4"
+          },
+          {
+            "id": "finite-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "1d51111027fe71a83ec413f8a23b63655dc33c0b35c2d8a23c38373aebd20b82"
+          }
+        ],
+        "key": "e0e2ae3f2109f3bc"
+      }
+    },
+    "scope": {
+      "maxArrayLength": 2,
+      "intendedInputs": null
+    },
+    "inputs": {
+      "patch": null,
+      "before": {
+        "sha256": "64a18479433f652d1aab3961153791924f919d62e9fde43c8c18da871ce24683",
+        "files": 1
+      },
+      "after": {
+        "sha256": "2538d3c1dcdf7943d2bc5ad14bf23f63c302fc15f0ca0d7a5b504a9c1c25a16e",
+        "files": 1
+      },
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "both-roots",
+      "sidecar": "2079167da1ad9240b1361d23a941dcd30c7cee127ee4241665978f04f4497b6a",
+      "revisions": {
+        "reference": "1f5b49504123c5d6728e376e9242173595eabc19",
+        "skipped-write": "c9d261dde1ce7d28386e02a064ea4c6157450a97"
+      },
+      "dependencies": [
+        {
+          "revision": "reference",
+          "position": 0,
+          "role": "driver",
+          "sha256": "ee6e5c8a0aad68edf9a0a4e1a03b5325bf24c54fe879eafc1b5f82c7beee3a7e"
+        },
+        {
+          "revision": "reference",
+          "position": 1,
+          "role": "original",
+          "sha256": "00239502188785b9f40e7d3b0f30b5b7a13a1663e72fcffe06c4ad08ecf9a826"
+        },
+        {
+          "revision": "skipped-write",
+          "position": 0,
+          "role": "driver",
+          "sha256": "ee6e5c8a0aad68edf9a0a4e1a03b5325bf24c54fe879eafc1b5f82c7beee3a7e"
+        },
+        {
+          "revision": "skipped-write",
+          "position": 1,
+          "role": "original",
+          "sha256": "0652189c24e51f6ef652ee82d935dfce6967443c5ebd6753c39f88a2e10706a3"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"25.0.5\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "claims/both-roots.json": "c7d6ee12941aea228e209ced76aa88a6dfa960e2c2bdd1d004bb6511565de6c9",
+        "controls/oracle.py": "1d51111027fe71a83ec413f8a23b63655dc33c0b35c2d8a23c38373aebd20b82",
+        "driver/arrays/RootCases.java": "aa08a4dab75223b756d23790de1ad2db8f5422ff54690da47baa6b37436e33d4"
+      },
+      "claimKey": "e0e2ae3f2109f3bc"
+    }
+  },
+  "attempt": {
+    "id": "20261226T220619Z-06ca8c42",
+    "claim": "5ddf937d4617705f",
+    "startedAt": "2026-12-26T22:06:19+00:00",
+    "seconds": 0.0,
+    "engine": "native",
+    "options": [],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "214534724a652800b8f1026493add7a1ecdd6966c5870624be62651c28b3f14b",
+        "files": 1
+      },
+      "after": {
+        "sha256": "615a34bbc4f6ae4f5e69a33ec8b8b6d9eff1e2057da7ba5151bb8a46378f66ce",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261223-225600-older-example-proofs-197-ed3f7f70",
+      "sourceCommit": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-197-ed3f7f70/20261223-225600-older-example-proofs-197-ed3f7f70.001.07565c/work"
+    },
+    "execution": {
+      "status": "tool-error",
+      "exitCode": null,
+      "reason": "the verifier did not start: no JDK 21 under /run/itl-home/.sdkman/candidates/java"
+    },
+    "stages": [
+      {
+        "name": "jvm-control reference",
+        "status": "not-started",
+        "exitCode": null,
+        "seconds": 0.0,
+        "stdout": "records/control-reference-jdk21.stdout",
+        "stderr": "records/control-reference-jdk21.stderr",
+        "reason": "no JDK 21 under /run/itl-home/.sdkman/candidates/java"
+      },
+      {
+        "name": "jvm-control skipped-write",
+        "status": "not-started",
+        "exitCode": null,
+        "seconds": 0.0,
+        "stdout": "records/control-skipped-write-jdk21.stdout",
+        "stderr": "records/control-skipped-write-jdk21.stderr",
+        "reason": "no JDK 21 under /run/itl-home/.sdkman/candidates/java"
+      },
+      {
+        "name": "verifier pair",
+        "status": "not-started",
+        "exitCode": null,
+        "seconds": 0.0,
+        "stdout": "records/verifier.stdout",
+        "stderr": "records/verifier.stderr",
+        "reason": "no JDK 21 under /run/itl-home/.sdkman/candidates/java"
+      }
+    ],
+    "workspace": null,
+    "exploration": {
+      "unwind": null,
+      "maxArrayLength": null,
+      "complete": null
+    }
+  },
+  "conclusion": {
+    "claim": "5ddf937d4617705f",
+    "attempt": "20261226T220619Z-06ca8c42",
+    "status": null,
+    "vacuous": false,
+    "expectation": "not-evaluable",
+    "obligations": [],
+    "label": "⚠ No verdict: the verifier did not start: no JDK 21 under /run/itl-home/.sdkman/candidates/java",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": {
+      "file": "target.json",
+      "startLine": 13,
+      "code": "\"reference\": {"
+    },
+    "after": {
+      "file": "target.json",
+      "startLine": 16,
+      "code": "\"skipped-write\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/verifier-output.txt",
+    "statement": null,
+    "counterexamples": [],
+    "proof": null,
+    "problem": "the verifier did not start: no JDK 21 under /run/itl-home/.sdkman/candidates/java",
+    "domain": null,
+    "replay": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "3772d313ebc343bdc01d9086d96831ecb8a64df9d7915c5f473d893fec64a5a3",
+        "bytes": 2106
+      },
+      {
+        "path": "records/verifier-output.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "ae9016e95a4e50f4c0293dde9c46d3bec50a3bbe37b421f74958ee59fdb40565",
+        "bytes": 2643
+      },
+      {
+        "path": "records/control-reference-jdk21.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-reference-jdk21.stderr",
+        "sha256": "26fcde890bc0902a0ba8d533feba1b23d52624bd6f89781998ad5d9919cb95a8",
+        "bytes": 76
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "8681dc202599b3dec39cb237e0c334fff6aa7617c7dc37889c0592dc9454a6aa",
+        "bytes": 1782
+      },
+      {
+        "path": "records/control-skipped-write-jdk21.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-skipped-write-jdk21.stderr",
+        "sha256": "26fcde890bc0902a0ba8d533feba1b23d52624bd6f89781998ad5d9919cb95a8",
+        "bytes": 76
+      },
+      {
+        "path": "records/verifier.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.stderr",
+        "sha256": "26fcde890bc0902a0ba8d533feba1b23d52624bd6f89781998ad5d9919cb95a8",
+        "bytes": 76
+      },
+      {
+        "path": "records/verifier.json",
+        "sha256": "da87d39c98226e757d25eec94a7e47e5b485050f07c59e59273f5c3dc1dc34f5",
+        "bytes": 1021
+      }
+    ]
+  }
+}
