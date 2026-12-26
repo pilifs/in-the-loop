@@ -83,3 +83,15 @@ After correction the same case removed both outstanding flags, hid the old notic
 and offered the new question. An earlier first-read check could not write a receipt
 after the change. A notice already read can still be acknowledged. Work that was
 offered but never read remains reserved until a new signature.
+
+### Unrelated journal writes
+
+On `fe4a5c83721f` a temporary journal received an unrelated write between reading
+an accepted notice and recording its first receipt. Five retries with the same
+interleaving exhausted the reader. None of the permission or pair bindings changed.
+
+The correction pins the partner's assignment and ownership alongside the reader's
+own bindings. The same case read and acknowledged the notice on the first try
+with the independent write still present. A partner switching rounds continued
+to invalidate a stale receipt. Initial offers and a first collection directly
+from pending still check the whole head at the effect boundary.

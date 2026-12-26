@@ -1,0 +1,43 @@
+{
+  "id": "esc-11220965e94f4e3b9b1f2e24ce53edee",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_standing.py",
+    "factory/test_dispatch_standing.py"
+  ],
+  "head": "fe4a5c83721f3933cb5ac346f2593a86ed75e11e",
+  "originalRun": "3aa7c4e189684398bb27c5703bd2fab2",
+  "detectingRun": "jet-7 review · unrelated journal writes",
+  "expected": "Reading a previously offered notice can succeed during activity by unrelated teams.",
+  "symptom": "Five attempts to collect an accepted notice failed with headMoved when an independent key changed before each receipt.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unrelated-journal-writes",
+  "invariant": "A receipt for an offered message needs the same assignment and permission, independent of unrelated writes.",
+  "cause": "The check on the entire journal head also covered unrelated participants.",
+  "miss": "missing scenario",
+  "whyMissed": "The first race exercised only a partner changing rounds.",
+  "lesson": "Interleave a relevant change and an independent write at the same boundary.",
+  "next": "Keep this boundary check with the standing dispatcher.",
+  "strategy": "dispatch-standing",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Boundaries.test_first_receipt_pins_only_affected_assignments",
+      "strategy": "unit",
+      "claim": "An unrelated journal write does not invalidate the first receipt for an offered notice.",
+      "control": "The partner assignment and its owner are pinned. A new offer still requires an unchanged journal head.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unrelated-journal-writes"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Five attempts to collect an accepted notice failed with headMoved when an independent key changed before each receipt.",
+    "fixed": "An unrelated journal write does not invalidate the first receipt for an offered notice.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#unrelated-journal-writes"
+  }
+}

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T01:38:39.408Z",
-  "duration_seconds": 101697,
+  "ended": "2026-12-26T01:44:32.289Z",
+  "duration_seconds": 102050,
   "stats": {
     "turns": 22,
-    "api_calls": 1955,
-    "tool_calls": 3461,
+    "api_calls": 1975,
+    "tool_calls": 3493,
     "tool_errors": 48,
     "compactions": 5,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 2980437,
-      "output_tokens": 785045,
-      "cache_read_input_tokens": 515206434,
+      "input_tokens": 2993920,
+      "output_tokens": 791439,
+      "cache_read_input_tokens": 521968994,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1923,
-    "Bash": 1530,
+    "exec": 1943,
+    "Bash": 1542,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -110,24 +110,24 @@
     {
       "index": 5,
       "started": "2026-12-25T23:16:12.189Z",
-      "ended": "2026-12-26T01:38:39.408Z",
+      "ended": "2026-12-26T01:44:32.289Z",
       "turns": 2,
-      "api_calls": 265,
+      "api_calls": 285,
       "usage": {
-        "input_tokens": 427253,
-        "output_tokens": 107481,
-        "cache_read_input_tokens": 53542818,
+        "input_tokens": 440736,
+        "output_tokens": 113875,
+        "cache_read_input_tokens": 60305378,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332409
+      "peak_context_tokens": 345652
     }
   ],
   "log": {
-    "sha256": "9ca40af6d742ae1dc8935e5e26a97dbdfc7fe9281561cbb45364339892a790a0",
-    "bytes": 20102297,
-    "lines": 15645,
+    "sha256": "67f1e7f1fce4175afe92f1675646474b96a09b00a40306677013dfbcac41a251",
+    "bytes": 20213411,
+    "lines": 15810,
     "gzip_bytes": null,
-    "cutId": "55bf9ce3767601da0cd77307b9010a7de90af2b4ae07d4485db9914377cfec73",
+    "cutId": "b226be3a9d01a45d64eb6e15e10f3c977d6cf83050c6f6df465d0c917bdb2de9",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -708,6 +708,14 @@
       "summary": "Release unread notices when an assignment lapses",
       "body": "A notice accepted just before reassignment could hold the seat until expiry while the reader refused to collect it. Drop the outstanding flag for unread offers to both members of the obsolete assignment. Check the same lapsed state in the reader and pin the first read to its journal head. Preserve a receipt for work already read.\n\nThe new guard failed on 76fbcac54213 and passed on the correction. In a disposable journal a new round hid the old offer from both members, rejected a stale receipt and accepted the next question. The changed quick run passed 1,839 tests and 210 replays. Guide links and tier lint passed.",
       "log_sha256": "9ca40af6d742ae1dc8935e5e26a97dbdfc7fe9281561cbb45364339892a790a0"
+    },
+    {
+      "change_id": "mtxmvxyptwqktmqzktvmsrtxnwtlvvrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard offered receipts against changes to the affected pair",
+      "body": "An independent write between verifying an offered notice and recording a first read exhausted the retries. Pin the partner assignment and owner alongside the reader instead. Keep the whole journal head check for first offers and direct collections that initiate delivery.\n\nOn fe4a5c83721f the disposable journal refused all five attempts. With the same interleaving the new reader recorded its first receipt immediately. A partner moving to a new round still rejected a stale receipt. The changed quick run passed 1,841 tests and 210 replays. Tier lint and guide links passed.",
+      "log_sha256": "67f1e7f1fce4175afe92f1675646474b96a09b00a40306677013dfbcac41a251"
     }
   ],
   "logs": {
@@ -1329,6 +1337,15 @@
       "lines": 15645,
       "gzip_bytes": null,
       "cutId": "55bf9ce3767601da0cd77307b9010a7de90af2b4ae07d4485db9914377cfec73",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "67f1e7f1fce4175afe92f1675646474b96a09b00a40306677013dfbcac41a251": {
+      "url": null,
+      "bytes": 20213411,
+      "lines": 15810,
+      "gzip_bytes": null,
+      "cutId": "b226be3a9d01a45d64eb6e15e10f3c977d6cf83050c6f6df465d0c917bdb2de9",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

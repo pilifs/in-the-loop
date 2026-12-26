@@ -186,8 +186,9 @@ class Deliveries:
             require(self.d.clock() < ticket.document["standing"]["until"], "standing permission expired")
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
-        # Do not let a partner change rounds between the first-read check and the receipt.
-        guarded = result == "attempting" or "standing" in ticket.document and result == "read"
+        # A direct collection from pending is itself the initial delivery. After an
+        # offer, assignment checks cover both seats without blocking on unrelated work.
+        guarded = result == "attempting" or "standing" in ticket.document and ticket.state == "pending"
         head = ticket.snapshot["head"] if guarded else None
         return self.work.apply(*changes, expect=head)
 

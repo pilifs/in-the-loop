@@ -225,10 +225,17 @@ def gate(d, m, batch, seat, state, *, collecting=False):
     require(d.work.value(lists.GRANT) == (ref, grant["generation"]),
             "This unread notice ended with its standing permission. Nothing to do.")
     if state not in ("pending", "attempting") or collecting and state == "attempting":
+        checks = [itl.check(name=lists.GRANT, generation=grant["generation"])]
         if collecting:
+            # The ticket already guards the reader. Pin the partner before observing
+            # the two assignments so a concurrent change cannot revive a lapsed offer.
+            for other in m["recipients"]:
+                if other["name"] != seat["name"]:
+                    for row in pairing.values(d.work, pairing.active(other["name"]), "pairs/owner/" + other["name"]):
+                        checks.append(itl.check(name=row["name"], generation=row["generation"]))
             require(not any(row["batch"] == batch and row["lapsed"]
                             for row in history.observations(d, ref)), LAPSED)
-        return [itl.check(name=lists.GRANT, generation=grant["generation"])]
+        return checks
     _, checks = lists.active(d, ref, grant)
     checks += history.admission(d, ref, [seat["name"]], batch=batch)
     checks += checked_pair(d, ref, book, req["team"])

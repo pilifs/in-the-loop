@@ -213,6 +213,15 @@
       ],
       "reason": "A first read before the change preserves the right to acknowledge. The separate journal exercise verifies the effects behind the stand-in.",
       "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unrelated journal write does not invalidate the first receipt for an offered notice.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_first_receipt_pins_only_affected_assignments"
+      ],
+      "reason": "The partner assignment and its owner are pinned. A new offer still requires an unchanged journal head. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
     }
   ]
 }

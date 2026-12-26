@@ -149,7 +149,7 @@ class Decisions(unittest.TestCase):
         ref = key("permission")
         d = Mock()
         d.work.value.return_value = (ref, 1)
-        msg = dict(standing=dict(grant=ref, request={}))
+        msg = dict(standing=dict(grant=ref, request={}), recipients=[])
         with (patch.object(lists, "verify", return_value=(dict(generation=1), {})),
               patch("factory.services.dispatch_history.observations", return_value=[])):
             for state in ("accepted", "attempting", "offered"):
@@ -370,3 +370,29 @@ class Boundaries(unittest.TestCase):
             with self.assertRaisesRegex(Problem, "other work"):
                 standing.gate(self.d, self.msg, self.batch, self.recipient, "accepted", collecting=True)
             self.assertEqual(standing.gate(self.d, self.msg, self.batch, self.recipient, "read", collecting=True), [])
+
+    # guards: esc-11220965e94f4e3b9b1f2e24ce53edee
+    def test_first_receipt_pins_only_affected_assignments(self):
+        from factory.services import dispatch_history as history, dispatch_standing as standing
+        from factory.services.dispatch_delivery import Deliveries, Ticket
+        grant = dict(generation=1)
+        self.d.work.value.return_value = (self.ref, 1)
+        self.d.work.ask.return_value = dict(answers=[dict(name="pairs/active/B", generation=3, value=key("other")),
+                                                    dict(name="pairs/owner/B", generation=1, value=key("owner"))])
+        self.msg["recipients"].append(dict(name="B", assignment="other"))
+        self.msg["standing"]["until"] = 6000
+        desk = Deliveries(self.d)
+        actor = dict(kind="agent", client="claude", id="test")
+        with (patch.object(lists, "verify", return_value=(grant, {})),
+              patch.object(history, "observations", return_value=[])):
+            checks = standing.gate(self.d, self.msg, self.batch, self.recipient, "accepted", collecting=True)
+        t = Ticket(self.batch, self.msg, self.recipient, actor, dict(head=key(0), answers=[]), "accepted", checks)
+        desk.transition(t, "read", actor)
+        call = self.d.work.apply.call_args
+        self.assertIsNone(call.kwargs.get("expect"))
+        self.assertIn(dict(check=dict(name="pairs/active/B", generation=3)), call.args)
+        self.assertIn(dict(check=dict(name="pairs/owner/B", generation=1)), call.args)
+        t.state = "pending"
+        self.d.work.value.return_value = (None, 0)
+        desk.transition(t, "attempting", actor)
+        self.assertEqual(self.d.work.apply.call_args.kwargs["expect"], key(0))
