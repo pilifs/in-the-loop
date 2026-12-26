@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T23:14:51.536Z",
-  "duration_seconds": 179469,
+  "ended": "2026-12-26T23:17:39.333Z",
+  "duration_seconds": 179637,
   "stats": {
     "turns": 31,
-    "api_calls": 2611,
-    "tool_calls": 4674,
+    "api_calls": 2621,
+    "tool_calls": 4693,
     "tool_errors": 73,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4439745,
-      "output_tokens": 1090706,
-      "cache_read_input_tokens": 729629930,
+      "input_tokens": 4456621,
+      "output_tokens": 1097221,
+      "cache_read_input_tokens": 730869466,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2565,
-    "Bash": 2055,
-    "apply_patch": 43,
+    "exec": 2575,
+    "Bash": 2063,
+    "apply_patch": 44,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -61,6 +61,7 @@
     "factory/services/dispatch_terminal.py",
     "factory/services/dispatch_wait.py",
     "factory/services/pair_dispatch.py",
+    "factory/test_dispatch_blanket.py",
     "factory/test_dispatch_groups.py",
     "factory/test_dispatch_recipient.py",
     "factory/test_dispatch_standing.py",
@@ -170,24 +171,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-26T23:14:51.536Z",
+      "ended": "2026-12-26T23:17:39.333Z",
       "turns": 0,
-      "api_calls": 37,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 112515,
-        "output_tokens": 10028,
-        "cache_read_input_tokens": 3108873,
+        "input_tokens": 129391,
+        "output_tokens": 16543,
+        "cache_read_input_tokens": 4348409,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 117216
+      "peak_context_tokens": 134004
     }
   ],
   "log": {
-    "sha256": "dec77f9548bb2d13698da660ecb5e43a3c4bf288487405e80b9eb13e7f533587",
-    "bytes": 27482572,
-    "lines": 20997,
+    "sha256": "647e9ba852c19b3eb167c1392790b6e378add7cb14e93678a9a131f1108ebb6f",
+    "bytes": 27630288,
+    "lines": 21082,
     "gzip_bytes": null,
-    "cutId": "54c73c8b200fc690d38b38107a8cb891e3de54c640941fda5dfdb44a11e4e471",
+    "cutId": "6dad9063c2314ce0c258ee1cd55917eb7946dca8db278da1abde20d431319cc1",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -888,6 +889,14 @@
       "summary": "Wake the Pairs advisor when a reviewed assignment lands",
       "body": "A report can predate the wait and the next event can be a Git merge alone. Recheck the exact round and save durable notices for landings, questions, closures and notes. Keep the open status visible without consuming a turn.\n\nPin named work files, require the original answer page and hold claimed decisions in reports. Carry outstanding notices across replacement, and exclude a retired unoffered reservation from landing holds.\n\nQuick run dce61d6b0b554db3b7e439143f3b475d passed 2,491 checks and 215 replays. Disposable journals covered restart, new and changed answer pages, two approval races, all expiry routes and the 30 idle minute threshold.",
       "log_sha256": "dec77f9548bb2d13698da660ecb5e43a3c4bf288487405e80b9eb13e7f533587"
+    },
+    {
+      "change_id": "knyunuykpnmotuyrrtovwxtoqotsmuxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise the Pairs approval checks at each decision",
+      "body": "Hold the signed assignment constant and change the live source, session, authority or time. Check both sides of signing, a pending offer, both receipts before joining, the idle clock, question reuse and a landing hold after expiry.\n\nQuick run d1e2104459244050890667d69359aed0 passed 59 checks and 215 replays. The new tests use invented records and no running clients.",
+      "log_sha256": "647e9ba852c19b3eb167c1392790b6e378add7cb14e93678a9a131f1108ebb6f"
     }
   ],
   "logs": {
@@ -1644,6 +1653,15 @@
       "lines": 20997,
       "gzip_bytes": null,
       "cutId": "54c73c8b200fc690d38b38107a8cb891e3de54c640941fda5dfdb44a11e4e471",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "647e9ba852c19b3eb167c1392790b6e378add7cb14e93678a9a131f1108ebb6f": {
+      "url": null,
+      "bytes": 27630288,
+      "lines": 21082,
+      "gzip_bytes": null,
+      "cutId": "6dad9063c2314ce0c258ee1cd55917eb7946dca8db278da1abde20d431319cc1",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

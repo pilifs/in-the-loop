@@ -198,6 +198,96 @@
       "tests": [
         "factory/test_dispatch_blanket.py::Window.test_expiry_does_not_forget_an_offer_or_hold_a_start_that_never_went_out"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_time_owner_and_both_generations_are_required"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Replacing the sender, stopping or closing the window, or crossing a time boundary invalidates it.",
+      "reason": "Vary one field of the live authority at a time against the same signed window, including a stop followed by restart.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_time_owner_and_both_generations_are_required"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_only_the_terminal_owner_opens_and_lifts_and_only_the_advisor_can_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the foreground operator can open a window or release a hold. Only the operator and named advisor can read the report.",
+      "reason": "Substitute an absent terminal, a new owner and an unrelated reader. Check hours and the distinct signing namespace before any effect.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_only_the_terminal_owner_opens_and_lifts_and_only_the_advisor_can_read"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_only_explicitly_ordinary_work_on_a_matching_unheld_queue_entry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The queue needs an explicit ordinary section, a matching round and a permitted pair.",
+      "reason": "A held entry or a different team changes eligibility even though the page and list number stay identical.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_only_explicitly_ordinary_work_on_a_matching_unheld_queue_entry"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_recheck_the_same_group_on_both_sides_of_signing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the original group can reach signing and its source is checked both before and after the signature.",
+      "reason": "End the source during signing. Record order and the absence of a journal change.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_recheck_the_same_group_on_both_sides_of_signing"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_source_and_final_clock_are_checked_before_an_offer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A closed source or expired grant stops a pending delivery at the last offer.",
+      "reason": "The pending ticket passes the earlier checks then loses its source, or runs out of time at the transition.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_source_and_final_clock_are_checked_before_an_offer"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_pair_stop_unconfirmed_limit_and_only_one_answer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The same seat cannot receive another unconfirmed message, an unknown attempt stops a pair and a question gets one answer.",
+      "reason": "Compare a normal delay, an uncertain result and both edges of the timeout, and inspect a repeated answer against the original reservation.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_pair_stop_unconfirmed_limit_and_only_one_answer"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_three_misses_count_idle_time_and_latch_at_the_boundary"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Three late messages stop the window after thirty idle minutes each. A later receipt cannot undo the stop.",
+      "reason": "A fixed timeline spans busy and idle intervals. Remove prior misses and verify that the recorded stop still governs the window.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_three_misses_count_idle_time_and_latch_at_the_boundary"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_later_review_needs_a_read_by_both_enrolled_owners_before_joining"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Later reviews need proof that both members read a start from the correct window before joining.",
+      "reason": "Move one receipt across the join and change the grant while keeping the review unchanged.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_later_review_needs_a_read_by_both_enrolled_owners_before_joining"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_close_needs_a_matching_review_and_actual_landing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Closing requires a worker handoff, a matching review and landing on the writer line.",
+      "reason": "Change the revision, then the ancestry check alone, keeping both enrolled members.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_close_needs_a_matching_review_and_actual_landing"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_read_only_hold_survives_closing_and_refuses_a_paused_journal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A read-only landing check keeps a delivered hold after expiry and refuses during a pause.",
+      "reason": "A disposable response with a read and a pending seat survives closure. Check there were no writes and test paused access separately.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_read_only_hold_survives_closing_and_refuses_a_paused_journal"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
     }
   ]

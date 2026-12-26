@@ -366,3 +366,259 @@ class Window(unittest.TestCase):
             d.work.ask.return_value = dict(answers=[dict(value="old-batch", generation=2), dict(value="new"),
                                                     dict(command=dict(state=state))])
             self.assertEqual(audit.unstarted(d, "old-batch", doc, seat), state in ("pending", "withdrawn"))
+
+
+class Boundaries(unittest.TestCase):
+    def test_time_owner_and_both_generations_are_required(self):
+        from factory.services import dispatch_blanket as window
+        grant = dict(origin=dict(name="Sketch", owner="owner"), generation=3, control=2, start=100, until=200)
+        d = Mock()
+        current = {window.GRANT: ("window", 3), window.CONTROL: (None, 2)}
+        d.work.value.side_effect = current.__getitem__
+        with patch.object(window.permission, "origin") as origin:
+            origin.return_value = grant["origin"], "actor", dict(answers=[{}])
+            d.clock.return_value = 199
+            self.assertEqual(window.active(d, "window", grant)[0], "actor")
+            for name, value in [(window.GRANT, ("window", 4)), (window.GRANT, (None, 3)),
+                                (window.CONTROL, (None, 4)), (window.CONTROL, (True, 2))]:
+                with patch.dict(current, {name: value}), self.assertRaises(Problem):
+                    window.active(d, "window", grant)
+            for at in (99, 200):
+                d.clock.return_value = at
+                with self.assertRaises(Problem):
+                    window.active(d, "window", grant)
+            d.clock.return_value = 199
+            origin.return_value = dict(grant["origin"], owner="changed"), "actor", None
+            with self.assertRaises(Problem):
+                window.active(d, "window", grant)
+
+    def test_only_the_terminal_owner_opens_and_lifts_and_only_the_advisor_can_read(self):
+        from factory.services import dispatch_blanket as window, dispatch_blanket_audit as audit
+        from factory.services import dispatch_approval as terminal
+        d = Mock()
+        with patch.object(terminal, "foreground", side_effect=Problem("no terminal")) as check:
+            with self.assertRaisesRegex(Problem, "no terminal"):
+                window.authorize(d)
+            with self.assertRaisesRegex(Problem, "no terminal"):
+                audit.lift(Mock(d=d), "B1", "birch", "birch-1")
+            check.side_effect = None
+            for hours in (0, 25, 72, True):
+                with self.assertRaisesRegex(Problem, "1 to 24"):
+                    window.authorize(d, hours)
+        with patch.object(window.permission, "origin", return_value=(None, {"kind": "agent", "id": "Sketch"}, None)):
+            with self.assertRaises(Problem):
+                audit.access(d, {"kind": "agent", "id": "other"})
+        public = "ssh-ed25519 " + "A"*48
+        namespace = window.BlanketKey(public, True).namespace
+        self.assertEqual(namespace, "itl-pairs-blanket-v1")
+        self.assertNotEqual(namespace, window.permission.ChatKey(public, True).namespace)
+        grant = dict(seats={"W": dict(owner="old")})
+        with self.assertRaises(Problem):
+            window.binding(grant, dict(name="W", owner="new"))
+
+    def test_only_explicitly_ordinary_work_on_a_matching_unheld_queue_entry(self):
+        from factory.base.refs import key
+        req = dict(work("queue", "Q1"), round="birch-q1")
+        info = rules.describe(req, seats())
+        for bad in (work("queue", "Q1"), {k: v for k, v in req.items() if k != "sensitive"}):
+            with self.assertRaises(Problem):
+                rules.describe(bad, seats())
+        d = Mock()
+        d.work.value.return_value = (None, 0)
+        for pair, excluded in [("elm", []), ("birch", ["Q1"]), ("birch", [])]:
+            book = dict(entries={"Q1": dict(pairs=[pair], title="Leaf", pages=[])})
+            grant = dict(list="L1", book=key(book), excluded=excluded)
+            args = (d, req, info, seats(), grant, "window", False)
+            with patch.object(sources.lists, "frozen", return_value=book):
+                if pair == "birch" and not excluded:
+                    self.assertEqual(sources.evidence(*args), [])
+                else:
+                    with self.assertRaises(Problem):
+                        sources.evidence(*args)
+
+    def test_recheck_the_same_group_on_both_sides_of_signing(self):
+        from factory.services import dispatch_blanket as b, dispatch_blanket_limits as limits
+        d = Mock(programs=None)
+        d.clock.return_value = 80
+        d.work.ask.return_value = dict(head="head")
+        d.work.value.return_value = ("window", 1)
+        d.check_source.return_value = dict(answers=[{}])
+        d.issuance.return_value = ("batch", [])
+        grant = dict(origin="Sketch", until=100, hold=False)
+        doc = dict(origin="Sketch", group=dict(number=1, requests=[]), recipients=[], draft="1"*64,
+                   scope="scope", author="Sketch", packet=dict(expires="1970-01-01T00:01:40Z",
+                   message="Green", everybody="Leaves", seats=["W"], sections=[]))
+        calls = []
+        def check(*args):
+            calls.append("check")
+            if calls.count("check") > 1:
+                raise Problem("source closed")
+            return []
+        with (patch.object(b, "active", return_value=("actor", [])),
+              patch.object(b, "roster", return_value=([], dict(answers=[{}]))),
+              patch.object(limits, "available", return_value=[]),
+              patch.object(b, "check_sections", side_effect=check),
+              patch.object(b.permission, "sign_selection", side_effect=lambda *args: calls.append("sign")),
+              patch.object(b, "verify_message")):
+            with self.assertRaisesRegex(Problem, "outside this window"):
+                b.release_one(d, "actor", doc, grant, "other")
+            with self.assertRaisesRegex(Problem, "source closed"):
+                b.release_one(d, "actor", doc, grant, "window")
+            self.assertEqual(calls, ["check", "sign", "check"])
+            d.work.apply.assert_not_called()
+
+    def test_source_and_final_clock_are_checked_before_an_offer(self):
+        from factory.services import dispatch_blanket as b, dispatch_delivery as delivery
+        d = Mock()
+        doc = dict(blanket=dict(grant="window", until=200), draft="1"*64, sections=[dict(members=["W"])],
+                   recipients=[dict(name="W", delivery="2"*64, route="queue", owner="o")], expires=500)
+        seat = doc["recipients"][0]
+        doc["group"] = dict(checked=dict(sections=[dict(category="queue")]))
+        desk = delivery.Deliveries(d)
+        d.work.show.return_value = dict(event=dict(kind="DispatchDelivery", item="dispatch/" + seat["delivery"],
+                                        data=dict(batch="batch", owner="o", manifest=delivery.key(doc), route="queue")),
+                                        command=dict(state="pending", generation=1, selected=True))
+        d.work.value.return_value = ("batch", 2)
+        snap = dict(answers=[{}], head="first")
+        with (patch.object(desk, "manifest", return_value=doc),
+              patch.object(delivery, "roster", return_value=([({"name": "W", "owner": "o"}, {}, "caller")], snap)),
+              patch.object(b, "verify"), patch.object(b, "active", return_value=("actor", [])),
+              patch.object(b, "check_sections", side_effect=Problem("source closed"))):
+            with self.assertRaisesRegex(Problem, "source closed"):
+                desk.ticket(seat["delivery"])
+        d.work.value.return_value = (None, 0)
+        d.clock.return_value = 200
+        ticket = delivery.Ticket("batch", doc, seat, "caller", snap, "pending")
+        with self.assertRaisesRegex(Problem, "expired"):
+            desk.transition(ticket, "read", "caller")
+        d.work.apply.assert_not_called()
+
+    def test_pair_stop_unconfirmed_limit_and_only_one_answer(self):
+        from factory.services import dispatch_blanket_limits as limits
+        d = Mock()
+        seat = dict(name="W", owner="owner", team="birch", delivery="d", assignment="member")
+        grant = dict(limits=rules.LIMITS, seats={"W": seat})
+        msg = dict(draft="a"*64, recipients=[seat], expires=3000, group=dict(checked=dict(sections=[])))
+        d.work.value.return_value = (None, 0)
+        d.work.events.return_value = []
+        parts = [dict(team="birch", source="answer question", category="answer")]
+        def release():
+            return limits.available(d, grant, "window", parts, [seat], releasing=True)
+        with patch.object(limits, "approvals", return_value=[("batch", msg)]) as earlier:
+            for state, now, why in [("accepted", 1, "unconfirmed"), ("unknown", 1, "stopped"),
+                                    ("attempting", 599, "unconfirmed"), ("attempting", 600, "stopped")]:
+                d.clock.return_value = now
+                d.work.ask.return_value = dict(answers=[dict(value=None), dict(value="pairs/session/owner"),
+                    dict(value="batch"), dict(command=dict(state=state)), dict(value=0)])
+                with self.subTest(state=state, now=now), self.assertRaisesRegex(Problem, why):
+                    release()
+            earlier.return_value = []
+            d.work.ask.return_value = dict(answers=[dict(value=None), dict(value="pairs/session/owner")])
+            marker = limits.lock("answer", "answer question")
+            self.assertIn(itl.put(marker, "window", 0), release())
+            d.work.value.side_effect = lambda name: ("window", 1) if name == marker else (None, 0)
+            with self.assertRaisesRegex(Problem, "already answered"):
+                release()
+
+    def test_three_misses_count_idle_time_and_latch_at_the_boundary(self):
+        from factory.services import dispatch_blanket_limits as limits
+        d = Mock()
+        d.work.value.return_value = (None, 0)
+        seat = dict(name="W", owner="owner", team="birch", delivery="d", assignment="member")
+        grant = dict(limits=rules.LIMITS, seats={"W": seat})
+        msg = dict(draft="a"*64, recipients=[seat], expires=5000, group=dict(checked=dict(sections=[])))
+        earlier = [(str(i), msg) for i in range(3)]
+        rows = [dict(value=None), dict(value="pairs/session/owner")]
+        for i in range(3):
+            rows += [dict(value=str(i)), dict(command=dict(state="read")), dict(value=10+i)]
+        d.work.ask.return_value = dict(answers=rows)
+        with (patch.object(limits, "approvals", return_value=earlier),
+              patch.object(limits.history, "stamps", return_value=[(30, True), (50, False), (100, True)])):
+            for when in (1879, 1880):
+                d.clock.return_value = when
+                stop = limits.inspect(d, grant, "window", latch=True)[1]
+                self.assertEqual(stop, "three-misses" if when == 1880 else None)
+            name = limits.lock("window", "stop-all")
+            d.work.apply.assert_called_once_with(itl.put(name, "three-misses", 0))
+            d.work.value.side_effect = lambda k: ("three-misses", 1) if k == name else (None, 0)
+            earlier.clear()
+            self.assertEqual(limits.inspect(d, grant, "window")[1], "three-misses")
+
+    def test_later_review_needs_a_read_by_both_enrolled_owners_before_joining(self):
+        from factory.base import pairing
+        from factory.base.refs import key
+        from factory.services.dispatch_delivery import Deliveries
+        d = Mock()
+        members, reads, people = {}, {}, []
+        for s in seats():
+            actor = itl.agent("codex", s["name"])
+            delivery = key(s["name"])
+            members[s["role"]] = dict(seq=5, event=dict(actor=actor, data=dict(s, seat=s["name"])))
+            people.append(dict(s, delivery=delivery, owner=pairing.session(actor).split("/")[-1]))
+            reads[key(["receipt", delivery, "read"])] = dict(seq=4, event=dict(kind="DispatchReceipt",
+                actor=actor, inputs=[delivery], data=dict(delivery=delivery, result="read")))
+        d.work.show.side_effect = reads.__getitem__
+        d.work.events.return_value = [dict(seq=2, event=dict(data=dict(batch="batch")))]
+        doc = dict(blanket=dict(grant="this"), recipients=people, sections=[dict(members=[p["name"] for p in people])],
+                   group=dict(requests=[dict(category="defect", round="birch-1")]))
+        with patch.object(Deliveries, "manifest", return_value=doc):
+            self.assertEqual(sources.started(d, members, "this"), "batch")
+            with self.assertRaises(Problem):
+                sources.started(d, members, "previous")
+            for row in reads.values():
+                with patch.dict(row, seq=6), self.assertRaises(Problem):
+                    sources.started(d, members, "this")
+        rev = "a"*40
+        review = dict(seq=10, event=dict(id="report", data=dict(revision=rev)))
+        source = dict(team="birch", round="birch-1", revision=rev, reviewer="Birch-R")
+        with (patch.object(sources, "reviewed", return_value=(members, review)),
+              patch.object(sources, "started", side_effect=Problem("no start")),
+              patch.object(sources, "report", return_value=b"Another blue leaf")):
+            req = work("review", source)
+            info = rules.describe(req, seats())
+            self.assertTrue(sources.evidence(d, req, info, seats(), dict(seq=10), "this", False))
+            with self.assertRaisesRegex(Problem, "no start"):
+                sources.evidence(d, req, info, seats(), dict(seq=9), "this", False)
+
+    def test_close_needs_a_matching_review_and_actual_landing(self):
+        d = Mock()
+        people = [dict(s, assignment=s["name"]) for s in seats()]
+        members = {s["role"]: dict(event=dict(id=s["name"], data=dict(seat=s["name"]))) for s in people}
+        handoff = dict(event=dict(data=dict(state="handoff", base="a"*40, revision="b"*40)))
+        review = dict(event=dict(id="review", data=dict(state="reviewed", revision="c"*40)))
+        req = dict(category="close", reference=dict(team="birch", round="birch-1"), sensitive="no")
+        d.work.value.return_value = ("Birch-W", 1)
+        with (patch.object(sources, "assignment", return_value=members),
+              patch.object(sources, "latest", side_effect=[handoff, review]*3),
+              patch.object(sources.line, "missing", return_value=["b"*40]) as missing,
+              patch.object(sources.line, "tip", return_value=None)):
+            args = (d, req, rules.describe(req, people), people, dict(seq=5), "window", False)
+            with self.assertRaisesRegex(Problem, "matching review"):
+                sources.evidence(*args)
+            review["event"]["data"]["revision"] = "b"*40
+            with self.assertRaisesRegex(Problem, "writer line"):
+                sources.evidence(*args)
+            missing.return_value = []
+            self.assertEqual(sources.evidence(*args), [])
+
+    def test_read_only_hold_survives_closing_and_refuses_a_paused_journal(self):
+        from factory.services import dispatch_blanket_audit as audit
+        desk = Mock()
+        d = desk.d
+        d.work.value.return_value = (None, 2)
+        d.work.events.return_value = [dict(event=dict(id="batch", data=dict(grant="old")))]
+        start = rules.describe(work(), seats())
+        desk.manifest.return_value = dict(recipients=[dict(s, delivery=s["name"]) for s in seats()],
+            group=dict(checked=dict(sections=[start])), blanket=dict(grant="old", until=10), expires=400, draft="0"*64)
+        state = dict(paused=False)
+        d.clock.return_value = 20
+        control = dict(value=None, generation=0)
+        d.work.ask.side_effect = [dict(seq=5, answers=[state, control]),
+            dict(answers=[dict(value="batch", generation=2), control, dict(command=dict(state="read")),
+                          dict(command=dict(state="pending"))]), dict(answers=[state, control, dict(events=[])]),
+            dict(seq=6, answers=[dict(paused=True), control])]
+        with patch.object(audit.window, "verify", return_value=dict(hold=True, number="B1")):
+            self.assertEqual(audit.holds(desk), [dict(window="B1", team="birch", round="birch-2", batch="batch")])
+            with self.assertRaisesRegex(Problem, "paused"):
+                audit.holds(desk)
+        d.work.apply.assert_not_called()
