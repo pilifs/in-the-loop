@@ -152,6 +152,21 @@ so use a separate copy if another viewer already runs. Never use fixture mode to
 
 ## Check, refuse and recover
 
+Use `python3 factory store compare --pairs` to check the permitted observation against
+`python3 factory pairs updates`. This command only reads. It compares the two source pins
+and checks the publication and permission again after the terminal read. It prints counts,
+including a separate count of rounds with no open editor. Support-only rounds and recently
+closed rounds are outside the terminal's selection.
+
+* `agrees` means the open editor rounds, labels, editor counts, approved names, review states
+  and shared handoff and integration facts match. Neutral labels do not verify identities.
+* `different` reports missing, extra or differing rounds at the same positions. Inspect both views.
+* `check` means the shared facts match but the terminal has a concern. Use `python3 factory pairs updates`
+  to see why. The count of concerns also appears alongside any differences.
+* `moved` means the pins or publication changed. Wait for a fresh observation and compare again.
+* `incomplete`, `unavailable` or `withheld` means the evidence does not support a comparison.
+  Check the terminal and access decision. Only `agrees` exits zero.
+
 ```sh
 python3 factory store pairs
 curl --max-time 2 --silent --show-error --output /dev/null --dump-header - \

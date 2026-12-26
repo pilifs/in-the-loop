@@ -118,6 +118,102 @@ class Access(SocketFixture, unittest.TestCase):
             writer.assert_not_called()
         return board
 
+    def test_compare_checks_permission_and_the_publication_on_both_sides_of_the_terminal_read(self):
+        from factory.operational.test_pairs_board import PAIR, desk, pairs_board
+        from factory.rules import pair_updates
+
+        def publish():
+            with database.writer(self.cfg, "local", False) as db:
+                database.enable_pairs(db)
+                access = policy.permit(self.root, self.cfg)
+                epoch, version = pairs.next_version(db, self.cfg, access)
+                doc = pairs_board.board(PAIR, desk.LINE_OUTSIDE, scope=SCOPE, epoch=epoch,
+                                        version=version, checked=1000, expires=61000)
+                pairs.publish(db, self.cfg, access, database.instance(db), pairs_wire.encode(doc))
+
+        def check(expect, code=3):
+            said = []
+            self.assertEqual(run.run(["store", "compare", "--pairs", "--json"], out=said.append), code)
+            self.assertEqual(json.loads(said[0]), expect)
+
+        update = pair_updates.board(pair_updates.prepare(PAIR), desk.LINE_OUTSIDE, 1000)
+        def expire(root):
+            pairs.now.return_value = 61000
+            return update
+
+        def refresh(root):
+            publish()
+            return update
+
+        def revoke(root):
+            policy.configure(root, self.cfg, "deny")
+            return update
+
+        with patch("factory.services.pair_updates.read", return_value=update) as terminal:
+            check({"state": "withheld"})
+            self.allow()
+            check({"state": "unavailable"})
+            terminal.assert_not_called()
+            publish()
+            counts = dict(matched=1, different=0, missing=0, extra=0, support_only=0)
+            check(dict(counts, state="agrees", checks=0), 0)
+            terminal.return_value = dict(update, updates=[dict(update["updates"][0], kind="check")])
+            check(dict(counts, state="check", checks=1))
+            terminal.side_effect = expire
+            check({"state": "unavailable"})
+            pairs.now.return_value = 1000
+            terminal.side_effect = refresh
+            check({"state": "moved"})
+            terminal.side_effect = revoke
+            check({"state": "withheld"})
+
+    def test_compare_counts_open_editor_rounds_only_at_matching_positions(self):
+        from dataclasses import replace
+        from factory.operational import pairs_compare
+        from factory.operational.test_pairs_board import PAIR, INFO, desk, pairs_board
+        from factory.rules import pair_updates
+
+        extra = replace(desk.WORKER, seq=5, id="helper", member="helper", seat="stand-in", role="advisor", round="advice")
+        cut = replace(PAIR, seq=5, events=PAIR.events+(extra,), bindings=PAIR.bindings+(replace(desk.W, member="helper"),))
+        board = pairs_board.board(cut, desk.LINE_OUTSIDE, **INFO)
+        updates = pair_updates.board(pair_updates.prepare(cut), desk.LINE_OUTSIDE, 1000)
+        row, = updates["updates"]
+        check = pairs_compare.compare
+        self.assertEqual(check(board, updates),
+                         dict(state="agrees", matched=1, missing=0, extra=0, different=0, support_only=1, checks=0))
+        for field in ("head", "writerJournal", "writerControl"):
+            moved = dict(updates, cut={**updates["cut"], field: "f"*40})
+            self.assertEqual(check(board, moved), {"state": "moved"})
+        for edits in ({"review": "unmatched"}, {"integration": "accepted"}, {"open": []},
+                      {"handoff": dict(row["handoff"], revision="f"*40)}):
+            self.assertEqual(check(board, dict(updates, updates=[dict(row, **edits)]))["different"], 1)
+        changed = check(board, dict(updates, updates=[dict(row, round="another")]))
+        self.assertEqual((changed["state"], changed["missing"], changed["extra"]), ("different", 1, 1))
+        self.assertEqual(check(board, dict(updates, updates=None)), {"state": "incomplete"})
+        warned = check(board, dict(updates, updates=[dict(row, kind="check", review="unmatched")]))
+        self.assertEqual((warned["state"], warned["different"], warned["checks"]), ("different", 1, 1))
+        self.assertEqual(check(board, dict(updates, updates=[row, row])), {"state": "incomplete"})
+        self.assertEqual(check(dict(board, state="partial"), updates), {"state": "incomplete"})
+
+        named = replace(PAIR, events=(replace(desk.WORKER, team="ink", round="ink-7", seat="INK"),
+                                     replace(desk.REVIEW, team="ink", round="ink-7", seat="in-r"), *PAIR.events[2:]))
+        permitted = pairs_board.board(named, desk.LINE_OUTSIDE, **INFO)
+        live = pair_updates.board(pair_updates.prepare(named), desk.LINE_OUTSIDE, 1000)
+        self.assertEqual(check(permitted, live)["state"], "agrees")
+        named_row, = live["updates"]
+        wrong = dict(live, updates=[dict(named_row, open=["INK", "unlisted"])])
+        self.assertEqual(check(permitted, wrong)["different"], 1)
+
+        # The terminal can also describe the previous worker's receipt separately.
+        closed = desk.status(5, state="closed")
+        new = replace(desk.WORKER, seq=6, id="next", member="next", actor="three", seat="next")
+        working = desk.status(7, "next", "working", actor="three", revision="f"*40)
+        next_cut = replace(PAIR, seq=7, events=PAIR.events+(closed, new, working),
+                           bindings=(replace(desk.W, active=False), desk.R, replace(desk.W, member="next", owner="three")))
+        updates = pair_updates.board(pair_updates.prepare(next_cut), desk.LINE_OUTSIDE, 1000)
+        self.assertIn("earlierHandoff", updates["updates"][0])
+        self.assertEqual(check(pairs_board.board(next_cut, desk.LINE_OUTSIDE, **INFO), updates)["state"], "agrees")
+
     def test_corruption_releases_every_snapshot_before_retry_or_response(self):
         self.request(403)
         self.allow()
