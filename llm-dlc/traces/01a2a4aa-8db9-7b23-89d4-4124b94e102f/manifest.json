@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T21:02:27.385Z",
-  "duration_seconds": 259891,
+  "ended": "2026-12-26T22:00:24.777Z",
+  "duration_seconds": 263368,
   "stats": {
-    "turns": 50,
-    "api_calls": 3378,
-    "tool_calls": 5888,
-    "tool_errors": 83,
+    "turns": 51,
+    "api_calls": 3430,
+    "tool_calls": 5962,
+    "tool_errors": 84,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 5074474,
-      "output_tokens": 1064819,
-      "cache_read_input_tokens": 884293097,
+      "input_tokens": 5174101,
+      "output_tokens": 1082268,
+      "cache_read_input_tokens": 901683775,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2930,
-    "Bash": 2535,
-    "apply_patch": 207,
-    "followup_task": 89,
-    "send_message": 71,
+    "exec": 2961,
+    "Bash": 2565,
+    "apply_patch": 210,
+    "followup_task": 92,
+    "send_message": 77,
     "spawn_agent": 34,
-    "list_agents": 6,
+    "list_agents": 7,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
@@ -109,10 +109,13 @@
     "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_pair_briefing_sources.py",
+    "~/code/in-the-loop-factory-views/factory/test_pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/test_pairs_briefing.py",
     "~/code/in-the-loop-factory-views/factory/test_pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
@@ -321,24 +324,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T21:02:27.385Z",
-      "turns": 3,
-      "api_calls": 296,
+      "ended": "2026-12-26T22:00:24.777Z",
+      "turns": 4,
+      "api_calls": 348,
       "usage": {
-        "input_tokens": 319426,
-        "output_tokens": 92974,
-        "cache_read_input_tokens": 49005843,
+        "input_tokens": 419053,
+        "output_tokens": 110423,
+        "cache_read_input_tokens": 66396521,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 302864
+      "peak_context_tokens": 362044
     }
   ],
   "log": {
-    "sha256": "9ec096182134a75086f66e4f1268f43db6144ee023996c078ef35931b190ddd8",
-    "bytes": 33743434,
-    "lines": 26934,
+    "sha256": "199f323d1f5c1d437315118d970a039c963443290de428bd6dcd1a73b7097197",
+    "bytes": 34243174,
+    "lines": 27336,
     "gzip_bytes": null,
-    "cutId": "ce19bed1c96ec7234e52c258151dbf8dcb00246f1de3e9bce23322637f71e9b0",
+    "cutId": "90c473ffdd0690b932f322b0d79d50f78348c8b32721e76ee5cc762a9610cb1e",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1079,6 +1082,14 @@
       "summary": "Link the display text guard to the complete selection check",
       "body": "Keep the initial observation and the first correction in the evidence. Point the fix at the revision which covers a single message as well as multiple messages and the whole group. The quick series passed 250 targets and 215 replays.",
       "log_sha256": "9ec096182134a75086f66e4f1268f43db6144ee023996c078ef35931b190ddd8"
+    },
+    {
+      "change_id": "nowxyqypslkuzksxpxvqrrkzqslqzoxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a versioned private fixture register for briefing reads",
+      "body": "Isolate each invented register under a fixed private directory. The single operational writer records source occurrences, their independent cursors and a replaceable projection. Rebuild verifies and replays the register. A separate seal withholds both cuts across an interrupted transaction and requires the same input on a pre-commit retry, preserving the original observation time.\n\nNo live input or existing reader is enabled here. Five quick targets and 215 replays passed, including exercised interruption, rollback, damage, replay, heartbeat and source replacement cases.",
+      "log_sha256": "199f323d1f5c1d437315118d970a039c963443290de428bd6dcd1a73b7097197"
     }
   ],
   "logs": {
@@ -1781,6 +1792,15 @@
       "lines": 26934,
       "gzip_bytes": null,
       "cutId": "ce19bed1c96ec7234e52c258151dbf8dcb00246f1de3e9bce23322637f71e9b0",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "199f323d1f5c1d437315118d970a039c963443290de428bd6dcd1a73b7097197": {
+      "url": null,
+      "bytes": 34243174,
+      "lines": 27336,
+      "gzip_bytes": null,
+      "cutId": "90c473ffdd0690b932f322b0d79d50f78348c8b32721e76ee5cc762a9610cb1e",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
