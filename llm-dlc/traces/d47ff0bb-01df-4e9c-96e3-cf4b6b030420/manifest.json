@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T18:04:22.045Z",
-  "duration_seconds": 295717,
+  "ended": "2026-12-26T19:26:13.608Z",
+  "duration_seconds": 300628,
   "stats": {
-    "turns": 81,
-    "api_calls": 1633,
-    "tool_calls": 2250,
+    "turns": 82,
+    "api_calls": 1662,
+    "tool_calls": 2279,
     "tool_errors": 26,
     "compactions": 18,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3446,
-      "output_tokens": 2937800,
-      "cache_read_input_tokens": 532461445,
-      "cache_creation_input_tokens": 9422093
+      "input_tokens": 3510,
+      "output_tokens": 2978548,
+      "cache_read_input_tokens": 540737280,
+      "cache_creation_input_tokens": 9490651
     }
   },
   "tools": {
-    "Bash": 2174,
+    "Bash": 2203,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -311,24 +311,24 @@
     {
       "index": 18,
       "started": "2026-12-26T17:04:28.534Z",
-      "ended": "2026-12-26T18:04:22.045Z",
-      "turns": 0,
-      "api_calls": 35,
+      "ended": "2026-12-26T19:26:13.608Z",
+      "turns": 1,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 64312,
-        "cache_read_input_tokens": 6349001,
-        "cache_creation_input_tokens": 239164
+        "input_tokens": 134,
+        "output_tokens": 105060,
+        "cache_read_input_tokens": 14624836,
+        "cache_creation_input_tokens": 307722
       },
-      "peak_context_tokens": 260715
+      "peak_context_tokens": 329273
     }
   ],
   "log": {
-    "sha256": "c50154349c73d008ba5416fae9b1b4620b2377e8ad49ae74f6b4d3749b516cd0",
-    "bytes": 21856742,
-    "lines": 17843,
+    "sha256": "7a5a739d71f2a8d6de55873eea7f279e67c20c1a1b636308ee225196f7865762",
+    "bytes": 22071596,
+    "lines": 18079,
     "gzip_bytes": null,
-    "cutId": "893ee50ca1919104bfe1a555ca02b94ba4a128383f1d11745efe01d3893edf4e",
+    "cutId": "4cc639a1e860917a35cf006cc4ea6e4c8031dab1c193a9e92fd5f0f69d72153f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1988,6 +1988,14 @@
       "summary": "Ask about every field of a receipt before a result comes out",
       "body": "in-r's review showed that the old comparison also took a missing field for an empty one. The repair compares both ways and already refuses this. The test now has such a case, and it asks the deciding function about every field that the runner writes: only the schema reference, the attention list and the name of the kept diff may differ.\n\nVerified with twelve deliberate faults, all noticed, and the quick tests that the series reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c50154349c73d008ba5416fae9b1b4620b2377e8ad49ae74f6b4d3749b516cd0"
+    },
+    {
+      "change_id": "xnnmqwqxvkxnprvlpqyyloownownqlyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Go on after a removal though Git still lists the files",
+      "body": "A collect that has to take results out of the checkout first stopped afterwards with \"an uncommitted result index needs inspection before collection\", though nothing was left. jj lists every new file in Git's index. Once such a file is gone, git status calls it deleted until jj looks again, and the check took it for an uncommitted index. If the held job wasn't chosen, its removed receipt stopped the collect in the same way.\n\nA file that neither the commit nor the checkout has is no uncommitted result any more. The commit itself is asked, and only if a listed file is missing. An index that somebody left, edited or lost still stops the collect, and so does another job's receipt.\n\nVerified with two tests of a whole collect that fail on the old code, a third one with the real Git, nine deliberate faults, the quick tests that the change reaches, and a rehearsal of made-up jobs in a throwaway repository with the real jj. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7a5a739d71f2a8d6de55873eea7f279e67c20c1a1b636308ee225196f7865762"
     }
   ],
   "logs": {
@@ -3383,6 +3391,15 @@
       "lines": 17843,
       "gzip_bytes": null,
       "cutId": "893ee50ca1919104bfe1a555ca02b94ba4a128383f1d11745efe01d3893edf4e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "7a5a739d71f2a8d6de55873eea7f279e67c20c1a1b636308ee225196f7865762": {
+      "url": null,
+      "bytes": 22071596,
+      "lines": 18079,
+      "gzip_bytes": null,
+      "cutId": "4cc639a1e860917a35cf006cc4ea6e4c8031dab1c193a9e92fd5f0f69d72153f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

@@ -922,8 +922,9 @@ class RealReceipts(unittest.TestCase):
             (self.root / name).write_text(text)
 
         def git(*args, **_):    # no commit has anything of this
-            made = [f"?? {path.relative_to(self.root)}" for path in self.root.glob("verification/results/**/index.json")] if "status" in args else []
-            return SimpleNamespace(stdout="\0".join(made), returncode=1)
+            here = self.results()
+            status = [*(f"?? {name}" for name in here), *(f" D {name}" for name in self.seen - here)] if "status" in args else []
+            return SimpleNamespace(stdout="\0".join(status), returncode=1)
 
         def work(runner, job, folder, run_dir, result, entry):
             for path in (folder / "made/new.txt", run_dir / "logs/1-run.log"):
@@ -939,12 +940,15 @@ class RealReceipts(unittest.TestCase):
         config = pipeline.load_config()
         with contextlib.redirect_stdout(io.StringIO()):
             pipeline.Runner(config, "none")._execute(job, "", "0" * 40, pipeline.plan(job, config), {"cpus": 1, "assignment": None})
-        self.before = self.files()
+        self.before, self.seen = self.files(), set()    # which files jj has listed in Git's index
         self.assertIsNone(self.collect("--keep-staged"))
         self.assertEqual((self.root / "made/new.txt").read_text(), "plain")
 
     def files(self):
         return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file() and self.spool not in path.parents}
+
+    def results(self):
+        return {path.relative_to(self.root).as_posix() for path in (self.root / "verification/results").rglob("*") if path.is_file()}
 
     def collect(self, *args):
         """Why it refuses, if it does."""
@@ -1000,6 +1004,66 @@ class RealReceipts(unittest.TestCase):
             self.stays_with(self.staged / name, None)
         self.stays_with(self.folder / "note.md", b"only here")
         self.comes_out()
+
+    def goes_on(self, chosen):
+        """A collect for the job CHOSEN goes on after it has taken out a held result, though Git still lists the files. Once the hold is
+        cleared, the next one writes them again."""
+        self.seen = self.results()
+        with mock.patch.object(held_back, "jobs", return_value={SECOND}):
+            self.assertIsNone(self.collect("--keep-staged", "--keeper", chosen))
+        self.assertEqual(self.files(), self.before)
+        self.assertIsNone(self.collect("--keep-staged", "--keeper", SECOND))
+        self.assertEqual(self.results(), self.seen)
+
+    # guards: esc-579593cf8e7348df8099282fbe35e5c5
+    def test_a_collect_goes_on_after_its_own_removal(self):
+        self.goes_on(SECOND)    # the keeper still chooses a held result while it lies in the checkout
+
+    # guards: esc-579593cf8e7348df8099282fbe35e5c5
+    def test_a_collect_for_another_job_goes_on_after_its_own_removal(self):
+        self.goes_on(THIRD)
+
+
+@cost("tool")
+class WhatNoCommitHas(unittest.TestCase):
+    """What the pipeline takes for uncommitted results, asked of the real Git."""
+
+    def test_a_new_file_that_is_gone_is_none_and_every_index_that_somebody_left_is_one(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        committed, new, receipt = (root / "verification/results/2026/12" / name for name in ("23/index.json", "24/index.json", f"24/{SECOND}/result.json"))
+        self.enterContext(mock.patch.object(pipeline, "ROOT", root))
+
+        def write(path, text):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+        def refused(why="an uncommitted result index needs inspection"):
+            with self.assertRaisesRegex(ValueError, why):
+                pipeline.keeper_scope(root, set())
+        write(committed, "as it was")
+        pipeline.git("init", "-q")
+        pipeline.git("add", "-A")
+        pipeline.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "start")
+        write(new, "new")
+        write(receipt, "{}")
+        pipeline.git("add", "--intent-to-add", "-A")    # as jj lists them
+        self.assertEqual(set(pipeline.uncommitted_results()), {path.relative_to(root).as_posix() for path in (new, receipt)})
+        refused("unrelated uncommitted receipt")
+        new.unlink()
+        receipt.unlink()
+        self.assertIn(" D verification/results/2026/12/24/index.json", pipeline.git("status", "--porcelain").stdout.splitlines())
+        self.assertEqual(pipeline.uncommitted_results(), [])
+        pipeline.keeper_scope(root, set())
+        committed.write_text("edited")
+        refused()
+        committed.unlink()
+        refused()
+        committed.write_text("as it was")
+        for left in (new, root / "verification/results/2026/12/25/index.json"):    # listed as a new file, and not listed yet
+            write(left, "somebody left it")
+            refused()
+            left.unlink()
+        pipeline.keeper_scope(root, set())
 
 
 @cost("tool")

@@ -5860,10 +5860,15 @@ def cmd_collect(args):
 
 
 def uncommitted_results():
-    """The files below the results' folder that no commit has as they are."""
+    """The files below the results' folder that no commit has as they are. One that neither the commit nor the checkout has is none of
+    them: jj lists every new file in Git's index, and once it is gone Git calls it deleted until jj looks again."""
     dirty = git("--no-optional-locks", "status", "--porcelain=v1", "-z", "--no-renames",
                 "--untracked-files=all", "--", RESULTS).stdout.split("\0")
-    return [entry[3:] for entry in dirty if entry]
+    paths = [entry[3:] for entry in dirty if entry]
+    nowhere = {path for path in paths if not os.path.lexists(ROOT / path)}
+    if nowhere:
+        nowhere.difference_update(git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", RESULTS).stdout.split("\0"))
+    return [path for path in paths if path not in nowhere]
 
 
 def uncommitted_indexes():
