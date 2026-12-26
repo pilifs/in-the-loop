@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T15:59:08.606Z",
-  "duration_seconds": 288203,
+  "ended": "2026-12-26T18:01:11.678Z",
+  "duration_seconds": 295526,
   "stats": {
     "turns": 81,
-    "api_calls": 1594,
-    "tool_calls": 2198,
-    "tool_errors": 25,
-    "compactions": 17,
+    "api_calls": 1627,
+    "tool_calls": 2244,
+    "tool_errors": 26,
+    "compactions": 18,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3366,
-      "output_tokens": 2870822,
-      "cache_read_input_tokens": 524997296,
-      "cache_creation_input_tokens": 9177691
+      "input_tokens": 3434,
+      "output_tokens": 2927580,
+      "cache_read_input_tokens": 530951021,
+      "cache_creation_input_tokens": 9405717
     }
   },
   "tools": {
-    "Bash": 2122,
+    "Bash": 2168,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -297,24 +297,38 @@
     {
       "index": 17,
       "started": "2026-12-26T02:30:52.831Z",
-      "ended": "2026-12-26T15:59:08.606Z",
+      "ended": "2026-12-26T16:09:22.258Z",
       "turns": 2,
-      "api_calls": 49,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 71963,
-        "cache_read_input_tokens": 9754327,
-        "cache_creation_input_tokens": 255222
+        "input_tokens": 112,
+        "output_tokens": 74629,
+        "cache_read_input_tokens": 10869475,
+        "cache_creation_input_tokens": 260460
       },
-      "peak_context_tokens": 277175
+      "peak_context_tokens": 282413
+    },
+    {
+      "index": 18,
+      "started": "2026-12-26T17:04:28.534Z",
+      "ended": "2026-12-26T18:01:11.678Z",
+      "turns": 0,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 58,
+        "output_tokens": 54092,
+        "cache_read_input_tokens": 4838577,
+        "cache_creation_input_tokens": 222788
+      },
+      "peak_context_tokens": 244339
     }
   ],
   "log": {
-    "sha256": "36cacfdf54628043d5af04858ddcbe38af28876d3ac81e1221188484d23629c3",
-    "bytes": 21254908,
-    "lines": 17421,
+    "sha256": "d4d957b7cda875e5d60e8c03b0288829dcb876401337ec20c9ed9e8ff0136c2f",
+    "bytes": 21799636,
+    "lines": 17793,
     "gzip_bytes": null,
-    "cutId": "38f90cb24d4c6263f37233175dfb375dcc1466612c6376fbf21c54253ff4e25e",
+    "cutId": "85b6744d6b143796349c168d07b10b35987762455e49a02fb19a6facff15da9f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1950,6 +1964,22 @@
       "summary": "Say how to read work the user signed in advance for Pairs",
       "body": "Round jet-7 lets the user sign a list of work once, and main:18 then chooses the time and the pair. Such a message has a header of its own. The section on Pairs messages in CLAUDE.md now has a point for it: the start or close and the frozen pages count as the user's, a question or note is main:18's own text and changes nothing. The two points after it have new numbers.\n\nThe user asked for this change and agreed to it. The text is word for word the section that round jet-7 proposed. Nothing was installed or switched on. Verified by a comparison with the proposed file, the link check and the quick tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "36cacfdf54628043d5af04858ddcbe38af28876d3ac81e1221188484d23629c3"
+    },
+    {
+      "change_id": "ytoywupyvkpzzysksyvomumuullmkplv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let collected results come out of the checkout again",
+      "body": "A result may leave the checkout once its staged copy has all that the checkout has of it. That comparison left out three of the four fields that the collector writes into a receipt, but not collected. The runner leaves this field empty in every staged receipt and the collector fills it in, so every staged copy counted as incomplete and no collection could go on after one had to come out. Nothing was lost, because the removal checks everything before it writes.\n\nThe field is left out now. The digest in it still has to be the one of the staged receipt, and every other field has to be the same in both. In the new tests the runner's own code writes the staged receipt and the collector the other. The first one fails on the old code. Three more keep a result in the checkout if another field differs, the digest is of another receipt or a file is missing.\n\nVerified with the quick tests that the change reaches, eleven deliberate faults, and ten made-up jobs that went through submit, run, collect and removal in a throwaway repository. The slower tests of test_held_back.py haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "96c2c7fc809c94db945bcac6d7954e3bd1e65690235caa476899f25648348be5"
+    },
+    {
+      "change_id": "kpxyzrvrkrzsmryrnupumtrnpszpqmlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix of the stuck collection in its record",
+      "body": "The record of the escaped defect names the commit that repairs it. Nothing else changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d4d957b7cda875e5d60e8c03b0288829dcb876401337ec20c9ed9e8ff0136c2f"
     }
   ],
   "logs": {
@@ -3318,6 +3348,24 @@
       "lines": 17421,
       "gzip_bytes": null,
       "cutId": "38f90cb24d4c6263f37233175dfb375dcc1466612c6376fbf21c54253ff4e25e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "96c2c7fc809c94db945bcac6d7954e3bd1e65690235caa476899f25648348be5": {
+      "url": null,
+      "bytes": 21794705,
+      "lines": 17786,
+      "gzip_bytes": null,
+      "cutId": "a5bb97b94a667588d40cae4d5648153b0d8013d47aec26f842b20777f92ee2a1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d4d957b7cda875e5d60e8c03b0288829dcb876401337ec20c9ed9e8ff0136c2f": {
+      "url": null,
+      "bytes": 21799636,
+      "lines": 17793,
+      "gzip_bytes": null,
+      "cutId": "85b6744d6b143796349c168d07b10b35987762455e49a02fb19a6facff15da9f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

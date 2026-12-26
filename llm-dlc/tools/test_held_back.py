@@ -97,7 +97,7 @@ class Checkout(unittest.TestCase):
         spec = {"id": job, "title": f"{word} title", "purpose": "verify"}
         (folder / "result.json").write_text(json.dumps({
             "id": job, "status": status, "summary": f"{word} summary", "title": spec["title"], "job": {"spec": spec}, "sourceCommit": self.source,
-            "finishedAt": at, "attention": [], "steps": [],
+            "finishedAt": at, "attention": [], "steps": [], "collected": None,
             "outputs": [{"path": path, "change": "added", "sha256": pipeline.sha256(text.encode())} for path, text in outputs.items()]}))
 
     def resolve(self):
@@ -907,6 +907,91 @@ class TakenOut(Checkout):
         self.assertFalse([word for word in TRACES if word in said])
         self.assertEqual({path.name for path in (self.spool / "results").iterdir()}, {HELD})
         self.assertFalse((self.root / DAY / HELD).exists())
+
+
+class RealReceipts(unittest.TestCase):
+    """The runner itself wrote the staged receipt, and the collector the one in the checkout. Only Git and the job's own work are made up,
+    so a field that one of the two writes in its own way can't be forgotten here."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.spool, self.staged, self.folder = (self.root / name for name in ("verification/.state", f"verification/.state/results/{SECOND}", f"{DAY}/{SECOND}"))
+        job = {"schema": pipeline.JOB_SCHEMA, "id": SECOND, "title": "made up", "steps": [{"run": "true"}], "outputs": ["made"], "resources": {}}
+        for name, text in {"verification/pipeline.toml": "[runner]\nafter_collect = []\n", f"verification/jobs/2026/12/24/{SECOND}.json": json.dumps(job)}.items():
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(text)
+
+        def git(*args, **_):    # no commit has anything of this
+            made = [f"?? {path.relative_to(self.root)}" for path in self.root.glob("verification/results/**/index.json")] if "status" in args else []
+            return SimpleNamespace(stdout="\0".join(made), returncode=1)
+
+        def work(runner, job, folder, run_dir, result, entry):
+            for path in (folder / "made/new.txt", run_dir / "logs/1-run.log"):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("plain")
+            result["steps"].append({"index": 1, "name": "run", "status": "passed", "log": {"path": "logs/1-run.log", "lines": 1}})
+        self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.spool), "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "ITL_EVENT_CLI": ""}))
+        self.enterContext(mock.patch.object(os, "fsync"))
+        self.enterContext(mock.patch.object(held_back, "jobs", return_value=set()))
+        self.enterContext(mock.patch.multiple(pipeline, ROOT=self.root, git=git, repo_store=lambda: None, default_rev=lambda: "tip", show=lambda *_: None,
+                                              admitted_receipts=lambda files: {}, environment=lambda *_: {}))
+        self.enterContext(mock.patch.multiple(pipeline.Runner, prepare=lambda runner, job, source, folder, *_: folder.mkdir(parents=True), run_steps=work))
+        config = pipeline.load_config()
+        with contextlib.redirect_stdout(io.StringIO()):
+            pipeline.Runner(config, "none")._execute(job, "", "0" * 40, pipeline.plan(job, config), {"cpus": 1, "assignment": None})
+        self.before = self.files()
+        self.assertIsNone(self.collect("--keep-staged"))
+        self.assertEqual((self.root / "made/new.txt").read_text(), "plain")
+
+    def files(self):
+        return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file() and self.spool not in path.parents}
+
+    def collect(self, *args):
+        """Why it refuses, if it does."""
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                self.assertEqual(pipeline.main(["collect", *args]), 0)
+            except ValueError as error:
+                return str(error)
+
+    def comes_out(self):
+        self.assertIsNone(self.collect("--take-out"))
+        self.assertEqual(self.files(), self.before)
+        self.assertTrue((self.staged / "result.json").is_file())
+
+    def stays_with(self, path, data):
+        """Nothing comes out while this file has other DATA, or is gone."""
+        with self.subTest(path=path.relative_to(self.root), data=data):
+            old = path.read_bytes() if path.exists() else None
+            path.unlink() if data is None else path.write_bytes(data)
+            before = self.files()
+            self.assertIn("its staged copy isn't complete", self.collect("--take-out") or "it came out")
+            self.assertEqual(self.files(), before)
+            path.unlink() if old is None else path.write_bytes(old)
+
+    # guards: esc-6e50a4c2c2824ec9ba7f263015cef9ae
+    def test_a_collected_result_comes_out_of_the_checkout_again(self):
+        self.comes_out()
+
+    def test_it_stays_if_its_two_receipts_differ_in_another_field(self):
+        path = self.folder / "result.json"
+        receipt = json.loads(path.read_bytes())
+        self.stays_with(path, pipeline.json_bytes({**receipt, "collected": {**receipt["collected"], "applied": []}}))    # its saved checksum tells
+        (self.spool / "last-collect.json").unlink()    # a collect that was cut off has saved none, so the fields alone have to tell
+        for other in ({**receipt, "summary": "edited"}, {**receipt, "note": "only here"}, {key: value for key, value in receipt.items() if key != "usage"}):
+            self.stays_with(path, pipeline.json_bytes(other))
+        self.comes_out()
+
+    def test_it_stays_if_the_digest_is_of_another_staged_receipt(self):
+        path = self.staged / "result.json"
+        self.stays_with(path, path.read_bytes() + b"\n")    # every field is the same
+        self.comes_out()
+
+    def test_it_stays_if_a_file_is_missing_in_the_staged_copy(self):
+        for name in ("logs/1-run.log", "outputs/made/new.txt", "changes.diff", "result.json"):
+            self.stays_with(self.staged / name, None)
+        self.stays_with(self.folder / "note.md", b"only here")
+        self.comes_out()
 
 
 @cost("tool")
