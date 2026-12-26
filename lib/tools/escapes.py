@@ -144,23 +144,25 @@ def _evidence(root, rows, anchors):
 def follow_ups(root, rows, links, anchors):
     commits = _commits(root, rows)
     evidence = _evidence(Path(root).resolve(), rows, anchors)
+    by_guard = {(r["id"], g["selector"]): g for r in rows for g in r.get("guards", [])}
     linked, demonstrated = defaultdict(set), defaultdict(set)
     for g in links:
         linked[g["escape"]].add(g["selector"])
+        guard = by_guard[g["escape"], g["selector"]]
+        g["demonstrated"] = (g["demonstrated"] and guard["demonstration"]["evidence"] in evidence
+                             and all(regression_record.known(guard.get(k)) for k in ("claim", "control")))
         if g["demonstrated"]:
             demonstrated[g["escape"]].add(g["selector"])
     for row in rows:
         key = row["id"]
-        proved = [g["selector"] for g in row.get("guards", []) if g["selector"] in demonstrated[key]
-                  and g["demonstration"]["evidence"] in evidence
-                  and all(regression_record.known(g.get(k)) for k in ("claim", "control"))]
-        yield regression_record.follow_up(row, linked[key], proved, commits, evidence)
+        yield regression_record.follow_up(row, linked[key], demonstrated[key], commits, evidence)
 
 
 def outstanding(root, rows, data, anchors):
     follow = list(follow_ups(root, rows, data["guards"], anchors))
     pending = {item["id"]: item for item in follow if item["needs"]}
-    lines = [f"Needs work  {len(pending)} of {len(rows)} records · execution not checked"]
+    data["guardHealth"] = guard_summary(data["guards"], data["issues"])
+    lines = [f"Needs work  {len(pending)} of {len(rows)} records · guard health {data['guardHealth']}", *data["issues"]]
     for row in rows:
         if not (item := pending.get(row["id"])):
             continue
@@ -249,14 +251,21 @@ def outcomes(answer):
     return str(answer)
 
 
+def guard_summary(links, issues):
+    if issues:
+        return "broken"
+    if not links:
+        return "no linked guards"
+    return f"{len(links)} linked, {sum(g['demonstrated'] for g in links)} demonstrated, execution not checked"
+
+
 def health(root, rows):
     import guard_links
     if not any(selectors(r) for r in rows):
         return {"guardHealth": "no linked guards", "guards": [], "issues": []}
     selected, issues = guard_links.inspect(root, rows, scope={r["id"] for r in rows})
     links = [dict(g, linked=True, execution="not checked") for g in selected]
-    state = "broken" if issues else f"{len(links)} linked, {sum(g['demonstrated'] for g in links)} demonstrated, execution not checked"
-    return {"guardHealth": state, "guards": links, "issues": issues}
+    return {"guardHealth": guard_summary(links, issues), "guards": links, "issues": issues}
 
 
 def strategy(root, query=None):

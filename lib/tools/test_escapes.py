@@ -142,10 +142,16 @@ class Escapes(unittest.TestCase):
                              ["test_read.py · source guards and escape records disagree"])
             case.write_text(text)
             self.assertFalse(guard_links.validate(self.root, changed, ()))
+            case.write_text(text + marker)
+            self.assertIn("link", read(confirmedBy=proof["evidence"])["needs"])
+            case.write_text(text)
             page.write_text("# Gone\n")
             stale = read(landedAtDetection="yes", confirmedBy=proof["evidence"])
             self.assertEqual(stale["needs"], ["proof", "confirmation"])
             self.assertEqual(stale["landedAtDetection"], "unknown")
+            advisory = tests.escapes(needs_work=True).data
+            self.assertIn("0 demonstrated", advisory["guardHealth"])
+            self.assertFalse(any(g["demonstrated"] for g in advisory["guards"]))
 
     def test_a_directory_covers_children_but_not_neighboring_names_or_other_selectors(self):
         row = capture(self.root, paths=["jobs"], component="pins", symbols=["jobs/setup.py::_obtain"])

@@ -138,7 +138,9 @@ def inspect(root, rows, changed=(), inventory=None, scope=None):
             marked = Counter({k: n for k, n in marked.items() if k in scope})
         if actual != wanted[file] or marked != Counter(key for key, _ in actual.elements()):
             errors.append(f"{file} · source guards and escape records disagree")
-            broken.update(pair for pair in wanted[file] if actual[pair] != wanted[file][pair])
+            # An extra marker for this ID is ambiguous even when its expected selector resolved.
+            extra = marked - Counter(key for key, _ in wanted[file].elements())
+            broken.update(pair for pair in wanted[file] if actual[pair] != wanted[file][pair] or pair[0] in extra)
     # A discovered name on its own is insufficient for the advisory, even when other links resolve.
     links = [g for g in links if (g["escape"], g["selector"]) not in broken]
     return links, errors
