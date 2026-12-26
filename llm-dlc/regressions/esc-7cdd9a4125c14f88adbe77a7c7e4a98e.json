@@ -27,8 +27,20 @@
         "kind": "historical",
         "evidence": "llm-dlc/loops/oco-6-results.md#replies-that-opencode-continues-by-itself"
       },
-      "claim": "A continued or retried reply settles with the text of its last step, and three empty replies end as failed.",
+      "reason": "The message reader checks ownership and settlement before transcript projection.",
+      "claim": "The reader accepts OpenCode's own continuations, joins a cut reply to its continuation, follows a retry and fails after three empty replies.",
       "control": "A follow-up with another text, for the wrong reason or after a complete reply is still refused."
+    },
+    {
+      "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_projection_keeps_replies_across_continuation_notices",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-7-results.md#opencode-continuation-notices"
+      },
+      "reason": "The reader test never calls project. The two native steps must survive independently for transcript accounting.",
+      "claim": "Projection omits the client notice and preserves both assistant rows, their usage and the output-limit marker.",
+      "control": "A user message with identical text stays in the history. An unknown message kind is rejected."
     }
   ],
   "next": "Compare the fixed follow-up texts with the source when the pinned OpenCode version changes.",

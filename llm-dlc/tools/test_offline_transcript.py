@@ -1599,6 +1599,26 @@ class Conversation(unittest.TestCase):
             scripted.opencode_context([dict(type="compaction", status="completed", summary="ok",
                                             metadata=dict(keepID="missing"))], False)
 
+    # guards: esc-7cdd9a4125c14f88adbe77a7c7e4a98e
+    def test_opencode_projection_keeps_replies_across_continuation_notices(self):
+        # Ownership is checked before projection. Give the user and the notice identical invented text.
+        self.client = "opencode"
+        prompt = dict(id="u", type="user", text="Continue.")
+        notice = dict(prompt, id="n", type="synthetic")
+        answer = dict(id="a2", type="assistant", model=self.info["model"], content=[text("done")],
+                      finish="stop", **self.counts(2))
+        for content, finish in [([], "stop"), ([text("part")], "length")]:
+            with self.subTest(finish=finish):
+                first = dict(answer, id="a1", content=content, finish=finish, **self.counts(1))
+                rows = opencode_transcript.project([prompt, first, notice, answer], self.trace)
+                self.assertEqual([(row["type"], row["message"]["content"]) for row in rows],
+                                 [("user", "Continue."), ("assistant", content), ("assistant", [text("done")])])
+                self.assertEqual(rows[1]["message"].get("stop_reason"), "length" if finish == "length" else None)
+                self.assertEqual(rows[2]["parentUuid"], rows[1]["uuid"])
+                self.assertEqual([r["message"]["usage"]["input_tokens"] for r in rows[1:]], [11, 22])
+        with self.assertRaisesRegex(ValueError, "unsupported OpenCode transcript message"):
+            opencode_transcript.project([prompt, dict(notice, type="unknown"), answer], self.trace)
+
     def test_opencode_context_keeps_the_messages_beside_the_summary(self):
         # With two exchanges, OpenCode keeps the newest one word for word and refers to its first message.
         reply = lambda name: dict(id=name, type="assistant", content=[text(name)], time=dict(created=2, completed=3))

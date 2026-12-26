@@ -49,3 +49,29 @@ when the stop arrived. On `5ab311b00c27` a second outcome opened a gap.
 On `b430e7439c8a` the binding was ready, there was one failed checkpoint
 and the earlier prefix and totals were intact. A new prompt then took
 the total from 57 to 114 tokens.
+
+## OpenCode continuation notices
+
+The [existing reader test](../tools/test_client_continuity.py) called
+`observe` 16 times and never called `project`. Its ownership checks reject
+an unrelated response, an unexpected notice and a notice after a complete
+reply. The [companion test](../regressions/esc-7cdd9a4125c14f88adbe77a7c7e4a98e.json)
+starts at the projection of already checked messages.
+
+| Earlier function used in isolation | Reader test | Projection test |
+|---|---|---|
+| `observe` from `5182c5f01ba5` | Refused an owned step | Passed |
+| `project` from `5182c5f01ba5` | Passed | Rejected both synthetic notices |
+| Both current functions | Passed | Passed |
+
+Against the Python modules from `5182c5f01ba5`, the new
+`test_opencode_projection_keeps_replies_across_continuation_notices`
+failed on an unsupported message. It passed on `821bcc8c6522`.
+The initial reply and the following answer remain two linked rows with
+separate usage even when the first is empty or cut by the output limit.
+The notice contributes no row.
+The test also failed when a reconstruction dropped the matching user text,
+lost the cut marker or silently skipped an unknown kind.
+
+These checks leave the [release trial gaps](oco-6-results.md#one-run-with-each-real-client)
+open.

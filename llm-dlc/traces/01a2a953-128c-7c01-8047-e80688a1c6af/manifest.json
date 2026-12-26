@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-26T15:44:51.626Z",
-  "duration_seconds": 162656,
+  "ended": "2026-12-26T15:47:52.198Z",
+  "duration_seconds": 162837,
   "stats": {
     "turns": 26,
-    "api_calls": 1734,
-    "tool_calls": 3579,
+    "api_calls": 1750,
+    "tool_calls": 3619,
     "tool_errors": 64,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 3461846,
-      "output_tokens": 659257,
-      "cache_read_input_tokens": 490386861,
+      "input_tokens": 3478384,
+      "output_tokens": 664103,
+      "cache_read_input_tokens": 493577085,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1700,
-    "Bash": 1699,
-    "apply_patch": 175,
+    "Bash": 1720,
+    "exec": 1716,
+    "apply_patch": 178,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -73,6 +73,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-7-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-7cdd9a4125c14f88adbe77a7c7e4a98e.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-ea78203e17474a798b19df49d3ccd18b.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
@@ -148,24 +149,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-26T15:44:51.626Z",
+      "ended": "2026-12-26T15:47:52.198Z",
       "turns": 2,
-      "api_calls": 107,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 435235,
-        "output_tokens": 28011,
-        "cache_read_input_tokens": 12384943,
+        "input_tokens": 451773,
+        "output_tokens": 32857,
+        "cache_read_input_tokens": 15575167,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 191742
+      "peak_context_tokens": 208139
     }
   ],
   "log": {
-    "sha256": "683b0f01c2ffa14f7bc5792ff5bd9119546fb5aaaeea4aa52925088e47f8f419",
-    "bytes": 25999090,
-    "lines": 14400,
+    "sha256": "aec3285696a40e458b89beec78d84017e9af2f0cf3375677ad45c4e6e67f66cf",
+    "bytes": 26262636,
+    "lines": 14536,
     "gzip_bytes": null,
-    "cutId": "ab7ffd2eca0562f1164d0887a93895ecbce4d20fdc40e6a78488699e7a34f8d0",
+    "cutId": "bc4ea02ee02a6e89939ca3c529dd29b5271ec5656e3e3c4b46031b87450c0ddf",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -626,6 +627,14 @@
       "summary": "Check settlement and usage after interrupted offline work",
       "body": "Make the existing Pi reply-order test discriminate an earlier refusal from cancellation. Check the saved checkpoint, token totals and continuation after each interruption. Reuse the two client tests for withdrawal before send and document their separate controls.\n\nBoth Pi tests failed against 5ab311b00c27 and passed against b430e7439c8a. Suppressing withdrawal for one client stopped only its test. The quick run passed 65 tests and 212 replays, with four matched guards. The two managed worker tests were outside this selection.",
       "log_sha256": "683b0f01c2ffa14f7bc5792ff5bd9119546fb5aaaeea4aa52925088e47f8f419"
+    },
+    {
+      "change_id": "vqqlnkkkmmoqrzwnsvwyqmsvtluzktty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check OpenCode transcript rows across continuation notices",
+      "body": "The reader guard verifies ownership and settlement without projecting any messages. Add a separate guard for the two assistant rows, their usage and the output limit marker. Omit the intervening notice, retain a user message with the same words and refuse unknown message types.\n\nThe new case failed on 5182c5f01ba5 and passed on 821bcc8c6522. Replacing either function in isolation broke only the corresponding test. The changed quick run passed 66 tests and 212 replays, including the five transcript guards.",
+      "log_sha256": "aec3285696a40e458b89beec78d84017e9af2f0cf3375677ad45c4e6e67f66cf"
     }
   ],
   "logs": {
@@ -1085,6 +1094,15 @@
       "lines": 14400,
       "gzip_bytes": null,
       "cutId": "ab7ffd2eca0562f1164d0887a93895ecbce4d20fdc40e6a78488699e7a34f8d0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "aec3285696a40e458b89beec78d84017e9af2f0cf3375677ad45c4e6e67f66cf": {
+      "url": null,
+      "bytes": 26262636,
+      "lines": 14536,
+      "gzip_bytes": null,
+      "cutId": "bc4ea02ee02a6e89939ca3c529dd29b5271ec5656e3e3c4b46031b87450c0ddf",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
