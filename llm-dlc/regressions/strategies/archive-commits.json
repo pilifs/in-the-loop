@@ -3,6 +3,7 @@
   "behavior": "What is left after a successful commit?",
   "paths": [
     "factory/landing/writer_commit.py",
+    "factory/older/sync.py",
     "llm-dlc/tools/artifacts.py"
   ],
   "blocker": "The existing receipt has no list of owed seal effects. The temporary archive test checks both routes directly.",
@@ -35,6 +36,21 @@
         "llm-dlc/tools/test_writer_commit.py::Archiving.test_both_ways_to_commit_archive_the_run_records_of_their_workspace"
       ],
       "reason": "The archive and its reading are real. The commit around it is a stand-in, so only the slower test shows both routes in a repository.",
+      "alternative": "llm-dlc/tools/test_writer_unblock.py::WriterUnblock.test_a_commit_archives_the_run_records_of_its_workspace"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Each exit after a commit is made has archived its records. A failure or a kill leaves the commit alone, is owed and is caught up by a later commit of any workspace.",
+      "tests": [
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_every_exit_after_the_commit_is_made_has_archived_its_records",
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_a_commit_stands_when_archiving_fails_and_any_later_commit_catches_up",
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_what_a_killed_commit_left_is_caught_up_but_never_beside_a_commit_at_work_there",
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_only_the_very_folder_that_is_owed_is_caught_up",
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_of_two_commits_at_once_neither_settles_what_the_other_could_not_archive",
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_a_folder_that_cannot_be_read_stays_owed_and_holds_up_no_other",
+        "llm-dlc/tools/test_writer_commit.py::Archiving.test_a_note_that_cannot_be_read_holds_up_only_its_own_folder"
+      ],
+      "reason": "The archive, its notes and its lock are real. Failures and the commit around them are stand-ins, since a full disk can't be saved as a case.",
       "alternative": "llm-dlc/tools/test_writer_unblock.py::WriterUnblock.test_a_commit_archives_the_run_records_of_its_workspace"
     }
   ]

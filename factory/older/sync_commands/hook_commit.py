@@ -33,7 +33,7 @@ def _command_of(payload: dict) -> str:
 
 
 def run(services: Services) -> None:
-    is_agy = False
+    is_agy, missed = False, []
     try:
         payload = json.load(sys.stdin)
         is_agy = isinstance(payload, dict) and ("hookEventName" in payload or "transcriptPath" in payload or "toolCall" in payload)
@@ -49,7 +49,7 @@ def run(services: Services) -> None:
         from factory.landing.writer_workspace import configured
         if authority := configured(getattr(services.repo, "REPO", None)):
             from factory.landing.writer_commit import after_plain_commit
-            after_plain_commit(services, authority, transcript, parents[0], at)
+            after_plain_commit(services, authority, transcript, parents[0], at, missed)
             return
         try:
             lock = services.state.Operation("hook-commit", wait=services.state.HOOK_LOCK_WAIT).__enter__()
@@ -65,3 +65,5 @@ def run(services: Services) -> None:
     finally:
         if is_agy:
             print("{}")
+        elif missed:  # a hook's stderr is shown to nobody
+            print(json.dumps({"systemMessage": missed[0], "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": missed[0]}}))

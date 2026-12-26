@@ -436,6 +436,17 @@ def update_view(root, candidate, snapshot, other_parents):
     jj(root, "rebase", "-r", "@", *(arg for dest in destinations for arg in ("-d", dest)), snapshot=True)
 
 
+def archive_run_records(services, root, missed=None):
+    """As soon as a commit is made. The commit stands, whatever happens here."""
+    missed = [] if missed is None else missed
+    try:
+        services.traces.seal_run_records(root / "llm-dlc/loop-summaries", missed)
+    except Exception as exc:
+        missed.append(f"run records NOT archived yet ({type(exc).__name__}). What is committed stands")
+        with contextlib.suppress(OSError):
+            print(missed[-1], file=sys.stderr)
+
+
 def commit(services, authority, only, message, explicit=None):
     from factory.landing import landing
     from factory.base.places import watcher_root
@@ -455,6 +466,7 @@ def commit(services, authority, only, message, explicit=None):
     if explicit or integration:
         authority.settle_before_retry()
     if explicit and (prior := authority.receipt(explicit["submission"])):
+        archive_run_records(services, root)
         if integration:
             with landing.sync_lock(root), contextlib.suppress(WriterError):
                 refresh(authority)
@@ -551,6 +563,7 @@ def commit(services, authority, only, message, explicit=None):
             result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],
                       "candidate": candidate, "integrity": {"status": "pending-admission"}}
         break
+    archive_run_records(services, root)
     view_target = (
         authority.ref(LINE)
         if integration and result["state"] == "satisfied"
@@ -585,11 +598,10 @@ def commit(services, authority, only, message, explicit=None):
     if held:
         print(f"the commit {change[:12]} does NOT hold {' '.join(held)}, which had a change: it is still uncommitted in the working "
               "copy. Read the lines above for why", file=sys.stderr)
-    services.traces.seal_run_records(root / "llm-dlc/loop-summaries")
     return 1 if held else 0
 
 
-def after_plain_commit(services, authority, transcript, parent, working):
+def after_plain_commit(services, authority, transcript, parent, working, missed=None):
     """Trace the producer's exact committed tree. Later working-copy edits keep their original owner."""
     from capture_store import register_activity
     from factory.older.sync_commands.writer import submit
@@ -599,7 +611,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
     source = parent["commit_id"]
     authority.settle_before_retry()
     if authority.ancestor(source, authority.ref(LINE)):
-        return
+        return archive_run_records(services, authority.root, missed)
     sid = services.traces.sid_of(transcript)
     if sid != services.state.running_session():
         raise WriterError("plain commit activity lacks a matching producer identity")
@@ -630,5 +642,5 @@ def after_plain_commit(services, authority, transcript, parent, working):
                 phase=phase,
                 prepared=True,
             )
+    archive_run_records(services, authority.root, missed)
     update_view(authority.root, result["candidate"], working["commit_id"], [])
-    services.traces.seal_run_records(authority.root / "llm-dlc/loop-summaries")

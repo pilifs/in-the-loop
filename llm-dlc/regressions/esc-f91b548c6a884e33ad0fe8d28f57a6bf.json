@@ -1,0 +1,46 @@
+{
+  "id": "esc-f91b548c6a884e33ad0fe8d28f57a6bf",
+  "strategy": "session-commits",
+  "date": "2026-12-26",
+  "stage": "automated checks",
+  "classification": "escape",
+  "head": "e5685dd52a351848e947fa0724779abe47cb9766",
+  "originalRun": "unknown",
+  "detectingRun": "slower tests on the integrated line",
+  "component": "brief intake",
+  "paths": [
+    "factory/briefs/brief_intake.py",
+    "factory/briefs/brief_queue.py",
+    "factory/landing/writer_workspace.py"
+  ],
+  "firstFailure": "a83d3c1e34d2bfcc85b83324262281b79e076d98",
+  "evidence": "llm-dlc/loops/zip-9-results.md#a-stopped-domain-could-not-be-restarted",
+  "symptom": "Restarting a stopped domain ended in an AttributeError, whether its session had commits or not.",
+  "expected": "Start it anew if its session made no commit. Refuse if one is prepared or on the line.",
+  "invariant": "Work of a stopped session, landed or only prepared, is never replaced by a fresh session.",
+  "cause": "a name was removed from a module that another one read it through",
+  "miss": "test left out",
+  "whyMissed": "The one test of a restart takes over 0.2 s, so quick runs leave it out. It also answers the question for commits itself.",
+  "lesson": "When an import is removed, search for readers of that name through the module. Ask Git for real in the quick test.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_brief_intake.py::Restart.test_a_stopped_session_with_a_commit_that_is_prepared_or_landed_is_not_started_anew",
+      "strategy": "unit",
+      "claim": "A commit of the session is found among the prepared ones and on the line, in a real repository.",
+      "control": "No commit, another session's commit and the session's own commit from before the launch let the restart go on.",
+      "reason": "The checks before the question are stand-ins. The slower restart test runs them.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-9-results.md#a-stopped-domain-could-not-be-restarted"
+      }
+    }
+  ],
+  "next": "Run the slower restart test with the next integrated run.",
+  "differential": {
+    "kind": "historical",
+    "failure": "AttributeError in all five cases.",
+    "fixed": "Refused for the two with an own commit, started for the other three.",
+    "evidence": "llm-dlc/loops/zip-9-results.md#a-stopped-domain-could-not-be-restarted"
+  },
+  "fix": "1f7c4bbdfeaf076941a87fe8d80f02a9a8ead78a"
+}

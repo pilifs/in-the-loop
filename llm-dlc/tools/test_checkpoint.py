@@ -89,6 +89,16 @@ def _copy_sandbox(base: Path) -> tuple[Path, Path]:
     return root, remote
 
 
+def write_files(root, files):
+    """Each file from its text or bytes, or as a copy of another file with its mode."""
+    for rel, given in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(given, Path):
+            shutil.copy(given, root / rel)
+        else:
+            (root / rel).write_bytes(given if isinstance(given, bytes) else given.encode())
+
+
 class Sandbox(unittest.TestCase):
     """A jj repository with a bare remote that has `main`, and sync.py pointed at it."""
 
@@ -117,9 +127,7 @@ class Sandbox(unittest.TestCase):
         return r.stdout
 
     def commit(self, message, files=None, delete=()):
-        for rel, text in (files or {}).items():
-            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (self.root / rel).write_bytes(text if isinstance(text, bytes) else text.encode())
+        write_files(self.root, files or {})
         for rel in delete:
             (self.root / rel).unlink()
         self.jj("commit", "-m", message)

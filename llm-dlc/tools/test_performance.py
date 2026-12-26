@@ -2096,7 +2096,7 @@ class Rendering(SyncFixture):
             traces = replace(services.traces, all_manifests=lambda: {"s1": m}, session_metrics=measure)
             withheld = lambda sid, digest, logs: "closed" if digest in closed else None
             with self.subTest(closing=closing), mock.patch.object(sync.TraceReader, "withheld", side_effect=withheld):
-                with self.assertRaisesRegex(sync.TraceInputError, "stale") if len(closing) == 2 else contextlib.nullcontext():
+                with self.assertRaisesRegex(sync.TraceInputError, "s1: more logs closed") if len(closing) == 2 else contextlib.nullcontext():
                     sync.trace_publisher.render_sessions(replace(services, traces=traces), {"s1"})
                 if closing == (child,):
                     self.assertNotIn(sync.log_url("s1", child), summary.read_text())

@@ -8,10 +8,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from factory.landing import writer_ledger
 from factory.briefs import writer_runs
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from factory.briefs import brief_queue as q
 from factory.briefs import brief_intake as intake
@@ -20,7 +22,10 @@ from factory.briefs import durable_brief as db
 from factory.briefs import intake_delivery as delivery
 from factory.briefs import queue_history
 from factory.briefs import queue_state as state
+from factory.landing import commit_writer
 from factory.landing import writer_workspace
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class Intake(unittest.TestCase):
@@ -1013,6 +1018,42 @@ class Intake(unittest.TestCase):
         data = q.read(self.root)
         _, origins = q.resolved(data, data["entries"][0])
         self.assertTrue(origins["review"].startswith("opposing family"))
+
+
+class Restart(unittest.TestCase):
+    # guards: esc-f91b548c6a884e33ad0fe8d28f57a6bf
+    @cost("tool")
+    def test_a_stopped_session_with_a_commit_that_is_prepared_or_landed_is_not_started_anew(self):
+        """The writer's refs and Git's answer are real. Only the checks before the question for commits are stand-ins."""
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        who = {f"GIT_{role}_{what}": "made-up" for role in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}
+        alone = who | dict(PATH=os.environ["PATH"], HOME=str(root), GIT_CONFIG_NOSYSTEM="1")  # an inherited GIT_DIR would lead to another repository
+        git = lambda *args: subprocess.check_output(["git", *args], cwd=root, env=alone)
+        git("init", "-q")
+        tree = git("write-tree").decode().strip()
+        made = lambda session, *parent: git("commit-tree", tree, *parent, "-m", f"Work\n\nLLM-Trace: {session} sha256:0").decode().strip()
+        base = made("sid")  # its own earlier commit, which the launch already had
+        own, other = (made(session, "-p", base) for session in ("sid", "another"))
+        line, prepared = writer_workspace.LINE, commit_writer.PREFIX + "prepared/one"
+        authority = SimpleNamespace(call=git, ref=lambda name: git("rev-parse", name).decode().strip(), ancestor=lambda *_: True)
+        origin = dict(workspace="worker", base=base)
+        run = Mock(folder=root, **{"read.return_value": dict(session="sid", launchIntent="launch")})
+        run.name = "sample"
+        api = SimpleNamespace(position=lambda _: (None, None), _review_run_name=lambda entry, phase: phase, single_run=Mock(**{"Run.return_value": run}))
+        entry = dict(name="sample", state="domain", done=["domain-start"], runs=dict(domain="sample"), intake=dict(commit="one"), approvedBrief="one")
+        args = SimpleNamespace(body=None, artifacts=None, artifact_note=None)
+        for change in (patch.object(intake.settings, "effective", return_value=dict(kind="product")), patch.object(state, "transition"),
+                       patch.object(writer_workspace, "configured", return_value=authority),
+                       patch.object(writer_runs, "amendment_origin", return_value=origin),
+                       patch.object(q.run_common, "workspaces", return_value=dict(worker=root)),
+                       patch.object(q.run_common, "loops_in", return_value=[]), patch.object(q.run_common, "working_parents", return_value=[base])):
+            self.enterContext(change)
+        for on_line, waiting, refused in ((base, base, False), (base, other, False), (other, base, False), (base, own, True), (own, base, True)):
+            with self.subTest(on_line=on_line, waiting=waiting):
+                git("update-ref", line, on_line)
+                git("update-ref", prepared, waiting)
+                with self.assertRaisesRegex(q.Problem, "session has commits") if refused else nullcontext():
+                    self.assertEqual(intake.restart_domain(api, root, dict(hold=True), args, entry, {}, False)["command"], "launch")
 
 
 if __name__ == "__main__":

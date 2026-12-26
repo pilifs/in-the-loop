@@ -161,6 +161,54 @@ def home() -> Path:
     return Path(os.environ.get("ITL_ORIGINALS_HOME") or Path.home() / ".local/share/in-the-loop/originals")
 
 
+def run_records_id(folder: Path) -> list | None:
+    """A workspace's folder of run records: its real path, and the device and inode that tell it from a later one there."""
+    try:
+        st = folder.stat()
+    except FileNotFoundError:
+        return None
+    return [str(folder.resolve()), st.st_dev, st.st_ino] if stat_.S_ISDIR(st.st_mode) else None
+
+
+def run_records_there(which: list) -> bool:
+    """Whether a noted folder can be read and is still that very one: not gone, replaced or a link since then."""
+    try:
+        return run_records_id(Path(which[0])) == which
+    except OSError:
+        return False
+
+
+def note_run_records(which: list) -> Path:
+    """Note that this archive waits for a folder's run records (sync.seal_run_records). Each commit has a note of its own."""
+    text = json.dumps(which).encode()
+    note = home() / "run-records-owed" / f"{hashlib.sha256(text).hexdigest()}-{secrets.token_hex(8)}.json"
+    write_durably(note, text)
+    return note
+
+
+def run_records_notes(which: list) -> list[Path]:
+    return list((home() / "run-records-owed").glob(hashlib.sha256(json.dumps(which).encode()).hexdigest() + "-*.json"))
+
+
+def run_records_owed() -> list[list]:
+    """The folders that are noted, each once. A note that can't be read, or that no longer has the content its name was made
+    from, stands for its folder and is never `there`."""
+    owed = {}
+    for note in sorted((home() / "run-records-owed").glob("*.json")):
+        try:
+            text = note.read_bytes()
+        except FileNotFoundError:
+            continue  # settled meanwhile
+        except OSError:
+            text = b""
+        digest = note.name.split("-")[0]
+        if hashlib.sha256(text).hexdigest() == digest:
+            owed[digest] = json.loads(text)
+        else:
+            owed[note.name] = [str(note), None, None]
+    return list(owed.values())
+
+
 def cache_home() -> Path:
     return Path(os.environ.get("ITL_ORIGINALS_CACHE") or Path.home() / ".cache/in-the-loop/originals-cache")
 
@@ -2053,6 +2101,7 @@ class Archive:
                 "disk": {"free_bytes": usage.free, "reserve_bytes": int(os.environ.get("ITL_ORIGINALS_RESERVE", RESERVE))},
                 "unverified_runs": [{"run": r["run"], "job": r["job"], "occurrences": r["n"]} for r in unverified],
                 "marks_waiting": self.marks_waiting(),
+                "run_records_owed": [(which[0], run_records_there(which)) for which in run_records_owed()],
                 # Until an occurrence is remote_verified its only copies are on this machine: the source and the spool.
                 "exposure": f"{local_only:,} original bytes are on this machine only" if local_only else "none: every sealed original is remote_verified",
                 "errors": [dict(r) for r in self.db.execute(
@@ -3251,6 +3300,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  exposure to the loss of this machine: {status['exposure']}")
                 if status["marks_waiting"]:
                     print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
+                for folder, there in status["run_records_owed"]:
+                    print(f"  run records not archived yet: {folder}, " + ("the next commit or sync tries again" if there else "gone, replaced or not readable"))
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":
