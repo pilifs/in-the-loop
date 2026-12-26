@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-26T01:40:21.880Z",
-  "duration_seconds": 117073,
+  "ended": "2026-12-26T01:41:22.071Z",
+  "duration_seconds": 117133,
   "stats": {
     "turns": 150,
-    "api_calls": 981,
-    "tool_calls": 1309,
+    "api_calls": 984,
+    "tool_calls": 1313,
     "tool_errors": 17,
     "compactions": 9,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 2250,
-      "output_tokens": 1185206,
-      "cache_read_input_tokens": 273718820,
-      "cache_creation_input_tokens": 4487586
+      "input_tokens": 2256,
+      "output_tokens": 1190188,
+      "cache_read_input_tokens": 274498301,
+      "cache_creation_input_tokens": 4494780
     }
   },
   "tools": {
-    "Bash": 1233,
+    "Bash": 1237,
     "Monitor": 23,
     "TaskStop": 19,
     "ToolSearch": 11,
@@ -176,24 +176,24 @@
     {
       "index": 9,
       "started": "2026-12-26T00:18:42.539Z",
-      "ended": "2026-12-26T01:40:21.880Z",
+      "ended": "2026-12-26T01:41:22.071Z",
       "turns": 1,
-      "api_calls": 37,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 54345,
-        "cache_read_input_tokens": 6297425,
-        "cache_creation_input_tokens": 235322
+        "input_tokens": 84,
+        "output_tokens": 59327,
+        "cache_read_input_tokens": 7076906,
+        "cache_creation_input_tokens": 242516
       },
-      "peak_context_tokens": 258228
+      "peak_context_tokens": 265422
     }
   ],
   "log": {
-    "sha256": "fbba4c979de4c4aef2792b10426b770ac1feeb203116c77a1e88d160586b8ae6",
-    "bytes": 11001038,
-    "lines": 11023,
+    "sha256": "bc03168a4519e04c8f03d38fed0cede174b04a585772aba429d9963a6ab6e7e2",
+    "bytes": 11027364,
+    "lines": 11046,
     "gzip_bytes": null,
-    "cutId": "282a01ce1b8f6b44a0754b0a38959f028c67725b90cea72107d895b4cdbcd7fe",
+    "cutId": "58ceeb4b1c9f6c99c8f70a0a251e034f2024fb9ada00053cb4159b2fac885eb8",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -950,6 +950,14 @@
       "summary": "Keep two past reporting failures in the quick test run",
       "body": "The complete tests for VF-111 and VF-130 are left out of ordinary commits because of their recorded times. They ran in the previous commit only because their text had changed. Two quick checks now make the same decisions visible. One asks the collector and the page why a job without a receipt leaves both sides open. The other counts absent outputs in a temporary archive, for a failure and for a lack of memory, with the result in the promoted commits or only in the archive, and with thirteen gaps that must stay unexplained.\n\nBoth fail with the functions from before the fixes and pass with the corrected ones. Of 37 faults planted one at a time, the quick guards noticed all, against 11 before. Quick run 641dd0bd5c124065a315f5b66178616e passed 109 tests and 209 saved cases. No product behavior changed. The slower tests have not run.\n\nA new record names why the quick run can leave out a fast test for good after three slow starts on a busy host. It is not repaired here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fbba4c979de4c4aef2792b10426b770ac1feeb203116c77a1e88d160586b8ae6"
+    },
+    {
+      "change_id": "rmnuvnutvpsmxkmsqvlpltoslwtvnkwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "State when the complete review test runs with a commit",
+      "body": "The test ran again because this round changed its text, took 62 ms and now counts as quick. The records and the results page said that ordinary commits still leave it out. They now say that three slow starts on a busy host can drop it again. Only the results page and two records changed. Quick run 5199b0b1b121444182014b5127cf1da5 over the series passed 109 tests and 209 saved cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bc03168a4519e04c8f03d38fed0cede174b04a585772aba429d9963a6ab6e7e2"
     }
   ],
   "logs": {
@@ -1607,6 +1615,15 @@
       "lines": 11023,
       "gzip_bytes": null,
       "cutId": "282a01ce1b8f6b44a0754b0a38959f028c67725b90cea72107d895b4cdbcd7fe",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "bc03168a4519e04c8f03d38fed0cede174b04a585772aba429d9963a6ab6e7e2": {
+      "url": null,
+      "bytes": 11027364,
+      "lines": 11046,
+      "gzip_bytes": null,
+      "cutId": "58ceeb4b1c9f6c99c8f70a0a251e034f2024fb9ada00053cb4159b2fac885eb8",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

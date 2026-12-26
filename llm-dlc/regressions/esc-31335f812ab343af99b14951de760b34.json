@@ -43,7 +43,7 @@
       "strategy": "unit",
       "claim": "A job without a receipt leaves both sides open with a visible reason, whether its own is missing, null or empty.",
       "control": "A supplied reason survives without its signed query. A staged result does not count as collected.",
-      "reason": "The full review takes too long for an ordinary commit. This asks the collector and the page directly.",
+      "reason": "The complete review can drop out of ordinary commits. This asks the collector and the page directly.",
       "demonstration": {
         "kind": "historical",
         "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
@@ -68,7 +68,7 @@
     "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
   },
   "next": "Retain the distinction between a missing status reason and missing execution evidence when changing the collector.",
-  "gap": "The complete review is left out of ordinary commits by its recorded time. The two other guards run there.",
+  "gap": "Three slow starts on a busy host can drop the complete review from ordinary commits, as they had before this round. The two other guards stay.",
   "owner": "Integrated test operator",
-  "settledBy": "The complete review passes in the user's next run of the slower tests on the line."
+  "settledBy": "The quick selection no longer drops a fast test for good, or the complete review passes in the user's next run of the slower tests on the line."
 }

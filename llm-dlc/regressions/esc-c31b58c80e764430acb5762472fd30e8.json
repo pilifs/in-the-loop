@@ -15,7 +15,7 @@
   "head": "224688f36c1a741a3efb0dddc7fb49aaafca1baf",
   "originalRun": "unknown",
   "detectingRun": "mat-4",
-  "symptom": "A test of 23 to 32 ms has three recorded times of 0.48 to 0.61 s and is left out of every quick run from then on.",
+  "symptom": "A test of 23 to 32 ms had three recorded times of 0.48 to 0.61 s, so later quick runs would have left it out until its text changed.",
   "expected": "A test that is quick by itself runs with each commit that reaches it.",
   "evidence": "llm-dlc/loops/escape-g-results.md#quick-tests-left-out-on-a-busy-host",
   "invariant": "The load of the host must not decide for good which tests an ordinary commit runs.",

@@ -3,8 +3,9 @@
 MAT and ma-r · mat-4 · 26 December 2026 · starting revision `224688f36c1a741a3efb0dddc7fb49aaafca1baf`
 
 Two findings from use lacked records. Two review records lacked evidence tied to the exact test.
-Five of the checks below already existed. Two of them take too long for an ordinary commit, so the review
-added a quick check for each. No production behavior, finding disposition or test tier changed.
+Five of the checks below already existed. The recorded times of two of them kept them out of ordinary
+commits, so the review added a quick check for each. No production behavior, finding disposition or test
+tier changed.
 
 Each comparison ran the named test with invented inputs under `lib/tools/experiment.py`.
 Only the historical functions or modules named below were loaded from Git. The surrounding fixtures
@@ -97,9 +98,10 @@ without a withdrawal marker. The fix reached the line through `74d2bf0696` on 25
 
 ## Quick tests left out on a busy host
 
-The complete review test takes 23 to 32 ms by itself. Its last three recorded times are 0.565, 0.611 and
-0.48 s, because each of the three tests in that file carries a third of an import that was slow under load.
-The quick run leaves out a test whose three times all exceed 0.2 s, and a test left out gets no new time.
+The complete review test takes 23 to 32 ms by itself. When this round was reviewed, its last three times
+were 0.565, 0.611 and 0.48 s, because each of the three tests in that file carries a third of an import that
+was slow under load. The quick run leaves out a test whose three times all exceed 0.2 s, and a test left out
+gets no new time. It ran again only because this round changed its text, took 0.062 s and is back for now.
 Among the tests left out today, 28 were once recorded at less than 0.1 s. This is
 [recorded](../regressions/esc-c31b58c80e764430acb5762472fd30e8.json) and not repaired in this round.
 
