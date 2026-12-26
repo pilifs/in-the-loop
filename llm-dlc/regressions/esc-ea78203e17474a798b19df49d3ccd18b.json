@@ -1,5 +1,6 @@
 {
   "id": "esc-ea78203e17474a798b19df49d3ccd18b",
+  "strategy": "offline-recovery",
   "date": "2026-12-25",
   "classification": "escape",
   "stage": "review",
@@ -67,7 +68,7 @@
       "control": "The next Pi prompt settles on the reopened session and its two model calls count once."
     }
   ],
-  "next": "Keep the unsent request and the unresolved delivery as separate cases when changing the handshake.",
+  "next": "Check a first launch stopped just after the preflight links disappear. Compare it with a stop after the send may have begun.",
   "differential": {
     "kind": "historical",
     "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_host_reuses_only_the_exact_terminal_failure_receipt",

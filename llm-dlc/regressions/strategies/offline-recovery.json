@@ -1,0 +1,90 @@
+{
+  "id": "offline-recovery",
+  "behavior": "When can an offline request end or be withdrawn, and which work survives?",
+  "paths": [
+    "factory/clients/continuity.py",
+    "factory/clients/managed_worker.py",
+    "factory/clients/trial_transport.py",
+    "factory/clients/offline_transcript.py",
+    "factory/harness_trial.py",
+    "factory/clients/opencode_messages.py",
+    "llm-dlc/tools/opencode_transcript.py"
+  ],
+  "blocker": "The saved transcript omits OpenCode's original notices, the order of Pi RPC acknowledgements and the point where a stop interrupted a binding write. These tests supply those facts with invented messages and temporary files.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Withdraw only before the first possible send.",
+      "tests": [
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_managed_withdraws_only_before_the_first_send"
+      ],
+      "reason": "Interrupt the intent write and the send separately. A transport alone cannot show which action the managed caller chose.",
+      "alternative": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_takes_back_an_intent_that_was_never_sent"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "After withdrawal, reopen the unchanged binding and count only the two delivered prompts.",
+      "tests": [
+        "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_takes_back_an_intent_that_was_never_sent",
+        "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_takes_back_an_intent_that_was_never_sent"
+      ],
+      "reason": "Compare file bytes after the pending intent replaces the saved binding. An in-memory copy can look correct while the file still says pending.",
+      "alternative": "llm-dlc/tools/test_managed_worker.py::Managed.test_managed_withdraws_only_before_the_first_send",
+      "shrink": "Keep one write and reopen per transport. Simulate the model and skip disk flush latency."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A receipt for a prior attempt cannot release a later pending request.",
+      "tests": [
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_host_reuses_only_the_exact_terminal_failure_receipt"
+      ],
+      "reason": "Reuse identical prompt text across distinct attempts and repeat reconciliation. The simulated exchange cannot establish delivery to a client.",
+      "alternative": "llm-dlc/tools/test_managed_worker.py::Managed.test_managed_withdraws_only_before_the_first_send"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A Pi refusal stays failed even if its reply follows the abort acknowledgement. With no refusal or summary, a confirmed abort cancels the attempt.",
+      "tests": [
+        "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_compact_response_can_follow_abort_or_precede_it"
+      ],
+      "reason": "Reorder the replies and vary the refusal event. A summary on disk adds one call. The cases assume the acknowledgements arrive.",
+      "alternative": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_compaction_without_a_proven_end_stays_pending"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stop after a saved Pi failure leaves one failed checkpoint and no new usage.",
+      "tests": [
+        "llm-dlc/tools/test_offline_transcript.py::Conversation.test_a_stop_does_not_rename_a_compaction_that_pi_had_refused"
+      ],
+      "reason": "Interrupt the interval between the checkpoint and the binding write. A final phase alone cannot reveal an earlier capture gap.",
+      "alternative": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_compact_response_can_follow_abort_or_precede_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stopped Pi compaction stays pending without a confirmed end.",
+      "tests": [
+        "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_compaction_without_a_proven_end_stays_pending"
+      ],
+      "reason": "Withhold the abort acknowledgement or the summary expected after success. A missing summary alone cannot establish cancellation.",
+      "alternative": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_compact_response_can_follow_abort_or_precede_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Accept only owned OpenCode continuations and await the terminal outcome.",
+      "tests": [
+        "llm-dlc/tools/test_client_continuity.py::MessageReplay.test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step"
+      ],
+      "reason": "Check message order and notice text against the pinned client's rules. The reader never projects transcript rows.",
+      "alternative": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_projection_keeps_replies_across_continuation_notices"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the two assistant calls and omit the synthetic continuation.",
+      "tests": [
+        "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_projection_keeps_replies_across_continuation_notices"
+      ],
+      "reason": "The prompt and the notice have identical text. Their types determine which survives. Only the reader checks ownership.",
+      "alternative": "llm-dlc/tools/test_client_continuity.py::MessageReplay.test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step"
+    }
+  ]
+}
