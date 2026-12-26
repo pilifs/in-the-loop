@@ -72,7 +72,9 @@ reconcile. This proposal adds no admission veto and this round changes no writer
 The reviewer found three independent faults after the 01:38 UTC handoff of
 `6f2020275dee` on 26 December. The submitted revision was outside the writer line at
 `aebdf3fccce1` when they were reported. All three observations were recorded before
-correction. The isolated controls below ran under the experiment limits.
+correction. The isolated controls below ran under the experiment limits. Run
+`8d14672e03294f848c68cae4aabf5af2` on `aeb63ff2f62f` passed 1,813 quick tests and
+211 saved cases. Each of these three records matched an exact guard in that receipt.
 
 ### Later correction
 
