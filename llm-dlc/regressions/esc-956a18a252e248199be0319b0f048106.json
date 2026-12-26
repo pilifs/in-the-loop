@@ -23,9 +23,26 @@
   "miss": "missing scenario",
   "whyMissed": "Checking the summary with a batch already in hand bypasses the group lookup.",
   "lesson": "Repeat the original selector after cancellation and compare the answer with status by batch.",
-  "guards": [],
-  "gap": "The repeated selector loses the batch before receipt formatting. This needs a separate decision on retaining or resolving the reference.",
-  "owner": "Pairs dispatcher maintainer",
-  "next": "Keep cancellation final and make the original approval discoverable for display only.",
-  "settledBy": "Repeating a cancelled selection names the earlier reader and the cancelled status, with no offer or fresh approval."
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Recovery.test_cancelled_selector_shows_receipts_without_recovering_the_batch",
+      "strategy": "unit",
+      "claim": "A repeated cancelled selector reports earlier reads and acknowledgments without initiating recovery.",
+      "control": "An unapproved or ambiguous selection shows only cancellation. A new read fails. No write or offer occurs.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#receipts-after-cancellation"
+      }
+    }
+  ],
+  "next": "Keep this guard on both paths that display a repeated approval.",
+  "settledBy": "Repeating a cancelled selection names the earlier reader and the cancelled status, with no offer or fresh approval.",
+  "strategy": "dispatch-groups",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#receipts-after-cancellation",
+    "failure": "Repeating the selector after a read showed only cancelled.",
+    "fixed": "A repeated cancelled selector reports earlier reads and acknowledgments without initiating recovery."
+  },
+  "confirmedBy": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#receipts-after-cancellation"
 }

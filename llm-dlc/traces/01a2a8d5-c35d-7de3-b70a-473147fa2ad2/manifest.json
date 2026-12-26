@@ -12,35 +12,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T17:33:58.384Z",
-  "duration_seconds": 159016,
+  "ended": "2026-12-26T19:42:15.621Z",
+  "duration_seconds": 166713,
   "stats": {
-    "turns": 25,
-    "api_calls": 2217,
-    "tool_calls": 3944,
-    "tool_errors": 54,
+    "turns": 27,
+    "api_calls": 2287,
+    "tool_calls": 4069,
+    "tool_errors": 58,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 3767171,
-      "output_tokens": 895098,
-      "cache_read_input_tokens": 599960391,
+      "input_tokens": 4018658,
+      "output_tokens": 920710,
+      "cache_read_input_tokens": 613728215,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2181,
-    "Bash": 1744,
-    "apply_patch": 11,
+    "exec": 2249,
+    "Bash": 1797,
+    "apply_patch": 15,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
   },
   "files_touched": [
     "factory/commands/dispatch.py",
+    "factory/dispatch_bundle.py",
     "factory/pairs.md",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_recipient.py",
     "factory/services/dispatch_terminal.py",
     "factory/services/dispatch_wait.py",
     "factory/services/pair_dispatch.py",
@@ -137,24 +139,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T17:33:58.384Z",
-      "turns": 0,
-      "api_calls": 85,
+      "ended": "2026-12-26T19:42:15.621Z",
+      "turns": 2,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 168106,
-        "output_tokens": 33262,
-        "cache_read_input_tokens": 10295159,
+        "input_tokens": 419593,
+        "output_tokens": 58874,
+        "cache_read_input_tokens": 24062983,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 171331
+      "peak_context_tokens": 242738
     }
   ],
   "log": {
-    "sha256": "d0607a1a436c60e03349ffbe938482febfa3025ed7ca666fc21f44a8baf1349e",
-    "bytes": 23352466,
-    "lines": 17782,
+    "sha256": "f5e602cb23bc8309a22e8722a7543891ac01d47cbc2508236d79861c9cd5136e",
+    "bytes": 24020590,
+    "lines": 18344,
     "gzip_bytes": null,
-    "cutId": "92b8af90ed47fcdcf50b73ef57a3af50b9309c6ffa5cd09590dc2db983f6027e",
+    "cutId": "fd980ce80de39bb91eae4df162cd45c7bf1933a23be00d75578d4efc799c7435",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -783,6 +785,14 @@
       "summary": "Link the three dispatcher records to their verified correction",
       "body": "Record 0866ea3c98914409db9ce9af17ad28afc0b44630 as the first fix for the receipt, acknowledgment and workspace move displays. The seven jet-7 corrections refer to their own original commits. Explicit cancellation remains open.\n\nQuick run b51da1bbcb86413d8e3031996b63bd49 passed 28 checks and 213 replays on the metadata change. The focused guards passed on the preceding code commit. No slower suite was requested.",
       "log_sha256": "d0607a1a436c60e03349ffbe938482febfa3025ed7ca666fc21f44a8baf1349e"
+    },
+    {
+      "change_id": "nsmsyrpmrmwozymxtoxtpvwstwskotmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show earlier Pairs receipts after a group member is cancelled",
+      "body": "Keep the cancellation separate from a live batch. Only while formatting the answer, find the unique approval by the draft it signed. A missing or ambiguous decision stays cancelled. A repeated selector never initiates delivery of a cancelled message.\n\nThe quick guard failed before the fix. In a disposable journal with a throwaway signer, the original approval showed the earlier acknowledgment, left the head unchanged and both recipients remained unable to read. Quick run 89f7b781f7cc40799b4f6f4fa0d83f91 passed 214 replays and the new guard. No slower suite ran.",
+      "log_sha256": "f5e602cb23bc8309a22e8722a7543891ac01d47cbc2508236d79861c9cd5136e"
     }
   ],
   "logs": {
@@ -1458,6 +1468,15 @@
       "lines": 17782,
       "gzip_bytes": null,
       "cutId": "92b8af90ed47fcdcf50b73ef57a3af50b9309c6ffa5cd09590dc2db983f6027e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "f5e602cb23bc8309a22e8722a7543891ac01d47cbc2508236d79861c9cd5136e": {
+      "url": null,
+      "bytes": 24020590,
+      "lines": 18344,
+      "gzip_bytes": null,
+      "cutId": "fd980ce80de39bb91eae4df162cd45c7bf1933a23be00d75578d4efc799c7435",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

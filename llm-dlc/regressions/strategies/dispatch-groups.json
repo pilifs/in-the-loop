@@ -71,6 +71,15 @@
       ],
       "reason": "Change the move marker only after recording the client result. Inspect the human answer, continued refusal of collection and absence of a retry. This assumes the recorded result.",
       "alternative": "factory/test_dispatch_groups.py::Recovery.test_workspace_move_resumes_without_sender_action"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A repeated cancelled selector reports earlier reads and acknowledgments without initiating recovery.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_cancelled_selector_shows_receipts_without_recovering_the_batch"
+      ],
+      "reason": "Replace the approved slot with the final cancellation, then exercise both selection paths. Count offers and writes. A separate disposable journal checks the input lookup.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_repeat_preserves_each_receipt_when_availability_changes"
     }
   ]
 }
