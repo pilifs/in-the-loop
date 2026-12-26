@@ -1,0 +1,61 @@
+{
+  "id": "esc-579593cf8e7348df8099282fbe35e5c5",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "use",
+  "component": "collection of job results",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "head": "unknown",
+  "originalRun": "unknown",
+  "detectingRun": "main:0, the queue's watcher",
+  "symptom": "A collect took all uncommitted results out and then refused: an uncommitted result index needs inspection. A minute later it went through.",
+  "expected": "The collect goes on after its own removal.",
+  "evidence": "llm-dlc/loops/collect-2-false-stop-results.md#git-still-lists-files-that-are-gone",
+  "invariant": "A new file that is gone again is no uncommitted result.",
+  "cause": "Reproduced, and likely for the run that was seen: jj lists new files in Git's index. After their removal git status calls them deleted until jj looks again, and the check took them for uncommitted ones.",
+  "miss": "missing integration",
+  "whyMissed": "The tests of a removal use a plain Git repository. No new file is ever listed in its index.",
+  "lesson": "Try a check that reads Git's status in the state that jj leaves Git's index in.",
+  "next": "Ask the commit and the checkout, and not Git's index, whether a file is there.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_held_back.py::RealReceipts.test_a_collect_goes_on_after_its_own_removal",
+      "strategy": "unit",
+      "claim": "A collect that takes a held result out goes on, though Git still lists the removed files.",
+      "control": "A new, an edited, a lost or a staged index that somebody left still stops it, asked of the real Git.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/collect-2-false-stop-results.md#how-it-was-checked"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_held_back.py::RealReceipts.test_a_collect_for_another_job_goes_on_after_its_own_removal",
+      "strategy": "unit",
+      "claim": "The removed receipt of a held job that isn't chosen doesn't stop the collect either.",
+      "control": "Another job's receipt that is still in the checkout stops it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/collect-2-false-stop-results.md#how-it-was-checked"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_held_back.py::RealReceipts.test_a_removal_that_was_cut_off_is_finished_though_git_still_lists_the_files",
+      "strategy": "unit",
+      "claim": "A removal that was cut off after the index was gone is finished by the next one.",
+      "control": "An index that the commit has and the checkout has lost still stops it, asked of the real Git.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/collect-2-false-stop-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "an uncommitted result index needs inspection before collection",
+    "fixed": "The collect goes on, and the next one writes the results again.",
+    "evidence": "llm-dlc/loops/collect-2-false-stop-results.md#how-it-was-checked"
+  },
+  "fix": "c3600c42158245321d006526dbf14d55bfadb188"
+}
