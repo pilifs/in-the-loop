@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T17:33:07.636Z",
-  "duration_seconds": 158965,
+  "ended": "2026-12-26T17:33:58.384Z",
+  "duration_seconds": 159016,
   "stats": {
     "turns": 25,
-    "api_calls": 2210,
-    "tool_calls": 3933,
+    "api_calls": 2217,
+    "tool_calls": 3944,
     "tool_errors": 54,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 3762447,
-      "output_tokens": 894005,
-      "cache_read_input_tokens": 598781162,
+      "input_tokens": 3767171,
+      "output_tokens": 895098,
+      "cache_read_input_tokens": 599960391,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2174,
-    "Bash": 1740,
+    "exec": 2181,
+    "Bash": 1744,
     "apply_patch": 11,
     "wait": 4,
     "send_message_to_user_async": 3,
@@ -137,24 +137,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T17:33:07.636Z",
+      "ended": "2026-12-26T17:33:58.384Z",
       "turns": 0,
-      "api_calls": 78,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 163382,
-        "output_tokens": 32169,
-        "cache_read_input_tokens": 9115930,
+        "input_tokens": 168106,
+        "output_tokens": 33262,
+        "cache_read_input_tokens": 10295159,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166694
+      "peak_context_tokens": 171331
     }
   ],
   "log": {
-    "sha256": "da4cae6382adbcd040e0627f1ada0ab31bf182b57fbcfd6aed3c67768c5d9075",
-    "bytes": 23316563,
-    "lines": 17721,
+    "sha256": "d0607a1a436c60e03349ffbe938482febfa3025ed7ca666fc21f44a8baf1349e",
+    "bytes": 23352466,
+    "lines": 17782,
     "gzip_bytes": null,
-    "cutId": "d9c9700dff8c92a56ee4008a8a7012ba90a57668196e12c58b0b8d6344010fb8",
+    "cutId": "92b8af90ed47fcdcf50b73ef57a3af50b9309c6ffa5cd09590dc2db983f6027e",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -775,6 +775,14 @@
       "summary": "Show Pairs receipts across expiry, replacement and rereads",
       "body": "Keep read and acknowledgment evidence visible alongside the availability of each seat. In the participant command, show the original UTC acknowledgment time and prompt a returning reader to check earlier progress. Distinguish a workspace sync from a changed assignment and keep an existing paste or client result visible.\n\nThree quick guards failed on 665fa90888f3. Added checks for a retracted landing, separate standing and chat signatures and a sync after an offer. Checked seven earlier corrections and recorded their revisions. Explicit cancellation can still lose the batch in a repeated selector, recorded separately as esc-956a18a252e248199be0319b0f048106.\n\nQuick run 281e434881d5433a867540ded8f55403 passed 230 targets and 213 replays. Test inventory and guide links passed. Slower checks remain with the user.",
       "log_sha256": "da4cae6382adbcd040e0627f1ada0ab31bf182b57fbcfd6aed3c67768c5d9075"
+    },
+    {
+      "change_id": "wuszupzvlutvysvlwzvsmqwpssxzuqqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the three dispatcher records to their verified correction",
+      "body": "Record 0866ea3c98914409db9ce9af17ad28afc0b44630 as the first fix for the receipt, acknowledgment and workspace move displays. The seven jet-7 corrections refer to their own original commits. Explicit cancellation remains open.\n\nQuick run b51da1bbcb86413d8e3031996b63bd49 passed 28 checks and 213 replays on the metadata change. The focused guards passed on the preceding code commit. No slower suite was requested.",
+      "log_sha256": "d0607a1a436c60e03349ffbe938482febfa3025ed7ca666fc21f44a8baf1349e"
     }
   ],
   "logs": {
@@ -1441,6 +1449,15 @@
       "lines": 17721,
       "gzip_bytes": null,
       "cutId": "d9c9700dff8c92a56ee4008a8a7012ba90a57668196e12c58b0b8d6344010fb8",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d0607a1a436c60e03349ffbe938482febfa3025ed7ca666fc21f44a8baf1349e": {
+      "url": null,
+      "bytes": 23352466,
+      "lines": 17782,
+      "gzip_bytes": null,
+      "cutId": "92b8af90ed47fcdcf50b73ef57a3af50b9309c6ffa5cd09590dc2db983f6027e",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
