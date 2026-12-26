@@ -195,13 +195,18 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
         return Answer(["Approved batch " + batch], {"batch": batch}, next="dispatch relay " + batch)
     found = desk.inbox(actor, seconds)
     if actor.get("client") == "agy":
-        if not found:
-            return Answer(["Wait ended with no message. Do not poll."], found)
         from ..services.dispatch_approval import executable
+        from ..services.dispatch_recipient import reminder
         program = executable(desk.d)
-        lines = ["Pairs inbox wait ended. Verify each message before acting. Stop on refusal."]
+        if not found:
+            if seconds == 28800:
+                return Answer(["Eight-hour wait ended with no message.", reminder(program)], found)
+            return Answer(["Wait ended with no message. Do not poll."], found)
+        lines = ["Pairs inbox wait ended. Verify each message before acting. Acknowledge separately.",
+                 "Stop on refusal and tell the user. Leave that delivery alone."]
         for ref in found:
             lines.extend([f"{program} read {ref}", f"{program} ack {ref}"])
+        lines.extend(["Keep receiving later messages even if this delivery was refused.", reminder(program)])
         return Answer(lines, found, whole=True)
     return Answer(found or ["No unread messages."], found)
 

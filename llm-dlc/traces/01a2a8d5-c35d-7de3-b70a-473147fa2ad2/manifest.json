@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T19:50:00.946Z",
-  "duration_seconds": 167179,
+  "ended": "2026-12-26T20:14:14.517Z",
+  "duration_seconds": 168632,
   "stats": {
     "turns": 27,
-    "api_calls": 2319,
-    "tool_calls": 4133,
-    "tool_errors": 59,
+    "api_calls": 2376,
+    "tool_calls": 4242,
+    "tool_errors": 66,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4053939,
-      "output_tokens": 938221,
-      "cache_read_input_tokens": 622067466,
+      "input_tokens": 4112053,
+      "output_tokens": 972541,
+      "cache_read_input_tokens": 639420045,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2281,
-    "Bash": 1825,
-    "apply_patch": 19,
+    "exec": 2338,
+    "Bash": 1869,
+    "apply_patch": 27,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -53,6 +53,7 @@
     "factory/test_dispatch_recipient.py",
     "factory/test_dispatch_standing.py",
     "factory/test_pair_dispatch.py",
+    "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-q39-results.md"
   ],
   "context_windows": [
@@ -143,24 +144,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T19:50:00.946Z",
+      "ended": "2026-12-26T20:14:14.517Z",
       "turns": 2,
-      "api_calls": 187,
+      "api_calls": 244,
       "usage": {
-        "input_tokens": 454874,
-        "output_tokens": 76385,
-        "cache_read_input_tokens": 32402234,
+        "input_tokens": 512988,
+        "output_tokens": 110705,
+        "cache_read_input_tokens": 49754813,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 277807
+      "peak_context_tokens": 335365
     }
   ],
   "log": {
-    "sha256": "d34444ef19a91227f87d1fcc9433cb0b958d9e5730649bc7b60c031ca18ce6b6",
-    "bytes": 24317940,
-    "lines": 18606,
+    "sha256": "530d1410426fdd42c9d2a2f56adfff13f2ca33f2ddabd7c6d2c874d4496f0907",
+    "bytes": 24755774,
+    "lines": 19104,
     "gzip_bytes": null,
-    "cutId": "eb7614d5976e6183e66cdc14146e51790dada88b4444c1ad3ac32cc8dae4141d",
+    "cutId": "843775ff97d7b2f65279fb4112b9110f5b274ee0918fd3f7ba2cf99c1d3188fe",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -805,6 +806,14 @@
       "summary": "Let Antigravity collect approved Pairs messages while idle",
       "body": "Keep one background inbox wait for up to eight hours per registered Antigravity conversation. Check the original recipient, approval and landing on every observation. A read without acknowledgment can still be recovered. A held process lock suppresses manual paste lines until the wait exits, including on interruption.\n\nRemind the recipient after acknowledgment or closure, and put the verified read and acknowledgment commands in the wake-up response. Link the cancellation record to its correction. In an isolated journal a second wait was refused, an interrupted one restored the fallback, and the same owner collected a notice after closing. A disposable streaming client collected and acknowledged one signed message.\n\nQuick run f124da065580473b8593210d7ed5eaf7 passed 2,393 checks and 214 replays. Guide links and test inventory passed. No slower suite ran.",
       "log_sha256": "d34444ef19a91227f87d1fcc9433cb0b958d9e5730649bc7b60c031ca18ce6b6"
+    },
+    {
+      "change_id": "kyrxozvlwzlxzqzsmsnrlquuxosksmyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give Antigravity time to collect before offering a manual paste",
+      "body": "Keep the notice pending until read or manually offered. While a wait runs and for up to five minutes after it returns an ID, the advisor can leave delivery to the same conversation. The manual overview remains available immediately after the wait exits. An interruption clears the delay and a storage error cannot lose an eligible ID.\n\nLoad the whole bundle before waiting to avoid reading stale ZIP offsets after replacement. Back off during short journal outages. Explain how to keep waiting after confirmation, refusal and an eight-hour timeout.\n\nThree review guards failed on 92702c0733c6 and passed after correction. A disposable archive swap and a two-message trial with one cancellation passed. Quick run fa0e96275aa04a9e821b77f0b26b3bba passed 2,410 checks and 214 replays. No slower suite ran.",
+      "log_sha256": "530d1410426fdd42c9d2a2f56adfff13f2ca33f2ddabd7c6d2c874d4496f0907"
     }
   ],
   "logs": {
@@ -1498,6 +1507,15 @@
       "lines": 18606,
       "gzip_bytes": null,
       "cutId": "eb7614d5976e6183e66cdc14146e51790dada88b4444c1ad3ac32cc8dae4141d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "530d1410426fdd42c9d2a2f56adfff13f2ca33f2ddabd7c6d2c874d4496f0907": {
+      "url": null,
+      "bytes": 24755774,
+      "lines": 19104,
+      "gzip_bytes": null,
+      "cutId": "843775ff97d7b2f65279fb4112b9110f5b274ee0918fd3f7ba2cf99c1d3188fe",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

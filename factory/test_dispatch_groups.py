@@ -215,7 +215,7 @@ class DispatchFixture:
         command = dict(generation=1, selected=True, state="pending")
         event = dict(kind="DispatchDelivery", id=self.ref, item="dispatch/" + self.ref, data=data)
         row = dict(event=event, command=command, recorded=dict(at=100000))
-        records = {self.ref: row, assigned: dict(event=assignment), later["id"]: dict(event=later)}
+        records = self.records = {self.ref: row, assigned: dict(event=assignment), later["id"]: dict(event=later)}
         self.values = {slot(doc["draft"]): (self.batch, 2), CONTROL: (None, 0),
                        permission.PERMISSION: (doc["chat"]["permission"], 1),
                        pairing.active("Birch-W"): (assigned, 1), "pairs/moving/Birch-W": (None, 0),

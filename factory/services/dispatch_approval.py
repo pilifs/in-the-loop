@@ -90,7 +90,7 @@ def summary(service, batch, rows):
     from .dispatch_delivery import Notice
     lines = progress(rows)
     pending = [row for row in rows if row["availability"] == "open" and row["route"] != "relay"
-               and not row.get("inboxWait")]
+               and not row.get("inboxWait") and not row.get("collecting")]
     if any(row["state"] == "waiting" and not (row["route"] == "paste" and row.get("landed")) for row in pending):
         lines.extend(["To finish unattempted notices only", f"{executable(service)} continue {identity(batch)}"])
     for row in pending:

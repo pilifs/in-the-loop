@@ -342,6 +342,8 @@ def receipts(desk, batches, *, concise=False):
                 outcome = row["availability"]
             elif row.get("inboxWait") and not received:
                 outcome = "Antigravity wait running"
+            elif row.get("collecting") and not received:
+                outcome = "Antigravity is collecting messages"
             elif row.get("landed") and row["route"] == "paste" and row["state"] in ("waiting", "offered"):
                 outcome = "paste via main:18"
             elif row["state"] == "waiting" and row["route"] == "relay":

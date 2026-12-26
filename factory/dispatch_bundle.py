@@ -17,9 +17,15 @@ MODULES = (
     "factory/services/pair_dispatch", "factory/services/dispatch_clients", "factory/services/dispatch_installation",
 )
 PACKAGES = ("engine", "engine/python", "factory/base", "factory/commands", "factory/rules", "factory/services")
-ENTRY = b"""from factory.services.dispatch_entry import main
+# A wait can outlive the archive at its path. zipimport would otherwise
+# look up an offset from the old directory in the replacement file.
+ENTRY = f"""import sys
+from factory.services.dispatch_entry import main
+if sys.argv[1:2] == ["wait"]:
+    for name in {tuple(name.replace('/', '.') for name in MODULES)!r}:
+        __import__(name)
 raise SystemExit(main())
-"""
+""".encode("ascii")
 
 
 def build(path, *, trial=None):

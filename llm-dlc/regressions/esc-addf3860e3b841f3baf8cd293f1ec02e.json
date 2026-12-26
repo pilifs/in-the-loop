@@ -1,0 +1,48 @@
+{
+  "id": "esc-addf3860e3b841f3baf8cd293f1ec02e",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs Antigravity inbox",
+  "paths": [
+    "factory/services/dispatch_recipient.py",
+    "factory/services/dispatch_routes.py",
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_delivery.py"
+  ],
+  "originalRun": "fc5f7a72c0e340549e1c9f51a1dabfca",
+  "detectingRun": "jet-9 reviewer trial",
+  "head": "92702c0733c6359bf11dcaf2c69c2abcad94d014",
+  "firstFailure": "92702c0733c6359bf11dcaf2c69c2abcad94d014",
+  "submitted": "92702c0733c6359bf11dcaf2c69c2abcad94d014",
+  "expected": "An automatic prompt to paste should give the recipient time to act on the exact delivery returned by its wait.",
+  "symptom": "After the recipient wait returned an eligible ID, the landing wait offered a paste on five of six landings while the client was still collecting. Ordinary approval did the same on one of twelve attempts.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#the-collecting-window",
+  "invariant": "An automatic prompt to paste should give the recipient time to act on the exact delivery returned by its wait.",
+  "cause": "The live lock ends before a client can respond to command completion. No record of the returned delivery survives.",
+  "miss": "missing scenario",
+  "whyMissed": "The first exercises checked a held lock and an ended wait, without distinguishing an ID from an interruption.",
+  "lesson": "Vary the order of a landing, a recipient wake-up and the advisor observing the batch.",
+  "next": "Keep this check with the Antigravity inbox.",
+  "strategy": "dispatch-recipient",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#review-before-integration",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_recipient.py::Recipient.test_delivered_id_defers_only_the_automatic_paste_for_five_minutes",
+      "strategy": "unit",
+      "claim": "The automatic fallback waits five minutes after a recipient gets an ID. The advisor's manual overview remains available immediately.",
+      "control": "At 299 seconds the adviser still waits. At 300 seconds the unread notice can produce one automatic paste.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#the-collecting-window"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#the-collecting-window",
+    "failure": "The advisor immediately printed a paste for a message the client was collecting.",
+    "fixed": "The automatic fallback waits five minutes after a recipient gets an ID. The advisor's manual overview remains available immediately."
+  }
+}

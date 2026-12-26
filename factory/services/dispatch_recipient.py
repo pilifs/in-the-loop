@@ -2,10 +2,14 @@
 from contextlib import contextmanager
 import fcntl
 import os
+import stat
+import time
 
 from factory.base import pairing
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import identity, require
+
+COLLECTION_SECONDS = 300
 
 
 def wait_path(d, owner):
@@ -24,31 +28,60 @@ def waiting(d, actor):
     path = wait_path(d, session.split("/")[-1])
     fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise Problem("This conversation already has a wait. Leave it running.") from None
-        yield
+        meta = os.fstat(fd)
+        require(stat.S_ISREG(meta.st_mode) and meta.st_uid == os.getuid() and meta.st_nlink == 1
+                and not meta.st_mode & 0o077, "expected a private wait file")
+        # An overview can briefly hold a shared lock while reading the last wake-up.
+        for attempt in range(3):
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if attempt == 2:
+                    raise Problem("This conversation already has a wait. Leave it running.") from None
+                time.sleep(.01)
+        # A new wait supersedes the previous wake-up, even if interrupted.
+        os.ftruncate(fd, 0)
+        yield fd
     finally:
         os.close(fd)
 
 
-def listening(d, owner):
-    """Probe without creating a marker. If uncertain, keep the manual fallback."""
+def woke(fd, at):
+    """Give this conversation time to read and to pick up any adjacent arrivals."""
+    data = str(at).encode("ascii")
+    try:
+        if os.write(fd, data) != len(data):
+            os.ftruncate(fd, 0)
+    except OSError:
+        pass  # Return the eligible IDs even if we cannot defer the paste.
+
+
+def collection(d, owner):
+    """A local hint for timing a paste. It never authorizes or records a delivery."""
     try:
         fd = os.open(wait_path(d, owner), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                return None
             fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            data = os.read(fd, 64)
         except BlockingIOError:
-            return True
+            return "inboxWait"
         finally:
             os.close(fd)
-    except OSError:
+        if data and 0 <= d.clock() - float(data) < COLLECTION_SECONDS:
+            return "collecting"
+    except (OSError, ValueError):
         pass
-    return False
+    return None
+
+
+def listening(d, owner):
+    return collection(d, owner) == "inboxWait"
 
 
 def reminder(program):
-    return ("Antigravity · Before going idle, leave your existing inbox wait running.\n"
-            "If none is running, start this once as a background command and end your turn without polling.\n"
+    return ("Antigravity · Leave an existing inbox wait running. If none is running, start one now.\n"
+            "Run this as a background command. Continue your work without polling it.\n"
             f"{program} wait --seconds 28800")

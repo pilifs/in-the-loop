@@ -55,6 +55,8 @@ def state(row):
         return row["availability"]
     if row.get("inboxWait"):
         return "Antigravity wait running"
+    if row.get("collecting") and row["state"] != "read":
+        return "Antigravity is collecting messages"
     if row["state"] == "waiting":
         return "landed, not sent yet" if row.get("landed") else "not sent yet"
     return {"accepted": "sent", "offered": "notice offered", "unknown": "unknown"}.get(row["state"], "sent")
@@ -72,19 +74,25 @@ def slices(members, status):
             yield reason, rows
 
 
-def paste_lines(desk, actor, rows):
+def paste_lines(desk, actor, doc, rows):
     for row in rows:
-        if (row["state"] in ("offered", "read") and row["availability"] == "open"
-                and row["route"] == "paste" and not row.get("inboxWait")):
-            try:
+        if (row["state"] not in ("waiting", "offered", "read") or row["availability"] != "open"
+                or row["route"] != "paste" or row.get("inboxWait")):
+            continue
+        try:
+            if row["state"] == "waiting":
+                # The overview cannot claim a pending notice or change a standing grant.
+                require(actor is not None)
+                line.sender(desk.d, doc, actor)
+            else:
                 ticket = desk.ticket(row["delivery"])
                 if ticket.state == "completed":
                     continue
                 desk.check_relay(ticket, actor)
-            except Problem:
-                continue
-            yield (paste_hint(ticket.document, row["name"]) + " if still needed\n" +
-                   Notice(row["name"], "paste", row["delivery"]).line)
+        except Problem:
+            continue
+        yield (paste_hint(doc, row["name"]) + " if still needed\n" +
+               Notice(row["name"], "paste", row["delivery"]).line)
 
 
 def overview(desk, actor):
@@ -104,7 +112,7 @@ def overview(desk, actor):
             for reason, rows in slices(section["members"], status):
                 entries.append(dict(number=number, batch=batch, section=i, members=[r["name"] for r in rows],
                                     state=reason, expires=doc["expires"], missing=rows[0].get("missing", []),
-                                    requires=rows[0].get("landed", []), paste=list(paste_lines(desk, actor, rows)),
+                                    requires=rows[0].get("landed", []), paste=list(paste_lines(desk, actor, doc, rows)),
                                     acknowledged=sum(r["state"] == "acknowledged" for r in rows),
                                     pending=[r["name"] for r in rows if r["state"] == "waiting"]))
     return sorted(entries, key=lambda e: (e["state"] not in ACTION, e["expires"], e["number"], e["section"]))
@@ -154,7 +162,8 @@ def watch_line(service):
 
 def needs_watch(rows):
     return any(r["state"] == "waiting" and (r["availability"] in ("awaiting landing", "moving") or
-               (r["availability"] == "open" and r.get("landed"))) for r in rows)
+               (r["availability"] == "open" and (r.get("landed") or r.get("route") == "paste")))
+               for r in rows)
 
 
 def reachable(desk, actor, row):

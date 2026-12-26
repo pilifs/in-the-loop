@@ -20,11 +20,11 @@ and neither seat could read the message.
 
 One Antigravity conversation holds an exclusive file lock while waiting in
 the background. The file may outlive the command. Only the held lock suppresses
-a manual paste. Each eligible ID still needs a separate verified read and
+the manual line in the overview. Each eligible ID still needs a separate verified read and
 acknowledgment. A pending landing does not release the wait.
 
 A disposable bundle and journal accepted one waiting process and rejected
-a second. The advisor saw no paste for the offered message until the wait
+a second. The advisor saw no paste for the approved message until the wait
 ended. The fallback remained visible after reading and disappeared on
 acknowledgment. Killing a waiting process restored manual delivery. A separate
 wait survived closure of the recipient's round, with one collection by the
@@ -48,3 +48,58 @@ The client counted 24,616 input and output tokens in one turn and separately
 reported 44,695 cache reads. Thinking is included in output. The initial
 prompt includes session setup. The actual cost in a long interactive session
 can differ. Local polling makes no model requests.
+
+## The collecting window
+
+On the first handoff, `92702c0733c6`, a recipient wait that ended just
+before the advisor checked the seat could trigger a redundant request to
+paste. The reviewer observed it in five of six simulated landings and one
+of twelve ordinary approvals. A real client took 31 seconds from approval
+to writing the answer in a disposable trial.
+
+## A wait without a reader
+
+On the same handoff the opposite order consumed a paste without showing it.
+If the advisor observed the wait before it ended, the command became
+`offered`. The landing wait then dropped the seat from its pending results.
+The manual fallback in the overview still worked.
+
+## Replacement during a wait
+
+The reviewer replaced the rehearsal executable while the first handoff
+was waiting. At the next delivery the ZIP reader reported a bad local file
+header. The old import table referred to different positions in the new file.
+
+The quick guard now compares the entry's imports with the contents of a
+fresh bundle before its handler starts. The first revision missed modules.
+In a separate trial the same files were written in reverse ZIP order. A
+wait already in progress on the old implementation failed with the reported
+header error. With the correction the wait returned the newly approved ID
+and the recipient could read and acknowledge it.
+
+## Review before integration
+
+The three review cases above were recorded against the first handoff
+`92702c0733c6`. It was still outside the writer line on 26 December 2026
+at 20:10 UTC. Each quick guard failed on that revision before the repair.
+
+The corrected recipient records the wake-up time in its private lock file
+before releasing the lock. A new wait clears the time. The automatic offer
+stays pending while the command runs and for up to five minutes after it
+returns a message. The overview shows the manual fallback as soon as the
+command ends. An interrupted wait leaves no new wake-up time. An empty
+eight-hour timeout requests one replacement wait.
+
+In a disposable journal the first wait ended with one ID and another approval
+followed three seconds later on the simulated clock. At 200 seconds neither
+had triggered an automatic paste. Both fallbacks were available to the original
+advisor alone. One message was cancelled. At 330 seconds the advisor saw one
+automatic paste for the remaining notice and no repeat. The quick checks use
+299 and 300 seconds and the reverse order, where the advisor sees the running
+wait before the client receives an ID.
+
+On the revised dispatcher the reviewer observed zero premature prompts
+in six landings and twelve ordinary approvals. A simulated 90-second
+journal outage delayed delivery without ending the original wait. A
+failed timestamp write and a short write both left the returned ID
+available. Neither the time nor the lock can substitute for a receipt.
