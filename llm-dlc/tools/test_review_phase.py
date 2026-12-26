@@ -565,8 +565,8 @@ class SingleRunReviewCommandTest(unittest.TestCase):
         review.update(session="stopped", workspace="ws", cycles=3, launchIntent=ticket["id"], memberGeneration=0, legs=[{}],
                       review={"head": chosen["head"], "base": chosen["base"], "domainRun": domain.name}, queue={"entry": "product", "phase": "review"})
         writer_runs.started(auth, review, ticket["id"], 456)
-        for kind, cycle in (("cycle-start", 1), ("decided", 1), ("cycle-start", 2)):
-            brief_queue.conductor.append_event(review.dir, type=kind, cycle=cycle)
+        for kind, cycle, more in (("cycle-start", 1, {}), ("decided", 1, {"committed": "yes"}), ("cycle-start", 2, {})):
+            brief_queue.conductor.append_event(review.dir, type=kind, cycle=cycle, **more)
         (self.ws / "round-one.txt").write_text("a fix\n")
         subprocess.run(["jj", "--quiet", "commit", "-m", "Round one"], cwd=self.ws, check=True, capture_output=True)
         head, = single_run.run_common.working_parents(self.ws)

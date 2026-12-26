@@ -1196,15 +1196,19 @@ def latest(events: list[dict], kind: str, *since: str) -> dict | None:
     return last if last and last["type"] == kind else None
 
 
-def finished_cycles(events: list[dict]) -> int:
-    """How many cycles ended well: the loop asks or decides after each, and says nothing after one that was stopped."""
-    done, under_way = 0, False
+def finished_cycles(events: list[dict]) -> list[bool]:
+    """For each cycle that ended well, whether it made a commit. The loop asks or decides after each, and says nothing after
+    one that was stopped."""
+    done, under_way = [], False
     for event in events:
-        if event.get("type") == "cycle-start":
-            under_way = True
-        elif event.get("type") in ("run", "decided", "ended"):
-            done += under_way and event["type"] != "ended"
-            under_way = False
+        kind = event.get("type")
+        if kind in ("run", "decided"):
+            if under_way:
+                done.append(False)
+            if done:
+                done[-1] |= event.get("committed") == "yes" or event.get("commit", "none") != "none"
+        if kind in ("cycle-start", "run", "decided", "ended"):
+            under_way = kind == "cycle-start"
     return done
 
 

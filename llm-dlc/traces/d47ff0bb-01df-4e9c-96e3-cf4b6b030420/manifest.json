@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T23:57:37.514Z",
-  "duration_seconds": 230512,
+  "ended": "2026-12-26T00:04:30.862Z",
+  "duration_seconds": 230925,
   "stats": {
     "turns": 75,
-    "api_calls": 1478,
-    "tool_calls": 2055,
+    "api_calls": 1492,
+    "tool_calls": 2074,
     "tool_errors": 25,
     "compactions": 16,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3118,
-      "output_tokens": 2696554,
-      "cache_read_input_tokens": 496967722,
-      "cache_creation_input_tokens": 8683091
+      "input_tokens": 3146,
+      "output_tokens": 2723217,
+      "cache_read_input_tokens": 499437770,
+      "cache_creation_input_tokens": 8745114
     }
   },
   "tools": {
-    "Bash": 1980,
+    "Bash": 1999,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -282,24 +282,24 @@
     {
       "index": 16,
       "started": "2026-12-25T23:55:27.081Z",
-      "ended": "2026-12-25T23:57:37.514Z",
+      "ended": "2026-12-26T00:04:30.862Z",
       "turns": 0,
-      "api_calls": 4,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 6007,
-        "cache_read_input_tokens": 425310,
-        "cache_creation_input_tokens": 120395
+        "input_tokens": 36,
+        "output_tokens": 32670,
+        "cache_read_input_tokens": 2895358,
+        "cache_creation_input_tokens": 182418
       },
-      "peak_context_tokens": 141946
+      "peak_context_tokens": 203969
     }
   ],
   "log": {
-    "sha256": "95fc08f4565d181e1d0ae68a02b47e57a8cc69a5a15cc3f793b0fd83f489db04",
-    "bytes": 19852082,
-    "lines": 16268,
+    "sha256": "f28b1eb00849382af5d954454aecc1c02850677d0b741f0630bb68e90cdfb49e",
+    "bytes": 20045232,
+    "lines": 16427,
     "gzip_bytes": null,
-    "cutId": "de280266759aecd5f47218ba32d9c6a9e21f9b96f509c94da36f842e275c837e",
+    "cutId": "756476532b129d781f889c14f0309d99e82de7e11e28a779727e1a944ff19af7",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1839,6 +1839,14 @@
       "summary": "Refuse any other review of a stopped review's work",
       "body": "in-r found two ways round the last commit. A new review run under another name has no session yet, so the check of the flagged session let it through, and another client or model could have reviewed the work that a filter had stopped. Now no review of that work starts, whether it is named by its entry, its domain run or its workspace, and also not from a ticket issued before the stop. That holds while the brief is set aside and after a person ended the review, until the work has landed. The author's final pass is no review and starts as before.\n\nThe other way was a service or a run's loop that has a terminal of its own: it counted as a person. Ending a review now asks for a person at an ordinary terminal, as the switch of the memory limit does, and refuses inside a loop whatever the environment says.\n\nTested on made-up queues, with stand-in agents and a real writer ledger. The new tests ran by name, because most take longer than the quick set allows. The quick tests pass. Other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "95fc08f4565d181e1d0ae68a02b47e57a8cc69a5a15cc3f793b0fd83f489db04"
+    },
+    {
+      "change_id": "nrkxspylwtnqoxovpzqqqzwxnsvlwttt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Send every review ended early to its author, and check old tickets",
+      "body": "in-r's review of the first commit found three faults, each recorded with a guard that fails on that commit.\n\nThe queue skips the author's final pass after a review that only wrote notes. That is the state of proof-01's round 1, so its landing would have started right after the review was ended. A review that a person ended early now always goes to its author.\n\nA review could be ended although none of its finished rounds had made a commit, because a commit of the stopped round was taken for one. The rounds' own events now decide.\n\nA start ticket from before the stop, for a run with another name, could still have started the flagged session. The launch now checks the session and the review in the input that it launches, from the same read of the queue as its other checks.\n\nThe unit tests are split up and take 0.2 s together, so every commit runs them. Tested on made-up queues only. The quick tests pass, with both new end-to-end tests. Other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f28b1eb00849382af5d954454aecc1c02850677d0b741f0630bb68e90cdfb49e"
     }
   ],
   "logs": {
@@ -3117,6 +3125,15 @@
       "lines": 16268,
       "gzip_bytes": null,
       "cutId": "de280266759aecd5f47218ba32d9c6a9e21f9b96f509c94da36f842e275c837e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f28b1eb00849382af5d954454aecc1c02850677d0b741f0630bb68e90cdfb49e": {
+      "url": null,
+      "bytes": 20045232,
+      "lines": 16427,
+      "gzip_bytes": null,
+      "cutId": "756476532b129d781f889c14f0309d99e82de7e11e28a779727e1a944ff19af7",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

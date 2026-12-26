@@ -130,7 +130,7 @@ watcher's place reads `brief_queue.py status` and carries on.
   - a stop by a provider's filter is not released, by you or by an agent. If it stopped a review after a finished round,
     the user can end that review from their own terminal: `brief_queue.py release NAME --end-review --reason TEXT`
     (`--dry-run` shows what would happen, and you may run that). Then `next --finished NAME-review` starts the author's
-    final pass. The report names the rounds that never finished. The stopped session can't be started again, and
+    final pass, also if the review only wrote notes. The report names the rounds that never finished. The stopped session can't be started again, and
     no other review of that work starts, under any name, client or model;
   - to take such a stop off the list a watcher sees instead, record its outcome and
     evidence with `brief_queue.py archive --entry NAME OUTCOME "reason"`. Outcomes are `recovered`, `superseded`,

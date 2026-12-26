@@ -1310,6 +1310,11 @@ def _drive(services, authority, command):
             digest = path.name
         if digest:
             data["args"][field] = str(retained_input(authority, digest))
+    # A run that never started has no record yet. What it would start with is in this input.
+    asked, extra = data["args"], data.get("extra") or {}
+    if why := dead_letter.start_refusal(seen.get("queue") or {}, run.name, asked.get("session") or run.read().get("session"), command["payload"],
+                                        extra.get("review"), asked.get("workspace")):
+        raise WriterError(why)
     args = argparse.Namespace(**data["args"])
     out = io.StringIO()
     with contextlib.redirect_stdout(out):

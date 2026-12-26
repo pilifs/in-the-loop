@@ -1552,7 +1552,8 @@ def _start_final_step(root, data, entry, finished):
         escapes = final_review.escape_summary(folder, entry["copy"], base, head, reviewer, note.get("status"),
                                               substantive=not reason)
         queue_state.update_entry(entry, reviewNote={**note, "escapes": escapes})
-        if reason:
+        # A review that a person ended early goes to its author, also if it only wrote notes: rounds of it are missing.
+        if reason and not dead_letter.ended_review(entry, reviewer):
             if authority and not writer_runs.cancel_pending_final(authority, run, entry):
                 raise Problem("a final launch must be reconciled before skipping")
             return _final_note(root, entry, "skipped", reviewer, reason, head)
@@ -2709,6 +2710,8 @@ def stopped_review(root: Path, data: dict, e: dict) -> dict:
     finished = single_run.finished_cycles(conductor.read_events(single_run.Run(root, run).dir))
     if not finished:
         raise no("it has finished no round")
+    if not any(finished):
+        raise no("no round that it finished made a commit")
     if not base or len(head) != 1 or head == [base] or not landing.is_ancestor(folder, base, head[0]):
         raise no("no round of it is committed in its workspace")
     if authority := configured(root):
@@ -2716,7 +2719,7 @@ def stopped_review(root: Path, data: dict, e: dict) -> dict:
             writer_runs.check_finished_review(authority, root, e)
         except (ValueError, OSError, sqlite3.Error) as exc:
             raise no(f"its record does not fit the queue ({exc})") from exc
-    return {"run": run, "finished": finished, "planned": record.get("cycles"), "base": base, "head": head[0], "stop": blocker["why"]}
+    return {"run": run, "finished": len(finished), "planned": record.get("cycles"), "base": base, "head": head[0], "stop": blocker["why"]}
 
 
 def cmd_release(root: Path, name: str, end_review: str | None = None, dry_run: bool = False) -> dict:
