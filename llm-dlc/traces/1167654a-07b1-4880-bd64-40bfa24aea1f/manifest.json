@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T23:23:54.057Z",
-  "duration_seconds": 108885,
+  "ended": "2026-12-26T01:40:21.880Z",
+  "duration_seconds": 117073,
   "stats": {
-    "turns": 149,
-    "api_calls": 944,
-    "tool_calls": 1241,
+    "turns": 150,
+    "api_calls": 981,
+    "tool_calls": 1309,
     "tool_errors": 17,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 2172,
-      "output_tokens": 1130861,
-      "cache_read_input_tokens": 267421395,
-      "cache_creation_input_tokens": 4252264
+      "input_tokens": 2250,
+      "output_tokens": 1185206,
+      "cache_read_input_tokens": 273718820,
+      "cache_creation_input_tokens": 4487586
     }
   },
   "tools": {
-    "Bash": 1167,
+    "Bash": 1233,
     "Monitor": 23,
-    "TaskStop": 18,
-    "ToolSearch": 10,
+    "TaskStop": 19,
+    "ToolSearch": 11,
     "SendMessage": 7,
     "CronCreate": 5,
     "CronDelete": 5,
@@ -172,14 +172,28 @@
         "cache_creation_input_tokens": 497209
       },
       "peak_context_tokens": 470659
+    },
+    {
+      "index": 9,
+      "started": "2026-12-26T00:18:42.539Z",
+      "ended": "2026-12-26T01:40:21.880Z",
+      "turns": 1,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 78,
+        "output_tokens": 54345,
+        "cache_read_input_tokens": 6297425,
+        "cache_creation_input_tokens": 235322
+      },
+      "peak_context_tokens": 258228
     }
   ],
   "log": {
-    "sha256": "26dec6e3d1661a00fd4dbd468db578167374ddd2c2f373c8cfe715d2fc059be3",
-    "bytes": 10385363,
-    "lines": 10509,
+    "sha256": "fbba4c979de4c4aef2792b10426b770ac1feeb203116c77a1e88d160586b8ae6",
+    "bytes": 11001038,
+    "lines": 11023,
     "gzip_bytes": null,
-    "cutId": "d3ec0dd1d4fde31ac4d7257859eedb2dd77e8afb74fddf517c288b53a1c15549",
+    "cutId": "282a01ce1b8f6b44a0754b0a38959f028c67725b90cea72107d895b4cdbcd7fe",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -928,6 +942,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "26dec6e3d1661a00fd4dbd468db578167374ddd2c2f373c8cfe715d2fc059be3"
+    },
+    {
+      "change_id": "rqpvltxvvxmwsulpzsxyrnvsktzrrppp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep two past reporting failures in the quick test run",
+      "body": "The complete tests for VF-111 and VF-130 are left out of ordinary commits because of their recorded times. They ran in the previous commit only because their text had changed. Two quick checks now make the same decisions visible. One asks the collector and the page why a job without a receipt leaves both sides open. The other counts absent outputs in a temporary archive, for a failure and for a lack of memory, with the result in the promoted commits or only in the archive, and with thirteen gaps that must stay unexplained.\n\nBoth fail with the functions from before the fixes and pass with the corrected ones. Of 37 faults planted one at a time, the quick guards noticed all, against 11 before. Quick run 641dd0bd5c124065a315f5b66178616e passed 109 tests and 209 saved cases. No product behavior changed. The slower tests have not run.\n\nA new record names why the quick run can leave out a fast test for good after three slow starts on a busy host. It is not repaired here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fbba4c979de4c4aef2792b10426b770ac1feeb203116c77a1e88d160586b8ae6"
     }
   ],
   "logs": {
@@ -1576,6 +1598,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "1d3d2d54c3327fa2238b6bfd09d971d600e4df8a8759e6b833f3b7bf41dbdcf8",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "fbba4c979de4c4aef2792b10426b770ac1feeb203116c77a1e88d160586b8ae6": {
+      "url": null,
+      "bytes": 11001038,
+      "lines": 11023,
+      "gzip_bytes": null,
+      "cutId": "282a01ce1b8f6b44a0754b0a38959f028c67725b90cea72107d895b4cdbcd7fe",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

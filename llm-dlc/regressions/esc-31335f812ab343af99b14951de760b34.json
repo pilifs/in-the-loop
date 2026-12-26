@@ -39,10 +39,21 @@
       }
     },
     {
+      "selector": "llm-dlc/tools/test_project_routing.py::Routes.test_a_job_without_a_receipt_leaves_both_sides_open_and_says_why",
+      "strategy": "unit",
+      "claim": "A job without a receipt leaves both sides open with a visible reason, whether its own is missing, null or empty.",
+      "control": "A supplied reason survives without its signed query. A staged result does not count as collected.",
+      "reason": "The full review takes too long for an ordinary commit. This asks the collector and the page directly.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
+      }
+    },
+    {
       "selector": "llm-dlc/tools/test_review_preparation.py::ReviewPreparation.test_queued_null_then_collected_receipt_and_retried_private_render",
       "strategy": "unit",
       "claim": "Both open sides show the pending reason and the exact attempt until the receipt replaces it.",
-      "control": "A supplied reason survives. A collected job with no execution record keeps both sides open for that new reason.",
+      "control": "A collected job with no execution record keeps both sides open for that new reason.",
       "reason": "A formatter alone cannot observe the saved report, the change of evidence or a stopped render.",
       "demonstration": {
         "kind": "historical",
@@ -56,5 +67,8 @@
     "fixed": "The caller handled null at ecf0e9251cf4. The formatter independently handled it at a9a3653bb6ae.",
     "evidence": "llm-dlc/loops/escape-g-results.md#queued-review"
   },
-  "next": "Retain the distinction between a missing status reason and missing execution evidence when changing the collector."
+  "next": "Retain the distinction between a missing status reason and missing execution evidence when changing the collector.",
+  "gap": "The complete review is left out of ordinary commits by its recorded time. The two other guards run there.",
+  "owner": "Integrated test operator",
+  "settledBy": "The complete review passes in the user's next run of the slower tests on the line."
 }

@@ -29,6 +29,17 @@
   "lesson": "Check the original custody, receipt identity, visible reason and aggregate together for matching and mismatched attempts.",
   "guards": [
     {
+      "selector": "llm-dlc/tools/test_artifacts.py::EmptyFailures.test_a_promotion_counts_an_output_as_never_produced_only_by_that_attempts_own_failure",
+      "strategy": "unit",
+      "claim": "Only the failure of the same attempt, by error or lack of memory, makes an absent output count as never produced. This holds for a result in the promoted commits and for one in the archive.",
+      "control": "A passed job, a partial output, another output or attempt, a lost original and an unverified result each stay unexplained.",
+      "reason": "The complete inventory takes seconds and only covers one failure read from the archive.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#absent-job-outputs"
+      }
+    },
+    {
       "selector": "llm-dlc/tools/test_writer_publication.py::Transfers.test_a_source_only_job_needs_verified_evidence_of_the_same_empty_failure",
       "strategy": "tool",
       "claim": "Only the matching verified result can explain an empty failure and supply the saved receipt.",
@@ -46,5 +57,8 @@
     "fixed": "460fc620a16f counted one not_produced and one missing_input. Both custody states remained missing_input.",
     "evidence": "llm-dlc/loops/escape-g-results.md#absent-job-outputs"
   },
-  "next": "Keep the row and count assertions together when changing how the inventory consumes archive observations."
+  "next": "Keep the row and count assertions together when changing how the inventory consumes archive observations.",
+  "gap": "The complete inventory is left out of ordinary commits by its recorded time. The other guard runs there.",
+  "owner": "Integrated test operator",
+  "settledBy": "The complete inventory passes in the user's next run of the slower tests on the line."
 }

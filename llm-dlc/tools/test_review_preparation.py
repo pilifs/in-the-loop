@@ -144,14 +144,7 @@ class ReviewPreparation(unittest.TestCase):
                     self.assertIn(f"- **{side}** · open · open. {reason}", text)
 
             waiting = "awaiting a collected job receipt"
-            view = {"jobs": [{"id": job, "state": "queued"}]}
-            for fields, reason in (({}, waiting), ({"why": "waiting for a worker"}, "waiting for a worker")):
-                view["jobs"][0].update(fields)
-                queued = project_review.collect(repo, pair, view)
-                self.assertEqual(queued["state"], "waiting for jobs")
-                self.assertEqual(queued["attempts"], [{"job": job, "state": "queued", "blocker": reason}])
-                explained(queued, project_review.render(queued, case), reason)
-            view["jobs"][0]["why"] = None
+            view = {"jobs": [{"id": job, "state": "queued", "why": None}]}
             pending = project_review.publish(repo, pair, view)
             self.assertEqual(pending["state"], "waiting for jobs")
             self.assertEqual(pending["attempts"], [{"job": job, "state": "queued", "blocker": waiting}])
