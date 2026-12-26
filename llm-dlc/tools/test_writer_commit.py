@@ -346,6 +346,24 @@ class Archiving(Committed):
         self.work_in("another")
         self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, self.owed, []))
 
+    # guards: esc-30112c7730fb467dad046fff7df119df
+    def test_a_note_that_cannot_be_read_holds_up_only_its_own_folder(self):
+        for name, spoil in (("closed", lambda note: note.chmod(0)), ("damaged", lambda note: note.write_text("[]"))):
+            with self.subTest(name):
+                self.work_in("late " + name)
+                self.cut_off()
+                note, = (self.place / "archive/run-records-owed").iterdir()
+                late = {row for row in self.owed if "late " + name in row[0]}
+                spoil(note)
+                self.work_in("own")
+                self.write(f"beside a {name} note\n")
+                self.assertEqual((self.commit()[0], self.archived(), self.shown()), (0, self.owed - late, [False]))
+                if name == "closed":
+                    note.chmod(0o600)
+                else:
+                    self.work_in("late damaged")  # its own commit finds the note by its name
+                self.assertEqual((self.plain(), self.archived(), self.shown()), (0, self.owed, []))
+
     # guards: esc-a8a693e313334bb392629ea3e65f8a2e
     def test_only_the_very_folder_that_is_owed_is_caught_up(self):
         """Another one in its place, or a link to one, is not this workspace's. What was owed stays visible."""

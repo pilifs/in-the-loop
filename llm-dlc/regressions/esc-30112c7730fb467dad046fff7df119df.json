@@ -1,0 +1,46 @@
+{
+  "id": "esc-30112c7730fb467dad046fff7df119df",
+  "strategy": "archive-commits",
+  "date": "2026-12-26",
+  "stage": "review",
+  "classification": "escape",
+  "head": "0f1aaa5572f57f299c194ba1df8103c13af401dc",
+  "originalRun": "round zip-9",
+  "detectingRun": "round zip-9",
+  "component": "writer archive",
+  "paths": [
+    "llm-dlc/tools/artifacts.py",
+    "factory/older/sync.py"
+  ],
+  "firstFailure": "0f1aaa5572f57f299c194ba1df8103c13af401dc",
+  "evidence": "llm-dlc/loops/zip-9-results.md#one-unreadable-note-stopped-every-workspace",
+  "symptom": "One note of owed run records that could not be read kept every workspace's commit from archiving. Such a commit left no note itself, and the archive's status stopped.",
+  "expected": "Only the folder of that note waits. The committing workspace archives its own records, and the status names the note.",
+  "invariant": "Trouble with one workspace's run records holds up no other workspace.",
+  "cause": "one bad entry stops a whole list",
+  "miss": "missing scenario",
+  "whyMissed": "The tests closed folders and files of the records, never the notes themselves.",
+  "lesson": "For each list that is read from disk, make one entry unreadable and one damaged, and check the others.",
+  "related": [
+    "esc-a8a693e313334bb392629ea3e65f8a2e"
+  ],
+  "next": "Nothing is open. The quick test covers both kinds of note.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_a_note_that_cannot_be_read_holds_up_only_its_own_folder",
+      "strategy": "unit",
+      "claim": "With a closed or a damaged note, the committing workspace's records are archived and the status names the note. Once it can be read again, its folder is caught up.",
+      "control": "If either kind of note stops the list, or is passed over in silence, the test fails.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-9-results.md#one-unreadable-note-stopped-every-workspace"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The commit archived nothing and the status ended in a PermissionError.",
+    "fixed": "Only the folder of the closed note waits.",
+    "evidence": "llm-dlc/loops/zip-9-results.md#one-unreadable-note-stopped-every-workspace"
+  }
+}

@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T15:13:24.500Z",
-  "duration_seconds": 408175,
+  "ended": "2026-12-26T15:16:01.802Z",
+  "duration_seconds": 408332,
   "stats": {
-    "turns": 146,
-    "api_calls": 2500,
-    "tool_calls": 3927,
+    "turns": 147,
+    "api_calls": 2509,
+    "tool_calls": 3937,
     "tool_errors": 55,
     "compactions": 38,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5276,
-      "output_tokens": 4453944,
-      "cache_read_input_tokens": 735758753,
-      "cache_creation_input_tokens": 18377442
+      "input_tokens": 5298,
+      "output_tokens": 4466434,
+      "cache_read_input_tokens": 739185365,
+      "cache_creation_input_tokens": 18393567
     }
   },
   "tools": {
-    "Bash": 3818,
+    "Bash": 3826,
     "Read": 30,
     "Write": 23,
-    "TaskStop": 15,
-    "ToolSearch": 13,
+    "TaskStop": 16,
+    "ToolSearch": 14,
     "SendMessage": 7,
     "ListAgents": 6,
     "Skill": 6,
@@ -602,24 +602,24 @@
     {
       "index": 38,
       "started": "2026-12-26T14:14:19.313Z",
-      "ended": "2026-12-26T15:13:24.500Z",
-      "turns": 0,
-      "api_calls": 61,
+      "ended": "2026-12-26T15:16:01.802Z",
+      "turns": 1,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 122,
-        "output_tokens": 133146,
-        "cache_read_input_tokens": 15456872,
-        "cache_creation_input_tokens": 353663
+        "input_tokens": 144,
+        "output_tokens": 145636,
+        "cache_read_input_tokens": 18883484,
+        "cache_creation_input_tokens": 369788
       },
-      "peak_context_tokens": 375214
+      "peak_context_tokens": 391803
     }
   ],
   "log": {
-    "sha256": "0bf0595f6273ee2a24c3f7167cda2b1893f6c33b8d143f4ac618c71d2bcd85ad",
-    "bytes": 39872271,
-    "lines": 30439,
+    "sha256": "8ed1b9e97a7fd5fc3e627271f0c2d1f94f48ae11d53321153dbb1b503c8c676a",
+    "bytes": 39928777,
+    "lines": 30510,
     "gzip_bytes": null,
-    "cutId": "6e8e943f93b5a8deb3691b398dd9ef3065924380da088678ad96be7819927c98",
+    "cutId": "53a999c1ca3d6b6468e229b0e3926a5296212328180c9c5e1f77f7bec95f08bb",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2010,6 +2010,14 @@
       "summary": "Note run records as owed when a commit can't open its own folder",
       "body": "Review of the archiving. If a workspace's own folder of run records could not be opened, its commit warned but left no note, so a commit elsewhere did not know of it. The note is made on that path too. The quick test fails on the version before, and 27 deliberate faults are each noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0bf0595f6273ee2a24c3f7167cda2b1893f6c33b8d143f4ac618c71d2bcd85ad"
+    },
+    {
+      "change_id": "unltyqwxmytmtvsssopwuozlupmnlnyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read each note of owed run records by itself",
+      "body": "Found in the review after the handoff. All notes of owed run records were read before the committing workspace's own records. One that could not be read kept every workspace's commit from archiving, left no note for it and stopped the status. A closed or damaged note now holds up only its own folder, and the status names it.\n\nThe quick test fails on the version before. Thirty deliberate faults are each noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ed1b9e97a7fd5fc3e627271f0c2d1f94f48ae11d53321153dbb1b503c8c676a"
     }
   ],
   "logs": {
@@ -3099,6 +3107,15 @@
       "lines": 30439,
       "gzip_bytes": null,
       "cutId": "6e8e943f93b5a8deb3691b398dd9ef3065924380da088678ad96be7819927c98",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "8ed1b9e97a7fd5fc3e627271f0c2d1f94f48ae11d53321153dbb1b503c8c676a": {
+      "url": null,
+      "bytes": 39928777,
+      "lines": 30510,
+      "gzip_bytes": null,
+      "cutId": "53a999c1ca3d6b6468e229b0e3926a5296212328180c9c5e1f77f7bec95f08bb",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

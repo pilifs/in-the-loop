@@ -191,11 +191,16 @@ def run_records_notes(which: list) -> list[Path]:
 
 
 def run_records_owed() -> list[list]:
-    """The folders that are noted, each once."""
+    """The folders that are noted, each once. A note that can't be read stands for its folder, which is never `there`."""
     owed = {}
     for note in sorted((home() / "run-records-owed").glob("*.json")):
-        with contextlib.suppress(FileNotFoundError, ValueError):  # settled meanwhile, or damaged
-            owed[note.name.split("-")[0]] = json.loads(note.read_bytes())
+        try:
+            path, device, inode = json.loads(note.read_bytes())
+            owed[note.name.split("-")[0]] = [path, device, inode]
+        except FileNotFoundError:
+            pass  # settled meanwhile
+        except (OSError, ValueError, TypeError):
+            owed[note.name] = [str(note), None, None]
     return list(owed.values())
 
 

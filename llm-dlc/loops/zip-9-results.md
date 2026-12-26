@@ -48,6 +48,12 @@ The archiving now comes directly after the commit, before the workspace is refre
 - A folder that can't be read, or only a part of it, stays owed and holds up no other one.
 - A commit elsewhere skips a folder while a commit there is archiving it. Otherwise both would store the same part.
 
-Twenty-seven deliberate faults, each put in alone and only in memory, were noticed: twenty-four in this part and three in the question for a session's commits.
+Thirty deliberate faults, each put in alone and only in memory, were noticed: twenty-seven in this part and three in the question for a session's commits.
 
 **What stays:** a file that can't be archived and is rewritten or deleted before the next try is lost to the archive. The failure was said at the time. If the archive can't even take the note, only the next commit or sync of the same workspace catches up. The clients' display of the hook's answer was not tried with a real client, and the whole rehearsal job has not run.
+
+### One unreadable note stopped every workspace
+
+The review found this after the handoff of `0f1aaa5572f5`, with a throwaway archive. All notes were read before the committing workspace's own records. If one note could not be read, the commit archived nothing and left no note itself, and the status stopped. Once the note could be read again, a later commit caught up its folder, but nobody knew of the workspace that had committed in between.
+
+Now each note is read by itself. A closed or damaged one holds up only its own folder. The status names the note, and that workspace's own next commit settles it, since the note is found by its name.
