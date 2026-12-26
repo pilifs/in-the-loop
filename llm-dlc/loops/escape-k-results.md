@@ -229,12 +229,12 @@ table with one view of six requests. Eight planted faults were all noticed, in t
 ### Found on the way
 
 Round spy-q40 found two more defects around a request's file, both on `665fa90888f3`. They need a file whose content doesn't
-fit its name, for example one with conflict marks or edited by hand.
+fit its name, for example one with conflict marks or edited by hand. Both are [repaired](#the-repair-a-requests-file-has-to-fit-its-name).
 
-| In the file with the request's name | What happens |
+| In the file with the request's name | What happened |
 |---|---|
-| Another operation or a damaged file, before `submit` | `submit` accepts the job without a word and leaves the file. The commit then lacks the job's request, and `resolve` refuses it until somebody replaces the file. [esc-690c8dc551074234a9b20f4f534e24e3](../regressions/esc-690c8dc551074234a9b20f4f534e24e3.json) |
-| A JSON object that is no operation | `resolve` fails as a whole, so other requests get no answer either. [esc-7b9fd59a29b04835a096209489918b3e](../regressions/esc-7b9fd59a29b04835a096209489918b3e.json) |
+| Another operation or a damaged file, before `submit` | `submit` accepted the job without a word and left the file. The commit then lacked the job's request, and `resolve` refused it until somebody replaced the file. [esc-690c8dc551074234a9b20f4f534e24e3](../regressions/esc-690c8dc551074234a9b20f4f534e24e3.json) |
+| A JSON object that is no operation | `resolve` failed as a whole, so other requests got no answer either. [esc-7b9fd59a29b04835a096209489918b3e](../regressions/esc-7b9fd59a29b04835a096209489918b3e.json) |
 
 `setup.py tasks` left an existing file by the same rule as `submit`.
 
@@ -260,8 +260,7 @@ These tests hold it, and each fails on `35a039f0d151`:
 
 None of them starts a process. `jobs/test_delayed_setup.py::RequestFiles.test_a_request_is_read_only_where_the_file_fits_its_name`
 does the same for the [repair before](#the-repair-only-the-operation-that-the-key-names), because the quick run leaves out
-the test with real commits on a busy machine. It fails on `665fa90888f3`. Thirty-two planted faults were
-all noticed.
+the test with real commits on a busy machine. It fails on `665fa90888f3`. Thirty-two planted faults were all noticed.
 
 `resubmit` still writes its job without a look at the request's file.
 
