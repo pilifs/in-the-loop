@@ -311,7 +311,9 @@ class Window(unittest.TestCase):
         entry = b"100644 blob " + b"0"*40 + b"\tdocs/album.md\0"
         with patch.object(sources, "tip", return_value="head"), patch.object(sources.line, "git") as git:
             git.side_effect = [b"", b"docs/album.md\0", entry]
-            self.assertEqual(sources.tracked_page(None, page), dict(path="docs/album.md", blob="0"*40))
+            self.assertEqual(sources.tracked_page(None, page), "docs/album.md")
+            git.side_effect = [entry.replace(b"0"*40, b"1"*40)]
+            self.assertEqual(sources.tracked_page(None, dict(page, path="docs/album.md")), "docs/album.md")
             for hits in (b"", b"docs/album.md\0notes/album.md\0", b".agents/skills/album.md\0"):
                 git.side_effect = [b"", hits]
                 with self.assertRaises(Problem):
@@ -498,7 +500,8 @@ class Boundaries(unittest.TestCase):
         d = Mock()
         seat = dict(name="W", owner="owner", team="birch", delivery="d", assignment="member")
         grant = dict(limits=rules.LIMITS, seats={"W": seat})
-        msg = dict(draft="a"*64, recipients=[seat], expires=3000, group=dict(checked=dict(sections=[])))
+        msg = dict(draft="a"*64, recipients=[seat], expires=3000, sections=[dict(members=["W"])],
+                   group=dict(number=3, index=1, checked=dict(sections=[])))
         d.work.value.return_value = (None, 0)
         d.work.events.return_value = []
         parts = [dict(team="birch", source="answer question", category="answer")]
@@ -622,3 +625,32 @@ class Boundaries(unittest.TestCase):
             with self.assertRaisesRegex(Problem, "paused"):
                 audit.holds(desk)
         d.work.apply.assert_not_called()
+
+    def test_a_closed_window_does_not_wake_again_at_expiry(self):
+        from factory.services import dispatch_blanket_audit as audit
+        d = Mock()
+        marker = {}
+        d.work.value.side_effect = lambda name: marker.get(name, (None, 0))
+        marker[audit.window.LAST] = ("ref", 1)
+        with (patch.object(audit.window, "verify", return_value=dict(number="B1")), patch.object(audit, "access"),
+              patch.object(audit, "state", side_effect=[(False, "closed or replaced"), (False, "expired")])):
+            lines, status, changes = audit.updates(d, "actor")
+            self.assertIn("closed", lines[0])
+            self.assertIsNone(status)
+            notice = changes[0]["put"]
+            marker[notice["name"]] = (notice["value"], 1)
+            self.assertEqual(audit.updates(d, "actor"), ([], None, []))
+
+    def test_withdrawal_hint_only_for_a_completely_untouched_conditional_section(self):
+        from factory.services import dispatch_blanket_limits as limits
+        d = Mock()
+        pair = [dict(s, delivery=s["name"]) for s in seats()]
+        section = dict(members=[s["name"] for s in pair], after=dict(landed=["a"*40]))
+        doc = dict(group=dict(number=7, index=2), recipients=pair, sections=[dict(members=["Another"]), section])
+        with patch.object(limits, "approvals", return_value=[("batch", doc)]):
+            for state in ("pending", "accepted", "read", "unknown", "attempting"):
+                d.work.ask.return_value = dict(answers=[dict(command=dict(state="pending")), dict(command=dict(state=state))])
+                text = limits.unconfirmed(d, "window", "batch", "Birch-W")
+                self.assertEqual("dispatch withdraw 7-2 --section 2" in text, state == "pending")
+            del section["after"]
+            self.assertNotIn("withdraw", limits.unconfirmed(d, "window", "batch", "Birch-W"))

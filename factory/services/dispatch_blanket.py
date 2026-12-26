@@ -445,6 +445,7 @@ def reader(d, m, seat, confirmation, pages):
     if confirmation:
         lines.append(confirmation.rstrip())
     lines.extend(quoted(text) for text in instructions(m, seat["name"]))
+    lines.extend("Work file on the writer line · " + path for path in part.get("targets", []))
     for page in part["pages"]:
         data = d.vault.read(page["digest"])
         body = data.decode().expandtabs()

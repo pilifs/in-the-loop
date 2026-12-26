@@ -1,6 +1,7 @@
 """Account for approved messages and for the actual first offers in a single window."""
 
 from engine.python import itl_work as itl
+from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import decode, require
@@ -128,6 +129,26 @@ def earlier_offer(d, ref, seat):
     return False
 
 
+def unconfirmed(d, ref, batch, name):
+    """Name a pending landing condition only when no member of the section has had an offer."""
+    from .dispatch_groups import label
+    message = name + " has an unconfirmed message"
+    for decision, m in approvals(d, ref):
+        if decision != batch:
+            continue
+        code = label(m)
+        message += " · " + code
+        for index, section in enumerate(m["sections"], 1):
+            if name not in section["members"] or not section.get("after"):
+                continue
+            seats = [s for s in m["recipients"] if s["name"] in section["members"]]
+            rows = d.work.ask(*({"show": s["delivery"]} for s in seats))["answers"]
+            if all(row["command"]["state"] == "pending" for row in rows):
+                message += f" · if obsolete, withdraw the untouched section with dispatch withdraw {code} --section {index}"
+        break
+    return message
+
+
 def available(d, g, ref, parts, people, *, releasing):
     serial = lock(ref, "serial")
     _, version = d.work.value(serial)
@@ -139,8 +160,10 @@ def available(d, g, ref, parts, people, *, releasing):
         checks.append(itl.check(name=lock(ref, ["pair", team]), generation=0))
     if releasing:
         for target in people:
-            require(target["name"] not in outstanding and not earlier_offer(d, ref, target),
-                    target["name"] + " has an unconfirmed message")
+            name = target["name"]
+            if name in outstanding:
+                raise Problem(unconfirmed(d, ref, outstanding[name], name))
+            require(not earlier_offer(d, ref, target), name + " has an unconfirmed message from an earlier window")
         policy.budget(g["limits"], earlier, parts)
         checks.append(itl.put(serial, version+1, version))
         for part in parts:

@@ -518,7 +518,8 @@ A complete example follows. Substitute actual window numbers, seat names,
 deadline, team, number and signed list. Use seat and team names exactly as
 `pairs desk` prints them. Queue round names are TEAM-qN, including the team's case.
 Use repository-relative paths for work targets. A bare file name must identify
-a single file on the line. Attach instructions only as frozen pages.
+a single file on the line. A landing may change a work file at that path.
+Attach instructions only as frozen pages.
 
 ```json
 {

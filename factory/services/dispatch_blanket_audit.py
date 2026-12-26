@@ -168,7 +168,8 @@ def updates(d, actor):
     running, text = state(d, grant, ref, latch=True)
     marker = limits.lock(ref, "notice")
     old, version = d.work.value(marker)
-    current = key(text)
+    # Closing or stopping early and then reaching the deadline is one end.
+    current = key(text if running else "ended")
     status = f"Blanket {grant['number']} · {text}"
     lines, changes = [], []
     if current != old and (not running or "blocked" in text):
@@ -220,7 +221,7 @@ def excerpt(d, part, page):
     raw = d.vault.read(page["digest"])
     if part["category"] == "defect":
         record = decode(raw)
-        text = " · ".join(str(record.get(k, "")) for k in ("symptom", "next"))
+        text = " · ".join(str(record[k]) for k in ("symptom", "next") if record.get(k))
     elif part["category"] == "finding":
         lines = raw.decode().splitlines()
         text = " · ".join([lines[0], *(s for s in lines[1:] if "**Needs**" in s)])

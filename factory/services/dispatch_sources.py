@@ -254,11 +254,14 @@ def tracked_page(d, page):
         matches = [f for f in (files or b"").split(b"\0") if f.endswith(b"/" + name.encode())]
         require(len(matches) == 1, why)
         path = matches[0].decode()
+        require(re.fullmatch(r"[\w./-]{1,500}", path), why)
         policy.check_text(path)
         entry = line.git(d, "ls-tree", "-z", head, "--", path)
     require(entry and entry.startswith((b"100644 blob ", b"100755 blob "))
             and entry.endswith(b"\t" + path.encode() + b"\0"), why)
-    return dict(path=path, blob=entry.partition(b"\t")[0].split()[-1].decode())
+    # A landing can change the file that the pair will edit. Only the path is
+    # part of the request. Supporting evidence is frozen separately in evidence().
+    return path
 
 
 def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False):
@@ -271,7 +274,7 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
     for page in group["pages"]:
         policy.check_text(page["path"])
         if not page["digest"]:
-            targets.append(tracked_page(d, page))
+            targets.append((tracked_page(d, page), page["members"]))
             continue
         lists.intact(d, dict(pages=[page]))
         policy.check_text(d.vault.read(page["digest"]).decode())
@@ -290,8 +293,9 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
                     policy.context(d.vault.read(page["digest"]).decode())
         seats = [s for s in doc["recipients"] if s["name"] in section["members"]]
         info = policy.describe(req, seats)
-        if targets:
-            info["targets"] = targets
+        files = [path for path, names in targets if set(names).intersection(section["members"])]
+        if files:
+            info["targets"] = files
         if issued:
             info["issued"] = issued
         if info["category"] in policy.WORK and not issued:
