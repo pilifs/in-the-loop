@@ -1,4 +1,5 @@
 """The closed pairs.board/2 success document. The caller checks policy, lineage and current time."""
+from enum import IntEnum
 import json
 import re
 
@@ -14,6 +15,11 @@ _GAPS = frozenset(("writer-moved", "writer-unavailable", "writer-conflict", "jou
                    "current-owner-report", "queues", "move", "writer-unknown", "writer-base-unknown"))
 _REASONS = frozenset(("check-return", "check-offers", "check-holding", "check-binding", "check-move", "blocked",
                       "incomplete", "check-writer", "review", "roster", "verify", "decide", "cleanup", "observe", "move"))
+
+
+class Progress(IntEnum):
+    """An internal distinction for the HTTP header. The v2 status and body stay unchanged."""
+    READING = 503
 
 
 def _require(ok):

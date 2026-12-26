@@ -98,9 +98,13 @@ def page(answer, after, seq):
     return rows, more
 
 
-def history(work, repository, previous):
+def history(work, repository, previous, *, pause=None):
     """Read immutable events only through the first sequence. A test or an
-    in-process reader can reuse a trusted prefix from this same journal."""
+    in-process reader can reuse a trusted prefix from this same journal.
+
+    Only the follower supplies a pause check. None for consumers then means
+    that the prefix is unfinished and cannot be used for a desk observation.
+    """
     after, events = 0, []
     if previous:
         require(previous.repository == repository and not previous.problem)
@@ -124,6 +128,13 @@ def history(work, repository, previous):
             if more and more < cut.seq:
                 following[kind] = more
         cursors = following
+        if pause and len(events) > (len(previous.events) if previous else 0) and pause():
+            # Each kind advances independently. Retain only the range that *all*
+            # of them covered. The rest will be requested again after this point.
+            through = min(following.values(), default=cut.seq)
+            events = [e for e in events if e.seq <= through]
+            consumers = None
+            break
     events.sort(key=lambda e: e.seq)
     seen = {}
     last = 0

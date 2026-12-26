@@ -57,7 +57,7 @@ def _manifest(db, cfg):
     """An independent digest prevents a restored database from reviving a retired epoch."""
     attempt = _current(db, "pair_attempt")
     manifest = _current(db, "pair_manifest")
-    require(attempt["state"] == "ready" and attempt["manifest"] == key(manifest))
+    require("reading" not in manifest and attempt["state"] == "ready" and attempt["manifest"] == key(manifest))
     try:
         require(policy.read(witness(cfg), 64, private=True) == key(manifest).encode())
     except policy.Denied:
@@ -81,7 +81,8 @@ def next_version(db, cfg, permit):
     try:
         old = sealed(db, cfg)
         if (old["binding"] == permit.stamp and old["scope"] == permit.scope and
-                type(old["serial"]) is int and 0 < old["serial"] < wire.MAX_INTEGER
+                type(old["serial"]) is int and 0 <= old["serial"] < wire.MAX_INTEGER
+                and (old["serial"] or "reading" in old)
                 and re.fullmatch("[a-f0-9]{32}", old["epoch"])):
             return old["epoch"], old["serial"] + 1
     except (ValueError, TypeError, KeyError, RecursionError, OSError, policy.Denied):
@@ -89,8 +90,8 @@ def next_version(db, cfg, permit):
     return uuid.uuid4().hex, 1
 
 
-def failed(db, cfg):
-    """Failure hides the previous observation, first beside the store and then in it."""
+def _retire(db, cfg):
+    """Hide the previous observation, first beside the store and then in it."""
     try:
         seal = key(_current(db, "pair_manifest")).encode()
         if policy.read(witness(cfg), 72, private=True) != RETIRED + seal:
@@ -98,9 +99,32 @@ def failed(db, cfg):
             policy.replace_file(witness(cfg), RETIRED + seal)
     except (ValueError, TypeError, KeyError, RecursionError, OSError, sqlite3.Error, policy.Denied):
         witness(cfg).unlink(missing_ok=True)  # Nothing certain to go on from. The next publication starts an epoch.
+
+
+def failed(db, cfg):
+    _retire(db, cfg)
     with db:
         db.execute("BEGIN IMMEDIATE")
         _save(db, "pair_attempt", state="unavailable", at=now())
+
+
+def starting(db, cfg, permit):
+    """A cold reader has no completed board. Advertising progress never permits a snapshot."""
+    _retire(db, cfg)
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        _save(db, "pair_attempt", state="reading", binding=permit.stamp, at=now())
+
+
+def reading(db, cfg, permit, instance, epoch, serial, checkpoint):
+    """Save only verified facts. Preserve the sequence of actual publications."""
+    from . import pairs_checkpoint
+
+    require(checkpoint and "implementation" in checkpoint[0])
+    fields = dict(format=FORMAT, contract=wire.CONTRACT, instance=instance, binding=permit.stamp,
+                  scope=permit.scope, epoch=epoch, serial=serial-1, reading=checkpoint[0])
+    fields["work"] = pairs_checkpoint._pin(fields, permit.work, checkpoint[0])
+    _commit(db, cfg, fields, checkpoint, [])
 
 
 def publish(db, cfg, permit, instance, payload, *, checkpoint=None):
@@ -115,21 +139,30 @@ def publish(db, cfg, permit, instance, payload, *, checkpoint=None):
                   epoch=board["epoch"], serial=board["version"], checked=board["checkedAtMs"], expires=board["expiresAtMs"],
                   work=board["workPin"], writer=board["writerPin"], size=len(payload), count=len(parts), digest=digest)
     if checkpoint:
+        require("implementation" not in checkpoint[0])
         fields["checkpoint"] = checkpoint[0]
+    return _commit(db, cfg, fields, checkpoint, parts)
+
+
+def _commit(db, cfg, fields, checkpoint, parts):
+    pending = "reading" in fields
     seal = key(dict(fields, type="pair_manifest", version=1))
     # A crash after the digest switch but before COMMIT withholds both cuts.
     # A reader must find the exact same witness again after closing SQLite.
-    policy.replace_file(witness(cfg), seal.encode())
+    policy.replace_file(witness(cfg), (RETIRED if pending else b"") + seal.encode())
     with db:
         db.execute("BEGIN IMMEDIATE")
-        require(instance == database.instance(db))
+        require(fields["instance"] == database.instance(db))
         if checkpoint:
             from . import pairs_checkpoint
             pairs_checkpoint.save(db, checkpoint)
         db.execute("DELETE FROM pair_fragment")
         db.executemany("INSERT INTO pair_fragment VALUES(?,?)", parts)
         _save(db, "pair_manifest", **fields)
-        _save(db, "pair_attempt", state="ready", at=now(), manifest=seal)
+        if pending:
+            _save(db, "pair_attempt", state="reading", binding=fields["binding"], at=now())
+        else:
+            _save(db, "pair_attempt", state="ready", at=now(), manifest=seal)
     return seal
 
 

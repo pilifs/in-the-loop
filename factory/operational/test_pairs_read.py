@@ -118,6 +118,25 @@ class Access(SocketFixture, unittest.TestCase):
             writer.assert_not_called()
         return board
 
+    def test_reading_progress_hides_the_old_board_and_yields_to_revocation(self):
+        self.allow()
+        self.publish()
+        with database.writer(self.cfg, "local", False) as db:
+            pairs.starting(db, self.cfg, policy.permit(self.root, self.cfg))
+        self.assertIs(guard.read(self.root), guard.READING)
+        self.assertEqual(commands.store.pairs().lines, ["Pairs · still reading"])
+        self.assertEqual(commands.store.pairs().code, 3)
+        self.assertEqual(commands.store.pairs().data, json.loads(guard.UNAVAILABLE[1]))
+        self.assertEqual(commands.store.compare(pairs=True).data, {"state": "reading"})
+        self.request(503)
+        with patch.object(pairs, "now", return_value=31000):
+            self.assertIs(guard.read(self.root), guard.UNAVAILABLE)
+        old = policy.permit(self.root, self.cfg)
+        with patch.object(policy, "permit", side_effect=[old, policy.Denied()]):
+            self.assertIs(guard.read(self.root), guard.WITHHELD)
+        policy.configure(self.root, self.cfg, "deny")
+        self.assertIs(guard.read(self.root), guard.WITHHELD)
+
     def test_compare_checks_permission_and_the_publication_on_both_sides_of_the_terminal_read(self):
         from factory.operational.test_pairs_board import PAIR, desk, pairs_board
         from factory.rules import pair_updates

@@ -12,33 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T15:32:17.981Z",
-  "duration_seconds": 240081,
+  "ended": "2026-12-26T17:33:39.135Z",
+  "duration_seconds": 247363,
   "stats": {
-    "turns": 45,
-    "api_calls": 2964,
-    "tool_calls": 5129,
-    "tool_errors": 79,
+    "turns": 47,
+    "api_calls": 3043,
+    "tool_calls": 5250,
+    "tool_errors": 81,
     "compactions": 8,
     "peak_context_tokens": 550114,
     "usage": {
-      "input_tokens": 4640692,
-      "output_tokens": 924338,
-      "cache_read_input_tokens": 774769621,
+      "input_tokens": 4735667,
+      "output_tokens": 958120,
+      "cache_read_input_tokens": 814167768,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2569,
-    "Bash": 2195,
-    "apply_patch": 175,
-    "followup_task": 75,
-    "send_message": 69,
-    "spawn_agent": 30,
+    "exec": 2629,
+    "Bash": 2241,
+    "apply_patch": 183,
+    "followup_task": 78,
+    "send_message": 70,
+    "spawn_agent": 32,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
-    "request_user_input_async": 3
+    "request_user_input_async": 4
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
@@ -103,6 +103,7 @@
     "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
@@ -289,24 +290,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T15:32:17.981Z",
-      "turns": 4,
-      "api_calls": 426,
+      "ended": "2026-12-26T17:33:39.135Z",
+      "turns": 6,
+      "api_calls": 505,
       "usage": {
-        "input_tokens": 799526,
-        "output_tokens": 126683,
-        "cache_read_input_tokens": 112770036,
+        "input_tokens": 894501,
+        "output_tokens": 160465,
+        "cache_read_input_tokens": 152168183,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 458474
+      "peak_context_tokens": 531827
     }
   ],
   "log": {
-    "sha256": "8946f867004b1038c0717569099257878589082527df0425f6b5e053274607e8",
-    "bytes": 30498033,
-    "lines": 23630,
+    "sha256": "7e486e6d52b756b46d7fe05554adc3386b54f534603f6374826bb6510c9f1179",
+    "bytes": 31072397,
+    "lines": 24287,
     "gzip_bytes": null,
-    "cutId": "cf929b04b49271a02503ecc3d819af083ea54f09b12677f760aa8ce7ed26ed18",
+    "cutId": "990a8ea77fe17cd7cfbd0e5a65604e86595d4066385a87fd242e33bd4eabb6e2",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -935,6 +936,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "8946f867004b1038c0717569099257878589082527df0425f6b5e053274607e8"
+    },
+    {
+      "change_id": "nmwnqruoqxkqtploxslnuvolznxwonym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Continue long pairs history reads across bounded attempts",
+      "body": "Stop paging early enough to validate a prefix covered by every event kind. Seal the saved facts under a retired witness and publish no fragments. Resume only at the same journal head and with the same code and tool. The final observation rechecks current evidence before issuing a version. Expose a progress header on the guarded HTTP 503 and a CLI indication with no schema or command change. Quick checks passed 229 targets and 213 replays. The existing restart guard was outside the time filter.",
+      "log_sha256": "7e486e6d52b756b46d7fe05554adc3386b54f534603f6374826bb6510c9f1179"
     }
   ],
   "logs": {
@@ -1529,6 +1538,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "7e486e6d52b756b46d7fe05554adc3386b54f534603f6374826bb6510c9f1179": {
+      "url": null,
+      "bytes": 31072397,
+      "lines": 24287,
+      "gzip_bytes": null,
+      "cutId": "990a8ea77fe17cd7cfbd0e5a65604e86595d4066385a87fd242e33bd4eabb6e2",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

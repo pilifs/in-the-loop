@@ -12,6 +12,8 @@ import struct
 from threading import BoundedSemaphore, Event, Lock
 import time
 
+from factory.operational.pairs_wire import Progress
+
 
 _GUARD = Callable[[], tuple[int, bytes]]
 _MARK = ".pairs-provider.sock"
@@ -138,6 +140,8 @@ def _answer(client, read, started):
         return 403, _REFUSED
     if status == 403:
         return 403, _REFUSED
+    if status is Progress.READING:
+        return status, _UNAVAILABLE
     if status == 200 and type(body) is bytes and 0 < len(body) <= _MAX_BODY:
         return 200, body
     return 503, _UNAVAILABLE
@@ -145,7 +149,8 @@ def _answer(client, read, started):
 
 def _send(client, status, body):
     reason = {200: "OK", 403: "Forbidden", 503: "Service Unavailable"}[status]
-    response = (f"HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\n"
+    progress = "Pairs-Progress: reading\r\n" if status is Progress.READING else ""
+    response = (f"HTTP/1.1 {int(status)} {reason}\r\n{progress}Content-Type: application/json\r\n"
                 f"Content-Length: {len(body)}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n")
     client.sendall(response.encode("ascii") + body)
 

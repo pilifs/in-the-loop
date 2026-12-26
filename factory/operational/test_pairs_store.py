@@ -338,6 +338,98 @@ class Publication(unittest.TestCase):
         with patch.object(pairs_checkpoint, "identity", side_effect=["before", "after"]):
             self.assertRaises(ValueError, restart)
 
+    # guards: esc-6fda19d16b7d46c79d1c02404924b977
+    def test_a_full_read_yields_an_unservable_prefix_and_resumes_at_the_safe_event(self):
+        from factory.operational import source
+        from factory.operational.test_pairs_board import JournalReader, desk, evidence
+
+        home = self.base / "journal"
+        home.mkdir()
+        for name in ("home", "ends"):
+            (home / name).touch()
+        work = JournalReader()
+        work.append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
+        for state in ("working", "testing", "waiting"):
+            work.append("PairHandoff", member=work.member, phase="one", state=state)
+        work.append("PairBoundary", member=work.member, point="checkpoint")
+        timer = Mock()
+        self.enterContext(patch.object(pairs_checkpoint, "implementation", return_value="initial-code"))
+        self.enterContext(patch.object(pairs_capture, "selection", return_value="initial-reader"))
+
+        def attempt(pause):
+            work.cursors.clear()
+            timer.monotonic.return_value = 0
+            def ask(*questions):
+                if pause:
+                    timer.monotonic.return_value = 7
+                return work.ask(*questions)
+
+            with (patch.object(database, "config", return_value=self.cfg),
+                  patch.object(policy, "journal_home", return_value=home), patch.object(policy, "permit", return_value=ACCESS),
+                  patch.object(policy, "tool", return_value="fixture"), patch.object(source, "repository", return_value=ACCESS.writer),
+                  patch.object(evidence.itl_work, "Work", return_value=Mock(**{"ask.side_effect": ask})),
+                  patch.object(evidence, "LocalAuthority", return_value=desk.authority()), patch.object(evidence, "PAGE", 2),
+                  patch.object(pairs_capture, "time", timer), patch.object(pairs_capture.signal, "setitimer"),
+                  patch.object(sys, "stdin", Mock(buffer=[b"1 1000 10\n"])), patch.object(os, "write") as ack,
+                  os.fdopen(os.memfd_create("fixture"), "w+b") as target):
+                epoch, serial = pairs.next_version(self.db, self.cfg, ACCESS)
+                store = pairs_checkpoint.Checkpoint(self.db, self.cfg, ACCESS)
+                with store.file:
+                    pairs_capture._serve(self.base, ACCESS.stamp, epoch, target.fileno(), store.fd)
+                    if pause:
+                        self.assertEqual(os.fstat(target.fileno()).st_size, 0)
+                        ack.assert_called_once_with(1, b"~")
+                        pairs.reading(self.db, self.cfg, ACCESS, self.instance, epoch, serial, store.update(None))
+                        self.assertRaises(ValueError, self.read)
+                        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM pair_fragment").fetchone(), (0,))
+                    else:
+                        ack.assert_called_once_with(1, b"+")
+                        payload = target.read()
+                        pairs.publish(self.db, self.cfg, ACCESS, self.instance, payload, checkpoint=store.update(wire.decode(payload)))
+                        board = self.read()
+                        self.assertEqual((board["version"], board["rounds"][0]["seats"][0]["progress"]), (1, "waiting"))
+                        self.assertEqual(board["rounds"][0]["seats"][0]["boundary"], "checkpoint")
+
+        attempt(True)
+        # The boundary at 5 was in the first reply, but the second page of handoffs still has event 4.
+        self.assertEqual(set(work.cursors), {0})
+        first = pairs.sealed(self.db, self.cfg)
+        self.assertEqual((first["serial"], first["reading"]["count"]), (0, 3))
+        current = first["reading"]["implementation"]
+        with patch.object(pairs_checkpoint, "implementation", side_effect=[current, "replaced"]):
+            self.assertRaises(ValueError, attempt, False)
+        self.assertEqual(pairs.sealed(self.db, self.cfg), first)
+        # Even a binding change with the same event sequence invalidates unfinished work.
+        work.head = "2"*64
+        attempt(True)
+        self.assertEqual(set(work.cursors), {0})
+        work.append("Other")
+        work.head = "3"*64
+        attempt(True)
+        self.assertEqual(set(work.cursors), {0})
+        with patch.object(pairs_checkpoint, "implementation", return_value="other-code"):
+            attempt(True)
+            self.assertEqual(set(work.cursors), {0})
+        attempt(True)
+        self.assertEqual(set(work.cursors), {0})
+        self.db.execute("UPDATE pair_checkpoint SET doc=replace(doc,'ink-4','ink-5')")
+        attempt(True)
+        self.assertEqual(set(work.cursors), {0})
+        with patch.object(pairs_capture, "selection", return_value="new-reader"):
+            attempt(True)
+            self.assertEqual(set(work.cursors), {0})
+        attempt(True)
+        self.assertEqual(set(work.cursors), {0})
+        # A reader can use its whole slice even on the last page. The next attempt
+        # still has to establish current ownership and writer evidence.
+        attempt(True)
+        self.assertEqual(set(work.cursors), {3})
+        self.assertEqual(pairs.sealed(self.db, self.cfg)["reading"]["count"], 5)
+        attempt(False)
+        self.assertEqual(set(work.cursors), {5})
+        self.assertNotIn("reading", pairs.sealed(self.db, self.cfg))
+        self.assertEqual(self.read()["epoch"], first["epoch"])
+
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
         from factory.operational.test_pairs_board import PAIR, desk
         from factory.operational import source

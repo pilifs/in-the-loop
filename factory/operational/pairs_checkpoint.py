@@ -4,7 +4,7 @@ The writer passes a verified prefix to a new child once. The child replaces that
 anonymous file with just the new facts after each successful observation. Only
 the writer touches SQLite. No saved bytes are ever a publishable response.
 """
-from dataclasses import fields
+from dataclasses import dataclass, fields
 import hashlib
 import json
 import os
@@ -36,28 +36,53 @@ def _header(fd):
     return json.loads(line), len(line) + 1
 
 
-def resume(fd, repository, source):
+@dataclass(frozen=True)
+class Reading:
+    """Still bound to the original head. Only the last retained event is a safe cursor."""
+    target: Journal
+
+
+def implementation():
+    """A partial scan cannot cross a code update, even when the selection is unchanged."""
+    from factory import ROOT
+    from . import revision
+
+    files = {}
+    for name in revision.FILES + revision.PAIR_FILES:
+        path = ROOT / name
+        for item in path.glob("*.py") if name == "factory/operational" else (path,):
+            if item.suffix == ".py" and not item.name.startswith("test_"):
+                files[str(item.relative_to(ROOT))] = hashlib.sha256(item.read_bytes()).hexdigest()
+    return key(files)
+
+
+def resume(fd, repository, source, *, code=None):
     """On a miss the child makes exactly the ordinary cold observation."""
     try:
         header, start = _header(fd)
         pairs.require(header["source"] == source)
+        if "implementation" in header:
+            pairs.require(code and header["implementation"] == code)
         pairs.require(os.fstat(fd).st_size == start + header["size"])
         with os.fdopen(os.dup(fd), "rb") as stream:
             stream.seek(start)
             events = tuple(Fact(*row) for line in stream for row in json.loads(line))
         pairs.require(len(events) == header["count"] and 0 < events[-1].seq <= header["seq"])
-        return Journal(repository, header["head"], header["seq"], events)
+        cut = Journal(repository, header["head"], header["seq"], events)
+        return Reading(cut) if "implementation" in header else cut
     except INVALID:
         return None
 
 
-def send(fd, source, previous, cut):
+def send(fd, source, previous, cut, *, partial_code=None):
     """Discard the request before answering. A cold read replaces every old chunk."""
     os.ftruncate(fd, 0)
     if not cut.events:
         return
     offset = len(previous.events) if previous else 0
     header = dict(source=source, seq=cut.seq, head=cut.head, count=len(cut.events), after=offset)
+    if partial_code is not None:
+        header["implementation"] = partial_code
     line = (encoded(header) + "\n").encode("ascii")
     pairs.require(os.pwrite(fd, line, 0) == len(line))
     at = len(line)
@@ -88,8 +113,10 @@ class Checkpoint:
         self.reset()
         try:
             manifest = pairs.sealed(db, cfg)
-            if "checkpoint" in manifest:
-                self._restore(db, manifest)
+            if "reading" in manifest:
+                self._restore(db, manifest, manifest["reading"])
+            elif "checkpoint" in manifest:
+                self._restore(db, manifest, manifest["checkpoint"])
         except (*INVALID, sqlite3.Error, pairs_policy.Denied, database.Error):
             self.reset()
             os.ftruncate(self.fd, 0)
@@ -97,10 +124,11 @@ class Checkpoint:
     def reset(self):
         self.digest = hashlib.sha256()
         self.size = self.chunks = self.count = 0
+        self.reading = False
 
-    def _restore(self, db, manifest):
+    def _restore(self, db, manifest, h):
         # The publication witness covers this header, including the digest of all the chunks.
-        h = manifest["checkpoint"]
+        pairs.require(("reading" in manifest) == ("implementation" in h))
         pairs.require(h["format"] == FORMAT and 0 < h["count"] <= h["seq"]
                       and 0 < h["chunks"] <= h["size"] <= 2048 * h["count"]
                       and _pin(manifest, self.repository, h) == manifest["work"])
@@ -118,6 +146,7 @@ class Checkpoint:
             self.size += len(part)
         pairs.require((self.size, self.chunks, self.digest.hexdigest()) == (h["size"], h["chunks"], h["digest"]))
         self.count = h["count"]
+        self.reading = "implementation" in h
 
     def update(self, board):
         """Prepare the append before the publication transaction. A failed publish retires this child."""
@@ -129,7 +158,11 @@ class Checkpoint:
             self.reset()
         if size > MAX_APPEND or h["after"] != self.count:
             return None
-        pairs.require(_pin(board, self.repository, h) == board["workPin"])
+        pairs.require(("implementation" in h) == (board is None))
+        if board is not None:
+            pairs.require(_pin(board, self.repository, h) == board["workPin"])
+        else:
+            pairs.require(h["count"] > h["after"] and size > start)
         first = self.chunks
         rows = []
         for off in range(start, size, CHUNK):

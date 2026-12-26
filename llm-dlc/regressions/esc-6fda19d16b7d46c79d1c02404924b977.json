@@ -1,0 +1,40 @@
+{
+  "id": "esc-6fda19d16b7d46c79d1c02404924b977",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory pairs follower",
+  "paths": [
+    "factory/operational/pairs_capture.py",
+    "factory/operational/pairs_checkpoint.py",
+    "factory/operational/pairs_refresh.py",
+    "factory/services/pair_evidence.py"
+  ],
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "originalRun": "mat-6",
+  "detectingRun": "mat-q41",
+  "symptom": "Three first observations of an invented 102,510-event journal timed out in 10.030, 10.032 and 10.033 seconds. Each left zero saved chunks, and all guarded reads returned 503.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#a-read-that-could-never-finish",
+  "next": "Keep the prefix unpublished, bind it to the exact source and finish the remaining pages on a later attempt.",
+  "strategy": "pairs-full-read",
+  "expected": "A cold reading can continue after the last event covered by every kind without publishing an incomplete history.",
+  "invariant": "Progress across attempts never authorizes a board.",
+  "cause": "The time limit ended the child before it could hand off the first complete observation. Only completed observations could advance the checkpoint.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier restart trials completed the whole first scan inside one deadline. They did not force a second attempt at a partially read history.",
+  "lesson": "Force a stop when the kind cursors disagree. Check the safe restart position, the missing board and the completed result at the same journal head.",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_store.py::Publication.test_a_full_read_yields_an_unservable_prefix_and_resumes_at_the_safe_event",
+      "strategy": "unit",
+      "claim": "An interrupted first read cannot expose a board or skip earlier handoffs on resumption.",
+      "control": "A stable journal finishes from the safe cursor. A changed journal, selector or implementation and damaged bytes start from zero.",
+      "reason": "An invented clock and independently paged event kinds force the stopping point and expose the exact cursors.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#a-read-that-could-never-finish"
+      }
+    }
+  ],
+  "owner": "Factory pairs provider"
+}

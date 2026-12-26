@@ -101,7 +101,7 @@ def ingest(root, *, follow=False, local=False, briefing=False, pairs=False):
                         interval = board.wait_time(interval)
                     woken = wait(interval)
         if board and board.state != "published":
-            raise database.Error("pairs-unavailable")
+            raise database.Error("pairs-reading" if board.state == "reading" else "pairs-unavailable")
         if session and session.withheld:
             raise database.Error(session.withheld)  # asked for with --briefing. The jobs are saved all the same.
         yield query.read(root)
