@@ -215,18 +215,23 @@ class Dispatch:
         require(type(expires) is int and now < expires, "approval expired")
         require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
 
-    def issuance(self, manifest, proof, *, chat_actor=None):
+    def issuance(self, manifest, proof, *, chat_actor=None, standing_actor=None):
         ref = manifest["draft"]
         actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
         channel = "rehearsal" if self.verifier.rehearsal else "terminal"
         kind = "DispatchApproval"
-        if chat_actor:
+        if standing_actor:
+            from .dispatch_history import APPROVAL
+            actor, kind = standing_actor, APPROVAL
+        elif chat_actor:
             actor, kind = chat_actor, "DispatchChatApproval"
         elif not self.verifier.rehearsal:
             from .dispatch_signing import terminal
             terminal()
         pin = self.vault.save(canonical(manifest))
         facts = dict(draft=ref, manifest=pin, proof=proof, channel=channel)
+        if standing_actor:
+            facts["grant"] = manifest["standing"]["grant"]
         batch = key(["approval", ref, pin])
         changes = [itl.put(slot(ref), batch, 1), event(actor, kind, batch, facts, ref)]
         for target in manifest["recipients"]:

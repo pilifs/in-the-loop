@@ -12,7 +12,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import identity, instructions, require, verify_selection
 from .dispatch_clients import NotStarted
-from . import dispatch_line as line
+from . import dispatch_line as line, dispatch_history as history, dispatch_standing as standing
 from factory.rules.pair_dispatch import landed
 from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
 
@@ -93,7 +93,7 @@ class Deliveries:
 
     def manifest(self, batch):
         row = self.work.show(identity(batch))
-        require(row and row["event"]["kind"] in ("DispatchApproval", "DispatchChatApproval"),
+        require(row and row["event"]["kind"] in ("DispatchApproval", "DispatchChatApproval", history.APPROVAL),
                 "unknown DispatchApproval record")
         approval = row["event"]
         data = approval["data"]
@@ -101,11 +101,14 @@ class Deliveries:
         require(data["channel"] == expected and batch == key(["approval", data["draft"], data["manifest"]]),
                 "approval mismatch")
         payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
-        if proof.startswith(b"{"):
+        if approval["kind"] == history.APPROVAL:
+            manifest = standing.verify(self.d, payload, proof, data["grant"])
+        elif proof.startswith(b"{"):
             from .dispatch_groups import verify
             manifest = verify(self.d, payload, proof)
         else:
             manifest = self.d.verifier.verify(payload, proof)
+        require(("standing" in manifest) == (approval["kind"] == history.APPROVAL), "wrong standing route")
         require(("chat" in manifest) == (approval["kind"] == "DispatchChatApproval"), "wrong approval route")
         require(manifest["draft"] == data["draft"], "wrong draft")
         require(manifest["scope"] == self.d.scope, "message from another activation, ask for a new draft")
@@ -140,6 +143,8 @@ class Deliveries:
         if "chat" in m and pending:
             from .dispatch_permission import active
             _, checks = active(self.d, m["chat"])
+        if "standing" in m:
+            checks = standing.gate(self.d, m, batch, seat, command["state"])
         revisions, extra = line.gate(self.d, m, seat, pending)
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
@@ -168,15 +173,19 @@ class Deliveries:
             if generation:
                 receipt = key(["receipt", ident, result, generation])
             changes.append(itl.put(name, key(destination) if destination else True, generation))
+        changes.extend(history.mark(self.d, ticket, result))
         changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
                         itl.answer(ident, state, receipt, states=[ticket.state])])
         line.check(self.d, ticket.revisions)
         self.d.expiry(ticket.document["expires"])
         if "chat" in ticket.document and ticket.state in AWAITING_DELIVERY:
             require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
+        if "standing" in ticket.document and ticket.state in AWAITING_DELIVERY:
+            require(self.d.clock() < ticket.document["standing"]["until"], "standing permission expired")
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
-        head = ticket.snapshot["head"] if result == "attempting" else None
+        guarded = result == "attempting" or "standing" in ticket.document and ticket.state == "pending"
+        head = ticket.snapshot["head"] if guarded else None
         return self.work.apply(*changes, expect=head)
 
     @reconcile
@@ -259,6 +268,8 @@ class Deliveries:
             approval += line.confirmation(self.d, t.revisions)
             line.check(self.d, t.revisions)
             self.d.expiry(doc["expires"])
+        if "standing" in doc:
+            return standing.reader(self.d, doc, t.seat, approval, pages)
         return "\n\n".join((f"From {self.d.verifier.sender} · via Pairs\n"
                             f"Drafted by {doc['author']}{note} · for {t.seat['name']} · Delivery {delivery}\n"
                             f"{approval}Message only. No landing, push, publication or permission grant.",
@@ -321,6 +332,9 @@ class Deliveries:
                 active_permission(self.d, m["chat"])
             except Problem:
                 permission_closed = True
+        reason, busy = None, set()
+        if "standing" in m and availability == "open":
+            reason, busy = standing.blocked(self.d, m, batch)
         conditions = {}
         sender_changed = False
         if any(landed(s) for s in m["sections"]) and availability == "open":
@@ -352,6 +366,10 @@ class Deliveries:
             elif valid == "open" and state in AWAITING_DELIVERY:
                 if required and sender_changed:
                     valid = "sender changed"
+                elif reason:
+                    valid = reason
+                elif seat["name"] in busy:
+                    valid = "awaiting confirmation"
                 elif permission_closed:
                     valid = "permission closed"
             if valid == "open":

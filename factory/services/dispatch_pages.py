@@ -62,7 +62,7 @@ def freeze_pages(d, packet, folder):
 def copies(d, manifest, name):
     result = []
     remaining = 18000
-    for page in manifest.get("group", {}).get("pages", []):
+    for page in manifest.get("standing", manifest.get("group", {})).get("pages", []):
         if name not in page["members"]:
             continue
         if not page["digest"]:

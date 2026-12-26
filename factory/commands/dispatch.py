@@ -37,6 +37,15 @@ def work_list(desk, actor, file):
                   dict(list=number))
 
 
+@command("dispatch send", CHANGE)
+@participant
+def send(desk, actor, file):
+    """Schedule a listed start, landed close or question. Show any ordinary approval still needed."""
+    from ..services.dispatch_standing import send as schedule
+    lines, data = schedule(desk, actor, file)
+    return Answer(lines, dict(data, lines=lines), whole=True)
+
+
 @command("dispatch group", CHANGE)
 @participant
 def group(desk, actor, file, *, single=False):
@@ -50,9 +59,13 @@ def group(desk, actor, file, *, single=False):
 @command("dispatch show")
 @participant
 def show(desk, actor, group):
-    """Display a frozen group or standing list L1 without approving or delivering."""
+    """Show a group, work list L1 or today for the last 24 hours."""
     from ..services.dispatch_groups import frozen, listing
     from ..rules.pair_dispatch import landed
+    if group == "today":
+        from ..services.dispatch_history import today
+        lines = today(desk.d, actor)
+        return Answer(lines, lines, whole=True)
     if group.startswith("L"):
         from ..services import dispatch_list as lists
         book = lists.frozen(desk.d, group)
@@ -145,7 +158,8 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
     """Wait for unread messages, your --draft or --group, or deliver with --landings.
 
     A recipient can wait up to 300 seconds. The Claude actions advisor can
-    wait up to eight hours. Only --landings offers notices for approved messages.
+    wait up to eight hours. With --landings it offers notices and reports
+    new handoffs, reviews and closures under standing permission.
     """
     if landings:
         if draft or group:

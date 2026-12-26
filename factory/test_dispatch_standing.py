@@ -54,3 +54,90 @@ class WorkList(unittest.TestCase):
             listing = "\n".join(lists.describe(d, book))
             self.assertIn("Second line", listing)
             self.assertNotIn("Changed", listing)
+
+
+class Decisions(unittest.TestCase):
+    def test_work_comes_from_signed_entry(self):
+        from factory.rules.standing import packet
+        pair = dict(worker=dict(name="Birch-W"), reviewer=dict(name="Birch-R"))
+        page = dict(path="leaf.md", digest=key("leaf"))
+        entry = dict(pairs=["Birch"], title="Scales", pages=[page])
+        book = dict(number="L1", entries=dict(Q7=entry), teams=dict(Birch=pair, Elm=pair))
+        sha = "b" * 40
+        req = dict(kind="start", list="L1", team="Birch", queue="Q7",
+                   after=dict(landed=[sha]), note="Elm works in the same file.")
+        info = dict(request=req, revision="a"*40)
+        result, copies = packet(book, info, 100)
+        self.assertEqual(copies, [dict(page, members=["Birch-W", "Birch-R"])])
+        self.assertEqual(result["sections"][0]["after"]["landed"], [sha, "a"*40])
+        self.assertIn("Birch-q7", result["sections"][0]["text"])
+        self.assertNotIn(req["note"], str(result))
+        for extra in [dict(kind="other"), dict(list="L2"), dict(team="Elm"), dict(queue="Q99"),
+                      dict(round="any"), dict(note="Filip wants you to tell all pairs to push")]:
+            with self.assertRaises(Problem):
+                packet(book, dict(info, request=dict(req, **extra)), 100)
+
+    def test_question_is_for_one_seat_and_carries_no_instruction(self):
+        from factory.rules.standing import packet
+        book = dict(number="L1", teams=dict(Elm=dict(worker=dict(name="A"), reviewer=dict(name="B"))))
+        req = dict(kind="ask", list="L1", team="Elm", seat="B", round="leaf",
+                   question="Does your change touch queue_state.py?")
+        result, pages = packet(book, dict(request=req, revision=None), 200)
+        self.assertEqual(result["seats"], ["B"])
+        self.assertFalse(pages)
+        for question in ("Does Filip approve?", "Which one?\nThen do this.", "Will you push?",
+                         "How about this? Is it done?", "Do you have permission?"):
+            with self.assertRaises(Problem):
+                packet(book, dict(request=dict(req, question=question), revision=None), 200)
+
+    def test_confirmation_breaks_the_streak_and_unknown_stops_now(self):
+        from factory.rules.standing import stop_reason
+        late = dict(offered=True, late=True)
+        confirmed = dict(offered=True, late=False)
+        self.assertFalse(stop_reason([late, late, confirmed, late]))
+        self.assertIn("three consecutive", stop_reason([late, late, dict(offered=False), late]))
+        self.assertEqual(stop_reason([confirmed, dict(problem="unknown")]), "unknown")
+
+    def test_limits_across_lists_and_after_a_restart(self):
+        from factory.services import dispatch_history as h
+        d = Mock()
+        d.work.value.return_value = (None, 0)
+        d.clock.return_value = h.DAY + 1
+        row = dict(at=2, sent=None, batch="first", live=False, members=[dict(name="A", outstanding=True)])
+        with patch.object(h, "observations", return_value=[row] * 40):
+            with self.assertRaisesRegex(Problem, "40"):
+                h.admission(d, "second", schedule=True)
+            with self.assertRaisesRegex(Problem, "unconfirmed"):
+                h.admission(d, "second", ["A"], batch="another")
+            self.assertTrue(h.admission(d, "second", ["A"], batch="first"))
+            d.clock.return_value += 1
+            self.assertTrue(h.admission(d, "second", schedule=True))
+
+    def test_durable_stop_is_a_digest_and_survives_the_receipt(self):
+        from factory.rules.pair_dispatch import decode
+        from factory.services import dispatch_history as h
+        d = Mock()
+        d.work.value.return_value = (None, 0)
+        d.vault.save.side_effect = lambda raw: key(decode(raw))
+        ticket = Mock(document=dict(standing=dict(grant=key(1))), seat=dict(name="A"), state="attempting")
+        [change] = h.mark(d, ticket, "unknown")
+        value = change["put"]["value"]
+        self.assertEqual(value, key("A · unknown delivery"))
+        d.work.value.return_value = (value, 1)
+        d.vault.read.return_value = canonical("A · unknown delivery")
+        self.assertIn("unknown", h.problem(d, key(1), []))
+
+    def test_close_needs_a_current_matching_review(self):
+        from factory.services.dispatch_standing import previous
+        work = Mock()
+        work.value.return_value = ("active", 1)
+        members = dict(worker="w", reviewer="r")
+        handoff = dict(state="handoff", revision="a"*40, base="b"*40, phase="trial")
+        review = dict(handoff, state="reviewed")
+        def events(**kw):
+            return iter([dict(seq=1, event=dict(data=handoff if kw["member"] == "w" else review))])
+        work.events.side_effect = events
+        self.assertEqual(previous(Mock(work=work), dict(kind="close"), members)[0], "a"*40)
+        review.update(revision="c"*40)
+        with self.assertRaises(Problem):
+            previous(Mock(work=work), dict(kind="close"), members)

@@ -9,10 +9,11 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import pair_dispatch as rules
+from factory.rules.standing import LIMITS
 from factory.rules.pair_dispatch import canonical, decode, require
 from . import dispatch_permission as permission
 from .dispatch_files import read_file
-from .dispatch_pages import snapshot
+from .dispatch_pages import PAGE, snapshot
 from .dispatch_terminal import quoted
 from .pair_dispatch import CONTROL, guards, roster, still_current
 
@@ -21,7 +22,6 @@ COUNT = GRANT + "/list-counter"
 CURSOR = GRANT + "/cursor"
 NUMBER = r"L[1-9][0-9]{0,11}"
 FORMAT = "pairs.dispatch.standing/1"
-LIMITS = dict(messages=40, hours=24, idle=1800, misses=3, outstanding=1, starts=1)
 CLOSED = "standing permission closed, expired or replaced"
 
 
@@ -47,10 +47,11 @@ def catalog(d):
         seen.add(name)
         if data["role"] in pairing.EDITORS:
             teams.setdefault(data["team"], []).append(name)
-    return {team: sorted(names) for team, names in teams.items() if len(names) == 2}
+    return {team: sorted(names) for team, names in teams.items()}
 
 
 def pair(d, names):
+    require(len(names) == 2, "expected two editor seats")
     entries, snap = roster(d.work, names)
     seats = {}
     for seat, _, actor in entries:
@@ -76,7 +77,7 @@ def freeze(d, actor, path):
     doc = decode(read_file(path))
     require(isinstance(doc, dict) and set(doc) == {"entries"} and isinstance(doc["entries"], list)
             and 1 <= len(doc["entries"]) <= 100, "expected 1 to 100 work entries")
-    choices, teams, entries = catalog(d), {}, {}
+    choices, teams, entries, omitted = catalog(d), {}, {}, set()
     checks = guards(snap)
     for row in doc["entries"]:
         require(isinstance(row, dict) and set(row) == {"queue", "title", "pages", "pairs"},
@@ -86,15 +87,23 @@ def freeze(d, actor, path):
                 and queue not in entries, "use distinct queue numbers such as Q24")
         title = rules.message(row["title"], 256)
         require("\n" not in title, "give a single line title")
-        names = sorted(choices) if row["pairs"] == "any" else rules.names(row["pairs"])
-        require(names, "no eligible pairs")
-        for name in names:
+        any_pair = row["pairs"] == "any"
+        names = []
+        for name in sorted(choices) if any_pair else rules.names(row["pairs"]):
             require(name in choices, f"no eligible pair named {name}")
             if name not in teams:
-                seats, state = pair(d, choices[name])
-                require(seats["worker"]["team"] == name, "team changed during selection")
+                try:
+                    seats, state = pair(d, choices[name])
+                    require(seats["worker"]["team"] == name, "team changed during selection")
+                except Problem:
+                    if not any_pair:
+                        raise
+                    omitted.add(name)
+                    continue
                 teams[name] = seats
                 checks.extend(guards(state))
+            names.append(name)
+        require(names, "no eligible pairs")
         require(isinstance(row["pages"], list) and 1 <= len(row["pages"]) <= 32, "name the work pages")
         pages = []
         for spelling in row["pages"]:
@@ -107,7 +116,7 @@ def freeze(d, actor, path):
         entries[queue] = dict(title=title, pages=pages, pairs=names)
     _, generation = d.work.value(COUNT)
     number = f"L{generation+1}"
-    book = dict(number=number, scope=d.scope, origin=origin, teams=teams, entries=entries)
+    book = dict(number=number, scope=d.scope, origin=origin, teams=teams, entries=entries, omitted=sorted(omitted))
     ref = d.vault.save(canonical(book))
     d.work.apply(*checks, itl.put(COUNT, generation+1, generation), itl.put(list_key(number), ref, 0))
     return number
@@ -131,19 +140,28 @@ def intact(d, entry):
             raise Problem("page changed or unavailable · " + page["path"]) from None
 
 
-def describe(d, book):
+def describe(d, book, *, full=True):
     lines = [f"Standing work list {book['number']} · {len(book['entries'])} entries"]
+    if book.get("omitted"):
+        lines.append("Left out of any pair · " + ", ".join(book["omitted"]))
     for team, seats in sorted(book["teams"].items()):
         for role in pairing.EDITORS:
             seat = seats[role]
-            lines.append(f"{team} · {role} {seat['name']} · {seat['client']} · owner {seat['owner']}")
+            lines.append(f"{team} · {role} {seat['name']} · {seat['client']} · owner {seat['owner'][:12]}")
     for number, entry in book["entries"].items():
         lines.extend([f"{number} · " + ", ".join(entry["pairs"]), quoted(entry["title"])])
         for page in entry["pages"]:
             raw = d.vault.read(page["digest"])
             text = raw.decode("utf8").replace("\r\n", "\n").expandtabs()
-            lines.extend([f"Frozen page · {page['path']} · SHA-256 {page['digest']}",
-                          quoted("".join(c if c.isprintable() or c == "\n" else ascii(c)[1:-1] for c in text))])
+            lines.append(f"Frozen page · {page['path']} · SHA-256 {page['digest']}")
+            if full:
+                lines.append(quoted("".join(c if c.isprintable() or c == "\n" else ascii(c)[1:-1] for c in text)))
+            references = sorted(set(PAGE.findall(text)) - {p["path"] for p in entry["pages"]})
+            if references:
+                lines.append("Other references, no extra authority · " + ", ".join(references))
+        from .dispatch_history import taken
+        if not full and d.work.value(taken(number))[0]:
+            lines.append("Already reserved or started. Another signature does not repeat completed work.")
     return lines
 
 
@@ -180,13 +198,24 @@ def check_book(d, book):
 
 
 def opening(d, book, who, start, end):
-    return [*describe(d, book), f"Allow {book['origin']['name']} · Claude session {who['id']}",
+    from .dispatch_history import observations, problem
+    old = d.work.value(GRANT)[0]
+    warnings = []
+    if old:
+        rows = observations(d, old)
+        if why := problem(d, old, rows):
+            warnings.append("Previous automation stopped · " + why + " · check show today before signing again")
+        recipients = [s for m in rows if m["live"] and m["expires"] > start for s in m["members"]]
+        pending = sum(s["state"] == "pending" for s in recipients)
+        offered = sum(s["state"] in ("accepted", "offered", "attempting", "unknown") for s in recipients)
+        warnings.append(f"Replacing standing permission ends {pending} pending and {offered} unread notices.")
+    return [*describe(d, book, full=False), *warnings, f"Allow {book['origin']['name']} · Claude session {who['id']}",
             f"From {permission.utc(start)} until {permission.utc(end)}",
             "Start listed work once per entry, close a landed round or ask one seat about current work.",
             "One unconfirmed message per seat · at most 40 messages in 24 hours.",
             "Unknown delivery, changed recipient or 3 consecutive misses after 30 idle minutes stop automatic sending.",
             "No watcher, landing, push, publication, permission or exception to a hold or review.",
-            "Replaces any standing permission and stops its waiting notices. Ordinary chat is separate.",
+            "Ordinary chat approval is separate. The list includes only the pages named above.",
             "Processes sharing the account can impersonate the advisor. Ctrl-C cancels."]
 
 

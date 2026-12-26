@@ -16,7 +16,7 @@ from .dispatch_installation import connect
 from .dispatch_permission import endorse
 from .dispatch_list import NUMBER as LIST
 
-DISPLAY = rf"(?:{groups.NUMBER}|{LIST})"
+DISPLAY = rf"(?:{groups.NUMBER}|{LIST}|today)"
 from .dispatch_routes import offer
 from .pair_dispatch import roster, still_current
 
@@ -48,6 +48,9 @@ def check_sender(d, session, word):
 
 def answer(d, session, command):
     action, word = command
+    if action == "show" and word == "today":
+        from .dispatch_history import today
+        return "\n".join(today(d, itl.agent("claude", session)))
     if action == "close" or (action == "show" and word.startswith("L")):
         from . import dispatch_list as lists, dispatch_permission as permission
         from .pair_dispatch import guards
@@ -136,7 +139,13 @@ def hook():
         elif word:
             result = approve(connect(), record["session_id"], word, record["prompt_id"])
         elif command:
-            result = dict(decision="block", reason=answer(connect(), record["session_id"], command))
+            response = answer(connect(), record["session_id"], command)
+            if command[0] == "close":
+                result = dict(systemMessage=response, hookSpecificOutput=dict(
+                    hookEventName="UserPromptSubmit",
+                    additionalContext=response + " Confirm this in one sentence. Do not schedule any work."))
+            else:
+                result = dict(decision="block", reason=response)
         else:
             return 0
     except Problem as exc:

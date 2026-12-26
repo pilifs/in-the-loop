@@ -1,30 +1,109 @@
 {
   "id": "dispatch-standing",
   "behavior": "Which work did the person allow the actions advisor to schedule?",
-  "paths": ["factory/services/dispatch_list.py", "factory/services/dispatch_permission.py", "factory/services/dispatch_prompt.py"],
-  "blocker": "The journal carries digests. It cannot establish the page bytes, the foreground terminal interaction or the private signature. Check the derived fields with synthetic inputs and rehearse the complete interaction with a disposable signer.",
+  "paths": [
+    "factory/services/dispatch_list.py",
+    "factory/services/dispatch_permission.py",
+    "factory/services/dispatch_prompt.py",
+    "factory/rules/standing.py",
+    "factory/services/dispatch_history.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/commands/dispatch.py"
+  ],
   "claims": [
     {
       "strategy": "deterministic test",
       "claim": "The dispatcher rejects an ordinary grant, altered list, longer lifetime or broader quota.",
-      "tests": ["factory/test_dispatch_standing.py::WorkList.test_grant_needs_the_signed_list_and_limits"],
+      "tests": [
+        "factory/test_dispatch_standing.py::WorkList.test_grant_needs_the_signed_list_and_limits"
+      ],
       "reason": "Vary one field at a time around an independently constructed permission. The verifier stands in for the terminal signature.",
       "alternative": "factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy"
     },
     {
       "strategy": "deterministic test",
       "claim": "The exact close prompt cannot expand into approval or opening a grant.",
-      "tests": ["factory/test_dispatch_standing.py::WorkList.test_only_close_accepts_a_plain_prompt"],
+      "tests": [
+        "factory/test_dispatch_standing.py::WorkList.test_only_close_accepts_a_plain_prompt"
+      ],
       "reason": "Check an exact string and adjacent invalid forms. A single prompt record cannot establish the language boundary.",
       "alternative": "factory/test_dispatch_groups.py::Selectors.test_only_the_attended_typed_command_can_reach_the_approval_path"
     },
     {
       "strategy": "real boundary",
       "claim": "The displayed bytes remain frozen and a changed work page cannot be scheduled.",
-      "tests": ["factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy"],
+      "tests": [
+        "factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy"
+      ],
       "reason": "A digest alone cannot show which bytes are opened when the original file changes.",
       "alternative": "factory/test_dispatch_standing.py::WorkList.test_grant_needs_the_signed_list_and_limits",
       "shrink": "Use one temporary page, change it after saving and compare display and eligibility."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Pause the thirty-minute clock during work, including in a long Codex turn.",
+      "tests": [
+        "replay:standing:made-up/busy"
+      ],
+      "rule": "factory/rules/standing.py::idle_seconds",
+      "origin": "synthetic",
+      "expected": "The clock at each poll is absent from the journal. The first stop lasts 600 seconds. After a second busy interval it takes another 1,200 seconds at a stop to reach the third miss."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the signed pair, entry and pages become a start.",
+      "reason": "Enumerate changes to each input and check exact page membership. The clock replay has no signed audience.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_work_comes_from_signed_entry"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A status question can address only one seat with no additional page.",
+      "reason": "A saved permission omits rejected text. Check single questions and adjacent invalid forms separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_question_is_for_one_seat_and_carries_no_instruction"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A confirmed message interrupts three misses and an unknown delivery stops the next send.",
+      "reason": "The clock replay covers consecutive overdue messages only.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_confirmation_breaks_the_streak_and_unknown_stops_now"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reopening never resets the day limit or allows a second unconfirmed message for the same seat.",
+      "reason": "Check both sides of the 24 hour boundary with a full window. This assumes delivery evidence can be recovered.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_limits_across_lists_and_after_a_restart"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unknown outcome persists by digest even after a later acknowledgment.",
+      "reason": "A decision replay assumes the journal can accept the stop marker. Check its exact encoding and subsequent projection.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_durable_stop_is_a_digest_and_survives_the_receipt"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only matching handoff and review revisions allow a close.",
+      "reason": "The history replay has no pair evidence. Compare matching evidence with a later revision and check Git separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_close_needs_a_current_matching_review"
+      ],
+      "alternative": "replay:standing:made-up/busy"
     }
   ]
 }

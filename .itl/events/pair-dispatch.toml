@@ -44,3 +44,10 @@ version = 1
 role = "decision"
 says = "One numbered selection under the operator's session-limited message permission"
 facts = { draft = "event", manifest = "digest", proof = "digest", channel = ["terminal", "rehearsal"] }
+
+[DispatchStandingApproval]
+version = 1
+role = "decision"
+says = "An actions session scheduled one bounded message under a signed work list"
+facts = { draft = "event", manifest = "digest", proof = "digest", channel = ["terminal", "rehearsal"], grant = "digest" }
+keys = { grant = "grant" }

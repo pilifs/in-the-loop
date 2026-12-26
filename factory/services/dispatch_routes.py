@@ -56,7 +56,7 @@ def offer(desk, batch, submit=None, *, advisor=None):
                     return submit(queue_argv(ticket.caller, notice))
                 desk.queue(delivery, send)
             elif row["route"] == "paste":
-                if ticket.revisions and advisor is None:
+                if (ticket.revisions or "standing" in ticket.document) and advisor is None:
                     continue  # Only the author's background wait displays a delayed paste.
                 notice = desk.begin(delivery, "paste")
                 if notice:

@@ -199,11 +199,15 @@ def endorse(d, raw, session, request):
     grant = limited(d, decode(payload))
     who, _ = current(d, ref, grant)
     require(who["id"] == session, "wrong Claude session")
+    return payload, sign_selection(d, grant, ChatKey, payload)
+
+
+def sign_selection(d, grant, verifier, payload):
     signer = d.vault.folder / rules.label(grant["signer"])
-    result = subprocess.run([KEYGEN, "-Y", "sign", "-n", ChatKey(grant["public"], True).namespace, "-f", str(signer)],
+    result = subprocess.run([KEYGEN, "-Y", "sign", "-n", verifier(grant["public"], True).namespace, "-f", str(signer)],
                             env={"LC_ALL": "C"}, input=payload, capture_output=True, timeout=5)
     require(result.returncode == 0, CLOSED)
-    return payload, result.stdout
+    return result.stdout
 
 
 def verify(d, raw, signature):
