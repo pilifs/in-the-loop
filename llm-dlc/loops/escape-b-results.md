@@ -16,7 +16,8 @@ The pattern is now the function `declared`, which the inventory check and a new 
 | `26a3d5be5da4`, the correction | found | all found | none found |
 | this round | found | all found | none found |
 
-The look-alikes are a longer name at either end, a comment, a call and an import.
+The look-alikes are a longer name at either end, a comment, an indented call and an import. The Rust forms are `pub(crate)`, `pub(super)` and
+`pub(in crate::...)`. A plain `pub fn` isn't among them, and the inventory lists none.
 [The record](../regressions/esc-73221f6cd91d47faa80456236431a888.json) stays `pre-existing` and has its guard and fix now.
 No second record was needed.
 
@@ -35,7 +36,8 @@ in a temporary folder under the limits of `experiment.py`. It took about 0.1 s e
 | `e464817dca27`, the fix | 143 | yes | passes |
 | `224688f36c1a` | 143 | yes | passes |
 
-The registered test itself takes over 0.2 s, so it waits for the slower tests.
+This compares the program alone. The registered test itself takes over 0.2 s and didn't run. The record keeps that as a gap, which the
+user's next integrated run closes.
 
 ## Two guards that the selection didn't reach
 
@@ -59,3 +61,10 @@ imports a name that the repository has too. That is too much noise for one real 
 In a temporary copy the test still passed after the transcript's half of `821bcc8c6522` was undone, and failed after the reader's half was undone. It never
 loads the transcript module. So the selection stays as it is. No quick test covers the transcript's half. That guard belongs to the
 owner of the offline clients, who has the evidence.
+
+## An engine test that sometimes fails
+
+`report::a_report_detaches_an_already_unlocked_reader_before_rendering` in [`report.rs`](../../engine/cli/src/report.rs) failed on the first try in quick run
+`efdc510588e444929fe1d4533a8259d5` and passed when repeated. Its own lock was refused with `WouldBlock`. Nothing in this round touches the engine.
+Of 342 recorded runs of this test on this machine, 4 failed, between 24 and 26 December. The cause isn't known.
+[The record](../regressions/esc-f082243f5514459bb2f5136c7f54defc.json) says what to check next. Nothing was changed.

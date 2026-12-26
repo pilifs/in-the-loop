@@ -1,0 +1,23 @@
+{
+  "id": "esc-f082243f5514459bb2f5136c7f54defc",
+  "date": "2026-12-26",
+  "classification": "suspected flake",
+  "stage": "automated checks",
+  "component": "itl report test",
+  "paths": [
+    "engine/cli/src/report.rs"
+  ],
+  "symbols": [
+    "engine/cli/src/main.rs::report::a_report_detaches_an_already_unlocked_reader_before_rendering"
+  ],
+  "head": "70a2513fd366a6294dc9e94523a0f45dd560f830",
+  "originalRun": "unknown",
+  "detectingRun": "efdc510588e444929fe1d4533a8259d5",
+  "symptom": "The test's own writer lock is refused with WouldBlock, although the reader should already have let go. It passes when repeated.",
+  "expected": "The writer gets the lock as soon as the reader has been opened.",
+  "evidence": "llm-dlc/loops/escape-b-results.md#an-engine-test-that-sometimes-fails",
+  "cause": "unknown",
+  "owner": "itl engine maintainers",
+  "next": "Check whether a process started by a parallel test briefly holds a copy of the reader's lock, before changing the test or the reader.",
+  "settledBy": "The cause is shown in a small case, and the test passes 1,000 times beside the tests that start processes."
+}
