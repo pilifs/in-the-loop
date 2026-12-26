@@ -98,10 +98,16 @@ and runs the match with the home that it finds there.
 | `28020cf491b1`, 15 December, the fix | The runner's | The release matches |
 | Today | The runner's | The release matches |
 
-The first row is exactly the code of the failed jobs. Their results hold its digest, `1cc34a2bf9ee`. An ordinary task and a row
-for another case still get an empty home, and a home that the job names changes nothing.
+An ordinary task and a row for another case still get an empty home, and a home that the job names changes nothing.
 
-The two earlier tests last took 0.5 and 1 s. The quick run leaves them out, so they did not run in this round.
+**Which code failed.** The results of all eight jobs name the commit of the runner's checkout, `176a09160042`, and the digest of
+its code, `1cc34a2bf9ee`. The [record](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) takes that commit as its head.
+The finding names the line about half an hour later, `2d2ec22de2be`. Its runner code has the same digest, so the first row holds
+for both commits. The digest alone would fit any commit with that code.
+
+**What this test leaves to others.** It only notes which file the match declares first to the storage volume, on a stand-in.
+Whether the volume refuses a foreign file is for `WhatThePinJobFinds.test_released_enforces_declared_read_when_storage_volume_is_active`
+to show. That test and the one for the rule last took 1 and 0.5 s. The quick run leaves them out, so they did not run in this round.
 
 ## Which operation is admitted
 
