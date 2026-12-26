@@ -62,9 +62,48 @@ In a temporary copy the test still passed after the transcript's half of `821bcc
 loads the transcript module. So the selection stays as it is. No quick test covers the transcript's half. That guard belongs to the
 owner of the offline clients, who has the evidence.
 
+## The run names the guards it leaves out
+
+`test_costs.py run --changed` compares the guards of the related records with its own plan and then with its receipt. It prints a line for
+each guard that isn't shown as passed, and keeps all of them as `guardSelection`. The [guide](../../lib/README.md#tests) lists the words.
+The [receipt check](../../lib/tools/guard_evidence.py) behind `factory test guards` decides on the results, so both say the same about a run. The slow
+policy and the meaning of a pass are unchanged. If the comparison fails, the run says so and goes on.
+
+For each of the 30 production files that an escape's record names, changed alone, as in the assessment of 26 December:
+
+| Of 55 pairs of file and guard | Assessment | Now |
+|---|---|---|
+| Would run | 32 | 32 |
+| Left out by the time filter | 21 | 22 |
+| Test file not reached | 2 | 1, the OpenCode transcript |
+
+| Time on this machine, cache filled | Median | Most |
+|---|---|---|
+| Choosing the tests, before | 1,608 ms | 2,176 ms |
+| Choosing the tests, now | 1,533 ms | 1,956 ms |
+| Comparing the guards | 15 ms | 104 ms |
+
+All 30 files at once name 33 guards, which takes 205 ms. The comparison reads the small records and the sources of their guards. It doesn't scan the
+repository or start a test.
+
+**One price.** The runner now uses `guard_evidence.py`, so a change to that file reaches 245 test files instead of 5. That is as many as for
+`guard_links.py` and the runner itself. No other file of the 30 reaches more tests, except the simulator above.
+
+The tests break the comparison in eight places in a temporary copy, among them an ignored time filter, an ignored tier and a missing result that counts as a
+pass. Each was noticed.
+
 ## An engine test that sometimes fails
 
 `report::a_report_detaches_an_already_unlocked_reader_before_rendering` in [`report.rs`](../../engine/cli/src/report.rs) failed on the first try in quick run
 `efdc510588e444929fe1d4533a8259d5` and passed when repeated. Its own lock was refused with `WouldBlock`. Nothing in this round touches the engine.
 Of 342 recorded runs of this test on this machine, 4 failed, between 24 and 26 December. The cause isn't known.
 [The record](../regressions/esc-f082243f5514459bb2f5136c7f54defc.json) says what to check next. Nothing was changed.
+
+## What stays open
+
+| What | Why it waits | Owner | Next check |
+|---|---|---|---|
+| Two observations of VF-138, a test that failed because of the terminal colours of Python 3.14, and one that failed with an old local binary | The assignment keeps cases of the environment for a later slice. No record was added, so nothing is counted twice. | LAB, once the user assigns the slice | For the colours, start with and without colour on a controlled stream, then the intended write failure. For the binary, first decide how an unknown, absent or stale build is reported. |
+| [The Appendable test](../regressions/esc-7c97847ac4bc405a991e08d6990f386a.json) | Its comparison covers the choice of the JDK only, with stand-ins. That is no proof for the whole test, so its guard stays unproven. The record already said so and wasn't changed. | Integrated test operator | The user's next integrated run |
+| The power cut guard | Over 0.2 s | Integrated test operator | The same run |
+| A guard for the OpenCode transcript | No quick test covers that half | Offline client maintainers, part H | One small case in the offline transcript tests |

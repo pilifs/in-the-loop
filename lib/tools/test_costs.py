@@ -1648,6 +1648,26 @@ def python_results(runs, journal, retry, python_jobs, root, known, brief=False):
     return sorted(failed, key=order.index), sorted(flaky, key=order.index), suites
 
 
+def linked_guards(root, *change):
+    """Compare the guards of earlier defects with a run that is about to start (guard_evidence.planned, CHANGE as there). The answer
+    gives their rows, for a finished run with its results."""
+    try:
+        import guard_evidence
+
+        plan = guard_evidence.planned(root, *change)
+    except Exception as problem:  # it is advice: without it the run says so and goes on
+        print(f"guards of earlier defects: not compared, {type(problem).__name__}: {problem}")
+        return lambda run=None: None
+    return lambda run=None: guard_evidence.selection(root, plan, run)
+
+
+def show_guards(rows):
+    if rows:
+        import guard_evidence
+
+        print(*guard_evidence.told(rows), sep="\n")
+
+
 def run_tier(
     tier,
     path=INVENTORY,
@@ -1688,13 +1708,18 @@ def run_tier(
     replay_selected = here and tier == "default" and only != "rust" and not tests and not files
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     known = quick_tests.times() if here else {}
+    reached = runs
     if tier == "default" and part and not slow:
         runs, left = quick_tests.only(runs, doc, changed or (), parents, Path(root), known)
         if left:
             print(f"  {left} tests that take over {quick_tests.LIMIT} s are left {'out' if files else 'for --slow'}")
+    # The replays run beside the tests, or for a change of theirs alone.
+    guards = linked_guards(Path(root).resolve(), changed, doc, reached, runs, replay_selected and bool(runs or replay_only)) if changed else None
     if part:
         if not runs and not replay_only:
-            if not dry_run:
+            if dry_run:
+                show_guards(guards and guards())
+            else:
                 import default_run
 
                 identity = default_run.tree_of("@", root)
@@ -1702,9 +1727,10 @@ def run_tier(
                     root, changed_scope, [], identity[0] if identity else None, {}, lock_wait, workload=workload
                 )
                 empty.doc["selectionSeconds"] = empty.begin - selection_start
-                empty.finish([], [], [])
+                empty.finish([], [], [], guards)
                 if evidence is not None:
                     evidence.update(empty.doc)
+                show_guards(empty.doc.get("guardSelection"))
             print(f"{tier} tier: nothing to run " + ("in these files" if files else "for what changed"))
             return 0
     if tier in ("proof", "timing") and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
@@ -1714,6 +1740,7 @@ def run_tier(
             print(_shown(argv, env))
         if replay_selected:
             print("python3 lib/tools/replay.py run" + (" --history" if slow or changed is None else ""))
+        show_guards(guards and guards())
         return 0
     # A folder of this run's own for what the tools keep (tests_own), gone with the run: a state folder left by an
     # earlier run could hold a journal of an operation its test never finished, for the next one to recover.
@@ -1797,9 +1824,10 @@ def run_tier(
         end = default_run.tree_of("@", root)
         journal.doc["endTree"] = end[0] if end else None
         journal.doc["treeVerified"] = bool(end and default_run.covers(identity[0],end[0],root))
-    journal.finish(sorted(suites, key=lambda r: r["target"]), failed, flaky)
+    journal.finish(sorted(suites, key=lambda r: r["target"]), failed, flaky, guards)
     if evidence is not None:
         evidence.update(journal.doc)
+    show_guards(journal.doc.get("guardSelection"))
     line = (
         f"{tier} tier: {len(runs) - len(failed)} of {len(runs)} passed"
         + (f"; failed: {', '.join(failed)}" if failed else "")

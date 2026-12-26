@@ -126,12 +126,13 @@ def _outcome(row, cases, link):
             or not isinstance(plan, list) or Counter(plan) != Counter(c["name"] for c in row["cases"])
             or any(row.get(k) != n for k, n in run_evidence.counts(row["cases"]).items())):
         return "incomplete"
-    profile = "TEST_COST" if link["kind"] == "python" else "JVMCONTRACT_TEST_TIER"
+    return "matched" if _in_tier(link, row.get("profile") or {}) else "left out"
+
+
+def _in_tier(link, profile):
+    """Whether a run with the settings PROFILE runs the guard's tier."""
     tier = "tool" if link["pending"] else link["tier"]
-    allowed = ("unit", "tool") if tier == "unit" else (tier,)
-    if (row.get("profile") or {}).get(profile) not in allowed:
-        return "left out"
-    return "matched"
+    return profile.get("TEST_COST" if link["kind"] == "python" else "JVMCONTRACT_TEST_TIER") in (("unit", "tool") if tier == "unit" else (tier,))
 
 
 def assess(folder, doc, link, tree, root):
@@ -148,6 +149,49 @@ def assess(folder, doc, link, tree, root):
         return _case(doc, link) if link["kind"] == "replay" else _attempt(folder, doc, link)
     except (KeyError, TypeError, ValueError, AttributeError, OSError):
         return "unavailable"
+
+
+def planned(root, changed, inventory, reached, runs, replays):
+    """The guards that the records of the CHANGED files name, each with what a run is going to do with it: "planned", or why it is left
+    out. REACHED are the test targets that the change reaches, RUNS those that the quick filter keeps (test_costs.tier_runs), and
+    REPLAYS says whether the saved cases are asked. Reads the records and the sources of their guards, and starts nothing."""
+    rows = escapes.lookup(root, files=changed)
+    links, _ = guard_links.inspect(root, rows, inventory=inventory, scope={r["id"] for r in rows})
+    commands = {label: (argv, env) for label, argv, env, _ in reached}
+    left = {label: env.get("ITL_TESTS_LEFT_OUT", "").split("\n") for label, _, env, _ in runs}
+
+    def fate(link):
+        target, _, name = link["selector"].partition("::")
+        if link["kind"] == "replay":
+            return "planned" if replays else "file not reached"
+        # A Cargo workspace is one target here. Its --test names say which files it takes.
+        label = target if link["kind"] == "python" else "cargo test (engine)" if target.startswith("engine/") else "cargo test"
+        argv, env = commands.get(label, ((), {}))
+        only = [argv[i + 1] for i, word in enumerate(argv) if word == "--test"]
+        if not argv or only and Path(target).stem not in only:
+            return "file not reached"
+        if not _in_tier(link, env):
+            return "other tier"
+        return "planned" if label in left and name not in left[label] else "time filter"
+
+    return [(link, fate(link)) for link in links]
+
+
+def selection(root, plan, run=None):
+    """PLAN as rows for a reader. With RUN, a finished one, a planned guard has its result there. The same rules as in `verify` decide."""
+    def result(link):
+        found = assess(run.folder, run.doc, link, run.doc["tree"], root)
+        return "unavailable" if found == "left out" else found  # it was planned, and the receipt doesn't have it
+
+    return [dict(escape=link["escape"], selector=link["selector"], status=result(link) if run and status == "planned" else status)
+            for link, status in plan]
+
+
+def told(rows):
+    """ROWS in lines: how many of each status, and every guard that isn't shown as run and passed."""
+    by = Counter(r["status"] for r in rows)
+    return [f"guards of earlier defects here: {', '.join(f'{n} {status}' for status, n in by.items())}",
+            *(f"  {r['status']}: {r['selector']}  ({r['escape']})" for r in rows if r["status"] not in ("matched", "planned"))]
 
 
 def verify(root, run, *, escape=None, guard=(), rev=None):

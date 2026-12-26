@@ -209,7 +209,8 @@ class Run:
             self.doc.pop("replayEvidence", None)
             self.doc["replaySummary"] = dict(complete=False, history="unknown", counts={})
 
-    def finish(self, suites, failed, flaky):
+    def finish(self, suites, failed, flaky, guards=None):
+        """Close the record and print its summary. GUARDS reads the finished record and says what became of each linked guard, or None."""
         for result in suites:
             if result["state"] != "clean-pass":
                 attempts = [r for r in self.rows if not r["build"] and r["target"] == result["target"]]
@@ -261,6 +262,8 @@ class Run:
             }
             for r in self.rows
         ]
+        if guards and (rows := guards(self)) is not None:
+            self.doc["guardSelection"] = rows
         issues = [
             r
             for r in self.rows
@@ -297,8 +300,7 @@ class Run:
             },
             suites=[s for s in suites if s["state"] != "clean-pass"],
         )
-        if "replaySummary" in self.doc:
-            summary["replaySummary"] = self.doc["replaySummary"]
+        summary.update({key: self.doc[key] for key in ("replaySummary", "guardSelection") if key in self.doc})
         print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
         if self.uses and any(self.folder.glob("*/uses")):
             learn_later(self.folder)

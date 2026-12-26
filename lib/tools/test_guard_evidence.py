@@ -1,9 +1,12 @@
 """Verify made-up run receipts. No lookup can start a test, a job or a history scan."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -145,6 +148,96 @@ class Guards(unittest.TestCase):
                 self.write("lib/tests/costs.json", dict(python=[test], rust=[]))
                 self.attempt(profile={"TEST_COST": profile})
                 self.assertEqual(self.query().data["guards"][0]["execution"], expected)
+
+    def fate(self, *, tier="unit", pending=None, reached=True, left=(), started=True, replays=True, changed="lib/read.py", run=None):
+        """The status of the two linked guards for a change to lib/read.py, and with RUN their results."""
+        inventory = dict(python=[dict(file=self.path, name=self.name, tier=tier, retier=pending)], rust=[])
+        file = (self.path, ["python3"], {"TEST_COST": "tool"}, self.root)
+        kept = (*file[:2], {**file[2], "ITL_TESTS_LEFT_OUT": "\n".join(left)}, self.root)
+        plan = evidence.planned(self.root, [changed], inventory, [file] if reached else [], [kept] if started else [], replays)
+        rows = evidence.selection(self.root, plan, run)
+        self.assertTrue(all(row["escape"] == self.key and set(map(type, row.values())) == {str} for row in rows))
+        return [row["status"] for row in rows]
+
+    def test_a_guard_that_a_run_leaves_out_has_a_reason_of_its_own(self):
+        out = "file not reached"
+        for facts, test, saved in ((dict(), "planned", "planned"), (dict(reached=False, started=False), out, "planned"), (dict(replays=False), "planned", out),
+                                   (dict(left=[self.name]), "time filter", "planned"), (dict(left=["Example.other"]), "planned", "planned"),
+                                   (dict(started=False), "time filter", "planned"),  # the file has no quick test at all
+                                   (dict(tier="proof"), "other tier", "planned"), (dict(tier="proof", pending="pending"), "planned", "planned"),
+                                   (dict(tier="timing", left=[self.name]), "other tier", "planned")):
+            with self.subTest(facts):
+                self.assertEqual(self.fate(**facts), [test, saved])
+        self.assertEqual(self.fate(changed="lib/another.py"), [])
+        # A guard line above the test starts nothing. The guard is related to the change, and still has not run.
+        self.assertEqual(self.fate(changed=self.path, left=[self.name])[0], "time filter")
+
+    def test_a_planned_guard_has_the_result_that_the_receipt_proves_and_no_better_one(self):
+        run = SimpleNamespace(folder=self.folder, doc=self.doc)
+        self.assertEqual(self.fate(run=run), ["matched", "matched"])
+        self.assertEqual(self.fate(run=run, left=[self.name]), ["time filter", "matched"])  # an attempt of the same name proves nothing here
+        failed = dict(exit=1, failed=1, cases=[dict(name=self.exact, status="failed")])
+        for change, test in ((failed, "mismatch"), (dict(profile={"TEST_COST": "proof"}), "unavailable"), (dict(complete=False), "incomplete"),
+                             (dict(cases=[]), "unavailable"), (dict(run="another"), "unavailable")):
+            self.attempt(**change)
+            with self.subTest(change):
+                self.assertEqual(self.fate(run=run), [test, "matched"])
+        self.attempt(**failed)
+        self.attempt(2)
+        self.assertEqual(self.fate(run=run)[0], "retry-only")
+        self.doc["attempts"] = []
+        self.assertEqual(self.fate(run=run)[0], "unavailable")
+        self.doc["treeVerified"] = False
+        self.assertEqual(self.fate(run=run), ["incomplete"] * 2)
+
+    def test_a_rust_guard_needs_its_workspace_and_its_test_binary(self):
+        text = f"// guards: {self.key}\n#[test]\nfn reads() {{}}\n"
+        for file, target, commands, expected in (
+            ("lib/tests/read.rs", "lib/tests/read.rs", {"cargo test": ["--test", "read"]}, "planned"),
+            ("lib/tests/read.rs", "lib/tests/read.rs", {"cargo test": []}, "planned"),
+            ("lib/tests/read.rs", "lib/tests/read.rs", {"cargo test": ["--test", "tiers"]}, "file not reached"),
+            ("lib/tests/read.rs", "lib/tests/read.rs", {"cargo test (engine)": []}, "file not reached"),
+            ("engine/cli/tests/read.rs", "engine/cli/tests/read.rs", {"cargo test (engine)": []}, "planned"),
+        ):
+            with self.subTest(target, commands=commands):
+                (self.root / file).parent.mkdir(parents=True, exist_ok=True)
+                (self.root / file).write_text(text)
+                self.write(f"llm-dlc/regressions/{self.key}.json", dict(id=self.key, stage="review", symptom="refused", paths=["lib/read.rs"],
+                           evidence="case.md", next="check", guards=[dict(selector=target + "::reads")]))
+                runs = [(label, ["cargo", "test", *words], {"JVMCONTRACT_TEST_TIER": "tool"}, self.root) for label, words in commands.items()]
+                for tier, status in (("tool", expected), ("proof", "other tier" if expected == "planned" else expected)):
+                    inventory = dict(python=[], rust=[dict(file=file, name="reads", tier=tier)])
+                    plan = evidence.planned(self.root, ["lib/read.rs"], inventory, runs, runs, True)
+                    self.assertEqual([status for _, status in plan], [status])
+
+    def test_the_quick_run_names_the_guards_it_left_out_and_never_fails_for_it(self):
+        import test_costs as tc
+        self.enterContext(patch.multiple(tc, ROOT=self.root, changed_selection=lambda *_: (None, {self.path: "it changed"})))
+        self.enterContext(patch.object(tc.quick_tests, "times", return_value={self.path: {self.name: [3.0] * 3}}))
+        self.enterContext(patch.object(tc.subprocess, "Popen", side_effect=AssertionError("asked the saved cases")))
+        inventory = self.root / "lib/tests/costs.json"
+
+        def quick(**options):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(tc.run_tier("default", inventory, self.root, changed=["lib/read.py"], evidence=(doc := {}), **options), 0)
+            return out.getvalue(), doc
+
+        rows = [dict(escape=self.key, selector=self.selector, status="time filter"),
+                dict(escape=self.key, selector="replays/demo/case.json", status="file not reached")]
+        said, doc = quick()
+        self.assertEqual(doc["guardSelection"], rows)
+        line = next(line for line in said.splitlines() if line.startswith("ITL test evidence "))
+        self.assertEqual(json.loads(line.partition("evidence ")[2])["guardSelection"], rows)
+        self.assertEqual(json.loads((self.folder.parent / doc["id"] / "run.json").read_text())["guardSelection"], rows)
+        self.assertIn(f"  time filter: {self.selector}  ({self.key})\n", said)
+        self.assertTrue(said.endswith("nothing to run for what changed\n"), said)
+        self.assertIn(f"  time filter: {self.selector}  ({self.key})\n", quick(dry_run=True)[0])
+        with patch.object(evidence.escapes, "lookup", side_effect=ValueError("a damaged record")):
+            said, doc = quick()
+        self.assertIn("not compared, ValueError: a damaged record", said)
+        self.assertNotIn("guardSelection", doc)
+        with patch.object(evidence.escapes, "lookup", return_value=[]):
+            self.assertEqual(quick()[1]["guardSelection"], [])
 
     def test_unrelated_rows_cannot_hide_or_invalidate_the_selected_inventory(self):
         self.write("llm-dlc/regressions/esc-" + "9"*32 + ".json", dict(
