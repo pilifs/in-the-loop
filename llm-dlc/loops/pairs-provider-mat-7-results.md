@@ -52,8 +52,15 @@ left none. The old witness bytes survived each stop. Only the exclusive store wr
 uses the reserved name. Generic temporary files from earlier versions
 cannot be safely attributed and are left alone.
 
-That revision checked mode, links and contents of the leftover before it discarded it. In
-review a leftover with mode 644, as after a plain copy, or with 64 zero bytes, as a power
-cut can leave, refused every later publication, and the page stayed unavailable. The
-writer now discards whatever lies at the reserved name without reading it. The guard covers
-both cases, partial retirement, links and an unrelated file, which stays untouched.
+## A damaged staging file
+
+The first fix checked mode, links and contents before discarding the leftover. In review
+an ordinary copy with mode 0644, 64 zero bytes, unrecognized text or a link at that name
+each blocked three successive publication attempts. The [recovery guard](../regressions/esc-891ae29607bc471dbc0f4b6f18b43c20.json)
+failed on the handoff `b34ea5db4ec2a76a03b39653562903844564260b` at the first zero-filled file.
+The same guard passed on `2697e0a182f0b79495c34173b56635b021377c4d`.
+
+The writer now unlinks only the reserved staging name, without reading it. It creates
+a new private file exclusively and replaces the witness only after the write and file
+sync. A link at the staging name is discarded without affecting its target. The guard
+checks that the published board and the separate file both survive recovery.

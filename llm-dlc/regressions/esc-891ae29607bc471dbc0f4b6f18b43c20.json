@@ -1,0 +1,38 @@
+{
+  "id": "esc-891ae29607bc471dbc0f4b6f18b43c20",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory pairs publication",
+  "paths": ["factory/operational/pairs_policy.py", "factory/operational/pairs.py"],
+  "head": "e1c4b24e78b9cb6163c5a1a0dd3ddb72aa5504b5",
+  "submitted": "b34ea5db4ec2a76a03b39653562903844564260b",
+  "firstFailure": "e1c4b24e78b9cb6163c5a1a0dd3ddb72aa5504b5",
+  "fix": "2697e0a182f0b79495c34173b56635b021377c4d",
+  "originalRun": "mat-7",
+  "detectingRun": "mat-7",
+  "symptom": "A zero-filled file or a copy with a different mode at the reserved witness staging name blocked all three later updates. Recovery required manual removal.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-7-results.md#a-damaged-staging-file",
+  "strategy": "pairs-restart",
+  "expected": "The exclusive writer can replace an interrupted staging file without relying on any bytes left in it.",
+  "invariant": "Only the installed witness has authority. Discarded staging data must not prevent future publications.",
+  "cause": "Cleanup validated the mode and contents of the unfinished write before removing it. An interrupted file may contain arbitrary bytes.",
+  "miss": "weak assertion",
+  "whyMissed": "The original control expected refusal on unrecognized contents. It did not require the next publication to succeed.",
+  "lesson": "Check safe recovery and preservation of unrelated files in the same test.",
+  "owner": "Factory pairs provider",
+  "next": "Keep exclusive creation and unlink only the reserved entry under the store writer lock.",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
+      "strategy": "unit",
+      "claim": "A fresh publication succeeds after the staging file is replaced with zeros, a copy or a link.",
+      "control": "The unrelated target keeps its bytes and the installed witness is private.",
+      "reason": "Real directory entries in an isolated store expose both a stuck writer and an accidental write through a link.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-provider-mat-7-results.md#a-damaged-staging-file"
+      }
+    }
+  ]
+}

@@ -102,7 +102,7 @@ class Publication(unittest.TestCase):
         pairs.failed(self.db, self.cfg)
         self.assertFalse(pairs.witness(self.cfg).exists())
 
-    # guards: esc-49d1b8e54f1044bf81d1cc9809e574c0
+    # guards: esc-49d1b8e54f1044bf81d1cc9809e574c0 esc-891ae29607bc471dbc0f4b6f18b43c20
     def test_the_next_publication_reclaims_only_its_interrupted_witness(self):
         self.publish(example("06-empty"))
         old = self.read()

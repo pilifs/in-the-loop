@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T19:28:41.393Z",
-  "duration_seconds": 254265,
+  "ended": "2026-12-26T19:36:10.646Z",
+  "duration_seconds": 254714,
   "stats": {
     "turns": 48,
-    "api_calls": 3231,
-    "tool_calls": 5593,
-    "tool_errors": 82,
+    "api_calls": 3259,
+    "tool_calls": 5652,
+    "tool_errors": 83,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4924153,
-      "output_tokens": 1005861,
-      "cache_read_input_tokens": 850311070,
+      "input_tokens": 4940343,
+      "output_tokens": 1011379,
+      "cache_read_input_tokens": 855113935,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2793,
-    "Bash": 2390,
-    "apply_patch": 198,
+    "exec": 2821,
+    "Bash": 2418,
+    "apply_patch": 201,
     "followup_task": 87,
     "send_message": 71,
     "spawn_agent": 32,
@@ -124,6 +124,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-6fda19d16b7d46c79d1c02404924b977.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-891ae29607bc471dbc0f4b6f18b43c20.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
@@ -312,24 +313,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T19:28:41.393Z",
+      "ended": "2026-12-26T19:36:10.646Z",
       "turns": 1,
-      "api_calls": 149,
+      "api_calls": 177,
       "usage": {
-        "input_tokens": 169105,
-        "output_tokens": 34016,
-        "cache_read_input_tokens": 15023816,
+        "input_tokens": 185295,
+        "output_tokens": 39534,
+        "cache_read_input_tokens": 19826681,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 162903
+      "peak_context_tokens": 178754
     }
   ],
   "log": {
-    "sha256": "525d1f85a81a4b458bebbe45b0985fad2e02646b30be7faf70a69d7e776c25e0",
-    "bytes": 32480937,
-    "lines": 25756,
+    "sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859",
+    "bytes": 32645256,
+    "lines": 25975,
     "gzip_bytes": null,
-    "cutId": "88be65cf9207386444967b4b9082e6703befb2ba09018ebe1050cec7fbbb681e",
+    "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1030,6 +1031,14 @@
       "summary": "Record the witness repair and the one-second report trial",
       "body": "The final cold read resumed three times during a report every second and returned its first complete answer after 22.805 seconds. No fragments were available during recovery and the final journal pin matched. Link the interrupted witness record to its repair and keep the synthetic measurements with the original comparison.\n\nThe quick series passed 232 targets and 214 replays. The timing filter omitted the prior restart guard. No slow tests ran.",
       "log_sha256": "525d1f85a81a4b458bebbe45b0985fad2e02646b30be7faf70a69d7e776c25e0"
+    },
+    {
+      "change_id": "zpykoqkxvtoovuwwpxusxnppqpypvvtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record recovery from a damaged pairs witness staging file",
+      "body": "After handoff, the reviewer found that a damaged staging file kept later updates from publishing. The expanded test failed on the first zero-filled file and passed with the reviewer’s repair. Link the same check to both the original leftover and this recovery fault.\n\nThe quick series passed 232 targets and 214 replays. Three sudden stops on the combined reader left at most one unfinished file. A successful publication reclaimed it.",
+      "log_sha256": "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859"
     }
   ],
   "logs": {
@@ -1687,6 +1696,15 @@
       "lines": 25756,
       "gzip_bytes": null,
       "cutId": "88be65cf9207386444967b4b9082e6703befb2ba09018ebe1050cec7fbbb681e",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "b96d8f24db04bb16f31d1e4da66d6bf56af058d05a4a0593dd0eb076d0385859": {
+      "url": null,
+      "bytes": 32645256,
+      "lines": 25975,
+      "gzip_bytes": null,
+      "cutId": "026b43721c0e55d9cac05c9a3952ecf99429709da9ec20af558f8e6c61f48396",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
