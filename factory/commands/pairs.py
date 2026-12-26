@@ -6,7 +6,7 @@ import time
 from . import dispatch  # noqa: F401  The other commands for interactive Pairs participants.
 from .. import ROOT
 from ..base.problem import Problem
-from ..run import CHANGE, LATER, Answer, Refused, command
+from ..run import CHANGE, LATER, WRONG, Answer, Refused, command
 
 
 def participant(call):
@@ -62,6 +62,42 @@ def board(room, name=None, *, wait=0):
             for action in row["decisions"]:
                 lines.append(f"{action['topic']}  {action['decision']}  {action['advice']}")
     return Answer(lines if rows else [*lines, "No active assignment."], rows)
+
+
+@command("pairs briefing", CHANGE)
+def briefing(operation, fixture):
+    """Maintain or read an isolated briefing rehearsal using invented data only.
+
+    init NAME creates a private fixture. status NAME shows the base revision and cursors.
+    record NAME accepts one advisor batch on stdin. observe NAME accepts one source batch.
+    ingest NAME checks time again. rebuild NAME discards any uncommitted input and
+    replays the committed register into a new epoch.
+    read NAME only reads the last verified publication. Add --json for the exact v1 document.
+    See factory/pair-briefing.md for the closed input formats. No real sources or requests."""
+    import sys
+    from ..services import pair_briefing
+
+    stream = sys.stdin.buffer if operation in ("record", "observe") else None
+    result = pair_briefing.execute(operation, fixture, stream=stream)
+    if result.get("state") == "interrupted":
+        return Answer(["Interrupted write. Repeat the exact input or rebuild to keep only committed entries."],
+                      result, code=LATER)
+    if "code" in result or "state" in result:
+        return Answer(["Pairs briefing · " + (result.get("code") or result["state"])], result,
+                      code=WRONG if result.get("state") == "invalid-input" else LATER)
+    if operation == "read":
+        lines = [f"Pairs briefing · {result['coverage']} · version {result['version']}"]
+        if not result["subjects"]:
+            lines.append("No verified roster.")
+        for subject in result["subjects"]:
+            name = " / ".join(s["name"] for s in subject["seats"]) or subject["type"]
+            why = ", ".join(r["kind"] for r in subject["reasons"])
+            lines.append(f"{name} · {subject['freshness']} · {subject['summary'] or why or 'Not reviewed'}")
+        for item in result["items"]:
+            lines.append(f"{item['area']} · {item['freshness']} · {item['title'] or 'details withheld'}")
+        return Answer(lines, result)
+    return Answer([f"Fixture · revision {result['revision']} · version {result['version']}",
+                   *(f"{source} through {seq}" for source, seq in result["positions"].items())], result)
 
 
 def held(notes):

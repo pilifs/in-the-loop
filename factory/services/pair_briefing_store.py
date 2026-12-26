@@ -112,7 +112,7 @@ def _publish(db, witness, cut, state, view, pending):
     seal = key(cut)
     _require(not pending or _witness(witness) == pending)
     # While SQLite commits, neither the previous nor the new cut is readable.
-    _seal(witness, (pending or "pending:0:" + key(None)) + ":" + seal)
+    _seal(witness, (pending or "pending:0:" + key(None) + ":" + key(None)) + ":" + seal)
     db.commit()
     _seal(witness, seal)
     return _status(cut)
@@ -170,6 +170,16 @@ def _check(view, cut):
              and cut["at"] < view["expiresAtMs"] <= min(MAX, cut["at"] + 60_000))
 
 
+def _interrupted(seal, prior):
+    marker = re.fullmatch(r"pending:([0-9]{1,16}):([a-f0-9]{64}):([a-f0-9]{64})(?::([a-f0-9]{64}))?", seal)
+    _require(marker)
+    if marker[4] == prior:
+        return None  # COMMIT completed. Use the new cut.
+    received, digest = int(marker[1]), marker[2]
+    _require(marker[3] == key([prior, received, digest]))
+    return received, digest
+
+
 def update(name, batch, apply, project, *, rebuild=False, clock=_now):
     """Apply only a new occurrence. An explicit rebuild replays accepted inputs at their original times."""
     cfg, witness = _fixture(name)
@@ -187,13 +197,15 @@ def update(name, batch, apply, project, *, rebuild=False, clock=_now):
         # After COMMIT the new cut can be used even if its final seal failed.
         # Before COMMIT require an exact retry and preserve the original time.
         received = at
-        marker = re.fullmatch(r"pending:([0-9]{1,16}):([a-f0-9]{64})(?::([a-f0-9]{64}))?", observed)
+        digest = key([batch, rebuild])
         if observed != prior:
-            _require(marker)
-            if marker[3] != prior:
-                received = int(marker[1])
-                _require(cut["at"] <= received <= at and marker[2] == key([prior, batch, rebuild, received]))
-        pending = f"pending:{received}:" + key([prior, batch, rebuild, received])
+            interrupted = _interrupted(observed, prior)
+            if interrupted and not (rebuild and batch is None):
+                received, expected = interrupted
+                if expected != digest:
+                    raise database.Error("interrupted")
+                _require(cut["at"] <= received <= at)
+        pending = f"pending:{received}:{digest}:" + key([prior, received, digest])
         state = _resume(db, cut, apply, rebuild)
         if batch is not None:
             cut["revision"] += 1
@@ -207,20 +219,27 @@ def update(name, batch, apply, project, *, rebuild=False, clock=_now):
         _require(cut["version"] <= MAX and cut["revision"] <= MAX)
         view = project(state, cut["scope"], cut["epoch"], cut["version"], at)
         _check(view, cut)
+        if view == WITHHELD and not cut.get("withheld"):
+            cut.update(epoch=uuid.uuid4().hex, version=0)
+        cut["withheld"] = view == WITHHELD
         return _publish(db, witness, cut, state, view, pending)
 
 
-def _snapshot(name, *, clock=None):
+def _snapshot(name, *, clock=None, validate=None):
     cfg, witness = _fixture(name)
     seal = _witness(witness)
     with database.reader(cfg) as db, db:
         db.execute("BEGIN")
         cut = _cursor(db)
-        _require(key(cut) == seal)
+        if key(cut) != seal:
+            _interrupted(seal, key(cut))
+            raise database.Error("interrupted")
         view = _view(db, cut) if clock is not None else None
     if view is not None:
         _check(view, cut)
         if view not in (WITHHELD, UNAVAILABLE):
+            if validate is not None:
+                validate(view, cut["at"])
             now = clock()
             _require(type(now) is int and cut["at"] <= now < view["expiresAtMs"])
     _require(_witness(witness) == seal)
@@ -232,11 +251,11 @@ def status(name):
     return _status(cut)
 
 
-def read(name, *, clock=_now):
+def read(name, *, clock=_now, validate=None):
     """No catch-up, replay or renewal. Recheck time after the snapshot closes."""
     try:
         _require(callable(clock))
-        _, view = _snapshot(name, clock=clock)
+        _, view = _snapshot(name, clock=clock, validate=validate)
         return view
     except (database.Error, ValueError, TypeError, KeyError, RecursionError, OSError):
         return UNAVAILABLE.copy()

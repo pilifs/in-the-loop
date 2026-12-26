@@ -1,0 +1,268 @@
+"""Synthetic source positions, review cuts and disclosure. No live reader or operator input."""
+from copy import deepcopy
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base.refs import encoded
+from factory.contracts.pairs_briefing_v1 import check as contract
+from factory.rules import pair_briefing as rules
+from factory.services import pair_briefing as service
+from factory.services import pair_briefing_store as store
+
+END = 80000
+
+
+def slot(name, *links, sources=None, owner="first"):
+    general = name == "general"
+    seats = [] if general else [dict(role="worker", owner=owner, name=name.capitalize(), window=None),
+                                dict(role="reviewer", owner="second", name="Reed", window=3)]
+    return dict(kind="slot", key=name, ref="roster", until=END, seats=seats, dependsOn=list(links),
+                sources=sources or (["watcher"] if general else ["journal"]))
+
+
+def review(name, state="working"):
+    return dict(kind="review", key=name, ref="private-proof", until=END, state=state, summary="Two tiles are ready.",
+                waitingFor="A date." if state in ("decision", "waiting") else None)
+
+
+def item(name, *owners, kind="recommendation", deps=None):
+    return dict(kind=kind, key=name, ref="evidence", until=END, subjects=list(owners), dependsOn=deps or list(owners),
+                title="Tile samples", body="A smaller sample would help.", gate=None, queueId=None)
+
+
+def record(*changes, base=0, author="advisor"):
+    return dict(op="record", base=base, changes=list(changes), author=author, audience="fixture")
+
+
+def source(source, *events, base=0, after=0):
+    return dict(op="observe", base=base, source=source, after=after,
+                events=[dict(e, seq=after+i) for i, e in enumerate(events, 1)])
+
+
+def event(name, kind="assignment", status="known", *, until=END, owner="first", active=True):
+    d = dict(kind=kind, subject=name, status=status, ref="private-fact", until=until)
+    if kind == "assignment" and status == "known":
+        d["binding"] = dict(worker=owner, reviewer="second", round="first-round" if active else None)
+    if kind in ("report", "advice"):
+        d["role"] = "worker"
+    return d
+
+
+def scenario():
+    return [
+        source("journal", event("amber"), event("blue"), event("lime", active=False)),
+        source("watcher", event("general", "watcher")),
+        source("queue", event("blue", "queue")),
+        record(slot("general"), slot("amber"), slot("blue", "amber", sources=["journal", "queue"]), slot("lime"),
+               item("plan", "blue", kind="task", deps=["amber", "blue"]) | {"queueId": "Q37"},
+               item("other", "lime"), review("amber"), review("blue", "waiting"),
+               review("lime", "unassigned"), review("general", "other"))]
+
+
+def quiet(row, test):
+    test.assertEqual(row.get("state", "unknown"), "unknown")
+    for f in ("summary", "waitingFor", "earlier", "body", "title", "gate", "group"):
+        test.assertIsNone(row.get(f))
+
+
+class Projection(unittest.TestCase):
+    def setUp(self):
+        self.state, self.revision, self.at = {}, 0, 100
+        for batch in scenario():
+            self.add(batch)
+
+    def add(self, batch):
+        self.revision += 1
+        self.at += 1
+        rules.apply(self.state, dict(batch, base=self.revision-1), self.revision, self.at)
+
+    def read(self):
+        view = rules.project(self.state, "1"*32, "2"*32, self.revision, self.at)
+        return contract.validate("briefing", contract.encode(view), now=self.at)
+
+    def test_same_content_is_a_new_arrival_and_reviews_do_not_spread(self):
+        first = self.read()
+        self.assertEqual(first["coverage"], "complete")
+        self.assertEqual([s["state"] for s in first["subjects"]], ["working", "waiting", "other", "unassigned"])
+        self.add(source("writer", dict(kind="heartbeat")))
+        self.assertEqual(self.read()["subjects"], first["subjects"])
+        report = event("amber", "report")
+        self.add(source("journal", report, after=3))
+        changed = self.read()
+        a, b, general, idle = changed["subjects"]
+        self.assertEqual((a["freshness"], b["freshness"]), ("changed", "changed"))
+        self.assertEqual(a["reasons"], [dict(kind="report", subjectId=a["id"], seatId=a["seats"][0]["id"], atMs=self.at)])
+        self.assertEqual(b["reasons"][0]["subjectId"], a["id"])
+        self.assertEqual(changed["selectionRevision"], first["selectionRevision"])
+        self.assertEqual(idle, first["subjects"][-1])
+        self.assertEqual(changed["items"][0], first["items"][0])
+        for row in (a, b, changed["items"][1]):
+            quiet(row, self)
+        self.add(record(review("amber")))
+        selected = self.read()
+        self.assertEqual(selected["subjects"][0]["freshness"], "current")
+        self.assertEqual(selected["subjects"][1], b)
+        self.assertEqual(selected["items"][1], changed["items"][1])
+        self.add(record(review("blue")))
+        self.assertEqual(self.read()["items"][1]["freshness"], "changed")
+        self.add(record(dict(kind="confirm", key="plan", ref="new-check")))
+        self.assertEqual(self.read()["items"][1]["freshness"], "current")
+        self.add(source("journal", report, after=3))  # exact replay
+        self.assertEqual(self.read()["subjects"][0], selected["subjects"][0])
+        self.at -= 1
+        self.add(source("journal", report, after=4))
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "changed")
+
+    def test_missing_inputs_and_uncertain_assignment_suppress_text_and_expire(self):
+        self.add(source("queue", event("blue", "queue", "missing"), after=1))
+        doc = self.read()
+        self.assertEqual(doc["coverage"], "partial")
+        self.assertEqual(doc["subjects"][1]["freshness"], "unknown")
+        for row in (doc["subjects"][1], doc["items"][1]):
+            quiet(row, self)
+        self.assertEqual(doc["subjects"][0]["state"], "working")
+        self.add(source("journal", event("amber", owner="replacement"), after=3))
+        owner = self.read()
+        self.assertNotEqual(owner["selectionRevision"], doc["selectionRevision"])
+        self.assertEqual([s["role"] for s in owner["subjects"][0]["seats"]], ["reviewer"])
+        quiet(owner["subjects"][0], self)
+        self.add(record(slot("amber", owner="replacement"), review("amber")))
+        self.assertNotEqual(doc["subjects"][0]["seats"][0]["id"], self.read()["subjects"][0]["seats"][0]["id"])
+        self.add(record(dict(review("amber"), until=150)))
+        self.assertEqual(self.read()["expiresAtMs"], 150)
+        self.at = 150
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "aged")
+        self.at = END
+        self.assertEqual((self.read()["subjects"], self.read()["coverage"]), ([], "partial"))
+
+    def test_edges_are_retired_cycles_stop_and_older_evidence_never_becomes_current(self):
+        self.add(record(slot("amber", "blue"), review("amber"), review("blue")))
+        self.assertEqual([r["freshness"] for r in self.read()["subjects"][:2]], ["current", "current"])
+        self.add(source("journal", event("blue", "report"), after=3))
+        self.assertEqual([r["freshness"] for r in self.read()["subjects"][:2]], ["changed", "changed"])
+        self.add(record(slot("amber")))
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "changed")
+        self.add(record(review("amber"), review("blue")))
+        amber = self.read()["subjects"][0]
+        self.add(source("journal", event("blue", "report"), after=4))
+        self.assertEqual(self.read()["subjects"][0], amber)
+        self.add(source("queue", event("blue", "queue", "missing"), after=1))
+        self.assertEqual(self.read()["subjects"][1]["freshness"], "unknown")
+        self.add(source("queue", event("blue", "queue"), after=2))
+        self.assertEqual(self.read()["subjects"][1]["freshness"], "changed")
+
+    def test_questions_answers_holds_and_withdrawals_are_explicit(self):
+        question = item("date", "amber", kind="question")
+        self.add(record(question, author="actions"))
+        self.assertEqual(self.read()["items"][0]["freshness"], "unreviewed")
+        self.add(record(review("amber", "decision"), dict(kind="confirm", key="date", ref="date-check")))
+        self.assertEqual(self.read()["items"][0]["area"], "action")
+        self.add(record(dict(question, kind="answer", body="Friday would fit."), review("amber")))
+        self.assertEqual(self.read()["items"][0]["area"], "note")
+        self.add(record(dict(kind="withdraw", target="item", key="date", ref="removed")))
+        doc = self.read()
+        self.assertNotIn("Friday", encoded(doc))
+        self.assertEqual(doc["subjects"][0]["freshness"], "changed")
+        self.add(record(*(item(k, "amber", kind=k) for k in ("title", "later", "hold", "headline"))))
+        self.assertEqual(len(self.read()["items"]), 6)
+        self.add(source("journal", event("amber", status="withheld"), after=3))
+        self.assertEqual(service.project(self.state, "1"*32, "2"*32, 2, self.at), store.WITHHELD)
+
+    def test_false_claims_and_unknown_fields_cannot_confer_authority(self):
+        self.add(record(review("amber", "unassigned")))
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "unknown")
+        for bad in [record(review("amber"), author="actions"), dict(record(review("amber")), audience="public"),
+                    record(dict(review("amber"), ready=True)), record(dict(review("amber"), summary="File/tmp")),
+                    record(dict(review("amber"), summary="Choose 12-1.")), record(dict(review("amber"), until=1)),
+                    record(dict(slot("amber"), dependsOn=["no-slot"])), record(dict(slot("amber"), sources=[])),
+                    record(item("fake", "amber", kind="answer")), record(dict(item("fake", "amber"), group=14))]:
+            with self.assertRaises((ValueError, KeyError)):
+                rules.apply(deepcopy(self.state), dict(bad, base=self.revision), self.revision+1, self.at)
+
+    def test_source_doubt_is_scoped_but_disclosure_refusal_wins_globally(self):
+        self.add(record(slot("amber", sources=["journal", "job"]), review("amber")))
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "unknown")
+        missing = dict(event("amber", "job", "missing"), ref="sample-a")
+        good = dict(event("amber", "job"), ref="sample-b")
+        self.add(source("job", missing, good))
+        for row in self.read()["subjects"][:2]:
+            self.assertEqual(row["freshness"], "unknown")
+            quiet(row, self)
+        self.add(source("job", dict(missing, status="known", until=200), after=2))
+        self.add(record(review("amber"), review("blue")))
+        self.assertEqual(self.read()["expiresAtMs"], 200)
+        self.at = 200
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "unknown")
+        self.add(source("job", dict(missing, status="withheld"), good, after=3))
+        self.assertEqual(service.project(self.state, "1"*32, "2"*32, 1, self.at), store.WITHHELD)
+
+    def test_an_unrelated_writer_change_does_not_review_or_dirty_a_pair(self):
+        self.add(record(slot("amber", sources=["writer", "journal"])))
+        self.add(source("writer", event("amber", "writer")))
+        self.add(record(review("amber"), review("blue")))
+        current = self.read()
+        self.add(source("writer", event("elsewhere", "writer"), after=1))
+        self.assertEqual(current["subjects"], self.read()["subjects"])
+        self.add(source("writer", event("amber", "writer"), after=2))
+        a, b = self.read()["subjects"][:2]
+        self.assertEqual((a["reasons"][0]["kind"], b["reasons"][0]["kind"]), ("writer", "linked"))
+        self.assertEqual(current["subjects"][0]["reviewedAtMs"], a["reviewedAtMs"])
+
+
+class Rehearsal(unittest.TestCase):
+    def test_inputs_do_not_open_any_real_source_and_reads_never_publish(self):
+        from factory import run
+        from factory import commands  # noqa: F401  Register the CLI for this in-process exercise.
+
+        home = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, HOME=home))
+        self.enterContext(patch("factory.services.pairs.Pairs", side_effect=AssertionError))
+        self.enterContext(patch.object(store.database, "config", side_effect=AssertionError))
+
+        def call(operation, batch=None, code=0):
+            data = batch if isinstance(batch, bytes) else encoded(batch).encode()
+            output = []
+            with patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(data))):
+                result = run.run(["pairs", "briefing", operation, "clay", "--json"], out=output.append)
+            self.assertEqual(result, code, output)
+            return json.loads(output[0])
+
+        def send(batch, base):
+            def extend(value):
+                if isinstance(value, list):
+                    return [extend(item) for item in value]
+                if isinstance(value, dict):
+                    return {k: 4102444800000 if k == "until" else extend(v) for k, v in value.items()}
+                return value
+            return call(batch["op"], dict(extend(batch), base=base))
+
+        created = call("init")
+        self.assertEqual(call("read", code=3), store.UNAVAILABLE)
+        self.assertEqual(call("record", b'{"base":0,"base":0}', code=2)["state"], "invalid-input")
+        for n, batch in enumerate(scenario()):
+            send(batch, n)
+        doc = call("read")
+        self.assertEqual(doc["scope"], created["scope"])
+        self.assertFalse(doc["canRefresh"])
+        self.assertEqual(doc["interpreter"]["state"], "unknown")
+        self.assertNotIn("private-", encoded(doc))
+        self.assertEqual(call("read"), doc)
+        self.assertEqual(call("status")["revision"], 4)
+        call("ingest")
+        self.assertEqual(call("read")["subjects"], doc["subjects"])
+        call("rebuild")
+        restored = call("read")
+        self.assertNotEqual(restored["epoch"], doc["epoch"])
+        self.assertEqual([s["summary"] for s in doc["subjects"]], [s["summary"] for s in restored["subjects"]])
+        send(source("journal", event("amber", status="withheld"), after=3), 4)
+        self.assertEqual(call("read", code=3), store.WITHHELD)
+        self.assertNotEqual(call("status")["epoch"], restored["epoch"])
+        call("rebuild")
+        self.assertEqual(call("read", code=3), store.WITHHELD)

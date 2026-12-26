@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T22:00:24.777Z",
-  "duration_seconds": 263368,
+  "ended": "2026-12-26T22:10:25.497Z",
+  "duration_seconds": 263969,
   "stats": {
     "turns": 51,
-    "api_calls": 3430,
-    "tool_calls": 5962,
-    "tool_errors": 84,
+    "api_calls": 3462,
+    "tool_calls": 6025,
+    "tool_errors": 85,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 5174101,
-      "output_tokens": 1082268,
-      "cache_read_input_tokens": 901683775,
+      "input_tokens": 5205149,
+      "output_tokens": 1104266,
+      "cache_read_input_tokens": 913849910,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2961,
-    "Bash": 2565,
-    "apply_patch": 210,
-    "followup_task": 92,
-    "send_message": 77,
+    "exec": 2990,
+    "Bash": 2591,
+    "apply_patch": 216,
+    "followup_task": 93,
+    "send_message": 78,
     "spawn_agent": 34,
     "list_agents": 7,
     "request_user_input_async": 5,
@@ -54,6 +54,7 @@
     "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
     "~/code/in-the-loop-factory-views/factory/commands/open_jobs.py",
+    "~/code/in-the-loop-factory-views/factory/commands/pairs.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
     "~/code/in-the-loop-factory-views/factory/contracts/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/README.md",
@@ -107,8 +108,10 @@
     "~/code/in-the-loop-factory-views/factory/operational/test_throttle.py",
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
+    "~/code/in-the-loop-factory-views/factory/rules/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
@@ -324,24 +327,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T22:00:24.777Z",
+      "ended": "2026-12-26T22:10:25.497Z",
       "turns": 4,
-      "api_calls": 348,
+      "api_calls": 380,
       "usage": {
-        "input_tokens": 419053,
-        "output_tokens": 110423,
-        "cache_read_input_tokens": 66396521,
+        "input_tokens": 450101,
+        "output_tokens": 132421,
+        "cache_read_input_tokens": 78562656,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 362044
+      "peak_context_tokens": 394365
     }
   ],
   "log": {
-    "sha256": "199f323d1f5c1d437315118d970a039c963443290de428bd6dcd1a73b7097197",
-    "bytes": 34243174,
-    "lines": 27336,
+    "sha256": "345c9e3ddec2ed91200b2801b9dae82927c64bbd199960171a362a08f8d29df9",
+    "bytes": 34525174,
+    "lines": 27610,
     "gzip_bytes": null,
-    "cutId": "90c473ffdd0690b932f322b0d79d50f78348c8b32721e76ee5cc762a9610cb1e",
+    "cutId": "13d973e27a4e96a1394b7fbaa11c29949339cde183a1acf7940242d7dcff27b8",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1090,6 +1093,14 @@
       "summary": "Keep a versioned private fixture register for briefing reads",
       "body": "Isolate each invented register under a fixed private directory. The single operational writer records source occurrences, their independent cursors and a replaceable projection. Rebuild verifies and replays the register. A separate seal withholds both cuts across an interrupted transaction and requires the same input on a pre-commit retry, preserving the original observation time.\n\nNo live input or existing reader is enabled here. Five quick targets and 215 replays passed, including exercised interruption, rollback, damage, replay, heartbeat and source replacement cases.",
       "log_sha256": "199f323d1f5c1d437315118d970a039c963443290de428bd6dcd1a73b7097197"
+    },
+    {
+      "change_id": "svklkxmtpwtupvvqpuvlzymnqrmkvprz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Project private advisor records into the frozen briefing format",
+      "body": "Add synthetic terminal operations for the register, observations, publication and replay. Keep positions by source and doubts by reference. An unrelated observation cannot clear a missing job or a refusal. Walk the previous and current dependency edges, limit each review to its subject, suppress stale claims and recheck the publication witness after validating the exact v1 bytes.\n\nThe documented example ran in a disposable home. A new report hid only the affected claim. Quick checks passed 239 targets and 215 replays. Existing board paths, real inputs and all session and request behavior stay outside the fixture.",
+      "log_sha256": "345c9e3ddec2ed91200b2801b9dae82927c64bbd199960171a362a08f8d29df9"
     }
   ],
   "logs": {
@@ -1801,6 +1812,15 @@
       "lines": 27336,
       "gzip_bytes": null,
       "cutId": "90c473ffdd0690b932f322b0d79d50f78348c8b32721e76ee5cc762a9610cb1e",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "345c9e3ddec2ed91200b2801b9dae82927c64bbd199960171a362a08f8d29df9": {
+      "url": null,
+      "bytes": 34525174,
+      "lines": 27610,
+      "gzip_bytes": null,
+      "cutId": "13d973e27a4e96a1394b7fbaa11c29949339cde183a1acf7940242d7dcff27b8",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

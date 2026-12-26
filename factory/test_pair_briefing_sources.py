@@ -21,6 +21,23 @@ def assignment(seq, worker="first", until=500):
 
 
 class Observations(unittest.TestCase):
+    def test_a_different_job_cannot_clear_a_refusal_gap_or_expiry(self):
+        for status in ("withheld", "missing", "known"):
+            with self.subTest(status=status):
+                state = {}
+                first = fact(1, "job", ref="first-job", status=status, until=110)
+                observe(state, batch("job", 0, first), 1, 100)
+                observe(state, batch("job", 1, fact(2, "job", ref="other-job")), 2, 105)
+                jobs = state["facts"]["ochre"]["job"]
+                self.assertIn("first-job", jobs)
+                observe(state, batch("job", 2, fact(3, "job", ref="other-job")), 3, 110)
+                self.assertEqual(jobs["first-job"], dict(first, revision=1, at=100))
+                observe(state, batch("job", 3, fact(4, "job", ref="first-job", status="missing")), 4, 120)
+                self.assertEqual(jobs["first-job"]["status"], "withheld" if status == "withheld" else "missing")
+                observe(state, batch("job", 4, fact(5, "job", ref="first-job")), 5, 130)
+                self.assertEqual(jobs["first-job"]["status"], "known")
+                self.assertEqual(jobs["other-job"]["seq"], 3)
+
     def test_same_report_twice_advances_evidence_but_a_heartbeat_only_moves_the_cursor(self):
         state = {}
         report = fact(2, "report", role="worker")
@@ -30,7 +47,7 @@ class Observations(unittest.TestCase):
         observe(state, batch("journal", 2, dict(seq=3, kind="heartbeat")), 2, 100)
         self.assertEqual(facts, original)
         observe(state, batch("journal", 3, dict(report, seq=4)), 3, 100)
-        self.assertEqual(facts["journal"], dict(original["journal"], seq=4, revision=3))
+        self.assertEqual(facts["journal"]["visit"], dict(original["journal"]["visit"], seq=4, revision=3))
         self.assertEqual(state["bindings"]["ochre"]["revision"], 1)
 
     def test_only_the_previous_batch_on_that_source_can_repeat(self):
@@ -54,7 +71,7 @@ class Observations(unittest.TestCase):
         first = assignment(1, until=110)
         observe(state, batch("journal", 0, first), 1, 100)
         first["binding"]["worker"] = "later"
-        self.assertEqual(state["facts"]["ochre"]["journal"]["binding"]["worker"], "first")
+        self.assertEqual(state["facts"]["ochre"]["journal"]["visit"]["binding"]["worker"], "first")
         observe(state, batch("journal", 1, fact(2, "advice", role="reviewer")), 2, 110)
         self.assertEqual(state["bindings"]["ochre"], dict(worker="first", reviewer="second",
                                                           round=None, at=100, until=110, revision=1))
@@ -71,9 +88,23 @@ class Observations(unittest.TestCase):
         observe(state, batch("journal", 2, dict(seq=3, kind="heartbeat"), fact(4, "assignment", status="missing"),
                              fact(5, "advice", subject="umber", role="reviewer")), 2, 110)
         observe(state, batch("job", 0, fact(1, "job")), 3, 120)
-        self.assertEqual(state["facts"]["ochre"]["journal"]["status"], "withheld")
+        self.assertEqual(state["facts"]["ochre"]["journal"]["visit"]["status"], "withheld")
         observe(state, batch("journal", 5, assignment(6)), 4, 130)
-        self.assertEqual(state["facts"]["ochre"]["journal"]["status"], "known")
+        self.assertEqual(state["facts"]["ochre"]["journal"]["visit"]["status"], "known")
+
+    def test_reference_bound_counts_distinct_entries_and_rejects_a_whole_batch(self):
+        state = {}
+        for after in range(0, 2048, 128):
+            jobs = (fact(i, "job", ref=f"task-{i}") for i in range(after + 1, after + 129))
+            observe(state, batch("job", after, *jobs), after + 1, 100)
+        event = fact(2049, "job", ref="task-1")
+        overflow = batch("job", 2048, event, fact(2050, "job", ref="another"))
+        self.assertRaises(ValueError, observe, state, overflow, 2049, 110)
+        jobs = state["facts"]["ochre"]["job"]
+        self.assertEqual(jobs["task-1"]["seq"], 1)
+        observe(state, batch("job", 2048, event, dict(event, seq=2050)), 2049, 110)
+        self.assertEqual(len(jobs), 2048)
+        self.assertEqual(jobs["task-1"]["seq"], 2050)
 
     def test_sources_are_separate_and_only_accept_their_own_closed_shapes(self):
         state = {}

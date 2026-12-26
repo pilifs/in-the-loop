@@ -1,8 +1,10 @@
 """Reduce invented observations to private facts. No source is opened here.
 
 Each source owns a cursor. Its occurrences are ordered by sequence, even when two
-arrivals share a clock reading and a reference. Only the register chooses the
-roster and dependencies. An observation never grants permission.
+arrivals share a clock reading and a reference. Keep one observation per subject,
+source and stable reference, including unresolved gaps, refusals and expired facts.
+Only the register chooses the roster and dependencies. An observation never grants
+permission.
 """
 from copy import deepcopy
 import re
@@ -83,16 +85,20 @@ def observe(state, batch, revision, at):
     facts = [event for event in events if event["kind"] != "heartbeat"]
     if any(event["until"] <= at for event in facts):
         raise ValueError("expired observation")
-    if len(state.get("facts", {}).keys() | {event["subject"] for event in facts}) > 128:
+    current = state.get("facts", {})
+    if len(current.keys() | {event["subject"] for event in facts}) > 128:
         raise ValueError("too many observation subjects")
+    retained = sum(len(refs) for sources in current.values() for refs in sources.values())
+    incoming = {(event["subject"], event["ref"]) for event in facts}
+    if retained + sum(ref not in current.get(subject, {}).get(source, {}) for subject, ref in incoming) > 2048:
+        raise ValueError("too many observation references")
 
     for event in facts:
-        subject = event["subject"]
-        by_source = state.setdefault("facts", {}).setdefault(subject, {})
-        # Losing sight of a source cannot undo its refusal.
-        if event["status"] == "missing" and by_source.get(source, {}).get("status") == "withheld":
-            continue
-        by_source[source] = dict(deepcopy(event), revision=revision, at=at)
+        subject, ref = event["subject"], event["ref"]
+        refs = state.setdefault("facts", {}).setdefault(subject, {}).setdefault(source, {})
+        # Losing sight of a reference cannot undo its refusal, even after expiry.
+        if event["status"] != "missing" or refs.get(ref, {}).get("status") != "withheld":
+            refs[ref] = dict(deepcopy(event), revision=revision, at=at)
         if source == "journal":
             bindings = state.setdefault("bindings", {})
             if event["status"] != "known":

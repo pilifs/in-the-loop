@@ -31,6 +31,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Project retained brief and run events | `factory/operational/activity_events.py` `catch_up` | private database | missing |
 | Publish a verified observation of the briefing inputs | `factory/operational/briefing.py` `publish` | private database | missing |
 | Publish a private pairs observation | `factory/operational/pairs.py` `publish` | private database | missing |
+| Record invented briefing inputs and project the rehearsal | `factory/services/pair_briefing_store.py` `update` | private fixture database | missing |
 | Refuse or permit a private pairs observation | `factory/operational/pairs_policy.py` `configure` | local operator setting | missing |
 | Start or stop the private pairs listener | `factory/services/pairs_provider.py` `serve` | local Unix socket | missing |
 | Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |

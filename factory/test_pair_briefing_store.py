@@ -148,6 +148,18 @@ class FixtureStore(unittest.TestCase):
         self.assertEqual(self.update()["revision"], 2)
         self.assertEqual(self.read(), store.WITHHELD)
 
+    def test_explicit_rebuild_can_abandon_an_input_that_never_committed(self):
+        first = self.update(dict(base=0, value="accepted"))
+        self.assertRaises(ValueError, self.update, dict(base=1, value="lost"), publish=Mock(side_effect=ValueError))
+        self.assertRaisesRegex(database.Error, "interrupted", store.status, "trial")
+        self.assertEqual(self.read(), store.UNAVAILABLE)
+        second = self.update(rebuild=True)
+        self.assertNotEqual(second["epoch"], first["epoch"])
+        self.assertEqual(second["revision"], 1)
+        self.assertEqual(self.read()["sample"], "accepted")
+        self.update(dict(base=1, value="corrected"))
+        self.assertEqual(self.read()["sample"], "corrected")
+
     def test_only_a_verified_register_can_rebuild_the_projection(self):
         self.update(dict(base=0, value="first"))
         self.update(dict(base=1, value="second"))
