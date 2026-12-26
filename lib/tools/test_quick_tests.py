@@ -31,11 +31,12 @@ class QuickTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
-    def only(self, known, changed=(), shown=PARENT):
+    def only(self, known, changed=(), shown=PARENT, times=None):
         files = sorted({*known, "tools/test_new.py", "llm-dlc/tools/test_architecture.py"})
         inventory = {"python": [{"file": file, "name": name} for file in files for name in known.get(file, ["T.test"]) if name != "T.test_gone"]}
         with mock.patch.object(quick_tests.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=shown)):
-            kept, left, self.again = quick_tests.only([("cargo test", [], {}, None), *((file, [], {}, None) for file in files)], inventory, changed, ["parent"], self.root, known)
+            kept, left, self.again = quick_tests.only([("cargo test", [], {}, None), *((file, [], {}, None) for file in files)], inventory, changed, ["parent"], self.root, known,
+                                                       quick_tests.quick_once(times) if times else {})
         return {label: env.get("ITL_TESTS_LEFT_OUT", "").split() for label, _, env, _ in kept}, left
 
     def test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started(self):
@@ -56,25 +57,34 @@ class QuickTests(unittest.TestCase):
     def test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out(self):
         self.addCleanup(random.setstate, random.getstate())
         random.seed(1)
-        file, times, runs, ran = "tools/test_some.py", self.root / "times.json", 100, Counter()
-        takes = {"T.test_quick": 0.03, "T.test_medium": 0.7, "T.test_other": 0.8, "T.test_slow": 5.0}  # by themselves
-        times.write_text(json.dumps({file: {**{test: [seconds] * 3 for test, seconds in takes.items()}, "T.test_quick": [0.565, 0.611, 0.48],
-                                            "T.test_gone": [0.21] * 3}}))
+        file, alone, times, runs, ran = "tools/test_some.py", "tools/test_alone.py", self.root / "times.json", 100, Counter()
+        takes = {"T.test_quick": 0.03, "T.test_medium": 0.7, "T.test_other": 0.8, "T.test_slow": 5.0, "T.test_never": 0.4}  # by themselves
+
+        def save(target, took):
+            quick_tests.save([{"target": target, "leftOut": True, "setup": {}, "cases": [
+                {"name": f"m.{test}", "status": "passed", "seconds": seconds} for test, seconds in took.items()]}], times)
+
+        save(file, dict.fromkeys(["T.test_gone", *takes], 0.1) | {"T.test_never": 0.4})  # all but one were quick once
+        for busy in (0.565, 0.611, 0.48):
+            save(file, takes | {"T.test_quick": busy, "T.test_gone": 0.21})
+            save(alone, {"T.test_never": 0.82})
+        save("tools/test_later.py", {"T.test_new": 0.1})  # what is learned later replaces nothing
         for _ in range(runs):
             known = quick_tests.times(times)
-            self.assertIn("T.test_slow", self.only(known)[0].get(file, known[file]))
+            self.assertIn("T.test_slow", self.only(known, times=times)[0].get(file, known[file]))
             self.assertEqual(self.again, [])  # no change, so a run of named files: nothing is drawn
-            left = self.only(known, ["tools/some.py"])[0].get(file, known[file])
+            kept, _ = self.only(known, ["tools/some.py"], times=times)
+            self.assertNotIn(alone, kept)  # it was never quick
+            left = kept.get(file, known[file])
             started = [test for test in takes if test not in left]
             self.assertIn("T.test_gone", left)  # the second is for tests that exist
             self.assertCountEqual(self.again, [f"{file}::{test}" for test in started if min(known[file][test]) > quick_tests.LIMIT])
             self.assertLessEqual(sum(min(known[file][test]) for test in started if min(known[file][test]) > quick_tests.LIMIT), 1)
-            quick_tests.save([{"target": file, "leftOut": True, "setup": {},
-                               "cases": [{"name": f"m.{test}", "status": "passed", "seconds": takes[test]} for test in started]}], times)
+            save(file, {test: takes[test] for test in started})
             ran.update(started)
         self.assertNotIn("T.test_quick", left)
         self.assertGreater(ran["T.test_quick"], runs / 2)  # one new time is enough
-        self.assertEqual(ran["T.test_slow"], 0)
+        self.assertEqual((ran["T.test_slow"], ran["T.test_never"]), (0, 0))
         for test in ("T.test_medium", "T.test_other"):  # now and then, and never both, as they share the second
             self.assertTrue(0 < ran[test] < runs / 5, ran)
 
@@ -120,12 +130,15 @@ class QuickTests(unittest.TestCase):
             (self.root / "test_empty.py").write_text("import unittest\n")
             empty, _ = run.attempt("test_empty.py", [*command[:-1], "test_empty"], {"ITL_TESTS_LEFT_OUT": "Old.test"}, self.root, python=True)
             self.assertEqual(empty["exit"], 5)
+            learned = self.root / "elsewhere/times.json"  # another machine's first look at the same records
+            self.assertEqual((quick_tests.learn(learned), quick_tests.quick_once(learned)), (2, {"test_made_up.py": {"T.test_a", "T.test_b"}}))
         known = quick_tests.times(times)["test_made_up.py"]
         self.assertEqual({test: len(took) for test, took in known.items()}, {"T.test_a": 2, "T.test_b": 1})  # a failure says nothing of its time
         self.assertEqual(known, {"T.test_a": [0.03, 0.03], "T.test_b": [0.03]})  # a third of 0.09, also when alone, and nothing of the import
         for number in range(4):
             quick_tests.save([{"target": "test_made_up.py", "leftOut": False, "setup": {}, "cases": [{"name": "m.T.test_a", "status": "passed", "seconds": number}]}], times)
         self.assertEqual(quick_tests.times(times)["test_made_up.py"], {"T.test_a": [1, 2, 3]})
+        self.assertEqual(quick_tests.quick_once(times), quick_tests.quick_once(learned))  # it doesn't forget with the times
 
     MADE_UP = """
         import os, pathlib, signal, unittest

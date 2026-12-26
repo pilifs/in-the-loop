@@ -24,7 +24,7 @@
   "miss": "missing scenario",
   "whyMissed": "The three samples guard against one slow start. All three can come from the same busy hours.",
   "lesson": "Check which guards a later commit will run, not only that they ran in the commit that changed them.",
-  "next": "Look at the line \"usually left out, now measured again\" in a few quick runs. A test whose least time is over a second still waits for --slow.",
+  "next": "Run python3 lib/tools/quick_tests.py once after the landing, then look at the line \"usually left out, now measured again\" in a few quick runs.",
   "guards": [
     {
       "selector": "lib/tools/test_quick_tests.py::QuickTests.test_the_last_three_times_are_kept_with_a_share_of_the_set_up_and_a_whole_run_forgets_what_is_gone",
@@ -39,8 +39,8 @@
     {
       "selector": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out",
       "strategy": "unit",
-      "claim": "A test of 0.03 s whose last three times were 0.48 to 0.61 s returns to the quick run by itself and stays there.",
-      "control": "A test of 5 s never runs, tests of 0.7 and 0.8 s run in less than a fifth of the runs, a deleted test takes no room, a run of named files draws none, and one run draws at most a second by recorded times.",
+      "claim": "A test of 0.03 s that was quick once and whose last three times were 0.48 to 0.61 s returns to the quick run by itself and stays there.",
+      "control": "Tests that were never quick never run, also alone in their file, nor does one of 5 s. Once quick ones of 0.7 and 0.8 s run in less than a fifth of the runs, a deleted test takes no room, a run of named files draws none, and one run draws at most a second by recorded times.",
       "demonstration": {
         "kind": "reconstruction",
         "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
@@ -50,7 +50,7 @@
   "differential": {
     "kind": "reconstruction",
     "failure": "With the rule of a9502fa5cfe7 the quick test is still left out after 100 quick runs.",
-    "fixed": "With a second for tests left out and a chance of one in ten for each it runs in more than half of the 100 runs and in the last one.",
+    "fixed": "With a second for tests that were quick once and a chance of one in ten for each it runs in more than half of the 100 runs and in the last one.",
     "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
   },
   "fix": "b092e803a6fd652fc971059ed8a87c296390f602"

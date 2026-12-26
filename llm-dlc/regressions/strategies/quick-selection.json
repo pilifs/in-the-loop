@@ -9,7 +9,7 @@
   "claims": [
     {
       "strategy": "deterministic test",
-      "claim": "A test left out for three slow times gets a new time now and then, within one second for each run of a change, and returns once it was quick.",
+      "claim": "A test that was quick once and is left out for three slow times gets a new time now and then, within one second for each run of a change. One that was never quick stays out.",
       "tests": [
         "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out"
       ],

@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T16:10:04.202Z",
-  "duration_seconds": 288798,
+  "ended": "2026-12-26T16:20:50.784Z",
+  "duration_seconds": 289444,
   "stats": {
-    "turns": 85,
-    "api_calls": 1581,
-    "tool_calls": 2137,
+    "turns": 86,
+    "api_calls": 1594,
+    "tool_calls": 2153,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3324,
-      "output_tokens": 2481371,
-      "cache_read_input_tokens": 497120454,
-      "cache_creation_input_tokens": 8610167
+      "input_tokens": 3352,
+      "output_tokens": 2508682,
+      "cache_read_input_tokens": 501564639,
+      "cache_creation_input_tokens": 8647682
     }
   },
   "tools": {
-    "Bash": 2093,
-    "TaskStop": 15,
+    "Bash": 2108,
+    "TaskStop": 16,
     "ToolSearch": 11,
     "Read": 4,
     "Skill": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T16:10:04.202Z",
-      "turns": 1,
-      "api_calls": 69,
+      "ended": "2026-12-26T16:20:50.784Z",
+      "turns": 2,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 142,
-        "output_tokens": 115737,
-        "cache_read_input_tokens": 14156861,
-        "cache_creation_input_tokens": 304936
+        "input_tokens": 170,
+        "output_tokens": 143048,
+        "cache_read_input_tokens": 18601046,
+        "cache_creation_input_tokens": 342451
       },
-      "peak_context_tokens": 326815
+      "peak_context_tokens": 364960
     }
   ],
   "log": {
-    "sha256": "8576410f6fd2d5158d256f87d7032adaca79d168e6be748d024d98acd64f4a22",
-    "bytes": 18848387,
-    "lines": 16964,
+    "sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771",
+    "bytes": 18965212,
+    "lines": 17086,
     "gzip_bytes": null,
-    "cutId": "346fb75477d86a3d4909361c47a50ac378b2877f37e2359e0d1a9725b3e1c9dd",
+    "cutId": "726f662760f7a9b79e7e8c30559065f0c085c77b7da900ba5d4537a9088e9ec7",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1615,6 +1615,14 @@
       "summary": "Name the commit that completes both repairs of round lab-11",
       "body": "The records of the test selection and of the old local checker named commits that hold only a part of the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8576410f6fd2d5158d256f87d7032adaca79d168e6be748d024d98acd64f4a22"
+    },
+    {
+      "change_id": "ousvrlzpxuykwvtwqkptyyrvyvrmoyzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure again only what was quick once",
+      "body": "The second for tests that are left out was open to every test under a second, so truly slow ones ran now and then too. la-r's review showed that. Each run now remembers which tests took at most 0.2 seconds, and only those are drawn. A command learns the earlier ones from the recorded runs. It is needed once on this machine after the landing: python3 lib/tools/quick_tests.py, 11 seconds.\n\nReplayed on paper over the quick runs since 23 December, 447 of the 489 tests that had once been quick would have been measured again within three days, half of them within 11 hours. A new test that was never quick in a recorded run still waits for a change of its text or for --slow.\n\nThe test fails with the old rule and with the version before this one, and notices eleven deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771"
     }
   ],
   "logs": {
@@ -2938,6 +2946,15 @@
       "lines": 16964,
       "gzip_bytes": null,
       "cutId": "346fb75477d86a3d4909361c47a50ac378b2877f37e2359e0d1a9725b3e1c9dd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771": {
+      "url": null,
+      "bytes": 18965212,
+      "lines": 17086,
+      "gzip_bytes": null,
+      "cutId": "726f662760f7a9b79e7e8c30559065f0c085c77b7da900ba5d4537a9088e9ec7",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

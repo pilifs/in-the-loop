@@ -14,46 +14,57 @@ test where the defect was found: 0.03 seconds of its own, and three imports of a
 test files without a shared set-up was imported in at most 0.34 seconds at least once, and the same imports took up to 26 seconds when the
 machine was busy. So the share says something about the machine and nothing about the test. A test with a file of its own would have carried the whole import.
 
-**A test left out is measured again now and then**, because its own time grows on a busy machine too.
-`run --changed` also has one second for such tests. Each that the change reaches has a chance of one in ten to be drawn, as
-long as there is room by its least recorded time. One quick time is enough to bring a test back. A test whose least time is over a
-second never fits, and a run of named files draws none. The run names the tests it drew, after `usually left out, now measured
-again`. The rule is in [quick_tests.py](../../lib/tools/quick_tests.py), with a section in
-[the guide](../../lib/README.md#how-changed-tests-are-selected).
+**A quick test that went out is measured again now and then**, because its own time grows on a busy machine too.
+`run --changed` has one second for tests that are left out but took at most 0.2 seconds at least once on this machine. Each of them that the
+change reaches has a chance of one in ten to be drawn, as long as there is room by its least recorded time. One quick time is enough to
+bring a test back. A test that was never quick or whose least time is over a second is never drawn, and a run of named files draws none.
+The run names the tests it drew, after `usually left out, now measured again`. The rule is in [quick_tests.py](../../lib/tools/quick_tests.py),
+with a section in [the guide](../../lib/README.md#how-changed-tests-are-selected).
 
-| A made-up file, the first three rows over 100 quick runs | Before | Now |
+| A made-up file, the first four rows over 100 quick runs | Before | Now |
 |---|---|---|
 | A test of 0.03 s with the three times of the review test, 0.565, 0.611 and 0.48 s | still left out | back, and it stays |
-| Two tests of 0.7 and 0.8 s | left out | each measured now and then, never both in one run |
-| A test of 5 s | left out | left out in all runs |
+| Two tests of 0.7 and 0.8 s that were quick once | left out | each measured now and then, never both in one run |
+| Tests of 0.4 s and 0.82 s that were never quick, one of them alone in its file | left out | left out in all runs |
+| A test of 5 s that was quick once | left out | left out in all runs |
 | The recorded time of a test of 0.03 s after an import of 5.7 s, in a file of three | 1.832 s | 0.03 s |
 
-Nine deliberate faults in the rule were each noticed by [the new test](../../lib/tools/test_quick_tests.py): no second at all,
-no limit, six seconds, drawn every time, never drawn, drawn for named files, a deleted test that takes the room, a test that is named
-but not run, and room that isn't used up.
+Eleven deliberate faults in the rule were each noticed by [the new test](../../lib/tools/test_quick_tests.py): no second at all,
+no limit, six seconds, drawn every time, never drawn, drawn for named files, drawn though never quick, forgotten that it was quick, a deleted
+test that takes the room, a test that is named but not run, and room that isn't used up.
+
+**One command after the landing.** Each run now remembers its quick tests. What earlier runs know has to be learned once on this machine:
+
+```sh
+python3 lib/tools/quick_tests.py
+```
+
+It reads the recorded runs, took 11 seconds in a trial on a separate file, and changes no recorded time.
 
 **How common it is.** At 16:05 UTC on 26 December 1,755 tests were left out. 489 of them had once taken at most 0.2 seconds
-here, 297 less than 0.1. Some have a new text since. 898 have a least time under a second and can be drawn, among them all but 3 of the 489.
+here, 297 less than 0.1. Some have a new text since. All but 3 of the 489 have a least time under a second and can be drawn.
 In a quarter of an hour of that afternoon 158 tests went out that had been quick in one of the five runs before. Several sessions were
 testing at the same time, and more than half of the slow times came from the comparison below. Only 13 of the 1,755 were out for the import alone,
 all of them once quick and none over a second. So the stored times need no conversion: a draw brings these back.
 
 **How soon a test returns.** The 1,536 quick runs since 23 December were replayed on paper, each drawing from the files it had
-started. Within those three days 418 of the 489 would have been measured again, half of all 898 within 34 hours. If every test were
-drawn as long as there is room, it would be 433. But then a small change would run its one slow test every time, as the review of
+started. Within those three days 447 of the 489 would have been measured again, half of them within 11 hours. If every test were
+drawn as long as there is room, it would be 455. But then a small change would run its one such test every time, as the review of
 the first version showed.
 
 **What it costs.** The first version, which drew whenever there was room, was compared with no draws at all: the same large change 13 times
-each, in turns, on a busy machine. The medians are 14.2 and 14.9 seconds, so the difference is below what this machine shows. The chance only
-lowers it: a change that reaches at most ten files draws half a second on average, and a third of them draw nothing. A drawn test can take longer
+each, in turns, on a busy machine. The medians are 14.2 and 14.9 seconds, so the difference is below what this machine shows. The final
+rule draws less: a change that reaches at most ten files draws 0.3 seconds on average, and half of them draw nothing. A drawn test can take longer
 than its least time, because its class can have a set-up that all its tests share. By their last times half of the draws take
 at most a second in all, 95 of 100 at most 1.8 and the longest 5.
 
-**The first real draws.** The quick runs of the first version drew 68 different tests, some more than once. 17 of them took at most
-0.2 seconds and are back.
+**The first real draws.** The quick runs of the first version, which drew any test under a second, drew 68 different tests, some more than
+once. 17 of them took at most 0.2 seconds and are back.
 
-**What stays out.** A quick test whose own three times are all over a second waits for its next change of text or for `--slow`. The three
-such tests that had once been quick take between 1.5 and 10 seconds in most of their runs.
+**What stays out.** A quick test waits for its next change of text or for `--slow` in two cases. Its own three times are all over a second:
+the three such tests that had once been quick take between 1.5 and 10 seconds in most of their runs. Or it was never quick in a recorded run. That can
+happen to a new test in busy hours: for 207 of 5,360 tests the first three times were over 0.2 seconds and a later one wasn't, and 96 of them
+later took less than 0.1. Drawing such tests as well would also start tests that are truly slow, and three slow times can't tell the two apart.
 
 ## A closed output in a colour terminal
 
