@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T15:06:32.898Z",
-  "duration_seconds": 238536,
+  "ended": "2026-12-26T15:09:36.741Z",
+  "duration_seconds": 238720,
   "stats": {
     "turns": 45,
-    "api_calls": 2879,
-    "tool_calls": 4972,
+    "api_calls": 2898,
+    "tool_calls": 5005,
     "tool_errors": 77,
     "compactions": 8,
     "peak_context_tokens": 550114,
     "usage": {
-      "input_tokens": 4584399,
-      "output_tokens": 903742,
-      "cache_read_input_tokens": 738116990,
+      "input_tokens": 4597475,
+      "output_tokens": 908617,
+      "cache_read_input_tokens": 745941972,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2491,
-    "Bash": 2121,
+    "exec": 2507,
+    "Bash": 2137,
     "apply_patch": 172,
-    "followup_task": 73,
+    "followup_task": 74,
     "send_message": 69,
     "spawn_agent": 30,
     "send_message_to_user_async": 5,
@@ -287,24 +287,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T15:06:32.898Z",
+      "ended": "2026-12-26T15:09:36.741Z",
       "turns": 4,
-      "api_calls": 341,
+      "api_calls": 360,
       "usage": {
-        "input_tokens": 743233,
-        "output_tokens": 106087,
-        "cache_read_input_tokens": 76117405,
+        "input_tokens": 756309,
+        "output_tokens": 110962,
+        "cache_read_input_tokens": 83942387,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 406223
+      "peak_context_tokens": 417693
     }
   ],
   "log": {
-    "sha256": "08b7dd1795298c978aeb22424d14d0008edefbfc3a0b30422c942cd21a81cff6",
-    "bytes": 29998715,
-    "lines": 22950,
+    "sha256": "732b1ba90312b86bd1c9a8f355d60cc036514c83b2889b1807f7d76a3ed0af15",
+    "bytes": 30101722,
+    "lines": 23094,
     "gzip_bytes": null,
-    "cutId": "379c1729f42c1724869834cdef36df8c4c3c0564eb8e64eeacc92f56a3e2104c",
+    "cutId": "9fd3303fd45f420af27bf5f5d08f7c976b708080983f8aa8ef3fa5636a6d7d3d",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -909,6 +909,14 @@
       "summary": "Resume checked pairs history across follower restarts",
       "body": "Keep selected immutable facts in an optional private table. Seal each append with the published board. A new child rechecks its journal and anchor, current owners, queues, writer and access before a board can be served. Missing or damaged state falls back to the full source read. Existing stores, grants and commands remain compatible. Synthetic upgrade and recovery checks passed. The quick series passed 230 of 231 targets and 212 saved cases. An unrelated rendering assertion still expects stale on the base and is addressed separately in 1f7c4bbdfe.",
       "log_sha256": "08b7dd1795298c978aeb22424d14d0008edefbfc3a0b30422c942cd21a81cff6"
+    },
+    {
+      "change_id": "ouwqqvntvzqnpwronyurnowuqvsupwkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure first publication after restarting the pairs follower",
+      "body": "Compare fresh processes before and after adding restart checkpoints at two synthetic history sizes. Include a larger sanity check, the margin inside the reader deadline, and a damaged-row recovery trial. Only the first upgrade reads the whole journal on a healthy installation. The guide check, three selected test targets and 212 saved cases passed.",
+      "log_sha256": "732b1ba90312b86bd1c9a8f355d60cc036514c83b2889b1807f7d76a3ed0af15"
     }
   ],
   "logs": {
@@ -1476,6 +1484,15 @@
       "lines": 22950,
       "gzip_bytes": null,
       "cutId": "379c1729f42c1724869834cdef36df8c4c3c0564eb8e64eeacc92f56a3e2104c",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "732b1ba90312b86bd1c9a8f355d60cc036514c83b2889b1807f7d76a3ed0af15": {
+      "url": null,
+      "bytes": 30101722,
+      "lines": 23094,
+      "gzip_bytes": null,
+      "cutId": "9fd3303fd45f420af27bf5f5d08f7c976b708080983f8aa8ef3fa5636a6d7d3d",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
