@@ -67,6 +67,16 @@ parent history report that part as unknown. Never import or run the candidate's 
 Discard the advisory on a stale preview. Return affected IDs and selectors for one owner to
 reconcile. This proposal adds no admission veto and this round changes no writer code.
 
+## Landing preview
+
+On 26 December the approved follow-up added the [advisory](../specification.md) to the planned
+preview. On `a9502fa5cfe7`, [the disposable tests](../tools/test_guard_preview.py) failed
+because the reply had no `guardAdvice` (run `2eb235e2d82e4791bba6f606489461e9`).
+The corrected preview reports seven missing markers, then one, then none as the markers
+are restored. It also identifies a guard removed only relative to the second parent. Reopening
+an owned gap clears the replacement warning. The preview stays planned in every case.
+The fixture includes code that would leave a file if it ran. The file stays absent.
+
 ## This round's handoff
 
 The reviewer found three independent faults after the 01:38 UTC handoff of

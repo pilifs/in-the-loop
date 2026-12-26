@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-26T01:51:10.743Z",
-  "duration_seconds": 232370,
+  "ended": "2026-12-26T15:51:51.781Z",
+  "duration_seconds": 282811,
   "stats": {
-    "turns": 33,
-    "api_calls": 5475,
-    "tool_calls": 11345,
-    "tool_errors": 135,
+    "turns": 34,
+    "api_calls": 5531,
+    "tool_calls": 11457,
+    "tool_errors": 140,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6215266,
-      "output_tokens": 1709595,
-      "cache_read_input_tokens": 1524923194,
+      "input_tokens": 6524650,
+      "output_tokens": 1735058,
+      "cache_read_input_tokens": 1541122209,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5544,
-    "exec": 5231,
-    "apply_patch": 367,
+    "Bash": 5590,
+    "exec": 5286,
+    "apply_patch": 377,
     "sleep": 184,
-    "send_message_to_user_async": 17,
+    "send_message_to_user_async": 18,
     "request_user_input_async": 1,
     "wait": 1
   },
@@ -264,6 +264,8 @@
     "~/code/in-the-loop-u33-keeper/factory/briefs/single_run.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/changes.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
+    "~/code/in-the-loop-u33-keeper/factory/landing/writer_workspace.py",
+    "~/code/in-the-loop-u33-keeper/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
@@ -276,6 +278,7 @@
     "~/code/in-the-loop-u33-keeper/lib/tools/escapes.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/guard_evidence.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/guard_links.py",
+    "~/code/in-the-loop-u33-keeper/lib/tools/guard_preview.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/run_evidence.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/test_claim_strategy.py",
@@ -322,6 +325,8 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/upload-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/withdrawal.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/writer-locks.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/specification.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_guard_preview.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_review_phase.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_recovery.py",
@@ -489,24 +494,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-26T01:51:10.743Z",
-      "turns": 2,
-      "api_calls": 297,
+      "ended": "2026-12-26T15:51:51.781Z",
+      "turns": 3,
+      "api_calls": 353,
       "usage": {
-        "input_tokens": 261380,
-        "output_tokens": 77409,
-        "cache_read_input_tokens": 46087870,
+        "input_tokens": 570764,
+        "output_tokens": 102872,
+        "cache_read_input_tokens": 62286885,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 262922
+      "peak_context_tokens": 318275
     }
   ],
   "log": {
-    "sha256": "6e79fb5266041c1182c5d3f2417274337331e55176be92edb85ffa0cae0cb3b8",
-    "bytes": 52200987,
-    "lines": 44785,
+    "sha256": "f394dd04bb3746436f9c3097137540960658a0adbe66f3e0ad9a13be64931316",
+    "bytes": 52692143,
+    "lines": 45262,
     "gzip_bytes": null,
-    "cutId": "019b0f16cfebd26f467d9dd6c6a0a25ff00bca25b151c5aa74582d7fe76ab882",
+    "cutId": "fc607c74f511580cd059f297b2a1e3d953902a9854cf177517706ed8c1e915a8",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1431,6 +1436,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "6e79fb5266041c1182c5d3f2417274337331e55176be92edb85ffa0cae0cb3b8"
+    },
+    {
+      "change_id": "pruptqtzqmzprvowqzylxqmwslplupqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report missing guard markers on the combined landing preview",
+      "body": "Check the proposed Git tree with the trusted guard reader before the final dry-run fence. Compare the records from each parent and the old line without executing candidate code. A stale attempt discards its advisory. A timeout, missing history or guard failure cannot refuse the landing. The two new fixtures failed on the original preview. Run 769b0330013041358abd6c38ef2fde1f passed 2,455 quick tests and 213 saved cases. Both named guards matched. No slower tests or live writer trial ran.",
+      "log_sha256": "f394dd04bb3746436f9c3097137540960658a0adbe66f3e0ad9a13be64931316"
     }
   ],
   "logs": {
@@ -2385,6 +2398,15 @@
       "lines": 44785,
       "gzip_bytes": null,
       "cutId": "019b0f16cfebd26f467d9dd6c6a0a25ff00bca25b151c5aa74582d7fe76ab882",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "f394dd04bb3746436f9c3097137540960658a0adbe66f3e0ad9a13be64931316": {
+      "url": null,
+      "bytes": 52692143,
+      "lines": 45262,
+      "gzip_bytes": null,
+      "cutId": "fc607c74f511580cd059f297b2a1e3d953902a9854cf177517706ed8c1e915a8",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
