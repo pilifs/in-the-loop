@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-26T23:23:34.902Z",
-  "duration_seconds": 101261,
+  "ended": "2026-12-26T23:26:02.412Z",
+  "duration_seconds": 101408,
   "stats": {
     "turns": 30,
-    "api_calls": 1181,
-    "tool_calls": 1193,
+    "api_calls": 1185,
+    "tool_calls": 1197,
     "tool_errors": 14,
     "compactions": 6,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2420,
-      "output_tokens": 1256340,
-      "cache_read_input_tokens": 342117410,
-      "cache_creation_input_tokens": 3142968
+      "input_tokens": 2428,
+      "output_tokens": 1258256,
+      "cache_read_input_tokens": 344070793,
+      "cache_creation_input_tokens": 3146385
     }
   },
   "tools": {
-    "Bash": 1157,
+    "Bash": 1161,
     "Read": 23,
     "Write": 12,
     "Edit": 1
@@ -135,24 +135,24 @@
     {
       "index": 6,
       "started": "2026-12-26T20:15:44.065Z",
-      "ended": "2026-12-26T23:23:34.902Z",
+      "ended": "2026-12-26T23:26:02.412Z",
       "turns": 6,
-      "api_calls": 207,
+      "api_calls": 211,
       "usage": {
-        "input_tokens": 428,
-        "output_tokens": 192325,
-        "cache_read_input_tokens": 58660567,
-        "cache_creation_input_tokens": 467308
+        "input_tokens": 436,
+        "output_tokens": 194241,
+        "cache_read_input_tokens": 60613950,
+        "cache_creation_input_tokens": 470725
       },
-      "peak_context_tokens": 487044
+      "peak_context_tokens": 490461
     }
   ],
   "log": {
-    "sha256": "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127",
-    "bytes": 8335705,
-    "lines": 8822,
+    "sha256": "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e",
+    "bytes": 8353641,
+    "lines": 8852,
     "gzip_bytes": null,
-    "cutId": "4b4f3c5265b30af023ffc7f2cf284b43e8366c481c36e816c25d771be8299870",
+    "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -285,6 +285,14 @@
       "summary": "Let a job of the recheck of older proofs declare what it reads",
       "body": "VF-055, round prf-4. The first three jobs of the recheck (rows 197, 312 and 313) stopped before the checker was asked: a job's step starts with an empty home since 25 December, and the batches declared tools only. A row that gets a revision now names one readiness operation (inputs.json: JDK 21 and 25, Bitwuzla, two folders of JARs), no network and JAVA_HOME, and a row beside the route lays its pinned JARs from the cache in a first step. again.py ready runs a row's own steps in the runner's sandbox for such a job with a stand-in for the checker, which is never asked. 84 of 108 rows and the two jobs of VF-002 get as far as the checker that way. 24 rows can't, because their preparation downloads: inputs.json lists them with the reason and their jobs stay as written.\n\nChecked with the quick tests the change reaches (run a2dd452376fc458dbe0df2c728784f7a, clean, 215 replays agree), the ready check over all 108 rows, and four planted faults that the new tests notice (llm-dlc/loops/recheck-inputs-results.md). No job was submitted or run, the checker was not asked, and no slow or proof-tier test ran. Escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4.",
       "log_sha256": "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127"
+    },
+    {
+      "change_id": "xypmuopopyxyyxxkuxmrrxyxnxsqptsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the commit that repaired the recheck's jobs in its record",
+      "body": "The escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4 gets its fix, b7aaf8877835, and the change gets its note. Its one open point stays: no real job has run with the declared inputs yet. Quick tests for the change ran clean.",
+      "log_sha256": "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e"
     }
   ],
   "logs": {
@@ -429,6 +437,15 @@
       "lines": 8822,
       "gzip_bytes": null,
       "cutId": "4b4f3c5265b30af023ffc7f2cf284b43e8366c481c36e816c25d771be8299870",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e": {
+      "url": null,
+      "bytes": 8353641,
+      "lines": 8852,
+      "gzip_bytes": null,
+      "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
