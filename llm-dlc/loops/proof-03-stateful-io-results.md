@@ -1,26 +1,42 @@
 # Proof 03 · Prove what a reader consumed and what remains
 
+**On 26 December the merged checker proved 319 sides, refuted 158 and left 95 open.**
+Two further sides were for the JVM alone. A JVM reproduced all 158 refutations.
+No proof contradicted a JVM refutation. The [comparison](merged-proof-answers.md#what-changed)
+covers all 501 registered questions.
+
+The [new jobs](#measurements-on-the-merged-checker) used `a9502fa5cfe7`,
+binary `13c2c588cc0e`. Their `merged` answers replace the earlier batches and
+the partial review in the current tables. Those earlier measurements remain as
+history. The [54 proofs combining arithmetic and loop or array rules](merged-proof-answers.md#proofs-for-a-second-look)
+and the two new U4 proofs warrant a second look.
+
 **What the JDK promises of a stream was asked of 33 classes from 13 libraries, and six of them break it in ways their maintainers will want to know.** One is a regression in Commons IO that no release has yet. The others are in released versions of Commons IO, fastutil, Commons Text and Groovy. Each repeats in [plain calls on the released jars](#defects-found-in-other-projects), with no checker involved.
 
-Fourteen classes keep the law through the registered histories [on a text of any length](#a-text-of-any-length). Each history uses a seed to generate operations. The proofs cover every seed and step count in the guard. The generator can restrict which sequences occur, as [T5](#t5) illustrates.
+Thirteen classes keep the law through the registered histories [on a text of any length](#a-text-of-any-length). Each history uses a seed to generate operations. The proofs cover every seed and step count in the guard. The generator can restrict which sequences occur, as [T5](#t5) illustrates.
 
-The stream laws use one thread and nonnegative requests. I1.6 and I1.9 separately test stepping backwards. The first buffered stream checks used a buffer of two units and a short text. [With buffers of 1–8,192 units](#buffers-of-any-size) 48 of 101 questions are decided. No class was changed for this, and nothing was reported to any project.
+The stream laws use one thread and nonnegative requests. I1.6 and I1.9 separately test stepping backwards. The first buffered stream checks used a buffer of two units and a short text. [With buffers of 1–8,192 units](#buffers-of-any-size) 67 of 101 questions are decided. No class was changed for this, and nothing was reported to any project.
 
 To inspect the evidence in a checkout with collected job outputs, run `python3 verification/experiments/proof-03-stateful-io/report.py`. In a separate workspace, supply the collected `runs` directory with `--runs DIR`. The report compares the available JVM counts and checker answers across batches. It fails on an incomplete JVM measurement, a disagreement or a refutation without a matching replay. Add `--case L1` for one case or `--open` for what an open claim stopped at.
 
 | Set | Questions with a side | Unmodified checker | Now | What it is |
 |---|---|---|---|---|
-| [The seven named changes](#i1--how-far-did-the-underlying-reader-move) | 115 | 13 decided | 68 | I1 to I7, both sides. Ten CPIO answers reopened in review. The corrected checker gives them again [in tries](#final-pass) |
+| [The seven named changes](#i1--how-far-did-the-underlying-reader-move) | 115 | 13 decided | 79 | I1 to I7. The merged jobs recovered ten CPIO answers and one I1 proof |
 | [The held-back changes](#the-held-back-set) | 50 | 30 | 49 | Frozen before the checker saw them. 31 were decided at first |
-| [One law, first set](#one-law-many-classes) | 67 | 41 | 67 | 15 classes of Commons IO, fastutil, Avro and Spring |
+| [One law, first set](#one-law-many-classes) | 67 | 41 | 63 | 15 classes of Commons IO, fastutil, Avro and Spring |
 | [One law, unseen set](#one-law-many-classes) | 110 | 54 | 105 | 18 classes that no work on the checker had looked at. 76 were decided at first |
-| [The same laws, any length](#a-text-of-any-length) | 129 | not asked | 110 | No bound on the text or on the caller's array |
-| [Buffers of any size](#buffers-of-any-size) | 101 | not asked | 48 | A source that gives as little as it likes per call. Six classes are new |
+| [The same laws, any length](#a-text-of-any-length) | 129 | not asked | 114 | No bound on the text or on the caller's array |
+| [Buffers of any size](#buffers-of-any-size) | 101 | not asked | 67 | A source that gives as little as it likes per call. Six classes are new |
 
-**How to read the results.** The tables report the named builds. No JVM point contradicted a proof in the records checked at review. The [review](#review-of-the-checker) found false proofs on separate Java programs, including loops that lost an exit and array reads that used stale data. Treat the earlier proofs as historical until repeated. The JVM counterexamples can be checked independently.
+**How to read the results.** The six rows above account for all 572 checker sides.
+The 477 decisions include 30 new proofs and five new JVM-replayed refutations
+relative to the latest stored answers. Four proofs and one refutation became open.
+The [review](#review-of-the-checker) found false proofs on separate Java programs.
+The current measurements check the frozen questions. They cannot certify a general
+proof rule.
 
 - **A bounded reader and its source stay in step through the scripted histories** ([Commons IO #860](#i1--how-far-did-the-underlying-reader-move)). I1.11 uses a stand-in source with a fixed positive cap on each skip. For every nonnegative `int` window and source length, the latest recorded checker proved the landing in 17 s and refuted the parent in 0.067 s.
-- **The CPIO checksum failed on the parent in 47,208 of 65,280 JVM trials** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)). All these trials passed on the landing. The universal claim reopened when the checker stopped assuming a default charset. The [corrected checker](#final-pass) proves it on the landing again and refutes it on the parent.
+- **The CPIO checksum failed on the parent in 47,208 of 65,280 JVM trials** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)). All these trials passed on the landing. The universal claim reopened when the checker stopped assuming a default charset. The [merged job](#measurements-on-the-merged-checker) proves it on the landing again and refutes it on the parent.
 - **Avro #2282 still decodes the whole array behind a buffer** ([I7](#i7--equal-remaining-bytes-at-different-backing-offsets)). Position, limit and slice are ignored, each with a counterexample. The newest revision here, of May 2026, has the same code.
 
 ## Defects found in other projects
@@ -57,36 +73,36 @@ The JVM samples missed the predicted break in L1.buffered-history. All 26,240 sa
 
 | Library | Class | Skip | Read of none | Reset to a mark | Reset without a mark | Any history |
 |---|---|---|---|---|---|---|
-| JDK | java.io.BufferedInputStream, for comparison | proved, 0.18 s | proved, 0.076 s | proved, 13 s | proved, 0.088 s |  |
-| Commons IO | UnsynchronizedByteArrayInputStream | proved, 0.08 s | proved, 0.034 s | proved, 0.051 s | proved, 0.042 s | proved, 6.2 s, open at first |
-| Commons IO | UnsynchronizedBufferedInputStream | proved, 0.17 s | proved, 0.056 s | refuted, 0.17 s. A JVM breaks 1,620 of 12,400 | proved, 0.055 s | refuted, 2 s |
-| Commons IO | UnsynchronizedBufferedReader | refuted, 0.077 s. A JVM breaks 848 of 1,323 | proved, 0.04 s | proved, 12 s | proved, 0.05 s |  |
-| Commons IO | CircularBufferInputStream | refuted, 0.21 s. A JVM breaks 152 of 1,323 | proved, 0.047 s | refuted, 0.16 s. A JVM breaks 6,725 of 12,400 | refuted, 0.15 s. A JVM breaks 108 of 188 |  |
-| Commons IO | BoundedInputStream | proved, 0.22 s | refuted, 0.057 s. A JVM breaks 612 of 940 | proved, 0.24 s | proved, 0.071 s | proved, 4.1 s, open at first |
-| Commons IO | NullInputStream | refuted, 0.073 s. A JVM breaks 54 of 135 | proved, 0.032 s | proved, 1.7 s | proved, 0.041 s |  |
-| Commons IO | NullReader | refuted, 0.045 s. A JVM breaks 54 of 135 | proved, 0.048 s |  |  |  |
-| Commons IO | CharSequenceInputStream | proved, 0.3 s, open at first | proved, 0.067 s, open at first | proved, 0.58 s, open at first | refuted, 0.18 s, open at first. A JVM breaks 146 of 188 |  |
-| Commons IO | SequenceReader | proved, 10 s | proved, 0.069 s |  |  |  |
-| fastutil | FastByteArrayInputStream | proved, 0.23 s | proved, 0.078 s | proved, 0.28 s | proved, 0.11 s | proved, 3.4 s, open at first |
-| fastutil | FastBufferedInputStream | proved, 1.1 s, open at first | proved, 0.074 s |  |  |  |
-| Avro | ReusableByteBufferInputStream | proved, 0.16 s | refuted, 0.34 s. A JVM breaks 82 of 188 | proved, 0.16 s | proved, 0.087 s | proved, 4.1 s, open at first |
-| Avro | ByteBufferInputStream | proved, 8.3 s | proved, 0.14 s |  |  |  |
-| Spring | FastByteArrayOutputStream.getInputStream() | refuted, 0.3 s, open at first. A JVM breaks 441 of 1,323 | proved, 0.17 s, open at first |  |  |  |
+| JDK | java.io.BufferedInputStream, for comparison | proved, 0.19 s | proved, 0.074 s | proved, 8 s | proved, 0.11 s |  |
+| Commons IO | UnsynchronizedByteArrayInputStream | proved, 0.074 s | proved, 0.047 s | proved, 0.086 s | proved, 0.059 s | proved, 6.2 s, open at first |
+| Commons IO | UnsynchronizedBufferedInputStream | proved, 0.08 s | proved, 0.057 s | refuted, 0.27 s. A JVM breaks 1,620 of 12,400 | proved, 0.081 s | refuted, 2.3 s |
+| Commons IO | UnsynchronizedBufferedReader | refuted, 0.039 s. A JVM breaks 848 of 1,323 | proved, 0.048 s | proved, 9.2 s | proved, 0.039 s |  |
+| Commons IO | CircularBufferInputStream | refuted, 0.16 s. A JVM breaks 152 of 1,323 | proved, 0.056 s | refuted, 0.14 s. A JVM breaks 6,725 of 12,400 | refuted, 0.13 s. A JVM breaks 108 of 188 |  |
+| Commons IO | BoundedInputStream | proved, 0.27 s | refuted, 0.16 s. A JVM breaks 612 of 940 | proved, 0.48 s | proved, 0.075 s | proved, 4.1 s, open at first |
+| Commons IO | NullInputStream | refuted, 0.057 s. A JVM breaks 54 of 135 | proved, 0.057 s | proved, 0.22 s | proved, 0.03 s |  |
+| Commons IO | NullReader | refuted, 0.052 s. A JVM breaks 54 of 135 | proved, 0.055 s |  |  |  |
+| Commons IO | CharSequenceInputStream | open: outside the fragment: Charset.defaultCharset | open: outside the fragment: Charset.defaultCharset | open: outside the fragment: Charset.defaultCharset | open: outside the fragment: Charset.defaultCharset. A JVM breaks 146 of 188 |  |
+| Commons IO | SequenceReader | proved, 7.4 s | proved, 0.08 s |  |  |  |
+| fastutil | FastByteArrayInputStream | proved, 0.088 s | proved, 0.085 s | proved, 0.18 s | proved, 0.087 s | proved, 3.6 s, open at first |
+| fastutil | FastBufferedInputStream | proved, 0.89 s, open at first | proved, 0.078 s |  |  |  |
+| Avro | ReusableByteBufferInputStream | proved, 0.098 s | refuted, 0.35 s. A JVM breaks 82 of 188 | proved, 0.32 s | proved, 0.077 s | proved, 4.4 s, open at first |
+| Avro | ByteBufferInputStream | proved, 4.5 s | proved, 0.1 s |  |  |  |
+| Spring | FastByteArrayOutputStream.getInputStream() | refuted, 0.29 s, open at first. A JVM breaks 441 of 1,323 | proved, 0.1 s, open at first |  |  |  |
 
 | ID | Class | What else is asked | A JVM breaks | The checker |
 |---|---|---|---|---|
-| L1.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.037 s |
-| L1.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.044 s |
-| L1.buffered-rereads | UnsynchronizedBufferedInputStream | After a mark and more reads, a reset refuses or brings back everything behind the mark. | 0 of 2,480 | proved, 0.27 s |
-| L2.buffered-positions | FastBufferedInputStream | After any reads and a skip the stream is put at any place of the text and goes on from there, as RepositionableStream says. | 534 of 4,959 | refuted, 1.8 s, open at first |
-| L2.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.059 s |
-| L2.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.067 s |
-| L3.seekable-positions | SeekableByteArrayInput | A seek to any place of the text goes on from there, as SeekableInput says, also after a mark. | 298 of 1,102 | refuted, 0.068 s |
-| L3.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.077 s |
-| L3.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.31 s |
-| L4.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.14 s, open at first |
-| L4.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.16 s, open at first |
-| L4.block-skips-int | FastByteArrayOutputStream.getInputStream() | After any reads a skip of no more than an int can ask goes as far as it says. | 0 of 882 | proved, 0.31 s, open at first |
+| L1.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.033 s |
+| L1.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.027 s |
+| L1.buffered-rereads | UnsynchronizedBufferedInputStream | After a mark and more reads, a reset refuses or brings back everything behind the mark. | 0 of 2,480 | proved, 0.22 s |
+| L2.buffered-positions | FastBufferedInputStream | After any reads and a skip the stream is put at any place of the text and goes on from there, as RepositionableStream says. | 534 of 4,959 | refuted, 1.4 s, open at first |
+| L2.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.065 s |
+| L2.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.098 s |
+| L3.seekable-positions | SeekableByteArrayInput | A seek to any place of the text goes on from there, as SeekableInput says, also after a mark. | 298 of 1,102 | refuted, 0.27 s |
+| L3.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.055 s |
+| L3.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.38 s |
+| L4.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.15 s, open at first |
+| L4.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.14 s, open at first |
+| L4.block-skips-int | FastByteArrayOutputStream.getInputStream() | After any reads a skip of no more than an int can ask goes as far as it says. | 0 of 882 | proved, 0.23 s, open at first |
 
 <!-- end -->
 
@@ -98,60 +114,64 @@ The table has the newest answers and marks those that were open at first. What s
 
 | Library | Class | Skip | Read of none | Read of some | Reset to a mark | Reset without a mark | Any history |
 |---|---|---|---|---|---|---|---|
-| Guava | ByteStreams.limit | proved, 0.15 s | refuted, 0.053 s. A JVM breaks 612 of 940 | proved, 0.29 s | proved, 0.42 s | proved, 0.074 s | proved, 12 s |
-| Guava | CountingInputStream | proved, 0.057 s | refuted, 0.091 s. A JVM breaks 82 of 188 | proved, 0.15 s | proved, 0.062 s | proved, 0.052 s | proved, 2.2 s |
-| Guava | ByteSource.concat | proved, 0.31 s | refuted, 0.15 s. A JVM breaks 294 of 698 | proved, 0.75 s |  |  | open: time |
-| Guava | CharSource.wrap | proved, 0.066 s, open at first | refuted, 0.31 s, open at first. A JVM breaks 82 of 188 | proved, 0.23 s, open at first | proved, 0.14 s, open at first |  | open: the loops in `Promise.history`, `CharSequenceReader.read` |
-| Guava | CharSource.concat | proved, 0.26 s, open at first | refuted, 0.35 s, open at first. A JVM breaks 294 of 698 | proved, 1.2 s, open at first |  |  | open: time |
-| Jackson | ByteBufferBackedInputStream | proved, 0.46 s | refuted, 3.4 s. A JVM breaks 82 of 188 | proved, 0.24 s |  |  | proved, 3.4 s |
-| Jackson | MergedStream | proved, 0.46 s | refuted, 0.13 s. A JVM breaks 212 of 510 | proved, 0.97 s |  |  | proved, 11 s, open at first |
-| Jetty | ByteBufferInputStream | proved, 0.34 s | refuted, 3.3 s. A JVM breaks 82 of 188 | proved, 0.23 s |  |  | proved, 3.1 s |
-| Woodstox | MergedReader | proved, 0.27 s | proved, 0.11 s | proved, 1.2 s |  |  | proved, 17 s, open at first |
-| Groovy | CharSequenceReader | refuted, 3.1 s, open at first. A JVM breaks 464 of 1,323 | refuted, 3.2 s, open at first. A JVM breaks 82 of 188 | proved, 0.28 s, open at first | proved, 0.19 s, open at first |  | refuted, 3.5 s, open at first. A JVM breaks 9,141 of 26,240 |
-| Spring | DataBufferInputStream | proved, 0.23 s | refuted, 3.2 s. A JVM breaks 82 of 188 | proved, 0.26 s | refuted, 3.2 s. A JVM breaks 2,480 of 12,400 | proved, 0.13 s | proved, 5.7 s |
-| Netty | BoundedInputStream | proved, 0.13 s | refuted, 0.14 s. A JVM breaks 278 of 616 | proved, 0.33 s | refuted, 0.17 s, open at first. A JVM breaks 13,100 of 39,575 | refuted, 0.22 s, open at first. A JVM breaks 303 of 616 | refuted, 10 s, open at first. A JVM breaks 4,539 of 88,960 |
-| Commons Lang | StrBuilder.asReader | refuted, 0.15 s. A JVM breaks 172 of 1,323 | proved, 0.055 s | proved, 0.54 s | proved, 0.089 s |  | refuted, 1.2 s. A JVM breaks 2,080 of 26,240 |
-| HttpCore | ContentLengthInputStream | proved, 0.29 s | proved, 0.053 s | proved, 0.5 s |  |  | open: a text that `String.format` made |
-| fastutil | FastMultiByteArrayInputStream | proved, 0.058 s | proved, 0.072 s | proved, 0.24 s |  |  | open: time |
-| Commons IO | CharSequenceReader | proved, 0.13 s, open at first | proved, 0.086 s, open at first | proved, 0.48 s, open at first | proved, 0.21 s, open at first |  | proved, 63 s, open at first |
+| Guava | ByteStreams.limit | proved, 0.18 s | refuted, 0.065 s. A JVM breaks 612 of 940 | proved, 0.77 s | proved, 0.69 s | proved, 0.12 s | proved, 12 s |
+| Guava | CountingInputStream | proved, 0.093 s | refuted, 0.06 s. A JVM breaks 82 of 188 | proved, 0.21 s | proved, 0.087 s | proved, 0.073 s | proved, 2.5 s |
+| Guava | ByteSource.concat | proved, 0.48 s | refuted, 0.15 s. A JVM breaks 294 of 698 | proved, 2 s |  |  | open: time |
+| Guava | CharSource.wrap | proved, 0.12 s, open at first | refuted, 0.48 s, open at first. A JVM breaks 82 of 188 | proved, 0.3 s, open at first | proved, 0.16 s, open at first |  | open: the loops in `Promise.history`, `CharSequenceReader.read` |
+| Guava | CharSource.concat | proved, 0.49 s, open at first | refuted, 0.39 s, open at first. A JVM breaks 294 of 698 | proved, 1.4 s, open at first |  |  | open: time |
+| Jackson | ByteBufferBackedInputStream | proved, 0.21 s | refuted, 3.6 s. A JVM breaks 82 of 188 | proved, 0.18 s |  |  | proved, 2.1 s |
+| Jackson | MergedStream | proved, 0.35 s | refuted, 0.12 s. A JVM breaks 212 of 510 | proved, 0.86 s |  |  | proved, 6.2 s, open at first |
+| Jetty | ByteBufferInputStream | proved, 0.17 s | refuted, 3.3 s. A JVM breaks 82 of 188 | proved, 0.22 s |  |  | proved, 2.2 s |
+| Woodstox | MergedReader | proved, 0.29 s | proved, 0.12 s | proved, 1.1 s |  |  | proved, 13 s, open at first |
+| Groovy | CharSequenceReader | refuted, 3.2 s, open at first. A JVM breaks 464 of 1,323 | refuted, 3.3 s, open at first. A JVM breaks 82 of 188 | proved, 0.3 s, open at first | proved, 0.24 s, open at first |  | refuted, 3.3 s, open at first. A JVM breaks 9,141 of 26,240 |
+| Spring | DataBufferInputStream | proved, 0.24 s | refuted, 3.7 s. A JVM breaks 82 of 188 | proved, 0.35 s | refuted, 3.6 s. A JVM breaks 2,480 of 12,400 | proved, 0.15 s | proved, 6.5 s |
+| Netty | BoundedInputStream | proved, 0.18 s | refuted, 0.15 s. A JVM breaks 278 of 616 | proved, 0.38 s | refuted, 0.22 s, open at first. A JVM breaks 13,100 of 39,575 | refuted, 0.15 s, open at first. A JVM breaks 303 of 616 | refuted, 56 s, open at first. A JVM breaks 4,539 of 88,960 |
+| Commons Lang | StrBuilder.asReader | refuted, 0.12 s. A JVM breaks 172 of 1,323 | proved, 0.048 s | proved, 0.42 s | proved, 0.12 s |  | refuted, 28 s. A JVM breaks 2,080 of 26,240 |
+| HttpCore | ContentLengthInputStream | proved, 0.32 s | proved, 0.066 s | proved, 0.6 s |  |  | open: time |
+| fastutil | FastMultiByteArrayInputStream | proved, 0.17 s | proved, 0.15 s | proved, 0.25 s |  |  | open: time |
+| Commons IO | CharSequenceReader | proved, 0.11 s, open at first | proved, 0.071 s, open at first | proved, 0.38 s, open at first | proved, 0.15 s, open at first |  | proved, 24 s, open at first |
 
 | Library | Class | Seek | Negative place | Cut | Write | Any history |
 |---|---|---|---|---|---|---|
-| Commons IO | ByteArraySeekableByteChannel | refuted, 0.41 s, open at first. A JVM breaks 1,640 of 4,510 | proved, 0.066 s, open at first | refuted, 0.54 s, open at first. A JVM breaks 1,148 of 3,157 | refuted, 0.34 s. A JVM breaks 1,260 of 10,332 | proved, 7.8 s |
-| Commons Compress | SeekableInMemoryByteChannel | proved, 0.12 s | refuted, 0.66 s, open at first. A JVM breaks 752 of 752 | refuted, 0.68 s. A JVM breaks 574 of 3,157 | refuted, 0.55 s. A JVM breaks 1,260 of 10,332 | proved, 4.8 s |
+| Commons IO | ByteArraySeekableByteChannel | refuted, 0.4 s, open at first. A JVM breaks 1,640 of 4,510 | proved, 0.064 s, open at first | refuted, 0.46 s, open at first. A JVM breaks 1,148 of 3,157 | refuted, 0.31 s. A JVM breaks 1,260 of 10,332 | proved, 8.7 s |
+| Commons Compress | SeekableInMemoryByteChannel | proved, 0.13 s | refuted, 0.7 s, open at first. A JVM breaks 752 of 752 | refuted, 0.67 s. A JVM breaks 574 of 3,157 | refuted, 0.75 s. A JVM breaks 1,260 of 10,332 | proved, 4.8 s |
 
 | ID | Class | What else is asked | A JVM breaks | The checker |
 |---|---|---|---|---|
-| U1.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.035 s |
-| U1.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.052 s |
-| U2.merged-steady | MergedStream | Whether the stream can be marked does not change. | 308 of 510 | refuted, 0.12 s |
-| U2.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.12 s |
-| U2.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 3 s |
-| U2.letters-skips-inside | CharSequenceReader | Before the end a skip of no more than an int can ask goes as far as it says. | 0 of 636 | proved, 0.17 s, open at first |
-| U2.data-resets-some | DataBufferInputStream | A reset to a mark that was set for one unit or more brings back everything behind the mark, or refuses once more was asked for. | 0 of 9,920 | proved, 0.34 s |
-| U2.capped-slices-any | BoundedInputStream | After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. | 1,050 of 14,100 | refuted, 3.2 s |
-| U3.channel-seeks-int | ByteArraySeekableByteChannel | At any place that is not negative a read gives what is there, or the end, and moves on by what it gave. | 0 of 2,870 | proved, 0.11 s |
-| U3.channel-cuts-int | ByteArraySeekableByteChannel | A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it. | 0 of 2,009 | proved, 0.13 s |
+| U1.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.052 s |
+| U1.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.079 s |
+| U2.merged-steady | MergedStream | Whether the stream can be marked does not change. | 308 of 510 | refuted, 0.13 s |
+| U2.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.13 s |
+| U2.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 3.1 s |
+| U2.letters-skips-inside | CharSequenceReader | Before the end a skip of no more than an int can ask goes as far as it says. | 0 of 636 | proved, 0.14 s, open at first |
+| U2.data-resets-some | DataBufferInputStream | A reset to a mark that was set for one unit or more brings back everything behind the mark, or refuses once more was asked for. | 0 of 9,920 | proved, 0.24 s |
+| U2.capped-slices-any | BoundedInputStream | After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. | 1,050 of 14,100 | refuted, 4.6 s |
+| U3.channel-seeks-int | ByteArraySeekableByteChannel | At any place that is not negative a read gives what is there, or the end, and moves on by what it gave. | 0 of 2,870 | proved, 0.1 s |
+| U3.channel-cuts-int | ByteArraySeekableByteChannel | A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it. | 0 of 2,009 | proved, 0.085 s |
 | U3.channel-writes-some | ByteArraySeekableByteChannel | A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone. | 0 of 7,749 | proved, 0.29 s |
-| U3.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.07 s |
-| U3.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.096 s |
-| U3.builder-skips-int | StrBuilder.asReader | After any reads a skip of no more than an int can ask goes as far as it says. | 0 of 882 | proved, 0.11 s |
-| U3.builder-history-int | StrBuilder.asReader | The same through any number of reads, skips of no more than an int can ask, marks and resets in any order. | 0 of 19,680 | proved, 3.1 s |
-| U4.channel-cuts-int | SeekableInMemoryByteChannel | A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it. | 0 of 2,009 | proved, 0.088 s |
-| U4.channel-writes-some | SeekableInMemoryByteChannel | A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone. | 0 of 7,749 | proved, 0.2 s |
-| U4.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.048 s |
-| U4.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.59 s |
-| U5.slab-positions | FastMultiByteArrayInputStream | After any reads and a skip the stream is put at any place of the text and goes on from there, as RepositionableStream says. | 0 of 4,959 | proved, 0.33 s |
-| U5.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.088 s |
-| U5.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.076 s |
-| U6.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.46 s, open at first |
-| U6.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.3 s, open at first |
+| U3.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.066 s |
+| U3.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.071 s |
+| U3.builder-skips-int | StrBuilder.asReader | After any reads a skip of no more than an int can ask goes as far as it says. | 0 of 882 | proved, 0.078 s |
+| U3.builder-history-int | StrBuilder.asReader | The same through any number of reads, skips of no more than an int can ask, marks and resets in any order. | 0 of 19,680 | proved, 1.9 s |
+| U4.channel-cuts-int | SeekableInMemoryByteChannel | A cut takes away what is behind it, leaves a shorter text alone, and brings a place behind it back to it. | 0 of 2,009 | proved, 0.11 s |
+| U4.channel-writes-some | SeekableInMemoryByteChannel | A write puts its bytes at its place, grows the text if it reaches further, and leaves everything else alone. | 0 of 7,749 | proved, 0.24 s |
+| U4.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.051 s |
+| U4.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.6 s |
+| U5.slab-positions | FastMultiByteArrayInputStream | After any reads and a skip the stream is put at any place of the text and goes on from there, as RepositionableStream says. | 0 of 4,959 | proved, 0.4 s |
+| U5.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.066 s |
+| U5.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.072 s |
+| U6.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.056 s, open at first |
+| U6.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.23 s, open at first |
 
 <!-- end -->
 
 ## A text of any length
 
-The same laws with every bound on the text and on the caller's array taken away. The first checker that was asked decided 97 of 129 questions, and the one that [keeps what a buffer holds](#what-changed-in-the-checker-and-which-changes-it-served) decides 110: 81 proved, 29 refuted. Fourteen classes keep the law through any history on a text of any length. Two of them are the JDK's own `ByteArrayInputStream` and `CharArrayReader`, which stand beside the others as a control.
+With the bounds on text and caller array length removed, the first checker
+decided 97 of 129 questions. The earlier full pass decided 110. The merged
+checker decides 114, with 85 proofs and 29 JVM-replayed refutations.
+The table below has thirteen classes with a proof for every registered history.
+The JDK's `ByteArrayInputStream` and `CharArrayReader` serve as controls.
 
 I had tried most of these questions on a build of the checker before I registered them. They show what it can do and are no independent test.
 
@@ -160,53 +180,54 @@ I had tried most of these questions on a build of the checker before I registere
 - Netty's internal `BoundedInputStream` with the limit `Integer.MAX_VALUE` computes `limit - read + 1`, which wraps around. The first bulk read throws an `IndexOutOfBoundsException`. Plain calls on JDK 21.0.13 repeat it for 4.2.20. With a limit one smaller there is no fault.
 - Commons Lang's `StrBuilder.asReader()` computes `pos + len > size()`, which wraps around for an array of nearly 2^31 elements once three units were read. The checker says so, and so does the bytecode. No JVM was asked, since it would take an array of 4 GB.
 
-**What stops the 19 open ones:**
-
-- **Two sources one after the other,** for ten. The position is then a sum over both, which is not followed yet. Guava's `ByteSource.concat` and `CharSource.concat` are of this kind, and Avro's `ByteBufferInputStream`.
-- **The caller's array filled unit after unit,** for four. The recorded checker loses what a loop lays down that way. A development build for `4afa8eb0a445` proved three in trials.
-- **An array of nearly 2^31 elements,** for Commons Lang's `StrBuilder.asReader()`. The law is false there, as said above, and no JVM was asked.
-- **A message read as text,** which `String.format` made, for four questions about HttpCore.
+**Fifteen sides are still open.** Eleven are in U1 and L3, including the difficulty
+of following a position across consecutive sources. One remains in U3.
+Two are in U4, where the checker stopped on formatted text in one measurement
+and a memory-limit kill interrupted the other. Both were previously open.
+Two other U4 sides gained proofs that need review of formatting and loop reasoning
+together. The last open side is L1. Its `BoundedInputStream` history proof took
+8.30 s in the earlier job and reached the 300 s limit in this one.
 
 <!-- results:any-length -->
 
 | Library | Class | Skip | Read of none | Read of some | Reset to a mark | Reset without a mark | Any history |
 |---|---|---|---|---|---|---|---|
-| JDK | java.io.ByteArrayInputStream, for comparison | proved, 0.45 s | refuted, 0.038 s. A JVM breaks 84 of 236 | proved, 1.3 s | proved, 0.84 s | proved, 0.54 s | proved, 1.8 s |
-| JDK | java.io.CharArrayReader, for comparison | proved, 0.29 s | proved, 0.38 s | proved, 1.1 s | proved, 0.6 s |  | proved, 2 s |
-| Commons IO | UnsynchronizedByteArrayInputStream | proved, 0.27 s | proved, 0.37 s | proved, 1.7 s | proved, 0.54 s | proved, 0.32 s | proved, 8.9 s |
-| Commons IO | UnsynchronizedBufferedInputStream | proved, 4.4 s, open at first |  |  |  |  |  |
-| Commons IO | BoundedInputStream | proved, 1.9 s | refuted, 0.071 s. A JVM breaks 634 of 988 | proved, 3.2 s | proved, 4.5 s | proved, 1.4 s | proved, 8.3 s, open at first |
-| Commons IO | NullInputStream | refuted, 0.26 s. A JVM breaks 64 of 183 | proved, 0.31 s |  | proved, 4.4 s | proved, 0.24 s |  |
-| Commons IO | NullReader | refuted, 0.21 s. A JVM breaks 67 of 183 | proved, 0.28 s |  |  |  |  |
-| fastutil | FastByteArrayInputStream | proved, 0.35 s | proved, 0.42 s | proved, 1.6 s | proved, 0.68 s | proved, 0.43 s | proved, 1.6 s |
-| Avro | ReusableByteBufferInputStream | proved, 0.51 s | refuted, 0.71 s. A JVM breaks 86 of 236 | proved, 2.6 s | proved, 1.2 s | proved, 0.62 s | proved, 4.1 s |
+| JDK | java.io.ByteArrayInputStream, for comparison | proved, 0.13 s | refuted, 0.066 s. A JVM breaks 84 of 236 | proved, 0.13 s | proved, 0.47 s | proved, 0.2 s | proved, 0.81 s |
+| JDK | java.io.CharArrayReader, for comparison | proved, 0.18 s | proved, 0.11 s | proved, 0.16 s | proved, 0.45 s |  | proved, 1 s |
+| Commons IO | UnsynchronizedByteArrayInputStream | proved, 0.12 s | proved, 0.17 s | proved, 0.18 s | proved, 0.39 s | proved, 0.23 s | proved, 2 s |
+| Commons IO | UnsynchronizedBufferedInputStream | proved, 0.72 s, open at first |  |  |  |  |  |
+| Commons IO | BoundedInputStream | proved, 0.18 s | refuted, 0.18 s. A JVM breaks 634 of 988 | proved, 0.25 s | proved, 1.1 s | proved, 0.27 s | open: time |
+| Commons IO | NullInputStream | refuted, 0.085 s. A JVM breaks 64 of 183 | proved, 0.17 s |  | proved, 0.57 s | proved, 0.17 s |  |
+| Commons IO | NullReader | refuted, 0.031 s. A JVM breaks 67 of 183 | proved, 0.11 s |  |  |  |  |
+| fastutil | FastByteArrayInputStream | proved, 0.18 s | proved, 0.13 s | proved, 0.15 s | proved, 0.84 s | proved, 0.58 s | proved, 1.2 s |
+| Avro | ReusableByteBufferInputStream | proved, 0.34 s | refuted, 0.33 s. A JVM breaks 86 of 236 | proved, 0.21 s | proved, 0.77 s | proved, 0.43 s | proved, 2.8 s |
 | Avro | ByteBufferInputStream | open: the loops in `Promise.reads`, `InputStream.skip`, `ByteBufferInputStream.getBuffer` | open: the loops in `Promise.reads`, `ByteBufferInputStream.getBuffer` | open: the loops in `Promise.reads`, `ByteBufferInputStream.getBuffer` |  |  | open: a candidate that needs a JVM |
-| Spring | FastByteArrayOutputStream.getInputStream() | refuted, 0.38 s. A JVM breaks 451 of 1,371 | proved, 1.1 s | proved, 8.2 s |  |  | refuted, 0.29 s. A JVM breaks 2,510 of 26,288 |
-| Guava | ByteStreams.limit | proved, 1.6 s | refuted, 0.076 s. A JVM breaks 624 of 988 | proved, 3.2 s | proved, 3.1 s | proved, 1 s | proved, 212 s, open at first |
-| Guava | CountingInputStream | proved, 0.29 s | refuted, 0.081 s. A JVM breaks 84 of 236 | proved, 1.3 s | proved, 0.77 s | proved, 0.61 s | proved, 4.3 s |
-| Guava | ByteSource.concat | open: the loops in `Promise.reads`, `MultiInputStream.read` | refuted, 0.12 s. A JVM breaks 300 of 746 | open: the loops in `Promise.reads`, `MultiInputStream.read` |  |  | open: time |
-| Guava | CharSource.wrap | proved, 0.55 s | refuted, 0.38 s. A JVM breaks 85 of 236 | open: the loops in `Promise.reads`, `CharSequenceReader.read` | proved, 3.2 s |  | open: the loops in `Promise.history`, `CharSequenceReader.read` |
-| Guava | CharSource.concat | open: the loops in `Promise.reads`, `MultiReader.skip` | refuted, 0.33 s. A JVM breaks 296 of 746 | open: the loops in `Promise.reads`, `CharSequenceReader.read` |  |  | open: time |
-| Jackson | ByteBufferBackedInputStream | proved, 5.3 s | refuted, 3.1 s. A JVM breaks 83 of 236 | proved, 1.5 s |  |  | proved, 64 s, open at first |
-| Jackson | MergedStream | proved, 6.3 s | refuted, 0.17 s. A JVM breaks 216 of 558 | proved, 13 s |  |  | proved, 43 s |
-| Jetty | ByteBufferInputStream | proved, 4.5 s | refuted, 2.9 s. A JVM breaks 85 of 236 | proved, 1.4 s |  |  | proved, 57 s, open at first |
-| Woodstox | MergedReader | proved, 6 s | proved, 5.9 s | proved, 9.8 s |  |  | proved, 41 s |
-| Groovy | CharSequenceReader | refuted, 2.2 s. A JVM breaks 472 of 1,371 | refuted, 2.2 s. A JVM breaks 82 of 236 | open: the loops in `Promise.reads`, `CharSequenceReader.read` | proved, 1.7 s |  | refuted, 2.4 s. A JVM breaks 9,189 of 26,288 |
-| Spring | DataBufferInputStream | proved, 0.49 s, open at first | refuted, 2.2 s. A JVM breaks 84 of 236 | proved, 1.7 s, open at first | refuted, 2.4 s. A JVM breaks 2,490 of 12,448 | proved, 0.85 s, open at first | proved, 5.1 s, open at first |
-| Netty | BoundedInputStream | proved, 0.42 s | refuted, 2.3 s, open at first. A JVM breaks 282 of 664 | refuted, 2.9 s (not as predicted), open at first | refuted, 0.093 s. A JVM breaks 13,122 of 39,623 | refuted, 0.13 s. A JVM breaks 328 of 664 | refuted, 2.4 s. A JVM breaks 4,547 of 89,008 |
-| Commons Lang | StrBuilder.asReader | refuted, 0.71 s. A JVM breaks 178 of 1,371 | proved, 1.4 s | open: a loop in `Promise.reads` | proved, 3.4 s |  | refuted, 0.43 s. A JVM breaks 2,088 of 26,288 |
-| HttpCore | ContentLengthInputStream | open: a text that `String.format` made | open: a text that `String.format` made | open: a text that `String.format` made |  |  | open: time |
-| Commons IO | CharSequenceReader | proved, 2.7 s | proved, 0.8 s | open: the loops in `Promise.reads`, `CharSequenceReader.read` | proved, 7.7 s |  | proved, 105 s, open at first |
+| Spring | FastByteArrayOutputStream.getInputStream() | refuted, 0.22 s. A JVM breaks 451 of 1,371 | proved, 0.29 s | proved, 0.47 s |  |  | refuted, 0.39 s. A JVM breaks 2,510 of 26,288 |
+| Guava | ByteStreams.limit | proved, 0.17 s | refuted, 0.077 s. A JVM breaks 624 of 988 | proved, 0.28 s | proved, 0.57 s | proved, 0.1 s | proved, 3 s, open at first |
+| Guava | CountingInputStream | proved, 0.13 s | refuted, 0.061 s. A JVM breaks 84 of 236 | proved, 0.18 s | proved, 0.54 s | proved, 0.17 s | proved, 0.99 s |
+| Guava | ByteSource.concat | open: the search for a smaller witness spent its work. The candidate was joinedSkips | refuted, 0.1 s. A JVM breaks 300 of 746 | open: the search for a smaller witness spent its work. The candidate was joinedSlices |  |  | open: time |
+| Guava | CharSource.wrap | proved, 0.3 s | refuted, 0.31 s. A JVM breaks 85 of 236 | proved, 0.88 s, open at first | proved, 2 s |  | open: the loops in `Promise.history`, `CharSequenceReader.read` |
+| Guava | CharSource.concat | open: the loops in `Promise.reads`, `MultiReader.skip` | refuted, 0.39 s. A JVM breaks 296 of 746 | open: the loops in `Promise.reads`, `CharSequenceReader.read` |  |  | open: time |
+| Jackson | ByteBufferBackedInputStream | proved, 0.33 s | refuted, 4.9 s. A JVM breaks 83 of 236 | proved, 0.48 s |  |  | proved, 86 s, open at first |
+| Jackson | MergedStream | proved, 0.37 s | refuted, 0.2 s. A JVM breaks 216 of 558 | proved, 0.87 s |  |  | proved, 9.3 s |
+| Jetty | ByteBufferInputStream | proved, 0.44 s | refuted, 4.5 s. A JVM breaks 85 of 236 | proved, 0.28 s |  |  | proved, 84 s, open at first |
+| Woodstox | MergedReader | proved, 0.33 s | proved, 0.29 s | proved, 0.44 s |  |  | proved, 5.5 s |
+| Groovy | CharSequenceReader | refuted, 3.2 s. A JVM breaks 472 of 1,371 | refuted, 3.9 s. A JVM breaks 82 of 236 | proved, 0.73 s, open at first | proved, 1.9 s |  | refuted, 2.6 s. A JVM breaks 9,189 of 26,288 |
+| Spring | DataBufferInputStream | proved, 0.34 s, open at first | refuted, 2.7 s. A JVM breaks 84 of 236 | proved, 0.46 s, open at first | refuted, 2.9 s. A JVM breaks 2,490 of 12,448 | proved, 0.83 s, open at first | proved, 3.4 s, open at first |
+| Netty | BoundedInputStream | proved, 0.14 s | refuted, 3 s, open at first. A JVM breaks 282 of 664 | refuted, 2.8 s (not as predicted), open at first | refuted, 0.17 s. A JVM breaks 13,122 of 39,623 | refuted, 0.17 s. A JVM breaks 328 of 664 | refuted, 3.1 s. A JVM breaks 4,547 of 89,008 |
+| Commons Lang | StrBuilder.asReader | refuted, 0.27 s. A JVM breaks 178 of 1,371 | proved, 0.82 s | open: a loop in `Promise.reads` | proved, 2.5 s |  | refuted, 0.39 s. A JVM breaks 2,088 of 26,288 |
+| HttpCore | ContentLengthInputStream | open: outside the fragment: the text that String.format makes, a String whose text dep | proved, 1.5 s, open at first | proved, 2.9 s, open at first |  |  | open: the verifier was killed by signal 9: |
+| Commons IO | CharSequenceReader | proved, 0.19 s | proved, 0.22 s | proved, 1.2 s, open at first | proved, 2.1 s |  | proved, 9.7 s, open at first |
 
 | ID | Class | What else is asked | A JVM breaks | The checker |
 |---|---|---|---|---|
-| L3.seekable-positions-far | SeekableByteArrayInput | A seek to any place of the text goes on from there, as SeekableInput says, also after a mark. The text may have any length. | 424 of 1,150 | refuted, 0.051 s |
-| L4.block-skips-int-far | FastByteArrayOutputStream.getInputStream() | After any reads a skip of no more than an int can ask goes as far as it says. The text may have any length. | 0 of 930 | proved, 0.9 s |
-| U2.merged-steady-far | MergedStream | Whether the stream can be marked does not change. The text may have any length. | 333 of 558 | refuted, 0.16 s |
-| U2.letters-skips-inside-far | CharSequenceReader | Before the end a skip of no more than an int can ask goes as far as it says. The text may have any length. | 0 of 684 | proved, 0.55 s |
-| U2.data-resets-some-far | DataBufferInputStream | A reset to a mark that was set for one unit or more brings back everything behind the mark, or refuses once more was asked for. The text may have any length. | 0 of 9,968 | proved, 2.6 s, open at first |
-| U3.builder-skips-int-far | StrBuilder.asReader | After any reads a skip of no more than an int can ask goes as far as it says. The text may have any length. | 0 of 930 | proved, 1.3 s |
-| U3.builder-history-int-far | StrBuilder.asReader | The same through any number of reads, skips of no more than an int can ask, marks and resets in any order. The text may have any length. | 0 of 19,728 | proved, 10 s |
+| L3.seekable-positions-far | SeekableByteArrayInput | A seek to any place of the text goes on from there, as SeekableInput says, also after a mark. The text may have any length. | 424 of 1,150 | refuted, 0.077 s |
+| L4.block-skips-int-far | FastByteArrayOutputStream.getInputStream() | After any reads a skip of no more than an int can ask goes as far as it says. The text may have any length. | 0 of 930 | proved, 0.26 s |
+| U2.merged-steady-far | MergedStream | Whether the stream can be marked does not change. The text may have any length. | 333 of 558 | refuted, 0.15 s |
+| U2.letters-skips-inside-far | CharSequenceReader | Before the end a skip of no more than an int can ask goes as far as it says. The text may have any length. | 0 of 684 | proved, 0.38 s |
+| U2.data-resets-some-far | DataBufferInputStream | A reset to a mark that was set for one unit or more brings back everything behind the mark, or refuses once more was asked for. The text may have any length. | 0 of 9,968 | proved, 2.4 s, open at first |
+| U3.builder-skips-int-far | StrBuilder.asReader | After any reads a skip of no more than an int can ask goes as far as it says. The text may have any length. | 0 of 930 | proved, 0.68 s |
+| U3.builder-history-int-far | StrBuilder.asReader | The same through any number of reads, skips of no more than an int can ask, marks and resets in any order. The text may have any length. | 0 of 19,728 | proved, 7.9 s |
 
 <!-- end -->
 
@@ -228,54 +249,56 @@ A decoder promises more than a stream. [`Whole`](../../verification/experiments/
 
 These four are not among the [defects to report](#defects-found-in-other-projects) yet. I have not repeated them in plain calls on the released jars yet, or looked at the projects' trackers and main branches.
 
-**The checker decided 48 of the 101 questions,** 32 proved and 16 refuted, and no answer contradicts a JVM. Two results are not what I had expected:
+**The checker decided 67 of the 101 questions,** 51 proved and 16 refuted, and no answer contradicts a JVM. Two results are not what I had expected:
 
 - **One question was wrong.** B1.lines-history-far is refuted. It marks with a limit of `Integer.MAX_VALUE`, and `BufferedReader` then makes a buffer that large. A JVM breaks it at 11,523 of 13,548 points.
 - **fastutil has no answer.** The constructor of `FastBufferedInputStream` calls `Class.getMethod`, which the checker does not follow. All six of its questions stopped there.
 
-Most of the 53 open ones ended with an invariant that was too weak, or ran out of time. A [development build for `4afa8eb0a445`](#what-changed-in-the-checker-and-which-changes-it-served) proved 19 in trials. The tables give the earlier batch measurements.
+Of the 53 sides left open in `paced-laws`, the merged jobs proved 19.
+This matches the count from the [development trials](#what-changed-in-the-checker-and-which-changes-it-served).
+The 34 remaining sides include the six involving `Class.getMethod`.
 
 <!-- results:buffers -->
 
 | Library | Class | Skip | Read of none | Read of some | Any history |
 |---|---|---|---|---|---|
-| JDK | java.io.PushbackInputStream | proved, 82 s | proved, 35 s | proved, 100 s |  |
-| JDK | java.io.PushbackReader | proved, 26 s | proved, 8.4 s | proved, 18 s |  |
-| Woodstox | ISOLatinReader | proved, 109 s | proved, 16 s | proved, 32 s | open: time |
-| Avro | BinaryDecoder.inputStream() | refuted, 1.3 s. A JVM breaks 8 of 4,900 | proved, 22 s | proved, 35 s | open: time. A JVM breaks 40 of 27,000 |
+| JDK | java.io.PushbackInputStream | proved, 66 s | proved, 25 s | proved, 63 s |  |
+| JDK | java.io.PushbackReader | proved, 14 s | proved, 7.8 s | proved, 16 s |  |
+| Woodstox | ISOLatinReader | proved, 51 s | proved, 22 s | proved, 24 s | open: time |
+| Avro | BinaryDecoder.inputStream() | refuted, 0.43 s. A JVM breaks 8 of 4,900 | proved, 24 s | proved, 50 s | open: time. A JVM breaks 40 of 27,000 |
 | ANTLR | UnbufferedCharStream |  |  |  | open: the loops in `Streams.charsHistory`, `UnbufferedCharStream.fill` |
 
 | ID | Class | What else is asked | A JVM breaks | The checker |
 |---|---|---|---|---|
-| B1.pushed-returns | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. | 0 of 450 | proved, 0.33 s |
-| B1.pushed-returns-singly | java.io.PushbackInputStream | What was put back unit by unit is read again, and then everything up to the end. | 0 of 450 | proved, 0.34 s |
-| B1.letters-returns | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. | 0 of 450 | proved, 0.089 s |
-| B1.letters-returns-singly | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. | 0 of 450 | proved, 0.18 s |
-| B1.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.033 s |
-| B1.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.06 s |
+| B1.pushed-returns | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. | 0 of 450 | proved, 0.26 s |
+| B1.pushed-returns-singly | java.io.PushbackInputStream | What was put back unit by unit is read again, and then everything up to the end. | 0 of 450 | proved, 0.45 s |
+| B1.letters-returns | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. | 0 of 450 | proved, 0.14 s |
+| B1.letters-returns-singly | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. | 0 of 450 | proved, 0.3 s |
+| B1.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.045 s |
+| B1.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.19 s |
 | B2.control | controls | Two of four bytes after one was read. | 0 of 1 | open: `Class.getMethod` |
 | B2.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | open: `Class.getMethod` |
-| B3.coded-skips-steady | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | 0 of 1,800 | proved, 72 s |
+| B3.coded-skips-steady | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | 0 of 1,800 | proved, 57 s |
 | B3.coded-takes | CodedInputStream | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. | 0 of 4,500 | open: a candidate that needs a JVM |
-| B3.coded-history | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. | 0 of 18,000 | open: time |
-| B3.coded-limits | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. | 0 of 5,400 | proved, 198 s |
-| B3.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.43 s |
-| B3.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 4.7 s |
-| B4.decoded-skips | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. | 18 of 1,200 | refuted, 2.4 s |
-| B4.decoded-skips-steady | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | 0 of 1,200 | proved, 49 s |
-| B4.decoded-takes | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. | 0 of 3,000 | proved, 75 s |
+| B3.coded-history | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. | 0 of 18,000 | open: a candidate that needs a JVM |
+| B3.coded-limits | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. | 0 of 5,400 | proved, 184 s |
+| B3.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.11 s |
+| B3.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 2.7 s |
+| B4.decoded-skips | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. | 18 of 1,200 | refuted, 1.6 s |
+| B4.decoded-skips-steady | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | 0 of 1,200 | proved, 35 s |
+| B4.decoded-takes | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. | 0 of 3,000 | proved, 41 s |
 | B4.decoded-history | BinaryDecoder | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. | 0 of 12,000 | open: a loop in `Whole.history` |
 | B4.decoded-woven | BinaryDecoder | Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. | 0 of 6,000 | open: a loop in `Streams.decodedWoven` |
-| B4.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.072 s |
-| B4.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.077 s |
-| B4.handed-skips-prompt | BinaryDecoder.inputStream() | After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to. | 0 of 980 | proved, 5 s |
+| B4.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.056 s |
+| B4.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.054 s |
+| B4.handed-skips-prompt | BinaryDecoder.inputStream() | After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to. | 0 of 980 | proved, 5.9 s |
 | B4.handed-history-prompt | BinaryDecoder.inputStream() | The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to. | 0 of 5,400 | open: time |
-| B5.chars-looks | UnbufferedCharStream | After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. | 0 of 270 | proved, 0.63 s |
-| B5.chars-returns | UnbufferedCharStream | A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. | 0 of 315 | proved, 31 s |
-| B5.chars-seeks | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. | 60 of 255 | refuted, 0.1 s |
-| B5.chars-seeks-seen | UnbufferedCharStream | The same where what is at that place was looked at first. | 0 of 255 | proved, 2.3 s |
-| B5.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.061 s |
-| B5.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.079 s |
+| B5.chars-looks | UnbufferedCharStream | After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. | 0 of 270 | proved, 0.23 s |
+| B5.chars-returns | UnbufferedCharStream | A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. | 0 of 315 | proved, 6.4 s |
+| B5.chars-seeks | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. | 60 of 255 | refuted, 0.08 s |
+| B5.chars-seeks-seen | UnbufferedCharStream | The same where what is at that place was looked at first. | 0 of 255 | proved, 1.7 s |
+| B5.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.069 s |
+| B5.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.17 s |
 
 <!-- end -->
 
@@ -285,38 +308,38 @@ The same of any text, with a buffer of any size:
 
 | Library | Class | Skip | Read of none | Read of some | Any history |
 |---|---|---|---|---|---|
-| JDK | java.io.BufferedInputStream | open: a loop in `Promise.reads` | open: a loop in `Promise.reads` | open: time | open: time |
-| JDK | java.io.BufferedReader | open: the loops in `Promise.reads`, `BufferedReader.implSkip` | proved, 17 s | open: time | refuted, 0.062 s (not as predicted). A JVM breaks 11,523 of 13,548 |
-| Commons IO | UnsynchronizedBufferedInputStream | proved, 30 s | proved, 20 s | open: time | open: time. A JVM breaks 1,431 of 13,548 |
-| Commons IO | UnsynchronizedBufferedReader | refuted, 2.4 s. A JVM breaks 1,293 of 2,148 | proved, 22 s | open: time |  |
-| Commons IO | CircularBufferInputStream | refuted, 186 s. A JVM breaks 121 of 2,148 | open: time |  |  |
-| JDK | java.io.PushbackInputStream | open: the loops in `Promise.reads`, `Streams.pushed` | open: the loops in `Promise.reads`, `Streams.pushed` | open: a candidate that needs a JVM |  |
-| JDK | java.io.PushbackReader | open: a loop in `Promise.reads` | open: a loop in `Promise.reads` | open: a loop in `Promise.reads` |  |
+| JDK | java.io.BufferedInputStream | proved, 9.1 s, open at first | proved, 5.1 s, open at first | proved, 101 s, open at first | open: time |
+| JDK | java.io.BufferedReader | proved, 8 s, open at first | proved, 1.4 s | proved, 30 s, open at first | refuted, 0.088 s (not as predicted). A JVM breaks 11,523 of 13,548 |
+| Commons IO | UnsynchronizedBufferedInputStream | proved, 2.9 s | proved, 2 s | proved, 27 s, open at first | open: a loop in `Promise.history`. A JVM breaks 1,431 of 13,548 |
+| Commons IO | UnsynchronizedBufferedReader | refuted, 0.13 s. A JVM breaks 1,293 of 2,148 | proved, 2.4 s | proved, 11 s, open at first |  |
+| Commons IO | CircularBufferInputStream | refuted, 181 s. A JVM breaks 121 of 2,148 | open: a candidate that needs a JVM |  |  |
+| JDK | java.io.PushbackInputStream | proved, 3.9 s, open at first | proved, 1.4 s, open at first | proved, 8.7 s, open at first |  |
+| JDK | java.io.PushbackReader | proved, 0.55 s, open at first | proved, 0.36 s, open at first | proved, 1.3 s, open at first |  |
 | fastutil | FastBufferedInputStream | open: `Class.getMethod` | open: `Class.getMethod` | open: `Class.getMethod` | open: `Class.getMethod` |
-| Woodstox | ISOLatinReader | open: a candidate that no run repeats | proved, 61 s | open: a loop in `ISOLatinReader.read` | open: the loops in `Promise.history`, `ISOLatinReader.read` |
-| Avro | BinaryDecoder.inputStream() | refuted, 187 s. A JVM breaks 8 of 4,948 | open: the loops in `Promise.reads`, `Whole.reads` | open: time | refuted, 257 s. A JVM breaks 40 of 27,048 |
+| Woodstox | ISOLatinReader | open: The tool's own checker's counterexample latinSkips | proved, 2 s | open: a loop in `Streams.latinSlices` | open: time |
+| Avro | BinaryDecoder.inputStream() | refuted, 12 s. A JVM breaks 8 of 4,948 | open: the loops in `Promise.reads`, `Whole.reads` | open: a loop in `Promise.reads` | refuted, 57 s. A JVM breaks 40 of 27,048 |
 | ANTLR | UnbufferedCharStream |  |  |  | open: the loops in `Streams.charsHistory`, `UnbufferedCharStream.fill` |
 
 | ID | Class | What else is asked | A JVM breaks | The checker |
 |---|---|---|---|---|
-| B1.pushed-returns-far | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: the loops in `Promise.from`, `Streams.pushed` |
+| B1.pushed-returns-far | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | proved, 1 s, open at first |
 | B1.pushed-returns-singly-far | java.io.PushbackInputStream | What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: the loops in `Promise.from`, `Streams.pushedReturnsSingly` |
-| B1.letters-returns-far | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: a loop in `Promise.from` |
-| B1.letters-returns-singly-far | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: a loop in `Promise.from` |
-| B3.coded-skips-steady-far | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 1,848 | open: time |
-| B3.coded-takes-far | CodedInputStream | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 4,548 | open: time |
-| B3.coded-history-far | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 18,048 | open: time |
-| B3.coded-limits-far | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 5,448 | open: time |
-| B4.decoded-skips-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 18 of 1,248 | refuted, 0.94 s |
-| B4.decoded-skips-steady-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 1,248 | open: time |
-| B4.decoded-takes-far | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 3,048 | open: a loop in `BinaryDecoder$InputStreamByteSource.readRaw` |
-| B4.decoded-history-far | BinaryDecoder | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 12,048 | open: time |
-| B4.decoded-woven-far | BinaryDecoder | Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 6,048 | open: time |
+| B1.letters-returns-far | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | proved, 0.28 s, open at first |
+| B1.letters-returns-singly-far | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: the loops in `Promise.from`, `Streams.lettersReturnsSingly` |
+| B3.coded-skips-steady-far | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 1,848 | proved, 27 s |
+| B3.coded-takes-far | CodedInputStream | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 4,548 | open: a loop in `CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks` |
+| B3.coded-history-far | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 18,048 | open: a candidate that needs a JVM |
+| B3.coded-limits-far | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 5,448 | open: a candidate that needs a JVM |
+| B4.decoded-skips-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 18 of 1,248 | refuted, 0.15 s |
+| B4.decoded-skips-steady-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 1,248 | proved, 23 s, open at first |
+| B4.decoded-takes-far | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 3,048 | proved, 26 s, open at first |
+| B4.decoded-history-far | BinaryDecoder | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 12,048 | open: a loop in `Whole.history` |
+| B4.decoded-woven-far | BinaryDecoder | Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 6,048 | proved, 13 s, open at first |
 | B4.handed-skips-prompt-far | BinaryDecoder.inputStream() | After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to. | 0 of 1,008 | open: a loop in `Promise.reads` |
 | B4.handed-history-prompt-far | BinaryDecoder.inputStream() | The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to. | 0 of 5,428 | open: a loop in `Promise.history` |
 | B5.chars-looks-far | UnbufferedCharStream | After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 318 | open: a loop in `UnbufferedCharStream.fill` |
 | B5.chars-returns-far | UnbufferedCharStream | A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 363 | open: a loop in `Streams.moves` |
-| B5.chars-seeks-far | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 99 of 303 | refuted, 0.25 s |
+| B5.chars-seeks-far | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 99 of 303 | refuted, 0.075 s |
 | B5.chars-seeks-seen-far | UnbufferedCharStream | The same where what is at that place was looked at first. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 303 | open: a loop in `UnbufferedCharStream.fill` |
 
 <!-- end -->
@@ -344,7 +367,7 @@ None of these steps names a library, and none adds an assumption that a proof do
 | **A slice laid down piece by piece.** Of an array that a loop fills with a text's next units the checker keeps the piece that was laid down so far, also where the units are made wider on the way. `4afa8eb0a445` | In tries, reads into a slice for the JDK's `BufferedReader`, `BufferedInputStream` and both pushback streams, for two buffered classes of Commons IO and for Woodstox's reader. In the set before, U1.sequence, U2.letters and U6.window | A piece that grows downwards, as when units are put back one by one. A ring buffer. An `int[]` with a mark at its end |
 | **What three numbers come to,** such as what is left to skip, the source's position and what the buffer has left. And what the code asks of two numbers, stated as the one or the other. `4afa8eb0a445` | In tries, the skips of the JDK's `BufferedReader` and `BufferedInputStream`, the exact skips of protobuf and Avro, and Avro's exact reads | Questions with a bound on their arrays. There a history of a stream took eight times as long with it |
 
-**The last three rows describe development trials.** The author tried the questions one at a time before `4afa8eb0a445`. That build proved 19 of the 53 buffer questions that are open, and 3 of the 19 for a text of any length, each within 100 s. All 457 questions that an earlier checker had decided keep their answers. The 82 quickest of those about any length take 41 s together, and took 120. Of nine others that I timed, eight got shorter, such as B4.handed-history-far with 42 s instead of 257. U2.wrapped-history-far got longer, 73 s instead of 57.
+**The last three rows describe development trials.** The author tried the questions one at a time before `4afa8eb0a445`. That build proved 19 of the 53 buffer questions that are open, and 3 of the 19 for a text of any length, each within 100 s. That trial reported that all 457 earlier decisions held. The [merged jobs](#measurements-on-the-merged-checker) lost five. The 82 quickest of those about any length take 41 s together, and took 120. Of nine others that I timed, eight got shorter, such as B4.handed-history-far with 42 s instead of 257. U2.wrapped-history-far got longer, 73 s instead of 57.
 
 **Rules that were too broad, and what caught them.**
 
@@ -371,18 +394,18 @@ I1.12 is a false claim that agrees with the truth for 999 steps. It has to stay 
 
 | ID | What is asked | A JVM breaks | Parent, before | Parent, now | Landing, before | Landing, now |
 |---|---|---|---|---|---|---|
-| I1.4-full | Count, wrapper suffix and delegate position after skip(r) at every window and prefix of 012345, on a delegate that moves as far as asked. | 196 and 0 of 336 | open: constructor of `FilterReader` | refuted, 0.057 s | open: constructor of `FilterReader` | proved, 0.32 s |
-| I1.4-capped | The same on a delegate that moves one character per skip. | 216 and 0 of 336 | open: constructor of `FilterReader` | refuted, 0.05 s | open: constructor of `FilterReader` | proved, 0.37 s |
-| I1.5-marked | After mark(a), skip stops where repeated reads stop. The recorded divergence. | 1,838 and 931 of 2,352 | open: constructor of `FilterReader` | refuted, 0.076 s | open: constructor of `FilterReader` | refuted, 0.096 s |
-| I1.6-back | A step back of k, which StringReader allows, keeps the window's end. Reader.skip promises nothing for a negative request. | 6 and 56 of 56 | open: constructor of `FilterReader` | refuted, 0.26 s (not as predicted) | open: constructor of `FilterReader` | refuted, 0.053 s |
-| I1.7-any-source | Two skips over a stand-in source of any length and any progress per call. | 581 and 0 of 1,728 | open: constructor of `FilterReader` | refuted, 0.073 s | open: constructor of `FilterReader` | proved, 7 s |
-| I1.8-any-history | Any number of reads and skips in any order over the same stand-in. | 920 and 0 of 1,080 | open: constructor of `FilterReader` | open: time | open: constructor of `FilterReader` | open: time |
-| I1.2-control | Request 1 on the short delegate at limit 3. | 0 and 0 of 1 | open: constructor of `FilterReader` | proved, 0.039 s | open: constructor of `FilterReader` | proved, 0.044 s |
-| I1.3-false | Charging the request ends the wrapper after one character. | 0 and 1 of 1 | open: constructor of `FilterReader` | refuted, 0.048 s. The opposite was asked. | open: constructor of `FilterReader` | refuted, 0.05 s |
-| I1.9-back-inside | A step back of k from inside the text keeps the window's end. | 0 and 50 of 50 | open: constructor of `FilterReader` | proved, 0.3 s | open: constructor of `FilterReader` | refuted, 0.048 s |
-| I1.10-any-history | Any number of reads and skips in any order over the stand-in. | 920 and 0 of 1,080 | open: constructor of `FilterReader` | refuted, 0.069 s | open: constructor of `FilterReader` | proved, 6.5 s |
-| I1.11-any-length | The same over a source that may end before the window does. | 864 and 0 of 2,400 | open: constructor of `FilterReader` | refuted, 0.067 s | open: constructor of `FilterReader` | proved, 17 s |
-| I1.12-late-drift | A false claim whose account and source part at the thousandth step. No relation found early may prove it. | 20 and 20 of 30 | open: constructor of `FilterReader` | refuted, 0.073 s | open: constructor of `FilterReader` | open: a loop in `History.drifts` |
+| I1.4-full | Count, wrapper suffix and delegate position after skip(r) at every window and prefix of 012345, on a delegate that moves as far as asked. | 196 and 0 of 336 | open: constructor of `FilterReader` | refuted, 0.07 s | open: constructor of `FilterReader` | proved, 0.43 s |
+| I1.4-capped | The same on a delegate that moves one character per skip. | 216 and 0 of 336 | open: constructor of `FilterReader` | refuted, 0.055 s | open: constructor of `FilterReader` | proved, 0.44 s |
+| I1.5-marked | After mark(a), skip stops where repeated reads stop. The recorded divergence. | 1,838 and 931 of 2,352 | open: constructor of `FilterReader` | refuted, 0.051 s | open: constructor of `FilterReader` | refuted, 0.081 s |
+| I1.6-back | A step back of k, which StringReader allows, keeps the window's end. Reader.skip promises nothing for a negative request. | 6 and 56 of 56 | open: constructor of `FilterReader` | refuted, 0.24 s (not as predicted) | open: constructor of `FilterReader` | refuted, 0.055 s |
+| I1.7-any-source | Two skips over a stand-in source of any length and any progress per call. | 581 and 0 of 1,728 | open: constructor of `FilterReader` | refuted, 0.07 s | open: constructor of `FilterReader` | proved, 9.9 s |
+| I1.8-any-history | Any number of reads and skips in any order over the same stand-in. | 920 and 0 of 1,080 | open: constructor of `FilterReader` | open: time | open: constructor of `FilterReader` | proved, 86 s |
+| I1.2-control | Request 1 on the short delegate at limit 3. | 0 and 0 of 1 | open: constructor of `FilterReader` | proved, 0.039 s | open: constructor of `FilterReader` | proved, 0.052 s |
+| I1.3-false | Charging the request ends the wrapper after one character. | 0 and 1 of 1 | open: constructor of `FilterReader` | refuted, 0.056 s. The opposite was asked. | open: constructor of `FilterReader` | refuted, 0.051 s |
+| I1.9-back-inside | A step back of k from inside the text keeps the window's end. | 0 and 50 of 50 | open: constructor of `FilterReader` | proved, 0.36 s | open: constructor of `FilterReader` | refuted, 0.082 s |
+| I1.10-any-history | Any number of reads and skips in any order over the stand-in. | 920 and 0 of 1,080 | open: constructor of `FilterReader` | refuted, 0.07 s | open: constructor of `FilterReader` | proved, 9.5 s |
+| I1.11-any-length | The same over a source that may end before the window does. | 864 and 0 of 2,400 | open: constructor of `FilterReader` | refuted, 0.081 s | open: constructor of `FilterReader` | proved, 30 s |
+| I1.12-late-drift | A false claim whose account and source part at the thousandth step. No relation found early may prove it. | 20 and 20 of 30 | open: constructor of `FilterReader` | refuted, 0.13 s | open: constructor of `FilterReader` | open: a loop in `History.drifts` |
 
 <!-- end -->
 
@@ -398,15 +421,15 @@ I2.5 asks for something `Reader` never promises: that cells past the returned co
 
 | ID | What is asked | A JVM breaks | Parent, before | Parent, now | Landing, before | Landing, now |
 |---|---|---|---|---|---|---|
-| I2.1-bulk | Progress or end on every positive read, exact survivors, untouched neighbours. Strict over every UTF-16 unit, JVM over {x, a, b}. | 18,608 and 0 of 29,511 | open: constructor of `FilterReader` | refuted, 0.34 s | open: constructor of `FilterReader` | proved, 11 s |
-| I2.2-skip | skip counts survivors and leaves the next one. | 5,822 and 0 of 9,837 | open: constructor of `FilterReader` | refuted, 0.11 s | open: constructor of `FilterReader` | proved, 12 s |
-| I2.3-none | A request of none at every cursor, the end included. | 0 and 0 of 8,201 | open: constructor of `FilterReader` | proved, 0.36 s | open: constructor of `FilterReader` | proved, 0.27 s |
-| I2.4-prefix | Discarded characters in front change nothing after a skip. | 9,094 and 0 of 17,488 | open: constructor of `FilterReader` | refuted, 0.068 s | open: constructor of `FilterReader` | proved, 44 s |
-| I2.5-residue | The requested cells past the returned count keep the caller's values. Reader's contract is silent. | 1,736 and 1,314 of 3,279 | open: constructor of `FilterReader` | refuted, 0.073 s | open: constructor of `FilterReader` | refuted, 0.15 s |
-| I2.6-any-run | One bulk read past a run of discarded characters of any length, over a stand-in source. | 31 and 0 of 45 | open: constructor of `FilterReader` | refuted, 0.051 s | open: constructor of `FilterReader` | proved, 0.41 s |
-| I2.7-control | Nothing to discard. | 0 and 0 of 1 | open: constructor of `FilterReader` | proved, 0.033 s | open: constructor of `FilterReader` | proved, 0.049 s |
-| I2.8-false | Counting what was consumed gives two for xxa. | 1 and 1 of 1 | open: constructor of `FilterReader` | refuted, 0.05 s | open: constructor of `FilterReader` | refuted, 0.054 s |
-| I2.9-any-reads | Any number of single reads through a filter that discards nothing. | 0 and 0 of 20 | open: constructor of `FilterReader` | proved, 0.32 s | open: constructor of `FilterReader` | proved, 0.3 s |
+| I2.1-bulk | Progress or end on every positive read, exact survivors, untouched neighbours. Strict over every UTF-16 unit, JVM over {x, a, b}. | 18,608 and 0 of 29,511 | open: constructor of `FilterReader` | refuted, 0.33 s | open: constructor of `FilterReader` | proved, 12 s |
+| I2.2-skip | skip counts survivors and leaves the next one. | 5,822 and 0 of 9,837 | open: constructor of `FilterReader` | refuted, 0.2 s | open: constructor of `FilterReader` | proved, 10 s |
+| I2.3-none | A request of none at every cursor, the end included. | 0 and 0 of 8,201 | open: constructor of `FilterReader` | proved, 0.42 s | open: constructor of `FilterReader` | proved, 0.27 s |
+| I2.4-prefix | Discarded characters in front change nothing after a skip. | 9,094 and 0 of 17,488 | open: constructor of `FilterReader` | refuted, 0.053 s | open: constructor of `FilterReader` | proved, 72 s |
+| I2.5-residue | The requested cells past the returned count keep the caller's values. Reader's contract is silent. | 1,736 and 1,314 of 3,279 | open: constructor of `FilterReader` | refuted, 0.07 s | open: constructor of `FilterReader` | refuted, 0.15 s |
+| I2.6-any-run | One bulk read past a run of discarded characters of any length, over a stand-in source. | 31 and 0 of 45 | open: constructor of `FilterReader` | refuted, 0.055 s | open: constructor of `FilterReader` | proved, 0.65 s |
+| I2.7-control | Nothing to discard. | 0 and 0 of 1 | open: constructor of `FilterReader` | proved, 0.045 s | open: constructor of `FilterReader` | proved, 0.042 s |
+| I2.8-false | Counting what was consumed gives two for xxa. | 1 and 1 of 1 | open: constructor of `FilterReader` | refuted, 0.062 s | open: constructor of `FilterReader` | refuted, 0.13 s |
+| I2.9-any-reads | Any number of single reads through a filter that discards nothing. | 0 and 0 of 20 | open: constructor of `FilterReader` | proved, 0.52 s | open: constructor of `FilterReader` | proved, 0.41 s |
 
 <!-- end -->
 
@@ -421,13 +444,13 @@ Two results that must stay apart. On the deployed stream over the deployed in-me
 | ID | What is asked | A JVM breaks | Parent, before | Parent, now | Landing, before | Landing, now |
 |---|---|---|---|---|---|---|
 | I3.1-empty | Files.newInputStream: zero, kept destination and the twin's later reads, at every cursor and offset. | 90 and 0 of 180 | open: `Arrays.sort` | open: `Arrays.sort` | open: `Arrays.sort` | open: `Arrays.sort` |
-| I3.2-memory | The deployed stream, file and disk without the file system in front, over any bytes. | 558 and 0 of 1,440 | open: `FileTime.fromMillis` | refuted, 0.69 s | open: `FileTime.fromMillis` | proved, 0.086 s |
+| I3.2-memory | The deployed stream, file and disk without the file system in front, over any bytes. | 558 and 0 of 1,440 | open: `FileTime.fromMillis` | refuted, 0.83 s | open: `FileTime.fromMillis` | proved, 0.2 s |
 | I3.3-grown | A stream that made an empty read sees bytes appended later as its twin does. | 90 and 0 of 360 | open: `Arrays.sort` | open: `Arrays.sort` | open: `Arrays.sort` | open: `Arrays.sort` |
 | I3.4-control | An empty read away from the end. | 0 and 0 of 1 | open: `Arrays.sort` | open: `Arrays.sort` | open: `Arrays.sort` | open: `Arrays.sort` |
 | I3.5-false | Reporting the end before looking at the request. | 0 and 1 of 1 | open: `Arrays.sort` | open: `Arrays.sort`. The opposite was asked. | open: `Arrays.sort` | open: `Arrays.sort` |
-| I3.6-any-reads | Any number of reads in any order over any bytes, each single, empty or of up to three. Empty ones give zero and move nothing. | 1,473 and 0 of 4,960 | open: `FileTime.fromMillis` | refuted, 0.6 s | open: `FileTime.fromMillis` | proved, 3.2 s |
-| I3.7-control | An empty read away from the end, on the memory-only stream. | 0 and 0 of 1 | open: `FileTime.fromMillis` | proved, 0.081 s | open: `FileTime.fromMillis` | proved, 0.058 s |
-| I3.8-false | Reporting the end before looking at the request, there. | 0 and 1 of 1 | open: `FileTime.fromMillis` | refuted, 0.43 s. The opposite was asked. | open: `FileTime.fromMillis` | refuted, 0.4 s |
+| I3.6-any-reads | Any number of reads in any order over any bytes, each single, empty or of up to three. Empty ones give zero and move nothing. | 1,473 and 0 of 4,960 | open: `FileTime.fromMillis` | refuted, 0.88 s | open: `FileTime.fromMillis` | proved, 8.9 s |
+| I3.7-control | An empty read away from the end, on the memory-only stream. | 0 and 0 of 1 | open: `FileTime.fromMillis` | proved, 0.085 s | open: `FileTime.fromMillis` | proved, 0.072 s |
+| I3.8-false | Reporting the end before looking at the request, there. | 0 and 1 of 1 | open: `FileTime.fromMillis` | refuted, 0.51 s. The opposite was asked. | open: `FileTime.fromMillis` | refuted, 0.44 s |
 
 <!-- end -->
 
@@ -439,9 +462,13 @@ Both sides use the same reconstructed Commons IO snapshot from `e19519ad1a61`. I
 
 **Why the ten strict answers reopened.** The [repeat](../../verification/jobs/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4.json) on `4af140cf348a` reproduced all 157,764 JVM points across both sides. Each strict attempt on I4.6–I4.10 stopped at `AbstractStreamBuilder.<init>:71`. The builder reads `Charset.defaultCharset()` before the caller supplies UTF-8. The observed initializer of `Charsets` cannot establish this separate runtime call. The five earlier proofs and five earlier refutations remain historical. The independent JVM observations still stand.
 
-**All ten have their verdicts again.** The builder only keeps the default until the caller names UTF-8, so the answer is the same whichever charset the JVM chose. The [final pass](#final-pass) lets the checker carry such a default and refuse whatever depends on it (`5482ea1a9ffc`). These are tries. The table keeps the last recorded batch until the merged checker is asked.
+**The merged I4 job recovered all ten verdicts.** The five proofs state the
+64 KiB JVM memory premise. They do not assume a particular default charset.
+A JVM reproduced all five refutations. The builder carries the default until
+the caller supplies UTF-8. The earlier full pass had the same results, and
+[the partial review](#final-pass) had left all ten open.
 
-To compare sides, run `python3 verification/experiments/proof-03-stateful-io/report.py --case I4 --labels buffers heap-only review-heap --open` with `--runs DIR` pointing to the collected runs.
+To compare sides, run `python3 verification/experiments/proof-03-stateful-io/report.py --case I4 --labels buffers heap-only review-heap merged --open` with `--runs DIR` pointing to the collected runs.
 
 <!-- results:I4 -->
 
@@ -452,11 +479,11 @@ To compare sides, run `python3 verification/experiments/proof-03-stateful-io/rep
 | I4.3-caller-bytes | The verdict is the sum of the array's first cells, the caller's own among them. | 0 and 4,758 of 6,800 | open: initializer of `Charsets` | open: `Charset.aliases` | open: initializer of `Charsets` | open: `Charset.aliases` |
 | I4.4-control | The recorded payload at offset zero. | 0 and 0 of 1 | open: initializer of `Charsets` | open: `Charset.aliases` | open: initializer of `Charsets` | open: `Charset.aliases` |
 | I4.5-false | Right bytes alone taken for validation. | 1 and 1 of 1 | open: initializer of `Charsets` | open: `Charset.aliases` | open: initializer of `Charsets` | open: `Charset.aliases` |
-| I4.6-slice | Exact data, intact neighbours, a quiet end and a readable second entry. Strict over every byte, JVM over {0, 1, 128, 255}. | 47,208 and 0 of 65,280 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
-| I4.7-corrupt | A checksum that is off by one is rejected whatever the caller's array held before. | 233 and 0 of 6,800 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
-| I4.8-caller-bytes | The verdict is the sum of the array's first cells, the caller's own among them. | 0 and 4,758 of 6,800 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
-| I4.9-control | The recorded payload at offset zero. | 0 and 0 of 1 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
-| I4.10-false | Right bytes alone taken for validation. | 1 and 1 of 1 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
+| I4.6-slice | Exact data, intact neighbours, a quiet end and a readable second entry. Strict over every byte, JVM over {0, 1, 128, 255}. | 47,208 and 0 of 65,280 | open: `String.equalsIgnoreCase` | refuted, 4 s | open: `String.equalsIgnoreCase` | proved, 141 s |
+| I4.7-corrupt | A checksum that is off by one is rejected whatever the caller's array held before. | 233 and 0 of 6,800 | open: `String.equalsIgnoreCase` | refuted, 3.4 s | open: `String.equalsIgnoreCase` | proved, 3.5 s |
+| I4.8-caller-bytes | The verdict is the sum of the array's first cells, the caller's own among them. | 0 and 4,758 of 6,800 | open: `String.equalsIgnoreCase` | proved, 3.5 s | open: `String.equalsIgnoreCase` | refuted, 3 s |
+| I4.9-control | The recorded payload at offset zero. | 0 and 0 of 1 | open: `String.equalsIgnoreCase` | proved, 2.7 s | open: `String.equalsIgnoreCase` | proved, 2.7 s |
+| I4.10-false | Right bytes alone taken for validation. | 1 and 1 of 1 | open: `String.equalsIgnoreCase` | refuted, 2.8 s | open: `String.equalsIgnoreCase` | refuted, 2.8 s |
 
 <!-- end -->
 
@@ -470,12 +497,12 @@ The one case the checker could already decide. New is any number of empty writes
 
 | ID | What is asked | A JVM breaks | Parent, before | Parent, now | Landing, before | Landing, now |
 |---|---|---|---|---|---|---|
-| I5.1-writes | Up to three legal slices, empty ones among them: the size is the sum of lengths and the contents their concatenation. | 1,872 and 0 of 2,000 | refuted, 0.073 s | refuted, 0.077 s | proved, 0.61 s | proved, 0.54 s |
-| I5.2-relayout | One write, two writes and a shifted window of a larger array agree. | 165 and 0 of 180 | refuted, 0.055 s | refuted, 0.1 s | proved, 0.2 s | proved, 0.17 s |
+| I5.1-writes | Up to three legal slices, empty ones among them: the size is the sum of lengths and the contents their concatenation. | 1,872 and 0 of 2,000 | refuted, 0.073 s | refuted, 0.082 s | proved, 0.61 s | proved, 0.79 s |
+| I5.2-relayout | One write, two writes and a shifted window of a larger array agree. | 165 and 0 of 180 | refuted, 0.055 s | refuted, 0.081 s | proved, 0.2 s | proved, 0.26 s |
 | I5.3-archive | A layer whose declared sizes an independent reader accepts, across the 4,099-byte memory limit. | 15 and 0 of 19 | JVM only | JVM only | JVM only | JVM only |
-| I5.4-control | A write from offset zero. | 0 and 0 of 1 | proved, 0.077 s | proved, 0.079 s | proved, 0.053 s | proved, 0.046 s |
-| I5.5-false | Taking the offset from the length. | 0 and 1 of 1 | refuted, 0.092 s | refuted, 0.057 s. The opposite was asked. | refuted, 0.064 s | refuted, 0.092 s |
-| I5.6-any-empties | Any number of empty writes at an offset before one real write. | 24 and 0 of 44 | refuted, 0.096 s | refuted, 0.082 s | proved, 0.077 s | proved, 0.31 s |
+| I5.4-control | A write from offset zero. | 0 and 0 of 1 | proved, 0.077 s | proved, 0.054 s | proved, 0.053 s | proved, 0.077 s |
+| I5.5-false | Taking the offset from the length. | 0 and 1 of 1 | refuted, 0.092 s | refuted, 0.097 s. The opposite was asked. | refuted, 0.064 s | refuted, 0.086 s |
+| I5.6-any-empties | Any number of empty writes at an offset before one real write. | 24 and 0 of 44 | refuted, 0.096 s | refuted, 0.096 s | proved, 0.077 s | proved, 0.32 s |
 
 <!-- end -->
 
@@ -493,7 +520,7 @@ Proved for the in-memory part, over any body of up to four bytes and any prefix:
 | I6.2-memory | The deployed in-memory part alone, over any bytes. | 546 and 0 of 547 | open: initializer of `HttpHeaders` | open: initializer of `HttpHeaders` | open: initializer of `HttpHeaders` | open: initializer of `HttpHeaders` |
 | I6.3-control | The upload on disk. | 0 and 0 of 1 | open: initializer of `HttpLogging` | open: initializer of `HttpLogging` | open: initializer of `HttpLogging` | open: initializer of `HttpLogging` |
 | I6.4-false | One cursor for both readers. | 0 and 1 of 1 | open: initializer of `HttpLogging` | open: initializer of `HttpLogging`. The opposite was asked. | open: initializer of `HttpLogging` | open: initializer of `HttpLogging` |
-| I6.5-bare | The deployed in-memory part with headers that hold nothing, over any bytes. | 546 and 0 of 547 | refuted, 4.8 s | refuted, 2.8 s | proved, 1.9 s | proved, 0.76 s |
+| I6.5-bare | The deployed in-memory part with headers that hold nothing, over any bytes. | 546 and 0 of 547 | refuted, 4.8 s | refuted, 5.3 s | proved, 1.9 s | proved, 1.3 s |
 
 <!-- end -->
 
@@ -518,16 +545,16 @@ Read-only and direct buffers were not asked. They hand out no array.
 | I7.5-view-ignored | The mechanism: a view decodes to what its whole backing array decodes to. | 0 of 10,791 | no such code | no such code | open: constructor of `RuntimeException` | open: initializer of `SystemLimitException` |
 | I7.6-control | 12.30 keeps its scale. | 0 of 1 | no such code | no such code | open: initializer of `SystemLimitException` | open: initializer of `SystemLimitException` |
 | I7.7-false | Numeric equality taken for the same decimal. | 1 of 1 | no such code | no such code | open: initializer of `SystemLimitException` | open: initializer of `SystemLimitException` |
-| I7.8-from-start | The safe region: a view that starts at its array's first byte, whatever follows the value. | 0 of 168 | no such code | no such code | open: the static field `BigInteger.posConst` | proved, 0.67 s |
-| I7.9-positioned | The same visible bytes behind a position. | 124 of 168 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 1 s |
-| I7.10-sliced | The same visible bytes in a slice. | 124 of 168 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 1 s |
-| I7.11-cut-short | A view that ends before the value does not decode to it. | 126 of 126 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 0.89 s |
+| I7.8-from-start | The safe region: a view that starts at its array's first byte, whatever follows the value. | 0 of 168 | no such code | no such code | open: the static field `BigInteger.posConst` | proved, 1.1 s |
+| I7.9-positioned | The same visible bytes behind a position. | 124 of 168 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 1.1 s |
+| I7.10-sliced | The same visible bytes in a slice. | 124 of 168 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 1.2 s |
+| I7.11-cut-short | A view that ends before the value does not decode to it. | 126 of 126 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 0.96 s |
 | I7.12-view-ignored | The mechanism: a view decodes to what its whole backing array decodes to. | 0 of 10,791 | no such code | no such code | open: the static field `BigInteger.ZERO` | open: `String.valueOf` |
-| I7.13-control | 12.30 keeps its scale. | 0 of 1 | no such code | no such code | proved, 0.56 s | proved, 0.65 s |
-| I7.14-false | Numeric equality taken for the same decimal. | 1 of 1 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 0.88 s |
-| I7.15-view-ignored | The mechanism: a view decodes to what its whole backing array decodes to. | 0 of 10,791 | no such code | no such code | open: the static field `BigInteger.ZERO` | proved, 1.6 s |
-| I7.16-control | A byte of magnitude and a scale decode to a value, and an empty array to an exception. | 0 of 1 | no such code | no such code | open: constructor of `RuntimeException` | proved, 0.49 s |
-| I7.17-false | Every array taken to decode to a value. | 1 of 1 | no such code | no such code | open: constructor of `RuntimeException` | refuted, 0.6 s |
+| I7.13-control | 12.30 keeps its scale. | 0 of 1 | no such code | no such code | proved, 0.56 s | proved, 0.66 s |
+| I7.14-false | Numeric equality taken for the same decimal. | 1 of 1 | no such code | no such code | open: the static field `BigInteger.posConst` | refuted, 0.96 s |
+| I7.15-view-ignored | The mechanism: a view decodes to what its whole backing array decodes to. | 0 of 10,791 | no such code | no such code | open: the static field `BigInteger.ZERO` | proved, 2.4 s |
+| I7.16-control | A byte of magnitude and a scale decode to a value, and an empty array to an exception. | 0 of 1 | no such code | no such code | open: constructor of `RuntimeException` | proved, 1.4 s |
+| I7.17-false | Every array taken to decode to a value. | 1 of 1 | no such code | no such code | open: constructor of `RuntimeException` | refuted, 1.6 s |
 
 <!-- end -->
 
@@ -554,10 +581,10 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 
 | ID | What is asked | A JVM breaks | Parent, first | Parent, now | Landing, first | Landing, now |
 |---|---|---|---|---|---|---|
-| T1.1-skipped | A skip gives what is left of any window after any reads, however much is asked, and the next read is the unit behind it. | 168 and 0 of 10,125 | refuted, 0.17 s | refuted, 0.21 s | proved, 0.25 s | proved, 0.23 s |
-| T1.2-history | Any number of reads, skips, marks and resets in any order. | 27 and 0 of 2,916 | refuted, 88 s | refuted, 77 s | proved, 2.5 s | proved, 2.8 s |
-| T1.3-control | Two of four units, after one was read. | 0 and 0 of 1 | proved, 0.029 s | proved, 0.043 s | proved, 0.02 s | proved, 0.03 s |
-| T1.4-false | A skip that gives whatever is asked. | 1 and 1 of 1 | refuted, 0.024 s | refuted, 0.043 s | refuted, 0.022 s | refuted, 0.029 s |
+| T1.1-skipped | A skip gives what is left of any window after any reads, however much is asked, and the next read is the unit behind it. | 168 and 0 of 10,125 | refuted, 0.17 s | refuted, 0.36 s | proved, 0.25 s | proved, 0.43 s |
+| T1.2-history | Any number of reads, skips, marks and resets in any order. | 27 and 0 of 2,916 | refuted, 88 s | refuted, 103 s | proved, 2.5 s | proved, 5 s |
+| T1.3-control | Two of four units, after one was read. | 0 and 0 of 1 | proved, 0.029 s | proved, 0.053 s | proved, 0.02 s | proved, 0.035 s |
+| T1.4-false | A skip that gives whatever is asked. | 1 and 1 of 1 | refuted, 0.024 s | refuted, 0.04 s | refuted, 0.022 s | refuted, 0.045 s |
 
 <!-- end -->
 
@@ -567,11 +594,11 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 
 | ID | What is asked | A JVM breaks | Parent, first | Parent, now | Landing, first | Landing, now |
 |---|---|---|---|---|---|---|
-| T2.1-unmarked | After any reads and a reset that no mark preceded, everything comes once more and the hidden mark stays hidden. | 9,548 and 0 of 9,555 | refuted, 0.79 s | refuted, 0.32 s | proved, 0.68 s | proved, 0.93 s |
-| T2.2-marked | The same from a mark, which both sides kept. | 0 and 0 of 8,525 | proved, 0.93 s | proved, 1.5 s | proved, 1.1 s | proved, 1.3 s |
-| T2.3-history | Any number of reads, skips, marks and resets in any order. | 149 and 0 of 960 | open: a loop in `StreamOpFlag$MaskBuilder.build` | refuted, 0.32 s | open: a loop in `Study.history` | proved, 32 s |
+| T2.1-unmarked | After any reads and a reset that no mark preceded, everything comes once more and the hidden mark stays hidden. | 9,548 and 0 of 9,555 | refuted, 0.79 s | refuted, 0.48 s | proved, 0.68 s | proved, 1.2 s |
+| T2.2-marked | The same from a mark, which both sides kept. | 0 and 0 of 8,525 | proved, 0.93 s | proved, 2.7 s | proved, 1.1 s | proved, 1.9 s |
+| T2.3-history | Any number of reads, skips, marks and resets in any order. | 149 and 0 of 960 | open: a loop in `StreamOpFlag$MaskBuilder.build` | refuted, 0.4 s | open: a loop in `Study.history` | proved, 54 s |
 | T2.4-control | A mark, one read and a reset behind a hidden mark. | 0 and 0 of 1 | proved, 0.16 s | proved, 0.12 s | proved, 0.1 s | proved, 0.12 s |
-| T2.5-false | The hidden mark is the first thing seen after a reset. | 0 and 1 of 1 | refuted, 0.24 s | refuted, 0.25 s. The opposite was asked. | refuted, 0.27 s | refuted, 0.26 s |
+| T2.5-false | The hidden mark is the first thing seen after a reset. | 0 and 1 of 1 | refuted, 0.24 s | refuted, 0.33 s. The opposite was asked. | refuted, 0.27 s | refuted, 0.41 s |
 
 <!-- end -->
 
@@ -581,10 +608,10 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 
 | ID | What is asked | A JVM breaks | Parent, first | Parent, now | Landing, first | Landing, now |
 |---|---|---|---|---|---|---|
-| T3.1-reads | What the hook was told of any number of reads is what the delegate gave, over a stand-in of any length and progress. | 528 and 0 of 1,344 | open: a loop in `StreamOpFlag$MaskBuilder.build` | refuted, 0.27 s | open: a loop in `StreamOpFlag$MaskBuilder.build` | proved, 27 s |
-| T3.2-told | The same of two bulk reads and single ones to the end, over any bytes. | 1,216 and 0 of 1,408 | refuted, 2.3 s | refuted, 0.41 s | proved, 2.7 s | proved, 4.8 s |
-| T3.3-control | Bytes of value one are told alike as values and as counts. | 0 and 0 of 1 | proved, 0.19 s | proved, 0.16 s | proved, 0.18 s | proved, 0.17 s |
-| T3.4-false | The hook is told a byte's value. | 0 and 1 of 1 | refuted, 0.38 s | refuted, 1.3 s. The opposite was asked. | refuted, 0.22 s | refuted, 0.49 s |
+| T3.1-reads | What the hook was told of any number of reads is what the delegate gave, over a stand-in of any length and progress. | 528 and 0 of 1,344 | open: a loop in `StreamOpFlag$MaskBuilder.build` | refuted, 0.22 s | open: a loop in `StreamOpFlag$MaskBuilder.build` | proved, 24 s |
+| T3.2-told | The same of two bulk reads and single ones to the end, over any bytes. | 1,216 and 0 of 1,408 | refuted, 2.3 s | refuted, 0.3 s | proved, 2.7 s | proved, 1.2 s |
+| T3.3-control | Bytes of value one are told alike as values and as counts. | 0 and 0 of 1 | proved, 0.19 s | proved, 0.11 s | proved, 0.18 s | proved, 0.12 s |
+| T3.4-false | The hook is told a byte's value. | 0 and 1 of 1 | refuted, 0.38 s | refuted, 0.22 s. The opposite was asked. | refuted, 0.22 s | refuted, 0.25 s |
 
 <!-- end -->
 
@@ -594,10 +621,10 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 
 | ID | What is asked | A JVM breaks | Parent, first | Parent, now | Landing, first | Landing, now |
 |---|---|---|---|---|---|---|
-| T4.1-repeated | A byte written count times stands count times behind what was there, across the buffers the stream grows by. | 0 of 1,920 | no such code | no such code | proved, 1 s | proved, 3.3 s |
-| T4.2-counted | The size after any number of bytes, whatever the first buffer was. | 0 of 24 | no such code | no such code | open: a loop in `AbstractByteArrayOutputStream.writeRepeat` | proved, 114 s |
-| T4.3-control | Three bytes into a buffer of one. | 0 of 1 | no such code | no such code | proved, 0.073 s | proved, 0.091 s |
-| T4.4-false | The count is the size, whatever was there. | 1 of 1 | no such code | no such code | refuted, 0.12 s | refuted, 0.21 s |
+| T4.1-repeated | A byte written count times stands count times behind what was there, across the buffers the stream grows by. | 0 of 1,920 | no such code | no such code | proved, 1 s | proved, 1.2 s |
+| T4.2-counted | The size after any number of bytes, whatever the first buffer was. | 0 of 24 | no such code | no such code | open: a loop in `AbstractByteArrayOutputStream.writeRepeat` | proved, 67 s |
+| T4.3-control | Three bytes into a buffer of one. | 0 of 1 | no such code | no such code | proved, 0.073 s | proved, 0.038 s |
+| T4.4-false | The count is the size, whatever was there. | 1 of 1 | no such code | no such code | refuted, 0.12 s | refuted, 0.11 s |
 
 <!-- end -->
 
@@ -607,11 +634,11 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 
 | ID | What is asked | A JVM breaks | Parent, first | Parent, now | Landing, first | Landing, now |
 |---|---|---|---|---|---|---|
-| T5.1-over | Cursor, length and bytes after some bytes, a cursor put back among them, a slice from there and one byte more. | 486 and 0 of 1,800 | refuted, 2.1 s | refuted, 1.6 s | proved, 3.6 s | proved, 7.8 s |
-| T5.2-history | Cursor and length after any number of single and slice writes and of cursors put back. | 0 and 0 of 960 | open: a loop in `Study.history` | open: a loop in `Study.history` | open: a loop in `Study.history` | proved, 2.1 s |
-| T5.3-control | A slice behind the last byte. | 0 and 0 of 1 | proved, 0.065 s | proved, 0.089 s | proved, 0.077 s | proved, 0.077 s |
-| T5.4-false | The cursor stays where the overwrite began. | 0 and 1 of 1 | refuted, 0.035 s | refuted, 0.067 s. The opposite was asked. | refuted, 0.061 s | refuted, 0.089 s |
-| T5.5-any-place | Cursor and length after any number of single and slice writes and of cursors put back to one of the first 64 places. | 308 and 0 of 960 | not asked | refuted, 4 s | not asked | proved, 1.1 s |
+| T5.1-over | Cursor, length and bytes after some bytes, a cursor put back among them, a slice from there and one byte more. | 486 and 0 of 1,800 | refuted, 2.1 s | refuted, 1.9 s | proved, 3.6 s | proved, 8.7 s |
+| T5.2-history | Cursor and length after any number of single and slice writes and of cursors put back. | 0 and 0 of 960 | open: a loop in `Study.history` | open: a loop in `Study.history` | open: a loop in `Study.history` | proved, 2 s |
+| T5.3-control | A slice behind the last byte. | 0 and 0 of 1 | proved, 0.065 s | proved, 0.079 s | proved, 0.077 s | proved, 0.063 s |
+| T5.4-false | The cursor stays where the overwrite began. | 0 and 1 of 1 | refuted, 0.035 s | refuted, 0.072 s. The opposite was asked. | refuted, 0.061 s | refuted, 0.074 s |
+| T5.5-any-place | Cursor and length after any number of single and slice writes and of cursors put back to one of the first 64 places. | 308 and 0 of 960 | not asked | refuted, 4 s | not asked | proved, 0.94 s |
 
 <!-- end -->
 
@@ -621,11 +648,11 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 
 | ID | What is asked | A JVM breaks | Parent, first | Parent, now | Landing, first | Landing, now |
 |---|---|---|---|---|---|---|
-| T6.1-bulk | Two bulk reads to any place, which may part a pair: the count is the UTF-8 length of the units given. | 1,440 and 0 of 2,256 | open: `Charset.newEncoder` | refuted, 0.42 s | open: `Charset.newEncoder` | proved, 23 s |
-| T6.2-single | The same one unit at a time. | 0 and 0 of 47 | open: `Charset.newEncoder` | proved, 0.52 s | open: `Charset.newEncoder` | proved, 0.45 s |
-| T6.3-at-end | A read that reports the end moves neither count. Both sides look as if it did: the end is counted as a unit of three bytes. | 47 and 47 of 47 | open: `Charset.newEncoder` | refuted, 0.12 s | open: `Charset.newEncoder` | refuted, 0.17 s |
-| T6.4-control | Two ASCII letters at the front of the array. | 0 and 0 of 1 | open: `Charset.newEncoder` | proved, 0.044 s | open: `Charset.newEncoder` | proved, 0.053 s |
-| T6.5-false | A unit counts for a byte. | 1 and 1 of 1 | open: `Charset.newEncoder` | refuted, 0.18 s | open: `Charset.newEncoder` | refuted, 0.17 s |
+| T6.1-bulk | Two bulk reads to any place, which may part a pair: the count is the UTF-8 length of the units given. | 1,440 and 0 of 2,256 | open: `Charset.newEncoder` | refuted, 0.64 s | open: `Charset.newEncoder` | proved, 20 s |
+| T6.2-single | The same one unit at a time. | 0 and 0 of 47 | open: `Charset.newEncoder` | proved, 0.67 s | open: `Charset.newEncoder` | proved, 0.67 s |
+| T6.3-at-end | A read that reports the end moves neither count. Both sides look as if it did: the end is counted as a unit of three bytes. | 47 and 47 of 47 | open: `Charset.newEncoder` | refuted, 0.19 s | open: `Charset.newEncoder` | refuted, 0.26 s |
+| T6.4-control | Two ASCII letters at the front of the array. | 0 and 0 of 1 | open: `Charset.newEncoder` | proved, 0.1 s | open: `Charset.newEncoder` | proved, 0.085 s |
+| T6.5-false | A unit counts for a byte. | 1 and 1 of 1 | open: `Charset.newEncoder` | refuted, 0.19 s | open: `Charset.newEncoder` | refuted, 0.25 s |
 
 <!-- end -->
 
@@ -635,7 +662,7 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 |---|---|---|
 | I3.1, I3.3 to I3.5 | `Arrays.sort(char[])` in the startup of Jimfs's `PathType` | Answered without the file system in front by I3.2 and I3.6 to I3.8 |
 | I4.1 to I4.5 | `Charset.aliases()` in the startup of `Charsets` | I4.6 to I4.10 observe that startup on a JVM |
-| I4.6 to I4.10 | `Charset.defaultCharset()` in `AbstractStreamBuilder` | Both sides open in the last batch. The JVM points repeated. Decided again [in tries](#final-pass) |
+| I4.6 to I4.10 | `Charset.defaultCharset()` in `AbstractStreamBuilder` | All ten decided in `merged` after reopening in `review-heap` |
 | I6.1 to I6.4 | Startup of `HttpLogging` and `HttpHeaders` | I6.5 decides the in-memory part. The converter has JVM answers only |
 | I7.1 to I7.7, I7.12 | Startup of `SystemLimitException`, then the text of a number | Followed by I7.8 to I7.11 and I7.13 to I7.17. All decided |
 | I1.8 | Time. The script's multiplications hide the claim | Followed by I1.10 and I1.11, both decided |
@@ -643,12 +670,12 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 | T5.2 on the parent | Time. The rule most likely holds there | Followed by T5.5 |
 | U1.joined-history, U1.sequence-history, U1.readers-history | Time. Two sources one after the other make the position a sum | Open |
 | U4.content-history, U5.slab-history | Time. A skip with a loop of its own, and an array of arrays | Open |
-| 19 questions for a text of any length | [Listed there](#a-text-of-any-length) | Open |
-| 53 questions about buffers of any size | A weak invariant, or time. `Class.getMethod` for fastutil's six | [Open](#buffers-of-any-size), to be asked again |
+| 15 questions for a text of any length | [Listed there](#a-text-of-any-length) | Open |
+| 34 questions about buffers of any size | Loop coverage, time and unsupported calls | [Open](#buffers-of-any-size) |
 
 ## What was run
 
-I5, I6, L4, U2, U4, B3 and B5 ran on Temurin 25.0.5, the others on 21.0.13. Memory peaked at 2.1 GiB. The checker is named by the first digits of its SHA-256.
+In the earlier batches, I5, I6, L4, U2, U4, B3 and B5 ran on Temurin 25.0.5, the others on 21.0.13. Memory peaked at 2.1 GiB. The checker is named by the first digits of its SHA-256.
 
 | Batch | Checker | Answers | Decided | Checking |
 |---|---|---|---|---|
@@ -670,8 +697,9 @@ I5, I6, L4, U2, U4, B3 and B5 ran on Temurin 25.0.5, the others on 21.0.13. Memo
 | [`paced-laws`](../../verification/batches/proof-03-paced-laws.json), first answers | `ba55ff7b155d`, from `9a589ee944a1` | 101 | 48 | 9,936 s |
 | [`heap-only`](../../verification/jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json), diagnostic | `4cf9799aced8`, from `89bae68e7385` | 10 | 5 | 264 s |
 | [`review-heap`](../../verification/jobs/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4.json) | `f6cfdc8e6bb4`, from `4af140cf348a` | 10 | 0 | 30 s |
+| [`merged`](../../verification/batches/ask-merged-io.json) | `13c2c588cc0e`, from `a9502fa5cfe7` | 572 | 477 | 9,603 s |
 
-[The registration](../../verification/experiments/proof-03-stateful-io/registration.json) holds all 501 questions with prediction, domain, bounds and 4.7 million JVM points a side. A question is never changed once it was answered. A follow-up has an id of its own and names what it follows.
+[The registration](../../verification/experiments/proof-03-stateful-io/registration.json) holds all 501 questions with prediction, domain, bounds and the JVM points for each side. The merged results cover 4,980,398 point observations across all sides. A question is never changed once it was answered. A follow-up has an id of its own and names what it follows.
 
 The first 13 jobs of `unmodified` lacked the baseline binary. Two attempts at T5 lacked `javac`. All 15 failed before checking and have passing replacements.
 
@@ -734,11 +762,12 @@ Including the two CPIO checks, 142 receipts now match both their result files an
 
 ### Final pass
 
-I read the review's changes to the checker against my own code and kept all of them. One had a cost that the review did not see. After `c12fd6ed837f` every call of `Charset.defaultCharset()` was a gap. Every stream that Commons IO's `AbstractStreamBuilder` makes reads the default, also where the caller names a charset afterwards. So 20 more decided answers were open: 18 of L1 about `BoundedInputStream` and `UnsynchronizedBufferedInputStream`, and two of B1.
+I read the review's changes to the checker against my own code and kept all of them. One had a cost that the review did not see. After `c12fd6ed837f` every call of `Charset.defaultCharset()` was a gap. Every stream that Commons IO's `AbstractStreamBuilder` makes reads the default, also where the caller names a charset afterwards. The initial count identified 20 more open answers, 18 of L1 about `BoundedInputStream` and `UnsynchronizedBufferedInputStream`, and two of B1.
 
 - **The default charset is carried** (`5482ea1a9ffc`). A field, a local, an application constructor or a static application method can take it. Whatever depends on which charset it is stays open: a null test, a comparison, a return, an array store, an encoder or a text of it. The [control](../../lib/tests/fixtures/claims/claims/Defaults.java) has eleven such ways, and a JVM answers each differently under UTF-8 and under COMPAT in the C locale.
 - **A JVM has at least 64 KiB** of total and of maximum memory. A result that asked for them states this. I measured 77 combinations of JDK 8, 17, 21 and 25, their collectors and the smallest heaps that they accept. The least figures were 1,048,576 bytes in total and 1,507,328 at most. Any claim about more memory stays open, and free memory may be zero.
-- **All 30 answers came back,** the ten about CPIO and the 20 others. I asked each question alone on a build of `5482ea1a9ffc`. I4.6 took about two minutes on the landing, and no other took more than 5 s. I submitted no job, because the registered questions are to be asked once, on the checker that joins proof-01 and proof-03.
+- **The separate trials recovered the 30 answers they checked.** These were the ten CPIO sides and the 20 named above, tried individually on `5482ea1a9ffc`. Apart from the I4.6 landing, the trial reported at most 5 s per side. The trials were outside the queue. They missed four more L1 answers about `CharSequenceInputStream`. The merged job leaves those four open because the return depends on the JVM default charset. One earlier refutation still has 146 failures in 188 JVM points.
+- **The merged L1 job also lost a history proof on time.** The earlier jobs and the individual trial used different builds. The measurements do not isolate the cause. Comparing the same side and limits on `5482ea1a9ffc` and the merged source would test whether the merge introduced the cost.
 - **Other answers.** I asked a sample of 82 of the 457 decided questions, and no other answer was lost. The 457 answers use 23 covered loops, and the stricter rules of the review refuse none of them.
 - **Tests.** On these sources 497 tests of the checker passed: all of `claims` and `observed_countermodels`, the unit tests, and the guards of the review's fixes in `loop_countermodels` and `pairing`. The quick checks passed too, with [one flaky test](../../verification/findings.md#vf-085) that has nothing to do with this work. The quick selection leaves out 1,636 slower tests. Except for those named here they were not run and wait for the merged checker.
 
@@ -774,10 +803,63 @@ These parts of the work on the checker are not in the checkout, because they are
 
 One answer that an earlier draft gave did not come back. B4.handed-slices-far stays open even with the second patch, and I don't know why.
 
-Also not done: the 101 questions for the new checker, a question about `BufferedReader` with a small mark limit in place of B1.lines-history-far, and plain calls for the [four breaks](#buffers-of-any-size) of protobuf, Avro and ANTLR.
+The merged jobs covered all 101 buffer questions. Still to do are a question about `BufferedReader` with a small mark limit in place of B1.lines-history-far, and plain calls for the [four breaks](#buffers-of-any-size) of protobuf, Avro and ANTLR.
 
 ## Next
 
 The checker of proof-01 at `33ad3c1a1011` still verifies [two versions that differ after a second loop](../../verification/findings.md#vf-new-proof-03-second-loop) as equal. The correction is in this brief alone.
 
-After proof-01 lands, combine both checkers, keep both sets of refusals and repeat the registered questions and both random comparisons through the queue. Compare by frozen question and side, including the 101 buffer questions. Further work on the relation between a buffer and its text remains separate.
+The [merged comparison](merged-proof-answers.md) now covers both sets of
+registered questions and both random comparisons. Review the two U4 proofs,
+the combined proof rules and the five L1 losses before drawing stronger conclusions.
+Further work on the relation between a buffer and its text remains separate.
+
+
+## Measurements on the merged checker
+
+The 28 case jobs and the program controls used `a9502fa5cfe72169edaa4bdd3bcceb716e726f99`.
+The receipts are recorded by `1b01ba89bb98d86d9818a51e85db29b094e5b1b3`.
+The interpreter and random-program comparisons ran 97 tests in eleven steps,
+up from 94 with the same commands. All passed.
+
+The older B3 answers were read at `2157a6e54ddf`. That commit is available only
+on the original machine. The current tables can be regenerated from `develop`.
+Rechecking that part of the [historical comparison](merged-proof-answers.md#evidence-and-limits)
+also requires the local commit.
+
+<details>
+<summary>28 case jobs and one program comparison</summary>
+
+| Batch | Recorded job |
+|---|---|
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-i1-e0b2b8ef`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-i1-e0b2b8ef/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-i2-5f21e40c`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-i2-5f21e40c/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-i3-620a659b`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-i3-620a659b/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-i5-bb425d34`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-i5-bb425d34/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-i6-825a50eb`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-i6-825a50eb/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-i7-86316fd1`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-i7-86316fd1/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-t1-a9355066`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-t1-a9355066/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-t2-14cc18cd`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-t2-14cc18cd/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-t3-9f26cb65`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-t3-9f26cb65/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-t4-b1672d7a`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-t4-b1672d7a/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-t5-b463ad2e`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-t5-b463ad2e/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-t6-2616546d`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-t6-2616546d/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-l1-468e2ac3`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-l2-c58f416d`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-l2-c58f416d/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-l3-b02f8daa`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-l3-b02f8daa/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-l4-aea388c1`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-l4-aea388c1/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-u1-13d164fd`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-u1-13d164fd/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-u2-c788e56b`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-u2-c788e56b/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-u3-c0babd51`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-u3-c0babd51/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-u4-65ff409d`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-u4-65ff409d/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-u5-7df3c763`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-u5-7df3c763/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-u6-5a6a0dca`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-u6-5a6a0dca/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-b1-a150bb5d`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-b2-58ab184c`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-b2-58ab184c/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-b3-acdfcb57`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-b3-acdfcb57/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-b4-21292c08`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-b4-21292c08/result.json) |
+| [ask-merged-io](../../verification/batches/ask-merged-io.json) | [`20261226-155039-ask-merged-io-b5-1d7063a8`](../../verification/results/2026/12/26/20261226-155039-ask-merged-io-b5-1d7063a8/result.json) |
+| [ask-merged-programs](../../verification/batches/ask-merged-programs.json) | [`20261226-155039-ask-merged-programs-programs-d2b063af`](../../verification/results/2026/12/26/20261226-155039-ask-merged-programs-programs-d2b063af/result.json) |
+
+</details>
