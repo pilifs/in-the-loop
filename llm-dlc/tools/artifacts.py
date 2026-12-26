@@ -191,15 +191,20 @@ def run_records_notes(which: list) -> list[Path]:
 
 
 def run_records_owed() -> list[list]:
-    """The folders that are noted, each once. A note that can't be read stands for its folder, which is never `there`."""
+    """The folders that are noted, each once. A note that can't be read, or that no longer has the content its name was made
+    from, stands for its folder and is never `there`."""
     owed = {}
     for note in sorted((home() / "run-records-owed").glob("*.json")):
         try:
-            path, device, inode = json.loads(note.read_bytes())
-            owed[note.name.split("-")[0]] = [path, device, inode]
+            text = note.read_bytes()
         except FileNotFoundError:
-            pass  # settled meanwhile
-        except (OSError, ValueError, TypeError):
+            continue  # settled meanwhile
+        except OSError:
+            text = b""
+        digest = note.name.split("-")[0]
+        if hashlib.sha256(text).hexdigest() == digest:
+            owed[digest] = json.loads(text)
+        else:
             owed[note.name] = [str(note), None, None]
     return list(owed.values())
 

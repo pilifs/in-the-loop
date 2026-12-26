@@ -348,7 +348,9 @@ class Archiving(Committed):
 
     # guards: esc-30112c7730fb467dad046fff7df119df
     def test_a_note_that_cannot_be_read_holds_up_only_its_own_folder(self):
-        for name, spoil in (("closed", lambda note: note.chmod(0)), ("damaged", lambda note: note.write_text("[]"))):
+        for name, spoil in (("closed", lambda note: note.chmod(0)), ("cut short", lambda note: note.write_text("[")),
+                            ("damaged", lambda note: note.write_text("[null, 1, 2]")),
+                            ("changed", lambda note: note.write_text(json.dumps(artifacts.run_records_id(self.place / "own/llm-dlc"))))):
             with self.subTest(name):
                 self.work_in("late " + name)
                 self.cut_off()
@@ -361,7 +363,7 @@ class Archiving(Committed):
                 if name == "closed":
                     note.chmod(0o600)
                 else:
-                    self.work_in("late damaged")  # its own commit finds the note by its name
+                    self.work_in("late " + name)  # its own commit finds the note by its name
                 self.assertEqual((self.plain(), self.archived(), self.shown()), (0, self.owed, []))
 
     # guards: esc-a8a693e313334bb392629ea3e65f8a2e

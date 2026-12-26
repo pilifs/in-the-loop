@@ -56,4 +56,4 @@ Thirty deliberate faults, each put in alone and only in memory, were noticed: tw
 
 The review found this after the handoff of `0f1aaa5572f5`, with a throwaway archive. All notes were read before the committing workspace's own records. If one note could not be read, the commit archived nothing and left no note itself, and the status stopped. Once the note could be read again, a later commit caught up its folder, but nobody knew of the workspace that had committed in between.
 
-Now each note is read by itself. A closed or damaged one holds up only its own folder. The status names the note, and that workspace's own next commit settles it, since the note is found by its name.
+Now each note is read by itself, and counts only if its content matches the digest in its name. The first repair lacked that, so a damaged note with the right number of fields still stopped the status. A closed, damaged or changed note holds up only its own folder. The status names the note, and that workspace's own next commit settles it, since the note is found by its name.

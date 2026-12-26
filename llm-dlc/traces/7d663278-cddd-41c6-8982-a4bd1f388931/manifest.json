@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T15:16:01.802Z",
-  "duration_seconds": 408332,
+  "ended": "2026-12-26T15:18:17.803Z",
+  "duration_seconds": 408468,
   "stats": {
-    "turns": 147,
-    "api_calls": 2509,
-    "tool_calls": 3937,
+    "turns": 148,
+    "api_calls": 2514,
+    "tool_calls": 3942,
     "tool_errors": 55,
     "compactions": 38,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5298,
-      "output_tokens": 4466434,
-      "cache_read_input_tokens": 739185365,
-      "cache_creation_input_tokens": 18393567
+      "input_tokens": 5310,
+      "output_tokens": 4473426,
+      "cache_read_input_tokens": 741164600,
+      "cache_creation_input_tokens": 18404892
     }
   },
   "tools": {
-    "Bash": 3826,
+    "Bash": 3831,
     "Read": 30,
     "Write": 23,
     "TaskStop": 16,
@@ -602,24 +602,24 @@
     {
       "index": 38,
       "started": "2026-12-26T14:14:19.313Z",
-      "ended": "2026-12-26T15:16:01.802Z",
-      "turns": 1,
-      "api_calls": 70,
+      "ended": "2026-12-26T15:18:17.803Z",
+      "turns": 2,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 144,
-        "output_tokens": 145636,
-        "cache_read_input_tokens": 18883484,
-        "cache_creation_input_tokens": 369788
+        "input_tokens": 156,
+        "output_tokens": 152628,
+        "cache_read_input_tokens": 20862719,
+        "cache_creation_input_tokens": 381113
       },
-      "peak_context_tokens": 391803
+      "peak_context_tokens": 403455
     }
   ],
   "log": {
-    "sha256": "8ed1b9e97a7fd5fc3e627271f0c2d1f94f48ae11d53321153dbb1b503c8c676a",
-    "bytes": 39928777,
-    "lines": 30510,
+    "sha256": "fde233129ecbd551471c59682c3423b9358e730c39b70c6d40bd925626e55b0e",
+    "bytes": 39968061,
+    "lines": 30552,
     "gzip_bytes": null,
-    "cutId": "53a999c1ca3d6b6468e229b0e3926a5296212328180c9c5e1f77f7bec95f08bb",
+    "cutId": "8dee16890ab53b1c232716b6adccebaf07ba72f10c112f20c74202f7c5aa500c",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2026,6 +2026,14 @@
       "summary": "Name the commit that repaired the unreadable note",
       "body": "The record of the fault found after the handoff now has its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8ed1b9e97a7fd5fc3e627271f0c2d1f94f48ae11d53321153dbb1b503c8c676a"
+    },
+    {
+      "change_id": "kuzlxwqswpxsqoqytzqowsyuwzykvmtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count a note of owed run records only if it is intact",
+      "body": "The repair before read each note by itself, but a damaged one with three fields still stopped the archive's status. A note now counts only if its content matches the digest in its name. Any other one holds up only its own folder, and the status names it.\n\nThe quick test now has four kinds of bad notes, two of which fail on the version before. Thirty deliberate faults are each noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fde233129ecbd551471c59682c3423b9358e730c39b70c6d40bd925626e55b0e"
     }
   ],
   "logs": {
@@ -3124,6 +3132,15 @@
       "lines": 30510,
       "gzip_bytes": null,
       "cutId": "53a999c1ca3d6b6468e229b0e3926a5296212328180c9c5e1f77f7bec95f08bb",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "fde233129ecbd551471c59682c3423b9358e730c39b70c6d40bd925626e55b0e": {
+      "url": null,
+      "bytes": 39968061,
+      "lines": 30552,
+      "gzip_bytes": null,
+      "cutId": "8dee16890ab53b1c232716b6adccebaf07ba72f10c112f20c74202f7c5aa500c",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
