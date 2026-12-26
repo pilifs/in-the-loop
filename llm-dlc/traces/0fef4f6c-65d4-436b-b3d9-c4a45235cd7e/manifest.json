@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T01:28:36.234Z",
-  "duration_seconds": 235910,
+  "ended": "2026-12-26T01:32:47.436Z",
+  "duration_seconds": 236161,
   "stats": {
     "turns": 83,
-    "api_calls": 1478,
-    "tool_calls": 2015,
+    "api_calls": 1481,
+    "tool_calls": 2019,
     "tool_errors": 31,
     "compactions": 15,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3112,
-      "output_tokens": 2309144,
-      "cache_read_input_tokens": 472070586,
-      "cache_creation_input_tokens": 8191505
+      "input_tokens": 3118,
+      "output_tokens": 2314150,
+      "cache_read_input_tokens": 472855558,
+      "cache_creation_input_tokens": 8203578
     }
   },
   "tools": {
-    "Bash": 1973,
+    "Bash": 1977,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -259,24 +259,24 @@
     {
       "index": 15,
       "started": "2026-12-26T00:23:57.456Z",
-      "ended": "2026-12-26T01:28:36.234Z",
+      "ended": "2026-12-26T01:32:47.436Z",
       "turns": 0,
-      "api_calls": 20,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 40,
-        "output_tokens": 40671,
-        "cache_read_input_tokens": 3419183,
-        "cache_creation_input_tokens": 234908
+        "input_tokens": 46,
+        "output_tokens": 45677,
+        "cache_read_input_tokens": 4204155,
+        "cache_creation_input_tokens": 246981
       },
-      "peak_context_tokens": 256459
+      "peak_context_tokens": 268532
     }
   ],
   "log": {
-    "sha256": "fbc45e2932f7f58132e4be5b7b55b5ae702c076640049278fd752777649b08f9",
-    "bytes": 17731056,
-    "lines": 15969,
+    "sha256": "6885b09b07341438eae58fbf6dc782b85cd1d4d26d17197deac40890724cd9d3",
+    "bytes": 17772548,
+    "lines": 16001,
     "gzip_bytes": null,
-    "cutId": "9912b00bd3c276f43013c1689672c2e5f74bd9df15aeaa837b8308544f87e4b6",
+    "cutId": "929579f000f6b4bd4f0f2a6929046c93857e593f2b8a67be455b605da5f2ad3a",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1489,6 +1489,14 @@
       "summary": "Show that a guard comment alone doesn't start a slow test",
       "body": "The test of the quick filter already covered three slow times, a changed body and an ordinary comment. The comment is now a guard line before the test, which is the edit that people make when they link a record. The slow test stays out and the file's changed test runs.\n\nQuick run ea5a15f322ee43599a6fab6e9e7cdba2 passed with this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fbc45e2932f7f58132e4be5b7b55b5ae702c076640049278fd752777649b08f9"
+    },
+    {
+      "change_id": "xomukwyvlmozyluxwwwqnxrkvzkuzrkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Choose the power cut guard when its simulator changes",
+      "body": "The guard starts a program from a string, and only that program imports the simulator. A change to engine/tools/power_cut.py alone therefore didn't choose engine/tools/test_power_cut.py. The test now names the simulator's file, and the existing rule for named files chooses it. A fixture with the text of the real guard checks this with an empty and a filled cache, and checks that another file of the folder doesn't choose it.\n\nA change to the simulator now chooses seven test files instead of five, the guard and the new fixture. Choosing takes 2.2 to 2.4 seconds as before once the cache is filled. The connection from the OpenCode transcript to its linked test isn't real, so nothing was added for it. The results page says how that was checked.\n\nQuick run efdc510588e444929fe1d4533a8259d5 passed 6 of 6 targets and 209 saved cases. An unrelated engine test, a_report_detaches_an_already_unlocked_reader_before_rendering, failed once and passed when repeated. Both tests of the guard's file take over 0.2 seconds and did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6885b09b07341438eae58fbf6dc782b85cd1d4d26d17197deac40890724cd9d3"
     }
   ],
   "logs": {
@@ -2704,6 +2712,15 @@
       "lines": 15969,
       "gzip_bytes": null,
       "cutId": "9912b00bd3c276f43013c1689672c2e5f74bd9df15aeaa837b8308544f87e4b6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6885b09b07341438eae58fbf6dc782b85cd1d4d26d17197deac40890724cd9d3": {
+      "url": null,
+      "bytes": 17772548,
+      "lines": 16001,
+      "gzip_bytes": null,
+      "cutId": "929579f000f6b4bd4f0f2a6929046c93857e593f2b8a67be455b605da5f2ad3a",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

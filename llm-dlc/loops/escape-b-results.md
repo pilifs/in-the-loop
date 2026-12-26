@@ -36,3 +36,26 @@ in a temporary folder under the limits of `experiment.py`. It took about 0.1 s e
 | `224688f36c1a` | 143 | yes | passes |
 
 The registered test itself takes over 0.2 s, so it waits for the slower tests.
+
+## Two guards that the selection didn't reach
+
+Both files were named in a record, and a change to one of them alone didn't choose the test that guards it.
+
+**The power cut simulator** is imported only by a program that the guard starts as a string, so no import of the test file shows it.
+The guard now names `power_cut.py` in its code, and the existing rule for files that a test names does the rest. A
+[fixture](../../lib/tools/test_changed_selection.py) copies the real guard beside a made-up simulator and checks the choice with an empty and a filled cache,
+and that another file of the folder doesn't choose it.
+
+| One changed file | Test files before | After |
+|---|---|---|
+| `engine/tools/power_cut.py` | 5 | 7, the guard and the fixture that names it |
+| `engine/tools/crowd.py` | 3 | 3 |
+| `llm-dlc/tools/opencode_transcript.py` | 246 | 246 |
+
+Following every program inside a string was the alternative. It would add new files to 17 test files, mostly because a made-up program
+imports a name that the repository has too. That is too much noise for one real case.
+
+**The OpenCode transcript** has no real connection to the test that its [record](../regressions/esc-7cdd9a4125c14f88adbe77a7c7e4a98e.json) names.
+In a temporary copy the test still passed after the transcript's half of `821bcc8c6522` was undone, and failed after the reader's half was undone. It never
+loads the transcript module. So the selection stays as it is. No quick test covers the transcript's half. That guard belongs to the
+owner of the offline clients, who has the evidence.

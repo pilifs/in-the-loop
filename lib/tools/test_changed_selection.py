@@ -217,6 +217,21 @@ class DirectNames(unittest.TestCase):
         self.assertEqual(self.chosen("tools/script.py"), {"tools/test_script.py", "tools/test_made_up_checkout.py"})
         self.assertEqual(self.chosen("data/record.json"), {"tools/test_made_up_checkout.py"})
 
+    def test_the_power_cut_guard_is_chosen_for_its_simulator_with_an_empty_and_a_filled_cache(self):
+        """Only a program in a string imports the simulator there, so the guard has to name the file."""
+        guard, simulator, other = "engine/tools/test_power_cut.py", "engine/tools/power_cut.py", "engine/tools/unrelated.py"
+        for rel, text in {guard: (tc.ROOT / guard).read_text(), simulator: "x = 1\n", other: "x = 1\n"}.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text)
+        self.doc["python"].append({"file": guard, "name": "Stop.test", "tier": "tool"})
+        kept = self.root / "facts.json"
+        with mock.patch.multiple(tc, ROOT=self.root.resolve(), FACTS_KEPT=kept):
+            for filled in (False, True):
+                with self.subTest(filled=filled):
+                    self.assertEqual(kept.exists(), filled)
+                    self.assertEqual(self.chosen(simulator), {guard})
+                    self.assertEqual(self.chosen(other), set())
+
     def test_a_deleted_module_chooses_what_still_imports_it_also_through_other_modules(self):
         (self.root / "tools/between.py").write_text("import checkout\n")
         (self.root / "tools/test_unrelated.py").write_text("import between\n")
