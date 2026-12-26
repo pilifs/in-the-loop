@@ -1,0 +1,307 @@
+{
+ "schema": "proof-01-arithmetic/registration/v1",
+ "registered": "2026-12-25",
+ "succeeds": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961",
+  "why": "The rule that ties what one number leaves by several others was built for the common divisors of another project, case A7. These questions ask it of ThreeTen-Extra, whose calendars decide by remainders of one year by 4, 100, 400 and others, in code that nobody wrote with the checker in mind. The later ones ask the older rules for calendars of year lengths and day counts that they have not met: a Pax year by a closed formula with a correction before year one, and a day count whose int product wraps."
+ },
+ "priorKnowledge": "No checker was asked any of these questions before the predictions were written. The bytecode of the leap-year methods and of the Pax day count was read. A JVM tried the claims on the inputs of the table, and years and days of these calendars more widely: every year from -999,999 to 999,998 and every one of 726 million days, with none wrong. The checker was asked on constants alone whether the classes load and run, and they do. The same rules decide the older questions of A5 and A7. What was not known is whether the questions about year lengths need a relation between two divisions of neighbouring numbers, which no rule gives.",
+ "brief": "briefs/accepted/proof-01-arithmetic.md",
+ "setup": "verification/setups/proof-01-arithmetic/request.json",
+ "baseline": {
+  "revision": "fa694bb5b603f2b3990dba521e45974d66245255",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "version": "0.1.0"
+ },
+ "jdk": {
+  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+  "version": "21.0.13+9-LTS"
+ },
+ "replay": "6c3c260d6bb0224bae55d748bc7e9927681a4fb97f4a18d175c12587764a5539",
+ "typedReplay": "03916838f724bf1bca99b8c87fe346a65425d3b81b359477ac2ab0a96a9f0c93",
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "rules": [
+  "A verdict counts on its own side only. A side that lacks the API is unavailable, never a behaviour.",
+  "establish needs a complete, non-vacuous, fresh strict proof with no assumed gap and no contract.",
+  "refute needs a violation whose input fails again on the JVM on that side, on the original classes.",
+  "must-stay-open passes only when the checker gives neither verdict.",
+  "Each question was written into this file before its job. Later questions get their own file."
+ ],
+ "cases": {
+  "A5": {
+   "title": "Leap years, year lengths and day counts of other calendars",
+   "caller": "isLeapYear(long), date(int, int, int) and dateEpochDay(long) of the chronologies, and Symmetry454Chronology.getLeapYearsBefore(long), all public. Both versions have them, and the pull request does not touch them",
+   "subject": [
+    "org.threeten.extra.chrono.PaxChronology",
+    "org.threeten.extra.chrono.PaxDate",
+    "org.threeten.extra.chrono.InternationalFixedChronology",
+    "org.threeten.extra.chrono.InternationalFixedDate",
+    "org.threeten.extra.chrono.DiscordianChronology",
+    "org.threeten.extra.chrono.Symmetry454Chronology",
+    "org.threeten.extra.chrono.Symmetry454Date"
+   ],
+   "oracle": "What the documentation of each calendar says of a leap year, by the remainder of 400 alone. A year has as many days as its leap status says, and a day converted and back is the day.",
+   "prior": "examples/577-threeten-offset-day-count/README.md",
+   "table": {
+    "pax": {
+     "parent": 0,
+     "fix": 0
+    },
+    "paxByTwoHundred": {
+     "parent": "some",
+     "fix": "some"
+    },
+    "fixed": {
+     "parent": 0,
+     "fix": 0
+    },
+    "discordian": {
+     "parent": 0,
+     "fix": 0
+    },
+    "both": {
+     "parent": 0,
+     "fix": 0
+    },
+    "never": {
+     "parent": "some",
+     "fix": "some"
+    },
+    "paxYear": {
+     "parent": 0,
+     "fix": 0
+    },
+    "paxNext": {
+     "parent": "some",
+     "fix": "some"
+    },
+    "fixedYear": {
+     "parent": 0,
+     "fix": 0
+    },
+    "symmetryStep": {
+     "parent": 0,
+     "fix": 0
+    },
+    "paxDay": {
+     "parent": 0,
+     "fix": 0
+    },
+    "fixedDay": {
+     "parent": 0,
+     "fix": 0
+    },
+    "symmetryDay": {
+     "parent": 0,
+     "fix": 0
+    },
+    "nested": {
+     "parent": 0,
+     "fix": 0
+    }
+   },
+   "checks": [
+    {
+     "id": "A5.8",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#pax(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long as a year of the Pax calendar"
+    },
+    {
+     "id": "A5.9",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#fixed(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long as a year of the International Fixed calendar"
+    },
+    {
+     "id": "A5.10",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#discordian(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long as a year of the Discordian calendar, also where 1166 years earlier wraps"
+    },
+    {
+     "id": "A5.11",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#both(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long as a year of the Pax and the common calendar"
+    },
+    {
+     "id": "A5.12",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#paxYear(int)",
+     "guard": "year >= -999999999 && year <= 999999998",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "the length of each of the two billion Pax years that have a next one"
+    },
+    {
+     "id": "A5.13",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#fixedYear(int)",
+     "guard": "year >= 1 && year <= 999999",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "the length of each year of the International Fixed calendar that has a next one"
+    },
+    {
+     "id": "A5.14",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#symmetryStep(long)",
+     "guard": "year >= -100000000000000000L && year <= 100000000000000000L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps"
+    },
+    {
+     "id": "A5.15",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#paxDay(long)",
+     "guard": "day >= -365243219162L && day <= 365241780471L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "each of the 730 billion days that the Pax calendar has"
+    },
+    {
+     "id": "A5.16",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#fixedDay(long)",
+     "guard": "day >= -719162L && day <= 364522971L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "each day of the International Fixed calendar"
+    },
+    {
+     "id": "A5.17",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendars#symmetryDay(long)",
+     "guard": "day >= -365961480L && day <= 364523153L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "each day of the Symmetry454 calendar that it converts"
+    },
+    {
+     "id": "A5.n-two-hundred",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Calendars#paxByTwoHundred(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "every long, with every second century left out in place of every fourth"
+    },
+    {
+     "id": "A5.n-rare",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Calendars#never(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "every long, wrong for one in some twelve thousand years after zero"
+    },
+    {
+     "id": "A5.n-next",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Calendars#paxNext(int)",
+     "guard": "year >= -999999999 && year <= 999999998",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "the length of each Pax year by whether the next one is leap"
+    },
+    {
+     "id": "A5.no-advantage-cycles",
+     "kind": "prove",
+     "role": "no-advantage",
+     "entry": "Calendars#nested(long, int, int)",
+     "guard": "first > 0 && second > 0",
+     "post": "result",
+     "predict": {
+      "parent": "undecided",
+      "fix": "undecided"
+     },
+     "domain": "every long by a cycle of any two lengths"
+    }
+   ],
+   "pullRequest": "https://github.com/ThreeTen/threeten-extra/pull/433",
+   "pins": {
+    "parent": "9b5e316f5fad89ef80a05d8cdec522315c2e26ba",
+    "fix": "cad4ef4bdf209d8d76016e9d8322c18eab7c8cb0"
+   },
+   "receipt": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6",
+   "module": ".",
+   "files": {
+    "Calendars.java": "9cf0cd39c302e5092e8d0e7815e03165f5507ec158ed2597e6da6300c066bdc6",
+    "calendars/Table.java": "748339b7b295a7bf1c42a70000d89467d4be87a24008aba3e3a0d5e9b0247b97"
+   }
+  }
+ }
+}

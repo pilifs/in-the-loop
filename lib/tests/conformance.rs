@@ -222,6 +222,8 @@ fn corpus() -> Vec<Case> {
             .within(&[], &[("a", "b")])
             .outside("[0];@0", "returns 2", "no two the same array"),
         Case::new("writeThrough", &[("[]", "returns 7"), ("[1]", "returns 7")]).holds(None, "result == 7", &[], V),
+        Case::new("flags", &[("1", "returns 7"), ("0", "returns 6")]).holds(None, "result == (n > 0 ? 7 : 6)", &[], V).refuted(None, "result != 7", &[], X),
+        Case::new("afterLoop", &[("0", "returns 130"), ("4", "returns 136")]).holds(Some("n >= 0 && n <= 3000"), "result < 200", &[], U).refuted(None, "result != 136", &[], X),
         // Null arrays.
         Case::new("length", &[("[1,2]", "returns 2")])
             .holds(None, "result >= 0", &[], V)
@@ -941,7 +943,7 @@ fn a_domain_jbmc_is_not_given_is_refused_by_name() {
     // Nor is JBMC the fallback under auto where the own checker has no verdict (here, no time at all).
     for (method, closure, words) in [
         ("sourceTriangle", None, "JBMC is not asked: it takes an implementation of an interface the check gives, which only the own checker is given"),
-        ("mapCapacity", Some(Vec::new()), "JBMC is not asked: the previous version runs on a dependency closure of its own, which only the own checker is given"),
+        ("fiveMore", Some(Vec::new()), "JBMC is not asked: the previous version runs on a dependency closure of its own, which only the own checker is given"),
     ] {
         let mut options = jvmcontract::equivalence::Options::new(&compiled.classes, &compiled.classes, &format!("{CLASS}#{method}"));
         options.before_classpath = closure;
@@ -1663,4 +1665,101 @@ fn vacuity_is_a_status_of_a_verified_statement() {
     assert_eq!((st, basis, witness), (VacuityStatus::Unknown, VacuityBasis::Probe, None), "{}", sized.output);
     assert!(text.contains("jdk-constructor:java.util.ArrayList.<init>(I)V"), "{text}");
     assert!(sized.output.contains("\n  vacuity unknown: the tool's own checker gave no verdict on whether any input in the domain reaches the calls ("), "{}", sized.output);
+}
+
+/// A class under `tests/conformance`, compiled, with the lines of numbers that a JVM prints when it runs.
+fn numbers_of(class: &str, args: &[&str]) -> Option<(jvmcontract::classpath::ClassPath, Vec<Vec<i32>>)> {
+    if !has("javac") {
+        return None;
+    }
+    let out = target_tmp().join(class.to_lowercase());
+    std::fs::create_dir_all(&out).unwrap();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/conformance/{class}.java"));
+    assert!(Command::new("javac").args(["-proc:none", "-d"]).arg(&out).arg(source).status().unwrap().success());
+    let said = Command::new("java").arg("-cp").arg(&out).arg(class).args(args).output().unwrap();
+    assert!(said.status.success(), "{said:?}");
+    let mut cp = jvmcontract::classpath::ClassPath::new().with_default_jdk();
+    cp.add(&out).unwrap();
+    let lines = String::from_utf8(said.stdout).unwrap().lines().map(|line| line.split(' ').map(|n| n.parse().unwrap()).collect()).collect();
+    Some((cp, lines))
+}
+
+/// What the interpreter gives for a static method of ints.
+fn found(cp: &jvmcontract::classpath::ClassPath, class: &str, method: &str, args: &[i32]) -> Result<Option<Value>, jvmcontract::interp::Fault> {
+    let descriptor = format!("({})I", "I".repeat(args.len()));
+    jvmcontract::interp::Machine::new(cp).call_static(class, method, &descriptor, args.iter().map(|&n| Value::Int(n)).collect())
+}
+
+/// A method of String that changes nothing gives back the String itself, and one that leaves nothing often the literal, which `==`
+/// tells. The interpreter says the same, or names what depends on the JDK.
+#[test]
+fn text_that_does_not_change_is_the_same_object() {
+    jvmcontract::tool_tier!();
+    let Some((cp, lines)) = numbers_of("Texts", &[]) else { return };
+    let mut wrong = Vec::new();
+    for line in &lines {
+        match found(&cp, "Texts", "told", &line[..2]) {
+            Ok(Some(Value::Int(n))) if n == line[2] => {}
+            Err(jvmcontract::interp::Fault::Unsupported(why)) if why.contains("String.trim result") && line[1] == 22 => {}
+            other => wrong.push(format!("text {}, method {}: {} on the JVM, {other:?} here", line[0], line[1], line[2])),
+        }
+    }
+    assert!(lines.len() == 594 && wrong.is_empty(), "{} of {} differ\n{}", wrong.len(), lines.len(), wrong[..wrong.len().min(12)].join("\n"));
+}
+
+/// A pattern of `String.format` that the checker takes gives a new text on a JVM, whatever the arguments of the classes it
+/// names are. The patterns are all of one conversion with any flag, width and precision, and those of three plain ones.
+#[test]
+fn a_pattern_that_the_checker_takes_never_throws() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::bmc::formats::{asked_by, Takes};
+    let mut patterns = Vec::new();
+    for place in ["", "1$", "2$", "0$", "01$"] {
+        for flag in ["", "-", "0", ",", "+", " ", "#", "(", "<", "-0", ",0"] {
+            for width in ["", "5", "05", "999", "1000"] {
+                for precision in ["", ".", ".0", ".1", ".12", ".123"] {
+                    patterns.extend(('A'..='Z').chain('a'..='z').chain(['%', 'é']).flat_map(|c| ["", "x"].map(|text| format!("{text}%{place}{flag}{width}{precision}{c}"))));
+                }
+            }
+        }
+    }
+    let plain = ["%d", "%2$s", "%1$d", "%c", "%3$b", "%n", "%,.2f", "%%"];
+    patterns.extend((0..512).map(|i| [plain[i >> 6], plain[i >> 3 & 7], plain[i & 7]].concat()));
+    let mut lines = Vec::new();
+    for takes in [Takes::Whole, Takes::Real, Takes::Unit, Takes::Text, Takes::Anything] {
+        let classes = ["java/lang/Byte", "java/lang/Short", "java/lang/Integer", "java/lang/Long", "java/lang/Character", "java/lang/Boolean", "java/lang/Float",
+            "java/lang/Double", "java/lang/String", "java/math/BigInteger", "java/math/BigDecimal", "Patterns$Own"];
+        lines.extend(classes.iter().filter(|class| takes.fits(class)).map(|class| format!("{takes:?} {}", class.replace('/', "."))));
+    }
+    let own = lines.len();
+    for pattern in &patterns {
+        if let Some(asked) = asked_by(pattern) {
+            let asked: Vec<String> = asked.iter().map(|(at, takes)| format!("{at} {takes:?}")).collect();
+            lines.push(format!("{pattern}\t{}", asked.join(" ")));
+        }
+    }
+    let file = target_tmp().join("patterns.txt");
+    std::fs::write(&file, lines.join("\n")).unwrap();
+    let Some((_, said)) = numbers_of("Patterns", &[file.to_str().unwrap()]) else { return };
+    let wrong: Vec<&String> = said[1..].iter().map(|n| &lines[own + n[0] as usize]).collect();
+    assert!(wrong.is_empty(), "{} patterns differ: {:?}", wrong.len(), &wrong[..wrong.len().min(12)]);
+    assert_eq!((said[0][0], lines.len() - own), (1028, 1028));
+}
+
+/// The interpreter reads the JDK's sets and maps in the JVM's order: hashed, linked and sorted ones, under random steps, with
+/// keys that collide, that have a `compareTo` of their own, or whose `hashCode` does not go with their `equals`.
+#[test]
+fn sets_and_maps_are_read_in_the_order_of_the_jvm() {
+    jvmcontract::tool_tier!();
+    let Some((cp, lines)) = numbers_of("Orders", &["12"]) else { return };
+    let mut wrong = Vec::new();
+    for numbers in lines {
+        for (method, answer) in [("sets", numbers[3]), ("maps", numbers[4])] {
+            let found = found(&cp, "Orders", method, &numbers[..3]);
+            if !matches!(found, Ok(Some(Value::Int(n))) if n == answer) {
+                wrong.push(format!("{method} {:?}: {answer} on the JVM, {found:?} here", &numbers[..3]));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} of 504 differ\n{}", wrong.len(), wrong[..wrong.len().min(12)].join("\n"));
 }

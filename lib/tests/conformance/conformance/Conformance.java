@@ -387,6 +387,29 @@ public class Conformance {
 
     public static int writeThrough(int[] a) { int[] b = a; if (b.length > 0) b[0] = 7; return a.length == 0 ? 7 : a[0]; }
 
+    // A boolean[] made here. The instructions on its cells are those of a byte[], and its class is another.
+
+    public static int flags(int n) {
+        boolean[] copy = new boolean[] {n > 0, true}.clone();
+        boolean[] longer = new boolean[3];
+        System.arraycopy(copy, 0, longer, 1, 2);
+        Object o = longer;
+        return (longer[1] ? 1 : 0) + (longer[2] ? 2 : 0) + (o instanceof boolean[] ? 4 : 0) + (o instanceof byte[] ? 8 : 0);
+    }
+
+    // A HashSet is read in the order of its hashes. The loop leaves the sum open, so whether a witness counts is up to the run
+    // that confirms it.
+
+    public static int afterLoop(int n) {
+        int sum = 0, order = 0;
+        for (int i = 0; i < n; i++) sum = (sum + i) % 10;
+        java.util.Set<Integer> set = new java.util.HashSet<>();
+        set.add(3);
+        set.add(1);
+        for (int x : set) order = 10 * order + x;
+        return 10 * order + sum;
+    }
+
     // Null arrays: as a parameter, and as a local.
 
     public static int length(int[] a) { return a.length; }
@@ -504,10 +527,13 @@ public class Conformance {
 
     public static int sourceNameLength(Source s) { return s.name().length(); }
 
-    // A loop over what an accessor answers: comparing two runs of it takes solving, so a check given no time has
-    // no verdict.
+    // Five more, by the bits and the carries. It takes solving to see that this is always so, and a check given no time
+    // has no verdict.
+    public static int fiveMore(int n) { return (n ^ 5) + 2 * (n & 5) == n + 5 ? 0 : -1; }
+
+    // The same and a loop over what an accessor answers.
     public static int sourceTriangle(Source s) {
-        int n = 0;
+        int n = fiveMore(s.size());
         for (int i = 0; i < (s.size() & 7); i++) {
             n += i;
         }

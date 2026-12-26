@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-185147-proof-01-corrected-random-plain-5c9e3303",
+  "title": "Random methods · Sums, divisions and choices",
+  "description": "Compares the checker of this commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+  "case": "random-plain",
+  "batch": {
+    "id": "proof-01-corrected",
+    "row": "random-plain",
+    "work": "5c9e3303902026a3e5d6ca8b08a435c57eb1c41e2fb2e2868b2d3641151ddb64"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T18:51:47+00:00"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "15m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile plain --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-plain"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/corrected/random-plain"
+  ]
+}

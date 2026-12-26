@@ -71,6 +71,13 @@ public final class Outside {
         }
     }
 
+    public static void hexString(int n) {
+        if (Integer.toHexString(n).isEmpty()) {
+            throw new AssertionError();
+        }
+    }
+
+    /** Only passes its argument on, to a method the checker models: it runs from the JDK image. */
     public static void valueOf(int n) {
         if (String.valueOf(n).isEmpty()) {
             throw new AssertionError();

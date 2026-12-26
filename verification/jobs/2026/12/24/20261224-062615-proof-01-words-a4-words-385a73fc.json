@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-062615-proof-01-words-a4-words-385a73fc",
+  "title": "A4 words · Three unsigned words with independent units",
+  "description": "The registered obligations of A4 again, on the same deployment, study, bounds and time limits as the batch proof-01-baseline. The checker is the one of this commit. It runs the word accessors and views of a heap ByteBuffer from the JDK image. The logical type is missing from the parent, so only the physical record is asked of both sides. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A4",
+  "batch": {
+    "id": "proof-01-words",
+    "row": "A4-words",
+    "work": "385a73fc4c60841c9930ba80c5c591fbf3b31d4b4b2769e1434460f6223eaaab"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T06:26:15+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "2m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 words --part words --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/words/A4-words"
+  ]
+}

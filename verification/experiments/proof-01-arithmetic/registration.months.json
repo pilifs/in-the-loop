@@ -1,0 +1,165 @@
+{
+ "schema": "proof-01-arithmetic/registration/v1",
+ "registered": "2026-12-25",
+ "succeeds": {
+  "file": "registration.calendar.json",
+  "sha256": "6b93756e74a628967421a12054cc4be5b0698d7b2a3c8f2991d3f4d50d461b2e",
+  "why": "A5.no-advantage was registered there to stay open. It adds the months between any two dates to the first one, and depends on where both days are in the calendar's cycle. These questions take it apart. Three are about the months themselves, with the two dates in order by their years, months and days. The last one is the rest of A5.no-advantage: that days are in the order of their dates. They are the next experiment, and are written down before any rule is made for them."
+ },
+ "priorKnowledge": "Today's checker left the same claims about LocalDate, without the project's class, open after 60 s in a local probe. A prototype, which is not part of the checker, answers a question about two dates by all that it can see of each. It decided none of the true claims, and refuted the third one, which had been written without the exception for the last month of the calendar. One month more throws there. That claim is among the wrong ones now. A JVM tried 2.9 million pairs of dates on both versions. The three claims and the order hold for all of them, and the two wrong ones fail for 808 and 932. So a true claim that stays open on the checker of the first job is expected and is what the next rules are measured by.",
+ "brief": "briefs/accepted/proof-01-arithmetic.md",
+ "setup": "verification/setups/proof-01-arithmetic/request.json",
+ "baseline": {
+  "revision": "fa694bb5b603f2b3990dba521e45974d66245255",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "version": "0.1.0"
+ },
+ "jdk": {
+  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+  "version": "21.0.13+9-LTS"
+ },
+ "replay": "6c3c260d6bb0224bae55d748bc7e9927681a4fb97f4a18d175c12587764a5539",
+ "typedReplay": "03916838f724bf1bca99b8c87fe346a65425d3b81b359477ac2ab0a96a9f0c93",
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "rules": [
+  "A verdict counts on its own side only. A side that lacks the API is unavailable, never a behaviour.",
+  "establish needs a complete, non-vacuous, fresh strict proof with no assumed gap and no contract.",
+  "refute needs a violation whose input fails again on the JVM on that side, on the original classes.",
+  "must-stay-open passes only when the checker gives neither verdict.",
+  "Each question was written into this file before its job. Later questions get their own file."
+ ],
+ "cases": {
+  "A5": {
+   "title": "The months between any two dates",
+   "caller": "OffsetDate.until(Temporal, TemporalUnit) with MONTHS and plusMonths(long), both public. The pull request changes until for DAYS and WEEKS alone",
+   "subject": [
+    "org.threeten.extra.OffsetDate"
+   ],
+   "oracle": "The years, months and days of both dates: twelve months a year, and a month counts when its day has come.",
+   "table": {
+    "count": {
+     "parent": 0,
+     "fix": 0
+    },
+    "fit": {
+     "parent": 0,
+     "fix": 0
+    },
+    "full": {
+     "parent": 0,
+     "fix": 0
+    },
+    "fullFromAny": {
+     "parent": "some",
+     "fix": "some"
+    },
+    "fullToTheEnd": {
+     "parent": "some",
+     "fix": "some"
+    },
+    "order": {
+     "parent": 0,
+     "fix": 0
+    }
+   },
+   "prior": "examples/577-threeten-offset-day-count/README.md",
+   "pullRequest": "https://github.com/ThreeTen/threeten-extra/pull/433",
+   "pins": {
+    "parent": "9b5e316f5fad89ef80a05d8cdec522315c2e26ba",
+    "fix": "cad4ef4bdf209d8d76016e9d8322c18eab7c8cb0"
+   },
+   "receipt": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6",
+   "module": ".",
+   "files": {
+    "Months.java": "f9f5ecfbb2a0a6520c408036f14b99603be7af0fc5b25ebfb74b16b7275bcb66",
+    "months/Table.java": "ccdc52af8bd5cf6fa520769d3308b06f5606c5bec4cc7d3c2fd854a944ca9918"
+   },
+   "checks": [
+    {
+     "id": "A5.18",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Months#count(long, long)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every two dates in order: the MONTHS between them, by the months and days of both"
+    },
+    {
+     "id": "A5.19",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Months#fit(long, long)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every two dates in order: so many months after the first is not past the second"
+    },
+    {
+     "id": "A5.20",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Months#full(long, long)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780440L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every two dates in order, the first up to the 28th: one month more is past the second"
+    },
+    {
+     "id": "A5.n-from-any",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Months#fullFromAny(long, long)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780440L",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "the same from any day of the month, wrong at the ends of longer months"
+    },
+    {
+     "id": "A5.n-last-month",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Months#full(long, long)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "the same up to the last date of all, where one month more throws"
+    },
+    {
+     "id": "A5.no-advantage-order",
+     "kind": "prove",
+     "role": "no-advantage",
+     "entry": "Months#order(long, long)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L",
+     "post": "result",
+     "predict": {
+      "parent": "undecided",
+      "fix": "undecided"
+     },
+     "domain": "every two days: in the order of their years, months and days"
+    }
+   ]
+  }
+ }
+}

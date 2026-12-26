@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-130102-proof-01-checked-a5-grid-c91bc24a",
+  "title": "A5 grid · Whole units in either direction",
+  "description": "The registered obligations of the seven cases again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. It gives a division by zero one value in every part, where a false claim could be proved before. No registered row is known to have used that step, so the same answers are expected. Each row is asked twice. The second time the checker holds every step of its own to real arithmetic at the inputs it tried, and stops at a wrong one (JVMCONTRACT_CHECK_STEPS=1). An obligation left open is a result here. The step fails when a control gets an impossible verdict, and when the checker stops itself.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A5",
+  "batch": {
+    "id": "proof-01-checked",
+    "row": "A5-grid",
+    "work": "c91bc24ae54f95aeb31d8c5a392e651aa639bedaa8ec77b3400efd18b1b9610f"
+  },
+  "submitted": {
+    "at": "2026-12-25T13:01:02+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "3m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 checked --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor"
+    },
+    {
+      "name": "check steps",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A5 checked-steps --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/checked/A5-grid",
+    "verification/experiments/proof-01-arithmetic/runs/checked-steps/A5-grid"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "esc-90c28bb1089a4eed8fe03fda99c91c80",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "checker arithmetic",
+  "paths": [
+    "lib/src/bmc/bits/cycles.rs"
+  ],
+  "head": "d7b0da80f5603fa425d7c824d55fd655353a377c",
+  "originalRun": "proof-01-arithmetic",
+  "detectingRun": "proof-01-arithmetic-review",
+  "brief": "proof-01-arithmetic",
+  "symptom": "A claim about the time of day of a timestamp was proved although it fails every day. Under a guard of more than eleven years in milliseconds even false was proved.",
+  "expected": "The last seconds of a day refute the claim.",
+  "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found",
+  "invariant": "A number that the checker computes for itself is exact, or the rule that needs it is not used.",
+  "cause": "A number of the checker's own wrapped",
+  "miss": "missing scenario",
+  "whyMissed": "An input is written in units only where a guard leaves more than 4,096 of the largest one. A JVM tries every input of a random method, so none had that many. The checker's own step checks look only at inputs that the rule can write.",
+  "lesson": "Ask over the whole range of a type, with claims that are false at one input a JVM has run.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::bits::cycles::tests::large_offsets_leave_the_whole_input_range",
+      "strategy": "unit",
+      "claim": "Zero and both ends of a long can be written in units with a large offset or with six other inputs.",
+      "control": "The other tests of the file keep the offsets that fit.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+      }
+    },
+    {
+      "selector": "lib/tests/arithmetic.rs::a_claim_about_many_longs_is_refuted_where_it_is_wrong",
+      "strategy": "tool",
+      "claim": "A claim that fails in the last 40 minutes of each day before 1970 is refuted there, with no guard and with one for the years 0 to 9999.",
+      "control": "The claim of the same method that holds everywhere is proved.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": {
+      "twelveIsLater": "verified",
+      "false, years 0 to 9999": "verified"
+    },
+    "fixed": {
+      "twelveIsLater": "refuted at -1",
+      "false, years 0 to 9999": "refuted at 0"
+    },
+    "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+  },
+  "gap": "No job has run the profile whole of the random comparison, which finds this fault. Only local runs have.",
+  "owner": "Watcher of proof-01-arithmetic",
+  "next": "Include the profile whole when the random comparison is next submitted as a job.",
+  "settledBy": "A job of the profile whole on the landed checker reports no wrong answer.",
+  "improvement": {
+    "cause": "The line that calls a proof not vacuous runs an input on the interpreter, which does not know how the checker writes its inputs.",
+    "change": "Ask the checker's own encoding for that same input before a proof is reported.",
+    "example": "The false proof was called not vacuous at 15 ms after 1970, an input that its encoding had lost.",
+    "limit": "It shows that one input is kept, not that all are. The user decides whether to build it."
+  },
+  "fix": "2188423a4897ffddc3b6f3c06be73e49a18a0bae"
+}

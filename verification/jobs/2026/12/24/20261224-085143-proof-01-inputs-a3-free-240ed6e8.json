@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-085143-proof-01-inputs-a3-free-240ed6e8",
+  "title": "A3 free · Reduce the quotient before narrowing",
+  "description": "The registered obligations of A3 and A5 again, on the same deployments, studies, bounds and time limits as the batch proof-01-baseline. The checker is the one of this commit. Where a guard leaves at most 4,096 inputs it evaluates its circuits at every one of them and does not ask the solver, and it takes a sum divided by a constant apart. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A3",
+  "batch": {
+    "id": "proof-01-inputs",
+    "row": "A3-free",
+    "work": "240ed6e86cb8818a7040b4423e6868fe4f89b77d05570c2e05bd94cf69aada43"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T08:51:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "10m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 inputs --part free --only A3.6,A3.7 --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/inputs/A3-free"
+  ]
+}

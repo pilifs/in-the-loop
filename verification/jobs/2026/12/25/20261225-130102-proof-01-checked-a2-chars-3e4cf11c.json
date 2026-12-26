@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-130102-proof-01-checked-a2-chars-3e4cf11c",
+  "title": "A2 chars · A faster division by 1,000",
+  "description": "The registered obligations of the seven cases again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. It gives a division by zero one value in every part, where a false claim could be proved before. No registered row is known to have used that step, so the same answers are expected. Each row is asked twice. The second time the checker holds every step of its own to real arithmetic at the inputs it tried, and stops at a wrong one (JVMCONTRACT_CHECK_STEPS=1). An obligation left open is a result here. The step fails when a control gets an impossible verdict, and when the checker stops itself.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A2",
+  "batch": {
+    "id": "proof-01-checked",
+    "row": "A2-chars",
+    "work": "3e4cf11c272a7ed369b0303bd96d48839317147fc0c2f4a30840bfafa1e6cc9a"
+  },
+  "submitted": {
+    "at": "2026-12-25T13:01:02+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "3m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A2 checked --part chars --only A2.4,A2.5-chars --no-table"
+    },
+    {
+      "name": "check steps",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A2 checked-steps --part chars --only A2.4,A2.5-chars --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/checked/A2-chars",
+    "verification/experiments/proof-01-arithmetic/runs/checked-steps/A2-chars"
+  ],
+  "format": 4
+}

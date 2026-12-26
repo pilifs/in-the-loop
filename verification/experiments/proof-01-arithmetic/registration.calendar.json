@@ -1,0 +1,293 @@
+{
+ "schema": "proof-01-arithmetic/registration/v1",
+ "registered": "2026-12-24",
+ "succeeds": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961",
+  "why": "Questions that came up while the calendar rule was built. They ask it of a second pull request, whose project it was not made for, of weeks beside days, of false twins and of a claim it should not help. A2.no-advantage was to stay hard. A split multiplier is decided now, so another identity takes its place."
+ },
+ "priorKnowledge": "Local probes of the checker that is asked had answered every one of these questions before the predictions were written. The jobs confirm them on the pinned archives. They are no blind predictions. A2.no-advantage-2 and A5.no-advantage were open after 60 seconds.",
+ "brief": "briefs/accepted/proof-01-arithmetic.md",
+ "setup": "verification/setups/proof-01-arithmetic/request.json",
+ "baseline": {
+  "revision": "fa694bb5b603f2b3990dba521e45974d66245255",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "version": "0.1.0"
+ },
+ "jdk": {
+  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+  "version": "21.0.13+9-LTS"
+ },
+ "replay": "6c3c260d6bb0224bae55d748bc7e9927681a4fb97f4a18d175c12587764a5539",
+ "typedReplay": "03916838f724bf1bca99b8c87fe346a65425d3b81b359477ac2ab0a96a9f0c93",
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "rules": [
+  "A verdict counts on its own side only. A side that lacks the API is unavailable, never a behaviour.",
+  "establish needs a complete, non-vacuous, fresh strict proof with no assumed gap and no contract.",
+  "refute needs a violation whose input fails again on the JVM on that side, on the original classes.",
+  "must-stay-open passes only when the checker gives neither verdict.",
+  "Each question was written into this file before its job. Later questions get their own file."
+ ],
+ "cases": {
+  "A2": {
+   "title": "An identity that no rule here says",
+   "caller": "none: a control of the checker, on the class path of this case",
+   "subject": [
+    "com.fasterxml.jackson.core.io.NumberOutput"
+   ],
+   "oracle": "Both sides are written out in the study. No code of the project takes part.",
+   "prior": "examples/108-jackson-core-1203-division-by-1000-as-multiply-and-shift/README.md",
+   "table": {},
+   "checks": [
+    {
+     "id": "A2.no-advantage-2",
+     "kind": "prove",
+     "role": "no-advantage",
+     "entry": "Product#differenceOfSquares(int, int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "fix": "undecided"
+     },
+     "domain": "every two ints"
+    }
+   ],
+   "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1203",
+   "pins": {
+    "parent": "f46b4d5bedf50028bc97d1a9dbea0f2d2db9d366",
+    "fix": "b2e382a73b4825644569b52f74ab8631f4782e21"
+   },
+   "receipt": "5f5fe17ab398171adb69cb0b88907cb9aec928ec4de01f63fae35a27ab0926ed",
+   "module": ".",
+   "files": {
+    "Product.java": "da6d70b3d7478e64e8ceead7da8b2e1e0309062809be75bdc2a6c49db264c071"
+   }
+  },
+  "A4": {
+   "title": "Dates and timestamps for every value of their integers",
+   "caller": "the logical type conversions for date, timestamp-millis, timestamp-micros and their local variants, public. Both versions have them, and the pull request does not touch them",
+   "subject": [
+    "org.apache.avro.data.TimeConversions$DateConversion",
+    "org.apache.avro.data.TimeConversions$TimestampMillisConversion",
+    "org.apache.avro.data.TimeConversions$TimestampMicrosConversion",
+    "org.apache.avro.data.TimeConversions$LocalTimestampMillisConversion",
+    "org.apache.avro.data.TimeConversions$LocalTimestampMicrosConversion"
+   ],
+   "oracle": "Year, month and day by counting from March in eras of 400 years, with no date class. The way back is the integer itself.",
+   "prior": "examples/575-avro-unsigned-duration/README.md",
+   "table": {
+    "days": {
+     "parent": 0,
+     "fix": 0
+    },
+    "times": {
+     "parent": 0,
+     "fix": 0
+    },
+    "slip": {
+     "parent": "some",
+     "fix": "some"
+    },
+    "cut": {
+     "parent": "some",
+     "fix": "some"
+    }
+   },
+   "checks": [
+    {
+     "id": "A4.4",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendar#dateBack(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every int as a day, and back"
+    },
+    {
+     "id": "A4.5",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendar#date(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every int as a day, against the count from March"
+    },
+    {
+     "id": "A4.6",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendar#millisBack(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long of milliseconds, and back"
+    },
+    {
+     "id": "A4.7",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendar#microsBack(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long of microseconds, and back"
+    },
+    {
+     "id": "A4.8",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendar#localBack(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long of local milliseconds, and back"
+    },
+    {
+     "id": "A4.9",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendar#localMicrosBack(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long of local microseconds, and back"
+    },
+    {
+     "id": "A4.10",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Calendar#local(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long of local milliseconds: date, hour, minute, second and nanosecond"
+    },
+    {
+     "id": "A4.n-slip",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Calendar#dateWithASlip(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "the same count with 1,461 in place of 1,460"
+    },
+    {
+     "id": "A4.n-cut",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Calendar#localCutOff(long)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "the day by a division, which cuts off before 1970"
+    }
+   ],
+   "pullRequest": "https://github.com/apache/avro/pull/2520",
+   "pins": {
+    "parent": "119c3fc99203cf6fb63dda7c3bb307c8841f179a",
+    "fix": "abe6d421e82fa1d7e2ff4ae19b8a73f2e75ca396"
+   },
+   "receipt": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e",
+   "module": "lang/java/avro",
+   "files": {
+    "Calendar.java": "a67f23643c1d1dbd716e8461f6416aff46629d304488cf82b55a9620984c5c0e",
+    "Table.java": "2235a190700de081c4a919e100498ddfbf57f0336ed99f1c3fdd3101c25d264d"
+   }
+  },
+  "A5": {
+   "title": "Weeks and rounding between any two dates",
+   "caller": "OffsetDate.of(date, offset).until(end, unit), public",
+   "subject": [
+    "org.threeten.extra.OffsetDate"
+   ],
+   "oracle": "Seconds between the two midnights from the epoch-day difference and the two offsets, divided toward zero. No date is formed.",
+   "prior": "examples/577-threeten-offset-day-count/README.md",
+   "table": {},
+   "checks": [
+    {
+     "id": "A5.7",
+     "kind": "prove",
+     "role": "primary",
+     "entry": "Any#weeks(long, long, int, int)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "establish"
+     },
+     "domain": "every two dates LocalDate has and every two offsets, WEEKS"
+    },
+    {
+     "id": "A5.n-down",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Any#daysDown(long, long, int, int)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800",
+     "post": "result",
+     "predict": {
+      "fix": "refute"
+     },
+     "domain": "the same, DAYS rounded down"
+    },
+    {
+     "id": "A5.no-advantage",
+     "kind": "prove",
+     "role": "no-advantage",
+     "entry": "Any#months(long, long)",
+     "guard": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && a <= b",
+     "post": "result",
+     "predict": {
+      "fix": "undecided"
+     },
+     "domain": "every two dates in order, and the MONTHS between them added to the first"
+    }
+   ],
+   "pullRequest": "https://github.com/ThreeTen/threeten-extra/pull/433",
+   "pins": {
+    "parent": "9b5e316f5fad89ef80a05d8cdec522315c2e26ba",
+    "fix": "cad4ef4bdf209d8d76016e9d8322c18eab7c8cb0"
+   },
+   "receipt": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6",
+   "module": ".",
+   "files": {
+    "Any.java": "54d441ff11730f20a0a7d6987c27514b6e0495d0c38cf365108855c85f2933bb"
+   }
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-185147-proof-01-corrected-a4-words-1589cc99",
+  "title": "A4 words · Three unsigned words with independent units",
+  "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-timestamps. The checker is the one of this commit. It corrects a rule for floor divisions near the end of the int and long ranges, which had proved false claims. No registered row had reached that step, and this batch asks them all again. A3.6 on the parent is expected to stay open. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A4",
+  "batch": {
+    "id": "proof-01-corrected",
+    "row": "A4-words",
+    "work": "1589cc99bde517d20307521359b9c663a1729e7c9842bfd43287cb41699132e3"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T18:51:47+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "1m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 corrected --part words --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/corrected/A4-words"
+  ]
+}

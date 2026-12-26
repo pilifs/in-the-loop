@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-032000-proof-01-baseline-a4-words-b4e36a00",
+  "title": "A4 words · Three unsigned words with independent units",
+  "description": "One share of a registered case on both original deployments, with the checker as it stands at the registration (lib tree 78fdb2b27942). The JVM tables run first, then each strict native check at 120 s, then every witness on the JVM again. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A4",
+  "batch": {
+    "id": "proof-01-baseline",
+    "row": "A4-words",
+    "work": "b4e36a005d4bb8bd20ba2a1453f167884d91f32b0e3a92ae469015c94947c374"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T03:20:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "10m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 baseline --part words --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/baseline/A4-words"
+  ]
+}

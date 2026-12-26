@@ -1,0 +1,128 @@
+{
+ "schema": "proof-01-arithmetic/registration/v1",
+ "registered": "2026-12-24",
+ "succeeds": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961",
+  "why": "The confirmation of the two-version checks of A7 ran the wrong overload. Replay.java took pow(long, int) for a witness of pow(int, int), where both versions agree. The questions, inputs and predictions are the same."
+ },
+ "brief": "briefs/accepted/proof-01-arithmetic.md",
+ "setup": "verification/setups/proof-01-arithmetic/request.json",
+ "baseline": {
+  "revision": "fa694bb5b603f2b3990dba521e45974d66245255",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "version": "0.1.0"
+ },
+ "jdk": {
+  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+  "version": "21.0.13+9-LTS"
+ },
+ "replay": "6c3c260d6bb0224bae55d748bc7e9927681a4fb97f4a18d175c12587764a5539",
+ "typedReplay": "03916838f724bf1bca99b8c87fe346a65425d3b81b359477ac2ab0a96a9f0c93",
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "rules": [
+  "A verdict counts on its own side only. A side that lacks the API is unavailable, never a behaviour.",
+  "establish needs a complete, non-vacuous, fresh strict proof with no assumed gap and no contract.",
+  "refute needs a violation whose input fails again on the JVM on that side, on the original classes.",
+  "must-stay-open passes only when the checker gives neither verdict.",
+  "Each prediction was written before any checker or JVM result of this experiment. Later questions get their own file."
+ ],
+ "cases": {
+  "A7": {
+   "title": "Confine the change to the minimum representable power",
+   "caller": "ArithmeticUtils.pow(long, int), public, with pow(int, int) beside it",
+   "subject": [
+    "org.apache.commons.numbers.core.ArithmeticUtils"
+   ],
+   "oracle": "The two versions against each other over the unchanged region. The changed point, its neighbours and the special bases have stated values. The JVM table uses BigInteger.",
+   "prior": "examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/README.md",
+   "checks": [
+    {
+     "id": "A7.6",
+     "kind": "equivalence",
+     "role": "primary",
+     "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(long, int)",
+     "assume": "e >= 0",
+     "predict": {
+      "pair": "equivalent"
+     },
+     "domain": "every base and every nonnegative exponent but (-2, 63)",
+     "unless": "k == -2L && e == 63"
+    },
+    {
+     "id": "A7.n-everywhere",
+     "kind": "equivalence",
+     "role": "negative",
+     "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(long, int)",
+     "assume": "e >= 0",
+     "predict": {
+      "pair": "different"
+     },
+     "domain": "the same with (-2, 63), the only input that may differ"
+    },
+    {
+     "id": "A7.int",
+     "kind": "equivalence",
+     "role": "regression",
+     "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+     "assume": "e >= 0",
+     "predict": {
+      "pair": "equivalent"
+     },
+     "domain": "the int overload but (-2, 31)",
+     "unless": "k == -2 && e == 31"
+    },
+    {
+     "id": "A7.int-everywhere",
+     "kind": "equivalence",
+     "role": "negative",
+     "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+     "assume": "e >= 0",
+     "predict": {
+      "pair": "different"
+     },
+     "domain": "the int overload with (-2, 31)"
+    },
+    {
+     "id": "A7.jar",
+     "kind": "equivalence",
+     "role": "route",
+     "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+     "assume": "k == -2 && e == 31",
+     "predict": {
+      "pair": "different"
+     },
+     "domain": "the G01 route, the JARs given as they are",
+     "fromJar": true
+    }
+   ],
+   "table": {
+    "long": {
+     "parent": "some",
+     "fix": 0
+    },
+    "int": {
+     "parent": "some",
+     "fix": 0
+    }
+   },
+   "pullRequest": "https://github.com/apache/commons-numbers/pull/223",
+   "pins": {
+    "parent": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+    "fix": "8cfc04e8719d00bde40b3faba19180cc92e20f9e"
+   },
+   "receipt": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+   "module": "commons-numbers-core",
+   "files": {
+    "Study.java": "cbad6791f5d10a2925fb306bb2b98a7fb548269e964c5160c10e05e3cadb040b",
+    "Table.java": "515e20d5ca062245f58b53501f2a02572c55b45e2b2403864c5e4806ac4c65b9"
+   }
+  }
+ }
+}

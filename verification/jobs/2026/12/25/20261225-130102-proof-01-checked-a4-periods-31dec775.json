@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-130102-proof-01-checked-a4-periods-31dec775",
+  "title": "A4 periods · Durations of whole months added to dates",
+  "description": "The registered obligations of the seven cases again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. It gives a division by zero one value in every part, where a false claim could be proved before. No registered row is known to have used that step, so the same answers are expected. Each row is asked twice. The second time the checker holds every step of its own to real arithmetic at the inputs it tried, and stops at a wrong one (JVMCONTRACT_CHECK_STEPS=1). An obligation left open is a result here. The step fails when a control gets an impossible verdict, and when the checker stops itself.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A4",
+  "batch": {
+    "id": "proof-01-checked",
+    "row": "A4-periods",
+    "work": "31dec775b4e7a9013cccb62ca25aef3684a185ff9abada81e90f6934d78726b8"
+  },
+  "submitted": {
+    "at": "2026-12-25T13:01:02+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "9m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 checked --part periods --only A4.11,A4.12,A4.13,A4.14,A4.n-this-year,A4.n-leap-day,A4.n-four-years,A4.n-back --registration verification/experiments/proof-01-arithmetic/registration.periods.json"
+    },
+    {
+      "name": "check steps",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A4 checked-steps --part periods --only A4.11,A4.12,A4.13,A4.14,A4.n-this-year,A4.n-leap-day,A4.n-four-years,A4.n-back --registration verification/experiments/proof-01-arithmetic/registration.periods.json --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/checked/A4-periods",
+    "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-periods"
+  ]
+}

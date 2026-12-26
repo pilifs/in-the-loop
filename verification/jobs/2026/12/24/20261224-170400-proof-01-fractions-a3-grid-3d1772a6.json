@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-170400-proof-01-fractions-a3-grid-3d1772a6",
+  "title": "A3 grid · The 32 registered fractions and their controls",
+  "description": "The registered obligations of case A3 again, on the same deployments, study, bounds and time limits as the batch proof-01-baseline, with the checker of this commit. A3.6 asks for every int numerator over 48 small choices of the other three terms and was open on every earlier checker. A3.6 on the parent and A3.7 are expected to stay open, which is a result here. One job tries a claim of registration.every.json on a JVM instead, for all 4,294,967,296 ints on each version. That is an exhaustive run and no proof. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open. The exhaustive job has a line for each claim and side with the ints tried and the ones that are wrong",
+  "case": "A3",
+  "batch": {
+    "id": "proof-01-fractions",
+    "row": "A3-grid",
+    "work": "3d1772a6d67606720c123eb258ac8ec3bf076c122c93506670bd9c8f4b75dde7"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T17:04:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "1m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A3 fractions --part grid --only A3.1,A3.2,A3.3,A3.4,A3.5,A3.n-returns"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/fractions/A3-grid"
+  ]
+}

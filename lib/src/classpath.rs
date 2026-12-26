@@ -422,6 +422,8 @@ pub struct ClassPath {
     /// Whether the own checker runs each class initializer asked about ([`crate::bmc::gaps::runs_initializer`]): a
     /// function of the class path alone.
     pub(crate) initializer_runs: RefCell<HashMap<String, bool>>,
+    /// Whether a static JDK method runs from the image, decided once ([`crate::bmc::gaps::runs_from_image`]).
+    pub(crate) image_runs: RefCell<HashMap<(String, String, String), bool>>,
     plain_buffer_formatter: std::cell::OnceCell<bool>,
     string_unit_replacement: std::cell::OnceCell<bool>,
     legacy_text: std::cell::OnceCell<bool>,
@@ -442,6 +444,8 @@ pub struct ClassPath {
     string_buffer_layout: std::cell::OnceCell<Option<bool>>,
     basic_base64: std::cell::OnceCell<bool>,
     heap_buffer_copy: std::cell::OnceCell<bool>,
+    zone_offset_cache: std::cell::OnceCell<bool>,
+    box_caches: std::cell::OnceCell<bool>,
     concurrent_table_layout: std::cell::OnceCell<bool>,
     decimal_tables_image: std::cell::OnceCell<bool>,
     /// The classes whose initializer a check has the observed state of ([`crate::observed`]), set by the check: the
@@ -467,7 +471,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), image_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), zone_offset_cache: Default::default(), box_caches: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -637,6 +641,8 @@ impl ClassPath {
         self.string_buffer_layout.take();
         self.basic_base64.take();
         self.heap_buffer_copy.take();
+        self.zone_offset_cache.take();
+        self.box_caches.take();
         self.concurrent_table_layout.take();
         self.cache.borrow_mut().clear();
         self.hierarchy.get_mut().clear();
@@ -1128,6 +1134,16 @@ impl ClassPath {
             if let Some(Loaded { class, origin: Origin::Jdk }) = self.load(name)? { return Ok(Some(class)); }
         }
         Ok(self.state_image_class(name).or_else(|| self.map_image_class(name)).or_else(|| self.model(name)))
+    }
+
+    /// What the interpreter runs: [`bytecode`](Self::bytecode), and the JDK's own code for its sets and maps. The order
+    /// they are read in, and which of their keys are one, is only there.
+    pub(crate) fn interpreted(&self, name: &str) -> Result<Option<Rc<ClassFile>>, Error> {
+        Ok(self.bytecode(name)?.or_else(|| self.collection_code(name)))
+    }
+
+    pub(crate) fn interpreted_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
+        self.method_in(owner, name, descriptor, &|c| self.interpreted(c).ok().flatten())
     }
 
     /// Whether [`bytecode`](Self::bytecode) has a class for the name.
@@ -1675,6 +1691,16 @@ impl ClassPath {
         ])
     }
 
+    /// `valueOf` of a `Byte`, a `Short` and a `Long` returns the kept object for -128 to 127 and makes a new one for any
+    /// other value. That of a `Character` keeps 0 to 127.
+    pub(crate) fn known_box_caches(&self) -> bool {
+        *self.box_caches.get_or_init(|| self.matches_jdk_classes(
+            &["java/lang/Byte", "java/lang/Byte$ByteCache", "java/lang/Short", "java/lang/Short$ShortCache", "java/lang/Long", "java/lang/Long$LongCache",
+              "java/lang/Character", "java/lang/Character$CharacterCache"],
+            &["dec4e099110afd117d920c0ab298dd9c1b3a45a584deaf4fc365d3543b5df788", // Temurin 21.0.13
+              "59c6681591580d25d1b20514114896ba8b330b0be0f4f79eb756eff89510fe66"])) // Temurin 25.0.5
+    }
+
     pub(crate) fn integer_text_image(&self) -> bool {
         self.matches_jdk_classes(&["java/lang/Integer","java/lang/StringLatin1","java/lang/StringUTF16"],
             &["a8e237e5d730b5afba88e8995b5bfc171d3a437731ba31295e36a6f31acc9b83",
@@ -1707,6 +1733,13 @@ impl ClassPath {
               "31a8fdd027846b8e8cd5f7437707e581c34953dd609eced4d6b3b616ec06b08d"])) // Temurin 25.0.5
     }
 
+    /// `ZoneOffset.ofTotalSeconds` returns one object for a multiple of a quarter hour, which its two caches keep from
+    /// its first call on, and a new one for any other number of seconds.
+    pub(crate) fn zone_offset_cache(&self) -> bool {
+        *self.zone_offset_cache.get_or_init(|| self.matches_jdk_classes(&["java/time/ZoneOffset"],
+            &["71fb155c880fa0c3e4fa125ff62b50534d68661fb120c8c713411afefaca9cd7"])) // Temurin 21.0.13
+    }
+
     /// On these images ByteBuffer.putBuffer copies bytes between base + address + index,
     /// with reachability fences. Ordinary heap buffers have a byte array base and a null session.
     pub(crate) fn heap_buffer_copy(&self) -> bool {
@@ -1735,9 +1768,17 @@ impl ClassPath {
               "962641c5f9fcb9933ccdd3c5c45e88d7361a57022ecda0771c54c6be87981fe3"])) // Temurin 25.0.5
     }
 
+    /// A buffer over a heap array, or a view of a heap `ByteBuffer` as shorts, chars, ints, longs, floats or doubles.
+    pub(crate) fn heap_buffer_class(name: &str) -> bool {
+        matches!(name, "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+            || name.strip_prefix("java/nio/ByteBufferAs").and_then(|name| name.split_once("Buffer")).is_some_and(|(word, order)|
+                matches!(word, "Short" | "Char" | "Int" | "Long" | "Float" | "Double") && matches!(order, "B" | "L" | "RB" | "RL"))
+    }
+
+    /// The classes above and the ones they extend.
     pub(crate) fn heap_buffer_owner(name: &str) -> bool {
-        matches!(name, "java/nio/Buffer" | "java/nio/ByteBuffer" | "java/nio/CharBuffer"
-            | "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+        Self::heap_buffer_class(name) || matches!(name, "java/nio/Buffer" | "java/nio/ByteBuffer" | "java/nio/CharBuffer"
+            | "java/nio/ShortBuffer" | "java/nio/IntBuffer" | "java/nio/LongBuffer" | "java/nio/FloatBuffer" | "java/nio/DoubleBuffer")
     }
 
     pub(crate) fn platform_native(&self, member: &crate::classfile::MemberRef) -> bool {
@@ -1794,14 +1835,17 @@ impl ClassPath {
             &["9195c151584c60db712f4de7684f7d92ec5018e9a94621dd94d9512197172295"])
     }
 
-    /// Methods of an image-backed byte or char buffer with an ordinary Java heap array.
+    /// Methods of an image-backed buffer with an ordinary Java heap array, and of its views as wider words.
     /// Foreign segments and native memory operations keep their separate call boundaries.
     pub(crate) fn heap_buffer_method(&self, owner: &str, name: &str, desc: &str) -> Option<(Rc<ClassFile>, Method)> {
         if !Self::heap_buffer_owner(owner) || !matches!(name, "<init>" | "position" | "limit" | "capacity" | "remaining"
             | "hasRemaining" | "flip" | "rewind" | "clear" | "compact" | "discardMark" | "checkScope"
             | "duplicate" | "slice" | "asReadOnlyBuffer" | "markValue" | "checkSession" | "session"
             | "array" | "hasArray" | "arrayOffset" | "ix" | "isReadOnly" | "isDirect" | "nextGetIndex" | "nextPutIndex"
-            | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset") { return None; }
+            | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset"
+            | "order" | "byteOffset" | "asShortBuffer" | "asCharBuffer" | "asIntBuffer" | "asLongBuffer" | "asFloatBuffer" | "asDoubleBuffer"
+            | "getShort" | "getChar" | "getInt" | "getLong" | "getFloat" | "getDouble"
+            | "putShort" | "putChar" | "putInt" | "putLong" | "putFloat" | "putDouble") { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, desc)?.clone();
         if method.is_static() || method.code.is_none() { return None; }
@@ -1936,7 +1980,7 @@ impl ClassPath {
         if self.runs_model(crate::models::CONCURRENT_MAP) || !matches!((name, desc),
             ("<init>", "()V" | "(I)V" | "(IFI)V") | ("isEmpty", "()Z") | ("size", "()I") | ("sumCount", "()J")
             | ("get" | "remove", "(Ljava/lang/Object;)Ljava/lang/Object;") | ("containsKey", "(Ljava/lang/Object;)Z")
-            | ("put", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
+            | ("put" | "putIfAbsent", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
             | ("putVal", "(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;")
             | ("replaceNode", "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
             | ("initTable", "()[Ljava/util/concurrent/ConcurrentHashMap$Node;")
@@ -2129,23 +2173,30 @@ impl ClassPath {
         self.state_image_class(implementation).is_some_and(|c| c.method("charsToString", "()Ljava/lang/String;").is_some())
     }
 
-    /// Numeric code executed from the selected JDK image. Factories follow their actual
+    /// A boxed number's value as each primitive type, its order, equality and hash, and the order of the other two boxes.
+    fn boxed_value(owner: &str, name: &str, descriptor: &str) -> bool {
+        let Some(class) = owner.strip_prefix("java/lang/") else { return false };
+        let number = matches!(class, "Byte" | "Short" | "Integer" | "Long" | "Float" | "Double");
+        // Through `Comparable` the call has the erased argument, which the bridge casts.
+        let ordered = name == "compareTo" && descriptor.strip_prefix("(Ljava/lang/").and_then(|d| d.strip_suffix(";)I")).is_some_and(|of| of == class || of == "Object");
+        ordered && (number || matches!(class, "Character" | "Boolean")) || number && matches!((name, descriptor),
+            ("byteValue", "()B") | ("shortValue", "()S") | ("intValue", "()I") | ("longValue", "()J") | ("floatValue", "()F") | ("doubleValue", "()D")
+            | ("equals", "(Ljava/lang/Object;)Z") | ("hashCode", "()I"))
+    }
+
+    /// Numeric code executed from the selected JDK image: the methods listed, and any static function of numbers
+    /// whose bytecode the engine reproduces ([`crate::bmc::gaps::runs_from_image`]). Factories follow their actual
     /// allocation and cache branches. The hypot implementation includes the FdLibm helpers
     /// the selected image calls. An additional helper can produce a named refusal.
     pub(crate) fn numeric_image_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
-        if !Self::surrogate_arithmetic(owner, name, descriptor) && !matches!((owner, name, descriptor),
+        let listed = Self::surrogate_arithmetic(owner, name, descriptor) || Self::boxed_value(owner, name, descriptor) || matches!((owner, name, descriptor),
             ("java/lang/Math" | "java/lang/StrictMath", "hypot", "(DD)D")
             | ("java/lang/String", "valueOf", "(J)Ljava/lang/String;")
-            | ("java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double",
-               "doubleValue", "()D")
-            | ("java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double",
-               "floatValue", "()F")
             | ("java/lang/FdLibm$Hypot", "compute", "(DD)D")
             | ("java/lang/FdLibm", "__HI" | "__LO", "(D)I" | "(DI)D")
             | ("java/lang/Math", "powerOfTwoD" | "primPowerOfTwoD", "(I)D")
             | ("java/lang/Integer", "bitCount" | "lowestOneBit", "(I)I")
-            | ("java/lang/Integer", "equals", "(Ljava/lang/Object;)Z")
-            | ("java/lang/Integer", "hashCode", "()I" | "(I)I")
+            | ("java/lang/Integer", "hashCode", "(I)I")
             | ("java/lang/Integer", "toString", "()Ljava/lang/String;")
             | ("java/lang/Short", "reverseBytes", "(S)S")
             | ("java/lang/Integer", "reverseBytes", "(I)I")
@@ -2182,7 +2233,7 @@ impl ClassPath {
             | ("java/lang/Character", "toString", "()Ljava/lang/String;" | "(C)Ljava/lang/String;")
             | ("java/lang/Character", "hashCode", "()I" | "(C)I")
             | ("java/lang/Boolean", "hashCode", "()I" | "(Z)I")
-            | ("java/lang/Long", "hashCode", "()I" | "(J)I")
+            | ("java/lang/Long", "hashCode", "(J)I")
             | ("java/lang/Character", "equals", "(Ljava/lang/Object;)Z")
             | ("java/lang/Long", "valueOf", "(J)Ljava/lang/Long;")
             | ("java/lang/Float", "valueOf", "(F)Ljava/lang/Float;")
@@ -2196,20 +2247,18 @@ impl ClassPath {
             | ("java/lang/Math", "multiplyHigh", "(JJ)J")
             | ("java/lang/Integer", "decode", "(Ljava/lang/String;)Ljava/lang/Integer;")
             | ("java/lang/Integer", "parseInt", "(Ljava/lang/CharSequence;III)I")
-            | ("java/lang/Long" | "java/lang/Integer", "intValue", "()I")
-            | ("java/lang/Long" | "java/lang/Integer", "longValue", "()J")
             | ("java/lang/Byte", "<init>", "(B)V") | ("java/lang/Short", "<init>", "(S)V")
             | ("java/lang/Long", "<init>", "(J)V") | ("java/lang/Float", "<init>", "(F)V")
-            | ("java/lang/Double", "<init>", "(D)V") | ("java/lang/Number", "<init>", "()V"))
-        {
+            | ("java/lang/Double", "<init>", "(D)V") | ("java/lang/Number", "<init>", "()V"));
+        if !listed && !crate::bmc::gaps::runs_from_image(self, owner, name, descriptor) {
             return None;
         }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, descriptor)?.clone();
         method.code.as_ref()?;
-        // multiplyHigh specifies the exact high word of the signed 128-bit product.
-        if name != "multiplyHigh" && matches!(owner, "java/lang/Math" | "java/lang/StrictMath" | "java/lang/FdLibm" | "java/lang/FdLibm$Hypot")
-            && method.annotations(&class.pool).ok()?.iter().any(|a| matches!(a.type_name.rsplit('/').next(), Some("IntrinsicCandidate" | "HotSpotIntrinsicCandidate"))) {
+        // multiplyHigh specifies the exact high word of the signed 128-bit product, as every function of integers does its result.
+        if listed && name != "multiplyHigh" && matches!(owner, "java/lang/Math" | "java/lang/StrictMath" | "java/lang/FdLibm" | "java/lang/FdLibm$Hypot")
+            && class.is_intrinsic(&method) {
             return None;
         }
         Some((class, method))
@@ -2271,6 +2320,12 @@ impl ClassPath {
         (cf.name == interface && cf.is_interface() && m.code.is_some()).then_some((cf, m))
     }
 
+    /// A default method that one of the JDK's sets or maps has from an interface, for the interpreter.
+    pub(crate) fn collection_default(&self, class: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {
+        self.collection_code(class)?;
+        self.find_method(class, name, descriptor).filter(|(cf, m)| cf.is_interface() && m.code.is_some())
+    }
+
     /// The JVM's enum universe for these two JDK helpers comes directly from JavaLangAccess.
     pub(crate) fn enum_universe_lookup(&self, owner: &str, name: &str, descriptor: &str) -> bool {
         use crate::classfile::{Insn, Kind};
@@ -2328,6 +2383,13 @@ impl ClassPath {
             return Some(class);
         }
         if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/time/Duration"
+            | "java/time/LocalDate" | "java/time/LocalDate$1" | "java/time/LocalTime" | "java/time/LocalTime$1" | "java/time/LocalDateTime" | "java/time/LocalDateTime$1"
+            | "java/time/Instant" | "java/time/Instant$1" | "java/time/Month" | "java/time/Month$1" | "java/time/DayOfWeek" | "java/time/Period"
+            | "java/time/ZoneId" | "java/time/ZoneOffset" | "java/time/zone/ZoneRules"
+            | "java/time/OffsetDateTime" | "java/time/OffsetTime" | "java/time/ZonedDateTime" | "java/time/ZonedDateTime$1"
+            | "java/time/chrono/AbstractChronology" | "java/time/chrono/IsoChronology" | "java/time/chrono/IsoEra"
+            | "java/time/chrono/ChronoLocalDate" | "java/time/chrono/ChronoLocalDateTime" | "java/time/chrono/ChronoZonedDateTime"
+            | "java/time/temporal/ChronoField" | "java/time/temporal/ChronoUnit" | "java/time/temporal/ValueRange"
             | "jdk/internal/math/FloatToDecimal" | "jdk/internal/math/DoubleToDecimal" | "jdk/internal/math/MathUtils"
             | "java/io/Reader" | "java/io/StringReader" | "java/io/Reader$2" | "java/io/BufferedReader" | "java/io/ObjectStreamField"
             | "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter" | "java/lang/StringBuffer"
@@ -2360,7 +2422,8 @@ impl ClassPath {
             | "java/util/stream/PipelineHelper" | "java/util/stream/AbstractPipeline" | "java/util/stream/ReferencePipeline" | "java/util/stream/ReferencePipeline$Head"
             | "java/nio/file/StandardOpenOption" | "java/nio/file/LinkOption"
             | "javax/swing/event/EventListenerList" | "java/beans/PropertyChangeSupport" | "java/beans/VetoableChangeSupport"
-            | "java/beans/ChangeListenerMap" | "java/beans/PropertyChangeSupport$PropertyChangeListenerMap" | "java/beans/VetoableChangeSupport$VetoableChangeListenerMap") && !name.starts_with("java/util/stream/ReduceOps$") { return None; }
+            | "java/beans/ChangeListenerMap" | "java/beans/PropertyChangeSupport$PropertyChangeListenerMap" | "java/beans/VetoableChangeSupport$VetoableChangeListenerMap") && !name.starts_with("java/util/stream/ReduceOps$")
+            && !name.starts_with("java/time/temporal/TemporalQueries") { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
         Some(class)
     }
@@ -2396,17 +2459,45 @@ impl ClassPath {
         if name != "java/util/HashSet" { return self.map_image_class(name); }
         if self.runs_model(name) || self.observed_initializers.borrow().contains(name) { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
-        let code = class.method("<clinit>", "()V")?.code.as_ref()?;
-        let ops = code.instructions().ok()?;
+        Self::makes_one_sentinel(&class, "PRESENT").then_some(class)
+    }
+
+    /// Whether all that a class initializes is this field of its own, a new object.
+    fn makes_one_sentinel(class: &ClassFile, name: &str) -> bool {
         use crate::classfile::Insn::*;
-        let [(_, New(object)), (_, Dup), (_, InvokeSpecial(init)), (_, PutStatic(write)), (_, Return(None))] = ops.as_slice() else { return None };
-        let ctor = class.pool.member(*init).ok()?;
-        let field = class.pool.member(*write).ok()?;
-        let declared = class.field("PRESENT")?;
-        (code.exception_table.is_empty() && class.pool.class_name(*object).ok()? == "java/lang/Object"
+        let Some(code) = class.method("<clinit>", "()V").and_then(|m| m.code.as_ref()) else { return false };
+        let Ok(ops) = code.instructions() else { return false };
+        let [(_, New(object)), (_, Dup), (_, InvokeSpecial(init)), (_, PutStatic(write)), (_, Return(None))] = ops.as_slice() else { return false };
+        let (Ok(object), Ok(ctor), Ok(field), Some(declared)) = (class.pool.class_name(*object), class.pool.member(*init), class.pool.member(*write), class.field(name)) else { return false };
+        code.exception_table.is_empty() && object == "java/lang/Object"
             && (ctor.owner.as_str(), ctor.name.as_str(), ctor.descriptor.as_str()) == ("java/lang/Object", "<init>", "()V")
-            && (field.owner.as_str(), field.name.as_str(), field.descriptor.as_str()) == (name, "PRESENT", "Ljava/lang/Object;")
-            && declared.is_static() && declared.is_final() && declared.descriptor == field.descriptor).then_some(class)
+            && (field.owner.as_str(), field.name.as_str(), field.descriptor.as_str()) == (class.name.as_str(), name, "Ljava/lang/Object;")
+            && declared.is_static() && declared.is_final() && declared.descriptor == field.descriptor
+    }
+
+    /// The JDK's hashed, linked and sorted sets and maps, with what is nested in them. Their static state is at most one
+    /// sentinel.
+    pub(crate) fn collection_code(&self, name: &str) -> Option<Rc<ClassFile>> {
+        let sentinel = match name.split('$').next()? {
+            "java/util/HashSet" | "java/util/TreeSet" => "PRESENT",
+            "java/util/TreeMap" => "UNBOUNDED",
+            "java/util/HashMap" | "java/util/LinkedHashMap" | "java/util/LinkedHashSet" => "",
+            _ => return None,
+        };
+        let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
+        (class.method("<clinit>", "()V").is_none() || Self::makes_one_sentinel(&class, sentinel) || Self::asks_for_assertions(&class)).then_some(class)
+    }
+
+    /// Whether all that a class initializes is whether its assertions are on.
+    fn asks_for_assertions(class: &ClassFile) -> bool {
+        use crate::classfile::Insn::*;
+        let Some(code) = class.method("<clinit>", "()V").and_then(|m| m.code.as_ref()) else { return false };
+        code.exception_table.is_empty() && code.instructions().is_ok_and(|ops| ops.iter().all(|(_, op)| match op {
+            Ldc(_) | If(..) | IConst(_) | Goto(_) | Return(None) => true,
+            InvokeVirtual(call) => class.pool.member(*call).is_ok_and(|m| m.owner == "java/lang/Class" && m.name == "desiredAssertionStatus"),
+            PutStatic(field) => class.pool.member(*field).is_ok_and(|m| m.owner == class.name && m.name == "$assertionsDisabled"),
+            _ => false,
+        }))
     }
 
     pub(crate) fn map_image_method(&self, owner: &str, name: &str, descriptor: &str) -> Option<(Rc<ClassFile>, Method)> {

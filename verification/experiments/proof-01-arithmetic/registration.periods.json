@@ -1,0 +1,210 @@
+{
+ "schema": "proof-01-arithmetic/registration/v1",
+ "registered": "2026-12-25",
+ "succeeds": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961",
+  "why": "Three rules were built with three open questions about the calendars of ThreeTen-Extra in view, case A5: a check starts again with an input as cycles of what the program divides it by, the side of a limit that a year is on is tried with a few cycles, and numbers beside each other are divided once. These questions ask the same of another project, in the class that its pull request adds."
+ },
+ "priorKnowledge": "No checker was asked any of these questions, or anything about TimePeriod.addTo or subtractFrom, before the predictions were written. The bytecode of the two methods was read. A JVM tried the claims on the inputs of the table. The older questions about Avro's dates, of the parent and the landing alike, are answered by the rules from before these three. The rules were tuned on the lengths of Pax and International Fixed years, and the first question here is the nearest to those.",
+ "brief": "briefs/accepted/proof-01-arithmetic.md",
+ "setup": "verification/setups/proof-01-arithmetic/request.json",
+ "baseline": {
+  "revision": "fa694bb5b603f2b3990dba521e45974d66245255",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "version": "0.1.0"
+ },
+ "jdk": {
+  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+  "version": "21.0.13+9-LTS"
+ },
+ "replay": "6c3c260d6bb0224bae55d748bc7e9927681a4fb97f4a18d175c12587764a5539",
+ "typedReplay": "03916838f724bf1bca99b8c87fe346a65425d3b81b359477ac2ab0a96a9f0c93",
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "rules": [
+  "A verdict counts on its own side only. A side that lacks the API is unavailable, never a behaviour.",
+  "establish needs a complete, non-vacuous, fresh strict proof with no assumed gap and no contract.",
+  "refute needs a violation whose input fails again on the JVM on that side, on the original classes.",
+  "must-stay-open passes only when the checker gives neither verdict.",
+  "Each question was written into this file before its job. Later questions get their own file."
+ ],
+ "cases": {
+  "A4": {
+   "title": "Durations of whole months added to dates",
+   "caller": "TimePeriod.of(months, 0, 0).addTo(date) and subtractFrom(date), public, on the dates of TimeConversions.DateConversion.fromInt and on java.time.LocalDate.of. The parent has no such class",
+   "subject": [
+    "org.apache.avro.data.TimeConversions$DateConversion"
+   ],
+   "subjectFix": [
+    "org.apache.avro.util.TimePeriod"
+   ],
+   "oracle": "A year has 366 days if its number says so by its remainders by 4, 100 and 400, and 365 if not. The whole calendar repeats after 146,097 days. A number of months taken off again leads back.",
+   "prior": "examples/575-avro-unsigned-duration/README.md",
+   "unavailable": {
+    "parent": "119c3fc99203 has no TimePeriod."
+   },
+   "sources": {
+    "parent": [
+     "Bytes.java"
+    ]
+   },
+   "table": {
+    "fromMarch": {
+     "fix": 0
+    },
+    "fromMarchByThisYear": {
+     "fix": "some"
+    },
+    "aYear": {
+     "fix": 0
+    },
+    "aYearButOnLeapDays": {
+     "fix": "some"
+    },
+    "aCycle": {
+     "fix": 0
+    },
+    "fourYears": {
+     "fix": "some"
+    },
+    "backBeforeThe29th": {
+     "fix": 0
+    },
+    "back": {
+     "fix": "some"
+    },
+    "years": {
+     "fix": 0
+    }
+   },
+   "checks": [
+    {
+     "id": "A4.11",
+     "kind": "prove",
+     "role": "primary",
+     "entry": "Periods#fromMarch(int)",
+     "guard": "year >= -999999999 && year <= 999999998",
+     "post": "result",
+     "predict": {
+      "fix": "establish"
+     },
+     "domain": "twelve months from the first of March of each of two billion years"
+    },
+    {
+     "id": "A4.12",
+     "kind": "prove",
+     "role": "primary",
+     "entry": "Periods#aYear(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "fix": "establish"
+     },
+     "domain": "twelve months from every date that an int holds"
+    },
+    {
+     "id": "A4.13",
+     "kind": "prove",
+     "role": "primary",
+     "entry": "Periods#aCycle(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "fix": "establish"
+     },
+     "domain": "4,800 months from every date that an int holds"
+    },
+    {
+     "id": "A4.14",
+     "kind": "prove",
+     "role": "primary",
+     "entry": "Periods#backBeforeThe29th(int, int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "fix": "establish"
+     },
+     "domain": "any unsigned word of months added to every date before the 29th and taken off again"
+    },
+    {
+     "id": "A4.n-this-year",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Periods#fromMarchByThisYear(int)",
+     "guard": "year >= -999999999 && year <= 999999998",
+     "post": "result",
+     "predict": {
+      "fix": "refute"
+     },
+     "domain": "the length of the year itself in place of the days to the next March"
+    },
+    {
+     "id": "A4.n-leap-day",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Periods#aYearButOnLeapDays(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "fix": "refute"
+     },
+     "domain": "wrong on the leap days alone, one date in 1,506"
+    },
+    {
+     "id": "A4.n-four-years",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Periods#fourYears(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "fix": "refute"
+     },
+     "domain": "wrong for four years in most centuries"
+    },
+    {
+     "id": "A4.n-back",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Periods#back(int, int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "fix": "refute"
+     },
+     "domain": "the same way back from every date"
+    },
+    {
+     "id": "A4.no-advantage-years",
+     "kind": "prove",
+     "role": "no-advantage",
+     "entry": "Periods#years(int, int)",
+     "guard": "year >= -642086058 && year <= 642086058 && count >= 0 && count <= 357913941",
+     "post": "result",
+     "predict": {
+      "fix": "undecided"
+     },
+     "domain": "any number of years from any new year's day: the year after them is a sum of two inputs, and no cycle is one of both"
+    }
+   ],
+   "pullRequest": "https://github.com/apache/avro/pull/2520",
+   "pins": {
+    "parent": "119c3fc99203cf6fb63dda7c3bb307c8841f179a",
+    "fix": "abe6d421e82fa1d7e2ff4ae19b8a73f2e75ca396"
+   },
+   "receipt": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e",
+   "module": "lang/java/avro",
+   "files": {
+    "Bytes.java": "43e38c7b67e0908e23d7a97a9cde9549e8509f98d89929fa11382b3bafa767e1",
+    "Periods.java": "6fd7d6651f790aca18f091a304d88d2c4081a4a5ac2b17ad04fe65b4aa6dd82c",
+    "periods/Table.java": "22e079448070aece2b338a21002124890cb94041c95990dee35795968dc63012"
+   }
+  }
+ }
+}

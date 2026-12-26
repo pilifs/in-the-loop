@@ -32,7 +32,6 @@ pub const ORIGIN: &str = "lib/models/contracts/";
 /// The library's files, built into the binary. A test checks that this is every `.contracts` file of the
 /// directory.
 const FILES: &[(&str, &str)] = &[
-    ("java.lang.Integer.contracts", include_str!("../models/contracts/java.lang.Integer.contracts")),
     ("java.lang.StringBuilder.contracts", include_str!("../models/contracts/java.lang.StringBuilder.contracts")),
     ("java.util.ArrayList.contracts", include_str!("../models/contracts/java.util.ArrayList.contracts")),
     ("java.util.HashSet.contracts", include_str!("../models/contracts/java.util.HashSet.contracts")),

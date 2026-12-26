@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-130102-proof-01-checked-a5-leaps-189ebcea",
+  "title": "A5 leaps · Leap years, lengths of years and day counts of other calendars",
+  "description": "The registered obligations of the seven cases again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. It gives a division by zero one value in every part, where a false claim could be proved before. No registered row is known to have used that step, so the same answers are expected. Each row is asked twice. The second time the checker holds every step of its own to real arithmetic at the inputs it tried, and stops at a wrong one (JVMCONTRACT_CHECK_STEPS=1). An obligation left open is a result here. The step fails when a control gets an impossible verdict, and when the checker stops itself.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A5",
+  "batch": {
+    "id": "proof-01-checked",
+    "row": "A5-leaps",
+    "work": "189ebcead953d559746bab1e1402634d38282f1b2dbd5bdd4b5ab2bcb5da5b3f"
+  },
+  "submitted": {
+    "at": "2026-12-25T13:01:02+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "11m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 checked --part leaps --only A5.8,A5.9,A5.10,A5.11,A5.12,A5.13,A5.14,A5.15,A5.16,A5.17,A5.n-two-hundred,A5.n-rare,A5.n-next --registration verification/experiments/proof-01-arithmetic/registration.leaps.json"
+    },
+    {
+      "name": "check steps",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A5 checked-steps --part leaps --only A5.8,A5.9,A5.10,A5.11,A5.12,A5.13,A5.14,A5.15,A5.16,A5.17,A5.n-two-hundred,A5.n-rare,A5.n-next --registration verification/experiments/proof-01-arithmetic/registration.leaps.json --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/checked/A5-leaps",
+    "verification/experiments/proof-01-arithmetic/runs/checked-steps/A5-leaps"
+  ]
+}

@@ -654,13 +654,21 @@ fn native_ieee_comparisons_and_raw_words_agree_with_the_jvm() {
         ("zeroBits", "n >= 0 && n < 2", "result == 1", Verdict::Violation),
         ("length", "n >= 0 && n < 3", "result == (n == 0 ? 3 : n)", Verdict::Verified),
         ("signaling", "n == 2139095041", "result == n", Verdict::Unverifiable),
+        ("nanResults", "n >= 0 && n <= 8", "result", Verdict::Verified),
+        ("nanPayload", "true", "result", Verdict::Verified),
+        ("nanSign", "n == 0", "result", Verdict::Unverifiable),
+        ("nanSign", "n == 0", "!result", Verdict::Unverifiable),
+        ("nanKept", "true", "result", Verdict::Unverifiable),
+        ("nanFinite", "n == 0", "result", Verdict::Violation),
+        ("nanFinite", "n >= 0 && n <= 1", "result == (n == 1)", Verdict::Verified),
         ("bucket", "n >= 2 && n <= 7", "result == (n < 4 ? 2 : 4)", Verdict::Verified),
         ("bucket", "n >= 2 && n <= 7", "result == 2", Verdict::Violation),
         ("zeroAngle", "n >= 0 && n < 2", "result", Verdict::Verified),
         ("zeroAngle", "n == 2", "result", Verdict::Violation),
         ("cosineBracket", "n >= 0 && n < 2", "result", Verdict::Verified),
         ("nanExtrema", "n >= 0 && n < 2", "result", Verdict::Verified),
-        ("rawNaN", "n == 0", "result == 0", Verdict::Unverifiable),
+        ("rawNaN", "n == 0", "result == 0", Verdict::Violation),
+        ("rawNaN", "n == 0", "result == 9221120237041090560L", Verdict::Unverifiable),
         ("exactSine", "n == 0", "result", Verdict::Unverifiable),
         ("exactSine", "n == 1", "result", Verdict::Unverifiable),
         ("integralPart", "n >= 0 && n < 4", "result", Verdict::Verified),
@@ -696,7 +704,7 @@ fn native_ieee_comparisons_and_raw_words_agree_with_the_jvm() {
             let reason = match method {
                 "exactSine" if guard == "n == 0" => "permitted trigonometric rounding",
                 "exactSine" => "without a certified rounding bracket",
-                "signaling" | "rawNaN" => "signaling NaN",
+                "signaling" | "rawNaN" | "nanSign" | "nanKept" => "an unspecified NaN encoding",
                 "diagonalAngle" => "outside its exact nonzero-axis cases",
                 _ => "64 reachable operand tuples",
             };
@@ -2327,7 +2335,8 @@ public class Gaps {
         return new Point(n, n).x() + Math.addExact(n, 1);
     }
     public static int firstByte(byte[] out) { if (out.length == 0) return 0; new java.util.Random(1).nextBytes(out); return out[0]; }
-    public static int bits(int n) { return 32 - Integer.numberOfTrailingZeros(n); }
+    public static int bits(int n) { return 32 - Integer.bitCount(n); }
+    public static int hex(int n) { return java.util.HexFormat.isHexDigit(n) ? 1 : 0; }
     public static int roll(int sides) { return new java.util.Random(7).nextInt(sides) + 1; }
     public static boolean concatIsNull(int n) { return ("n=" + n) == null; }
     public static boolean sameRecord(int n) { return new Point(n, n).equals(new Point(n, n)); }
@@ -2390,8 +2399,12 @@ fn the_gap_scan_names_what_the_own_checker_approximates() {
     assert!(s.refused.is_empty(), "{:?}", s.refused);
     // A call whose value the proof reads (step 3c): a static JDK method the engine does not model, and a JDK
     // method returning a primitive.
-    let (ids, _) = scan("bits");
-    assert_eq!(ids, ["jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I"]);
+    let (ids, _) = scan("hex");
+    assert_eq!(ids, ["jdk-static-method:java.util.HexFormat.isHexDigit(I)Z"]);
+    // One that is a function of integers by its own bytecode runs from the image, and is no gap. The other reads a
+    // table of its class.
+    let (ids, s) = scan("bits");
+    assert!(ids.is_empty() && s.methods.contains("java.lang.Integer.bitCount(I)I"), "{ids:?} {:?}", s.methods);
     let (ids, _) = scan("roll");
     assert_eq!(ids, ["jdk-constructor:java.util.Random.<init>(J)V", "jdk-primitive-method:java.util.Random.nextInt(I)I"]);
     let (ids, s) = scan("exact");
@@ -2564,12 +2577,12 @@ fn a_gap_is_refused_by_name_under_strict_and_named_as_an_assumption_under_assume
         assert!(!problem.contains("Random.<init>"), "the assumed constructor is not among the refused: {problem}");
         assert_eq!(o.output.contains("so JBMC is not asked"), engine == Engine::Auto, "{}", o.output);
     }
-    // A static JDK method the engine does not model, in either mode (JBMC, which has java.lang.Integer's
-    // bytecode, would be asked under auto, and is not run inline).
+    // A static JDK method the engine does not model, in either mode (JBMC would be asked under auto, and is not run
+    // inline).
     for gaps in [GapMode::Strict, GapMode::Assume] {
-        let o = prove("bits", "result >= 0 && result <= 32", Engine::Native, gaps);
+        let o = prove("hex", "result >= 0 && result <= 1", Engine::Native, gaps);
         assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
-        assert_eq!(ids(&o, GapTreatment::Refused), ["jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I"]);
+        assert_eq!(ids(&o, GapTreatment::Refused), ["jdk-static-method:java.util.HexFormat.isHexDigit(I)Z"]);
         assert!(o.problem.as_deref().unwrap().contains("only a contract closes it"), "{}", o.output);
     }
     // A regression proof meets them the same way: a JDK constructor added to a method that returns 1.
@@ -3034,7 +3047,7 @@ public class Contracted {
     public static boolean named(int n) { StringBuilder b = new StringBuilder(); return b.append((CharSequence) "n") == b && n == n; }
     public static boolean spelled(int n) { StringBuilder b = new StringBuilder(); return b.append("n") == b && n == n; }
     public static int initialised(int n) { return Table.first() + n; }
-    public static int bits(int n) { return 32 - Integer.numberOfTrailingZeros(n); }
+    public static int bits(int n) { return 32 - Integer.bitCount(n); }
     public static int roll(int sides) { return new java.util.Random(7).nextInt(sides) + 1; }
     public static int lockedCapacity(int n) { synchronized (Contracted.class) { new java.util.ArrayList<Object>(n); } return 1; }
     public static int scaled(int n, float f) { new java.util.ArrayList<Object>(n); float square = f * f; return square == square ? 1 : 1; }
@@ -3106,14 +3119,14 @@ fn the_contract_library_closes_gaps_on_its_records_and_max_trust_refuses_trusted
             assert!(o.output.contains(&format!("; checked once, on JDK {jdk} by jvmcontract ")), "{}", o.output);
         }
 
-        // Two of the library's contracts, for Random, and one proved for Integer.numberOfTrailingZeros.
+        // Two of the library's contracts, for Random.
         let o = prove("roll", "roll", "1 <= result && result <= sides", &["IllegalArgumentException when sides <= 0"], &[], None, engine);
         assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
         assert_eq!(closed(&o).len(), 2, "{}", o.output);
+        // A call the checker runs from the JDK image needs none.
         let o = prove("bits", "bits", "result >= 0 && result <= 32", &[], &[], None, engine);
         assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
-        assert!(o.output.contains("1 proved (--gaps advised)"), "{}", o.output);
-        assert_eq!(closed(&o)[0].contract.as_ref().unwrap().proof.as_ref().unwrap().class, "java.lang.Integer");
+        assert!(closed(&o).is_empty(), "{}", o.output);
 
         // The agent's contract comes first: refuted on the JVM, it goes back to the agent, and the library's is
         // not applied in its place.
@@ -3360,11 +3373,11 @@ fn a_contract_closes_its_gap_and_the_verdict_rests_on_it() {
         // JDK method, and an instance method on a receiver the test builds.
         let random7 = block("jdk-constructor:java.util.Random.<init>(J)V", "  call: java.util.Random.<init>(long seed)\n  modifies: nothing\n");
         let next = |assert: &str| block("jdk-primitive-method:java.util.Random.nextInt(I)I", &format!("  call: java.util.Random.nextInt(int bound) -> int\n  throws: IllegalArgumentException when bound <= 0\n  assert: {assert}\n  modifies: this\n"));
-        let ntz = |assert: &str| block("jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I", &format!("  call: java.lang.Integer.numberOfTrailingZeros(int i) -> int\n  assert: {assert}\n  modifies: nothing\n"));
-        let exact = ntz("0 <= result && result <= 32 && (i == 0) == (result == 32) && ((i & 1) == 1) == (result == 0)");
+        let count = |assert: &str| block("jdk-static-method:java.lang.Integer.bitCount(I)I", &format!("  call: java.lang.Integer.bitCount(int i) -> int\n  assert: {assert}\n  modifies: nothing\n"));
+        let exact = count("0 <= result && result <= 32 && (i == 0) == (result == 0) && (i == -1) == (result == 32)");
         let o = prove("bits", "bits", "result >= 0 && result <= 32", &[], &[&exact], engine).unwrap();
         assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
-        assert_eq!(contracts(&o), ["jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I"]);
+        assert_eq!(contracts(&o), ["jdk-static-method:java.lang.Integer.bitCount(I)I"]);
         // The method is static, of primitives, and in the checker's fragment: its contract is proved against the
         // JDK's own bytecode of java.lang.Integer, and tested on the JVM besides.
         assert!(o.output.contains("relying on 1 contract for gaps of the tool's own checker, 1 proved (--gaps advised)"), "{}", o.output);
@@ -3380,20 +3393,25 @@ fn a_contract_closes_its_gap_and_the_verdict_rests_on_it() {
         assert_eq!(contract["proof"]["unwind"], 16, "{json}");
         assert!(contract["testing"]["inputs"].as_u64().unwrap() > 100 && contract.get("unproved").is_none(), "{json}");
         // A contract wrong only where neither the boundary values nor the random ones look: the proof finds the
-        // input, and the JVM, run on it too, refutes the contract there.
-        let o = prove("bits-wrong-far", "bits", "result >= 0 && result <= 32", &[], &[&ntz("0 <= result && result <= 32 && (i != 777776 || result == 0)")], engine).unwrap();
-        let refused = o.advice.as_ref().map(|a| a.gaps[0].refused_contract.clone().unwrap()).unwrap_or_default();
-        assert!(refused.starts_with("a JVM refutes it: on i=777776 the JVM's call returns 4, where the contract says it returns with "), "{}", o.output);
-        assert!(refused.contains("(1 of "), "the proof's witness alone refutes it: {}", o.output);
+        // input, and the JVM, run on it too, refutes the contract there. The checker runs this call from the JDK image
+        // without a contract, so the verdict then rests on the JDK's bytecode alone.
+        let refused = |o: &property::Outcome| {
+            assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+            assert!(contracts(o).is_empty(), "{}", o.output);
+            o.output.lines().next().unwrap().split_once(" is refused, so the tool's own checker runs the JDK's bytecode for the call: ").map(|(_, why)| why.to_string()).unwrap_or_default()
+        };
+        let o = prove("bits-wrong-far", "bits", "result >= 0 && result <= 32", &[], &[&count("0 <= result && result <= 32 && (i != 777776 || result == 0)")], engine).unwrap();
+        let refused_far = refused(&o);
+        assert!(refused_far.starts_with("a JVM refutes it: on i=777776 the JVM's call returns 11, where the contract says it returns with "), "{}", o.output);
+        assert!(refused_far.contains("(1 of "), "the proof's witness alone refutes it: {}", o.output);
         // A violation through it, which the interpreter, running the JDK's own bytecode, reproduces.
         let o = prove("bits-violated", "bits", "result < 32", &[], &[&exact], engine).unwrap();
         assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
         assert_eq!(o.counterexample.as_ref().unwrap().outcome, "32", "{}", o.output);
         assert!(o.replay.as_ref().unwrap().reproduced, "{}", o.output);
         // The JVM refutes a bound the call does not keep, with the value it returned.
-        let o = prove("bits-wrong", "bits", "result >= 0 && result <= 32", &[], &[&ntz("0 <= result && result < 32")], engine).unwrap();
-        let refused = o.advice.as_ref().map(|a| a.gaps[0].refused_contract.clone().unwrap()).unwrap_or_default();
-        assert!(refused.starts_with("a JVM refutes it: on i=0 the JVM's call returns 32, where the contract says it returns with `assert: 0 <= result && result < 32` holding (1 of "), "{}", o.output);
+        let o = prove("bits-wrong", "bits", "result >= 0 && result <= 32", &[], &[&count("0 <= result && result < 32")], engine).unwrap();
+        assert!(refused(&o).starts_with("a JVM refutes it: on i=-1 the JVM's call returns 32, where the contract says it returns with `assert: 0 <= result && result < 32` holding (1 of "), "{}", o.output);
 
         let o = prove("roll", "roll", "result >= 1 && result <= sides", &["IllegalArgumentException when sides <= 0"], &[&random7, &next("0 <= result && result < bound")], engine).unwrap();
         assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
@@ -3565,7 +3583,7 @@ public class Identity {
         static int value(int n) { return n; }
     }
     static class Names {
-        static final double[] ALL = { 0.5, Math.toRadians(90.0) };
+        static final double[] ALL = { 0.5, Math.exp(-90.0) };
         static int value(int n) { return n; }
     }
 
@@ -3652,8 +3670,8 @@ fn identity_and_initialization_agree_with_the_jvm() {
             }
         }
     }
-    // An initializer the engine does not run, since it is outside its fragment (floating point): refused by name under
-    // strict, and named as an assumption under assume.
+    // An initializer the engine does not run, since it calls a floating-point method that HotSpot has instructions of its
+    // own for, which is outside the fragment: refused by name under strict, and named as an assumption under assume.
     let id = "class-initializer:fixtures.Identity$Names.<clinit>()V";
     let o = prove("named", "result == n", Engine::Native, GapMode::Strict);
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
@@ -3664,11 +3682,12 @@ fn identity_and_initialization_agree_with_the_jvm() {
     assert_eq!(ids(&o), [id], "{}", o.output);
     assert_eq!(o.search.as_ref().unwrap().gaps[0].treatment, Some(GapTreatment::Assumed));
     assert!(o.output.contains("has run already, and threw nothing"), "{}", o.output);
-    // JBMC runs initializers, so `--engine auto` asks it about the one the engine does not run.
+    // JBMC runs initializers, so `--engine auto` asks it about the one the engine does not run. What the method calls in
+    // turn is a stub there, which strict refuses.
     if has("jbmc") {
         let o = prove("named", "result == n", Engine::Auto, GapMode::Strict);
-        assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
         assert_eq!(o.search.as_ref().unwrap().engine, "jbmc", "{}", o.output);
+        assert!(o.problem.as_deref().unwrap().starts_with("JBMC proved it, but reaches"), "{}", o.output);
     }
 }
 

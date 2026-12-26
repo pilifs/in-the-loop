@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-235943-proof-01-final-a1-fields-6df1580c",
+  "title": "A1 fields · Unsigned fields in signed holders",
+  "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-corrected. The checker is the one of this commit. It corrects three rules that could give a wrong answer: one about a constant near the end of the int or long range, one about the class of a boolean[], and one about the order of a HashSet in the interpreter that confirms counterexamples. No registered row had reached the first, none reads what the second got wrong, and a JVM repeated every refutation. A3.6 on the parent is expected to stay open. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A1",
+  "batch": {
+    "id": "proof-01-final",
+    "row": "A1-fields",
+    "work": "6df1580cd193c586c5126982c4c5c9fc3ab7bf8862127fa8e37ed4311f07883e"
+  },
+  "submitted": {
+    "at": "2026-12-24T23:59:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "1m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A1 final --part fields"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/final/A1-fields"
+  ]
+}

@@ -12,7 +12,21 @@
 use std::collections::HashMap;
 use std::fmt;
 
+mod bounds;
+mod choices;
+mod cycles;
+mod notes;
+mod products;
+mod remainders;
+mod signs;
+mod trials;
+
 use super::sat::{Gate, WordOp};
+use super::lookups::Lookups;
+use super::sums::{Sum, Sums};
+pub(super) use bounds::{gcd, Bounds};
+pub(super) use cycles::{Shape, Source, Unit};
+pub(super) use trials::{some_of, Tries};
 
 /// A propositional literal: a positive or negative variable number, as a SAT solver numbers them.
 pub type Lit = i32;
@@ -46,7 +60,7 @@ type GateMap = HashMap<(u8, Lit, Lit, Lit), Lit, std::hash::BuildHasherDefault<G
 /// clause the solver holds defines a gate, so any choice of the inputs extends to exactly one model, and a model
 /// is kept as the inputs' values alone ([`Model`]).
 #[derive(Clone, Copy)]
-enum Def {
+pub(super) enum Def {
     Input,
     And(Lit, Lit),
     Xor(Lit, Lit),
@@ -65,7 +79,7 @@ struct Word {
 }
 
 /// What `op` gives on operands of `width` bits with these values (sign-extended, a condition nonzero when set), as
-/// the JVM computes it, and a division by zero as SMT-LIB does ([`WordOp`]); the low bits of the result are the
+/// the JVM computes it, and a division by zero as SMT-LIB does ([`real_division`]); the low bits of the result are the
 /// operation's.
 pub(super) fn word_value(op: WordOp, width: usize, v: &[i64]) -> i64 {
     let mask = if width >= 64 { u64::MAX } else { (1u64 << width) - 1 };
@@ -79,10 +93,6 @@ pub(super) fn word_value(op: WordOp, width: usize, v: &[i64]) -> i64 {
         WordOp::Add => a.wrapping_add(b),
         WordOp::Sub => a.wrapping_sub(b),
         WordOp::Mul => a.wrapping_mul(b),
-        WordOp::Div | WordOp::Rem if s(b) == 0 => match op {
-            WordOp::Div => if s(a) < 0 { 1 } else { -1 },
-            _ => a,
-        },
         WordOp::Div => real_division(width, s(a), s(b)).0,
         WordOp::Rem => real_division(width, s(a), s(b)).1,
         WordOp::Shl | WordOp::Ushr if u(b) >= width as u64 => 0,
@@ -121,6 +131,14 @@ struct Lazy {
     /// Whether the facts were given to the solver: at once, or, once clauses are deferred ([`Blaster::defer`]),
     /// when a call first depends on the operation.
     facts: bool,
+    /// For a product a caller asked the exact value of: whether that fits the width ([`Blaster::mul_exact`]).
+    fits: Option<Lit>,
+    /// For a product divided by one of its factors: the other one, and whether the quotient is that.
+    undone: Option<(Bits, Lit)>,
+    /// The product of the same two words at the other width, where one of the two is an int's.
+    half: Option<usize>,
+    /// Whether the quotient is another division's ([`Sums::known_quotient`]), so that only the remainder is this one's.
+    shared: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -144,11 +162,12 @@ fn real_product(width: usize, a: i64, b: i64) -> i64 {
 }
 
 /// `idiv`/`irem` and `ldiv`/`lrem` of two values of the width: the quotient truncates toward zero, the remainder
-/// takes the dividend's sign, `MIN_VALUE / -1` wraps. A division by zero, which the JVM throws on, gives the
-/// hardware's all-ones quotient and the dividend as remainder.
+/// takes the dividend's sign, `MIN_VALUE / -1` wraps. The JVM throws on a division by zero. Here it gives what SMT-LIB
+/// says and a built divider has: the whole dividend as the remainder, and one as the quotient of a negative dividend, minus one
+/// as that of any other.
 fn real_division(width: usize, a: i64, b: i64) -> (i64, i64) {
     if b == 0 {
-        return (-1, a);
+        return (if a < 0 { 1 } else { -1 }, a);
     }
     if width == 32 {
         let (a, b) = (a as i32, b as i32);
@@ -187,6 +206,8 @@ pub struct Model {
     /// What an input the model does not fix is when it is first asked for: false, or, where this is not zero, a
     /// bit drawn from it and the input's number ([`Model::salted`]).
     salt: u64,
+    /// The list and the number of the input in it, where the model is one that was tried ([`trials`]).
+    trial: Option<(u32, u32)>,
 }
 
 /// The words of a [`Model`]'s page: 4096 variables.
@@ -263,7 +284,53 @@ pub struct Blaster {
     /// same operation on the same values is the same bits (a product's operands in either order).
     lazy: Vec<Lazy>,
     divisions: HashMap<(Bits, Bits), usize>,
+    /// The divisions of each word by constants that the solver holds ([`remainders`]).
+    divided: HashMap<Bits, Vec<usize>>,
+    /// Whether every step is held to real arithmetic at the inputs that were tried ([`super::hold`]), and what the solver was told of
+    /// operations, which is kept for that ([`Blaster::fact`]).
+    pub(super) checks: bool,
+    facts: Vec<Vec<Lit>>,
     products: HashMap<(Bits, Bits), usize>,
+    /// The products of longs by the low halves of their factors.
+    halves: HashMap<(Bits, Bits), usize>,
+    /// What each word is as a sum of others, so that a sum that already is a word is not built again.
+    sums: Sums,
+    /// The words constant tables were read at ([`super::lookups`]).
+    pub(super) lookups: Lookups,
+    /// The inputs of claims about few of them ([`trials`]), what comparisons with constants say of an input, answers about
+    /// conditions that are apart from the inputs, and the last model where it is one of those inputs.
+    trials: Vec<trials::Trials>,
+    /// The inputs that are written as cycles and a position, the parts of them that are tried, and the longs with one of them
+    /// by the int each was narrowed to. Then the words of few values that are tried along with a position, what the bits of
+    /// both and any other gate depend on, and what sums were found to be at every position ([`cycles`]).
+    cycled: Vec<cycles::Cycled>,
+    positions: Vec<cycles::Position>,
+    halved: HashMap<Bits, Bits>,
+    few: Vec<Bits>,
+    leaves: HashMap<usize, cycles::Of>,
+    of: Vec<cycles::Of>,
+    found: HashMap<cycles::Cases, Option<Vec<(Bits, i64)>>>,
+    #[allow(clippy::type_complexity)]
+    lines: HashMap<(cycles::Cases, Vec<(u32, i128)>), Option<(i128, Vec<(Bits, i128)>)>>,
+    #[allow(clippy::type_complexity)]
+    reached: HashMap<(cycles::Cases, Vec<(u32, i128)>), Option<(i128, i128)>>,
+    said: HashMap<Lit, bounds::Said>,
+    /// Words that are zero exactly where another one is, and the two words that one is the `or` of.
+    zeros: HashMap<Bits, Bits>,
+    either: HashMap<Bits, (Bits, Bits)>,
+    /// Words that are another one or, where the literal holds, its negation ([`signs`]).
+    turned: HashMap<Bits, (Lit, Bits)>,
+    /// What some conditions leave the words they speak of ([`bounds`]).
+    bounded: (Vec<Lit>, std::rc::Rc<Bounds>),
+    apart: HashMap<Vec<Lit>, Option<Vec<(usize, bool)>>>,
+    point: Option<std::cell::RefCell<Model>>,
+    /// How many inputs were listed, and how many calls they answered without the solver.
+    pub listed: u64,
+    pub tries: u64,
+    /// The calls that a drawn input answered ([`trials`]), and those that a number did which goes with its remainders
+    /// ([`remainders`]).
+    pub hits: u64,
+    pub mended: u64,
     /// How many functional-consistency lemmas have been added ([`Blaster::inconsistent_pair`]).
     pub congruences: u64,
     /// How many clauses have been added, for reporting.
@@ -350,6 +417,21 @@ fn is_const(l: Lit) -> bool {
     l == TRUE || l == FALSE
 }
 
+/// How many low bits a word needs as a signed number: every bit above them is the last one of them again.
+fn own(x: &[Lit]) -> usize {
+    let Some(sign) = x.last() else { return 0 };
+    x.iter().rposition(|l| l != sign).map_or(1, |i| i + 2)
+}
+
+/// Makes the bits of `x` that its values, `low` to `high`, have no use for repeat its sign, or its sign a constant.
+fn fit(x: &mut Bits, low: i128, high: i128) {
+    let used = 128 - high.max(-low - 1).leading_zeros() as usize;
+    if used < x.len() {
+        let sign = if low >= 0 { FALSE } else if high < 0 { TRUE } else { x[used] };
+        x[used..].fill(sign);
+    }
+}
+
 /// Whether the bits are the constant zero.
 fn is_zero_const(bits: &Bits) -> bool {
     bits.iter().all(|&l| l == FALSE)
@@ -379,7 +461,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), divided: HashMap::new(), checks: super::checks_steps(), facts: Vec::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), turned: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, hits: 0, mended: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -520,6 +602,16 @@ impl Blaster {
         self.clause_given(lits)
     }
 
+    /// The same for what the solver is told of an operation: something that is so for every input. Where steps are checked it is
+    /// held to those that were tried ([`Blaster::wrong_note`]). One that is not so there takes a real input away, and a wrong claim
+    /// is proved.
+    pub(super) fn fact(&mut self, lits: &[Lit]) {
+        if self.checks {
+            self.facts.push(lits.to_vec());
+        }
+        self.clause(lits);
+    }
+
     fn clause_given(&mut self, lits: &[Lit]) {
         self.solver.add_clause(lits);
         self.clauses += 1;
@@ -599,8 +691,16 @@ impl Blaster {
                         let (op, a, b, q, r) = (l.op, l.a.clone(), l.b.clone(), l.q.clone(), l.r.clone());
                         self.needed.extend(a.iter().chain(&b).map(|x| x.unsigned_abs() as usize));
                         match op {
-                            Op::DivRem => self.remainder_facts(&a, &b, &q, &r),
-                            Op::Mul => self.multiplication_facts(&a, &b, &q),
+                            Op::DivRem => {
+                                self.remainder_facts(&a, &b, &q, &r);
+                                self.give_undone_facts(i as usize);
+                                self.give_common(i as usize);
+                            }
+                            Op::Mul => {
+                                self.multiplication_facts(&a, &b, &q);
+                                self.give_size_facts(i as usize);
+                                self.give_half(i as usize);
+                            }
                         }
                     }
                 }
@@ -636,6 +736,10 @@ impl Blaster {
         self.gate(Def::Input)
     }
 
+    pub(super) fn def(&self, v: usize) -> Def {
+        self.defs[v]
+    }
+
     fn gate(&mut self, def: Def) -> Lit {
         let v = self.next;
         self.next += 1;
@@ -650,6 +754,7 @@ impl Blaster {
         if let Some(i) = self.constant_value(index) {
             return cells.get(i as usize).cloned().unwrap_or_else(|| self.constant(0, width));
         }
+        self.looked_up(cells, index);
         let mut level = cells.to_vec();
         for &bit in index {
             if level.len() == 1 { break; }
@@ -751,6 +856,11 @@ impl Blaster {
         if b == TRUE {
             return a;
         }
+        if !self.positions.is_empty() {
+            if let Some(o) = self.and_within(a, b) {
+                return o;
+            }
+        }
         let key = (0, a.min(b), a.max(b), 0);
         if let Some(&o) = self.gates.get(&key) {
             return o;
@@ -763,6 +873,20 @@ impl Blaster {
         }
         self.gates.insert(key, o);
         o
+    }
+
+    /// The conjunction of two literals of which one is a conjunction that has the other in it, or is not one: conditions that
+    /// paths split on and join by are then the simple ones they are.
+    fn and_within(&mut self, a: Lit, b: Lit) -> Option<Lit> {
+        [(a, b), (b, a)].into_iter().find_map(|(x, y)| {
+            let Def::And(p, q) = self.defs[y.unsigned_abs() as usize] else { return None };
+            match (x == p || x == q, x == -p || x == -q) {
+                (true, _) if y > 0 => Some(y),
+                (_, true) => Some(if y > 0 { FALSE } else { x }),
+                (true, _) => Some(self.and(x, if x == p { -q } else { -p })),
+                _ => None,
+            }
+        })
     }
 
     pub fn or(&mut self, a: Lit, b: Lit) -> Lit {
@@ -877,7 +1001,11 @@ impl Blaster {
         if self.bitwise_word(a, b) {
             return self.encoding(|s| s.word(WordOp::Or, &[a, b]));
         }
-        self.encoding(|s| a.iter().zip(b).map(|(&x, &y)| s.or(x, y)).collect())
+        let word: Bits = self.encoding(|s| a.iter().zip(b).map(|(&x, &y)| s.or(x, y)).collect());
+        if !self.cycled.is_empty() && word != *a && word != *b {
+            self.either.insert(word.clone(), (a.clone(), b.clone()));
+        }
+        word
     }
 
     pub fn xor_bits(&mut self, a: &Bits, b: &Bits) -> Bits {
@@ -909,7 +1037,7 @@ impl Blaster {
         if self.words {
             return if is_zero_const(b) { a.clone() } else if is_zero_const(a) { b.clone() } else { self.encoding(|s| s.word(WordOp::Add, &[a, b])) };
         }
-        self.encoding(|s| s.add_carry(a, b, FALSE).0)
+        self.sum(a, 1, b, 1, |s| s.add_carry(a, b, FALSE).0)
     }
 
     pub fn sub(&mut self, a: &Bits, b: &Bits) -> Bits {
@@ -917,7 +1045,26 @@ impl Blaster {
             return if is_zero_const(b) { a.clone() } else { self.encoding(|s| s.word(WordOp::Sub, &[a, b])) };
         }
         let nb = self.not_bits(b);
-        self.encoding(|s| s.add_carry(a, &nb, TRUE).0)
+        self.sum(a, 1, b, -1, |s| s.add_carry(a, &nb, TRUE).0)
+    }
+
+    /// `k * a + l * b`: the word that already is that sum ([`Sums`]), or the one `build` makes.
+    fn sum(&mut self, a: &Bits, k: i128, b: &Bits, l: i128, build: impl FnOnce(&mut Self) -> Bits) -> Bits {
+        if a.len() > 64 {
+            return self.encoding(build);
+        }
+        self.encoding(|s| match s.sums.find(a, k, b, l) {
+            Ok(word) => word,
+            Err(sum) => {
+                let small = sum.as_ref().filter(|sum| s.cancels(a, b, sum)).cloned();
+                let mut out = if let Some(small) = small { s.weigh(&small, a.len()) } else { build(s) };
+                if let Some((low, high)) = s.sums.reach(a, k, b, l) {
+                    fit(&mut out, low, high);
+                }
+                s.sums.record(&out, sum, a, k, b, l);
+                out
+            }
+        })
     }
 
     pub fn neg(&mut self, a: &Bits) -> Bits {
@@ -927,10 +1074,122 @@ impl Blaster {
 
     /// Two's-complement multiplication, modulo the width (as `imul` and `lmul` are).
     pub fn mul(&mut self, a: &Bits, b: &Bits) -> Bits {
+        let factor = match a.len() {
+            0..=64 => match (self.constant_value(a), self.constant_value(b)) {
+                (None, Some(c)) => Some((a, c)),
+                (Some(c), None) => Some((b, c)),
+                _ => None,
+            },
+            // A double-width word has no value a constant could hold.
+            _ => None,
+        };
+        let Some((x, c)) = factor else {
+            return if self.words { self.mul_word(a, b) } else { self.encoding(|s| s.mul_built(a, b)) };
+        };
+        let zero = self.constant(0, x.len());
         if self.words {
-            return self.mul_word(a, b);
+            let product = self.mul_word(a, b);
+            self.sums.record(&product, None, x, c.into(), &zero, 0);
+            return product;
         }
-        self.encoding(|s| s.mul_built(a, b))
+        self.sum(x, c.into(), &zero, 0, |s| s.mul_built(x, &s.constant(c, x.len())))
+    }
+
+    /// The sum `x` is, modulo two to its width.
+    pub(super) fn sum_of(&mut self, x: &Bits) -> Sum {
+        self.sums.of(x)
+    }
+
+    /// The least and the greatest value `x` can have, as far as is known without its circuit.
+    pub(super) fn limits(&mut self, x: &Bits) -> (i128, i128) {
+        self.sums.limits(x)
+    }
+
+    /// The word that `x` is a multiple of, plus a constant, as it was computed, and what that word is as a sum.
+    pub(super) fn multiplied(&mut self, x: &Bits) -> Option<(Bits, Sum)> {
+        let of = self.sums.multiplied(x)?;
+        let sum = self.sums.of(&of);
+        Some((of, sum))
+    }
+
+    /// Whether `x` is `sum` over the integers whatever its words are, and `parts` of it all fit the width.
+    pub(super) fn counts(&mut self, x: &Bits, sum: &Sum, parts: &[&Sum]) -> bool {
+        self.sums.counts(x, sum) && parts.iter().all(|part| self.sums.fits(part, x.len()))
+    }
+
+    /// The word a term of a sum counts.
+    pub(super) fn word_of(&self, id: u32) -> Bits {
+        self.sums.word_of(id)
+    }
+
+    /// The word that already is the sum of two.
+    pub(super) fn known_sum(&mut self, a: &Bits, b: &Bits) -> Option<Bits> {
+        let sum = self.sums.of(a).with(1, &self.sums.of(b), a.len())?;
+        self.sums.known(a.len(), &sum)
+    }
+
+    /// The word a sum is.
+    pub(super) fn weigh(&mut self, sum: &Sum, width: usize) -> Bits {
+        let mut word = self.constant(sum.constant() as i64, width);
+        for &(id, k) in sum.terms() {
+            let factor = self.constant(k as i64, width);
+            let part = self.word_of(id);
+            let part = self.mul(&part, &factor);
+            word = self.add(&word, &part);
+        }
+        word
+    }
+
+    /// Whether a sum has a value over the integers that fits the width.
+    pub(super) fn sum_fits(&mut self, sum: &Sum, width: usize) -> Lit {
+        // Even the bound can overflow. In that case allow a full signed product
+        // for each term and enough carry bits to add them and the constant.
+        let most = sum.terms().iter().try_fold(sum.constant().abs(), |most, &(id, k)| {
+            let (low, high) = self.limits(&self.word_of(id).clone());
+            most.checked_add(k.abs() * low.abs().max(high.abs()))
+        });
+        let wide = match most {
+            Some(n) => (129 - n.leading_zeros() as usize).max(width),
+            None => 128 + (sum.terms().len() + 1).next_power_of_two().ilog2() as usize,
+        };
+        self.encoding(|s| {
+            let bits = |k: i128| -> Bits { (0..wide).map(|i| if k >> i.min(127) & 1 == 1 { TRUE } else { FALSE }).collect() };
+            let mut all = bits(sum.constant());
+            for &(id, k) in sum.terms() {
+                let word = s.word_of(id);
+                let part = s.mul_built(&s.sext(&word, wide), &bits(k));
+                all = s.add_carry(&all, &part, FALSE).0;
+            }
+            let back = s.sext(&all[..width].to_vec(), wide);
+            s.eq_built(&all, &back)
+        })
+    }
+
+    /// The factor and the constant a word is the product of, where it is one.
+    pub fn product(&mut self, x: &Bits) -> Option<(Bits, i64)> {
+        self.sums.product(x)
+    }
+
+    /// A long as an int, `l2i`: its low half.
+    pub fn narrowed(&mut self, x: &Bits) -> Bits {
+        if self.words {
+            return self.trunc(x, 32);
+        }
+        if self.positions.is_empty() {
+            return self.sums.narrowed(x);
+        }
+        // An int is a word of its own where a factor is none, such as the seconds of a cycle: of its sum the long's could not be
+        // told any more.
+        let sum = self.sums.of(x);
+        let ints = sum.terms().iter().all(|t| i32::try_from(t.1).is_ok());
+        let low = if ints { self.sums.narrowed(x) } else { x[..32].to_vec() };
+        // The int and each word of its sum, as [`Blaster::widened`] looks them up.
+        let words = sum.terms().iter().map(|&(id, _)| self.sums.word_of(id)).collect::<Vec<_>>();
+        for word in words.iter().chain([x]) {
+            self.halved.entry(word[..32].to_vec()).or_insert_with(|| word.clone());
+        }
+        self.halved.insert(low.clone(), x.clone());
+        low
     }
 
     /// A product for a solver that takes terms: a factor of zero or one folds, any other is one word-level operation.
@@ -942,21 +1201,35 @@ impl Blaster {
         }
     }
 
+    /// One row for each bit the shorter factor needs, its sign the last, which counts against the others. What has been
+    /// added up so far needs no more bits than the other factor and the rows so far, so no adder is wider than that.
     fn mul_built(&mut self, a: &Bits, b: &Bits) -> Bits {
         let width = a.len();
-        let mut acc = self.constant(0, width);
-        for i in 0..width {
+        if a == b {
+            return self.square_built(a);
+        }
+        let (a, b) = if own(a) < own(b) { (b, a) } else { (a, b) };
+        let (long, rows) = (own(a), own(b));
+        let mut acc = vec![FALSE];
+        for i in 0..rows {
             if b[i] == FALSE {
                 continue;
             }
+            let sized = (long + i + 1).min(width);
             // a << i, gated by b[i].
             let mut partial = vec![FALSE; i];
-            for &x in a.iter().take(width - i) {
-                partial.push(self.and(x, b[i]));
+            for k in i..sized {
+                partial.push(self.and(a[(k - i).min(long - 1)], b[i]));
             }
-            acc = self.add(&acc, &partial);
+            let so_far = self.sext(&acc, sized);
+            acc = if i + 1 < rows || i + 1 == width {
+                self.add_carry(&so_far, &partial, FALSE).0
+            } else {
+                let less = self.not_bits(&partial);
+                self.add_carry(&so_far, &less, TRUE).0
+            };
         }
-        acc
+        self.sext(&acc, width)
     }
 
     /// Unsigned `a < b`: the borrow of `a - b`.
@@ -964,10 +1237,16 @@ impl Blaster {
         if self.words {
             return if a == b { FALSE } else { self.encoding(|s| s.word_bit(WordOp::Ult, a, b)) };
         }
+        if self.known_equal(a, b) == Some(true) {
+            return FALSE;
+        }
         self.encoding(|s| s.ult_built(a, b))
     }
 
     fn ult_built(&mut self, a: &Bits, b: &Bits) -> Lit {
+        // Above the bits either needs, both repeat their signs, which keeps their order.
+        let own = own(a).max(own(b));
+        let (a, b) = (&a[..own].to_vec(), &b[..own].to_vec());
         let nb = self.not_bits(b);
         let (_, carry) = self.add_carry(a, &nb, TRUE);
         -carry
@@ -978,12 +1257,22 @@ impl Blaster {
         if self.words {
             return if a == b { FALSE } else { self.encoding(|s| s.word_bit(WordOp::Slt, a, b)) };
         }
-        let mut fa = a.clone();
-        let mut fb = b.clone();
-        let last = a.len() - 1;
+        if self.known_equal(a, b) == Some(true) {
+            return FALSE;
+        }
+        if is_zero_const(b) && self.has_cycles(a) {
+            let sum = self.sums.of(a);
+            if let Some(less) = self.sign(&sum, a.len()) {
+                return less;
+            }
+        }
+        let last = own(a).max(own(b)) - 1;
+        let (mut fa, mut fb) = (a[..=last].to_vec(), b[..=last].to_vec());
         fa[last] = -fa[last];
         fb[last] = -fb[last];
-        self.ult(&fa, &fb)
+        let less = self.encoding(|s| s.ult_built(&fa, &fb));
+        self.note_comparison(less, a, b, false);
+        less
     }
 
     pub fn sle(&mut self, a: &Bits, b: &Bits) -> Lit {
@@ -1000,12 +1289,75 @@ impl Blaster {
             }
             return self.encoding(|s| s.word_bit(WordOp::Eq, a, b));
         }
-        self.encoding(|s| s.eq_built(a, b))
+        match self.known_equal(a, b) {
+            Some(same) => if same { TRUE } else { FALSE },
+            None => {
+                // The bits of two words are none where each of these is zero, which says something of each.
+                if let Some((x, y)) = self.either.get(a).cloned().filter(|_| is_zero_const(b)) {
+                    let (x, y) = (self.eq(&x, b), self.eq(&y, b));
+                    return self.encoding(|s| s.and(x, y));
+                }
+                // A remainder is zero where the one of the division rounded down is, whatever the sign.
+                let a = if is_zero_const(b) { self.zeros.get(a).cloned().unwrap_or_else(|| a.clone()) } else { a.clone() };
+                let a = &a;
+                let sides = self.without_common(a, b);
+                let (x, y) = sides.as_ref().map_or((a, b), |(x, y)| (x, y));
+                let same = self.encoding(|s| s.eq_built(x, y));
+                self.note_comparison(same, x, y, true);
+                same
+            }
+        }
+    }
+
+    /// For two longs that are equal unless an int they are computed from wrapped: for each such int, whether it did not.
+    pub(super) fn equal_unless_wrapped(&mut self, x: &Bits, y: &Bits) -> Option<Vec<Lit>> {
+        if self.words || x.len() != 64 {
+            return None;
+        }
+        let ints = self.sums.equal_unless_wrapped(x, y)?;
+        Some(ints.into_iter().map(|(a, k, b, l)| {
+            let parts = [(a, k), (b, l)].map(|(word, times)| {
+                let wide = self.sext(&word, 64);
+                self.mul(&wide, &self.constant(times as i64, 64))
+            });
+            let exact = self.add(&parts[0], &parts[1]);
+            self.encoding(|s| (32..64).fold(TRUE, |all, i| {
+                let differs = s.xor(exact[i], exact[31]);
+                s.and(all, -differs)
+            }))
+        }).collect())
+    }
+
+    /// Whether two words that are no constants are equal, where their sums say it.
+    fn known_equal(&mut self, a: &Bits, b: &Bits) -> Option<bool> {
+        if a == b {
+            return Some(true);
+        }
+        if a.len() > 64 || a.iter().all(|&l| is_const(l)) || b.iter().all(|&l| is_const(l)) {
+            return None;
+        }
+        self.encoding(|s| s.sums.equal(a, b))
+    }
+
+    /// Notes that a word is zero exactly where another one is, which is simpler to ask.
+    pub(super) fn zero_where(&mut self, x: &Bits, other: &Bits) {
+        if x != other && self.constant_value(x).is_none() {
+            self.zeros.insert(x.clone(), other.clone());
+        }
+    }
+
+    /// The two sides of an equation of sums without the terms that both have, as words that are equal where the sums are.
+    fn without_common(&mut self, a: &Bits, b: &Bits) -> Option<(Bits, Bits)> {
+        if a.len() > 64 || self.words {
+            return None;
+        }
+        let (x, y) = self.encoding(|s| s.sums.without_common(a, b))?;
+        Some((self.weigh(&x, a.len()), self.weigh(&y, a.len())))
     }
 
     fn eq_built(&mut self, a: &Bits, b: &Bits) -> Lit {
         let mut acc = TRUE;
-        for (&x, &y) in a.iter().zip(b) {
+        for (&x, &y) in a.iter().zip(b).take(own(a).max(own(b))) {
             let d = self.xor(x, y);
             acc = self.and(acc, -d);
         }
@@ -1024,9 +1376,12 @@ impl Blaster {
 
     /// The magnitude, as an unsigned value (`MIN_VALUE` stays itself, which as unsigned is its magnitude).
     fn magnitude(&mut self, a: &Bits) -> Bits {
-        let n = self.neg(a);
+        let low = a[..if self.words { a.len() } else { own(a) }].to_vec();
+        let n = self.neg(&low);
         let s = self.negative(a);
-        self.ite_bits(s, &n, a)
+        let mut magnitude = self.ite_bits(s, &n, &low);
+        magnitude.resize(a.len(), FALSE);
+        magnitude
     }
 
     /// Signed division and remainder left to the solver (see [`Lazy`]): fresh bits under the facts of
@@ -1050,21 +1405,46 @@ impl Blaster {
             let sum = self.add(a, &bias);
             let q: Bits = (0..width).map(|i| sum[(i + k).min(width - 1)]).collect();
             let back: Bits = (0..width).map(|i| if i < k { FALSE } else { q[i - k] }).collect();
-            let r = self.sub(a, &back);
+            let r = self.add_carry(a, &self.not_bits(&back), TRUE).0;
+            if k > 0 && width <= 64 {
+                self.sums.record_division(a, 1 << k, &q, &r);
+            }
             return (q, r);
         }
         if let Some(&i) = self.divisions.get(&(a.clone(), b.clone())) {
             return (self.lazy[i].q.clone(), self.lazy[i].r.clone());
         }
-        let i = self.lazy.len();
         let width = a.len();
-        let q: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
-        let r: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let facts = self.deferred.is_none();
-        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, facts });
+        let undone = self.undone_by(a, b);
+        let by = self.constant_value(b).filter(|d| !(-1..=1).contains(d)).map(i128::from);
+        let (low, high) = self.sums.limits(a);
+        if by.is_some_and(|d| low.abs().max(high.abs()) < d.abs()) {
+            return (self.constant(0, width), a.clone());
+        }
+        // The same number divided in other steps has the same quotient, and what is left follows from it.
+        let known = by.and_then(|d| self.sums.known_quotient(a, d));
+        let i = self.lazy.len();
+        let mut q: Bits = known.clone().unwrap_or_else(|| (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect());
+        let mut r: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
+        if let Some(d) = by {
+            // By a constant both are only as large as the dividend lets them be.
+            let (one, other, most) = (low / d, high / d, d.abs() - 1);
+            if known.is_none() {
+                fit(&mut q, one.min(other), one.max(other));
+            }
+            fit(&mut r, low.min(0).max(-most), high.max(0).min(most));
+        }
+        self.lazy.push(Lazy { op: Op::DivRem, a: a.clone(), b: b.clone(), q: q.clone(), r: r.clone(), refined: false, facts, fits: None, undone, half: None, shared: known.is_some() });
         self.divisions.insert((a.clone(), b.clone()), i);
+        // Before the facts, which are built from sums of the quotient and the remainder.
+        if let Some(d) = by {
+            self.sums.record_division(a, d as i64, &q, &r);
+        }
         if facts {
             self.division_facts(a, b, &q, &r);
+            self.give_undone_facts(i);
+            self.give_common(i);
         }
         (q, r)
     }
@@ -1084,12 +1464,12 @@ impl Blaster {
         if self.words {
             return self.mul_word(a, b);
         }
+        if let Some(i) = self.lazy.iter().position(|l| l.op == Op::DivRem && ((l.q == *a && l.b == *b) || (l.q == *b && l.b == *a))) {
+            let (dividend, remainder) = (self.lazy[i].a.clone(), self.lazy[i].r.clone());
+            return self.sub(&dividend, &remainder);
+        }
         if a.iter().all(|&l| is_const(l)) || b.iter().all(|&l| is_const(l)) {
             return self.mul(a, b);
-        }
-        if let Some(l) = self.lazy.iter().find(|l| l.op == Op::DivRem && ((l.q == *a && l.b == *b) || (l.q == *b && l.b == *a))) {
-            let (dividend, remainder) = (l.a.clone(), l.r.clone());
-            return self.sub(&dividend, &remainder);
         }
         let key = if a <= b { (a.clone(), b.clone()) } else { (b.clone(), a.clone()) };
         if let Some(&i) = self.products.get(&key) {
@@ -1099,10 +1479,14 @@ impl Blaster {
         let width = a.len();
         let p: Bits = (0..width).map(|_| self.gate(Def::Lazy(i as u32))).collect();
         let facts = self.deferred.is_none();
-        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, facts });
+        let fits = (own(a) + own(b) <= width).then_some(TRUE);
+        self.lazy.push(Lazy { op: Op::Mul, a: a.clone(), b: b.clone(), q: p.clone(), r: Vec::new(), refined: false, facts, fits, undone: None, half: None, shared: false });
+        self.pair_with_its_half(&key, i);
         self.products.insert(key, i);
         if facts {
             self.multiplication_facts(a, b, &p);
+            self.give_size_facts(i);
+            self.give_half(i);
         }
         p
     }
@@ -1153,7 +1537,7 @@ impl Blaster {
             facts.push(-self.xor(chosen, real));
         }
         for f in facts {
-            self.clause(&[f]);
+            self.fact(&[f]);
         }
     }
 
@@ -1171,6 +1555,8 @@ impl Blaster {
     /// and `a` by itself is one with no remainder. Anything else the solver gets wrong of the division builds its
     /// circuit, as ever ([`Blaster::refine_operation`]).
     fn remainder_facts(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
+        self.same_ends(a, b, r);
+        self.by_zero(a, b, q, r);
         let nz = -self.is_zero(b);
         let (sa, sr) = (self.negative(a), self.negative(r));
         let abs_a = self.magnitude(a);
@@ -1192,11 +1578,41 @@ impl Blaster {
         let by_itself = self.or(-same, once);
         for f in [within, signed, smaller, by_itself] {
             let guarded = self.or(-nz, f);
-            self.clause(&[guarded]);
+            self.fact(&[guarded]);
+        }
+    }
+
+    /// What a division by zero gives ([`real_division`]). The JVM throws before anything reads it, but where paths meet, a value may
+    /// come from one that did not divide there, and stand for another that it is the same as at every input that was tried. So
+    /// it has to be the same number to the solver as it is to the trials.
+    fn by_zero(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
+        let (zero, negative) = (self.is_zero(b), self.negative(a));
+        if zero == FALSE {
+            return;
+        }
+        for (i, ((&a, &q), &r)) in a.iter().zip(q).zip(r).enumerate() {
+            self.fact(&[-zero, -r, a]);
+            self.fact(&[-zero, r, -a]);
+            if i == 0 {
+                self.fact(&[-zero, q]);
+            } else {
+                self.fact(&[-zero, q, negative]);
+                self.fact(&[-zero, -q, -negative]);
+            }
+        }
+    }
+
+    /// What is left ends as the dividend does, for as many places as the divisor ends in zeros.
+    fn same_ends(&mut self, a: &Bits, b: &Bits, r: &Bits) {
+        let zeros = b.iter().take_while(|&&l| l == FALSE).count();
+        if zeros > 0 {
+            self.same(&a[..zeros].to_vec(), &r[..zeros].to_vec());
         }
     }
 
     fn division_facts(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
+        self.same_ends(a, b, r);
+        self.by_zero(a, b, q, r);
         let width = a.len();
         let nz = -self.is_zero(b);
         let (sa, sb, sq, sr) = (self.negative(a), self.negative(b), self.negative(q), self.negative(r));
@@ -1241,7 +1657,7 @@ impl Blaster {
         facts.push(self.or(-masking, r_masked));
         for f in facts {
             let guarded = self.or(-nz, f);
-            self.clause(&[guarded]);
+            self.fact(&[guarded]);
         }
     }
 
@@ -1264,7 +1680,8 @@ impl Blaster {
                 Def::Lazy(i) => {
                     let l = &self.lazy[i as usize];
                     if !std::mem::replace(&mut found[i as usize], true) {
-                        stack.extend(l.a.iter().chain(&l.b).map(|x| x.unsigned_abs() as usize));
+                        let shared = if l.shared { &l.q[..] } else { &[] };
+                        stack.extend(l.a.iter().chain(&l.b).chain(shared).map(|x| x.unsigned_abs() as usize));
                     }
                 }
                 Def::Word(i) => stack.extend(self.word_ops[i as usize].operands.iter().flatten().map(|x| x.unsigned_abs() as usize)),
@@ -1365,10 +1782,9 @@ impl Blaster {
     }
 
     /// The first operation left to the solver, among `among`, whose result in the solver's last model is not the
-    /// real operation on the operands' values there (a division by zero is never wrong: the JVM throws before
-    /// the values matter). `None` when the model is a real one of what depends on those operations alone, as a
-    /// model of the circuits alone always is: the first wrong operation decides, since the operands of a later
-    /// one may come from it.
+    /// real operation on the operands' values there. `None` when the model is a real one of what depends on those
+    /// operations alone, as a model of the circuits alone always is: the first wrong operation decides, since the
+    /// operands of a later one may come from it.
     pub fn wrong_operation(&self, among: &[usize]) -> Option<usize> {
         among.iter().copied().find(|&i| {
             let l = &self.lazy[i];
@@ -1376,9 +1792,6 @@ impl Blaster {
                 return false;
             }
             let (a, b) = (self.eval(&l.a), self.eval(&l.b));
-            if l.op == Op::DivRem && b == 0 {
-                return false;
-            }
             let r = if l.r.is_empty() { 0 } else { self.eval(&l.r) };
             real_operation(l.op, l.a.len(), a, b) != (self.eval(&l.q), r)
         })
@@ -1420,8 +1833,7 @@ impl Blaster {
 
     /// The lemma for a pair [`Blaster::inconsistent_pair`] found: equal operands give equal results, for every
     /// value, not only the model's (`swapped`: a product's operands compared crosswise). It holds of the real
-    /// operations, so it rules out no real execution; for a division by zero, whose bits nothing observes since
-    /// the JVM throws first, it only picks equal values for both.
+    /// operations, so it rules out no real execution.
     pub fn add_congruence(&mut self, i: usize, j: usize, swapped: bool) {
         self.encoding(|s| {
             let (x, y) = (&s.lazy[i], &s.lazy[j]);
@@ -1432,7 +1844,7 @@ impl Blaster {
             let eq = s.eq_built(&xq, &yq);
             let er = s.eq_built(&xr, &yr);
             let same_results = s.and(eq, er);
-            s.clause(&[-same_operands, same_results]);
+            s.fact(&[-same_operands, same_results]);
         });
         self.congruences += 1;
     }
@@ -1445,13 +1857,20 @@ impl Blaster {
     fn refine_operation_built(&mut self, i: usize) {
         let (a, b) = (self.lazy[i].a.clone(), self.lazy[i].b.clone());
         let (q, r) = match self.lazy[i].op {
+            // The quotient is another operation's to get right.
+            Op::DivRem if self.lazy[i].shared => {
+                let q = self.lazy[i].q.clone();
+                let back = self.mul_built(&q, &b);
+                let less = self.not_bits(&back);
+                (q, self.add_carry(&a, &less, TRUE).0)
+            }
             Op::DivRem => self.sdivrem(&a, &b),
             Op::Mul => (self.mul(&a, &b), Vec::new()),
         };
         let ties: Vec<(Lit, Lit)> = self.lazy[i].q.iter().zip(&q).chain(self.lazy[i].r.iter().zip(&r)).map(|(&c, &r)| (c, r)).collect();
         for (chosen, real) in ties {
-            self.clause(&[-chosen, real]);
-            self.clause(&[chosen, -real]);
+            self.fact(&[-chosen, real]);
+            self.fact(&[chosen, -real]);
         }
         self.lazy[i].refined = true;
     }
@@ -1479,17 +1898,34 @@ impl Blaster {
 
     fn udivrem_built(&mut self, a: &Bits, b: &Bits) -> (Bits, Bits) {
         let width = a.len();
-        let mut rem = self.constant(0, width);
-        let mut quot = vec![FALSE; width];
+        // What is left at each step is smaller than the divisor and no longer than the bits taken so far. By a constant
+        // a step has 18 of 64 bits for the seconds of a day.
+        let own = match b.iter().rposition(|&l| l != FALSE) {
+            Some(top) if b.iter().all(|&l| is_const(l)) => if b[..top].iter().all(|&l| l == FALSE) { top } else { top + 1 },
+            _ => width,
+        };
+        // Whether the divisor has a bit from each place on.
+        let mut above = vec![FALSE; width + 1];
         for i in (0..width).rev() {
+            above[i] = self.or(b[i], above[i + 1]);
+        }
+        let taken = a.iter().rposition(|&l| l != FALSE).map_or(0, |top| top + 1);
+        let mut rem = Vec::new();
+        // Zero goes into nothing a time, which is every bit set, and no other divisor goes into the leading zeros.
+        let mut quot = vec![-above[0]; width];
+        for i in (0..taken).rev() {
             // rem = (rem << 1) | a[i]
             let mut shifted = vec![a[i]];
-            shifted.extend_from_slice(&rem[..width - 1]);
+            shifted.extend_from_slice(&rem);
+            let less = self.not_bits(&b[..shifted.len()].to_vec());
             // The carry of shifted + !divisor + 1 is the unsigned comparison.
-            let (diff, fits) = self.add_carry(&shifted, &self.not_bits(b), TRUE);
+            let (diff, reaches) = self.add_carry(&shifted, &less, TRUE);
+            let fits = self.and(reaches, -above[shifted.len()]);
             rem = self.ite_bits(fits, &diff, &shifted);
+            rem.truncate(own);
             quot[i] = fits;
         }
+        rem.resize(width, FALSE);
         (quot, rem)
     }
 
@@ -1505,10 +1941,8 @@ impl Blaster {
         }
         let sa = self.negative(a);
         let sb = self.negative(b);
-        let na = self.neg(a);
-        let nb = self.neg(b);
-        let abs_a = self.ite_bits(sa, &na, a);
-        let abs_b = self.ite_bits(sb, &nb, b);
+        let abs_a = self.magnitude(a);
+        let abs_b = self.magnitude(b);
         let (q, r) = self.udivrem(&abs_a, &abs_b);
         let sq = self.xor(sa, sb);
         let nq = self.neg(&q);
@@ -1527,6 +1961,11 @@ impl Blaster {
     fn shift_built(&mut self, a: &Bits, amount: &Bits, left: bool, arith: bool) -> Bits {
         let width = a.len();
         let steps = width.trailing_zeros() as usize; // 5 for 32, 6 for 64
+        if left && !self.words && width <= 64 && amount[..steps].iter().all(|&l| is_const(l)) {
+            let by = (0..steps).filter(|&i| amount[i] == TRUE).map(|i| 1usize << i).sum::<usize>();
+            let zero = self.constant(0, width);
+            return self.sum(a, 1 << by, &zero, 0, |_| (0..width).map(|i| if i < by { FALSE } else { a[i - by] }).collect());
+        }
         if self.words && !amount[..steps].iter().all(|&l| is_const(l)) {
             // The amount masked to the width, at the width.
             let mut masked = amount[..steps].to_vec();
@@ -1583,6 +2022,7 @@ impl Blaster {
     /// timeout).
     pub fn solve_with(&mut self, assumptions: &[Lit]) -> Option<bool> {
         self.solves += 1;
+        self.point = None;
         let assumptions: Vec<Lit> = assumptions.iter().copied().filter(|&l| l != TRUE).collect();
         if assumptions.contains(&FALSE) {
             if let Some(boundary) = &mut self.call_boundary {
@@ -1615,6 +2055,9 @@ impl Blaster {
 
     /// The solver's last model, as the inputs' values.
     pub fn snapshot(&self) -> Model {
+        if let Some(point) = &self.point {
+            return point.borrow().clone();
+        }
         let mut model = Model::default();
         // An input the solver does not hold is free, and false when it is asked for ([`Blaster::holds`]).
         for &v in &self.inputs {
@@ -1629,7 +2072,7 @@ impl Blaster {
     /// The solver's last model with the inputs among `free` given other values, by `seed`, and the inputs it does
     /// not fix drawn by it too ([`Model::salted`]): a model of everything that does not depend on those inputs.
     pub fn snapshot_with(&self, free: &[Bits], seed: u64) -> Model {
-        let mut model = self.snapshot().salted(seed);
+        let mut model = Model { trial: None, ..self.snapshot().salted(seed) };
         let mut state = seed | 1;
         for &l in free.iter().flatten() {
             let v = l.unsigned_abs() as usize;
@@ -1642,6 +2085,37 @@ impl Blaster {
             model.set(v, state & 1 == 1);
         }
         model
+    }
+
+    /// The model with inputs among the bits of words set to values. What it knew of other gates is worked out anew.
+    pub(super) fn moved(&mut self, model: &Model, to: &[(Bits, i64)]) -> Model {
+        let mut inputs: Vec<(usize, bool)> = Vec::new();
+        for (page, values) in model.pages.iter().enumerate().filter_map(|(k, page)| Some((k, page.as_ref()?))) {
+            for word in 0..PAGE_WORDS {
+                let mut known = values[word];
+                while known != 0 {
+                    let bit = known.trailing_zeros() as usize;
+                    known &= known - 1;
+                    let v = (page * PAGE_WORDS + word) * 64 + bit;
+                    if v > 1 && matches!(self.defs[v], Def::Input) {
+                        inputs.push((v, values[PAGE_WORDS + word] >> bit & 1 == 1));
+                    }
+                }
+            }
+        }
+        for (word, value) in to {
+            for (k, &l) in word.iter().enumerate().filter(|(_, &l)| !is_const(l)) {
+                let v = l.unsigned_abs() as usize;
+                if matches!(self.defs[v], Def::Input) {
+                    inputs.push((v, (value >> k.min(63) & 1 == 1) == (l > 0)));
+                }
+            }
+        }
+        let mut moved = Model { salt: model.salt, ..Model::default() };
+        for (v, value) in inputs {
+            moved.set(v, value);
+        }
+        moved
     }
 
     /// Gives the inputs among `to`, in `model`, the values `from` has there, bit by bit: a state's new, free
@@ -1659,10 +2133,24 @@ impl Blaster {
     /// Whether the literal holds in the model, evaluating the gates it depends on that the model has not been
     /// asked about yet (an input the model does not fix is false).
     pub fn holds(&mut self, model: &mut Model, lit: Lit) -> bool {
-        if let Some(b) = model.lit(lit) {
+        if let Some(b) = model.lit(lit).or_else(|| self.at_trial(model.trial?, lit)) {
             return b;
         }
         let started = std::time::Instant::now();
+        self.evaluated += self.evaluate(model, lit);
+        self.evaluating += started.elapsed();
+        model.lit(lit).expect("evaluated")
+    }
+
+    /// A word's signed value in the model.
+    pub(super) fn model_value(&mut self, model: &mut Model, word: &Bits) -> i64 {
+        let raw = word.iter().enumerate().fold(0u64, |raw, (i, &l)| raw | u64::from(self.holds(model, l)) << i);
+        let unused = 64 - word.len();
+        (raw << unused) as i64 >> unused
+    }
+
+    /// Evaluates a literal and what it depends on in a model: how many gates that were.
+    fn evaluate(&self, model: &mut Model, lit: Lit) -> u64 {
         let mut stack = vec![lit.unsigned_abs() as usize];
         let mut done = 0u64;
         while let Some(&v) = stack.last() {
@@ -1738,11 +2226,14 @@ impl Blaster {
                     if ready {
                         let (a, b) = (value_in(model, &l.a).expect("ready"), value_in(model, &l.b).expect("ready"));
                         let (q, r) = real_operation(l.op, l.a.len(), a, b);
-                        for (k, &bit) in l.q.iter().enumerate() {
-                            model.set(bit as usize, (q >> k) & 1 == 1);
-                        }
-                        for (k, &bit) in l.r.iter().enumerate() {
-                            model.set(bit as usize, (r >> k) & 1 == 1);
+                        let own = if l.shared { &[][..] } else { &l.q[..] };
+                        let bits = own.iter().enumerate().map(|(k, &bit)| (bit, q >> k & 1 == 1));
+                        for (bit, set) in bits.chain(l.r.iter().enumerate().map(|(k, &bit)| (bit, r >> k & 1 == 1))) {
+                            // One that the limits of the result made constant has that value on every real operand.
+                            debug_assert!(!is_const(bit) || (bit == TRUE) == set, "{:?} of {a} and {b} is outside its limits", l.op);
+                            if !is_const(bit) {
+                                model.set(bit as usize, set);
+                            }
                         }
                         stack.pop();
                         done += 1;
@@ -1750,9 +2241,7 @@ impl Blaster {
                 }
             }
         }
-        self.evaluating += started.elapsed();
-        self.evaluated += done;
-        model.lit(lit).expect("evaluated")
+        done
     }
 
     /// A literal's value in the last model.
@@ -1760,7 +2249,21 @@ impl Blaster {
         if is_const(lit) {
             return lit == TRUE;
         }
-        self.numbered(lit).and_then(|l| self.solver.value(l)).unwrap_or(false)
+        if let Some(point) = &self.point {
+            let model = &mut point.borrow_mut();
+            self.evaluate(model, lit);
+            return model.lit(lit).expect("evaluated");
+        }
+        match self.numbered(lit) {
+            Some(l) => self.solver.value(l).unwrap_or(false),
+            None if matches!(self.defs[lit.unsigned_abs() as usize], Def::Input) => false,
+            // The solver was not asked about the gate. It is what its inputs make it.
+            None => {
+                let mut model = self.snapshot();
+                self.evaluate(&mut model, lit);
+                model.lit(lit).expect("evaluated")
+            }
+        }
     }
 
     /// A value's bits in the last model, sign-extended.
@@ -1819,6 +2322,31 @@ mod tests {
     #[test]
     fn long_arithmetic_is_the_jvms() {
         long_arithmetic_on(&Blaster::new);
+    }
+
+    /// Four products of two minimum longs add to 2^128. Neither sizing the circuit nor
+    /// computing the sum inside it can discard that carry.
+    // guards: esc-6efc07226d954776a818d923a46a6810
+    #[test]
+    fn a_sum_can_need_more_than_twice_the_width_of_a_long() {
+        let mut b = Blaster::new();
+        let words = [(); 4].map(|_| b.fresh(64));
+        let mut total = b.constant(0, 64);
+        for word in &words {
+            let product = b.mul(word, &b.constant(i64::MIN, 64));
+            total = b.add(&total, &product);
+        }
+        let sum = b.sum_of(&total);
+        let fits = b.sum_fits(&sum, 64);
+        assert!(!b.sums.fits(&sum, 64));
+        let minimum: Vec<_> = words.iter().cloned().map(|word| (word, vec![i64::MIN])).collect();
+        b.trials.push(trials::Trials::of(&minimum, 1, usize::MAX));
+        assert_eq!(b.wrong_note(), None);
+        for (values, expected) in [([i64::MIN; 4], false), ([1, 1, 0, 0], false), ([1, -1, 1, 0], true), ([0; 4], true)] {
+            let at: Vec<_> = words.iter().cloned().zip(values).collect();
+            let mut model = b.moved(&Model::default(), &at);
+            assert_eq!(b.holds(&mut model, fits), expected, "{values:?}");
+        }
     }
 
     /// A blaster over Bitwuzla given terms, if it is installed here.
@@ -1954,7 +2482,7 @@ mod tests {
     }
 
     /// What the engine's solve loop does: lemmas first, then circuits, until the model is real or there is none.
-    fn solve_refined(b: &mut Blaster, assumptions: &[Lit]) -> Option<bool> {
+    pub(super) fn solve_refined(b: &mut Blaster, assumptions: &[Lit]) -> Option<bool> {
         loop {
             match b.solve_with(assumptions) {
                 Some(true) => match (b.inconsistent_pair(&b.every_operation()), b.wrong_operation(&b.every_operation())) {
@@ -2035,10 +2563,130 @@ mod tests {
         assert_eq!((b.eval(&q), b.eval(&r)), (3, 2));
         assert_eq!(b.solve_with(&[x_23, y_7, -r_2]), Some(false), "23 % 7 is 2 once the circuit is there");
         assert_eq!(b.divisions(), (1, 1));
-        // A division by zero is never wrong: the JVM throws before its value matters.
-        let y_zero = b.is_zero(&y);
-        assert_eq!(b.solve_with(&[y_zero]), Some(true));
-        assert_eq!(b.wrong_operation(&b.every_operation()), None);
+    }
+
+    /// A division by zero gives the same numbers to all: the evaluator that trials and models use, that of terms, the solver by the
+    /// facts it has at once or when it first needs them, and the built circuit.
+    #[test]
+    fn a_division_by_zero_gives_one_pair_of_numbers() {
+        for (width, least) in [(32, i64::from(i32::MIN)), (64, i64::MIN)] {
+            for dividend in [least, -5, 0, 7] {
+                for how in ["facts", "facts when needed", "built"] {
+                    let mut b = Blaster::new();
+                    let (x, y) = (b.fresh(width), b.fresh(width));
+                    if how == "facts when needed" {
+                        b.defer();
+                    }
+                    let (q, r) = b.sdivrem_lazy(&x, &y);
+                    if how == "built" {
+                        b.refine_operation(0);
+                    }
+                    let real = real_division(width, dividend, 0);
+                    assert_eq!([WordOp::Div, WordOp::Rem].map(|op| word_value(op, width, &[dividend, 0])), [real.0, real.1]);
+                    let [is, by_zero, quotient, left] = [(&x, dividend), (&y, 0), (&q, real.0), (&r, real.1)].map(|(word, n)| b.eq(word, &b.constant(n, width)));
+                    let both = b.and(quotient, left);
+                    assert_eq!(b.solve_with(&[is, by_zero]), Some(true));
+                    assert_eq!(b.solve_with(&[is, by_zero, -both]), Some(false), "{dividend} by zero in {width} bits, {how}");
+                }
+            }
+        }
+    }
+
+    /// Divided by two constants in either order or by their product at once, a number has one quotient. What the second
+    /// step leaves is the real remainder, whichever division came first, also where facts are given on demand.
+    #[test]
+    fn a_number_divided_in_steps_has_one_quotient() {
+        for (first, then, defer) in [(10, 100, false), (10, 100, true), (4, 25, true), (25, 4, false), (-7, 3, true)] {
+            for at_once_first in [false, true] {
+                let mut b = Blaster::new();
+                let n = b.fresh(32);
+                if defer {
+                    b.defer();
+                }
+                let [first, then, both] = [first, then, first * then].map(|d| (d, b.constant(d, 32)));
+                let early = at_once_first.then(|| b.sdivrem_lazy(&n, &both.1));
+                let (upper, _) = b.sdivrem_lazy(&n, &first.1);
+                let (quotient, left) = b.sdivrem_lazy(&upper, &then.1);
+                let (same, rest) = early.unwrap_or_else(|| b.sdivrem_lazy(&n, &both.1));
+                assert_eq!(b.eq(&same, &quotient), TRUE, "{} and {}", first.0, then.0);
+                for value in [1234, -98_765, 999, i32::MIN.into(), i32::MAX.into()] {
+                    let at = b.eq(&n, &b.constant(value, 32));
+                    let real = [value / both.0, value / first.0 % then.0, value % both.0];
+                    let words = [&quotient, &left, &rest];
+                    let is = words.map(|w| w.clone()).iter().zip(real).map(|(w, v)| b.eq(w, &b.constant(v, 32))).collect::<Vec<_>>();
+                    let all = b.all(&is);
+                    assert_eq!(solve_refined(&mut b, &[at, -all]), Some(false), "{value} by {} and {}", first.0, then.0);
+                    assert_eq!(solve_refined(&mut b, &[at]), Some(true));
+                }
+                // Between two inputs the remainder still is one: never as large as the divisor.
+                let small = b.within(&left, 31 - (then.0 as i32).leading_zeros() as usize + 1);
+                assert_eq!(solve_refined(&mut b, &[-small]), Some(false));
+            }
+        }
+        // A product past the width is no divisor: what is left of the first quotient is all of it.
+        let mut b = Blaster::new();
+        let n = b.fresh(32);
+        let by = b.constant(100_000, 32);
+        let (upper, _) = b.sdivrem_lazy(&n, &by);
+        assert_eq!(b.sdivrem_lazy(&upper, &by), (b.constant(0, 32), upper));
+    }
+
+    /// Every range of six-bit values: the word keeps each value of it, and has no bit more than the range needs.
+    #[test]
+    fn a_word_is_as_wide_as_its_values() {
+        for low in -32i128..32 {
+            for high in low..32 {
+                let mut x: Bits = (2..8).collect();
+                fit(&mut x, low, high);
+                for v in low..=high {
+                    let set = |l: Lit| match l {
+                        TRUE => true,
+                        FALSE => false,
+                        l => v >> (l - 2) & 1 == 1,
+                    };
+                    assert!((0..6).all(|i| set(x[i]) == (v >> i & 1 == 1)), "{v} in {low}..={high}: {x:?}");
+                }
+                let free: std::collections::BTreeSet<Lit> = x.iter().copied().filter(|&l| !is_const(l)).collect();
+                // The bits of the larger end, and the sign where it is open.
+                let most = high.max(-low - 1);
+                let needed = (0..).find(|&n| most < 1 << n).unwrap() + usize::from(low < 0 && high >= 0);
+                assert_eq!(free.len(), needed, "{low}..={high}: {x:?}");
+            }
+        }
+    }
+
+    /// Every dividend by every divisor at a width where all can be tried, the constant divisors by their narrower
+    /// circuit: one check for each, that no dividend makes it differ from the circuit for any divisor.
+    #[test]
+    fn a_divider_as_wide_as_its_constant_divisor_is_the_whole_one() {
+        let width = 7;
+        for d in 0..1i64 << width {
+            let mut b = Blaster::new();
+            let (x, y) = (b.fresh(width), b.fresh(width));
+            let divisor = b.constant(d, width);
+            for signed in [false, true] {
+                let divide = |b: &mut Blaster, by: &Bits| if signed { b.sdivrem(&x, by) } else { b.udivrem(&x, by) };
+                let before = b.variables();
+                let (q, r) = divide(&mut b, &divisor);
+                let narrow = b.variables() - before;
+                let before = b.variables();
+                let (whole_q, whole_r) = divide(&mut b, &y);
+                assert!(narrow < b.variables() - before, "{d}: {narrow} gates");
+                let same = [b.eq(&q, &whole_q), b.eq(&r, &whole_r)];
+                let same = b.all(&same);
+                let at = b.eq(&y, &divisor);
+                assert_eq!(b.solve_with(&[at, -same]), Some(false), "by {d}, signed {signed}");
+            }
+        }
+        // The dividend's own bits decide a division by a constant: one input checked by hand on each side.
+        let mut b = Blaster::new();
+        let x = b.fresh(64);
+        let (q, r) = b.sdivrem(&x, &b.constant(86_400, 64).clone());
+        for (value, quotient, remainder) in [(-86_401, -1, -1), (i64::MIN, -106_751_991_167_300, -55_808), (i64::MAX, 106_751_991_167_300, 55_807)] {
+            let at = b.eq(&x, &b.constant(value, 64).clone());
+            assert_eq!(b.solve_with(&[at]), Some(true));
+            assert_eq!((b.eval(&q), b.eval(&r)), (quotient, remainder));
+        }
     }
 
     #[test]
@@ -2143,7 +2791,6 @@ mod tests {
         assert_eq!(b.multiplications(), (1, 0));
         assert_eq!(real_division(32, i64::from(i32::MIN), -1), (i64::from(i32::MIN), 0));
         assert_eq!(real_division(64, i64::MIN, -1), (i64::MIN, 0));
-        assert_eq!(real_division(64, 5, 0), (-1, 5));
     }
 
     #[test]
@@ -2155,9 +2802,11 @@ mod tests {
         let given = b.clauses;
         // Built and never asked about: the solver is given nothing.
         let unused = b.mul(&early, &x);
-        let late = b.sub(&early, &y);
+        let (either, both) = (b.or_bits(&x, &y), b.and_bits(&x, &y));
+        let sum = b.add(&either, &both);
+        let late = b.sub(&sum, &y);
         assert_eq!(b.clauses, given, "{unused:?}");
-        // Asked about: x + y - y == x, whatever the values, and a value the solver chooses is read back.
+        // Asked about: (x | y) + (x & y) - y == x, whatever the values, and a value the solver chooses is read back.
         let same = b.eq(&late, &x);
         assert_eq!(b.solve_with(&[-same]), Some(false));
         assert!(b.clauses > given);

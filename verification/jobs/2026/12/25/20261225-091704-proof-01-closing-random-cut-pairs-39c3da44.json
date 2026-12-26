@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-091704-proof-01-closing-random-cut-pairs-39c3da44",
+  "title": "Two versions of random methods · Loops cut off after two rounds",
+  "description": "The checker compares 1,200 random methods with a second version that has one small edit. The JVM tries both on every pair of values that the guard allows, so it is known whether they ever differ. It goes round a loop twice, and needs an invariant for any further round. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+  "case": "random-cut-pairs",
+  "batch": {
+    "id": "proof-01-closing",
+    "row": "random-cut-pairs",
+    "work": "39c3da44c0548c09e9b5823b0ec69849846e9e93c5a9e60885eb3bd33544cf3a"
+  },
+  "submitted": {
+    "at": "2026-12-25T09:17:04+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "15m",
+    "timeout": "4h",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --pairs --unwind 2 --profile arrays --profile library --profile objects --profile strings --profile collections --profile inputs --seeds 2101-2102 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/closing/random-cut-pairs"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/closing/random-cut-pairs"
+  ]
+}

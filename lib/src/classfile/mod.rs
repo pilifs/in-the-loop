@@ -725,6 +725,13 @@ impl ClassFile {
         self.methods.iter().find(|m| m.name == name && m.descriptor == descriptor)
     }
 
+    /// Whether HotSpot may put instructions of its own in place of this method's bytecode, or its annotations can't be read.
+    pub fn is_intrinsic(&self, method: &Method) -> bool {
+        method.annotations(&self.pool).map_or(true, |all| {
+            all.iter().any(|a| matches!(a.type_name.rsplit('/').next(), Some("IntrinsicCandidate" | "HotSpotIntrinsicCandidate")))
+        })
+    }
+
     pub fn methods_named<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a Method> + 'a {
         self.methods.iter().filter(move |m| m.name == name)
     }

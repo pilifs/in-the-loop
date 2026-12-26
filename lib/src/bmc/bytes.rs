@@ -26,6 +26,10 @@
 //! - `MessageDigest.isEqual(byte[], byte[])`: true for one array (two nulls included), false for one null, and
 //!   otherwise whether the lengths are the same and every byte is. The JDK reads every byte whatever it finds, to
 //!   take the same time; what it returns is this.
+//! - `Arrays.equals(T[], T[])` and `Arrays.hashCode(T[])` for `T` a primitive type: the same comparison, and
+//!   `31 * h + e` over the hashes `e` of the elements, from 1 (0 for null). An element of `float` or `double`
+//!   counts by its `floatToIntBits`, so that one NaN is another and the two zeros differ. The JDK's methods end in
+//!   loops that HotSpot replaces, over memory it reads a word at a time; their Javadoc says what they return.
 //! - `Arrays.copyOf(T[], int)` for `T` one of `boolean`, `byte`, `char`, `short`, `int` and `long`, and for an
 //!   array of references: `NullPointerException` for null, `NegativeArraySizeException` for a negative length, and
 //!   a new array of the original's class and of that length, with the original's elements up to the shorter of
@@ -39,6 +43,11 @@
 //!   the magnitude's decimal digits with no leading zero, `-2147483648` for the least.
 
 use super::*;
+
+/// An array's element as `Arrays.equals` and `Arrays.hashCode` take it: a floating-point one by its canonical bits.
+fn told_apart(b: &mut Blaster, element: &Type, cell: &Bits) -> Bits {
+    if matches!(element, Type::Float | Type::Double) { super::floating::canonical(b, cell) } else { cell.clone() }
+}
 
 /// The canonical ASCII fragment of the JDK basic decoder. Padding is optional
 /// for a final group of two or three digits. Other inputs keep the JDK call boundary.
@@ -116,7 +125,9 @@ pub fn models_static(owner: &str, name: &str, descriptor: &str) -> bool {
         ("java/lang/String", "valueOf", "(C)Ljava/lang/String;") |
         (INTEGER, "parseInt", "(Ljava/lang/String;)I" | "(Ljava/lang/String;I)I") |
         ("java/lang/Long", "parseLong", "(Ljava/lang/String;)J" | "(Ljava/lang/String;I)J") | ("java/lang/Long", "toString", "(J)Ljava/lang/String;") |
-        (DIGEST, "isEqual", "([B[B)Z") | (ARRAYS, "equals", "([B[B)Z") |
+        (DIGEST, "isEqual", "([B[B)Z") |
+        (ARRAYS, "equals", "([Z[Z)Z" | "([B[B)Z" | "([C[C)Z" | "([S[S)Z" | "([I[I)Z" | "([J[J)Z" | "([F[F)Z" | "([D[D)Z") |
+        (ARRAYS, "hashCode", "([Z)I" | "([B)I" | "([C)I" | "([S)I" | "([I)I" | "([J)I" | "([F)I" | "([D)I") |
         (ARRAYS, "copyOf", "([ZI)[Z" | "([BI)[B" | "([CI)[C" | "([SI)[S" | "([II)[I" | "([JI)[J" | "([Ljava/lang/Object;I)[Ljava/lang/Object;")
     )
 }
@@ -393,8 +404,8 @@ impl Engine<'_> {
         (position, cells)
     }
 
-    /// `Integer.parseInt`, `MessageDigest.isEqual` and `Arrays.copyOf`: see the module's notes. `None` where the
-    /// call stays the JDK's.
+    /// `Integer.parseInt`, `MessageDigest.isEqual`, `Arrays.equals`, `Arrays.hashCode` and `Arrays.copyOf`: see the
+    /// module's notes. `None` where the call stays the JDK's.
     pub(super) fn bytes_static(&mut self, path: &mut Path, owner: &str, name: &str, descriptor: &str, args: &[Val]) -> Option<Step> {
         match (owner, name, args) {
             (INTEGER, "toString", [Val::I(word), rest @ ..]) if self.cp.integer_text_image() => {
@@ -455,20 +466,54 @@ impl Engine<'_> {
                             }
                         }
                         let (x, y) = (path.objects[a].as_array()?, path.objects[b].as_array()?);
-                        if x.element != Type::Byte || y.element != Type::Byte { return None; }
+                        if x.element != y.element || holds_references(&x.element) { return None; }
                         let mut same = vec![self.b.eq(&x.length, &y.length)];
                         // Each backing vector covers every legal index. If lengths are equal,
-                        // only the common capacity can contain an observable byte.
+                        // only the common capacity can contain an observable element.
                         for (i, (left, right)) in x.cells.iter().zip(&y.cells).enumerate() {
                             let here = self.b.constant(i as i64, 32);
                             let inside = self.b.slt(&here, &x.length);
-                            let equal = self.b.eq(left, right);
+                            let (left, right) = (told_apart(&mut self.b, &x.element, left), told_apart(&mut self.b, &x.element, right));
+                            let equal = self.b.eq(&left, &right);
                             same.push(self.b.or(-inside, equal));
                         }
                         self.b.all(&same)
                     }
                 };
                 self.push_truth(path, truth);
+                Some(Ok(None))
+            }
+            (ARRAYS, "hashCode", [Val::R(array)]) => {
+                let Some(array) = *array else {
+                    self.push(path, Val::I(self.b.constant(0, 32)));
+                    self.advance(path);
+                    return Some(Ok(None));
+                };
+                if self.there_before(path, array) {
+                    if let Err(stop) = self.reads(path, || "reads an array that was there before the call (hashCode)".into()) {
+                        return Some(Err(stop));
+                    }
+                }
+                let Array { element, length, cells, .. } = path.objects[array].as_array()?.clone();
+                if holds_references(&element) { return None; }
+                let (mut hash, by) = (self.b.constant(1, 32), self.b.constant(31, 32));
+                for (i, cell) in cells.iter().enumerate() {
+                    let here = self.b.constant(i as i64, 32);
+                    let inside = self.b.slt(&here, &length);
+                    let word = told_apart(&mut self.b, &element, cell);
+                    let of_element = match element {
+                        Type::Boolean => self.b.ite_bits(word[0], &self.b.constant(1231, 32), &self.b.constant(1237, 32)),
+                        Type::Long | Type::Double => self.b.xor_bits(&word[..32].to_vec(), &word[32..].to_vec()),
+                        Type::Float => word,
+                        _ => self.b.extend_cell(&element, &word),
+                    };
+                    // The product as `imul` has it, so that a loop written out gives the same word.
+                    let times = self.b.mul_lazy(&hash, &by);
+                    let next = self.b.add(&times, &of_element);
+                    hash = self.b.ite_bits(inside, &next, &hash);
+                }
+                self.push(path, Val::I(hash));
+                self.advance(path);
                 Some(Ok(None))
             }
             (ARRAYS, "copyOf", [Val::R(original), Val::I(length)]) => {

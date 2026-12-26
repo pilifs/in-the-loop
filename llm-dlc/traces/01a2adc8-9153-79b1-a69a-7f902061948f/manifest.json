@@ -1,0 +1,165 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2adc8-9153-79b1-a69a-7f902061948f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/proof-01-arithmetic.md`. You are reviewing the unlanded commits `fa694bb5b603..d7b0da80f560` produced by `proof-01-arithmetic` in this",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T15:18:52.990Z",
+  "ended": "2026-12-25T15:49:30.464Z",
+  "duration_seconds": 1837,
+  "stats": {
+    "turns": 1,
+    "api_calls": 195,
+    "tool_calls": 364,
+    "tool_errors": 12,
+    "compactions": 0,
+    "peak_context_tokens": 520332,
+    "usage": {
+      "input_tokens": 512651,
+      "output_tokens": 50874,
+      "cache_read_input_tokens": 67677935,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 195,
+    "Bash": 158,
+    "apply_patch": 11
+  },
+  "files_touched": [
+    "lib/src/bmc/bits.rs",
+    "lib/src/bmc/bits/cycles.rs",
+    "lib/src/bmc/bits/remainders.rs",
+    "lib/src/bmc/bits/trials.rs",
+    "lib/src/bmc/one_by_one.rs",
+    "lib/src/bmc/sums.rs",
+    "lib/tools/test_random_arithmetic.py",
+    "verification/experiments/proof-01-arithmetic/measure.py",
+    "verification/experiments/proof-01-arithmetic/test_measure.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T15:18:52.990Z",
+      "ended": "2026-12-25T15:49:30.464Z",
+      "turns": 1,
+      "api_calls": 195,
+      "usage": {
+        "input_tokens": 512651,
+        "output_tokens": 50874,
+        "cache_read_input_tokens": 67677935,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 520332
+    }
+  ],
+  "log": {
+    "sha256": "2242ff65273db8043d0325df258b5b39e5bbffcddc0cd345860bb257ffeee254",
+    "bytes": 4009007,
+    "lines": 1529,
+    "gzip_bytes": null,
+    "cutId": "9f4058c55231cf1477d35f333e17145d9d6c56614ddafc88b36e8a98a91b9d12",
+    "generation": 1,
+    "stream": "01a2adc8-9153-79b1-a69a-7f902061948f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nkzkmnowtynutouqrqzzkmkpmplloqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop counting input combinations past the search limits",
+      "body": "Counting 175 boolean arguments could overflow twice, leaving an empty list of inputs in a wrapping build. Saturate the list budget and return as soon as the partition budget is exceeded. The new harness reproduced both panics in turn and now finds the failure at zero. All 12 listing and partition tests, the changed tests, 70 replays and the tier lint passed.",
+      "log_sha256": "e23c55ce22755c25ee4812228198941b9febeccfda4a59034b0928369c39e635"
+    },
+    {
+      "change_id": "zwxvvurrksvnuxlllpqspnltvyuptqzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the input domain when arithmetic bounds overflow",
+      "body": "A cycle offset scaled by its units could exclude zero, and a sum of four products of minimum longs needs more than 128 bits. Fall back to cycles without offsets when the representation cannot fit, allow enough carry bits for the sum, and reject an oversized common multiple before constructing its residue. Keep cycle lengths positive for negative divisors. The missing input and both panics reproduced before the fix. All 32 focused tests, the changed suite, 70 replays and the inventory lint passed.",
+      "log_sha256": "4246535a8d35904a1aa98ffd6d7d1031cb52264c8ee963594a66063d8243488c"
+    },
+    {
+      "change_id": "vnvksnxwpyovovklssnuvnqrxnkvwnmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match Jackson replay to its claim and report the full batch",
+      "body": "Check the guard and postcondition of each divBy1000 witness, including the exact value at minus one and truncation at the minimum int. Four regression cases failed before the correction. Regrading 369 decisions from the checked, checked-steps and months jobs with their saved JVM answers changed none. Refresh the arithmetic report from those jobs, distinguish the earlier G01 launch failure, and state the range and queue limits in the guide. Exercise the random comparison through its CLI so the two JVM tests are recorded at tool tier. The focused tests, changed tests, 70 replays, tier lint and guide checks passed.",
+      "log_sha256": "2c6b17e8a4a7ebfc07b07c8973f8434bf7531e36c3a3eecd267ab69780f7f491"
+    },
+    {
+      "change_id": "vpksklpyztpmxzzqzolqsxvmxrtvkqqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Jackson replay test in the script inventory",
+      "body": "The slow run found that the new arithmetic test was missing from the generated inventory. Its pending-script check also met a writer version newer than this workspace. Regenerate the two inventory files so the measurement names its regression test. All nine inventory tests, the changed tests, 70 replays and the guide checks passed.",
+      "log_sha256": "884cd1ad4fb09ee5ce027f50d94548f46b5f747c785c3ee533c0d998e935cb1a"
+    },
+    {
+      "change_id": "yomurzpsztutmpzuvvlorllzwlrppttt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the arithmetic review and remaining evidence limits",
+      "body": "Attach the review notes to the durable brief without changing the authored text, settings or definition digest. The slow run passed 178 of 180 targets. All nine script inventory tests passed after regeneration. The disk-full fixture and three landing history differences reproduced their expected answers with the integration line’s existing updates. All 70 saved replays agreed, and the brief checks passed.",
+      "log_sha256": "2242ff65273db8043d0325df258b5b39e5bbffcddc0cd345860bb257ffeee254"
+    }
+  ],
+  "logs": {
+    "e23c55ce22755c25ee4812228198941b9febeccfda4a59034b0928369c39e635": {
+      "url": null,
+      "bytes": 2297687,
+      "lines": 481,
+      "gzip_bytes": null,
+      "cutId": "0269da23bc73b438c4b6d48c714949d346520f2cea8e4291f5af3c9cfb930743",
+      "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
+      "generation": 1
+    },
+    "4246535a8d35904a1aa98ffd6d7d1031cb52264c8ee963594a66063d8243488c": {
+      "url": null,
+      "bytes": 3196715,
+      "lines": 981,
+      "gzip_bytes": null,
+      "cutId": "114d082ddfe11d0438b16c0a2753d27e39886672fd052c324f31dd4f3917d867",
+      "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
+      "generation": 1
+    },
+    "2c6b17e8a4a7ebfc07b07c8973f8434bf7531e36c3a3eecd267ab69780f7f491": {
+      "url": null,
+      "bytes": 3306606,
+      "lines": 1075,
+      "gzip_bytes": null,
+      "cutId": "932c3a33852bae5ae928c8345cad74e8e40cc432ef90cd0f445f2f401b1ad696",
+      "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
+      "generation": 1
+    },
+    "884cd1ad4fb09ee5ce027f50d94548f46b5f747c785c3ee533c0d998e935cb1a": {
+      "url": null,
+      "bytes": 3958696,
+      "lines": 1470,
+      "gzip_bytes": null,
+      "cutId": "6f16cfdaba3559f6cf67c6354d35dc4da80f9163839bc55549d9c63912ab6b74",
+      "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
+      "generation": 1
+    },
+    "2242ff65273db8043d0325df258b5b39e5bbffcddc0cd345860bb257ffeee254": {
+      "url": null,
+      "bytes": 4009007,
+      "lines": 1529,
+      "gzip_bytes": null,
+      "cutId": "9f4058c55231cf1477d35f333e17145d9d6c56614ddafc88b36e8a98a91b9d12",
+      "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-2"
+}

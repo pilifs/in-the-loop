@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-091704-proof-01-closing-a6-search-12a7ce6f",
+  "title": "A6 search · A NaN search without committing to a payload",
+  "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-final, and those of registration.divisors.json, registration.leaps.json and registration.periods.json for the first time in a job. The checker is the one of this commit. It corrects a rule that noted what one path knows of a division for every path, which no registered row had reached. It takes a loop that finds a common divisor by subtracting and halving at once, asks about a few choices of an input one after the other, follows String.format where nothing can make it throw, ties what one number leaves by several others, and starts again with an input as cycles where the solver has no answer soon. A3.6 on the parent is expected to be proved. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A6",
+  "batch": {
+    "id": "proof-01-closing",
+    "row": "A6-search",
+    "work": "12a7ce6fd9d068f10c1d5139d73b761b3c180903c553128d98769823cc509267"
+  },
+  "submitted": {
+    "at": "2026-12-25T09:17:04+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "1m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A6 closing --part search --only A6.1,A6.exact,A6.floats,A6.control,A6.n-first --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/closing/A6-search"
+  ]
+}

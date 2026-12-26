@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-091704-proof-01-closing-a5-leaps-39eb86d7",
+  "title": "A5 leaps · Leap years, lengths of years and day counts of other calendars",
+  "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-final, and those of registration.divisors.json, registration.leaps.json and registration.periods.json for the first time in a job. The checker is the one of this commit. It corrects a rule that noted what one path knows of a division for every path, which no registered row had reached. It takes a loop that finds a common divisor by subtracting and halving at once, asks about a few choices of an input one after the other, follows String.format where nothing can make it throw, ties what one number leaves by several others, and starts again with an input as cycles where the solver has no answer soon. A3.6 on the parent is expected to be proved. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A5",
+  "batch": {
+    "id": "proof-01-closing",
+    "row": "A5-leaps",
+    "work": "39eb86d7b213214c50eb4d193c608573fe9088f8806f2887883258c5a7b485cc"
+  },
+  "submitted": {
+    "at": "2026-12-25T09:17:04+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 closing --part leaps --only A5.8,A5.9,A5.10,A5.11,A5.12,A5.13,A5.14,A5.15,A5.16,A5.17,A5.n-two-hundred,A5.n-rare,A5.n-next --registration verification/experiments/proof-01-arithmetic/registration.leaps.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/closing/A5-leaps"
+  ]
+}

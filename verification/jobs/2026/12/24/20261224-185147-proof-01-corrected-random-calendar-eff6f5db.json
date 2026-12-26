@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-185147-proof-01-corrected-random-calendar-eff6f5db",
+  "title": "Random methods · Numbers taken apart as a calendar does",
+  "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+  "case": "random-calendar",
+  "batch": {
+    "id": "proof-01-corrected",
+    "row": "random-calendar",
+    "work": "eff6f5db7e7eb17c6d3dc276b4d7fdcd71aedb2af852f6278ae50ea54321d22a"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T18:51:47+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "15m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile calendar --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar"
+  ],
+  "supersedes": "20261224-185147-proof-01-corrected-random-calendar-db7ae825"
+}

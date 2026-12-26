@@ -423,6 +423,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-23T22:32:36Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
 | 2026-12-24T02:35:17Z | 1 → 1 | setup-handoff | proof-01-arithmetic-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-01-arithmetic-setup.md |
+| 2026-12-25T15:49:09Z | 1 → 1 | review-notes | proof-01-arithmetic-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-01-arithmetic-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -441,6 +442,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/proof-01-arithmetic-setup.md",
       "setupRun": "proof-01-arithmetic-setup"
+    },
+    {
+      "at": "2026-12-25T15:49:09Z",
+      "causalOrder": [
+        "2026-12-25T15:49:09Z",
+        "review-notes-proof-01-arithmetic-review-121c1e73d9c7"
+      ],
+      "eventId": "review-notes-proof-01-arithmetic-review-121c1e73d9c7",
+      "kind": "review-notes",
+      "reviewRun": "proof-01-arithmetic-review",
+      "sha256": "121c1e73d9c780fca231d8988fa3c838f83f1333f203e94fc9a310cb5b4a1215",
+      "text": "## Review & Fixer Notes\n\n### Fixes applied\n\n- `9249656e4acf` bounds both counts of input combinations. A test with 175 booleans and an int reproduced both overflows and now finds the failure at zero. All 12 focused tests passed.\n- `2188423a4897` keeps zero and both long endpoints reachable when scaled offsets or cycle counts would wrap. It also sizes the sum of four minimum-long products correctly and declines a common multiple too large to represent. All 32 focused tests passed.\n- `3b16e495dc11` checks Jackson witnesses against each registered guard and postcondition, including the fixed answer at −1. It puts the two Java-launching comparison tests at tool tier, corrects the arithmetic guide and refreshes the report. Four regression cases failed before the fix. Regrading 369 decisions with saved JVM observations changed none. The focused tests, changed suites, tier lint and guide checks passed.\n- `60d0faa680c7` regenerated `verification/scripts.json` and `verification/scripts.md` for the new replay test. All nine tests in `jobs/test_script_inventory.py` and the changed checks passed afterwards.\n\n### Verification\n\n`python3 lib/tools/test_costs.py run --changed --from fa694bb5b603 --slow` ran once at `3b16e495dc11`. It passed 178 of 180 targets, including all 70 Rust binaries. The inventory failure is fixed above. The other failure was `factory/test_dark_run.py` at `test_after_a_full_disk_it_goes_on_from_its_place`. This checkout's old fixture returned `0 0`. The integration line already fills the journal's reserved space in `7ec0cfe20547`, and that test passed there. The arithmetic series changes neither the fixture nor the runner.\n\n`python3 lib/tools/replay.py review --from fa694bb5b603` reported agreement on all 70 saved cases across eight components, with no changed acceptances or removed tests. The historical reasons concern prior landing, manifest, setup and client decisions. Three additional landing records differed here. The integration rules in `factory/rules/landings.py` reproduced all three, including the candidate page for judgments (`f15877fe0f24`) and the handling of release results (`f0521ac0fa8f`, `2ea0a1d131a0`). No replay expectation changed.\n\n### Notes / follow-ups\n\n- The 192 comparisons and 30,400 random methods in `llm-dlc/loops/proof-01-arithmetic-results.md` measured `9d4a8829ef00`, before the review fixes. All 192 answers agreed with step checks enabled. Use a new checker fingerprint for any repeat, especially the cycle and division rows.\n- `verification/experiments/proof-01-arithmetic/cases/A7/Study.java` catches the exception family for negative exponents. Exact class equality on that domain would need a separate check. The point in `registration.overloads.json` does not close the earlier full-domain G01 direct-JAR tasks in `examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/target.json`.\n- In `verification/experiments/proof-01-arithmetic/measure.py`, the JVM tables compare mismatch totals with predictions. A future exhaustive table should also enforce its registered call count. All four A3 counts in job `20261224-170400-proof-01-fractions-a3-every-46a3efa6` were 4,294,967,296.\n- The cost comparison in `llm-dlc/loops/proof-01-arithmetic-results.md` uses a 60 s baseline probe and 120 s jobs for A2.no-advantage-2 and A5.no-advantage. A matched baseline job would be needed to compare those timeouts directly."
     }
   ],
   "appliedEvents": {
@@ -538,6 +551,14 @@ Not yet executed.
       ],
       "kind": "run-recorded"
     },
+    "review-notes-proof-01-arithmetic-review-121c1e73d9c7": {
+      "at": "2026-12-25T15:49:09Z",
+      "causalOrder": [
+        "2026-12-25T15:49:09Z",
+        "review-notes-proof-01-arithmetic-review-121c1e73d9c7"
+      ],
+      "kind": "annotation"
+    },
     "setup-ann-6081043933910278": {
       "at": "2026-12-24T02:35:17Z",
       "causalOrder": [
@@ -585,6 +606,26 @@ Not yet executed.
       "priorDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "priorRevision": 1,
       "reason": "Attached setup record annotation from llm-dlc/loops/proof-01-arithmetic-setup.md"
+    },
+    {
+      "actor": "proof-01-arithmetic-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-25T15:49:09Z",
+      "causalOrder": [
+        "2026-12-25T15:49:09Z",
+        "review-notes-proof-01-arithmetic-review-121c1e73d9c7"
+      ],
+      "changes": [],
+      "eventId": "review-notes-proof-01-arithmetic-review-121c1e73d9c7",
+      "eventRef": "proof-01-arithmetic-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "newRevision": 1,
+      "priorDefinitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "priorRevision": 1,
+      "reason": "Recorded pre-landing review & fixer notes from proof-01-arithmetic-review"
     }
   ],
   "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",

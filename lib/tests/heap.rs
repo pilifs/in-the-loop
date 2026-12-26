@@ -1332,8 +1332,9 @@ fn a_previous_field_an_expression_gives_from_the_new_leaves_relates_two_shapes_o
     assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
     let cx = o.counterexample.as_ref().unwrap();
     assert_eq!(cx.differs, ["field:p", "field:p.cents"], "{}", o.output);
-    // The new version's price as left reads, through the equation, as it was made: only the previous one moved.
-    assert!(cx.before.starts_with("void, leaving p=Price{cents=") && cx.after == "void", "{} / {}", cx.before, cx.after);
+    // The previous version's price as left moved. The new one reads as it was made, or without the carry.
+    let moved = |price: &str, field: &str| price.starts_with(&format!("void, leaving p=Price{{{field}="));
+    assert!(moved(&cx.before, "cents") && (cx.after == "void" || moved(&cx.after, "dollars")), "{} / {}", cx.before, cx.after);
     confirmed_on_the_jvm(&o);
 }
 

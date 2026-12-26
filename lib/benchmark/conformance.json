@@ -1379,6 +1379,58 @@
       "workload": "semantics"
     },
     {
+      "assert": "result == (n > 0 ? 7 : 6)",
+      "assume": null,
+      "basis": "no call the corpus lists refutes it on the JVM, and the corpus states it",
+      "expected": "verified",
+      "group": 1,
+      "id": "conformance/flags/1",
+      "kind": "property",
+      "nativeStrict": "verified",
+      "target": "conformance.Conformance#flags",
+      "throws": [],
+      "workload": "semantics"
+    },
+    {
+      "assert": "result != 7",
+      "assume": null,
+      "basis": "a call the corpus lists refutes it on the JVM",
+      "expected": "violation",
+      "group": 1,
+      "id": "conformance/flags/2",
+      "kind": "property",
+      "nativeStrict": "violation",
+      "target": "conformance.Conformance#flags",
+      "throws": [],
+      "workload": "semantics"
+    },
+    {
+      "assert": "result < 200",
+      "assume": "n >= 0 && n <= 3000",
+      "basis": "no call the corpus lists refutes it on the JVM, and the corpus states it",
+      "expected": "verified",
+      "group": 1,
+      "id": "conformance/afterLoop/1",
+      "kind": "property",
+      "nativeStrict": "unverifiable",
+      "target": "conformance.Conformance#afterLoop",
+      "throws": [],
+      "workload": "semantics"
+    },
+    {
+      "assert": "result != 136",
+      "assume": null,
+      "basis": "a call the corpus lists refutes it on the JVM",
+      "expected": "violation",
+      "group": 1,
+      "id": "conformance/afterLoop/2",
+      "kind": "property",
+      "nativeStrict": "violation",
+      "target": "conformance.Conformance#afterLoop",
+      "throws": [],
+      "workload": "semantics"
+    },
+    {
       "assert": "result >= 0",
       "assume": null,
       "basis": "no call the corpus lists refutes it on the JVM, and the corpus states it",

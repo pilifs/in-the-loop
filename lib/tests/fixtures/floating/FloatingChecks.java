@@ -43,6 +43,41 @@ public class FloatingChecks {
         return Float.floatToRawIntBits(Float.intBitsToFloat(n));
     }
 
+    /** A NaN from each operation that gives one. Comparisons and the canonical bits say nothing of its encoding. */
+    public static boolean nanResults(int n) {
+        double zero = n / 100, inf = Double.POSITIVE_INFINITY, q = Double.longBitsToDouble(0x7ff8000000000000L | n);
+        double x = switch (n) {
+            case 0 -> inf - (inf + zero);
+            case 1 -> zero / zero;
+            case 2 -> zero * inf;
+            case 3 -> 5.0 % zero;
+            case 4 -> Math.sqrt(zero - 1.0);
+            case 5 -> -q;
+            case 6 -> Math.abs(q);
+            case 7 -> (float) q;
+            default -> Math.floor(q);
+        };
+        return x != x && !(x <= 0.0) && !(x >= 0.0) && Double.doubleToLongBits(x) == 0x7ff8000000000000L;
+    }
+
+    /** Every quiet NaN keeps the comparisons false through a sum and a difference. */
+    public static boolean nanPayload(long payload) {
+        double x = Double.longBitsToDouble(payload | 0x7ff8000000000000L), low = x - 0.5, high = 0.5 + x;
+        return !(1.0 >= low) && !(1.0 <= high) && Double.isNaN(low) && high != high;
+    }
+
+    /** The encoding decides these two, so some JVM may answer yes and another no. */
+    public static boolean nanSign(int n) { return Double.doubleToRawLongBits(0.0 / n) < 0L; }
+    public static boolean nanKept(long payload) {
+        double x = Double.longBitsToDouble(payload | 0x7ff8000000000000L);
+        return Double.doubleToRawLongBits(x + 0.0) == Double.doubleToRawLongBits(x);
+    }
+
+    /** False for every encoding: the exponent of a NaN is all ones. */
+    public static boolean nanFinite(int n) {
+        return (Double.doubleToRawLongBits(0.0 / n) & 0x7ff0000000000000L) != 0x7ff0000000000000L;
+    }
+
     public static int bucket(int n) {
         return (int) (1.2 * Integer.highestOneBit(n));
     }

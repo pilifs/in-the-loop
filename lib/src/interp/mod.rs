@@ -19,7 +19,7 @@ pub mod natives;
 pub mod render;
 pub mod value;
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
 use crate::classfile::{flags, ArithOp, ArrayKind, ClassFile, Cond, ExceptionHandler, Insn, Kind, Method, Narrow, Type};
@@ -96,7 +96,9 @@ pub struct Machine<'a> {
     /// fields already. Only a fresh machine can run another case from a known state.
     incomplete_initializer: Option<Fault>,
     interned: HashMap<Vec<u16>, Ref>,
-    trimmed: HashSet<Ref>,
+    /// The Strings of which it depends on the JDK whether they are the String they were made from, the literal `""` or a new
+    /// one, with what to say where `==` would tell.
+    unplaced: HashMap<Ref, &'static str>,
     class_objects: HashMap<Type, Ref>,
     boxes: HashMap<(String, i64), Ref>,
     codes: HashMap<(String, String, String), Rc<Code>>,
@@ -138,7 +140,7 @@ impl<'a> Machine<'a> {
             init: HashMap::new(),
             incomplete_initializer: None,
             interned: HashMap::new(),
-            trimmed: HashSet::new(),
+            unplaced: HashMap::new(),
             class_objects: HashMap::new(),
             boxes: HashMap::new(),
             codes: HashMap::new(),
@@ -243,6 +245,12 @@ impl<'a> Machine<'a> {
         Value::Ref(r)
     }
 
+    /// A String that was made just now, where the JDK may give back another object with the same contents ([`Machine::unplaced`]).
+    fn of_unknown_identity(&mut self, made: Ref, why: &'static str) -> Value {
+        self.unplaced.insert(made, why);
+        Value::Ref(made)
+    }
+
     /// The `Class` object for a type.
     pub fn class_object(&mut self, t: &Type) -> Value {
         if let Some(&r) = self.class_objects.get(t) {
@@ -328,7 +336,7 @@ impl<'a> Machine<'a> {
             }
             None => {}
         }
-        let Some(cf) = self.cp.bytecode(class).map_err(|e| Fault::Unsupported(e.to_string()))? else {
+        let Some(cf) = self.cp.interpreted(class).map_err(|e| Fault::Unsupported(e.to_string()))? else {
             self.init.insert(class.to_string(), InitState::Done); // JDK classes without a model have no state here
             return Ok(());
         };
@@ -399,7 +407,7 @@ impl<'a> Machine<'a> {
     /// The class that declares the static field `class.name` as the JVM resolves it (JVMS §5.4.3.2): `class`, else
     /// its superinterfaces, else its superclass; `None` for a JDK class without a model.
     fn static_declarer(&self, class: &str, name: &str) -> Option<String> {
-        let cf = self.cp.bytecode(class).ok()??;
+        let cf = self.cp.interpreted(class).ok()??;
         if cf.fields.iter().any(|f| f.is_static() && f.name == name) {
             return Some(class.to_string());
         }
@@ -550,7 +558,7 @@ impl<'a> Machine<'a> {
         let mut base = Base::Object;
         let mut current = Some(class.to_string());
         while let Some(c) = current {
-            let mut layout = self.cp.bytecode(&c).map_err(|e| Fault::Unsupported(e.to_string()))?;
+            let mut layout = self.cp.interpreted(&c).map_err(|e| Fault::Unsupported(e.to_string()))?;
             if layout.is_none() && (ClassPath::big_number(class)
                 || matches!(class, crate::models::CONCURRENT_MAP | "java/util/Properties" | "java/util/ArrayDeque" | "java/util/ArrayDeque$DeqIterator")
                 || (!self.cp.runs_model("java/util/ArrayList")
@@ -705,10 +713,10 @@ impl<'a> Machine<'a> {
             self.statics.entry(owner).or_default().insert(KEY.into(), copy);
             return Ok(Some(copy));
         }
-        if self.cp.bytecode(class).map_err(|e| Fault::Unsupported(e.to_string()))?.is_none() {
+        if self.cp.interpreted(class).map_err(|e| Fault::Unsupported(e.to_string()))?.is_none() {
             return Err(Fault::Unsupported(format!("class not found: {class}")));
         }
-        let (owner, method) = self.cp.bytecode_method(class, name, descriptor).ok_or_else(|| Fault::Unsupported(format!("method not found: {class}.{name}{descriptor}")))?;
+        let (owner, method) = self.cp.interpreted_method(class, name, descriptor).ok_or_else(|| Fault::Unsupported(format!("method not found: {class}.{name}{descriptor}")))?;
         self.invoke(&owner, &method, args)
     }
 
@@ -760,7 +768,22 @@ impl<'a> Machine<'a> {
                 return self.invoke(&class, &method, args);
             }
         }
-        natives::invoke_static_jdk(self, owner, name, descriptor, args)
+        if !crate::bmc::gaps::over_numbers(descriptor) {
+            return natives::invoke_static_jdk(self, owner, name, descriptor, args);
+        }
+        // A function of numbers no native stands in for runs from the image, as the engine runs it. With a
+        // floating-point one the image comes first: a function of Rust's own (`cbrt`) differs in the last bit.
+        let image = |m: &Machine| m.cp.numeric_image_method(owner, name, descriptor).filter(|(_, method)| method.is_static());
+        if descriptor.contains(['F', 'D']) {
+            if let Some((class, method)) = image(self) { return self.invoke(&class, &method, args); }
+        }
+        match natives::invoke_static_jdk(self, owner, name, descriptor, args.clone()) {
+            Err(Fault::Unsupported(why)) => match image(self) {
+                Some((class, method)) => self.invoke(&class, &method, args),
+                None => Err(Fault::Unsupported(why)),
+            },
+            answered => answered,
+        }
     }
 
     /// The method of a model that has code for `owner.name(descriptor)`, if the tool models the owner.
@@ -772,7 +795,7 @@ impl<'a> Machine<'a> {
     /// Constructs an instance of an application class: `new` followed by `<init>`.
     pub fn construct(&mut self, class: &str, descriptor: &str, args: Vec<Value>) -> Exec<Value> {
         let object = self.new_instance(class)?;
-        let cf = self.cp.bytecode(class).ok().flatten().ok_or_else(|| Fault::Unsupported(format!("class not found: {class}")))?;
+        let cf = self.cp.interpreted(class).ok().flatten().ok_or_else(|| Fault::Unsupported(format!("class not found: {class}")))?;
         let init = cf.method("<init>", descriptor).ok_or_else(|| Fault::Unsupported(format!("no constructor {class}.<init>{descriptor}")))?.clone();
         let mut full = vec![object];
         full.extend(args);
@@ -798,7 +821,7 @@ impl<'a> Machine<'a> {
         match self.heap.get(r) {
             Object::Instance { .. } => {
                 // The most specific application (or model) implementation, else the JDK method it inherits.
-                if let Some((cf, m)) = self.cp.bytecode_method(&class, name, descriptor) {
+                if let Some((cf, m)) = self.cp.interpreted_method(&class, name, descriptor) {
                     if m.code.is_some() {
                         let mut full = vec![receiver];
                         full.extend(args);
@@ -808,7 +831,7 @@ impl<'a> Machine<'a> {
                         return Err(Fault::Unsupported(format!("{}.{name} is native", cf.name.replace('/', "."))));
                     }
                 }
-                if let Some((cf, method)) = self.cp.image_default_method(&class, name, descriptor) {
+                if let Some((cf, method)) = self.cp.image_default_method(&class, name, descriptor).or_else(|| self.cp.collection_default(&class, name, descriptor)) {
                     let mut full = vec![receiver];
                     full.extend(args);
                     return self.invoke(&cf, &method, full);
@@ -1110,10 +1133,10 @@ impl<'a> Machine<'a> {
                 let same = match (a, b) {
                     (Value::Null, Value::Null) => true,
                     (Value::Ref(x), Value::Ref(y)) => {
-                        if x != y && (self.trimmed.contains(&x) || self.trimmed.contains(&y)) {
+                        if let Some(why) = self.unplaced.get(&x).or(self.unplaced.get(&y)).filter(|_| x != y) {
                             if matches!((self.heap.get(x), self.heap.get(y)),
                                 (Object::Native(Native::String(a)), Object::Native(Native::String(b))) if a == b) {
-                                return Err(Fault::Unsupported(crate::bmc::strings::TRIM_IDENTITY.into()));
+                                return Err(Fault::Unsupported((*why).into()));
                             }
                         }
                         x == y
@@ -1251,7 +1274,7 @@ impl<'a> Machine<'a> {
                 } else if member.owner == "java/lang/Class" && member.name == "forName"
                     && member.descriptor == "(Ljava/lang/String;)Ljava/lang/Class;" && self.cp.is_application(&class.name) {
                     natives::class_for_name(self, &class.name, args[0])?
-                } else if self.cp.is_application(&member.owner) || self.cp.state_image_class(&member.owner).is_some() || self.cp.map_image_class(&member.owner).is_some() {
+                } else if self.cp.is_application(&member.owner) || self.cp.state_image_class(&member.owner).is_some() || self.cp.collection_code(&member.owner).is_some() || self.cp.map_image_class(&member.owner).is_some() {
                     self.call_static(&member.owner, &member.name, &member.descriptor, args)?
                 } else {
                     self.call_static_jdk(&member.owner, &member.name, &member.descriptor, args)?
@@ -1267,7 +1290,7 @@ impl<'a> Machine<'a> {
             }
             Insn::New(index) => {
                 let name = pool.class_name(*index).map_err(|e| Fault::Unsupported(e.to_string()))?.to_string();
-                let v = if self.cp.has_bytecode(&name) { self.new_instance(&name)? } else { natives::new_jdk_object(self, &name)? };
+                let v = if matches!(self.cp.interpreted(&name), Ok(Some(_))) { self.new_instance(&name)? } else { natives::new_jdk_object(self, &name)? };
                 stack.push(v);
             }
             Insn::NewArray(kind) => {
@@ -1278,6 +1301,7 @@ impl<'a> Machine<'a> {
                     ArrayKind::Float => Type::Float,
                     ArrayKind::Double => Type::Double,
                     ArrayKind::Byte => Type::Byte,
+                    ArrayKind::Boolean => Type::Boolean,
                     ArrayKind::Char => Type::Char,
                     ArrayKind::Short => Type::Short,
                     ArrayKind::Ref => Type::object("java/lang/Object"),
@@ -1422,8 +1446,8 @@ impl<'a> Machine<'a> {
                 }
             }
         }
-        if let Ok(Some(_)) = self.cp.bytecode(owner) {
-            if let Some((cf, m)) = self.cp.bytecode_method(owner, name, descriptor) {
+        if let Ok(Some(_)) = self.cp.interpreted(owner) {
+            if let Some((cf, m)) = self.cp.interpreted_method(owner, name, descriptor) {
                 if m.code.is_some() {
                     let mut full = vec![receiver];
                     full.extend(args);

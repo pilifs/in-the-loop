@@ -95,17 +95,17 @@ impl Engine<'_> {
         let image_caller = path.frames.last().is_some_and(|f| self.cp.is_map_image(&f.class));
         let new_map = constructor && class == MAP && owner == MAP
             && (descriptor == "()V" || (descriptor == "(I)V" && (image_caller ||
-                (self.gap_mode == GapMode::Strict && self.previous.is_none() && self.contracts.is_empty()
+                (self.gap_mode == GapMode::Strict && self.contracts.is_empty()
                     && !path.objects[o].given && !path.objects[o].assumed && !path.objects[o].unknown
                     && matches!(args, [Val::I(n)] if self.b.constant_value(n).is_some())))));
         let new_linked_map = constructor && class == "java/util/LinkedHashMap" && owner == class
             && ((image_caller && descriptor == "(IF)V" && path.frames.last()?.class.name == "java/util/HashSet")
-                || (descriptor == "()V" && self.gap_mode == GapMode::Strict && self.previous.is_none()
+                || (descriptor == "()V" && self.gap_mode == GapMode::Strict
                     && self.contracts.is_empty() && self.cp.linked_map_image()));
         // A fieldless direct subclass uses the same JDK map layout. Its virtual overrides
         // still dispatch on the original application class, including removeEldestEntry.
         let linked_subclass = constructor && owner == "java/util/LinkedHashMap" && descriptor == "(IFZ)V"
-            && self.gap_mode == GapMode::Strict && self.previous.is_none() && self.contracts.is_empty()
+            && self.gap_mode == GapMode::Strict && self.contracts.is_empty()
             && !path.objects[o].given && !path.objects[o].assumed && !path.objects[o].unknown
             && self.cp.application(class).ok().flatten().is_some_and(|cf| cf.super_class.as_deref() == Some(owner)
                 && cf.fields.iter().all(|f| f.is_static())) && self.cp.linked_map_image();

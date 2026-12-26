@@ -1,0 +1,199 @@
+{
+ "schema": "proof-01-arithmetic/registration/v1",
+ "registered": "2026-12-25",
+ "succeeds": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961",
+  "why": "The rule for common divisors by subtracting and halving was built for the old version of Commons Lang's fraction, A3.6 on the parent. These questions ask it of another project, whose method keeps its numbers negative and has one branch in a round. They ask for the divisor and the multiple by their definitions, for lowest terms, for an identity that is wrong only where a sum wraps, and for two free numbers, where the rule should not help."
+ },
+ "priorKnowledge": "No checker was asked any of these questions before the predictions were written. The method's bytecode was read, and a JVM tried the claims on the inputs of the table. The same rule had proved ten hand-written forms of the algorithm, one of them kept negative too.",
+ "brief": "briefs/accepted/proof-01-arithmetic.md",
+ "setup": "verification/setups/proof-01-arithmetic/request.json",
+ "baseline": {
+  "revision": "fa694bb5b603f2b3990dba521e45974d66245255",
+  "libTree": "78fdb2b27942d02d392ad46089860f0f530a357d",
+  "version": "0.1.0"
+ },
+ "jdk": {
+  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+  "version": "21.0.13+9-LTS"
+ },
+ "replay": "6c3c260d6bb0224bae55d748bc7e9927681a4fb97f4a18d175c12587764a5539",
+ "typedReplay": "03916838f724bf1bca99b8c87fe346a65425d3b81b359477ac2ab0a96a9f0c93",
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "rules": [
+  "A verdict counts on its own side only. A side that lacks the API is unavailable, never a behaviour.",
+  "establish needs a complete, non-vacuous, fresh strict proof with no assumed gap and no contract.",
+  "refute needs a violation whose input fails again on the JVM on that side, on the original classes.",
+  "must-stay-open passes only when the checker gives neither verdict.",
+  "Each question was written into this file before its job. Later questions get their own file."
+ ],
+ "cases": {
+  "A7": {
+   "title": "Common divisors and multiples beside a small number",
+   "caller": "ArithmeticUtils.gcd and lcm, public. Both versions have them, and the pull request does not touch them",
+   "subject": [
+    "org.apache.commons.numbers.core.ArithmeticUtils"
+   ],
+   "oracle": "The largest number that divides both, by counting down from the small one. The multiple in long arithmetic.",
+   "prior": "examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/README.md",
+   "table": {
+    "ofInt": {
+     "parent": 0,
+     "fix": 0
+    },
+    "ofLong": {
+     "parent": 0,
+     "fix": 0
+    },
+    "ofLeast": {
+     "parent": 0,
+     "fix": 0
+    },
+    "multiple": {
+     "parent": 0,
+     "fix": 0
+    },
+    "lowest": {
+     "parent": 0,
+     "fix": 0
+    },
+    "oneMore": {
+     "parent": 0,
+     "fix": 0
+    },
+    "ofAny": {
+     "parent": 0,
+     "fix": 0
+    },
+    "wraps": {
+     "parent": "some",
+     "fix": "some"
+    }
+   },
+   "checks": [
+    {
+     "id": "A7.8",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Divisors#ofInt(int, int)",
+     "guard": "d >= -7 && d <= 7 && d != 0",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every int beside a number from -7 to 7 that is not zero"
+    },
+    {
+     "id": "A7.9",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Divisors#ofLong(long, long)",
+     "guard": "d >= 1L && d <= 16L",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every long beside 1 to 16"
+    },
+    {
+     "id": "A7.10",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Divisors#ofLeast(int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every int beside the least int"
+    },
+    {
+     "id": "A7.11",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Divisors#multiple(int, int)",
+     "guard": "d >= 1 && d <= 12",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "the least common multiple of every int and 1 to 12, or its overflow"
+    },
+    {
+     "id": "A7.12",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Divisors#lowest(int, int)",
+     "guard": "d >= 1 && d <= 12",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "every int over 1 to 12, in lowest terms"
+    },
+    {
+     "id": "A7.13",
+     "kind": "prove",
+     "role": "positive",
+     "entry": "Divisors#oneMore(int, int)",
+     "guard": "n <= 2147483635 && d >= 1 && d <= 12",
+     "post": "result",
+     "predict": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "domain": "n and n + d beside d, for every int but the 12 greatest"
+    },
+    {
+     "id": "A7.n-wraps",
+     "kind": "prove",
+     "role": "negative",
+     "entry": "Divisors#oneMore(int, int)",
+     "guard": "d >= 1 && d <= 12",
+     "post": "result",
+     "predict": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "domain": "the same for every int, where n + d can wrap"
+    },
+    {
+     "id": "A7.no-advantage",
+     "kind": "prove",
+     "role": "no-advantage",
+     "entry": "Divisors#ofAny(int, int)",
+     "guard": "true",
+     "post": "result",
+     "predict": {
+      "parent": "undecided",
+      "fix": "undecided"
+     },
+     "domain": "every two ints"
+    }
+   ],
+   "pullRequest": "https://github.com/apache/commons-numbers/pull/223",
+   "pins": {
+    "parent": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+    "fix": "8cfc04e8719d00bde40b3faba19180cc92e20f9e"
+   },
+   "receipt": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+   "module": "commons-numbers-core",
+   "files": {
+    "Divisors.java": "1775db027576989bf6fbb3ccd77c024e2a4690f48d78ef4406326af4bcac86cf",
+    "divisors/Table.java": "a196ad0411980a747f4639ee1b6e44727cfc8e80d0b569b551be37762a46afdf"
+   }
+  }
+ }
+}

@@ -9,7 +9,13 @@
 //! that is hard to refute. A division or multiplication is left to the solver
 //! under what holds of every one and built as a circuit only where a model got it wrong
 //! ([`bits::Blaster::sdivrem_lazy`], [`bits::Blaster::mul_lazy`]); a quotient times its divisor is the dividend
-//! less the remainder, with no product.
+//! less the remainder, with no product. Whether a product overflows is read from the leading bits of its factors and
+//! the product itself (`bits::products`). Two words that are one sum of the same words are one word (`sums`), the
+//! multiples of a constant in a sum are divided by it without a divider (`quotients`), and a word read back from the
+//! cells of a constant table is the table's index where every cell says so (`lookups`). A loop of remainders ends at the
+//! greatest common divisor, one of the divisors of the number that is known (`divisors`).
+//! Where the harness's guard leaves few inputs, every one of them is tried, and the solver is not asked (`bits::trials`).
+//! A day that a calendar takes apart is written as cycles and a position in one, which has few values again (`cycles`).
 //! Loops are unwound up to a bound, as JBMC's are, and a path that needs more is no verdict. Once more paths have
 //! been explored than a small search has ([`Options::merge_after`]), paths are merged where they meet: one that
 //! reaches an instruction with more than one way in (after an `if`, a loop header, a handler) waits there, and the
@@ -64,12 +70,16 @@
 //! | class initialization (JVMS §5.5), at the first `new`, `getstatic`, `putstatic` or `invokestatic` of an application class | implemented ([`Engine::initialise`]): the class's superclass, then the superinterfaces that declare a default method ([`gaps::initialization_supers`]), then its `<clinit>`, run as bytecode; a use from inside its own initialization goes on; an exception that leaves a `<clinit>` is thrown as an `ExceptionInInitializerError` (an `Error` as it is), and a later use of the class, or of one that waited on it, throws `NoClassDefFoundError`. A JDK class is taken to be initialized already |
 //! | a `<clinit>` outside the fragment ([`gaps::runs_initializer`]: one that reaches what the engine refuses, or reads or writes a static of a class whose `<clinit>` is outside; a gap inside one it runs is met there) | gap: `class-initializer`, met where the JVM would run it; under assume, or closed by a contract that it throws nothing, taken to have run, its static fields then known only as constants |
 //! | the `<clinit>` of a class named by `--observed-initializer` ([`Options::observed`], [`crate::observed`]) | not run and no gap: the path takes the static state the initializer left on a JVM, as far as the observation holds it (a field it holds no value of is refused where it is read), and the run states what that rests on ([`Outcome::assumed`]) |
-//! | `invokestatic` of `Math`/`StrictMath`/`Integer`/`Long`/`Boolean` operations ([`models_jdk_static`]) | modelled in [`Engine::call_jdk_static`], each as its Javadoc specifies, exceptions included |
+//! | `invokestatic` of `Math`/`StrictMath`/`Integer`/`Long`/`Boolean` operations ([`models_jdk_static`]) | modelled in [`Engine::call_jdk_static`] by the circuits of [`integers`], exceptions included |
+//! | `invokestatic` of any other JDK method that takes numbers and gives one or a `String`, when nothing its bytecode reaches is a gap or refused, and with a floating-point one when HotSpot puts no instructions of its own in its place ([`gaps::runs_from_image`]) | runs the selected image's bytecode |
 //! | `invokestatic` of `Objects.requireNonNull(Object)` and `(Object, String)`, and of `Pattern.compile(String)` ([`models_jdk_reference_static`]) | modelled in [`Engine::call_jdk_static`]: `requireNonNull` returns its argument or throws `NullPointerException`; `compile` throws it for null, returns a new `Pattern` with no content (its methods the JDK calls they name) for a constant regular expression of the plain form ([`crate::jdk_facts::plain_regex`]), which the JDK compiles whatever it is, and is the gap `jdk-static-method` for any other |
 //! | `invokestatic` of `String.valueOf(Object)` | the argument itself for a String, the interned `"null"` for null; for any other object the gap `jdk-static-method` (the object's `toString()`), which the scan names wherever the call is |
+//! | `invokestatic` of `String.format`, with or without a Locale | a new String whose text is a named limit, where the pattern is constant and each of its conversions is a plain one with an argument it takes ([`formats`]); the gap `jdk-static-method` otherwise |
 //! | `Math.hypot(double, double)` and `StrictMath.hypot` on a JDK image | runs the selected image's bytecode, including the FdLibm scaling and high-word helpers. Its synthetic assertion flags cover both settings. Floor and ceiling use bounded operand coverage. `atan2` is exact on nonzero axes, preserving signed zero and quadrant. |
 //! | `Math.sin/cos` and `StrictMath.sin/cos` on finite operand sets | Signed zero follows the specified special cases. For nonzero angles up to eight radians in magnitude, exact rational Taylor bounds certify adjacent binary64 endpoints. Every call covers both permitted roundings independently; the counterexample qualifier requires failure for every choice. A missing bracket leaves the claim open. |
 //! | Calendar factories after an observed UTC Gregorian startup | The JVM qualifies its default and explicit UTC calendars, cutover, era, leniency and zone rules. The checker converts complete canonical civil fields to epoch milliseconds and returns a fresh Date on each getTime. A receipt states the startup assumption. |
+//! | `java.time`'s dates, times, instants, periods, fields, units and fixed offsets | The selected image's bytecode, initializers included. `ZoneOffset.ofTotalSeconds` of seconds that are no constant is one object for equal multiples of a quarter hour, as the cache of Temurin 21.0.13 makes it, and its text is not computed ([`Engine::zone_offset`]). `now()` stays the gap `jdk-static-method`. |
+//! | A heap `ByteBuffer` and its views as shorts, chars, ints, longs, floats and doubles | The selected image's bytecode down to `ScopedMemoryAccess`, whose word accesses run on the backing array, on the bound Temurin 21.0.13 and 25.0.5 images. A place not known to be in the array is refused, and so are bulk copies of a view. No claim depends on the size of an array's header or on the machine's byte order ([`byte_views`]). |
 //! | `invokestatic` of `BigInteger.valueOf(long)` with a JDK image | runs the selected JDK's factory and allocation bytecode, including the constructors and the magnitude array. A path reading an initialized JDK cache field stops at that field. Without the image the factory is a `jdk-static-method` gap |
 //! | Decimal text at `Float.valueOf`, `Double.valueOf` and `BigDecimal(String)` | Decimal floating-point literals round directly to the destination width. Formatting, including shortest digits and special-value string identity, runs the selected JDK formatters and their tables. BigDecimal runs the selected parser, magnitude construction and scale comparison. Five arithmetic tables in BigInteger and BigDecimal are read from their fingerprinted Temurin 21 initializers. A symbolic floating-point input string or an unsupported spelling stays open. |
 //! | `invokestatic` of any other JDK method over integers, booleans, arrays and objects ([`gaps::jdk_static_call`]) | gap: `jdk-static-method`, with no assume form |
@@ -91,11 +101,11 @@
 //! | Integer lookup tables initialized by application bytecode | Strict checking can enter a looping initializer whose static fields are final primitive arrays. Whole-array integer fill and the Latin-1 path of `Character.isJavaIdentifierPart` execute the selected JDK's bytecode. The enclosing claim retains its loop bound. |
 //! | `new HashSet(Collection)` on an exact receiver | Strict checking executes the selected JDK constructor and its backing map, including the source iterator, key callbacks and their exceptions. The image must initialize its shared membership sentinel with a single fresh object. An explicitly requested HashSet model keeps its own layout. |
 //! | `new LinkedHashMap()`, and `values()` on the map with the collection's `size()` and `iterator()` and the iterator's `hasNext()` and `next()` | modelled, for the checker alone: the model's bytecode (`lib/models/java/util/LinkedHashMap.java`) over the `HashMap` model's chain of entries, which is in insertion order; the iterator fails fast as the JDK's. Any other method is the JDK call it names |
-//! | `Pattern.quote`, `String.join`, `Pattern.compile(String, int)`, `Pattern.matcher`, `Matcher.matches()` as far as [`regex`] says; `Character.isLetter(char)` and `Character.isLetterOrDigit(char)` and `Character.isWhitespace(char)` of ASCII units ([`strings`]); `Integer.parseInt(String)`, `MessageDigest.isEqual`, `Arrays.copyOf` of an array of numbers or of references and `getstatic` of `StandardCharsets.UTF_8` as far as [`bytes`] says; `getstatic` of `Locale`'s constants, `Locale.forLanguageTag(String)` and `Locale.setDefault(Locale)` as far as [`locale`] says; `Class.getName()`, `Class.getTypeName()`, `Class.getCanonicalName()`, `Class.getClassLoader()`, `Object.getClass()` of a String, `Proxy.isProxyClass(Class)`, `Class.forName(String, boolean, ClassLoader)`, `Class.forName(String)` with its initialization, `Class.isAssignableFrom(Class)`, `Thread.currentThread()` and its `getContextClassLoader()`, `Collections.emptyMap()`, `Logger.getLogger(String)`, `getstatic` of a `java.util.logging.Level` other than `OFF`, `getstatic` of `Boolean.TRUE` and `Boolean.FALSE`, `Logger.isLoggable(Level)`, `Logger.log(LogRecord)` and what a library calls to make the record, `new ArrayList()`, `new ConcurrentHashMap()` and `new ConcurrentHashMap(int)` as far as [`runtime`] says | modelled where their arguments let them be, under the assumptions the run states ([`Outcome::assumed`]); the JDK call (a gap) elsewhere |
+//! | `Pattern.quote`, `String.join`, `Pattern.compile(String, int)`, `Pattern.matcher`, `Matcher.matches()` as far as [`regex`] says; `Character.isLetter(char)` and `Character.isLetterOrDigit(char)` and `Character.isWhitespace(char)` of ASCII units ([`strings`]); `Integer.parseInt(String)`, `MessageDigest.isEqual`, `Arrays.equals` and `Arrays.hashCode` of arrays of a primitive type, `Arrays.copyOf` of an array of numbers or of references and `getstatic` of `StandardCharsets.UTF_8` as far as [`bytes`] says; `getstatic` of `Locale`'s constants, `Locale.forLanguageTag(String)` and `Locale.setDefault(Locale)` as far as [`locale`] says; `Class.getName()`, `Class.getTypeName()`, `Class.getCanonicalName()`, `Class.getClassLoader()`, `Object.getClass()` of a String, `Proxy.isProxyClass(Class)`, `Class.forName(String, boolean, ClassLoader)`, `Class.forName(String)` with its initialization, `Class.isAssignableFrom(Class)`, `Thread.currentThread()` and its `getContextClassLoader()`, `Collections.emptyMap()`, `Logger.getLogger(String)`, `getstatic` of a `java.util.logging.Level` other than `OFF`, `getstatic` of `Boolean.TRUE` and `Boolean.FALSE`, `Logger.isLoggable(Level)`, `Logger.log(LogRecord)` and what a library calls to make the record, `new ArrayList()`, `new ConcurrentHashMap()` and `new ConcurrentHashMap(int)` as far as [`runtime`] says | modelled where their arguments let them be, under the assumptions the run states ([`Outcome::assumed`]); the JDK call (a gap) elsewhere |
 //! | `ldc` of a string or a class | implemented: one object per distinct literal on a path, as the JVM interns strings and has one `Class` object per class, a String with its content, its code units as the class file holds them, an isolated surrogate included (`BootstrapArg::Units`) |
-//! | `fconst`, `dconst`, floating-point loads, stores, returns, array cells and `ldc` constants, `fcmpl` / `fcmpg` and their double variants | exact IEEE 754 words and JVM comparison bias. Float and Double bit conversions and NaN tests, plus Math/StrictMath extrema, are bounded as described in [`floating`] |
-//! | floating point arithmetic (`fadd` …) and numeric conversions (`f2i` …) | exact `i2d` for every int and sign-bit negation for non-NaNs. Other operations evaluate up to 64 reachable operand tuples and check that their complement is unsatisfiable. Unspecified NaN result bits and wider domains have a named refusal. |
-//! | `jsr`/`ret`, `putstatic` of a JDK field, any other `getstatic` of one, a static field of a class taken to be initialized other than a constant, any other `invokedynamic`, a JDK method with a floating-point parameter or result or an array result, a native method | refused: no verdict, so that `--engine auto` can ask JBMC |
+//! | `fconst`, `dconst`, floating-point loads, stores, returns, array cells and `ldc` constants, `fcmpl` / `fcmpg` and their double variants | exact IEEE 754 words and JVM comparison bias. Float and Double bit conversions and NaN tests, plus Math/StrictMath extrema, `abs`, `signum` and `copySign`, are circuits as described in [`floating`] |
+//! | floating point arithmetic (`fadd` …) and numeric conversions (`f2i` …) | exact `i2d` for every int and sign-bit negation. Other operations evaluate up to 64 reachable operand tuples and check that their complement is unsatisfiable. A wider domain has a named refusal. A NaN result has any encoding the platform may choose, so a claim that one encoding decides stays open |
+//! | `jsr`/`ret`, `putstatic` of a JDK field, any other `getstatic` of one, a static field of a class taken to be initialized other than a constant, any other `invokedynamic`, a JDK method with an array result, or with a floating-point parameter or result that neither a model nor the image's bytecode stands for, a native method | refused: no verdict, so that `--engine auto` can ask JBMC |
 //! | under JBMC, not this engine ([`crate::jbmc_gaps`]): a method with no bytecode on JBMC's class path, or an `invokedynamic` JBMC does not link, or a monitor instruction, which JBMC drops | JBMC's gaps: its stub of a JDK method is one of the JDK kinds above, any other is `missing-body`, an unlinked call site is `invokedynamic`, and a method that synchronizes is `monitor`; this engine refuses the first two and implements monitors |
 //!
 //! A gap is refused by name under [`gaps::GapMode::Strict`], the default: the path ends there, and a run that met
@@ -130,22 +140,31 @@ mod reference_queues;
 pub(crate) mod reference_inputs;
 pub(crate) mod row_jbmc;
 mod generic_interfaces;
+mod integers;
 mod map_views;
 mod enum_universe;
 pub mod bits;
 mod finite_words;
 mod floating;
+pub mod formats;
 mod trig;
 pub mod gaps;
 mod byte_views;
 mod reference_handles;
 pub mod bytes;
 pub mod locale;
+mod cycles;
+mod lookups;
 mod loops;
+mod divisors;
+mod one_by_one;
 pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
 pub(crate) mod regex;
 pub(crate) use regex::compiles_constant;
+mod quotients;
+mod rounds;
+mod reciprocal;
 mod reflection;
 mod thread_locals;
 pub mod runtime;
@@ -153,6 +172,7 @@ mod ties;
 pub mod sat;
 mod string_buffer;
 pub mod strings;
+mod sums;
 pub(crate) mod throwables;
 pub mod transcript;
 pub mod lrat;
@@ -251,6 +271,14 @@ pub struct Options {
     /// In a pair of versions, whether a call of a static method both versions share may be taken as one function
     /// of both ([`ties`]). A check it leaves undecided runs again without ([`check`]).
     pub calls_as_one_function: bool,
+    /// The ints and longs among the parameters that are written as cycles and a position in one ([`cycles`]). [`check`] adds
+    /// them as it finds that a check needs them.
+    pub cycles: Vec<cycles::Input>,
+    /// Whether a parameter may be written so where the solver has no answer soon.
+    pub repeats: cycles::Repeats,
+    /// The inputs that the check is about, by the values of a few parameters, or all of them ([`one_by_one`]). [`check`] takes
+    /// one part after the other where all of them together have no answer soon.
+    pub part: one_by_one::Part,
 }
 
 /// A static method whose calls run a method of the claim's class ([`crate::harness::expr::CLAIM_CLASS`]) of the same
@@ -314,7 +342,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new(), repeats: Default::default(), part: Default::default() }
     }
 }
 
@@ -377,6 +405,21 @@ pub struct Outcome {
     /// How many paths were absorbed into another at a join point ([`Engine::merge`]).
     pub merges: u64,
     pub solves: u64,
+    /// See [`Stats::conflicts`].
+    pub conflicts: u64,
+    /// See [`Stats::inputs_tried`].
+    pub inputs_tried: u64,
+    pub calls_tried: u64,
+    /// See [`Stats::calls_drawn`].
+    pub calls_drawn: u64,
+    /// See [`Stats::calls_mended`].
+    pub calls_mended: u64,
+    /// See [`Stats::cycles`].
+    pub cycles: Vec<i64>,
+    /// See [`Stats::parts`].
+    pub parts: u64,
+    /// See [`Stats::step_checks`].
+    pub step_checks: u64,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -389,6 +432,21 @@ pub struct Outcome {
     pub refined: u64,
     pub multiplications: u64,
     pub refined_multiplications: u64,
+    /// How many right shifts were of a product by a reciprocal, and how many of those the path proved within its
+    /// limit, so that they were taken for the division ([`reciprocal`]).
+    pub reciprocals: u64,
+    pub reciprocals_proved: u64,
+    /// How many divisions by a constant were of a sum with a multiple of it, so that part of the quotient was known
+    /// ([`quotients`]).
+    pub quotients: u64,
+    /// How many loops that find a common divisor were done at once ([`divisors`], [`rounds`]), and how many that take the twos out
+    /// of a number.
+    pub common_divisors: u64,
+    pub odd_parts: u64,
+    /// How many words computed from what a constant table holds were the table's index at the index's value in the
+    /// path's model, and how many of those the path proved to be it ([`lookups`]).
+    pub read_backs: u64,
+    pub read_backs_proved: u64,
     /// How many word-level operations the solver was given as terms, when it takes terms ([`sat::Terms`]); zero
     /// when it is given clauses.
     pub word_operations: u64,
@@ -433,6 +491,10 @@ pub struct Outcome {
     /// The decisions at the call boundary for this particular run. S/U/? are solver answers;
     /// F is a false assumption folded before the call. The empty string records zero attempts.
     pub call_boundary: Option<String>,
+    /// How the check has to start again to go on ([`cycles`]).
+    pub(crate) wanted: Option<cycles::Again>,
+    /// The parameters that have a few values, where this was a part of the time for all of them together ([`one_by_one`]).
+    pub(crate) small: Vec<one_by_one::Small>,
 }
 
 impl Outcome {
@@ -476,6 +538,14 @@ impl Outcome {
             paths: self.paths,
             merges: self.merges,
             solver_calls: self.solves,
+            conflicts: self.conflicts,
+            inputs_tried: self.inputs_tried,
+            calls_tried: self.calls_tried,
+            calls_drawn: self.calls_drawn,
+            calls_mended: self.calls_mended,
+            cycles: self.cycles.clone(),
+            parts: self.parts,
+            step_checks: self.step_checks,
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -483,6 +553,13 @@ impl Outcome {
             divisions_built: self.refined,
             multiplications: self.multiplications,
             multiplications_built: self.refined_multiplications,
+            reciprocals: self.reciprocals,
+            reciprocals_proved: self.reciprocals_proved,
+            quotients: self.quotients,
+            common_divisors: self.common_divisors,
+            odd_parts: self.odd_parts,
+            read_backs: self.read_backs,
+            read_backs_proved: self.read_backs_proved,
             word_operations: self.word_operations,
             finite_queries: self.finite_queries,
             variables: self.variables,
@@ -539,6 +616,35 @@ pub struct Stats {
     pub paths: u64,
     pub merges: u64,
     pub solver_calls: u64,
+    /// The solver's conflicts in all its calls, which unlike the seconds are the same on every machine and under any
+    /// load. Absent for a solver that does not count them.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub conflicts: u64,
+    /// How many inputs the guard leaves, where they were few enough to try them all, and how many questions that answered
+    /// without a call of the solver. Absent where they were not.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub inputs_tried: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub calls_tried: u64,
+    /// How many questions one of some inputs drawn from the guard's ranges answered with yes, without a call of the solver.
+    /// Absent where none did.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub calls_drawn: u64,
+    /// How often the solver's answer was yes with remainders that do not go with the number it chose, and another number does
+    /// for all that was asked. Absent where none did.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub calls_mended: u64,
+    /// How many values a cycle has, for each input written as cycles and a position in one. Absent where none is.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cycles: Vec<i64>,
+    /// In how many parts the inputs were taken one after the other, by the values of those that have a few, because all of them
+    /// together had no answer in a third of the time. Absent where they were not.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub parts: u64,
+    /// How often a step of the run was compared with real arithmetic at an input, where steps are checked ([`STEPS_ENV`]). Absent
+    /// where they are not, or where no input was tried.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub step_checks: u64,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -546,6 +652,26 @@ pub struct Stats {
     pub divisions_built: u64,
     pub multiplications: u64,
     pub multiplications_built: u64,
+    /// Shifts of a product by a reciprocal, and those taken for a division. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub reciprocals: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub reciprocals_proved: u64,
+    /// Divisions by a constant of a sum with a multiple of it. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub quotients: u64,
+    /// Loops that find the common divisor of two numbers and were done at once, since one of the two has a few values at most.
+    /// Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub common_divisors: u64,
+    /// Loops that halve a number while it is even and were done at once. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub odd_parts: u64,
+    /// Words read back through a constant table, and those taken for its index. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub read_backs: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub read_backs_proved: u64,
     /// Absent for a solver given clauses.
     #[serde(skip_serializing_if = "is_zero")]
     pub word_operations: u64,
@@ -960,6 +1086,8 @@ struct Frame {
     /// a new frame enters every loop afresh, and a back edge enters afresh each loop whose head is in its body
     /// (see [`Engine::jump`]).
     back_edges: BTreeMap<u32, u32>,
+    /// How many conditions the path had when it took the last of these.
+    conditions: BTreeMap<u32, usize>,
     /// Dynamic extent of an actual class initialization, including callees.
     in_initializer: bool,
     /// Enclosing loops which consumed a symbolic operand or tested a symbolic guard.
@@ -973,7 +1101,7 @@ struct Frame {
 
 impl Frame {
     fn new(class: Rc<ClassFile>, method: String, code: Rc<Decoded>, locals: Vec<Option<Val>>) -> Frame {
-        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default() }
+        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), conditions: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default() }
     }
 
     fn pc(&self) -> u32 {
@@ -1044,6 +1172,12 @@ struct Path {
     /// call of the same code takes their outcomes where its inputs are theirs. Facts about the code, so a version's
     /// fresh start keeps them; two paths that join keep the ones both made.
     calls: Rc<Vec<ties::Call>>,
+    /// The conditions that followed from those before them, in a check that merges for a position's sake ([`cycles`]): they
+    /// have no part in what sets the path apart from another it is merged with.
+    decided: Vec<Lit>,
+    /// Whether the path has just come back from a call, where such a check merges too: the call may have been one on each of
+    /// several objects.
+    returned: bool,
 }
 
 /// Where a class is in its initialization (JVMS §5.5).
@@ -1086,6 +1220,8 @@ enum Literal {
     CollectionsEmptySet,
     HashSetPresent,
     JavaLangAccess(String),
+    /// `Buffer.SCOPED_MEMORY_ACCESS`, which the accessors of a buffer read and write words with ([`byte_views`]).
+    RawMemory,
     BasicBase64Decoder,
     BasicBase64Encoder,
     EmptySuppressedArray,
@@ -1127,6 +1263,7 @@ fn choose(b: &mut Blaster, g: Lit, x: &Val, y: &Val) -> Option<Val> {
     if matches!((x, y), (Val::Unobserved(a), Val::Unobserved(c)) if a == c) { return Some(x.clone()); }
     match (x, y) {
         (Val::Handle(a), Val::Handle(c)) if a == c => Some(x.clone()),
+        (Val::I(p), Val::I(q)) if p != q && b.has_positions() && b.same_where(&[g], p, q).is_some() => Some(y.clone()),
         (Val::I(p), Val::I(q)) => Some(Val::I(if p == q { p.clone() } else { b.ite_bits(g, p, q) })),
         (Val::J(p), Val::J(q)) => Some(Val::J(if p == q { p.clone() } else { b.ite_bits(g, p, q) })),
         (Val::R(p), Val::R(q)) if p == q => Some(x.clone()),
@@ -1437,9 +1574,12 @@ enum End {
 }
 
 /// Why the engine stops without a verdict.
+#[derive(Debug)]
 enum Stop {
     Unsupported(String),
     Budget(String),
+    /// The check is to start again with its inputs written in another way.
+    Again(cycles::Again),
 }
 
 type Step = Result<Option<End>, Stop>;
@@ -1505,6 +1645,7 @@ struct Engine<'a> {
     /// Whether a loop beyond the bound is given an invariant ([`Options::invariants`]).
     invariants: bool,
     unwind: u32,
+    started: Instant,
     deadline: Instant,
     /// Set at the first violation: the paths and the solver's work (conflicts, [`Blaster::work`]) at which the search
     /// for a smaller witness stops, as many again as the first violation took, at least [`WITNESS_PATHS`] paths and
@@ -1523,6 +1664,23 @@ struct Engine<'a> {
     assumed: std::collections::BTreeSet<String>,
     /// Mathematical brackets are reusable. Each invocation still gets its own rounding choice.
     trig_brackets: HashMap<(trig::Function, u64), (u64, u64)>,
+    /// See [`Outcome::reciprocals`].
+    reciprocals: u64,
+    reciprocals_proved: u64,
+    /// See [`Outcome::quotients`].
+    quotients: u64,
+    /// See [`Outcome::common_divisors`].
+    common_divisors: u64,
+    odd_parts: u64,
+    /// The quotients by a divisor of few values, by the quotient and the divisor.
+    by_few: HashMap<(Bits, Bits), quotients::ByFew>,
+    /// The numbers that a word was built as one of ([`divisors`]).
+    one_of: HashMap<Bits, quotients::Picked>,
+    /// The loops known by one round, and what came of halving ([`rounds`]).
+    rounds: rounds::Rounds,
+    /// See [`Outcome::read_backs`].
+    read_backs: u64,
+    read_backs_proved: u64,
     assumption_ids: BTreeMap<String, String>,
     /// The loops an invariant covered past the bound ([`loops`]), for the outcome.
     loops: std::collections::BTreeSet<String>,
@@ -1570,6 +1728,18 @@ struct Engine<'a> {
     previous: Option<std::sync::Arc<crate::relocate::Previous>>,
     /// [`Options::calls_as_one_function`].
     calls_as_one_function: bool,
+    /// [`Options::cycles`], [`Options::repeats`], and the numbers that the program divides by constants, in their order.
+    cycles: Vec<cycles::Input>,
+    repeats: cycles::Repeats,
+    dividends: Vec<(Bits, i64)>,
+    /// Which numbers are divided already ([`quotients`]).
+    divided: quotients::Divided,
+    /// The inputs that the check is about, and the parameters that have a few values, where it has a part of the time for all of
+    /// them together ([`one_by_one`]).
+    part: one_by_one::Part,
+    small: Vec<one_by_one::Small>,
+    /// The greatest number whose `Integer` the JVM caches, which its settings can raise: any, once a box depends on it.
+    integer_cache: Option<Bits>,
     /// The time spent decoding methods, and reading witnesses out of models (their solving and encoding apart).
     decoding: Duration,
     witness: Duration,
@@ -1585,6 +1755,7 @@ fn check_kind(kind: ArrayKind, element: &Type) -> Result<(), Stop> {
         ArrayKind::Int => *element == Type::Int,
         ArrayKind::Long => *element == Type::Long,
         ArrayKind::Byte => matches!(element, Type::Byte | Type::Boolean),
+        ArrayKind::Boolean => *element == Type::Boolean,
         ArrayKind::Char => *element == Type::Char,
         ArrayKind::Short => *element == Type::Short,
         ArrayKind::Float => *element == Type::Float,
@@ -1608,17 +1779,22 @@ fn check_kind(kind: ArrayKind, element: &Type) -> Result<(), Stop> {
 /// left, the first run's is.
 pub fn check(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Result<Outcome, Error> {
     let started = Instant::now();
-    let first = check_once(cp, class, method, options)?;
+    let (given, mut options) = (options.timeout, options.clone());
+    let first = cycles::check(&mut options, |options| check_once(cp, class, method, options))?;
+    let first = one_by_one::in_parts(first, |part| {
+        cycles::check(&mut Options { part, timeout: given.saturating_sub(started.elapsed()), ..options.clone() }, |options| check_once(cp, class, method, options))
+    })?;
+    let options = &options;
     if first.verdict != Verdict::Unverifiable || first.calls_as_one_function == 0 {
         return Ok(first);
     }
-    let left = options.timeout.saturating_sub(started.elapsed());
+    let left = given.saturating_sub(started.elapsed());
     // With no time left the second run would end at once, and its account would hide the first's.
     if left < Duration::from_secs(1) {
         return Ok(first);
     }
-    let as_written = Options { calls_as_one_function: false, timeout: left, ..options.clone() };
-    let mut second = check_once(cp, class, method, &as_written)?;
+    let mut as_written = Options { calls_as_one_function: false, timeout: left, ..options.clone() };
+    let mut second = cycles::check(&mut as_written, |options| check_once(cp, class, method, options))?;
     second.calls_as_written = true;
     Ok(second)
 }
@@ -1663,6 +1839,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         merge_heaps_after: options.merge_heaps_after,
         invariants: options.invariants,
         unwind: options.unwind,
+        started,
         deadline: started + options.timeout,
         witness_budget: None,
         max_paths: options.max_paths,
@@ -1673,6 +1850,16 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         object_arrays: Vec::new(),
         assumed: Default::default(),
         trig_brackets: HashMap::new(),
+        reciprocals: 0,
+        reciprocals_proved: 0,
+        quotients: 0,
+        common_divisors: 0,
+        odd_parts: 0,
+        by_few: HashMap::new(),
+        one_of: HashMap::new(),
+        rounds: Default::default(),
+        read_backs: 0,
+        read_backs_proved: 0,
         assumption_ids: Default::default(),
         loops: Default::default(),
         exhausted: Default::default(),
@@ -1701,6 +1888,13 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         observed: options.observed.clone(),
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
+        cycles: options.cycles.clone(),
+        repeats: options.repeats,
+        dividends: Vec::new(),
+        divided: Default::default(),
+        part: options.part.clone(),
+        small: Vec::new(),
+        integer_cache: None,
         decoding: Duration::ZERO,
         witness: Duration::ZERO,
     };
@@ -1727,6 +1921,14 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         paths: engine.paths,
         merges: engine.merges,
         solves: engine.b.solves,
+        conflicts: engine.b.work(),
+        inputs_tried: engine.b.listed,
+        calls_tried: engine.b.tries,
+        calls_drawn: engine.b.hits,
+        calls_mended: engine.b.mended,
+        cycles: engine.cycles.iter().map(|input| input.cycle()).collect(),
+        parts: 0,
+        step_checks: engine.b.step_checks(),
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -1736,6 +1938,13 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         refined: engine.b.divisions().1,
         multiplications: engine.b.multiplications().0,
         refined_multiplications: engine.b.multiplications().1,
+        reciprocals: engine.reciprocals,
+        reciprocals_proved: engine.reciprocals_proved,
+        quotients: engine.quotients,
+        common_divisors: engine.common_divisors,
+        odd_parts: engine.odd_parts,
+        read_backs: engine.read_backs,
+        read_backs_proved: engine.read_backs_proved,
         word_operations: engine.b.word_operations() as u64,
         finite_queries: engine.b.finite_queries(),
         seconds: started.elapsed().as_secs_f64(),
@@ -1757,6 +1966,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         calls_as_written: false,
         call_boundary: engine.b.call_boundary.clone(),
         transcript: engine.b.transcript_path().map(std::path::Path::to_path_buf),
+        wanted: None,
+        small: engine.small.clone(),
     };
 
     let result = 'search: {
@@ -1773,6 +1984,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             Ok(shape) => shape,
             Err(why) => break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(why))),
         };
+        let made = engine.cycled_parameters(&descriptor.params, &mut cond);
         for t in &descriptor.params {
             if let Some(why) = unsupported_parameter(t) {
                 break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: {why}"))));
@@ -1855,6 +2067,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 continue;
             }
             let bits = match t {
+                t if engine.fixed(slot).is_some() => engine.b.constant(engine.fixed(slot).expect("a value"), if *t == Type::Long { 64 } else { 32 }),
+                Type::Int | Type::Long if made.contains_key(&slot) => made[&slot].clone(),
                 Type::Boolean => {
                     let mut v = vec![FALSE; 32];
                     v[0] = engine.b.var();
@@ -1886,11 +2100,29 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         let code = engine.code(&harness, &m.name, &m.descriptor).map_err(|e| Error::new(stop_text(&e)))?;
         locals.resize(code.max_locals.max(locals.len()), None);
-        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models: vec![Model::default()], undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
+        let mut models = vec![Model::default()];
+        // Without an answer, and with how the check has to start again if that is why.
+        let stopped = |engine: &Engine, stop: Stop| {
+            let open = outcome(engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop)));
+            match stop {
+                Stop::Again(again) => Outcome { wanted: Some(again), ..open },
+                _ => open,
+            }
+        };
+        let outside = engine.outside();
+        if !outside.is_empty() {
+            cond.extend(outside);
+            match engine.solve(&cond) {
+                Ok(true) => models = vec![engine.b.snapshot()],
+                Ok(false) => break 'search Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None)),
+                Err(stop) => break 'search Ok(stopped(&engine, stop)),
+            }
+        }
+        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models, undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false };
         let snapshots = engine.observed.clone();
         for (root, _) in snapshots.iter().filter(|(_, o)| o.joint_fields.is_some()) {
             if let Err(stop) = engine.take_observed(&mut first, root) {
-                break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))));
+                break 'search Ok(stopped(&engine, stop));
             }
         }
         engine.pending.push(first);
@@ -1919,7 +2151,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             let path = match engine.next_path() {
                 Ok(Some(path)) => path,
                 Ok(None) => break,
-                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { stopped(&engine, stop) }),
             };
             if engine.paths > engine.max_paths {
                 break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("more than {} paths; the budget is spent", engine.max_paths))) });
@@ -1935,7 +2167,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                                 unqualified_only_past &= engine.ended_past;
                                 continue;
                             }
-                            Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                            Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { stopped(&engine, stop) }),
                         }
                     }
                     let (stage, input) = match engine.staged_input(&cond) {
@@ -1944,7 +2176,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                             let _ = stop;
                             break 'search Ok(violation(&engine, best));
                         }
-                        Err(stop) => break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop)))),
+                        Err(stop) => break 'search Ok(stopped(&engine, stop)),
                     };
                     if best.as_ref().is_none_or(|(s, _)| stage < *s) {
                         if best.is_none() {
@@ -1969,7 +2201,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 Err(Stop::Unsupported(what)) => {
                     break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: {what}"))) })
                 }
-                Err(Stop::Budget(what)) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(what)) }),
+                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { stopped(&engine, stop) }),
             }
         }
         if best.is_some() {
@@ -1990,6 +2222,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None))
     };
+    engine.hold_notes();
     // The transcript ends with how the run ended; one that could not be written fails the run, which was asked for it.
     let mut result = result;
     if let Ok(out) = &mut result {
@@ -2086,6 +2319,7 @@ fn site(frame: &Frame) -> Site {
 fn stop_text(stop: &Stop) -> String {
     match stop {
         Stop::Unsupported(s) | Stop::Budget(s) => s.clone(),
+        Stop::Again(again) => again.to_string(),
     }
 }
 
@@ -2242,7 +2476,7 @@ impl<'a> Engine<'a> {
             if !path.resumed && self.paths > self.merge_after {
                 let frame = path.frames.last().expect("a frame");
                 let eager = self.eager();
-                if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) {
+                if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) || path.returned {
                     if eager {
                         path.frames.iter_mut().for_each(Frame::forget_dead);
                     }
@@ -2250,7 +2484,7 @@ impl<'a> Engine<'a> {
                     return Ok(End::Parked);
                 }
             }
-            path.resumed = false;
+            (path.resumed, path.returned) = (false, false);
             if self.summarize_at_entry(&mut path)? {
                 continue;
             }
@@ -2285,6 +2519,10 @@ impl<'a> Engine<'a> {
         if c == FALSE || path.cond.contains(&-c) {
             return Ok(Sides::Else);
         }
+        if let Some(holds) = self.b.known_by_size(&path.cond, c) {
+            self.decide(path, if holds { c } else { -c });
+            return Ok(if holds { Sides::Then } else { Sides::Else });
+        }
         let (mut then_models, mut else_models): (Vec<Model>, Vec<Model>) = (Vec::new(), Vec::new());
         for mut model in path.models.drain(..) {
             if self.b.holds(&mut model, c) {
@@ -2297,6 +2535,21 @@ impl<'a> Engine<'a> {
             return Ok(Sides::Both { then_models, else_models });
         }
         let model_takes_then = !then_models.is_empty();
+        path.models = if model_takes_then { std::mem::take(&mut then_models) } else { std::mem::take(&mut else_models) };
+        let other = self.at_a_position(path, if model_takes_then { -c } else { c });
+        *(if model_takes_then { &mut then_models } else { &mut else_models }) = std::mem::take(&mut path.models);
+        match other {
+            None => {}
+            Some(None) => {
+                path.models = if model_takes_then { then_models } else { else_models };
+                self.decide(path, if model_takes_then { c } else { -c });
+                return Ok(if model_takes_then { Sides::Then } else { Sides::Else });
+            }
+            Some(Some(model)) => {
+                (if model_takes_then { &mut else_models } else { &mut then_models }).push(model);
+                return Ok(Sides::Both { then_models, else_models });
+            }
+        }
         let mut assumptions = path.cond.clone();
         assumptions.push(if model_takes_then { -c } else { c });
         let answer = self.probe(&assumptions);
@@ -2310,11 +2563,58 @@ impl<'a> Engine<'a> {
         }
         // The path keeps its models, which all take one side.
         path.models = if model_takes_then { then_models } else { else_models };
-        match answer? {
-            None => Ok(Sides::Undecided { model_takes_then }),
-            Some(false) if model_takes_then => Ok(Sides::Then),
-            _ => Ok(Sides::Else),
+        if answer?.is_none() {
+            return Ok(Sides::Undecided { model_takes_then });
         }
+        self.decide(path, if model_takes_then { c } else { -c });
+        Ok(if model_takes_then { Sides::Then } else { Sides::Else })
+    }
+
+    /// Notes that a literal follows from the path's conditions ([`Path::decided`]).
+    fn decide(&self, path: &mut Path, l: Lit) {
+        if !self.cycles.is_empty() {
+            path.decided.push(l);
+        }
+    }
+
+    /// Whether every input of the path makes `c` true, asked within a branch probe's budget. No answer in it is no,
+    /// so that a rule resting on `c` is left out. The path keeps its models, and gains one at another position that says no.
+    fn implied(&mut self, path: &mut Path, c: Lit) -> Result<bool, Stop> {
+        if c == TRUE || path.cond.contains(&c) {
+            return Ok(true);
+        }
+        if c == FALSE || path.cond.contains(&-c) || path.models.iter_mut().any(|model| !self.b.holds(model, c)) {
+            return Ok(false);
+        }
+        let holds = self.b.known_by_size(&path.cond, c) == Some(true) || match self.at_a_position(path, -c) {
+            Some(None) => true,
+            Some(Some(model)) => {
+                if path.models.len() < MOST_MODELS {
+                    path.models.push(model);
+                }
+                false
+            }
+            None => {
+                let mut assumptions = path.cond.clone();
+                assumptions.push(-c);
+                self.probe(&assumptions)? == Some(false)
+            }
+        };
+        if holds {
+            self.decide(path, c);
+        }
+        Ok(holds)
+    }
+
+    /// Whether two longs are equal because none of the ints they were widened from wrapped on this path.
+    fn equal_without_wrapping(&mut self, path: &mut Path, x: &Bits, y: &Bits) -> Result<bool, Stop> {
+        let Some(exact) = self.b.equal_unless_wrapped(x, y) else { return Ok(false) };
+        for c in exact {
+            if !self.implied(path, c)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     /// Splits the path on `c` when both sides are feasible: the twin returned takes the then side when
@@ -2593,20 +2893,27 @@ impl<'a> Engine<'a> {
     /// Prior expensive probes must never double the next call's timeout.
     fn probe(&mut self, assumptions: &[Lit]) -> Result<Option<bool>, Stop> {
         let budget = self.b.work().max(PROBE_CONFLICTS);
-        if self.b.set_work_limit(Some(budget)) {
+        let answer = if self.b.set_work_limit(Some(budget)) {
             let answer = self.solve_until(assumptions, self.deadline, Some(budget));
             self.b.set_work_limit(None);
-            return answer;
+            answer?
+        } else {
+            let until = self.deadline.min(Instant::now() + Duration::from_secs(1));
+            self.solve_until(assumptions, until, None)?
+        };
+        match answer.is_none().then(|| self.without_an_answer()).flatten() {
+            Some(again) => Err(again),
+            None => Ok(answer),
         }
-        let budget = Duration::from_secs(1);
-        let until = self.deadline.min(Instant::now() + budget);
-        self.solve_until(assumptions, until, None)
     }
 
     /// Asks the solver until it answers with a real model or no model, refining the operations a model gets wrong:
     /// `None` when it did not answer by `until`, or within `conflicts` conflicts over all its calls here (a call
     /// goes some way past its limit, as far on every run, before the solver looks at it).
     fn solve_until(&mut self, assumptions: &[Lit], until: Instant, conflicts: Option<u64>) -> Result<Option<bool>, Stop> {
+        if let Some(answer) = self.b.tried(assumptions) {
+            return Ok(Some(answer));
+        }
         let started = self.b.work();
         loop {
             let now = Instant::now();
@@ -2639,8 +2946,9 @@ impl<'a> Engine<'a> {
                 Some(true) => {
                     let among = self.b.operations_under(assumptions);
                     match (self.b.inconsistent_pair(&among), self.b.wrong_operation(&among)) {
-                        (Some((i, j, swapped)), _) => self.b.add_congruence(i, j, swapped),
                         (None, None) => return Ok(Some(true)),
+                        _ if self.b.mended(assumptions, &among) => return Ok(Some(true)),
+                        (Some((i, j, swapped)), _) => self.b.add_congruence(i, j, swapped),
                         (None, Some(i)) => self.b.refine_operation(i),
                     }
                 }
@@ -2717,6 +3025,7 @@ impl<'a> Engine<'a> {
                         Literal::EmptySuppressedArray => throwables::THROWABLE_ARRAY,
                         Literal::ListEmptyStorage(_) => array_list::OBJECT_ARRAY,
                         Literal::JavaLangAccess(provider) => provider.as_str(),
+                        Literal::RawMemory => byte_views::RAW,
                         Literal::AsciiBoxes => "[Ljava/lang/Character;",
                         Literal::LineSeparator => STRING,
                         Literal::Truth(_) => runtime::BOOLEAN,
@@ -2729,6 +3038,9 @@ impl<'a> Engine<'a> {
                 }
             }
             self.initialise_alike(&mut group);
+            if self.b.has_positions() {
+                group.sort_by_cached_key(|path| self.constants(path));
+            }
         }
         let mut merged: Vec<Path> = Vec::new();
         for mut path in group {
@@ -2804,18 +3116,24 @@ impl<'a> Engine<'a> {
         if into.summarized != other.summarized {
             into.summarized = Rc::new(into.summarized.intersection(&other.summarized).cloned().collect());
         }
+        let conditions = into.cond.clone();
         let prefix = into.cond.iter().zip(&other.cond).take_while(|(x, y)| x == y).count();
         let common: Vec<Lit> = into.cond[prefix..].iter().copied().filter(|l| other.cond[prefix..].contains(l)).collect();
-        let rest_into: Vec<Lit> = into.cond[prefix..].iter().copied().filter(|l| !common.contains(l)).collect();
-        let rest_other: Vec<Lit> = other.cond[prefix..].iter().copied().filter(|l| !common.contains(l)).collect();
+        let rest = |path: &Path| -> Vec<Lit> { path.cond[prefix..].iter().copied().filter(|l| !common.contains(l) && !path.decided.contains(l)).collect() };
+        let (rest_into, rest_other) = (rest(into), rest(other));
         let takes_into = b.all(&rest_into);
         let takes_other = b.all(&rest_other);
         let either = b.or(takes_into, takes_other);
         into.cond.truncate(prefix);
         into.cond.extend(common);
-        if either != TRUE {
+        into.decided.retain(|l| other.decided.contains(l));
+        // What is decided may follow from this one alone, and says nothing for leaving it out.
+        let given: Vec<Lit> = into.cond.iter().copied().filter(|l| !into.decided.contains(l)).collect();
+        if either != TRUE && !b.at_all(&given, either) {
             into.cond.push(either);
         }
+        // The path that joins has the simpler condition of the two, which more is an equal word by.
+        let takes_into = if b.has_positions() { -takes_other } else { takes_into };
         // The calls both paths made ([`ties::Call`]), made before they parted, so alike but for a String result's
         // number: each path numbers its objects as its state reaches them, and where the two name different
         // objects the merged record takes this path's where it is taken and the other's elsewhere.
@@ -2833,8 +3151,25 @@ impl<'a> Engine<'a> {
             }
             into.calls = Rc::new(calls);
         }
-        let choose = |b: &mut Blaster, x: &mut Val, y: &Val| {
-            if let Some(v) = choose(b, takes_into, x, y) {
+        let mut ranges: Vec<(Bits, (i128, i128))> = Vec::new();
+        let mut choose = |b: &mut Blaster, x: &mut Val, y: &Val| {
+            let sum = match (&*x, y) {
+                (Val::I(p), Val::I(q)) | (Val::J(p), Val::J(q)) if p != q => b.choice(takes_into, (p, &conditions), (q, &other.cond)),
+                _ => None,
+            };
+            let value = match sum {
+                Some((word, range)) => {
+                    ranges.extend(range.map(|range| (word.clone(), range)));
+                    Some(if matches!(x, Val::I(_)) { Val::I(word) } else { Val::J(word) })
+                }
+                None => choose(b, takes_into, x, y),
+            };
+            if let (Some(Val::I(v)), Val::I(p), Val::I(q)) | (Some(Val::J(v)), Val::J(p), Val::J(q)) = (&value, &*x, y) {
+                b.chosen_from(v, p, q);
+                hold(b, &conditions, "a word of two paths", &[v, p], |v| v[0] == v[1]);
+                hold(b, &other.cond, "a word of two paths", &[v, q], |v| v[0] == v[1]);
+            }
+            if let Some(v) = value {
                 *x = v;
             }
         };
@@ -2901,6 +3236,13 @@ impl<'a> Engine<'a> {
                 for (c, d) in x.refs.iter_mut().zip(&y.refs) {
                     choose(b, c, d);
                 }
+            }
+        }
+        // What both paths leave a chosen word, the merged one does.
+        for (word, range) in ranges {
+            for l in b.ranged(&into.cond, &word, range) {
+                into.cond.push(l);
+                into.decided.push(l);
             }
         }
         // The paths may be at different iterations of a loop (one left an earlier loop sooner); the merged path
@@ -3264,6 +3606,7 @@ impl<'a> Engine<'a> {
                     ArrayKind::Int => Type::Int,
                     ArrayKind::Long => Type::Long,
                     ArrayKind::Byte => Type::Byte,
+                    ArrayKind::Boolean => Type::Boolean,
                     ArrayKind::Char => Type::Char,
                     ArrayKind::Short => Type::Short,
                     ArrayKind::Float => Type::Float,
@@ -3662,7 +4005,7 @@ impl<'a> Engine<'a> {
         // Where no object is the target the reference is null, which throws; there the value is any of them.
         let (_, mut value) = values.pop().expect("a choice has an object or two options");
         while let Some((g, v)) = values.pop() {
-            value = choose(&mut self.b, g, &v, &value).ok_or_else(|| Stop::Unsupported(format!("fields {name} of different kinds")))?;
+            value = self.choose_on(path, g, &v, &value).ok_or_else(|| Stop::Unsupported(format!("fields {name} of different kinds")))?;
         }
         let null = self.any(&null);
         self.branch_throw(path, null, "java/lang/NullPointerException", value)
@@ -3750,7 +4093,16 @@ impl<'a> Engine<'a> {
             }
             let count = frame.back_edges.entry(target).or_insert(0);
             *count += 1;
+            let before = frame.conditions.insert(target, path.cond.len());
             if *count > self.unwind {
+                // With small parameters as constants, a loop that goes round without a new condition is followed to its end.
+                if !self.part.fixed.is_empty() && *count <= one_by_one::ROUNDS && !path.loose && path.probing.is_none() && self.indexed.is_none() {
+                    let known = |conditions: &[Lit], before: usize| conditions.get(before..).is_some_and(|new| new.iter().all(|c| *c == TRUE || conditions[..before].contains(c)));
+                    if before.is_some_and(|before| known(&path.cond, before)) {
+                        frame.at = to;
+                        return Ok(None);
+                    }
+                }
                 if frame.in_initializer && !frame.symbolic_heads.contains(&target)
                     && !path.loose && path.probing.is_none() && self.indexed.is_none()
                 {
@@ -3897,10 +4249,17 @@ impl<'a> Engine<'a> {
     }
 
     /// Hold the initial input graph fixed, including row lengths, contents and aliases.
-    /// Only input-derived literals appear here. Class assertion settings and other
-    /// platform choices stay free in the query for a non-failing execution.
+    /// Only input-derived literals appear here, and the greatest number of the Integer cache: a JVM keeps the boxes up to
+    /// 127 unless it is told to keep more, so an input that fails there is a counterexample. Class assertion settings and
+    /// other platform choices stay free in the query for a non-failing execution.
     fn qualify_platform_failure(&mut self, cond: &mut Vec<Lit>, covered: &mut Lit) -> Result<bool, Stop> {
-        let mut fixed = Vec::new();
+        let usual = self.b.constant(127, 32);
+        let usual = self.integer_cache.clone().map(|greatest| self.b.eq(&greatest, &usual));
+        if let Some(usual) = usual {
+            cond.push(usual);
+            if !self.solve(cond)? { return Ok(false); }
+        }
+        let mut fixed = self.b.cycled_literals();
         for (_, _, word) in &self.params { fixed.extend_from_slice(word); }
         for (_, _, length, cells) in &self.arrays {
             fixed.extend_from_slice(length);
@@ -3916,6 +4275,7 @@ impl<'a> Engine<'a> {
         }
         for (_, roots) in &self.choices { fixed.extend(roots.iter().map(|(guard, _)| *guard)); }
         for array in &self.object_arrays { array.input_literals(&mut fixed); }
+        fixed.extend(usual);
         fixed.retain(|bit| bit.abs() > TRUE);
         for literal in &mut fixed {
             if !self.b.value(*literal) { *literal = -*literal; }
@@ -3971,8 +4331,10 @@ impl<'a> Engine<'a> {
         if matches!(insn, Insn::Load(Kind::Int, _)) {
             if let Some(step) = self.fill_loop(path) { return step; }
         }
-        if let Insn::ANewArray(element) = insn {
-            if let Some(step) = self.integer_diagnostic(path, element) { return step; }
+        if matches!(insn, Insn::Load(Kind::Int | Kind::Long, _)) {
+            if let Some(step) = self.common_divisor(path) { return step; }
+            self.halve_at_once(path)?;
+            self.subtract_at_once(path)?;
         }
         match insn {
             Insn::Nop => {}
@@ -4146,11 +4508,11 @@ impl<'a> Engine<'a> {
                 let v = match (from, to) {
                     (Kind::Int, Narrow::To(Kind::Long)) => {
                         let x = self.pop_int(path)?;
-                        Val::J(self.b.sext(&x, 64))
+                        Val::J(self.widened(path, &x))
                     }
                     (Kind::Long, Narrow::To(Kind::Int)) => {
                         let x = self.pop_long(path)?;
-                        Val::I(self.b.trunc(&x, 32))
+                        Val::I(self.b.narrowed(&x))
                     }
                     (Kind::Int, Narrow::Byte) => {
                         let x = self.pop_int(path)?;
@@ -4181,6 +4543,20 @@ impl<'a> Engine<'a> {
                 }
                 let y = self.pop_long(path)?;
                 let x = self.pop_long(path)?;
+                let equal = self.equal_without_wrapping(path, &x, &y)?;
+                // The branch on what it leaves is one comparison of the longs.
+                let frame = path.frames.last().expect("a frame");
+                if let Some(&Insn::If(cond, target)) = frame.code.insns.get(frame.at + 1) {
+                    let c = if !equal { self.compare_on(path, cond, &x, &y) } else if matches!(cond, Cond::Eq | Cond::Le | Cond::Ge) { TRUE } else { FALSE };
+                    self.advance(path);
+                    return self.conditional(path, c, target);
+                }
+                if equal {
+                    let equal = self.b.constant(0, 32);
+                    self.push(path, Val::I(equal));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 let lt = self.b.slt(&x, &y);
                 let eq = self.b.eq(&x, &y);
                 let minus_one = self.b.constant(-1, 32);
@@ -4193,13 +4569,13 @@ impl<'a> Engine<'a> {
             Insn::If(cond, target) => {
                 let x = self.pop_int(path)?;
                 let zero = self.b.constant(0, 32);
-                let c = self.compare(cond, &x, &zero);
+                let c = self.compare_on(path, cond, &x, &zero);
                 return self.conditional(path, c, target);
             }
             Insn::IfICmp(cond, target) => {
                 let y = self.pop_int(path)?;
                 let x = self.pop_int(path)?;
-                let c = self.compare(cond, &x, &y);
+                let c = self.compare_on(path, cond, &x, &y);
                 return self.conditional(path, c, target);
             }
             // Over known references these are constants; over a symbolic one, formulas of its guards.
@@ -4242,6 +4618,7 @@ impl<'a> Engine<'a> {
                 if path.frames.is_empty() {
                     return Ok(Some(End::Returned));
                 }
+                path.returned = !self.cycles.is_empty();
                 // A `<clinit>` returned: its class is initialized, and the instruction that ran it runs again.
                 if let Some(c) = returned.initializes {
                     // In a lemma's proof, what it made a caller may change before anything else reads it (an
@@ -4371,13 +4748,32 @@ impl<'a> Engine<'a> {
                         return Ok(None);
                     }
                 }
+                if (declaring.as_str(), member.name.as_str(), member.descriptor.as_str())
+                    == ("java/nio/Buffer", "SCOPED_MEMORY_ACCESS", "Ljdk/internal/misc/ScopedMemoryAccess;")
+                    && ClassPath::heap_buffer_owner(&class.name) && self.cp.heap_buffer_copy() {
+                    let access = self.literal(path, Literal::RawMemory, byte_views::RAW);
+                    self.push(path, Val::R(Some(access)));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 // Only the numeric array-layout constants in the boot image. A raw-memory
                 // operation reached from another buffer implementation still refuses.
+                // A byte array's elements are one byte apart: the bound accessors address
+                // element i at address + i. How long its header is, no claim may depend on.
                 if ClassPath::heap_buffer_owner(&declaring) && member.descriptor == "J"
                     && matches!(member.name.as_str(), "ARRAY_BASE_OFFSET" | "ARRAY_INDEX_SCALE")
                     && self.cp.load(&declaring).ok().flatten().is_some_and(|l| matches!(l.origin, crate::classpath::Origin::Jdk)
                         && l.class.field(&member.name).is_some_and(|f| f.is_static() && f.is_final() && f.descriptor == "J")) {
-                    let value = path.statics.entry((declaring, member.name)).or_insert_with(|| Val::J(self.b.fresh(64))).clone();
+                    if member.name == "ARRAY_INDEX_SCALE" && declaring == "java/nio/HeapByteBuffer" && self.cp.heap_buffer_copy() {
+                        let one = self.b.constant(1, 64);
+                        self.push(path, Val::J(one));
+                        self.advance(path);
+                        return Ok(None);
+                    }
+                    let value = path.statics.entry((declaring, member.name)).or_insert_with(|| {
+                        let size = self.b.fresh(31);
+                        Val::J(self.b.zext(&size, 64))
+                    }).clone();
                     path.unbound_platform_value = Some("the VM's primitive-array layout");
                     self.push(path, value);
                     self.advance(path);
@@ -5316,7 +5712,7 @@ impl<'a> Engine<'a> {
                 path.objects[o].fields.insert("value".into(), Val::I(self.b.constant(i64::from(*truth), 32)));
                 o
             }
-            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder => self.alloc(path, class),
+            Literal::CollectionsEmptyList | Literal::CollectionsEmptySet | Literal::HashSetPresent | Literal::JavaLangAccess(_) | Literal::RawMemory | Literal::BasicBase64Decoder | Literal::BasicBase64Encoder => self.alloc(path, class),
             Literal::LineSeparator => {
                 let o = self.alloc(path, STRING);
                 path.objects[o].limit = Some(runtime::LINE_SEPARATOR.into());
@@ -5467,6 +5863,7 @@ impl<'a> Engine<'a> {
     /// lambda's call of the method it stands for comes here too ([`Engine::lambda_call`]).
     fn invoke_static(&mut self, path: &mut Path, caller: &str, member: &crate::classfile::MemberRef) -> Step {
         if let Some(step) = self.boundary(path, caller, member, None) { return step; }
+        self.one_box_for_several(path, member, true);
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
@@ -5567,6 +5964,9 @@ impl<'a> Engine<'a> {
             // the stack, so that the instruction can run again once its initializer returns.
             let declaring = if runs_model { self.cp.checker_method(&member.owner, &member.name, &member.descriptor).map(|(cf, _)| cf.name.clone()) } else { self.cp.bytecode_method(&member.owner, &member.name, &member.descriptor).map(|(cf, _)| cf.name.clone()) }.unwrap_or_else(|| member.owner.clone());
             if let Some(step) = self.initialise(path, &declaring) {
+                return step;
+            }
+            if let Some(step) = self.zone_offset(path, member) {
                 return step;
             }
             // A summary of the method, or the hypothesis of its own proof, in place of a call that is neither the
@@ -5793,12 +6193,15 @@ impl<'a> Engine<'a> {
         match treatment {
             JdkCall::Exact => self.call_jdk_static(path, &member.owner, &member.name, &member.descriptor, &descriptor, args),
             JdkCall::Refused => unsupported(format!("{}.{}{}", member.owner.replace('/', "."), member.name, member.descriptor)),
-            JdkCall::Gap(kind) => Ok(self.meet(path, kind, &member.owner, &member.name, &member.descriptor)),
+            JdkCall::Gap(kind) => match self.format_string(path, member, &args) {
+                Some(step) => step,
+                None => Ok(self.meet(path, kind, &member.owner, &member.name, &member.descriptor)),
+            },
         }
     }
 
     /// At this point a reference choice was split on the original call stack. The
-    /// erased argument is cast to the instantiated type before it can be unboxed.
+    /// erased argument is cast to the instantiated type before it can be unboxed. A primitive becomes a box.
     fn adapt_lambda_value(&mut self, path: &mut Path, value: Val, from: &Type, to: &Type) -> Result<Val, Step> {
         let (primitive, value) = if from.is_reference() {
             let Val::R(reference) = value else { return Err(unsupported("non-reference lambda argument")); };
@@ -5821,6 +6224,9 @@ impl<'a> Engine<'a> {
             };
             (source, v)
         } else { (from.clone(), value) };
+        if to.is_reference() {
+            if let Some(boxed) = self.boxed_as(path, &value, &primitive, to) { return boxed.map_err(Err); }
+        }
         if !primitive.widens_to(to) {
             return Err(unsupported(format!("method reference conversion from {} to {}", primitive.java_name(), to.java_name())));
         }
@@ -5887,6 +6293,11 @@ impl<'a> Engine<'a> {
             let declaring = self.cp.bytecode_method(&target.owner, &target.name, &target.descriptor).map(|(cf, _)| cf.name.clone()).unwrap_or_else(|| target.owner.clone());
             if let Some(step) = self.initialise(path, &declaring) { return step; }
         }
+        // A box that can be one of several is an argument like any other to a method that is entered here. One that is
+        // answered here could ask which it is, with the call's own stack gone.
+        if !(kind == 6 && self.cp.is_application(&target.owner)) && adapted.iter().any(|v| matches!(v, Val::C(_))) {
+            return unsupported("a method reference that boxes a number for a method of the JDK or of an object");
+        }
         let captured: Vec<Val> = (0..lambda.captured).map(|i| path.objects[o].fields.get(&captured_key(i)).cloned().ok_or_else(|| Stop::Unsupported("a lambda with a captured value missing".into()))).collect::<Result<_, _>>()?;
         // Resolve the capture on the intact SAM call. Each path substitutes the chosen
         // object in the closure and all its aliases before adapting the stack.
@@ -5923,6 +6334,7 @@ impl<'a> Engine<'a> {
     /// and the arguments on the stack.
     fn invoke_instance(&mut self, path: &mut Path, caller: &str, special: bool, member: &crate::classfile::MemberRef) -> Step {
         let descriptor = MethodDescriptor::parse(&member.descriptor).map_err(|e| Stop::Unsupported(e.to_string()))?;
+        if !special { self.one_box_for_several(path, member, false); }
         // The receiver is dispatched on, so it is known first; so are the arguments of a call that is not
         // into the application, whose models and contracts take known references.
         if let Some(step) = self.concrete_ref(path, descriptor.params.len()) {
@@ -5974,6 +6386,12 @@ impl<'a> Engine<'a> {
             if frame.method == "put" && matches!(frame.code.descriptor.as_str(),
                 "(Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;" | "(ILjava/nio/ByteBuffer;II)Ljava/nio/ByteBuffer;") {
                 return self.heap_byte_buffer_copy(path, receiver_at);
+            }
+        }
+        if !contracted && !special && member.owner == byte_views::RAW && ClassPath::heap_buffer_owner(caller) {
+            let accessor = path.literals.get(&Literal::RawMemory).copied();
+            if accessor.is_some_and(|a| matches!(path.frames.last().expect("a frame").stack[receiver_at], Val::R(Some(o)) if o == a)) {
+                return self.raw_word_access(path, member, receiver_at);
             }
         }
         let args = self.pop_args(path, descriptor.params.len())?;
@@ -6130,7 +6548,7 @@ impl<'a> Engine<'a> {
                     return self.enter_method(path, &member.owner, cf, method, full);
                 }
             }
-            if matches!(path.objects[o].class.as_str(), "java/nio/HeapByteBuffer" | "java/nio/HeapByteBufferR" | "java/nio/HeapCharBuffer")
+            if ClassPath::heap_buffer_class(&path.objects[o].class)
                 && !path.objects[o].assumed && !path.objects[o].given && ClassPath::heap_buffer_owner(&member.owner) {
                 let target = if special { member.owner.clone() } else {
                     self.cp.find_method(&path.objects[o].class, &member.name, &member.descriptor)
@@ -6414,7 +6832,7 @@ impl<'a> Engine<'a> {
         self.enter_method(path, owner, cf, m, args)
     }
 
-    fn enter_method(&mut self, path: &mut Path, owner: &str, cf: Rc<ClassFile>, m: crate::classfile::Method, args: Vec<Val>) -> Step {
+    fn enter_method(&mut self, path: &mut Path, owner: &str, cf: Rc<ClassFile>, m: crate::classfile::Method, mut args: Vec<Val>) -> Step {
         let (name, descriptor) = (m.name.as_str(), m.descriptor.as_str());
         if m.is_abstract() {
             return unsupported(format!("{}.{name} is abstract", cf.name.replace('/', ".")));
@@ -6427,6 +6845,19 @@ impl<'a> Engine<'a> {
         }
         if path.frames.len() >= 64 {
             return unsupported("calls nested deeper than 64 (unbounded recursion?)");
+        }
+        if path.frames.len() == 1 && name != "<clinit>" {
+            // The harness's guard is behind the path. The inputs it leaves are tried where they are few.
+            let words: Vec<Bits> = self.params.iter().filter(|(_, t, _)| !matches!(t, Type::Float | Type::Double)).map(|(_, _, word)| word.clone()).collect();
+            let inputs = self.b.list(&path.cond, &words).filter(|_| words.len() == self.params.len() && self.arrays.is_empty() && self.string_arrays.is_empty() && self.object_arrays.is_empty());
+            if let Some(inputs) = inputs {
+                // No two paths take one input, so there are not too many of them to be kept apart.
+                self.merge_after = self.merge_after.max(self.paths + 2 * inputs as u64);
+            } else {
+                self.b.draw(&path.cond, &words);
+                self.ask_together_first(path);
+            }
+            self.settle_parameters(path, &mut args);
         }
         let code = self.code(&cf, name, descriptor)?;
         let mut locals: Vec<Option<Val>> = Vec::with_capacity(code.max_locals);
@@ -6628,6 +7059,21 @@ impl<'a> Engine<'a> {
         Ok(())
     }
 
+    /// [`hold`] on a path.
+    fn hold(&mut self, conditions: &[Lit], what: &str, words: &[&Bits], holds: impl Fn(&[i64]) -> bool) {
+        hold(&mut self.b, conditions, what, words, holds);
+    }
+
+    /// The same for what is noted of words for every path.
+    fn hold_notes(&mut self) {
+        if self.b.checks {
+            let notes = [self.notes_of_divisors(), self.rounds.notes()].into_iter().flatten().collect();
+            if let Some(wrong) = self.b.wrong_note().or_else(|| self.b.wrong_one(notes)) {
+                panic!("{wrong}");
+            }
+        }
+    }
+
     fn compare(&mut self, cond: Cond, x: &Bits, y: &Bits) -> Lit {
         match cond {
             Cond::Eq => self.b.eq(x, y),
@@ -6759,28 +7205,50 @@ impl<'a> Engine<'a> {
         let r = match op {
             ArithOp::Add => self.b.add(&x, &y),
             ArithOp::Sub => self.b.sub(&x, &y),
-            ArithOp::Mul => self.b.mul_lazy(&x, &y),
+            ArithOp::Mul => match self.multiplied_back(path, &x, &y)? {
+                Some(product) => product,
+                None => self.b.mul_lazy(&x, &y),
+            },
             ArithOp::Div | ArithOp::Rem => {
                 let zero = self.b.is_zero(&y);
-                let (q, r) = self.b.sdivrem_lazy(&x, &y);
-                let value = wrap(if op == ArithOp::Div { q } else { r });
+                let known = match self.b.constant_value(&y) {
+                    Some(d) if d != 0 => Some(self.divided_by(path, &x, d)?),
+                    _ => self.divided_by_few(path, &x, &y)?,
+                };
+                let (q, r) = known.unwrap_or_else(|| self.b.sdivrem_lazy(&x, &y));
+                if let Some(d) = self.b.constant_value(&y).filter(|d| *d > 1 && d.count_ones() == 1) {
+                    self.halved(&q, &x, &self.b.constant(d.trailing_zeros().into(), 32));
+                }
+                let result = if op == ArithOp::Div { q } else { r };
+                self.hold(&path.cond, "a division", &[&result, &x, &y], |v| v[2] == 0 || v[0] == computed(op, width, v[1], v[2]));
+                self.b.note_few(&path.cond, &result);
+                let value = wrap(result);
                 return self.branch_throw(path, zero, "java/lang/ArithmeticException", value);
             }
             ArithOp::Shl => self.b.shl(&x, &y),
-            ArithOp::Shr => self.b.shr(&x, &y),
-            ArithOp::Ushr => self.b.ushr(&x, &y),
+            ArithOp::Shr | ArithOp::Ushr => match self.reciprocal_quotient(path, &x, &y, op == ArithOp::Shr)? {
+                Some(quotient) => quotient,
+                None => {
+                    let r = if op == ArithOp::Shr { self.b.shr(&x, &y) } else { self.b.ushr(&x, &y) };
+                    self.shifted(&r, &x, &y, op == ArithOp::Shr);
+                    r
+                }
+            },
             ArithOp::And => self.b.and_bits(&x, &y),
             ArithOp::Or => self.b.or_bits(&x, &y),
             ArithOp::Xor => self.b.xor_bits(&x, &y),
             ArithOp::Neg => unreachable!(),
         };
+        let r = if matches!(op, ArithOp::Add | ArithOp::Sub | ArithOp::Or) { self.read_back(path, r)? } else { r };
+        let r = if matches!(op, ArithOp::Add | ArithOp::Sub) { self.b.at_every_position(&path.cond, &r).unwrap_or(r) } else { r };
+        self.hold(&path.cond, "a result", &[&r, &x, &y], |v| v[0] == computed(op, width, v[1], v[2]));
         self.push(path, wrap(r));
         self.advance(path);
         Ok(None)
     }
 
-    /// The JDK's static methods the engine models: the exact and floor arithmetic of `Math`, the comparisons
-    /// of the integer wrappers, and their `numberOfLeadingZeros`. [`models_jdk_static`] lists the same arms, for the gap scan.
+    /// The JDK's static methods the engine models: the arithmetic of `Math` and the integer wrappers from their one
+    /// table ([`integers`]), which the gap scan reads too, and the models over references, strings and the runtime.
     fn call_jdk_static(&mut self, path: &mut Path, owner: &str, name: &str, descriptor: &str, parsed: &MethodDescriptor, args: Vec<Val>) -> Step {
         if floating::models_static(owner, name, descriptor) {
             return self.floating_static(path, owner, name, &args);
@@ -6862,155 +7330,73 @@ impl<'a> Engine<'a> {
             None => return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', "."))),
         };
         let wrap = |b: Bits| if b.len() == 64 { Val::J(b) } else { Val::I(b) };
-        let result = match (owner, name) {
-            ("java/lang/Math" | "java/lang/StrictMath", "addExact" | "subtractExact" | "multiplyExact" | "negateExact" | "incrementExact" | "decrementExact" | "toIntExact" | "absExact") => {
-                let (value, overflow) = match name {
-                    "addExact" => {
-                        let r = self.b.add(&a[0], &a[1]);
-                        // Overflow if the operands agree in sign and the result does not.
-                        let same = -self.b.xor(self.b.negative(&a[0]), self.b.negative(&a[1]));
-                        let differs = self.b.xor(self.b.negative(&a[0]), self.b.negative(&r));
-                        let o = self.b.and(same, differs);
-                        (r, o)
-                    }
-                    "subtractExact" => {
-                        let r = self.b.sub(&a[0], &a[1]);
-                        let differ = self.b.xor(self.b.negative(&a[0]), self.b.negative(&a[1]));
-                        let changed = self.b.xor(self.b.negative(&a[0]), self.b.negative(&r));
-                        let o = self.b.and(differ, changed);
-                        (r, o)
-                    }
-                    "multiplyExact" => {
-                        // (JI)J widens the int; the product is exact iff it fits in the width, checked on the
-                        // double-width product.
-                        let width = a[0].len();
-                        let x = self.b.sext(&a[0], 2 * width);
-                        let y = if a[1].len() == width { self.b.sext(&a[1], 2 * width) } else { self.b.sext(&a[1], 2 * width) };
-                        let wide = self.b.mul(&x, &y);
-                        let r = self.b.trunc(&wide, width);
-                        let back = self.b.sext(&r, 2 * width);
-                        let o = -self.b.eq(&wide, &back);
-                        (r, o)
-                    }
-                    "negateExact" => {
-                        let r = self.b.neg(&a[0]);
-                        let min = self.b.constant(if a[0].len() == 64 { i64::MIN } else { i64::from(i32::MIN) }, a[0].len());
-                        let o = self.b.eq(&a[0], &min);
-                        (r, o)
-                    }
-                    "incrementExact" | "decrementExact" => {
-                        let one = self.b.constant(1, a[0].len());
-                        let r = if name == "incrementExact" { self.b.add(&a[0], &one) } else { self.b.sub(&a[0], &one) };
-                        let limit = self.b.constant(if name == "incrementExact" { if a[0].len() == 64 { i64::MAX } else { i64::from(i32::MAX) } } else if a[0].len() == 64 { i64::MIN } else { i64::from(i32::MIN) }, a[0].len());
-                        let o = self.b.eq(&a[0], &limit);
-                        (r, o)
-                    }
-                    "toIntExact" => {
-                        let r = self.b.trunc(&a[0], 32);
-                        let back = self.b.sext(&r, 64);
-                        let o = -self.b.eq(&a[0], &back);
-                        (r, o)
-                    }
-                    "absExact" => {
-                        let neg = self.b.neg(&a[0]);
-                        let r = self.b.ite_bits(self.b.negative(&a[0]), &neg, &a[0]);
-                        let min = self.b.constant(if a[0].len() == 64 { i64::MIN } else { i64::from(i32::MIN) }, a[0].len());
-                        let o = self.b.eq(&a[0], &min);
-                        (r, o)
-                    }
-                    _ => unreachable!(),
-                };
-                return self.branch_throw(path, overflow, "java/lang/ArithmeticException", wrap(value));
-            }
-            ("java/lang/Math" | "java/lang/StrictMath", "abs") => {
-                let neg = self.b.neg(&a[0]);
-                wrap(self.b.ite_bits(self.b.negative(&a[0]), &neg, &a[0]))
-            }
-            ("java/lang/Math" | "java/lang/StrictMath" | "java/lang/Integer" | "java/lang/Long", "max" | "min") => {
-                let lt = self.b.slt(&a[0], &a[1]);
-                let (x, y) = if name == "max" { (&a[1], &a[0]) } else { (&a[0], &a[1]) };
-                wrap(self.b.ite_bits(lt, x, y))
-            }
-            ("java/lang/Integer" | "java/lang/Long", "sum") => wrap(self.b.add(&a[0], &a[1])),
-            ("java/lang/Math" | "java/lang/StrictMath", "floorDiv" | "floorMod") => {
-                // floorDiv(x, y) = x / y, less one when the signs differ and the division is inexact;
-                // floorMod(x, y) = x - floorDiv(x, y) * y. A second operand narrower than the first is widened.
-                let width = a[0].len();
-                let y = if a[1].len() == width { a[1].clone() } else { self.b.sext(&a[1], width) };
-                let zero = self.b.is_zero(&y);
-                let (q, r) = self.b.sdivrem_lazy(&a[0], &y);
-                let inexact = -self.b.is_zero(&r);
-                let differ = self.b.xor(self.b.negative(&a[0]), self.b.negative(&y));
-                let adjust = self.b.and(inexact, differ);
-                let one = self.b.constant(1, width);
-                let q_less = self.b.sub(&q, &one);
-                let fq = self.b.ite_bits(adjust, &q_less, &q);
-                let value = if name == "floorDiv" {
-                    fq
-                } else {
-                    let r_plus = self.b.add(&r, &y);
-                    let fm = self.b.ite_bits(adjust, &r_plus, &r);
-                    if parsed.ret == Type::Int && width == 64 { self.b.trunc(&fm, 32) } else { fm }
-                };
-                return self.branch_throw(path, zero, "java/lang/ArithmeticException", wrap(value));
-            }
-            ("java/lang/Integer" | "java/lang/Long", "compare") => {
-                let lt = self.b.slt(&a[0], &a[1]);
-                let eq = self.b.eq(&a[0], &a[1]);
-                let minus_one = self.b.constant(-1, 32);
-                let zero = self.b.constant(0, 32);
-                let one = self.b.constant(1, 32);
-                let tail = self.b.ite_bits(eq, &zero, &one);
-                Val::I(self.b.ite_bits(lt, &minus_one, &tail))
-            }
-            ("java/lang/Integer" | "java/lang/Long", "signum") => {
-                let zero = self.b.constant(0, a[0].len());
-                let lt = self.b.slt(&a[0], &zero);
-                let eq = self.b.eq(&a[0], &zero);
-                let minus_one = self.b.constant(-1, 32);
-                let z = self.b.constant(0, 32);
-                let one = self.b.constant(1, 32);
-                let tail = self.b.ite_bits(eq, &z, &one);
-                Val::I(self.b.ite_bits(lt, &minus_one, &tail))
-            }
-            ("java/lang/Integer", "toUnsignedLong") => Val::J(self.b.zext(&a[0], 64)),
-            ("java/lang/Integer" | "java/lang/Long", "rotateLeft" | "rotateRight") => {
-                let negative = self.b.neg(&a[1]);
-                let (left, right) = if name == "rotateLeft" { (&a[1], &negative) } else { (&negative, &a[1]) };
-                let upper = self.b.shl(&a[0], left);
-                let lower = self.b.ushr(&a[0], right);
-                wrap(self.b.or_bits(&upper, &lower))
-            }
-            ("java/lang/Integer" | "java/lang/Long", "highestOneBit") => {
-                let mut result = a[0].clone();
-                let mut above = FALSE;
-                for bit in result.iter_mut().rev() {
-                    let original = *bit;
-                    *bit = self.b.and(original, -above);
-                    above = self.b.or(above, original);
-                }
-                wrap(result)
-            }
-            ("java/lang/Integer" | "java/lang/Long", "numberOfLeadingZeros") => {
-                // A priority encoder: the zeros above the highest one bit, the width for zero. Each bit, from the
-                // lowest up, overrides the count the bits below it gave.
-                let width = a[0].len();
-                let mut count = self.b.constant(width as i64, 32);
-                for (i, &bit) in a[0].iter().enumerate() {
-                    let here = self.b.constant((width - 1 - i) as i64, 32);
-                    count = self.b.ite_bits(bit, &here, &count);
-                }
-                Val::I(count)
-            }
-            ("java/lang/Boolean", "logicalAnd") => Val::I(self.b.and_bits(&a[0], &a[1])),
-            ("java/lang/Boolean", "logicalOr") => Val::I(self.b.or_bits(&a[0], &a[1])),
-            ("java/lang/Boolean", "logicalXor") => Val::I(self.b.xor_bits(&a[0], &a[1])),
-            _ => return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', "."))),
+        let Some(method) = integers::method(owner, name, descriptor) else {
+            return unsupported(format!("{}.{name}{descriptor}", owner.replace('/', ".")));
         };
-        self.push(path, result);
+        if let (integers::Method::FloorDiv | integers::Method::FloorMod, Some(d)) = (method, a.get(1).and_then(|d| self.b.constant_value(d)).filter(|&d| d > 1)) {
+            if let Some((quotient, left)) = self.floor_of_sum(path, &a[0], d)? {
+                let value = if method == integers::Method::FloorDiv { quotient } else { left };
+                self.hold(&path.cond, "a floor", &[&value, &a[0]], |v| v[0] == if method == integers::Method::FloorDiv { v[1].div_euclid(d) } else { v[1].rem_euclid(d) });
+                self.b.note_few(&path.cond, &value);
+                let value = if parsed.ret == Type::Long { value } else { self.b.trunc(&value, 32) };
+                self.push(path, wrap(value));
+                self.advance(path);
+                return Ok(None);
+            }
+        }
+        let (value, overflow) = method.circuit(&mut self.b, &a, parsed.ret != Type::Long);
+        if overflow != FALSE {
+            return self.branch_throw(path, overflow, "java/lang/ArithmeticException", wrap(value));
+        }
+        self.push(path, wrap(value));
         self.advance(path);
         Ok(None)
     }
+}
+
+/// The environment variable that has a release build check its steps as a debug build does ([`hold`]), where it is `1`. It reaches
+/// the checks that a proof driver or a job runs, as the solver's does ([`sat::ENV`]).
+pub const STEPS_ENV: &str = "JVMCONTRACT_CHECK_STEPS";
+
+/// Whether steps are checked in this process.
+fn checks_steps() -> bool {
+    static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    cfg!(debug_assertions) || *ASKED.get_or_init(|| std::env::var_os(STEPS_ENV).is_some_and(|said| said == "1"))
+}
+
+/// Where steps are checked, stops if what a rule gave on the path of these conditions is not so at one of the inputs that were
+/// listed or drawn for the claim and take the path. `holds` says it of the words' values there. A wrong rule is found this
+/// way whatever the claim is, and where the answer happens to be right.
+fn hold(b: &mut Blaster, conditions: &[Lit], what: &str, words: &[&Bits], holds: impl Fn(&[i64]) -> bool) {
+    if b.checks {
+        if let Some(values) = b.refuted(conditions, words, holds) {
+            panic!("{what} is wrong on a path where the words are {values:?}");
+        }
+    }
+}
+
+/// What the JVM computes of two ints or longs. A divisor is not zero.
+fn computed(op: ArithOp, width: usize, x: i64, y: i64) -> i64 {
+    macro_rules! of {
+        ($signed:ty, $unsigned:ty) => {{
+            let (x, y, by) = (x as $signed, y as $signed, y as u32);
+            i64::from(match op {
+                ArithOp::Add => x.wrapping_add(y),
+                ArithOp::Sub => x.wrapping_sub(y),
+                ArithOp::Mul => x.wrapping_mul(y),
+                ArithOp::Div => x.wrapping_div(y),
+                ArithOp::Rem => x.wrapping_rem(y),
+                ArithOp::Shl => x.wrapping_shl(by),
+                ArithOp::Shr => x.wrapping_shr(by),
+                ArithOp::Ushr => (x as $unsigned).wrapping_shr(by) as $signed,
+                ArithOp::And => x & y,
+                ArithOp::Or => x | y,
+                ArithOp::Xor => x ^ y,
+                ArithOp::Neg => x.wrapping_neg(),
+            })
+        }};
+    }
+    if width == 32 { of!(i32, u32) } else { of!(i64, u64) }
 }
 
 /// Whether the engine models the String method `owner.name(descriptor)` on a String whose content it holds
@@ -7019,17 +7405,10 @@ pub fn models_string_method(owner: &str, name: &str, descriptor: &str) -> bool {
     owner == STRING && (matches!((name, descriptor), ("length", "()I") | ("isEmpty", "()Z") | ("charAt", "(I)C") | ("equals", "(Ljava/lang/Object;)Z") | ("hashCode", "()I") | ("startsWith", "(Ljava/lang/String;)Z") | ("toString", "()Ljava/lang/String;")) || strings::models(name, descriptor) || locale::models_string(name, descriptor) || regex::models_string(name, descriptor) || bytes::models_string(name, descriptor) || crate::models::entry(STRING, name, descriptor).is_some())
 }
 
-/// Whether [`Engine::call_jdk_static`] models `owner.name`: the arms of its match, for [`gaps::scan`], which counts
-/// such a call as reproduced exactly rather than a gap.
-pub fn models_jdk_static(owner: &str, name: &str) -> bool {
-    matches!(
-        (owner, name),
-        ("java/lang/Math" | "java/lang/StrictMath", "addExact" | "subtractExact" | "multiplyExact" | "negateExact" | "incrementExact" | "decrementExact" | "toIntExact" | "absExact" | "abs" | "max" | "min" | "floorDiv" | "floorMod")
-            | ("java/lang/Integer" | "java/lang/Long", "max" | "min" | "sum" | "compare" | "signum")
-            | ("java/lang/Integer", "toUnsignedLong")
-            | ("java/lang/Integer" | "java/lang/Long", "numberOfLeadingZeros" | "highestOneBit" | "rotateLeft" | "rotateRight")
-            | ("java/lang/Boolean", "logicalAnd" | "logicalOr" | "logicalXor")
-    )
+/// Whether [`Engine::call_jdk_static`] models the static call `owner.name(descriptor)` over integers and booleans, by
+/// the table the engine runs it from ([`integers`]): such a call is reproduced exactly, and no gap.
+pub fn models_jdk_static(owner: &str, name: &str, descriptor: &str) -> bool {
+    integers::method(owner, name, descriptor).is_some()
 }
 
 /// Whether [`Engine::call_jdk_static`] models the static call `owner.name(descriptor)` over references:
@@ -7072,6 +7451,11 @@ mod tests {
     use crate::classfile::flags;
     use crate::classfile::writer::{ClassWriter, CodeBuilder, MethodWriter};
 
+    /// A path under these conditions, with nothing on it.
+    fn path_on(cond: Vec<Lit>) -> Path {
+        Path { frames: Vec::new(), cond, models: Vec::new(), undecided: false, resumed: false, objects: Vec::new(), literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false }
+    }
+
     /// A call's record names its result by the object's number ([`ties::Call`]), and a later call of the same code
     /// on equal inputs takes that object's cells or the object itself. When a merge drops the objects the state
     /// no longer reaches and numbers the rest again ([`collect`]), the record follows: a result still reached is
@@ -7079,7 +7463,8 @@ mod tests {
     /// object's now. Before, the records kept the old numbers: the first named the array that moved into its place.
     #[test]
     fn a_calls_record_names_its_result_by_the_number_a_merge_gives_it() {
-        let mut path = Path { frames: Vec::new(), cond: Vec::new(), models: Vec::new(), undecided: false, resumed: false, objects: vec![Obj::new("[B"), Obj::new("[I"), Obj::new("[B")], literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default() };
+        let mut path = path_on(Vec::new());
+        path.objects = vec![Obj::new("[B"), Obj::new("[I"), Obj::new("[B")];
         // The state reaches the third object alone; the first was a call's result and nothing holds it now.
         path.statics.insert(("app/A".into(), "kept".into()), Val::R(Some(2)));
         path.calls = Rc::new(vec![ties::Call::returning(1, Val::R(Some(0))), ties::Call::returning(2, Val::R(Some(2)))]);
@@ -7097,9 +7482,7 @@ mod tests {
             let mut string = Obj::new(STRING);
             string.limit = Some(ties::ONE_FUNCTION_RESULT.into());
             let mut path = Path {
-                frames: Vec::new(), cond: vec![condition], models: Vec::new(), undecided: false,
-                resumed: false, objects: vec![string.clone(), string], literals: BTreeMap::new(),
-                classes: BTreeMap::new(), unheld_statics: Default::default(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(),
+                objects: vec![string.clone(), string],
                 statics: BTreeMap::from([
                     (("app/Caller".into(), "a".into()), Val::R(Some(first))),
                     (("app/Caller".into(), "b".into()), Val::R(Some(second))),
@@ -7108,6 +7491,7 @@ mod tests {
                     ties::Call::returning(1, Val::R(Some(0))), ties::Call::returning(2, Val::R(Some(1))),
                     ties::Call::returning(branch_call, Val::R(Some(0))),
                 ]),
+                ..path_on(vec![condition])
             };
             collect(&mut path);
             path
@@ -7122,6 +7506,29 @@ mod tests {
         let choices = |i: usize| left.calls[i].result.as_ref().unwrap().options().unwrap();
         assert_eq!(choices(0), vec![(guard, Some(0)), (-guard, Some(1))]);
         assert_eq!(choices(1), vec![(-guard, Some(0)), (guard, Some(1))]);
+    }
+
+    /// Two paths both decide that a position is below ten, one as it is below five and the other as three times it is below
+    /// thirty. What they join under says the same. It stays on the merged path, which is told apart from the next one by it.
+    #[test]
+    fn a_joined_condition_is_not_left_out_for_one_that_follows_from_it() {
+        let mut b = Blaster::new();
+        b.defer();
+        let (day, guard) = b.cycled(64, &bits::Shape { units: Vec::new(), size: 1461, offset: 0 }, (i64::MIN.into(), i64::MAX.into()));
+        let day = b.cycled_literals()[day.len()..].to_vec();
+        let [three, five, ten, fifteen, twenty, thirty] = [3, 5, 10, 15, 20, 30].map(|n| b.constant(n, 64));
+        let [below_five, below_ten, below_twenty] = [five, ten, twenty].map(|n| b.slt(&day, &n));
+        let thrice = b.mul(&day, &three);
+        let below_thirty = b.slt(&thrice, &thirty);
+        assert_ne!(below_thirty, below_ten);
+        let path = |conditions: &[Lit], decided: &[Lit]| Path { decided: decided.to_vec(), ..path_on([&guard, conditions].concat()) };
+        let mut merged = path(&[below_five, below_ten], &[below_ten]);
+        Engine::absorb(&mut b, &mut merged, &path(&[-below_five, below_thirty, below_ten], &[below_ten]));
+        assert_eq!(merged.decided, vec![below_ten]);
+        Engine::absorb(&mut b, &mut merged, &path(&[-below_ten, -below_twenty], &[]));
+        let between = b.eq(&day, &fifteen);
+        assert!(b.at_all(&merged.cond, -between), "neither path is at the fifteenth day");
+        assert!(!b.at_all(&merged.cond, below_ten) && !b.at_all(&merged.cond, -below_twenty));
     }
 
     /// The module's table says what the engine does with every instruction the decoder gives (each opcode decoded
@@ -8843,5 +9250,28 @@ mod tests {
         let a: i64 = out.raw_inputs[&0].parse().unwrap();
         let b: i64 = out.raw_inputs[&2].parse().unwrap();
         assert!(a.checked_add(b).is_none(), "{a} + {b}");
+    }
+
+    /// A debug build stops where what a rule gave is wrong at one of the inputs that take its path. One more than a number is
+    /// more, but for the greatest one. A build that does not check its steps compares nothing.
+    #[test]
+    fn a_debug_build_stops_at_a_wrong_result() {
+        let mut b = Blaster::new();
+        b.checks = true;
+        let x = b.fresh(32);
+        b.draw(&[], std::slice::from_ref(&x));
+        let [one, most] = [1, i64::from(i32::MAX)].map(|n| b.constant(n, 32));
+        let (more, less) = (b.add(&x, &one), b.slt(&x, &most));
+        let mut said = |conditions: &[Lit]| {
+            let asked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hold(&mut b, conditions, "a sum", &[&more, &x], |v| v[0] == v[1] + 1)));
+            asked.err().map(|said| said.downcast_ref::<String>().unwrap().clone())
+        };
+        assert_eq!(said(&[less]), None);
+        assert_eq!(said(&[]).as_deref(), Some("a sum is wrong on a path where the words are [-2147483648, 2147483647]"));
+        let compared = b.step_checks();
+        assert!(compared > 1500, "{compared}: the inputs drawn, without the greatest number the first time");
+        b.checks = false;
+        hold(&mut b, &[], "a sum", &[&more, &x], |v| v[0] == v[1] + 1);
+        assert_eq!(b.step_checks(), compared);
     }
 }

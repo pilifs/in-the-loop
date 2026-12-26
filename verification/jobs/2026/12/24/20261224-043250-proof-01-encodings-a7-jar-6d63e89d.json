@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-043250-proof-01-encodings-a7-jar-6d63e89d",
+  "title": "A7 jar · The two released versions as they are",
+  "description": "The registered obligations of A6 again, on the same deployments, studies, bounds and time limits as the batch proof-01-baseline, and the comparison of the two A7 JARs whose measurement stopped there without an answer. The checker is the one of this commit. It takes the bits of a NaN result as a value the platform chooses, and a difference between two versions names its input. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A7",
+  "batch": {
+    "id": "proof-01-encodings",
+    "row": "A7-jar",
+    "work": "6d63e89d8099c26380cdd6b6e4a78ccd4304992e0f0483302e2271799bf325fd"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+    "at": "2026-12-24T04:32:50+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 encodings --part jar --only A7.jar --no-table --registration verification/experiments/proof-01-arithmetic/registration.overloads.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/encodings/A7-jar"
+  ]
+}
