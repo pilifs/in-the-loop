@@ -24,6 +24,13 @@ For [run landings](../factory/landing/landing.py), only the canonical writer can
 A missing writer stops the request. Merging directly into the shared checkout would bypass the
 ownership check and could mix another session’s edits into the result.
 
+A [standing Pairs list](../factory/pairs.md#sign-a-standing-work-list) separates choosing
+work from scheduling it. The operator signs the pages and eligible sessions. The advisor
+can select a listed assignment, close a reviewed and landed round or ask a status question.
+A new report can change the timing. It cannot add work. The sender checks the permission
+at delivery, and the reader reconstructs the approved fields. Otherwise changing a report
+or moving a seat could silently expand the operator's decision.
+
 ## Identify the evidence before interpreting it
 
 A path can change contents. Identical bytes can appear in several attempts.

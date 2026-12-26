@@ -1,0 +1,44 @@
+# Pairs dispatch with a standing work list
+
+The starting revision accepted ordinary numbered approvals and landing conditions.
+It had no way to sign work once and let the actions advisor select eligible pairs.
+The [work list](../../factory/pairs.md#sign-a-standing-work-list) leaves ordinary
+approval separate. A signature identifies the stored list, eligible seats and session
+owners. Each standing selection has its own signature domain and journal event.
+
+## Disposable trial
+
+One foreground signature with a password-protected temporary key covered three
+invented queue entries. The trial used a private repository, a private journal and
+stand-ins for queue acceptance and relay. It compared the actual approval screen
+and deliveries. The two teams received and acknowledged four individual notices.
+
+| Change | Observation |
+|---|---|
+| Request the first and second assignments | The first team received a start. The second team's inbox was empty |
+| Land the second team's revision and run two waits | The second team received one start |
+| Change a page, request an unlisted entry or change to a disallowed pair | Separate ordinary groups, no standing send |
+| Add a supposed instruction to push | No automatic offer |
+| Replace the list, sender or recipient, close, stop or expire | A pending start stayed unsent |
+| One client result is unknown | Automatic offers stopped. The daily view named the seat |
+| A new report follows a handoff | The old handoff cannot trigger the close |
+| Reopen an older signed message after registering the new kind | The earlier reader and the new reader both collected it |
+
+The first stop exercise rejected a line of prose as a journal value. The correction
+records a digest and keeps the reason in the private vault. A repeat stopped the other
+notices. A reviewer can collect an offered message while its partner is syncing.
+A competing first read and permission replacement cannot both take effect under
+the old generation. A retired assignment can return to the queue only when nobody
+read it and no attempt is uncertain.
+
+## Time at work
+
+Three seats with open turns spent an hour without acknowledging in a simulated
+clock. That did not stop delivery. After the seats declared stops, three overdue
+messages did. The [saved case](../../replays/standing/made-up-busy.json) includes
+two intervals of work. The first idle period contributes ten minutes. The second
+must reach twenty minutes before the third message counts as late. Repeating the
+last observation gives the same decision.
+
+The journal observes reported activity. A stalled client that never reports a stop
+can remain busy indefinitely. The daily view flags long waits for inspection.

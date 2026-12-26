@@ -427,3 +427,64 @@ terminal to end both permissions. The chat line can only close. It works through
 the existing prompt submission hook. The global stop and replacement of the
 actions session also disable standing work. An ordinary `dispatch open` never
 authorizes scheduling.
+
+### Schedule a signed entry
+
+The person registers the reviewed `DispatchStandingApproval` declaration before this
+feature is used. See [setup](#enable-the-shared-journal) for how to check the journal. A standing
+grant permits scheduling only. An inaccurate report could cause the advisor to choose
+the wrong time or pair. The signed list bounds the work and recipients. The account
+itself must still be trusted. In particular, passwordless administrator access can
+replace even a protected reader.
+
+The enrolled actions session runs `/usr/local/lib/itl-pairs/dispatch send FILE`.
+Use one JSON object per file. Each example below is a separate request.
+
+```json
+{"list":"L1","kind":"start","team":"Birch","queue":"Q24","note":"Elm works in the same file."}
+```
+
+```json
+{"list":"L1","kind":"ask","team":"Birch","seat":"Birch-W","round":"Birch-q24","question":"Does your change touch queue_state.py?"}
+```
+
+```json
+{"list":"L1","kind":"close","team":"Birch","round":"Birch-q24"}
+```
+
+- The start names the round from the team and queue number, here `Birch-q24`.
+  The previous round must have closed or have a matching worker handoff and review
+  on the line. The close uses the pair's own handoff. The advisor cannot supply
+  replacement instructions or a different revision. The reader separates a short
+  file overlap note from the work the person signed.
+- Each request may also include `"after":{"landed":["FULL_COMMIT_ID"]}`. The
+  [same landing checks](#wait-for-a-landing-before-offering-a-notice) apply to every
+  revision, including the one the pair handed over. A new handoff invalidates a wait
+  for the old one. Check `dispatch overview` before issuing another request.
+- Ask one seat about the current round. Use one short informational question.
+  The recipient can reply with `pairs leave` as shown by the reader. An answer
+  becomes available to the actions advisor at its next Pairs stop.
+- An unlisted number, changed page or unapproved pair produces a separate ordinary
+  group. Check the reason and pages before approving. With no work description,
+  the group tells recipients to wait for one. A missing file needs a usable page
+  first. Keep other work in normal groups and reserved operations outside dispatch.
+
+Keep one `dispatch wait --landings --seconds 28800` running in the background.
+Follow any paste or relay instructions and restart the wait when requested. It
+also reports new handoffs, reviews, round closures and incoming answer notes.
+`dispatch show today` and `/dispatch-show today` show the past 24 hours. Include
+that list in each state view. Check unknown results before any further action.
+
+One pair message uses one of 40 places in a rolling day, including work waiting
+for a landing. Only one unconfirmed notice can be out for a seat. Unknown outcomes,
+a changed recipient or three successive overdue messages halt automatic sending.
+Only time at a declared Pairs stop or after a close counts toward the 30 minutes.
+A busy turn and a paste still waiting for the user contribute nothing. A stale
+working report can hide a stalled recipient. Inspect long waits in the daily view.
+A fresh terminal signature is needed to resume after an automatic stop.
+
+An expired grant leaves delivered work readable through its own 24-hour deadline.
+Explicit closure or replacement ends unread standing notices. Work that nobody
+read can be scheduled again under a new signature. Inspect partial or uncertain
+deliveries individually. The reader still verifies the session, message expiry,
+stop switch and any landing on every read.
