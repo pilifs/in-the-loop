@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T17:24:19.981Z",
-  "duration_seconds": 420277,
+  "ended": "2026-12-26T17:29:27.091Z",
+  "duration_seconds": 420584,
   "stats": {
     "turns": 129,
-    "api_calls": 3657,
-    "tool_calls": 5693,
+    "api_calls": 3667,
+    "tool_calls": 5703,
     "tool_errors": 76,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7550,
-      "output_tokens": 8086312,
-      "cache_read_input_tokens": 1234548955,
-      "cache_creation_input_tokens": 24760793
+      "input_tokens": 7570,
+      "output_tokens": 8107530,
+      "cache_read_input_tokens": 1240040725,
+      "cache_creation_input_tokens": 24791093
     }
   },
   "tools": {
-    "Bash": 5520,
+    "Bash": 5530,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T17:24:19.981Z",
+      "ended": "2026-12-26T17:29:27.091Z",
       "turns": 2,
-      "api_calls": 132,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 272,
-        "output_tokens": 196814,
-        "cache_read_input_tokens": 43195307,
-        "cache_creation_input_tokens": 512457
+        "input_tokens": 292,
+        "output_tokens": 218032,
+        "cache_read_input_tokens": 48687077,
+        "cache_creation_input_tokens": 542757
       },
-      "peak_context_tokens": 535844
+      "peak_context_tokens": 566144
     }
   ],
   "log": {
-    "sha256": "95ec735381cfac0f6780fa19c654bf2558b959bf000e71d38e13bbaa35bae960",
-    "bytes": 52537447,
-    "lines": 43963,
+    "sha256": "a0fd44c3d2ee8b316432098f1dec73b43753b62a146c210c96f838212e73690d",
+    "bytes": 52623980,
+    "lines": 44041,
     "gzip_bytes": null,
-    "cutId": "75c700d22b414c37e62d8165cabfc2a3dac3475cb79363729a53043f8155a682",
+    "cutId": "396c2a06186bf77dd132ce51fea317b65ffb4a109dfdac993a79dac8b60842cc",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3212,6 +3212,14 @@
       "summary": "Hold a step only to test reports written since it began",
       "body": "A job step can promise to run tests, and the runner checks that against the step's reports. It took two seconds off the start of the step, because a file's time can lag behind the clock. So a step that ran no test passed if the step before it had written a report less than two seconds earlier. Steps with named tests had no such margin, and there a report with exactly the file time of the start was refused.\n\nThe runner now takes the start from the file system. It touches the step's log, still empty, until the file's time moves on. Every report from before is older then, however recent it is, and no later one is. That takes about a millisecond for each step.\n\nThe test for two steps in a row works with real files now. It fails on 665fa90888f3 and passes here. Another one checks the start itself, also on a simulated file system that counts in two seconds. Fifteen faults planted one at a time in a copy were all noticed, and the start was right in 3,000 tries on two file systems. This repairs esc-4a42201c1312459b89f34985792f679c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "95ec735381cfac0f6780fa19c654bf2558b959bf000e71d38e13bbaa35bae960"
+    },
+    {
+      "change_id": "kpmrskmmnvwxvrwulqwsrskurvsxrtku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the user only for sources that the committed request names",
+      "body": "If a job waits for something that needs a source which isn't allowed yet, the view asks the user to allow it. It read the request from the file of that name in this checkout, whatever the file held. If another operation lay there, the user was asked for a source that nobody had requested. JSON that is no operation at all, such as a list, made the whole view fail.\n\nThe view now takes that file only if it holds the operation that its name says, and the committed request otherwise. The resolve command still refuses to write a job while another operation lies there, because whoever admits the job commits that file with it. All 658 requests in the repository fit their names, so none is passed over now.\n\nThe new test looks at six requests in one view: as committed, missing, damaged or replaced here, only here, and committed nowhere. It fails on 665fa90888f3 and passes here. Eight faults planted one at a time in a copy were all noticed. This repairs esc-6a59ca9f506542caaf494f764585fc6c.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a0fd44c3d2ee8b316432098f1dec73b43753b62a146c210c96f838212e73690d"
     }
   ],
   "logs": {
@@ -5093,6 +5101,15 @@
       "lines": 43963,
       "gzip_bytes": null,
       "cutId": "75c700d22b414c37e62d8165cabfc2a3dac3475cb79363729a53043f8155a682",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a0fd44c3d2ee8b316432098f1dec73b43753b62a146c210c96f838212e73690d": {
+      "url": null,
+      "bytes": 52623980,
+      "lines": 44041,
+      "gzip_bytes": null,
+      "cutId": "396c2a06186bf77dd132ce51fea317b65ffb4a109dfdac993a79dac8b60842cc",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

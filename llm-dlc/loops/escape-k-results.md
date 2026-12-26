@@ -5,9 +5,9 @@ SPY and sp-r · spy-10 · 26 December 2026 · starting revision `767597632e2dd52
 This round checked whether the tests around setup and test evidence notice the faults that they are there for.
 
 - Each of the six cases below has a quick test that fails on the code before its repair.
-- Two new defects are [still open](#still-open). A test report less than two seconds old counts for the next step too, and the
-  user can be asked to allow a source that the request doesn't name.
-- Only tests and records changed, no product code.
+- Two new defects were found. [A test report less than two seconds old](#a-report-less-than-two-seconds-old) counted for the
+  next step too, and the user could be asked to allow [a source that nobody asked for](#a-source-that-nobody-asked-for).
+- Only tests and records changed here. Round spy-q40 repaired both defects on the same day, as described below them.
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -192,9 +192,10 @@ The second one's task would then fail, if it ever ran.
 
 ## A source that nobody asked for
 
-This is open and recorded as [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json).
+Recorded as [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json) and
+[repaired](#the-repair-only-the-operation-that-the-key-names) on the same day.
 If a request needs a source that isn't allowed yet, the view and the waiting job ask the user to allow it. They read the
-operation from the file in this checkout and don't check that it is the one the key names. On `767597632e2d`:
+operation from the file in this checkout and didn't check that it is the one the key names. On `767597632e2d`:
 
 | The request's file in this checkout | Source that the user is asked to allow |
 |---|---|
@@ -202,6 +203,24 @@ operation from the file in this checkout and don't check that it is the one the 
 | Holds another operation | The one in **that** operation |
 
 `resolve` does check the key. It writes no job in the last case and says why.
+
+### The repair: only the operation that the key names
+
+Round spy-q40, 26 December, on `665fa90888f3`. The view takes the file in this checkout only if it holds the request's own
+operation, and the committed one otherwise.
+
+| The request's file in this checkout | The user was asked for | Now |
+|---|---|---|
+| As committed, missing or damaged | The request's source | The request's source |
+| Holds another operation | The **other** one's source | The request's source |
+| The same, and the request was committed nowhere | The **other** one's source | Nothing |
+| JSON but no operation, such as `[1]` | The whole view failed | The request's source |
+
+`resolve` still refuses if another operation lies there, because whoever admits the job commits that file with it. All 658
+requests in this repository hold the operation that their name says, so none of them is passed over now.
+
+`jobs/test_delayed_setup.py::AnAdmission.test_the_user_is_asked_only_for_sources_that_the_committed_requests_name` checks the
+table with one view of six requests. Eight planted faults were all noticed, in the view and in `resolve`.
 
 ## Planted faults
 
@@ -222,8 +241,6 @@ C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were see
 
 | What | Owner | Record |
 |---|---|---|
-| A report less than two seconds old counts for the next step | Job runner maintainer | [esc-4a42201c1312459b89f34985792f679c](../regressions/esc-4a42201c1312459b89f34985792f679c.json) |
-| The user is asked for the source of another operation | Job runner maintainer | [esc-6a59ca9f506542caaf494f764585fc6c](../regressions/esc-6a59ca9f506542caaf494f764585fc6c.json) |
 | A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
 | A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
 | Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |

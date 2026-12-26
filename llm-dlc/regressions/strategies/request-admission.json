@@ -1,6 +1,6 @@
 {
   "id": "request-admission",
-  "behavior": "Which request becomes a resolution job, and how often?",
+  "behavior": "Which request becomes a resolution job, how often, and what does it ask the user for?",
   "paths": [
     "jobs/pipeline.py"
   ],
@@ -8,14 +8,14 @@
   "claims": [
     {
       "strategy": "real boundary",
-      "claim": "If this checkout holds the committed operation or none, the committed one is admitted and runs on the asking commit. Another one in its file, or none anywhere, is refused, and no job is written.",
+      "claim": "If this checkout holds the committed operation, none or a damaged file, the committed one is admitted and runs on the asking commit. Another one in its file, or none anywhere, is refused, and no job is written.",
       "tests": [
         "jobs/test_delayed_setup.py::AnAdmission.test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds",
         "jobs/test_delayed_setup.py::AnAdmission.test_the_runner_takes_a_job_on_the_commit_that_it_names_and_any_other_on_its_own"
       ],
       "reason": "Only Git can say which bytes belong to which commit.",
       "alternative": "jobs/test_delayed_setup.py::DelayedSetup.test_a_request_for_a_source_the_machine_has_not_allowed_waits_for_a_person_and_is_admitted_once_they_allow_it",
-      "shrink": "One look at four requests in a repository of two commits. Nothing runs."
+      "shrink": "One look at five requests in a repository of two commits. Nothing runs."
     },
     {
       "strategy": "real boundary",
@@ -27,6 +27,16 @@
       "reason": "The written file, its commit and the queue decide this one after the other.",
       "alternative": "jobs/test_delayed_setup.py::DelayedSetup.test_one_request_the_consumer_alone_waits_unrelated_work_finishes_and_the_receipt_wakes_it",
       "shrink": "At most two requests and two looks. Nothing runs."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The user is asked only for sources that the committed requests name.",
+      "tests": [
+        "jobs/test_delayed_setup.py::AnAdmission.test_the_user_is_asked_only_for_sources_that_the_committed_requests_name"
+      ],
+      "reason": "The view reads real files here and real commits, and what it says of a waiting job goes to the user.",
+      "alternative": "jobs/test_delayed_setup.py::DelayedSetup.test_a_request_for_a_source_the_machine_has_not_allowed_waits_for_a_person_and_is_admitted_once_they_allow_it",
+      "shrink": "One view of six requests. Nothing runs."
     }
   ]
 }
