@@ -1,3 +1,4 @@
+import builtins
 import contextlib
 import fcntl
 import io
@@ -572,8 +573,14 @@ class WhoseLock(unittest.TestCase):
         locks = {lock: lock.stat() for lock in (self.lock(name, "") for name in others)}
         self.lock(others[1]).chmod(0)
         own = [(self.lock(name), "") for name in step]
-        looked, real = [], os.open
-        with mock.patch.object(os, "open", side_effect=lambda path, *rest, **how: looked.append(str(path)) or real(path, *rest, **how)):
+        looked = []
+
+        def noted(real):
+            return lambda path, *rest, **how: looked.append(str(path)) or real(path, *rest, **how)
+
+        with contextlib.ExitStack() as watched:
+            for module in (os, io, builtins):  # Path.open and read_bytes go through io
+                watched.enter_context(mock.patch.object(module, "open", noted(module.open)))
             writer = self.cut_off([f"update {step[0]} {new} {old}", f"verify {step[1]} {'0' * 40}"], {step[0]: old}, own)
             self.assertEqual(writer.record.tend(), 0)  # the maintenance service swept here too
         self.assertEqual([lock for lock, _ in own if lock.exists()], [])

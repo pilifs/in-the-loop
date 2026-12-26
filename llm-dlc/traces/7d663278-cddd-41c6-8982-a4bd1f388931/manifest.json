@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T01:36:36.240Z",
-  "duration_seconds": 359167,
+  "ended": "2026-12-26T01:38:03.253Z",
+  "duration_seconds": 359254,
   "stats": {
     "turns": 141,
-    "api_calls": 2391,
-    "tool_calls": 3783,
+    "api_calls": 2393,
+    "tool_calls": 3785,
     "tool_errors": 54,
     "compactions": 36,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5050,
-      "output_tokens": 4258595,
-      "cache_read_input_tokens": 707741137,
-      "cache_creation_input_tokens": 17785800
+      "input_tokens": 5054,
+      "output_tokens": 4261720,
+      "cache_read_input_tokens": 708460488,
+      "cache_creation_input_tokens": 17792853
     }
   },
   "tools": {
-    "Bash": 3675,
+    "Bash": 3677,
     "Read": 30,
     "Write": 22,
     "TaskStop": 15,
@@ -573,24 +573,24 @@
     {
       "index": 36,
       "started": "2026-12-26T00:13:34.575Z",
-      "ended": "2026-12-26T01:36:36.240Z",
+      "ended": "2026-12-26T01:38:03.253Z",
       "turns": 1,
-      "api_calls": 45,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 90507,
-        "cache_read_input_tokens": 9626051,
-        "cache_creation_input_tokens": 404214
+        "input_tokens": 98,
+        "output_tokens": 93632,
+        "cache_read_input_tokens": 10345402,
+        "cache_creation_input_tokens": 411267
       },
-      "peak_context_tokens": 357736
+      "peak_context_tokens": 364789
     }
   ],
   "log": {
-    "sha256": "3a4f930d788a4b24f01dda6bc47c6d92e6a0cb764be6336679ab76d2cebf4725",
-    "bytes": 38477577,
-    "lines": 29283,
+    "sha256": "5ae89e02596e08ac0ca1f7ee4a1c4ce121201577a7c74d2d55f9f0ad2bff9dcd",
+    "bytes": 38499457,
+    "lines": 29298,
     "gzip_bytes": null,
-    "cutId": "76a8ae94987b3efb05cabcb07e0207925fbdbc20f04ba41c333c75a95543a36b",
+    "cutId": "c917d2eb9910c49695031060f606c827f12184493bd3081908e52ff1e630cf02",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1877,6 +1877,14 @@
       "summary": "Read the archive after both ways to commit in the quick run",
       "body": "The test that guards VF-141 takes about nine seconds, so a commit's quick run leaves it out. A quick one stands beside it now, at about 70 ms. It runs both ways to commit with stand-ins around them and reads a real throwaway archive afterwards, by the stream of each workspace, the file's digest and the access class. It also makes each commit without the archive step, as in December: the commit succeeds and the archive lacks the last version.\n\nThe test found that both ways archive in their last line. A plain jj commit whose working copy changes meanwhile, or a retry that finds its receipt, archives nothing until the workspace's next commit. That is recorded as a fault of its own and not repaired here.\n\nThe results page of the round says what each quick test showed on the earlier code, and what is known about the slower tests, which did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3a4f930d788a4b24f01dda6bc47c6d92e6a0cb764be6336679ab76d2cebf4725"
+    },
+    {
+      "change_id": "xyttztyoopwvqmorwyzlxytsxklnsoxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice every way to open another attempt's lock",
+      "body": "The quick lock test noted only os.open, so a read through Path would have gone unnoticed. zi-r showed it with such a read of a lock in use. It notes the other two ways to open a file now.\n\nThe record and the strategy also name the one exception among the locks from before the step: an empty one on the name of the step's own attempt goes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5ae89e02596e08ac0ca1f7ee4a1c4ce121201577a7c74d2d55f9f0ad2bff9dcd"
     }
   ],
   "logs": {
@@ -2858,6 +2866,15 @@
       "lines": 29283,
       "gzip_bytes": null,
       "cutId": "76a8ae94987b3efb05cabcb07e0207925fbdbc20f04ba41c333c75a95543a36b",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "5ae89e02596e08ac0ca1f7ee4a1c4ce121201577a7c74d2d55f9f0ad2bff9dcd": {
+      "url": null,
+      "bytes": 38499457,
+      "lines": 29298,
+      "gzip_bytes": null,
+      "cutId": "c917d2eb9910c49695031060f606c827f12184493bd3081908e52ff1e630cf02",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

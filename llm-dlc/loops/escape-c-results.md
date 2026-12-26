@@ -89,7 +89,7 @@ So five count as demonstrated by their author. The second one doesn't.
 
 ## Checks
 
-- Thirteen deliberate faults, one at a time: each is noticed by the one test that should, and the unchanged code passes.
+- Fourteen deliberate faults, one at a time: each is noticed by the one test that should, and the unchanged code passes.
 - The six quick tests take 2 to 70 ms. One starts processes.
 - The quick tests and the replays passed for the whole series. The slower tests haven't run.
 
