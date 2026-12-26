@@ -4,7 +4,7 @@ The writer passes a verified prefix to a new child once. The child replaces that
 anonymous file with just the new facts after each successful observation. Only
 the writer touches SQLite. No saved bytes are ever a publishable response.
 """
-from dataclasses import dataclass, fields
+from dataclasses import fields
 import hashlib
 import json
 import os
@@ -36,12 +36,6 @@ def _header(fd):
     return json.loads(line), len(line) + 1
 
 
-@dataclass(frozen=True)
-class Reading:
-    """Still bound to the original head. Only the last retained event is a safe cursor."""
-    target: Journal
-
-
 def implementation():
     """A partial scan cannot cross a code update, even when the selection is unchanged."""
     from factory import ROOT
@@ -57,7 +51,7 @@ def implementation():
 
 
 def resume(fd, repository, source, *, code=None):
-    """On a miss the child makes exactly the ordinary cold observation."""
+    """A finished position or the part of an unfinished reading. On a miss the child reads everything."""
     try:
         header, start = _header(fd)
         pairs.require(header["source"] == source)
@@ -68,8 +62,7 @@ def resume(fd, repository, source, *, code=None):
             stream.seek(start)
             events = tuple(Fact(*row) for line in stream for row in json.loads(line))
         pairs.require(len(events) == header["count"] and 0 < events[-1].seq <= header["seq"])
-        cut = Journal(repository, header["head"], header["seq"], events)
-        return Reading(cut) if "implementation" in header else cut
+        return Journal(repository, header["head"], header["seq"], events)
     except INVALID:
         return None
 

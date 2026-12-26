@@ -2,7 +2,8 @@
   "id": "pairs-moving-journal",
   "behavior": "Does a reading survive ordinary appends to the journal it reads?",
   "paths": [
-    "factory/operational/pairs_capture.py"
+    "factory/operational/pairs_capture.py",
+    "factory/services/pair_evidence.py"
   ],
   "blocker": "A saved board doesn't contain the heads that a reading met, and the real journal may not be saved in a case.",
   "claims": [
@@ -14,6 +15,15 @@
       ],
       "reason": "Chosen heads and writer answers reach both limits. The test cannot measure how often a real journal moves.",
       "alternative": "factory/operational/test_pairs_board.py::Mapping.test_suffix_matches_full_history_with_new_events_and_same_sequence_changes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A long reading keeps what it has covered while the journal grows, within an attempt and across attempts.",
+      "tests": [
+        "factory/operational/test_pairs_board.py::Mapping.test_a_long_reading_keeps_what_it_covered_while_the_journal_grows"
+      ],
+      "alternative": "factory/operational/test_pairs_store.py::Publication.test_a_full_read_yields_an_unservable_prefix_and_resumes_at_the_safe_event",
+      "reason": "The order of pages, moves and the time limit decides what is lost. Invented events fix that order. How often a real journal moves is outside the test."
     }
   ]
 }

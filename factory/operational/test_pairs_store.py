@@ -354,7 +354,7 @@ class Publication(unittest.TestCase):
             (home / name).touch()
         work = JournalReader()
         work.append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
-        for state in ("working", "testing", "waiting"):
+        for state in ("working", "testing", "working", "testing", "waiting"):
             work.append("PairHandoff", member=work.member, phase="one", state=state)
         work.append("PairBoundary", member=work.member, point="checkpoint")
         timer = Mock()
@@ -395,41 +395,38 @@ class Publication(unittest.TestCase):
                         self.assertEqual((board["version"], board["rounds"][0]["seats"][0]["progress"]), (1, "waiting"))
                         self.assertEqual(board["rounds"][0]["seats"][0]["boundary"], "checkpoint")
 
+        def kept():
+            return pairs.sealed(self.db, self.cfg)["reading"]["count"]
+
         attempt(True)
-        # The boundary at 5 was in the first reply, but the second page of handoffs still has event 4.
+        # The boundary at 7 was in the first reply, but the second page of handoffs still has event 4.
         self.assertEqual(set(work.cursors), {0})
         first = pairs.sealed(self.db, self.cfg)
-        self.assertEqual((first["serial"], first["reading"]["count"]), (0, 3))
+        self.assertEqual((first["serial"], kept()), (0, 3))
         current = first["reading"]["implementation"]
         with patch.object(pairs_checkpoint, "implementation", side_effect=[current, "replaced"]):
-            self.assertRaises(ValueError, attempt, False)
+            self.assertRaises(ValueError, attempt, True)
         self.assertEqual(pairs.sealed(self.db, self.cfg), first)
-        # Even a binding change with the same event sequence invalidates unfinished work.
-        work.head = "2"*64
-        attempt(True)
-        self.assertEqual(set(work.cursors), {0})
-        work.append("Other")
-        work.head = "3"*64
-        attempt(True)
-        self.assertEqual(set(work.cursors), {0})
-        with patch.object(pairs_checkpoint, "implementation", return_value="other-code"):
+        # Changed code, a changed reader, damage and a journal without the last event that was read all start over.
+        event = work.events[2]["event"]
+        for change in (patch.object(pairs_checkpoint, "implementation", return_value="other-code"),
+                       patch.object(pairs_capture, "selection", return_value="new-reader"),
+                       patch.object(pairs_checkpoint, "identity", return_value="restored"),
+                       patch.dict(event, id="f"*64), patch.dict(event["data"], state="blocked")):
+            with change:
+                attempt(True)
+                self.assertEqual((min(work.cursors), kept()), (0, 3))
             attempt(True)
-            self.assertEqual(set(work.cursors), {0})
-        attempt(True)
-        self.assertEqual(set(work.cursors), {0})
+            self.assertEqual((min(work.cursors), kept()), (0, 3))
         self.db.execute("UPDATE pair_checkpoint SET doc=replace(doc,'ink-4','ink-5')")
         attempt(True)
-        self.assertEqual(set(work.cursors), {0})
-        with patch.object(pairs_capture, "selection", return_value="new-reader"):
-            attempt(True)
-            self.assertEqual(set(work.cursors), {0})
+        self.assertEqual((set(work.cursors), kept()), ({0}, 3))
+        # New events and changed owners move the head all day. They change nothing that was read.
+        work.append("Other")
+        work.head = "2"*64
         attempt(True)
-        self.assertEqual(set(work.cursors), {0})
-        # A reader can use its whole slice even on the last page. The next attempt
-        # still has to establish current ownership and writer evidence.
-        attempt(True)
-        self.assertEqual(set(work.cursors), {3})
-        self.assertEqual(pairs.sealed(self.db, self.cfg)["reading"]["count"], 5)
+        self.assertEqual((set(work.cursors), kept()), ({3}, 5))
+        work.head = "3"*64
         attempt(False)
         self.assertEqual(set(work.cursors), {5})
         self.assertNotIn("reading", pairs.sealed(self.db, self.cfg))
@@ -513,6 +510,35 @@ class Publication(unittest.TestCase):
             self.assertEqual([tick(1), tick(20), tick(26), tick(0, 1), tick(1), tick(0, 1)],
                              [("published", 15), ("published", 15), ("unavailable", 2), ("unavailable", 15),
                               ("published", 15), ("unavailable", 2)])
+
+    def test_a_saved_part_hides_the_board_and_the_next_attempt_follows_at_once(self):
+        from factory.operational.test_pairs_board import PAIR
+
+        def tick(answer):
+            def child(args, **_):
+                # A reading from zero has begun, so the board from before is gone already.
+                self.assertRaises(ValueError, self.read)
+                if answer:
+                    pairs_checkpoint.send(int(args[-2]), "source", None, PAIR, partial_code="code")
+                out, into = os.pipe()
+                os.write(into, answer)
+                os.close(into)
+                return Mock(stdin=Mock(write=len), stdout=os.fdopen(out, "rb", 0), **{"poll.return_value": 0})
+
+            refresh.due = 0
+            with patch.object(pairs_refresh.subprocess, "Popen", side_effect=child):
+                refresh.tick(self.db, once=True)
+            self.assertRaises(ValueError, self.read)
+            self.assertIsNone(refresh.child)
+            return refresh.state, round(refresh.wait_time(60))
+
+        self.publish(example("01-open"))
+        self.read()
+        refresh = pairs_refresh.Refresh(self.base, self.cfg, ACCESS.writer)
+        with patch.object(policy, "permit", return_value=ACCESS):
+            # A failure gets one early repeat, and again one after progress. It doesn't cost what was saved.
+            self.assertEqual([tick(b""), tick(b"~"), tick(b"")], [("unavailable", 2), ("reading", 0), ("unavailable", 2)])
+        self.assertEqual(pairs.sealed(self.db, self.cfg)["reading"]["count"], len(PAIR.events))
 
 
 class Collection(unittest.TestCase):

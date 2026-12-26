@@ -16,8 +16,8 @@ working toward a board. At the real hard timeout such work was lost. In the boun
 comparison the corrected reader stops with an empty output file and a sealed prefix
 through event 3. The next attempt can recover both the missing handoff and the boundary.
 
-Changing the journal head, even at the same event count, or changing the code, reader or
-checkpoint bytes starts the unfinished read from zero. An unrelated code change does
+Changing the code, the reader, the checkpoint bytes or an event that was already read
+starts the unfinished read from zero. New events do not. An unrelated code change does
 not discard the selected facts of a completed publication. The last attempt checks current
 owners, queues, writer evidence and permission before publishing.
 
@@ -39,6 +39,26 @@ unavailable JSON and printed “still reading” in text mode. The first HTTP 20
 and agreed with the command, including the expected 12 open rounds, eight recent closures
 and the journal pin. Peak memory was 390 MiB including the harness and listener.
 
+## A journal that keeps growing
+
+The first handoff `bfcc64a91eb6e779096d62d8eb9f8e40b625d64f` tied an unfinished read to
+the exact journal head. Every new event moves the head, so a working day started the read
+over each time ([record](../regressions/esc-594cd58fce2e493986ebe5c78d7debac.json)).
+Both versions ran as the normal follower on the same invented journal of about 105,600
+events for at most 55 seconds, at a load of 30 to 40. One invented pair kept reporting.
+
+| A report every | First board before | First board now |
+|---|---:|---:|
+| never | 25.3 s | 21.2 s |
+| 20 s | none | 22.1 s |
+| 5 s | none, stuck at 750 events | 23.4 s |
+| 1 s | not tried | 26.9 s |
+
+Each new board equals a separate reading from zero without a time limit, at the same
+position. Within an attempt a moved journal now costs only the events that came later.
+Before, the whole history was read again, and with little time left the first page of 750
+events replaced the 40,500 just saved.
+
 ## Interruption and damage
 
 On the earlier implementation at `aa9a87aa6092`, a one-byte change to the completed
@@ -56,5 +76,4 @@ leaving the pinned JSON unavailable. A viewer must recognize this header to disp
 “Still reading”. A 403 still clears the data and reports refusal. No live store, account,
 service, web page or port was used.
 
-Continuous journal changes can restart recovery repeatedly. The history must stay stable
-across attempts, and the final evidence checks and rendering must still fit in one attempt.
+The final evidence checks and rendering, and loading the saved part, must still fit in one attempt.

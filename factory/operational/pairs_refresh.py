@@ -136,7 +136,7 @@ class Refresh:
             if self.reading:
                 pairs.reading(db, self.cfg, self.access, self.instance, self.epoch, self.serial, update)
                 self.close()
-                self.state, self.due = "reading", time.monotonic()
+                self.state, self.retry, self.due = "reading", True, time.monotonic()
                 return
             pairs.require(now < doc["expiresAtMs"])
             pairs.publish(db, self.cfg, self.access, self.instance, payload, checkpoint=update)

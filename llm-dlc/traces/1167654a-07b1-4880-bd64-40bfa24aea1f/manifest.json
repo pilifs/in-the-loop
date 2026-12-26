@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-26T15:37:16.668Z",
-  "duration_seconds": 167287,
+  "ended": "2026-12-26T18:06:12.405Z",
+  "duration_seconds": 176223,
   "stats": {
-    "turns": 159,
-    "api_calls": 1115,
-    "tool_calls": 1502,
-    "tool_errors": 22,
-    "compactions": 11,
+    "turns": 160,
+    "api_calls": 1172,
+    "tool_calls": 1577,
+    "tool_errors": 23,
+    "compactions": 12,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 2536,
-      "output_tokens": 1364688,
-      "cache_read_input_tokens": 300347841,
-      "cache_creation_input_tokens": 5040707
+      "input_tokens": 2654,
+      "output_tokens": 1442876,
+      "cache_read_input_tokens": 311445643,
+      "cache_creation_input_tokens": 5304245
     }
   },
   "tools": {
-    "Bash": 1424,
+    "Bash": 1499,
     "Monitor": 23,
     "TaskStop": 19,
     "ToolSearch": 11,
@@ -204,24 +204,38 @@
     {
       "index": 11,
       "started": "2026-12-26T05:20:20.111Z",
-      "ended": "2026-12-26T15:37:16.668Z",
+      "ended": "2026-12-26T16:17:09.896Z",
       "turns": 3,
-      "api_calls": 56,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 84984,
-        "cache_read_input_tokens": 10614153,
-        "cache_creation_input_tokens": 262951
+        "input_tokens": 132,
+        "output_tokens": 88812,
+        "cache_read_input_tokens": 12345552,
+        "cache_creation_input_tokens": 273714
       },
-      "peak_context_tokens": 284938
+      "peak_context_tokens": 295701
+    },
+    {
+      "index": 12,
+      "started": "2026-12-26T17:12:00.229Z",
+      "ended": "2026-12-26T18:06:12.405Z",
+      "turns": 1,
+      "api_calls": 51,
+      "usage": {
+        "input_tokens": 104,
+        "output_tokens": 74360,
+        "cache_read_input_tokens": 9366403,
+        "cache_creation_input_tokens": 252775
+      },
+      "peak_context_tokens": 274326
     }
   ],
   "log": {
-    "sha256": "8fbabd53bab1230676a1770bb80a84a8b1352b2da6a93124456f7374c0864ba2",
-    "bytes": 12560582,
-    "lines": 12554,
+    "sha256": "760767f847a6adf88f2ef25cbc123c0d7271b56ba60a081b00dbd41c781624bf",
+    "bytes": 13263586,
+    "lines": 13172,
     "gzip_bytes": null,
-    "cutId": "4694e6c700a3ac73c8242358d16316cc63302892e016bfe7fa523e137e9dbbb2",
+    "cutId": "f668ea46450c1c5223723bd13bc9b37fb1cbf38c5af81e32798722e93e62b360",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -1018,6 +1032,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "8fbabd53bab1230676a1770bb80a84a8b1352b2da6a93124456f7374c0864ba2"
+    },
+    {
+      "change_id": "rovppkvszozxtktxpkwouxsqoysxskkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep what a long pairs reading covered while the journal grows",
+      "body": "The first version tied an unfinished reading to the exact journal head. Every new event moves the head, so with one invented report every 20 seconds a reading of 105,633 events started over again and again. With one every 5 seconds it stayed at 750 saved events, because a repeated look inside an attempt read everything again and the first page replaced the part just saved.\n\nAn unfinished part now ends at the last event before which nothing is missing. It has no head, so no board can be made from it, and it goes on like a finished saved position: same journal files, same selecting code, last event still there, no pair event inside the covered range. A repeated look inside an attempt reads only what came later. At most one page of new events is always finished instead of saved in part, so a busy machine doesn't hide a board for a short suffix.\n\nWith the normal follower the first board now comes after 21 to 27 seconds at 105,600 invented events, also with a report every second, and equals a reading from zero. 18 kinds of damage or change between two attempts, 14 sudden kills and two restored journals gave no early or wrong board. Quick series 5800c069849b4b1a903b3a9747b88f00 passed 227 of 227 targets and 213 replays. No slow tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "760767f847a6adf88f2ef25cbc123c0d7271b56ba60a081b00dbd41c781624bf"
     }
   ],
   "logs": {
@@ -1720,6 +1742,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "1d3d2d54c3327fa2238b6bfd09d971d600e4df8a8759e6b833f3b7bf41dbdcf8",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "760767f847a6adf88f2ef25cbc123c0d7271b56ba60a081b00dbd41c781624bf": {
+      "url": null,
+      "bytes": 13263586,
+      "lines": 13172,
+      "gzip_bytes": null,
+      "cutId": "f668ea46450c1c5223723bd13bc9b37fb1cbf38c5af81e32798722e93e62b360",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

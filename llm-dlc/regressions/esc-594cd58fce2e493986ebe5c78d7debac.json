@@ -1,0 +1,39 @@
+{
+  "id": "esc-594cd58fce2e493986ebe5c78d7debac",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory pairs follower",
+  "paths": [
+    "factory/operational/pairs_capture.py",
+    "factory/operational/pairs_checkpoint.py",
+    "factory/services/pair_evidence.py"
+  ],
+  "head": "bfcc64a91eb6e779096d62d8eb9f8e40b625d64f",
+  "originalRun": "mat-q41",
+  "detectingRun": "mat-q41",
+  "symptom": "With one invented report every 20 seconds a full reading of 105,633 events started over again and again. With one every 5 seconds it stayed at 750 saved events. No board came within 55 seconds. Without reports it came after 25.3 seconds.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#a-journal-that-keeps-growing",
+  "next": "Tie an unfinished reading to what it has read, as a finished position already is, and not to the exact head.",
+  "strategy": "pairs-moving-journal",
+  "expected": "A long reading goes on while pairs keep reporting. It starts over only if the journal no longer holds what was read, or the code or the installed tool changed.",
+  "invariant": "Ordinary appends never cost a reading what it has covered.",
+  "cause": "The saved part was valid only at the same head and sequence. Within an attempt a move after the last page read everything again, and as time was up the first page replaced the part just read.",
+  "miss": "missing scenario",
+  "whyMissed": "Every trial kept the invented journal still between attempts. The unit test even required a new start after an unrelated event.",
+  "lesson": "Let the source grow at the pace of a working day whenever a result needs more than one attempt.",
+  "owner": "Factory pairs provider",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_board.py::Mapping.test_a_long_reading_keeps_what_it_covered_while_the_journal_grows",
+      "strategy": "unit",
+      "claim": "A repeated look and the next attempt read only what came after the covered part, and a finished reading equals one from zero.",
+      "control": "A short suffix is always finished. A journal that never stands still long enough and has nothing worth keeping is refused as before.",
+      "reason": "Invented events arrive exactly between the last page and the look at the owners, which no trial with a real clock can place.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-provider-mat-q41-results.md#a-journal-that-keeps-growing"
+      }
+    }
+  ]
+}

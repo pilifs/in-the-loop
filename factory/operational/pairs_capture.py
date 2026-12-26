@@ -29,42 +29,65 @@ def selection():
                 OID, *map(inspect.getsource, parts)])
 
 
-def capture(work, authority, repository, previous=None, *, pause=None, target=None):
+def capture(work, authority, repository, previous=None, *, pause=None):
     """Bracket the writer observation with the same work head, even without a new event.
 
     ITL appends in place. Detect a copy restored over this directory even
     when it has already grown past the old sequence. Other kinds can follow
     the last pair event. Never skip past the event we can actually check.
+
+    Without a writer observation the result is an unfinished prefix. Both an
+    earlier position and an unfinished prefix go on while the journal grows.
+    Only a journal that no longer holds what was read makes them start over.
     """
     last = previous.events[-1:] if previous else ()
+    known = len(previous.events) if previous else 0
     prefix = previous
     if previous:
         after = last[0].seq if last else 0
         if after < previous.seq:
             prefix = replace(previous, head="", seq=after)
+
+    def anchors(cut):
+        # The last event of the earlier position and of what this attempt has added to it.
+        return tuple(dict.fromkeys((*last, *(cut.events[-1:] if cut else ()))))
+
+    def held(rows, events):
+        evidence.require(all(row and evidence.select(row, e.kind) == e for row, e in zip(rows, events, strict=True)))
+
+    def unfinished(cut):
+        events = anchors(cut)
+        held(evidence.ask(work, [{"show": e.id} for e in events])[2], events)
+        return replace(cut, head=""), None
+
+    def long():
+        return pause and prefix and len(prefix.events) - known > evidence.PAGE
+
     for left in reversed(range(ATTEMPTS)):
         try:
             cut, consumers = evidence.history(work, repository, prefix, pause=pause)
-            if target is not None:
-                evidence.require((cut.head, cut.seq) == (target.head, target.seq))
             if previous:
-                evidence.require(cut.seq >= previous.seq and (cut.head != previous.head or cut.seq == previous.seq))
+                evidence.require(cut.seq >= previous.seq and (not cut.head or cut.head != previous.head or cut.seq == previous.seq))
                 # A pair fact in a range previously occupied by other kinds
                 # invalidates the whole prefix. The retry starts cold.
-                if len(cut.events) > len(previous.events):
-                    evidence.require(cut.events[len(previous.events)].seq > previous.seq)
-            line = None
-            if consumers is not None:
-                cut = replace(cut, bindings=tuple(evidence.bindings(work, cut, consumers)))
-                line = evidence.writer(authority, *pairs_board.writer_inputs(cut))
-            _, _, (status, *known) = evidence.ask(work, [{"status": {}}, *({"show": e.id} for e in last)], cut)
+                if len(cut.events) > known:
+                    evidence.require(cut.events[known].seq > previous.seq)
+            if consumers is None:
+                return unfinished(cut)
+            # A move from here on repeats only what came after this position.
+            before, prefix = anchors(prefix), cut
+            cut = replace(cut, bindings=tuple(evidence.bindings(work, cut, consumers)))
+            line = evidence.writer(authority, *pairs_board.writer_inputs(cut))
+            _, _, (status, *rows) = evidence.ask(work, [{"status": {}}, *({"show": e.id} for e in before)], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
-            evidence.require(all(row and evidence.select(row, e.kind) == e for row, e in zip(known, last)))
-            if line is not None and left and line.problem == "writer-moved":
-                continue
+            held(rows, before)
+            if left and line.problem == "writer-moved":
+                raise evidence.Moved
             return cut, line
         except evidence.Moved:
-            continue
+            # A long reading keeps what it has covered, even if the journal never stands still for its end.
+            if long() and (pause() or not left):
+                return unfinished(prefix)
     raise Unstable("unstable work position")
 
 
@@ -102,16 +125,8 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
             evidence.require(os.path.samestat(os.fstat(directory), home.lstat()))
             work = itl_work.Work(root, timeout=5, attempts=1)
             authority = evidence.LocalAuthority(root)
-            partial = None
-            if isinstance(previous, pairs_checkpoint.Reading):
-                partial = previous.target
-                head, seq, _ = evidence.ask(work, [{"status": {}}])
-                if (head, seq) == (partial.head, partial.seq):
-                    previous = replace(partial, head="", seq=partial.events[-1].seq)
-                else:
-                    previous = partial = None
             try:
-                cut, line = capture(work, authority, access.work, previous, pause=pause, target=partial)
+                cut, line = capture(work, authority, access.work, previous, pause=pause)
             except Unstable:
                 raise
             except (ValueError, KeyError, IndexError, TypeError):
@@ -125,7 +140,7 @@ def _serve(root, stamp, epoch, target, checkpoint=None):
             evidence.require(source.repository(root) == access.writer and pairs_policy.permit(root, cfg) == access)
             if checkpoint is not None:
                 evidence.require(pairs_checkpoint.identity(directory) == files)
-                if partial is not None or line is None:
+                if starting or line is None:
                     evidence.require(code == pairs_checkpoint.implementation())
                 pairs_checkpoint.send(checkpoint, origin, previous, cut, partial_code=code if line is None else None)
             os.ftruncate(target, 0)

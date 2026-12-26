@@ -345,6 +345,55 @@ class Mapping(unittest.TestCase):
                     self.assertEqual((cut.head, line.problem), ("a"*64, problem))
                 self.assertEqual(writer.call_count, passes)
 
+    # guards: esc-594cd58fce2e493986ebe5c78d7debac
+    def test_a_long_reading_keeps_what_it_covered_while_the_journal_grows(self):
+        work = JournalReader()
+        work.append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
+
+        def report(state):
+            work.append("PairHandoff", member=work.member, phase="one", state=state)
+            work.head = f"{len(work.events):064x}"
+
+        def read(previous=None, *, pause=lambda: False, grows=0):
+            """The journal grows behind each of the first GROWS looks at the owners, so their position no longer holds."""
+            work.cursors.clear()
+            left = [grows]
+
+            def ask(*questions):
+                if left[0] and "value" in questions[0]:
+                    left[0] -= 1
+                    report("waiting")
+                return work.ask(*questions)
+            return pairs_capture.capture(Mock(ask=ask), desk.authority(), "fixture", previous, pause=pause)
+
+        for state in ("working", "testing")*2 + ("working",):
+            report(state)
+        with patch.object(evidence, "PAGE", 2):
+            cut = read(grows=2)
+            # Each repeated look begins behind the last position, not at zero.
+            self.assertEqual([work.cursors.count(n) for n in (0, 6, 7)], [len(evidence.KINDS)]*3)
+            self.assertEqual(cut, read())
+            # Time is up once all four pages were read and the owners have moved. That is worth keeping, but it is no observation.
+            part, line = read(pause=iter([False]*4 + [True]).__next__, grows=1)
+            self.assertEqual(([e.seq for e in part.events], part.head, part.seq, line), ([*range(1, 9)], "", 8, None))
+            self.assertRaises(ValueError, pairs_board.board, part, desk.LINE_OUTSIDE, **INFO)
+            # The same if there is time left, but no look in five found the owners still.
+            tried, line = read(grows=5)
+            self.assertEqual(([e.seq for e in tried.events], tried.head, line), ([*range(1, 14)], "", None))
+            # The journal has grown. The next attempt reads only the rest and ends like a reading from zero.
+            whole = read(part)
+            self.assertEqual((min(work.cursors), whole), (8, read()))
+            # Two kinds still have pages, up to 3 and up to 16. Only the nearer end leaves nothing out.
+            for _ in range(3):
+                work.append("PairBoundary", member=work.member, point="checkpoint")
+            part, _ = read(pause=lambda: True)
+            self.assertEqual(([e.seq for e in part.events], part.seq), ([1, 2, 3], 3))
+            self.assertEqual(read(part), read())
+        report("blocked")
+        # A short suffix is always finished, however late. Keeping a part of it would hide the board for nothing.
+        self.assertEqual(read(whole[0], pause=lambda: True), read())
+        self.assertRaises(pairs_capture.Unstable, read, whole[0], pause=lambda: True, grows=9)
+
     def test_suffix_matches_full_history_with_new_events_and_same_sequence_changes(self):
         work, authority = JournalReader(), desk.authority()
         events, cursors, member, append = work.events, work.cursors, work.member, work.append

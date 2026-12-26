@@ -103,7 +103,9 @@ def history(work, repository, previous, *, pause=None):
     in-process reader can reuse a trusted prefix from this same journal.
 
     Only the follower supplies a pause check. None for consumers then means
-    that the prefix is unfinished and cannot be used for a desk observation.
+    an unfinished prefix. It ends at the last event before which nothing is
+    missing, has no head and cannot be used for a desk observation. A single
+    page is never worth a pause. Reading it again costs the same.
     """
     after, events = 0, []
     if previous:
@@ -128,11 +130,11 @@ def history(work, repository, previous, *, pause=None):
             if more and more < cut.seq:
                 following[kind] = more
         cursors = following
-        if pause and len(events) > (len(previous.events) if previous else 0) and pause():
+        if pause and len(events) - (len(previous.events) if previous else 0) > PAGE and pause():
             # Each kind advances independently. Retain only the range that *all*
             # of them covered. The rest will be requested again after this point.
-            through = min(following.values(), default=cut.seq)
-            events = [e for e in events if e.seq <= through]
+            cut = replace(cut, head="", seq=min(following.values(), default=cut.seq))
+            events = [e for e in events if e.seq <= cut.seq]
             consumers = None
             break
     events.sort(key=lambda e: e.seq)

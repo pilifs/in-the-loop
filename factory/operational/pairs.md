@@ -232,11 +232,17 @@ the page should clear all board data and show “Still reading”. Consumers tha
 show the usual unavailable state. Refusal wins over progress. A progress indication expires
 after 30 seconds without another attempt or checkpoint.
 
-An unfinished read has no board fragments and consumes no publication version. A restart
-checks its sealed position against the same journal head and sequence, relevant code and
-installed `itl`. Changes or damage discard the unfinished reading. The last attempt rechecks
-the source and all mutable evidence before publishing. Continuous journal changes can
-delay completion because the reading needs a stable history across attempts.
+An unfinished read has no board fragments and consumes no publication version. It goes on
+while pairs keep reporting, because new events come after what was read. The next attempt
+starts from zero
+
+* if the journal no longer holds what was read. That is a restored journal, a missing or
+  different last event, or a pair event inside the range already covered,
+* if the relevant code or the installed `itl` changed,
+* or if the saved part is damaged.
+
+The last attempt rechecks the source and all mutable evidence before publishing. A reading
+with at most one page of new events is always finished instead of saved in part.
 
 ## Restart with the same store
 
