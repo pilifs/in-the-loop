@@ -63,13 +63,18 @@ def strings(value):
             strings(v)
 
 
+def copyable(text):
+    """What a person types to approve a group of messages must not be there to copy."""
+    return re.search(r"\b\d+-(?:all\b|\d+,\d)|\bdispatch-(?:approve|show|close)\b", text, re.I)
+
+
 def prose(row, keys):
     for field in keys:
         text = row[field]
         if text is not None:
             # A decimal number or a time of day is text. An address, a path or an option is not.
             require(not re.search(r"(?<!\d)\.(?! |$)|\.(?!\d| |$)|\d\.\d+\.\d|(?<!\d):|:(?!\d)|[a-fA-F0-9]{32}|--", text))
-            require(not re.search(r"\b(approve|authorize|dispatch|execute|grant|paste|send|sign)\b", text, re.I))
+            require(not copyable(text))
 
 
 def index(rows, key="id"):
@@ -119,13 +124,15 @@ def briefing(doc):
     rows, items = doc["subjects"], doc["items"]
     seats = [s for row in rows for s in row["seats"]]
     index(rows + items + seats)
+    require(not any(copyable(name) for name in (doc["interpreter"]["label"], *(s["name"] for s in seats))))
     by_id = index(rows)
     complete = doc["coverage"] == "complete"
     if not rows:
         require(not complete and not items)
     else:
         require(sum(s["type"] == "general" for s in rows) == 1)
-    require(not doc["canRefresh"] or complete and doc["interpreter"]["state"] == "ready")
+    # A gap ends its own target as unavailable. It must not stop the review of all others.
+    require(not doc["canRefresh"] or rows and doc["interpreter"]["state"] == "ready")
     # Partial coverage has to show where. Otherwise current rows look like the whole picture.
     require(complete or not rows or any(r["freshness"] == "unknown" for r in rows + items))
     require(sum(i["area"] == "headline" for i in items) <= 1)
@@ -419,8 +426,9 @@ def boundaries(values):
     replacement["subjects"][0]["earlier"] = None
     follows(view, replacement)
     spoken = copy.deepcopy(view)
-    spoken["items"][2]["body"] = "At 19:39 it had 1.6 of 2 pages."
-    validate("briefing", encode(spoken))
+    for text in ("At 19:39 it had 1.6 of 2 pages.", "Rounds 2-3 repair the paste step. Decide on group 16."):
+        spoken["items"][2]["body"] = text
+        validate("briefing", encode(spoken))
 
     path = PATH + "/refreshes"
     for method, route, name, status in (

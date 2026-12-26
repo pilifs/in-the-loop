@@ -775,14 +775,14 @@
       "value": "0000000000000000000000000000000a"
     },
     {
-      "case": "imperative",
+      "case": "copyable-approval",
       "base": "01-briefing",
       "path": [
         "items",
         "2",
         "body"
       ],
-      "value": "Approve the proposed action."
+      "value": "Choose 16-all now."
     },
     {
       "case": "duplicate-reason",
@@ -1572,6 +1572,87 @@
           ]
         }
       ]
+    },
+    {
+      "case": "copyable-selection",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "body"
+      ],
+      "value": "Choose 16-1,2 now."
+    },
+    {
+      "case": "approval-command",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "body"
+      ],
+      "value": "Then dispatch-approve it."
+    },
+    {
+      "case": "approval-as-name",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "seats",
+        "0",
+        "name"
+      ],
+      "value": "dispatch-approve"
+    },
+    {
+      "case": "approval-as-interpreter",
+      "base": "01-briefing",
+      "path": [
+        "interpreter",
+        "label"
+      ],
+      "value": "Reply-16-all"
+    },
+    {
+      "case": "selection-in-title",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "title"
+      ],
+      "value": "Choose 16-all"
+    },
+    {
+      "case": "selection-in-gate",
+      "base": "01-briefing",
+      "path": [
+        "items",
+        "2",
+        "gate"
+      ],
+      "value": "Your 16-all."
+    },
+    {
+      "case": "selection-in-summary",
+      "base": "01-briefing",
+      "path": [
+        "subjects",
+        "0",
+        "summary"
+      ],
+      "value": "They wait for 16-all."
+    },
+    {
+      "case": "selection-in-earlier",
+      "base": "06-linked-change",
+      "path": [
+        "subjects",
+        "0",
+        "earlier"
+      ],
+      "value": "They wait for 16-all."
     }
   ],
   "comparisons": [
@@ -1807,7 +1888,7 @@
     },
     {
       "rule": "match",
-      "accept": false,
+      "accept": true,
       "examples": [
         "source-missing",
         "02-refresh-selected",

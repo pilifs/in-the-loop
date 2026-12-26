@@ -17,7 +17,7 @@ from factory.operational.test_pairs_wire import check_bundle
 from factory.services import pairs_provider
 
 BUNDLE = ROOT / "factory/contracts/pairs_briefing_v1"
-PIN = "d7f10507d61e03eb3df354bfda7830d1ab7ce3456bbf4486648dbe760997c463"
+PIN = "7f27caf91f131ede7535555063e23f4f9e30a2005689f3dd36ae030b14554089"
 
 
 @cache
@@ -148,3 +148,25 @@ class Briefing(unittest.TestCase):
                        comparisons=[])
         values = checker()["examples"](vectors)
         self.assertEqual(values["02-refresh-selected"], sample("02-refresh-selected"))
+
+    def test_a_gap_in_one_place_never_blocks_the_review_of_the_others(self):
+        ref = checker()
+        view, request, receipt = map(sample, ("source-missing", "02-refresh-selected", "03-queued"))
+        self.assertEqual((view["coverage"], view["canRefresh"]), ("partial", True))
+        ref["match"](ref["validate"]("briefing", ref["encode"](view)), request, receipt)
+        # Without a roster nobody knows what would be reviewed.
+        unknown = dict(sample("missing-roster"), canRefresh=True, interpreter=dict(label="Advisor", state="ready"))
+        self.assertRaises(ValueError, ref["validate"], "briefing", ref["encode"](unknown))
+
+    def test_only_a_copyable_approval_is_refused_and_not_an_ordinary_word(self):
+        ref = checker()
+        doc = sample("01-briefing")
+        for text, fits in (("Fixing the paste step.", True), ("Decide on group 16 and send your priorities.", True),
+                           ("Rounds 2-3 are done.", True), ("Choose 16-all.", False), ("Choose 16-1,2 now.", False),
+                           ("Then dispatch-approve it.", False)):
+            doc["items"][2]["body"] = text
+            with self.subTest(text):
+                if fits:
+                    ref["validate"]("briefing", ref["encode"](doc))
+                else:
+                    self.assertRaises(ValueError, ref["validate"], "briefing", ref["encode"](doc))

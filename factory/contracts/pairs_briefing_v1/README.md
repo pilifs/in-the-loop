@@ -160,13 +160,14 @@ authorization can recover recent status in that epoch.
 `selectionRevision` binds the eligible roster, current assignment, seat owner generations,
 role and window mappings, interpreter and supported target set. Replace it on a binding
 change, even without an event. Do not rotate it for ordinary reports. Clear old selections.
-Only a fresh, complete view with a ready interpreter and an effective grant may say
-`canRefresh=true`. The flag is a hint. A client also needs both capabilities and a
+Only a fresh view with a known roster, a ready interpreter and an effective grant may
+say `canRefresh=true`. Partial coverage does not block a review. A target whose evidence
+cannot be read ends as `unavailable`. The flag is a hint. A client also needs both capabilities and a
 live session. No inference about authority follows from an ID, timestamp or status.
 
 **Coverage.** Complete refers to the expressly declared inputs. It says nothing about
 unregistered work, correctness, reviews, capacity or whether there are outstanding
-questions. Partial coverage suppresses headline conclusions, totals and refresh.
+questions. Partial coverage suppresses headline conclusions and totals.
 It also names its gap. At least one row is unknown, the general subject if no other fits.
 Beside `gap` its reasons name the kind of source that is missing, if known.
 An absent roster has empty arrays and partial coverage. A known roster includes
@@ -244,22 +245,24 @@ producer independently establishes that the repeated text remains eligible. Only
 descriptive context may be repeated. Suppress old assessments of capacity, decisions,
 recommendations and totals. Items have no such field.
 
-**Text policy.** Names are approved display labels or neutral substitutes of at most
-48 ASCII letters, digits or hyphens, starting with a letter. Do not expose arbitrary
-source labels. Titles have 140 characters, summaries, waitingFor and gates 320, bodies
-1,200. Current items require nonempty title and body. The grammar starts with a letter
-or digit and otherwise permits ASCII letters, digits, spaces and `. , : ' ? ! ( ) -`.
-A colon stands only between digits, as in a time of day. A full stop ends a word or
-stands once between digits. The same rules hold for `earlier`.
-No surrounding spaces, control characters, double hyphen, embedded dotted address,
-32 consecutive hex digits or the standalone words approve, authorize, dispatch,
-execute, grant, paste, send or sign. Render only as text. This deliberately narrow
-grammar cannot establish authorship or detect arbitrary misleading instructions.
-The producer must independently approve the author, audience, wording, eligibility
-and expiry, withhold private evidence and remove withdrawn prose before disclosure.
-If only a sentence is unsuitable for display, suppress its row's claim and mark any
-affected rows uncertain. If permission or the safety of that separation is unclear,
-withhold the whole briefing. Reject a malformed response in full.
+**Text policy.** Names are approved display labels or neutral substitutes of at most 48
+ASCII letters, digits or hyphens, starting with a letter. Do not expose arbitrary source
+labels. The last rule on text below holds for them too. Titles have 140 characters,
+summaries, waitingFor and gates 320, bodies 1,200. Current items require nonempty title
+and body. The grammar starts with a letter or digit and otherwise permits ASCII letters,
+digits, spaces and `. , : ' ? ! ( ) -`. A colon stands only between digits, as in a time
+of day. A full stop ends a word or stands once between digits. The same rules hold for
+`earlier`. No surrounding spaces, control characters, double hyphen, embedded dotted
+address or 32 consecutive hex digits. A text also never holds what a person types to
+approve a group of messages, a selection such as `16-all` or `16-1,2` and the words
+`dispatch-approve`, `dispatch-show` and `dispatch-close`. Render only as text. This
+deliberately narrow grammar cannot establish authorship or detect an instruction or a
+false claim of approval. The producer must independently approve the author, audience,
+wording, eligibility and expiry, withhold private evidence and remove withdrawn prose
+before disclosure. A new text that breaks these rules ends its target as `failed`, and
+the row stays as it was. If only a sentence is unsuitable for display, suppress its
+row's claim and mark any affected rows uncertain. If permission or the safety of that
+separation is unclear, withhold the whole briefing. Reject a malformed response in full.
 Never turn text into links, instructions to a model or actionable controls.
 
 ## One review intent
