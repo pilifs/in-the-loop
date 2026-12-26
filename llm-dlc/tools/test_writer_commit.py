@@ -2,12 +2,14 @@
 
 test_writer_merges.py and test_writer_unblock.py have the same with real repositories. They take seconds, so a commit leaves them out."""
 import contextlib
+import fcntl
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -16,6 +18,7 @@ import artifacts
 from factory.landing import commit_writer
 from factory.landing import writer_commit
 from factory.older import sync
+from factory.older.sync_commands import hook_commit
 
 
 class Merging:
@@ -96,8 +99,8 @@ class Committed(unittest.TestCase):
             self.enterContext(mock.patch(f"{place}.{name}"))
 
     def commit(self, *only):
-        """The exit status or the refusal, and what was printed."""
-        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+        """The exit status or the refusal, and what was printed. `said` has what went to stderr."""
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as self.said:
             try:
                 return writer_commit.commit(self.services, self.authority, list(only) or None, "Mine"), out.getvalue()
             except commit_writer.WriterError as refused:
@@ -160,40 +163,143 @@ class Unhurried(sqlite3.Connection):
 
 
 class Archiving(Committed):
-    # guards: esc-7b89a88a0c5c4265983281e64ad632ae
-    def test_both_ways_to_commit_archive_the_run_records_of_their_workspace(self):
-        """Commits succeeded and archived nothing from 13 to 23 December 2026. So this reads the archive, not the status."""
+    """The archive is real. Commits succeeded and archived nothing from 13 to 23 December 2026, so these read it, not the status."""
+
+    def setUp(self):
+        super().setUp()
         connect = sqlite3.connect
         for change in (mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.root / "archive"), "ITL_ORIGINALS_OFF": "",
                                                     "ITL_ORIGINALS_RESERVE": "0", "ITL_ORIGINALS_UPLOAD": "manual"}),
                        mock.patch.object(sqlite3, "connect", lambda *args, **how: connect(*args, **how, factory=Unhurried)),
-                       mock.patch.object(os, "fsync"), mock.patch.object(writer_commit, "jj", return_value="disk mine"),
+                       mock.patch.object(os, "fsync"), mock.patch.object(sync, "log"), mock.patch.object(writer_commit, "jj", return_value="disk mine"),
                        mock.patch.object(writer_commit, "changed_in", return_value=["a"]),
                        mock.patch.object(writer_commit, "prepare", return_value=("made", "change", []))):
             self.enterContext(change)
-        self.authority.root, self.authority.call.return_value = self.root / "own", b"mine"
+        self.place, self.owed = self.root, set()
+        self.authority.call.return_value, writer_commit.private_phase.return_value = b"mine", None
+        self.services.traces.seal_run_records = sync.seal_run_records
+        self.work_in("own")
+
+    def work_in(self, workspace):
+        self.authority.root = self.place / workspace
+        self.record = self.authority.root / "llm-dlc/loop-summaries/run/events.jsonl"
+        self.record.parent.mkdir(parents=True, exist_ok=True)
+
+    def write(self, text, name="events.jsonl"):
+        """The next version of a run record, which has to be in the archive from the next commit on."""
+        self.record.with_name(name).write_text(text)
+        self.owed.add((f"run-records/{self.authority.root.name}/run/{name}", hashlib.sha256(text.encode()).hexdigest(), "restricted"))
+
+    def archived(self):
+        with contextlib.closing(artifacts.Archive()) as archive:
+            rows = [(row["stream"]["key"], row["raw"]["sha256"], row["access"]) for row in archive.rows(kind="run-record")]
+        self.assertEqual(len(rows), len(set(rows)), "archived twice")
+        return set(rows)
+
+    def plain(self):
+        with contextlib.redirect_stderr(io.StringIO()) as self.said:
+            writer_commit.after_plain_commit(self.services, self.authority, Path("me.jsonl"), {"commit_id": "disk", "description": "Mine"},
+                                             {"commit_id": "later"})
+        return 0
+
+    # guards: esc-7b89a88a0c5c4265983281e64ad632ae
+    def test_both_ways_to_commit_archive_the_run_records_of_their_workspace(self):
+        other = self.place / "another/llm-dlc/loop-summaries/run/events.jsonl"
+        other.parent.mkdir(parents=True)
+        for route in (lambda: self.commit()[0], self.plain):
+            with self.subTest(cycle=len(self.owed)):
+                before = set(self.owed)
+                other.write_text(f"another's cycle {len(before)}\n")
+                self.write(f"cycle {len(before)}\n")
+                self.services.traces.seal_run_records = lambda *_: 0  # the old fault: the commit is made all the same
+                self.assertEqual((route(), self.archived()), (0, before))
+                self.services.traces.seal_run_records = sync.seal_run_records
+                self.assertEqual((route(), self.archived()), (0, self.owed))
+
+    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
+    def test_every_exit_after_the_commit_is_made_has_archived_its_records(self):
+        explicit = {"submission": "commit/one", "expected": "mine"}
+        receipt = {"candidate": "made", "state": "accepted", "paths": ["a"]}
+
+        def rewritten(*_):
+            self.record.write_text("rewritten right after the commit\n")
+            raise commit_writer.WriterError("the working copy changed")
 
         def plain():
-            writer_commit.after_plain_commit(self.services, self.authority, Path("me.jsonl"),
-                                             {"commit_id": "disk", "description": "Mine"}, {"commit_id": "later"})
-            return 0
+            with contextlib.suppress(commit_writer.WriterError):
+                self.plain()
 
-        def archived():
-            with contextlib.closing(artifacts.Archive()) as archive:
-                return {(row["stream"]["key"], row["raw"]["sha256"], row["access"]) for row in archive.rows(kind="run-record")}
+        def repeated():
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(writer_commit.commit(self.services, self.authority, None, "Mine", explicit), 0)
+            self.assertEqual(json.loads(out.getvalue()), receipt)
 
-        owed = set()
-        for route in (lambda: self.commit()[0], plain):
-            for workspace in ("another", "own"):
-                record = self.root / workspace / "llm-dlc/loop-summaries/run/events.jsonl"
-                record.parent.mkdir(parents=True, exist_ok=True)
-                record.write_text(f"cycle {len(owed)} of {workspace}\n")
-            with self.subTest(cycle=len(owed)):
-                self.services.traces.seal_run_records = lambda folder: 0  # the old fault: the commit is made all the same
-                self.assertEqual((route(), archived()), (0, owed))
-                owed.add(("run-records/own/run/events.jsonl", hashlib.sha256(record.read_bytes()).hexdigest(), "restricted"))
-                self.services.traces.seal_run_records = sync.seal_run_records
-                self.assertEqual((route(), archived()), (0, owed))
+        for name, leave, view, known, landed in (("sync.py commit, changed meanwhile", self.commit, rewritten, None, False),
+                                                 ("a plain commit, changed meanwhile", plain, rewritten, None, False),
+                                                 ("sync.py commit --submission, repeated", repeated, None, receipt, False),
+                                                 ("the hook of a plain commit, repeated", plain, rewritten, receipt, False),
+                                                 ("the hook of a plain commit that is on the line", plain, None, None, True)):
+            with self.subTest(name):
+                writer_commit.update_view.side_effect = view
+                self.authority.receipt.return_value, self.authority.ancestor.return_value = known, landed
+                self.authority.request.reset_mock()
+                self.write(name)
+                leave()
+                self.assertEqual(self.archived(), self.owed)
+                self.assertEqual(self.authority.request.call_count, 0 if known or landed else 1)
+
+    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
+    def test_a_commit_stands_when_archiving_fails_and_any_later_commit_catches_up(self):
+        capture = artifacts.Archive.capture_stream
+
+        def full(archive, path, *args, **how):
+            if path.name == "events.jsonl":
+                raise OSError("made up: no space left")
+            return capture(archive, path, *args, **how)
+
+        for route in (lambda: self.commit()[0], self.plain):
+            with self.subTest(cycle=len(self.owed)):
+                self.work_in("own")
+                self.write(text := f"beside {len(self.owed)}\n", "later.md")  # it comes after the one that fails
+                beside = set(self.owed)
+                self.write(text)
+                with (mock.patch.object(artifacts.Archive, "capture_stream", full),
+                      mock.patch.object(sync, "log", side_effect=OSError("made up: nor for the log"))):
+                    self.assertEqual(route(), 0)
+                self.assertRegex(self.said.getvalue(), r"\Arun records NOT archived yet \(1\): own/run/events.jsonl: OSError: made up: no space left\. .*\n\Z")
+                self.assertEqual((self.archived(), artifacts.run_records_owed()), (beside, [self.record.parents[1].resolve()]))
+                self.work_in("another")
+                for _ in range(2):  # the second has nothing left to do, and says nothing
+                    self.assertEqual((self.plain(), self.said.getvalue()), (0, ""))
+                    self.assertEqual((self.archived(), artifacts.run_records_owed()), (self.owed, []))
+        self.services.traces.seal_run_records = None  # not even a broken seal undoes a commit
+        self.assertEqual((self.commit()[0], self.plain()), (0, 0))
+
+    # guards: esc-a8a693e313334bb392629ea3e65f8a2e
+    def test_what_a_killed_commit_left_is_caught_up_but_never_beside_a_commit_at_work_there(self):
+        self.write("cut off\n")
+        with mock.patch.object(artifacts.Archive, "capture_stream", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.commit()
+        left, = artifacts.run_records_owed()
+        self.work_in("another")
+        with artifacts.run_records_mark(left).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.assertEqual((self.plain(), self.archived(), artifacts.run_records_owed()), (0, set(), [left]))
+        self.assertEqual((self.plain(), self.archived(), artifacts.run_records_owed()), (0, self.owed, []))
+
+    def test_the_hook_of_a_plain_commit_tells_the_agent_what_is_not_archived(self):
+        services = mock.Mock(**{"repo.jj_commits.return_value": [{"immutable": False, "description": "Mine"}], "repo.session_trailers.return_value": []})
+
+        def made(*args):
+            args[-1].append("own/run/events.jsonl: OSError: no space left")
+            raise commit_writer.WriterError("the working copy changed")
+
+        for call, answer in ({"transcript_path": "me.jsonl"}, "aren't archived yet (own/run/events.jsonl"), ({"transcriptPath": "me.jsonl"}, None):
+            with (mock.patch.object(sys, "stdin", io.StringIO(json.dumps(call))), contextlib.redirect_stdout(io.StringIO()) as out,
+                  mock.patch("factory.landing.writer_workspace.configured"), mock.patch.object(writer_commit, "after_plain_commit", made)):
+                hook_commit.run(services)
+            said = json.loads(out.getvalue())
+            self.assertEqual(said, {}) if answer is None else self.assertIn(answer, said["hookSpecificOutput"]["additionalContext"])
 
 
 if __name__ == "__main__":

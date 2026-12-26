@@ -9,7 +9,8 @@
   "detectingRun": "round zip-8",
   "component": "writer archive",
   "paths": [
-    "factory/landing/writer_commit.py"
+    "factory/landing/writer_commit.py",
+    "factory/older/sync.py"
   ],
   "evidence": "llm-dlc/loops/escape-c-results.md#a-commit-that-leaves-early-archives-nothing",
   "symptom": "A plain jj commit was made and its run records were not archived, because the working copy had changed meanwhile. A repeated sync.py commit --submission that finds its receipt archives nothing either.",
@@ -19,12 +20,50 @@
   "miss": "missing scenario",
   "whyMissed": "The tests let every commit reach its last line.",
   "lesson": "Try each exit after the commit is made, not only the last one.",
-  "guards": [],
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_every_exit_after_the_commit_is_made_has_archived_its_records",
+      "strategy": "unit",
+      "claim": "Five exits after a commit is made have archived its version, also when the file is rewritten right afterwards.",
+      "control": "With the archiving back in the last line, or left out at one exit, that exit's version is missing. A repeat makes no second commit and archives nothing twice.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_a_commit_stands_when_archiving_fails_and_any_later_commit_catches_up",
+      "strategy": "unit",
+      "claim": "When archiving fails the commit, its answer and its exit status stay. The failure is said, the other files are archived, and a commit in another workspace catches up.",
+      "control": "With the failure swallowed, not noted or noted as done the test fails. A commit with nothing left to archive says nothing.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_what_a_killed_commit_left_is_caught_up_but_never_beside_a_commit_at_work_there",
+      "strategy": "unit",
+      "claim": "What a killed commit left is owed and archived by a later one.",
+      "control": "A commit elsewhere leaves the folder alone while one there is at work, so nothing is archived twice.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
+      }
+    }
+  ],
   "related": [
     "esc-7b89a88a0c5c4265983281e64ad632ae"
   ],
-  "gap": "Not repaired in this round. The workspace's next commit archives a missed file as it is then. If the file was rewritten in between, the missed version is in no archive. After a workspace's last commit nothing catches up.",
+  "gap": "A version that can't be archived and is rewritten before the next try is lost to the archive. The clients' display of the hook's answer was not tried.",
   "owner": "Archive maintainer",
-  "next": "Decide whether each route archives as soon as its commit is made.",
-  "settledBy": "Both exits archive the workspace's run records in the quick test."
+  "next": "Look at the folders that `artifacts.py status` names as not archived yet, once it runs for real.",
+  "settledBy": "No folder stays owed in the status after a day of commits.",
+  "strategy": "archive-commits",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the archiving in the last line the version is missing at the exits that leave before it.",
+    "fixed": "All five exits have archived it.",
+    "evidence": "llm-dlc/loops/zip-9-results.md#run-records-are-archived-right-after-the-commit"
+  }
 }

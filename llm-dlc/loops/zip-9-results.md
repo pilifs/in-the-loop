@@ -1,6 +1,6 @@
-# Three repairs from the slower tests
+# Three repairs from the slower tests, and archiving right after a commit
 
-Round zip-9, 26 December 2026, on `e5685dd52a351848e947fa0724779abe47cb9766`. The slower tests had run on the integrated line and three of them failed. Everything here uses made-up repositories.
+Round zip-9, 26 December 2026, on `e5685dd52a351848e947fa0724779abe47cb9766`. The slower tests had run on the integrated line and three of them failed. The fourth part repairs a fault that [an earlier round](escape-c-results.md#a-commit-that-leaves-early-archives-nothing) had recorded. Everything here uses made-up repositories and archives.
 
 ## A stopped domain could not be restarted
 
@@ -24,3 +24,25 @@ The rehearsal copies a list of files into a repository of its own and runs the t
 ## The word that left a message
 
 `test_a_log_closes_while_the_writer_is_measuring_the_session` expected the word "stale" in a refusal. `36ee549d3eaf` moved the check into one function for a session's metrics and its summary, so "stale metrics" would be wrong for half of its uses. The new message, "more logs closed during rendering", says what happened in both. No code reads the text. Only the test changed, and it now expects those words with the session's name.
+
+## Run records are archived right after the commit
+
+Both ways to commit archived the workspace's private run records in their last line. An exit before it skipped them, and a file that was rewritten before the next commit was then in no archive.
+
+| Exit after the commit is made | Archived before | Now |
+| --- | --- | --- |
+| `sync.py commit`, the working copy changed meanwhile | yes, but later than the change | yes |
+| a plain `jj commit`, the working copy changed meanwhile | no | yes |
+| `sync.py commit --submission`, repeated, finds its receipt | no | yes |
+| the hook of a plain commit, repeated, finds its receipt | yes, unless the working copy had changed | yes |
+| the hook of a plain commit that is on the line already | no | yes |
+
+The archiving now comes directly after the commit, before the workspace is refreshed. In the test, the file is rewritten at that very moment and the committed version is still in the archive.
+
+**When it fails,** the commit, its receipt and its exit status stay as they are, even if the hook log can't be written either. One file that fails no longer holds back the others. The failure is said on stderr, and in the answer of a plain commit's hook, whose stderr nobody sees. Antigravity's hook still gets an empty answer, so there it is only in the status.
+
+**What is owed** is noted in the archive before the first file is read, as an empty file named after the workspace's folder. The note goes away once everything is archived, so a killed commit leaves it too. The next commit or sync of any workspace tries again, which also covers a workspace's last commit. `python3 llm-dlc/tools/artifacts.py status` names the folders. A commit elsewhere skips a folder while a commit there is at work on it. Without that, both would store the same part.
+
+Nineteen deliberate faults, each put in alone and only in memory, were noticed: sixteen in this part and three in the question for a session's commits.
+
+**What stays:** if archiving fails and the file is rewritten before the next try, that version is lost. The clients' display of the hook's answer was not tried with a real client.

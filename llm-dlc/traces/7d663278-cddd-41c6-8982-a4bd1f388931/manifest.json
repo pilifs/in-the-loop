@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T15:02:27.165Z",
-  "duration_seconds": 407518,
+  "ended": "2026-12-26T15:02:59.594Z",
+  "duration_seconds": 407550,
   "stats": {
     "turns": 146,
-    "api_calls": 2477,
-    "tool_calls": 3901,
+    "api_calls": 2479,
+    "tool_calls": 3903,
     "tool_errors": 55,
     "compactions": 38,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5230,
-      "output_tokens": 4401715,
-      "cache_read_input_tokens": 728044972,
-      "cache_creation_input_tokens": 18298373
+      "input_tokens": 5234,
+      "output_tokens": 4403633,
+      "cache_read_input_tokens": 728638999,
+      "cache_creation_input_tokens": 18301244
     }
   },
   "tools": {
-    "Bash": 3792,
+    "Bash": 3794,
     "Read": 30,
     "Write": 23,
     "TaskStop": 15,
@@ -602,24 +602,24 @@
     {
       "index": 38,
       "started": "2026-12-26T14:14:19.313Z",
-      "ended": "2026-12-26T15:02:27.165Z",
+      "ended": "2026-12-26T15:02:59.594Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 80917,
-        "cache_read_input_tokens": 7743091,
-        "cache_creation_input_tokens": 274594
+        "input_tokens": 80,
+        "output_tokens": 82835,
+        "cache_read_input_tokens": 8337118,
+        "cache_creation_input_tokens": 277465
       },
-      "peak_context_tokens": 296145
+      "peak_context_tokens": 299016
     }
   ],
   "log": {
-    "sha256": "071975c3e4a271e2f1bb653d7024cb780189977730de2c5ae2192f38db387100",
-    "bytes": 39641505,
-    "lines": 30240,
+    "sha256": "5f82d8c4ee44cdfe7e796499973f587116be2379e11d16619bbbd996d2956610",
+    "bytes": 39655789,
+    "lines": 30256,
     "gzip_bytes": null,
-    "cutId": "7b2fef08c4582c8fc7c6322e6c03cf11a9a2d30348908d04610c302d86343255",
+    "cutId": "edeb66235a78958960b81df4d7343e9d769b7ce4b26334f6e285a6461f9e69e2",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1946,6 +1946,14 @@
       "summary": "Restart stopped domains again and let the rehearsal start its tests",
       "body": "Three slower tests failed on the integrated line. Restarting a stopped domain read a prefix through a module that no longer imports it, and ended in an AttributeError. The restart and the queue's check of a parked domain now ask one function whether a session left commits, prepared or on the line. A quick test asks it on a real, tiny repository.\n\nThe rehearsal copies its test runner into a repository of its own. The list of files lacked javac_cache, and behind that the folder test_guards. A quick test now starts the copy.\n\nThe third test expected the word stale. The new message is right, since it also covers summaries, so only the test changed.\n\nEach of the three named tests passes by itself. 232 quick targets and 212 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "071975c3e4a271e2f1bb653d7024cb780189977730de2c5ae2192f38db387100"
+    },
+    {
+      "change_id": "uupzyslwruuuzkvspqsomquurqtnmovo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Archive run records right after a commit and catch up what fails",
+      "body": "Both ways to commit archived the workspace's private run records in their last line. A plain jj commit whose working copy had changed, a repeated --submission and a plain commit that was already on the line left before it. A file rewritten before the next commit was then in no archive.\n\nThe archiving now comes directly after the commit, at each of these exits. If it fails, the commit and its answer stay as they are. The failure is said on stderr and in the answer of a plain commit's hook. The folder is noted in the archive before the first file is read, so a killed commit leaves the note too. The next commit or sync of any workspace tries again, and artifacts.py status names what is owed. One file that fails no longer holds back the others, and two commits never archive the same folder at once.\n\nChecked with a real throwaway archive. Nineteen deliberate faults are each noticed. 235 quick targets and 212 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5f82d8c4ee44cdfe7e796499973f587116be2379e11d16619bbbd996d2956610"
     }
   ],
   "logs": {
@@ -2972,6 +2980,15 @@
       "lines": 30240,
       "gzip_bytes": null,
       "cutId": "7b2fef08c4582c8fc7c6322e6c03cf11a9a2d30348908d04610c302d86343255",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "5f82d8c4ee44cdfe7e796499973f587116be2379e11d16619bbbd996d2956610": {
+      "url": null,
+      "bytes": 39655789,
+      "lines": 30256,
+      "gzip_bytes": null,
+      "cutId": "edeb66235a78958960b81df4d7343e9d769b7ce4b26334f6e285a6461f9e69e2",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

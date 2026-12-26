@@ -195,6 +195,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import fcntl
 import gzip
 import hashlib
 import hmac
@@ -2292,51 +2293,81 @@ def seal_logs(sid: str, m: dict, transcript: Path, redact: Redactor | None = Non
 OWN_LOOP_SUMMARIES = LOOP_SUMMARIES  # where this checkout's are, whatever a test points LOOP_SUMMARIES at
 
 
-def seal_run_records(folder: Path | None = None) -> int:
+def seal_run_records(folder: Path | None = None, missed: list[str] | None = None) -> int:
     """Hand the loops' private run records of this workspace (llm-dlc/loop-summaries/: never committed, the redacted
     copies under traces/ are what is published) to the private archive, in restricted custody. Each file is a stream
     of its own: what it gained since it was last sealed, or the whole of it again when it was rewritten, so a cycle's
     record leaves this machine with the commit that follows it and not at the next inventory. A file whose size and
-    time are those last sealed is not opened. Nothing here fails a sync: an error goes to the hook log. Returns how
-    many segments were sealed. Without `folder` it seals this checkout's own records and no others (a test's
-    folder is not this checkout's)."""
+    time are those last sealed is not opened. Returns how many segments were sealed. Without `folder` it seals this
+    checkout's own records and no others (a test's folder is not this checkout's).
+
+    Nothing here fails a sync or a commit. What can't be sealed is added to `missed`, said on stderr and logged. Its
+    folder stays owed in the archive (artifacts.run_records_owed), also when this process is killed, and the next commit or
+    sync of any workspace tries it again."""
+    sealed, missed, trouble = 0, [] if missed is None else missed, []
     try:
-        import artifacts
-        if folder is None and LOOP_SUMMARIES != OWN_LOOP_SUMMARIES:
+        if folder is None and LOOP_SUMMARIES != OWN_LOOP_SUMMARIES or artifacts.off():
             return 0
-        folder = LOOP_SUMMARIES if folder is None else Path(folder)
-        if artifacts.off() or not folder.is_dir():
-            return 0
-        memo_path = artifacts.home() / "run-records-sealed.json"
-        try:
-            memo = json.loads(memo_path.read_text())
-        except (OSError, ValueError):
-            memo = {}
-        workspace = folder.resolve().parents[1].name
-        todo = []
-        for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
+        own = Path(folder or LOOP_SUMMARIES).resolve()
+        for each in dict.fromkeys([own, *artifacts.run_records_owed()]):
+            if each.is_dir():
+                sealed += _seal_records_in(each, each == own, missed, trouble)
+    except Exception as exc:
+        missed.append(f"{type(exc).__name__}: {exc}")
+        trouble.append(traceback.format_exc())
+    if missed:
+        with contextlib.suppress(OSError):
+            print(f"run records NOT archived yet ({len(missed)}): {missed[0][:300]}. The next commit or sync tries again", file=sys.stderr)
+        with contextlib.suppress(OSError):
+            log("\n".join(trouble))
+    return sealed
+
+
+def _seal_records_in(folder: Path, own: bool, missed: list[str], trouble: list[str]) -> int:
+    memo_path, workspace, todo = artifacts.home() / "run-records-sealed.json", folder.parents[1].name, []
+    try:
+        memo = json.loads(memo_path.read_text())
+    except (OSError, ValueError):
+        memo = {}
+    for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
+        with contextlib.suppress(FileNotFoundError):  # gone since it was listed
             rel, st = path.relative_to(folder).as_posix(), path.stat()
             if memo.get(f"{workspace}/{rel}") != [st.st_size, st.st_mtime_ns]:
                 todo.append((rel, path, [st.st_size, st.st_mtime_ns]))
-        if not todo:
-            return 0
-        sealed, archive = 0, artifacts.Archive()
+    owed = artifacts.run_records_mark(folder)
+    if not todo:
+        owed.unlink(missing_ok=True)
+        return 0
+    owed.parent.mkdir(parents=True, exist_ok=True)
+    with owed.open("a") as lock:  # owed from here on, also when this process is killed
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            if not own:
+                return 0  # a commit there is archiving them right now
+        sealed, before, archive = 0, len(missed), artifacts.Archive()
         try:
             for rel, path, mark in todo:
-                if archive.capture_stream(path, f"run-records/{workspace}/{rel}", "run-record", f"llm-dlc/loop-summaries/{rel}",
-                                          notes={"workspace": workspace, "stage": "sealed at a sync of the workspace"}):
-                    sealed += 1
-                memo[f"{workspace}/{rel}"] = mark
+                try:
+                    if archive.capture_stream(path, f"run-records/{workspace}/{rel}", "run-record", f"llm-dlc/loop-summaries/{rel}",
+                                              notes={"workspace": workspace, "stage": "sealed at a sync of the workspace"}):
+                        sealed += 1
+                    memo[f"{workspace}/{rel}"] = mark
+                except Exception as exc:  # the other files don't wait for this one
+                    if path.exists():
+                        missed.append(f"{workspace}/{rel}: {type(exc).__name__}: {exc}")
+                        trouble.append(traceback.format_exc())
         finally:
             archive.close()
             artifacts.write_durably(memo_path, json.dumps(memo, indent=1, sort_keys=True).encode())
+        if len(missed) > before:
+            owed.touch()  # another commit here can have settled it meanwhile
+        else:
+            owed.unlink(missing_ok=True)
         perf.count("run record segments sealed", sealed)
         if sealed:
             artifacts.kick()
         return sealed
-    except Exception:
-        log(traceback.format_exc())
-        return 0
 
 
 def refresh_metrics(here: set[str], redact: Redactor, states: LocalCache) -> int:

@@ -329,7 +329,7 @@ class Transcripts(Case):
             self.assertEqual(self.archive.rows(), [])
             self.assertEqual(sync.seal_run_records(folder), 2)
             with mock.patch.object(artifacts.Archive, "capture_stream", side_effect=AssertionError("opened an unchanged file")):
-                self.assertEqual(sync.seal_run_records(folder), 0)        # same sizes and times: no file is read
+                self.assertEqual((sync.seal_run_records(folder, missed := []), missed), (0, []))  # same sizes and times: no file is read
             with open(folder / "single-made-up/events.jsonl", "a") as f:
                 f.write('{"n": 2}\n')
             (folder / "2026-01-01-000000-made-up.md").write_text("cycle 1, rewritten\n")
@@ -342,9 +342,11 @@ class Transcripts(Case):
             ("run-record", "restricted", f"llm-dlc/loop-summaries/{events}", f"run-records/made-up-workspace/{events}", 1, 0),
             ("run-record", "restricted", f"llm-dlc/loop-summaries/{md}", f"run-records/made-up-workspace/{md}", 2, 0),       # rewritten: whole again
             ("run-record", "restricted", f"llm-dlc/loop-summaries/{events}", f"run-records/made-up-workspace/{events}", 1, 9)])  # appended: the gain
-        with mock.patch.object(artifacts, "home", side_effect=RuntimeError("made up")), mock.patch.object(sync, "log") as said:
+        with (mock.patch.object(artifacts, "home", side_effect=RuntimeError("made up")), mock.patch.object(sync, "log") as said,
+              contextlib.redirect_stderr(io.StringIO()) as shown):
             self.assertEqual(sync.seal_run_records(folder), 0)            # and it never fails a sync
         self.assertIn("made up", said.call_args[0][0])
+        self.assertIn("NOT archived yet (1): RuntimeError: made up", shown.getvalue())
 
     def test_sealing_never_fails_a_sync(self):
         from factory.older import sync

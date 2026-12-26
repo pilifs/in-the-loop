@@ -161,6 +161,15 @@ def home() -> Path:
     return Path(os.environ.get("ITL_ORIGINALS_HOME") or Path.home() / ".local/share/in-the-loop/originals")
 
 
+def run_records_mark(folder: Path) -> Path:
+    """The empty file that says a workspace's run records are owed to this archive (sync.seal_run_records). Its name is the folder."""
+    return home() / "run-records-owed" / urllib.parse.quote(str(folder), safe="")
+
+
+def run_records_owed() -> list[Path]:
+    return [Path(urllib.parse.unquote(mark.name)) for mark in sorted((home() / "run-records-owed").glob("*"))]
+
+
 def cache_home() -> Path:
     return Path(os.environ.get("ITL_ORIGINALS_CACHE") or Path.home() / ".cache/in-the-loop/originals-cache")
 
@@ -2053,6 +2062,7 @@ class Archive:
                 "disk": {"free_bytes": usage.free, "reserve_bytes": int(os.environ.get("ITL_ORIGINALS_RESERVE", RESERVE))},
                 "unverified_runs": [{"run": r["run"], "job": r["job"], "occurrences": r["n"]} for r in unverified],
                 "marks_waiting": self.marks_waiting(),
+                "run_records_owed": [str(folder) for folder in run_records_owed()],
                 # Until an occurrence is remote_verified its only copies are on this machine: the source and the spool.
                 "exposure": f"{local_only:,} original bytes are on this machine only" if local_only else "none: every sealed original is remote_verified",
                 "errors": [dict(r) for r in self.db.execute(
@@ -3251,6 +3261,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  exposure to the loss of this machine: {status['exposure']}")
                 if status["marks_waiting"]:
                     print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
+                for folder in status["run_records_owed"]:
+                    print(f"  run records not archived yet, the next commit or sync tries again: {folder}")
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":

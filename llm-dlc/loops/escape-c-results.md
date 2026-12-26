@@ -62,7 +62,7 @@ This shows that the old copy dropped a lock. It doesn't prove what damaged the l
 
 ### A commit that leaves early archives nothing
 
-Found here, recorded and not repaired. Both ways seal the records in their last line, so an exit after the commit is made skips it:
+Found here, recorded and not repaired in this round. [Round zip-9](zip-9-results.md#run-records-are-archived-right-after-the-commit) repaired it. Both ways seal the records in their last line, so an exit after the commit is made skips it:
 
 | Tried with stand-ins | Commit | Records archived |
 | --- | --- | --- |
