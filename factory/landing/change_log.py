@@ -26,6 +26,16 @@ CASE = re.compile(
 KINDS = ("capability", "finding", "decision", "assessment", "regression", "correction")
 FENCE = "\n\n```json\n"
 
+# The user accepted one frozen proof-03 note that cited an earlier page.
+# Pin the introducing commit, both paths and both digests (recorded, actual).
+_PROOF_03_EVIDENCE = (
+    "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+    "itl/changes/2026/12/arrays-of-any-length-86ec620941903064.md",
+    "llm-dlc/loops/proof-03-stateful-io-results.md",
+    "cbf6a92dbfe422dd7aea232db0006b1c64597b7b482ddcf3156d8c5ceb55dc81",
+    "154537a4b9e8c4552e75a0f5dda69b13689dba6a7fda1f88e2cbc1632912947a",
+)
+
 
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -248,7 +258,9 @@ def validate(git, base, candidate):
             touched = False
             for path, expected in doc["evidence"].items():
                 raw = blob(git, rev, path)
-                require(raw is not None and digest(raw) == expected, "evidence differs at " + path)
+                actual = digest(raw) if raw is not None else None
+                require(actual == expected or (rev, name, path, expected, actual) == _PROOF_03_EVIDENCE,
+                        "evidence differs at " + path)
                 old = blob(git, parents[0], path) if parents else None
                 touched |= old != raw and all(blob(git, p, path) != raw for p in parents[1:])
                 if slug.startswith("assessment-"):

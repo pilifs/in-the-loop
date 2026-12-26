@@ -1,4 +1,5 @@
 """Public change notes keep the original producer, evidence and approval boundary."""
+from functools import cache
 from pathlib import Path
 import json
 import subprocess
@@ -81,6 +82,46 @@ class ChangeNotes(unittest.TestCase):
 
 
 class History(Sandbox):
+    @cost("tool")
+    def test_one_stale_citation_requires_all_five_pins(self):
+        authority = Authority(self.root)
+        git = cache(authority.call)
+        base = authority.ref("HEAD")
+        doc = authored("earlier")
+        name, raw = notes.render(doc, "2026/12")
+        path = "lib/a.txt"
+        rev = self.commit("Cite an earlier page", {path: "current", name: raw})
+        pins = (rev, name, path, notes.digest(b"earlier"), notes.digest(b"current"))
+        with self.assertRaisesRegex(ValueError, "evidence differs at lib/a.txt"):
+            notes.validate(git, base, rev)
+        with mock.patch.object(notes, "_PROOF_03_EVIDENCE", pins):
+            self.assertEqual(notes.validate(git, base, rev), {name})
+
+        # Vary the exception so the commit and the canonical note stay identical.
+        alternatives = (base, notes.render(doc, "2027/01")[0], "lib/b.txt",
+                        notes.digest(b"another citation"), notes.digest(b"another page"))
+        for i, alternative in enumerate(alternatives):
+            changed = pins[:i] + (alternative,) + pins[i + 1:]
+            with self.subTest(pin=i), mock.patch.object(notes, "_PROOF_03_EVIDENCE", changed):
+                with self.assertRaisesRegex(ValueError, "evidence differs at lib/a.txt"):
+                    notes.validate(git, base, rev)
+
+        self.jj("new", base)
+        unchanged = self.commit("Only the note changed", {name: raw})
+        pins = (unchanged, name, path, notes.digest(b"earlier"), notes.digest(notes.blob(git, base, path)))
+        with mock.patch.object(notes, "_PROOF_03_EVIDENCE", pins):
+            with self.assertRaisesRegex(ValueError, "no supporting change"):
+                notes.validate(git, base, unchanged)
+
+        self.jj("new", base)
+        doc["evidence"]["lib/b.txt"] = notes.digest(b"other")
+        name, raw = notes.render(doc, "2026/12")
+        missing = self.commit("Omit the second page", {path: "current", name: raw})
+        pins = (missing, name, path, notes.digest(b"earlier"), notes.digest(b"current"))
+        with mock.patch.object(notes, "_PROOF_03_EVIDENCE", pins):
+            with self.assertRaisesRegex(ValueError, "evidence differs at lib/b.txt"):
+                notes.validate(git, base, missing)
+
     @cost("tool")
     def test_a_side_branch_introduction_is_readable_in_a_clean_clone(self):
         authority = Authority(self.root)
