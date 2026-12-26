@@ -1663,6 +1663,14 @@
       "summary": "Let the engine's lock test wait for a lock that a starting process copied",
       "body": "The report test takes the writer's lock right after a reader has let go. A process that a parallel test starts has a copy of every open file until it runs its program, and with it that lock. The test tried once, so it failed in 4 of 353 recorded runs (esc-f082243f5514). It now tries for up to two seconds, as the store itself does, while the reader is still open. The program is unchanged.\n\nBeside four threads that start processes the old test fails 40 and 125 of 1,000 times, the new one never. With a planted fault, a reader that keeps its lock, it still fails. A second small test holds both sides.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b898db0fcfe8fd23d62e9f3cb0c5b4198085f6fbf0736ebad88d3d2a0f9afc3"
+    },
+    {
+      "change_id": "urmyssvpvqkwktvrsmxrzznuupuppkwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix of the engine's lock test in its record",
+      "body": "The escape record now names the commit that repaired the test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b898db0fcfe8fd23d62e9f3cb0c5b4198085f6fbf0736ebad88d3d2a0f9afc3"
     }
   ],
   "logs": {
