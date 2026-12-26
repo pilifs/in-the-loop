@@ -53,6 +53,22 @@ def witness(cfg):
     return cfg.path.parent / "pairs-published"
 
 
+def _replace_witness(cfg, raw):
+    """Only the holder of the store writer lock can stage a witness."""
+    path = witness(cfg)
+    staging = path.with_suffix(".next")
+    try:
+        # A kill may leave any prefix, even an empty file. Never promote it
+        # or sweep unnamed temporary files belonging to unrelated writers.
+        prior = policy.read(staging, 72, private=True)
+    except FileNotFoundError:
+        pass
+    else:
+        require(RETIRED.startswith(prior) or re.fullmatch(rb"(?:retired:)?[0-9a-f]{0,64}", prior))
+        staging.unlink()
+    policy.replace_file(path, raw, staging=staging)
+
+
 def _manifest(db, cfg):
     """An independent digest prevents a restored database from reviving a retired epoch."""
     attempt = _current(db, "pair_attempt")
@@ -96,7 +112,7 @@ def _retire(db, cfg):
         seal = key(_current(db, "pair_manifest")).encode()
         if policy.read(witness(cfg), 72, private=True) != RETIRED + seal:
             require(policy.read(witness(cfg), 64, private=True) == seal)
-            policy.replace_file(witness(cfg), RETIRED + seal)
+            _replace_witness(cfg, RETIRED + seal)
     except (ValueError, TypeError, KeyError, RecursionError, OSError, sqlite3.Error, policy.Denied):
         witness(cfg).unlink(missing_ok=True)  # Nothing certain to go on from. The next publication starts an epoch.
 
@@ -149,7 +165,7 @@ def _commit(db, cfg, fields, checkpoint, parts):
     seal = key(dict(fields, type="pair_manifest", version=1))
     # A crash after the digest switch but before COMMIT withholds both cuts.
     # A reader must find the exact same witness again after closing SQLite.
-    policy.replace_file(witness(cfg), (RETIRED if pending else b"") + seal.encode())
+    _replace_witness(cfg, (RETIRED if pending else b"") + seal.encode())
     with db:
         db.execute("BEGIN IMMEDIATE")
         require(fields["instance"] == database.instance(db))

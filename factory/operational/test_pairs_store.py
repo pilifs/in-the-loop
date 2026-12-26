@@ -102,6 +102,49 @@ class Publication(unittest.TestCase):
         pairs.failed(self.db, self.cfg)
         self.assertFalse(pairs.witness(self.cfg).exists())
 
+    # guards: esc-49d1b8e54f1044bf81d1cc9809e574c0
+    def test_the_next_publication_reclaims_only_its_interrupted_witness(self):
+        self.publish(example("06-empty"))
+        old = self.read()
+        new = dict(old, version=old["version"]+1)
+        unrelated = self.base / "tmp-other"
+        unrelated.write_bytes(b"other writer")
+        original = set(self.base.iterdir())
+
+        # Leave exactly the bytes a kill would leave between file sync and rename.
+        with patch.object(os, "replace", side_effect=OSError), patch.object(Path, "unlink"):
+            self.assertRaises(OSError, self.publish, new)
+        pending, = set(self.base.iterdir()) - original
+        self.assertEqual(self.read(), old)
+        self.assertEqual(len(policy.read(pending, 72, private=True)), 64)
+        self.publish(new)
+        self.assertEqual(set(self.base.iterdir()), original)
+        self.assertEqual(self.read(), new)
+
+        # A stop can precede the first write or interrupt retirement as well.
+        for prefix in (b"", b"ret", b"retired:abc"):
+            pending.touch(mode=0o600)
+            pending.write_bytes(prefix)
+            pairs.failed(self.db, self.cfg)
+            self.assertRaises(ValueError, self.read)
+            self.assertFalse(pending.exists())
+            self.publish(new)
+        pending.symlink_to(unrelated)
+        self.assertRaises(OSError, self.publish, new)
+        self.assertTrue(pending.is_symlink())
+        self.assertEqual(unrelated.read_bytes(), b"other writer")
+        pending.unlink()
+        pending.touch(mode=0o600)
+        pending.write_bytes(b"unexpected contents")
+        self.assertRaises(ValueError, self.publish, new)
+        self.assertEqual(pending.read_bytes(), b"unexpected contents")
+        pending.write_bytes(b"abc")
+        linked = self.base / "also-owned"
+        os.link(pending, linked)
+        self.assertRaises(policy.Denied, self.publish, new)
+        self.assertTrue(pending.samefile(linked))
+        self.assertEqual(self.read(), new)
+
     def test_missing_extra_and_corrupt_fragments_and_older_tool_rebuild(self):
         for sql in ("DELETE FROM pair_fragment",
                     "UPDATE pair_fragment SET key='wrong' || key",

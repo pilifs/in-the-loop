@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T19:22:13.427Z",
-  "duration_seconds": 253877,
+  "ended": "2026-12-26T19:26:34.636Z",
+  "duration_seconds": 254138,
   "stats": {
     "turns": 48,
-    "api_calls": 3196,
-    "tool_calls": 5530,
-    "tool_errors": 81,
+    "api_calls": 3218,
+    "tool_calls": 5568,
+    "tool_errors": 82,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4889676,
-      "output_tokens": 995059,
-      "cache_read_input_tokens": 845058791,
+      "input_tokens": 4916389,
+      "output_tokens": 1003705,
+      "cache_read_input_tokens": 848239492,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2765,
-    "Bash": 2363,
-    "apply_patch": 193,
-    "followup_task": 85,
+    "exec": 2782,
+    "Bash": 2380,
+    "apply_patch": 196,
+    "followup_task": 86,
     "send_message": 71,
     "spawn_agent": 32,
     "list_agents": 6,
@@ -118,6 +118,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-7-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-q41-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
@@ -311,24 +312,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T19:22:13.427Z",
+      "ended": "2026-12-26T19:26:34.636Z",
       "turns": 1,
-      "api_calls": 114,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 134628,
-        "output_tokens": 23214,
-        "cache_read_input_tokens": 9771537,
+        "input_tokens": 161341,
+        "output_tokens": 31860,
+        "cache_read_input_tokens": 12952238,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 134128
+      "peak_context_tokens": 155736
     }
   ],
   "log": {
-    "sha256": "98ab2bdece69ce7972fd2a49a0007ff8a1e40d6b17ac985b1153640fa2cd904d",
-    "bytes": 32243139,
-    "lines": 25471,
+    "sha256": "9bde480710806e19fa1dc5ba2801ac62bead0870d67e10e4beff203710e9cfee",
+    "bytes": 32409987,
+    "lines": 25649,
     "gzip_bytes": null,
-    "cutId": "4f245bdfe5f5e9d916e6172f6c9d680ce7b6ef3c5fe2228586a305b0964bf106",
+    "cutId": "21e7f339e739eaf1e9bc0b4f2d79c4527deedc2d1284b054dade080200ebe088",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1013,6 +1014,14 @@
       "summary": "Resume unfinished pairs readings across journal appends",
       "body": "A fresh report between two attempts used to discard all progress. Resume at the last verified pair event as for a completed reading. Keep the code, journal identity, installed tool and saved event checks. A partial reading still has no usable board and the last observation must verify the live evidence.\n\nThe extended restart guard failed at cursor zero before the change. It now observes progress through appends, including a handoff added just before the last attempt. The quick checks passed 231 targets and 214 replays.",
       "log_sha256": "98ab2bdece69ce7972fd2a49a0007ff8a1e40d6b17ac985b1153640fa2cd904d"
+    },
+    {
+      "change_id": "pqzqzzowqktzvpswkzovlmsxrppqpymu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the pairs publication witness after an interrupted write",
+      "body": "The store writer has exclusive ownership of the publication witness. Give it one private staging name and check any unfinished record before discarding it. A new witness is installed atomically as before. Concurrent permit writers still use independent temporary names and older unidentifiable files remain untouched.\n\nThree sudden stops at rename previously left three files after the next successful publication. The same experiment now leaves none after recovery. The new guard checks retirement and publication, including unexpected files and links. The quick checks passed 232 targets and 214 replays.",
+      "log_sha256": "9bde480710806e19fa1dc5ba2801ac62bead0870d67e10e4beff203710e9cfee"
     }
   ],
   "logs": {
@@ -1652,6 +1661,15 @@
       "lines": 25471,
       "gzip_bytes": null,
       "cutId": "4f245bdfe5f5e9d916e6172f6c9d680ce7b6ef3c5fe2228586a305b0964bf106",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "9bde480710806e19fa1dc5ba2801ac62bead0870d67e10e4beff203710e9cfee": {
+      "url": null,
+      "bytes": 32409987,
+      "lines": 25649,
+      "gzip_bytes": null,
+      "cutId": "21e7f339e739eaf1e9bc0b4f2d79c4527deedc2d1284b054dade080200ebe088",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

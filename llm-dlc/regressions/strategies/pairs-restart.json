@@ -5,10 +5,21 @@
     "factory/operational/pairs_checkpoint.py",
     "factory/operational/pairs_capture.py",
     "factory/operational/pairs_refresh.py",
-    "factory/operational/pairs.py"
+    "factory/operational/pairs.py",
+    "factory/operational/pairs_policy.py"
   ],
   "blocker": "A board omits the selected events, the publication witness, journal file identities and the later ownership and writer observations. Its displayed fields cannot establish the order of checks or the commit boundary.",
   "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Only the writer's own interrupted witness is reclaimed. No pending file can become a publication by recovery.",
+      "tests": [
+        "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness"
+      ],
+      "reason": "A board omits the directory entries, file ownership, links and rename. A repeat update has to inspect real files.",
+      "alternative": "factory/operational/test_pairs_store.py::Publication.test_failure_during_swap_and_rollback_of_the_database_do_not_leak_the_old_epoch",
+      "shrink": "Interrupt one replacement after the write. Check the next publication and retirement against a scratch database and private temporary directory."
+    },
     {
       "strategy": "real boundary",
       "claim": "The prefix belongs to the same permitted publication and extends only with the commit of a checked board.",

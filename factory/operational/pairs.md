@@ -205,7 +205,11 @@ inputs without a store writer handle. A completed observation can wait for other
 25 seconds old. If the journal or the line moves meanwhile, the reader retries the observation up to four times
 within its ten seconds. A failed capture gets one early retry after about two seconds. The owner publishes
 a complete version in one SQLite transaction,
-with an independent digest to reject a database-only rollback. Never restore a prior permit or
+with an independent digest to reject a database-only rollback. The sole store writer reserves
+`pairs-published.next` beside `pairs-published` in the private state directory. A sudden stop
+can leave one unfinished file there. The next witness update discards it after checking its
+type, ownership, mode, link count and contents. Readers ignore it. Other temporary files
+may belong to concurrent writers and are left alone. Never restore a prior permit or
 digest together with old data. After restoring a backup keep the viewer disconnected, issue a new
 grant and [rebuild](README.md#recover-and-verify) before serving. Do not resurrect a retired epoch.
 
