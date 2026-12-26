@@ -1368,11 +1368,18 @@ fn linked_commands_find_their_hooks_despite_another_sessions_backlog() {
     assert_eq!(agy("here")["gap"], "session-unconfirmed");
 }
 
+// guards: esc-0ffe4faad3094a1bbfcce8161d3c8311
 /// VF-154.3. The first checkout has an interrupted turn with four calls.
 /// The same session resumes and commits during its first call in the second.
 #[test]
 fn same_session_in_two_checkouts_leads_to_the_committing_turn_from_either() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    for interrupted_first in [true, false] {
+        committing_turn_from_either(interrupted_first);
+    }
+}
+
+fn committing_turn_from_either(interrupted_first: bool) {
     let machine = machine();
     let (a, b) = (machine.repository("old"), machine.path("continued"));
     machine.git(&a, &["worktree", "add", "-q", "--detach", b.to_str().unwrap()]);
@@ -1384,12 +1391,17 @@ fn same_session_in_two_checkouts_leads_to_the_committing_turn_from_either() {
                              "source":if root == a { "startup" } else { "resume" }, "tool_use_id":call});
         machine.call(&mut machine.command(root, "sh"), "itl hook codex", message, json!({}));
     };
-    for name in ["SessionStart", "UserPromptSubmit"] { hook(&a, name, "old", ""); }
-    for call in ["a", "b", "c", "commit"] { hook(&a, "PreToolUse", "old", call); }
-    hook(&a, "Interrupt", "old", "");
+    // The checkout histories can arrive in either order. The writer names
+    // the committing journal even though both calls use the same tool ID.
+    let interrupted = || {
+        for name in ["SessionStart", "UserPromptSubmit"] { hook(&a, name, "old", ""); }
+        for call in ["a", "b", "c", "commit"] { hook(&a, "PreToolUse", "old", call); }
+        hook(&a, "Interrupt", "old", "");
+    };
+    if interrupted_first { interrupted(); }
     for name in ["SessionStart", "UserPromptSubmit"] { hook(&b, name, "new", ""); }
-    // Even the tool ID can be reused. Its journal distinguishes it.
     hook(&b, "PreToolUse", "new", "commit");
+    if !interrupted_first { interrupted(); }
     let out = machine.command(&b, "codex").env("CODEX_SESSION_ID", who).env("CODEX_TOOL_CALL_ID", "commit")
         .args(["run", "itl", "events", "origin"]).output().unwrap();
     let caller: Value = serde_json::from_str(&good(out)).unwrap();

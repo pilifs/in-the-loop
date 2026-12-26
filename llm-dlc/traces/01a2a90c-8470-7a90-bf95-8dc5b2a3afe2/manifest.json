@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:57:56.145Z",
-  "duration_seconds": 106852,
+  "ended": "2026-12-26T15:50:53.263Z",
+  "duration_seconds": 167629,
   "stats": {
-    "turns": 21,
-    "api_calls": 1233,
-    "tool_calls": 2652,
-    "tool_errors": 20,
+    "turns": 23,
+    "api_calls": 1303,
+    "tool_calls": 2779,
+    "tool_errors": 21,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1375959,
-      "output_tokens": 409071,
-      "cache_read_input_tokens": 351196142,
+      "input_tokens": 2325164,
+      "output_tokens": 435266,
+      "cache_read_input_tokens": 383832346,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1435,
-    "exec": 1114,
+    "Bash": 1494,
+    "exec": 1181,
     "sleep": 62,
     "wait": 29,
-    "send_message_to_user_async": 9,
+    "send_message_to_user_async": 10,
     "request_user_input_async": 3
   },
   "files_touched": [],
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:57:56.145Z",
-      "turns": 3,
-      "api_calls": 272,
+      "ended": "2026-12-26T15:50:53.263Z",
+      "turns": 5,
+      "api_calls": 342,
       "usage": {
-        "input_tokens": 406117,
-        "output_tokens": 97909,
-        "cache_read_input_tokens": 65248623,
+        "input_tokens": 1355322,
+        "output_tokens": 124104,
+        "cache_read_input_tokens": 97884827,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 413831
+      "peak_context_tokens": 537564
     }
   ],
   "log": {
-    "sha256": "3deef519aeab7a3973cb779b692c86e9f682afc706ffa469098bcd4baa18f2c5",
-    "bytes": 12211008,
-    "lines": 10130,
+    "sha256": "49bbdd7f9acd53dd69db07a3edd45fba9e4d48817fd8053201cf9ec43a400b5f",
+    "bytes": 13220579,
+    "lines": 10695,
     "gzip_bytes": null,
-    "cutId": "893bebb8baa70b27881916685e01bf5ae8f5c4dd37e1c5c0e2c165ed4c4716ad",
+    "cutId": "4136c4e9303b35384218a9c977fb5b2e0d33158336839ce92af686df34b895c8",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -363,6 +363,14 @@
       "summary": "Query javac for its version once per JDK per process",
       "body": "Share the version label by resolved JDK home. Independent compilers can answer concurrently and every claim still gets its own compilation and diagnostics. Two stand-ins went from seven version queries to two over nine compilation attempts, including concurrent calls through the first home and an alias. The new isolated Rust unit, 1,628 quick Python tests and 200 saved replays passed. The slow checker and full Rust suite did not run.",
       "log_sha256": "3deef519aeab7a3973cb779b692c86e9f682afc706ffa469098bcd4baa18f2c5"
+    },
+    {
+      "change_id": "nlwmsqswznutwnntnlssszprtrtqzoqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard cross-checkout turn selection and packed backup retention",
+      "body": "Separate the two high-priority observations in VF-154 from their later fixes. Run both event orders through the existing two-checkout guard and retain the competing-turn control. Verify that a valid append advances the backup baseline and that equal and longer replacements leave the same good archive on both destinations. The old reader failed and both earlier backup checks accepted a replacement in isolation. The focused Rust and Python guard receipts matched. The Python selection passed 45 tests with 212 saved replays. No product code changed.",
+      "log_sha256": "49bbdd7f9acd53dd69db07a3edd45fba9e4d48817fd8053201cf9ec43a400b5f"
     }
   ],
   "logs": {
@@ -660,6 +668,15 @@
       "lines": 10130,
       "gzip_bytes": null,
       "cutId": "893bebb8baa70b27881916685e01bf5ae8f5c4dd37e1c5c0e2c165ed4c4716ad",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "49bbdd7f9acd53dd69db07a3edd45fba9e4d48817fd8053201cf9ec43a400b5f": {
+      "url": null,
+      "bytes": 13220579,
+      "lines": 10695,
+      "gzip_bytes": null,
+      "cutId": "4136c4e9303b35384218a9c977fb5b2e0d33158336839ce92af686df34b895c8",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

@@ -304,6 +304,7 @@ class Copies(unittest.TestCase):
         with tarfile.open(self.places[0] / named(2, ".problem")) as tar:
             self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), content)
 
+    # guards: esc-6fa9dd18d28d47a8a02a5797b7f04d62
     def test_a_shared_journal_that_was_replaced_is_a_problem_however_many_entries_it_has(self):
         journal, last = self.itl / "repositories/one", self.tmp / "last"
         with mock.patch.dict(backup.BLOCK, events=100):
@@ -316,6 +317,24 @@ class Copies(unittest.TestCase):
                 self.assertEqual(backup.shrunk(last, self.tmp), [] if whole else ["one: no longer goes on from the last good copy, last"], entries)
             journal.rename(self.tmp / "away")
             self.assertEqual(backup.shrunk(last, self.tmp), ["one: gone since the last good copy, last"])
+
+        # The old digest crosses from a pack into the growing file at
+        # byte 430 for abc, then at byte 602 for abcd. Only d changes.
+        with mock.patch.dict(backup.BLOCK, events=86):
+            share(journal, "abc")
+            self.assertEqual(self.save(0), [])
+            share(journal, "abcd", (5,))
+            self.assertEqual(self.save(1), [])
+            pinned = backup.previous(self.places)
+            self.assertEqual(pinned, self.places[0] / named(1))
+            good = pinned.read_bytes()
+            for day, changed in enumerate(("abcx", "abcxy"), 2):
+                share(journal, changed, (7,))
+                self.assertEqual(self.save(day), [f"one: no longer goes on from the last good copy, {pinned.name}"])
+                self.assertEqual(backup.previous(self.places), pinned)
+                for place in self.places:
+                    self.assertEqual((place / named(1)).read_bytes(), good)
+                    self.assertTrue((place / named(day, ".problem")).is_file())
 
     def test_the_digest_behind_an_entry_is_found_in_the_file_in_any_pack_and_across_two_blocks(self):
         journal = self.itl / "repositories/one"

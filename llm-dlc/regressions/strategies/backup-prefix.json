@@ -1,0 +1,20 @@
+{
+  "id": "backup-prefix",
+  "behavior": "Continuity of a shared backup",
+  "paths": [
+    "factory/services/backup.py"
+  ],
+  "blocker": "The reader seeks between compressed and growing files and the saver selects real archive names. Replaying a digest would assume both effects.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "A packed append becomes the next baseline while a changed prefix preserves the last good copy on both disks.",
+      "tests": [
+        "factory/test_backup.py::Copies.test_a_shared_journal_that_was_replaced_is_a_problem_however_many_entries_it_has"
+      ],
+      "reason": "The reader seeks between compressed and growing files and the saver selects real archive names. Replaying a digest would assume both effects.",
+      "alternative": "factory/test_backup.py::Copies.test_the_digest_behind_an_entry_is_found_in_the_file_in_any_pack_and_across_two_blocks",
+      "shrink": "Use tiny blocks, a disposable ledger and two temporary destination folders. Stub the external integrity commands."
+    }
+  ]
+}
