@@ -16,6 +16,46 @@ from sweep_results import repeats
 
 
 class Evidence(unittest.TestCase):
+    def test_a_combined_batch_replaces_the_earlier_law_and_keeps_its_history(self):
+        case = {"role": "law", "checks": [dict(id="toy", stream="controls", law="count", what="example",
+                                                prediction={"fix": "establish"})]}
+        def measurement(verdict):
+            return {"answers": {"toy": {"fix": {"strict": dict(verdict=verdict, seconds=1),
+                                                "jvm": dict(points=1, false=0, threw=0)}}}}
+
+        for label in ("merged", "merged-again"):
+            runs = {("laws", "demo"): measurement("open"), (label, "demo"): measurement("established")}
+            def table(labels):
+                return report.laws({"demo": case}, runs, labels, "laws", [None])
+            self.assertIn("open", table(["laws"]))
+            self.assertIn("proved, 1 s, open at first", table(["laws", label]))
+            self.assertIn("open", table(["laws"]))
+
+    def test_refresh_changes_only_the_law_rows_already_on_the_page(self):
+        before = "| Library | Class | Result |\n|---|---|---|\n| Example | Reader | open |"
+        new = before.replace("open", "proved")
+        extra = "| Other | Reader | proved |"
+        self.assertEqual(report.refresh_laws(before, new + "\n" + extra), new)
+        with self.assertRaises(ValueError):
+            report.refresh_laws(before, extra)
+        with self.assertRaises(ValueError):
+            report.refresh_laws(before, new.replace("proved", "proved | another"))
+
+    def test_incomplete_combined_page_cannot_borrow_an_old_answer(self):
+        frozen = {"demo": {"absent": ["parent"], "checks": [{"id": "toy", "strict": True}]}}
+        jvm = {"points": 1, "false": 0, "threw": 0}
+        answer = {"fix": {"strict": {"verdict": "established"}, "jvm": jvm}}
+        runs = {("laws", "demo"): {"answers": {"toy": answer}}}
+        for missing in ({}, {"fix": {"jvm": jvm}}, {"fix": {"strict": answer["fix"]["strict"]}}):
+            runs["merged", "demo"] = {"answers": {"toy": missing}}
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                report.require_combined(frozen, runs, "merged")
+        runs["merged", "demo"]["answers"]["toy"] = answer
+        report.require_combined(frozen, runs, "merged")
+        frozen["demo"]["checks"][0]["strict"] = False
+        runs["merged", "demo"]["answers"]["toy"] = {"fix": {"jvm": jvm}}
+        report.require_combined(frozen, runs, "merged")
+
     # guards: esc-8f53dd76302047e0ae0a33d5483ffbd5
     def test_an_inverted_control_needs_a_true_result_at_one_point(self):
         for attempt in (None, {"problem": "JVM failed"}, {"points": 0}, {"points": 1},

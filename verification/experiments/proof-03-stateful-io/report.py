@@ -7,6 +7,7 @@ the page unchanged. --open adds what an open claim stopped at. --page writes the
 answer beside the newest one, for the third set the classes against the laws (`<!-- results:laws -->`), for the unseen one the classes
 against the laws that succeed them (`<!-- results:unseen -->`), for both the laws of a text of any length (`<!-- results:any-length -->`),
 and for buffers the questions of short texts (`<!-- results:buffers -->`) and those of any (`<!-- results:any-buffer -->`).
+For a combined merged batch, refresh only the published law rows. Check every registered side before changing the page.
 """
 from pathlib import Path
 import argparse
@@ -151,11 +152,54 @@ SEATS = {"seeks": "Seek", "refuses": "Negative place", "cuts": "Cut", "writes": 
 FAR = ", any length"
 
 
+def combined(label):
+    return label == "merged" or label.startswith("merged-")
+
+
+def require_combined(frozen, runs, label):
+    """An incomplete rerun must not be filled in with older results when writing a page."""
+    for case, held in frozen.items():
+        answers = runs.get((label, case), {}).get("answers", {})
+        for row in held["checks"]:
+            for side in ("parent", "fix"):
+                if side in held.get("absent", []):
+                    continue
+                got = answers.get(row["id"], {}).get(side, {})
+                if not got.get("jvm") or bool(got.get("strict")) != row["strict"]:
+                    raise ValueError(f"incomplete {label} batch. The results page is unchanged")
+
+
+def refresh_laws(previous, measured):
+    """Preserve the page's choice of rows. A rerun can replace results without expanding publication."""
+    def key(line):
+        # The two formats start with library and class, or ID and class.
+        return tuple(line.split("|", 3)[1:3]) if line.startswith("| ") else None
+
+    shown = collections.Counter(k for line in previous.splitlines() if (k := key(line)))
+    rows = []
+    for line in measured.splitlines():
+        k = key(line)
+        if k is not None:
+            if not shown[k]:
+                continue
+            shown[k] -= 1
+        rows.append(line)
+    if not shown or any(shown.values()):
+        raise ValueError("cannot match the published law rows to this measurement")
+    def shape(lines):
+        return [(key(line), line.count("|")) for line in lines if key(line)]
+    if shape(previous.splitlines()) != shape(rows):
+        raise ValueError("published law columns or row order changed")
+    return "\n".join(rows)
+
+
 def laws(frozen, runs, labels, first, sets, far=False):
     """The classes that the laws were asked of, one row each: the newest strict answer, whether the first one was open, and on how many of
     the points a JVM breaks the law. `far` picks the rows that put no bound on the text, and leaves out the others."""
     found, beside = {}, []
-    now = [n for n in reversed(labels) if n.endswith("laws") and not n.startswith("unmodified")]
+    # A merged batch asks both cases and laws. Keep the earlier law sets for comparison.
+    now = [n for n in reversed(labels) if n not in QUARANTINED and not n.startswith("unmodified")
+           and (n.endswith("laws") or combined(n))]
     for case, held in frozen.items():
         for row in held["checks"] if held.get("role") == "law" and held.get("set") in sets else []:
             if far != row["law"].endswith(FAR):
@@ -216,6 +260,9 @@ def main():
     if a.page:
         if wrong:
             sys.exit("\n".join(wrong))
+        merged = next((n for n in reversed(labels) if combined(n)), None)
+        if merged:
+            require_combined(frozen, runs, merged)
         page = a.page.read_text()
         tables = {case: table(case, held, runs, labels) for case, held in frozen.items() if held.get("role") != "law"}
         for case, text in {**tables, "laws": laws(frozen, runs, labels, "laws", [None]), "unseen": laws(frozen, runs, labels, "unseen-laws", ["unseen"]),
@@ -223,6 +270,9 @@ def main():
                            "buffers": laws(frozen, runs, labels, "paced-laws", ["buffers"]),
                            "any-buffer": laws(frozen, runs, labels, "paced-laws", ["buffers"], far=True)}.items():
             begin = f"<!-- results:{case} -->"
+            if case not in tables and merged:
+                previous = page.partition(begin)[2].partition("<!-- end -->")[0]
+                text = refresh_laws(previous, text)
             page, n = re.subn(re.escape(begin) + r".*?<!-- end -->", lambda _: f"{begin}\n\n{text}\n\n<!-- end -->", page, flags=re.S)
             if n != 1:
                 sys.exit(f"{a.page} has {n} places for the results of {case}")

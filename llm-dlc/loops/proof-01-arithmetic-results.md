@@ -2,9 +2,20 @@
 
 **The arithmetic of all seven merges is settled.** The seven changes meet their primary claims on the registered domains. Where the old version was wrong, the checker found an input that fails again on a JVM. The widest claims hold for whole types. ThreeTen-Extra's corrected `OffsetDate.until` counts the days between any two of the 730 billion dates of `LocalDate`, at any two offsets to the second, in 11 s. Jackson's multiplication and shift is the division by 1,000 for every nonnegative `int`. No proof here assumes a gap or a contract.
 
-**The final 192 rows include 125 strict proofs, 59 refutations replayed on the JVM and eight questions left open as expected.** Of these rows, 191 match the predictions. The checker also proved the hard case about spans of years. The baseline matched 43 predictions in 113 collected rows. Twelve more rows belong to the [next experiment](#next). The checker refutes one and leaves eleven open, two of these on purpose.
+**On 26 December the merged checker proved 125 sides, refuted 62 and left 17 open.**
+The [comparison](merged-proof-answers.md#what-changed) uses `a9502fa5cfe7`,
+binary `13c2c588cc0e`. The 204 sides include all twelve questions about months.
+The 192 other sides repeated their 125 proofs, 59 JVM-replayed refutations and
+eight open answers, also with step checks enabled. Of those 192, 191 match the
+predictions. The baseline matched 43 predictions in 113 collected rows.
 
-**The newest proof is about any number of years from any new year's day.** It had been [registered](#durations-of-whole-months) as the hard case that no rule helps with. Avro's pull request adds a class for durations, `TimePeriod`. Its sum is right for every year up to 642 million before or after year zero and every number of years up to 357 million, and the proof takes 0.9 s. Three small rules decide it, and none of them names a calendar: a division by −4 is the one by 4 with the other sign, numbers beside each other are divided once, and the formulas for the years before and after zero stay apart. The step before these had been made for [three open questions about other calendars](#other-calendars), and then decided a new question of Avro's at the first try.
+The [new jobs](#measurements-on-the-merged-checker) replace `checked` and `months`
+in the newest column. Earlier builds and development timings remain here as history.
+The [57 proofs selected for review](merged-proof-answers.md#proofs-for-a-second-look)
+include all 26 previously flagged sides, starting with A4.8, A4.9 and A4.10 on
+both versions. They still need independent review.
+
+**The checker proved the hard case about any number of years from any new year's day.** It had been [registered](#durations-of-whole-months) as the hard case that no rule helps with. Avro's pull request adds a class for durations, `TimePeriod`. Its sum is right for every year up to 642 million before or after year zero and every number of years up to 357 million, and the proof takes 0.9 s. Three small rules decide it, and none of them names a calendar: a division by −4 is the one by 4 with the other sign, numbers beside each other are divided once, and the formulas for the years before and after zero stay apart. The step before these had been made for [three open questions about other calendars](#other-calendars), and then decided a new question of Avro's at the first try.
 
 **Ten rules of the checker were wrong, and are corrected.** Eight came with this work and could prove a false claim. Two are older. A `boolean[]` made by a method was taken for a `byte[]`, and the interpreter that confirms counterexamples read a `HashSet` in the order of insertion. [A comparison with a JVM on random programs](#ten-wrong-rules-and-how-they-were-found) led to five of the ten, and reading the code found two more. **The other three were still in the checker that measured this page, and the review before landing found them.** The worst is about an input that a program takes apart as a clock does. For one such method on milliseconds, a guard of more than eleven years left no input to look at, so even `false` was proved. The other two need a sum of four products near 2^126, or 175 `boolean` parameters.
 
@@ -125,6 +136,11 @@ The corrected checker gives the same answers. For the last three rules that was 
 | closing | `53f8baf3c9b3` | 49,700 | 164,271 | 153,513 | One counterexample that no run confirms: the last rule above. |
 | years | `e8bc0c170538` | 7,000 | 26,793 | 24,862 | Nothing. |
 | checked, each step held to real arithmetic | `0b24555ba2ba` | 30,400 | 99,011 | 93,771 | None found. |
+| [merged](../../verification/batches/ask-merged-random.json), also with step checks | `13c2c588cc0e` | 30,400 | 99,011 | 95,807 | None found. |
+
+In 135 of 304 profile and seed combinations the counts changed. Open answers fell
+from 5,240 to 3,204. The largest reductions were in `random-loops` and `random-cut`.
+[Counts by set](merged-proof-answers.md#random-comparisons) include the increases.
 
 Fifteen jobs of this work are recorded as failed. Four found what the table names. Five had no JDK and asked nothing. Four were to build a checker with debug assertions and had no `cargo`, which is why a release build can check its steps now. One made a second version of a method that does not compile, and the comparison no longer does that. The last one [replayed the wrong overload](#a7--confine-the-change-to-the-minimum-representable-power) of `pow` for the baseline.
 
@@ -156,27 +172,27 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | Row | Checker | Answer | Elapsed | CPU | Peak memory | Solver calls | Clauses | Circuits built |
 |---|---|---|---|---|---|---|---|---|
 | A2.exact fix | baseline | open | 120.04 s | 119.89 s | 75 MB | 4 | 16,655 | 1 of 1 |
-| A2.exact fix | newest | proved | 0.02 s | 0.02 s | 30 MB | 1 | 1 | 0 of 1 |
+| A2.exact fix | newest | proved | 0.04 s | 0.04 s | 30 MB | 1 | 1 | 0 of 1 |
 | A2.short-range fix | baseline | proved | 0.84 s | 0.82 s | 30 MB | 5 | 17,114 | 1 of 1 |
-| A2.short-range fix | newest | proved | 0.03 s | 0.02 s | 30 MB | 3 | 58 | 0 of 1 |
+| A2.short-range fix | newest | proved | 0.04 s | 0.04 s | 30 MB | 3 | 58 | 0 of 1 |
 | A2.no-advantage fix | baseline | open | 120.07 s | 119.54 s | 62 MB | 4 | 16,917 | 1 of 1 |
-| A2.no-advantage fix | newest | proved | 0.02 s | 0.02 s | 30 MB | 1 | 1 | 0 of 1 |
+| A2.no-advantage fix | newest | proved | 0.04 s | 0.03 s | 30 MB | 1 | 1 | 0 of 1 |
 | A2.3 fix | baseline | open | 0.03 s | 0.02 s | 30 MB | 7 | 559 | 0 of 0 |
-| A2.3 fix | newest | proved | 0.76 s | 0.76 s | 45 MB | 1,583 | 49,673 | 8 of 8 |
+| A2.3 fix | newest | proved | 0.89 s | 0.88 s | 45 MB | 1,583 | 49,673 | 8 of 8 |
 | A3.1 fix | baseline | open | 120.17 s | 120.04 s | 322 MB | 1,718 | 802,212 | 4 of 4 |
-| A3.1 fix | newest | proved | 2.32 s | 2.29 s | 30 MB | 8 | 355 | 0 of 0 |
+| A3.1 fix | newest | proved | 2.11 s | 2.10 s | 30 MB | 8 | 355 | 0 of 0 |
 | A3.6 parent | baseline | open | 120.37 s | 120.23 s | 513 MB | 2,451 | 1,892,662 | 52 of 78 |
-| A3.6 parent | newest | proved | 28.77 s | 28.76 s | 168 MB | 4,242 | 411,051 | 27 of 48 |
+| A3.6 parent | newest | proved | 36.53 s | 36.52 s | 150 MB | 4,233 | 456,654 | 28 of 48 |
 | A5.1 fix | baseline | open | 0.03 s | 0.03 s | 29 MB | 30 | 1,123 | 0 of 0 |
-| A5.1 fix | newest | proved | 0.63 s | 0.63 s | 37 MB | 19 | 664 | 0 of 52 |
+| A5.1 fix | newest | proved | 0.69 s | 0.68 s | 38 MB | 19 | 664 | 0 of 52 |
 | A5.6 fix | baseline | open | 0.05 s | 0.04 s | 29 MB | 8 | 2,127 | 0 of 0 |
-| A5.6 fix | newest | proved | 11.21 s | 11.16 s | 95 MB | 60 | 189,323 | 17 of 38 |
+| A5.6 fix | newest | proved | 9.44 s | 9.43 s | 94 MB | 60 | 189,323 | 17 of 38 |
 | A6.1 fix | baseline | proved | 9.31 s | 9.22 s | 104 MB | 4,475 | 205,297 | 0 of 0 |
-| A6.1 fix | newest | proved | 9.28 s | 9.14 s | 109 MB | 3,611 | 198,996 | 0 of 0 |
+| A6.1 fix | newest | proved | 7.59 s | 7.58 s | 111 MB | 3,612 | 253,860 | 0 of 0 |
 | A7.6 pair | baseline | open | 121.03 s | 115.70 s | 151 MB | 14 | 281,963 | 0 of 0 |
-| A7.6 pair | newest | proved | 82.27 s | 81.14 s | 562 MB | 598 | 2,344,709 | 40 of 64 |
+| A7.6 pair | newest | proved | 49.63 s | 47.68 s | 493 MB | 597 | 4,603,928 | 39 of 64 |
 
-41 rows that the baseline decided were asked again, 0 came out differently. They took 25.7 s before and 26.4 s now. Slower by half or more: none.
+41 rows that the baseline decided were asked again, 0 came out differently. They took 25.7 s before and 20.9 s now. Slower by half or more: none.
 
 <!-- end -->
 
@@ -192,27 +208,27 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A1.1 | parent | the holder 0xFF123456 | refute | open 0.04 s, 35 MB | refuted 0.03 s, 38 MB | checked |
-| A1.1 | fix | the holder 0xFF123456 | establish | open 0.04 s, 36 MB | proved 0.04 s, 36 MB | checked |
-| A1.1-parent-value | parent | the holder 0xFF123456 | establish | open 0.04 s, 36 MB | proved 0.03 s, 36 MB | checked |
-| A1.1-parent-value | fix | the holder 0xFF123456 | refute | open 0.04 s, 35 MB | refuted 0.04 s, 37 MB | checked |
-| A1.2 | parent | the holder 0x7F123456 | establish | open 0.03 s, 36 MB | proved 0.03 s, 36 MB | checked |
-| A1.2 | fix | the holder 0x7F123456 | establish | open 0.04 s, 36 MB | proved 0.04 s, 36 MB | checked |
-| A1.3 | parent | every int holder | refute | open 0.03 s, 36 MB | refuted 0.04 s, 38 MB | checked |
-| A1.3 | fix | every int holder | establish | open 0.04 s, 36 MB | proved 0.03 s, 37 MB | checked |
-| A1.4 | parent | every int holder and every low 24 bits | establish | open 0.03 s, 36 MB | proved 0.04 s, 36 MB | checked |
-| A1.4 | fix | every int holder and every low 24 bits | establish | open 0.04 s, 36 MB | proved 0.04 s, 36 MB | checked |
-| A1.5 | parent | every long holder | refute | open 0.04 s, 36 MB | refuted 0.03 s, 38 MB | checked |
-| A1.5 | fix | every long holder | establish | open 0.04 s, 36 MB | proved 0.05 s, 36 MB | checked |
-| A1.6 | parent | every long holder and every mask of one bit, so an arbitrary shift count | refute | open 0.04 s, 36 MB | refuted 0.06 s, 38 MB | checked |
-| A1.6 | fix | every long holder and every mask of one bit, so an arbitrary shift count | establish | open 0.04 s, 36 MB | proved 0.04 s, 37 MB | checked |
-| A1.long-definition | fix | every long | establish | open 0.04 s, 36 MB | proved 0.04 s, 38 MB | checked |
-| A1.long-count | fix | every long | establish | open 0.04 s, 36 MB | proved 0.05 s, 38 MB | checked |
-| A1.int-definition | fix | every int | establish | open 0.04 s, 35 MB | proved 0.04 s, 36 MB | checked |
-| A1.int-count | fix | every int | establish | open 0.04 s, 35 MB | proved 0.04 s, 38 MB | checked |
-| A1.n-arithmetic-shift | fix | every int holder | refute | refuted 0.04 s, 37 MB | refuted 0.04 s, 38 MB | checked |
-| A1.n-zero | fix | every long, wrong at 0 alone | refute | open 0.04 s, 35 MB | refuted 0.06 s, 38 MB | checked |
-| A1.n-sign | fix | every long, wrong at the minimum alone | refute | open 0.03 s, 36 MB | refuted 0.05 s, 38 MB | checked |
+| A1.1 | parent | the holder 0xFF123456 | refute | open 0.04 s, 35 MB | refuted 0.05 s, 37 MB | merged |
+| A1.1 | fix | the holder 0xFF123456 | establish | open 0.04 s, 36 MB | proved 0.05 s, 37 MB | merged |
+| A1.1-parent-value | parent | the holder 0xFF123456 | establish | open 0.04 s, 36 MB | proved 0.03 s, 36 MB | merged |
+| A1.1-parent-value | fix | the holder 0xFF123456 | refute | open 0.04 s, 35 MB | refuted 0.05 s, 37 MB | merged |
+| A1.2 | parent | the holder 0x7F123456 | establish | open 0.03 s, 36 MB | proved 0.05 s, 36 MB | merged |
+| A1.2 | fix | the holder 0x7F123456 | establish | open 0.04 s, 36 MB | proved 0.04 s, 36 MB | merged |
+| A1.3 | parent | every int holder | refute | open 0.03 s, 36 MB | refuted 0.05 s, 38 MB | merged |
+| A1.3 | fix | every int holder | establish | open 0.04 s, 36 MB | proved 0.04 s, 37 MB | merged |
+| A1.4 | parent | every int holder and every low 24 bits | establish | open 0.03 s, 36 MB | proved 0.05 s, 37 MB | merged |
+| A1.4 | fix | every int holder and every low 24 bits | establish | open 0.04 s, 36 MB | proved 0.04 s, 36 MB | merged |
+| A1.5 | parent | every long holder | refute | open 0.04 s, 36 MB | refuted 0.06 s, 37 MB | merged |
+| A1.5 | fix | every long holder | establish | open 0.04 s, 36 MB | proved 0.05 s, 37 MB | merged |
+| A1.6 | parent | every long holder and every mask of one bit, so an arbitrary shift count | refute | open 0.04 s, 36 MB | refuted 0.05 s, 38 MB | merged |
+| A1.6 | fix | every long holder and every mask of one bit, so an arbitrary shift count | establish | open 0.04 s, 36 MB | proved 0.06 s, 38 MB | merged |
+| A1.long-definition | fix | every long | establish | open 0.04 s, 36 MB | proved 0.06 s, 38 MB | merged |
+| A1.long-count | fix | every long | establish | open 0.04 s, 36 MB | proved 0.05 s, 38 MB | merged |
+| A1.int-definition | fix | every int | establish | open 0.04 s, 35 MB | proved 0.05 s, 37 MB | merged |
+| A1.int-count | fix | every int | establish | open 0.04 s, 35 MB | proved 0.05 s, 37 MB | merged |
+| A1.n-arithmetic-shift | fix | every int holder | refute | refuted 0.04 s, 37 MB | refuted 0.05 s, 37 MB | merged |
+| A1.n-zero | fix | every long, wrong at 0 alone | refute | open 0.04 s, 35 MB | refuted 0.06 s, 38 MB | merged |
+| A1.n-sign | fix | every long, wrong at the minimum alone | refute | open 0.03 s, 36 MB | refuted 0.06 s, 39 MB | merged |
 
 <!-- end -->
 
@@ -228,29 +244,29 @@ Both Jackson builds used the same [reconstructed parent and BOM](proof-01-arithm
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A2.1 | fix | every nonnegative int | establish | open 0.03 s, 30 MB | proved 0.03 s, 30 MB | checked |
-| A2.2 | fix | every int, outside the guard of the helper | refute | open 0.03 s, 30 MB | refuted 0.04 s, 30 MB | checked |
-| A2.2-value | fix | the int -1 | establish | open 0.03 s, 30 MB | proved 0.03 s, 30 MB | checked |
-| A2.3 | parent | every int, offsets 0 to 5, a byte buffer of 16 | establish | open 0.02 s, 30 MB | proved 0.69 s, 42 MB | checked |
-| A2.3 | fix | every int, offsets 0 to 5, a byte buffer of 16 | establish | open 0.03 s, 30 MB | proved 0.76 s, 45 MB | checked |
-| A2.4 | parent | every int, offsets 0 to 5, a char buffer of 16 | establish | open 0.02 s, 30 MB | proved 0.71 s, 43 MB | checked |
-| A2.4 | fix | every int, offsets 0 to 5, a char buffer of 16 | establish | open 0.02 s, 30 MB | proved 0.80 s, 46 MB | checked |
-| A2.5-bytes | parent | the minimum int, offsets 0 to 5, bytes | establish | open 0.03 s, 30 MB | proved 0.08 s, 30 MB | checked |
-| A2.5-bytes | fix | the minimum int, offsets 0 to 5, bytes | establish | open 0.03 s, 30 MB | proved 0.07 s, 30 MB | checked |
-| A2.5-chars | parent | the minimum int, offsets 0 to 5, chars | establish | open 0.02 s, 30 MB | proved 0.06 s, 30 MB | checked |
-| A2.5-chars | fix | the minimum int, offsets 0 to 5, chars | establish | open 0.03 s, 30 MB | proved 0.06 s, 30 MB | checked |
-| A2.6 | pair | every int, offsets 0 to 5, any contents of a byte buffer of 16 | equivalent | open 0.63 s, 83 MB | proved 0.83 s, 86 MB | checked |
-| A2.7 | pair | every int, offsets 0 to 5, any contents of a char buffer of 16 | equivalent | open 0.65 s, 84 MB | proved 0.82 s, 85 MB | checked |
-| A2.exact | fix | every nonnegative int | establish | open 120.04 s, 75 MB | proved 0.02 s, 30 MB | checked |
-| A2.short-range | fix | the whole range of the 32-bit form | establish | proved 0.84 s, 30 MB | proved 0.03 s, 30 MB | checked |
-| A2.n-short-range | fix | one int past that range | refute | refuted 0.22 s, 30 MB | refuted 0.03 s, 30 MB | checked |
-| A2.n-shift-small | fix | the shift less one | refute | refuted 0.05 s, 30 MB | refuted 0.03 s, 30 MB | checked |
-| A2.n-shift-large | fix | the shift plus one | refute | refuted 0.06 s, 30 MB | refuted 0.05 s, 30 MB | checked |
-| A2.n-multiplier | fix | the multiplier less one | refute | refuted 0.06 s, 30 MB | refuted 0.03 s, 30 MB | checked |
-| A2.n-tail | parent | the cell after the text | refute | open 0.03 s, 30 MB | refuted 0.06 s, 30 MB | checked |
-| A2.n-tail | fix | the cell after the text | refute | open 0.03 s, 30 MB | refuted 0.07 s, 30 MB | checked |
-| A2.no-advantage | fix | every nonnegative int, with the multiplier split in two | establish | open 120.07 s, 62 MB | proved 0.02 s, 30 MB | checked |
-| A2.no-advantage-2 | fix | every two ints | undecided | not asked | open 120.03 s, 88 MB | checked |
+| A2.1 | fix | every nonnegative int | establish | open 0.03 s, 30 MB | proved 0.04 s, 30 MB | merged |
+| A2.2 | fix | every int, outside the guard of the helper | refute | open 0.03 s, 30 MB | refuted 0.07 s, 30 MB | merged |
+| A2.2-value | fix | the int -1 | establish | open 0.03 s, 30 MB | proved 0.05 s, 30 MB | merged |
+| A2.3 | parent | every int, offsets 0 to 5, a byte buffer of 16 | establish | open 0.02 s, 30 MB | proved 0.86 s, 42 MB | merged |
+| A2.3 | fix | every int, offsets 0 to 5, a byte buffer of 16 | establish | open 0.03 s, 30 MB | proved 0.89 s, 45 MB | merged |
+| A2.4 | parent | every int, offsets 0 to 5, a char buffer of 16 | establish | open 0.02 s, 30 MB | proved 1.27 s, 44 MB | merged |
+| A2.4 | fix | every int, offsets 0 to 5, a char buffer of 16 | establish | open 0.02 s, 30 MB | proved 1.44 s, 47 MB | merged |
+| A2.5-bytes | parent | the minimum int, offsets 0 to 5, bytes | establish | open 0.03 s, 30 MB | proved 0.09 s, 30 MB | merged |
+| A2.5-bytes | fix | the minimum int, offsets 0 to 5, bytes | establish | open 0.03 s, 30 MB | proved 0.07 s, 30 MB | merged |
+| A2.5-chars | parent | the minimum int, offsets 0 to 5, chars | establish | open 0.02 s, 30 MB | proved 0.10 s, 30 MB | merged |
+| A2.5-chars | fix | the minimum int, offsets 0 to 5, chars | establish | open 0.03 s, 30 MB | proved 0.08 s, 30 MB | merged |
+| A2.6 | pair | every int, offsets 0 to 5, any contents of a byte buffer of 16 | equivalent | open 0.63 s, 83 MB | proved 1.23 s, 84 MB | merged |
+| A2.7 | pair | every int, offsets 0 to 5, any contents of a char buffer of 16 | equivalent | open 0.65 s, 84 MB | proved 1.31 s, 84 MB | merged |
+| A2.exact | fix | every nonnegative int | establish | open 120.04 s, 75 MB | proved 0.04 s, 30 MB | merged |
+| A2.short-range | fix | the whole range of the 32-bit form | establish | proved 0.84 s, 30 MB | proved 0.04 s, 30 MB | merged |
+| A2.n-short-range | fix | one int past that range | refute | refuted 0.22 s, 30 MB | refuted 0.05 s, 30 MB | merged |
+| A2.n-shift-small | fix | the shift less one | refute | refuted 0.05 s, 30 MB | refuted 0.05 s, 30 MB | merged |
+| A2.n-shift-large | fix | the shift plus one | refute | refuted 0.06 s, 30 MB | refuted 0.05 s, 30 MB | merged |
+| A2.n-multiplier | fix | the multiplier less one | refute | refuted 0.06 s, 30 MB | refuted 0.06 s, 30 MB | merged |
+| A2.n-tail | parent | the cell after the text | refute | open 0.03 s, 30 MB | refuted 0.08 s, 30 MB | merged |
+| A2.n-tail | fix | the cell after the text | refute | open 0.03 s, 30 MB | refuted 0.09 s, 30 MB | merged |
+| A2.no-advantage | fix | every nonnegative int, with the multiplier split in two | establish | open 120.07 s, 62 MB | proved 0.04 s, 30 MB | merged |
+| A2.no-advantage-2 | fix | every two ints | undecided | not asked | open 120.06 s, 79 MB | merged |
 
 <!-- end -->
 
@@ -273,22 +289,22 @@ These claims have finitely many inputs, so a JVM tried two of them for all 4,294
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A3.1 | parent | all 1,024 pairs of the 32 registered fractions | refute | refuted 0.25 s, 37 MB | refuted 0.32 s, 37 MB | checked |
-| A3.1 | fix | all 1,024 pairs of the 32 registered fractions | establish | open 120.17 s, 322 MB | proved 2.32 s, 30 MB | checked |
-| A3.2 | parent | 32 dividends, divisors MIN/2 and -1073741824/1 | refute | refuted 0.14 s, 37 MB | refuted 0.26 s, 37 MB | checked |
-| A3.2 | fix | 32 dividends, divisors MIN/2 and -1073741824/1 | establish | proved 0.11 s, 30 MB | proved 0.13 s, 30 MB | checked |
-| A3.3 | parent | 0 / (MIN/1) | refute | refuted 0.14 s, 36 MB | refuted 0.19 s, 37 MB | checked |
-| A3.3 | fix | 0 / (MIN/1) | establish | proved 0.05 s, 30 MB | proved 0.04 s, 30 MB | checked |
-| A3.4 | parent | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.05 s, 30 MB | checked |
-| A3.4 | fix | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.05 s, 30 MB | checked |
-| A3.5 | parent | every zero divisor of the grid | establish | proved 0.29 s, 30 MB | proved 0.20 s, 30 MB | checked |
-| A3.5 | fix | every zero divisor of the grid | establish | proved 0.30 s, 30 MB | proved 0.22 s, 30 MB | checked |
-| A3.6 | parent | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.37 s, 513 MB | proved 28.77 s, 168 MB | checked |
-| A3.6 | fix | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.09 s, 104 MB | proved 1.53 s, 56 MB | checked |
-| A3.7 | parent | every int numerator over 1, divided by MIN/1 | refute | refuted 0.14 s, 37 MB | refuted 0.10 s, 37 MB | checked |
-| A3.7 | fix | every int numerator over 1, divided by MIN/1 | establish | open 0.03 s, 30 MB | proved 0.69 s, 42 MB | checked |
-| A3.n-returns | parent | a checker that always returns a value | refute | refuted 0.15 s, 36 MB | refuted 0.26 s, 37 MB | checked |
-| A3.n-returns | fix | a checker that always returns a value | refute | refuted 0.19 s, 37 MB | refuted 0.23 s, 37 MB | checked |
+| A3.1 | parent | all 1,024 pairs of the 32 registered fractions | refute | refuted 0.25 s, 37 MB | refuted 0.19 s, 37 MB | merged |
+| A3.1 | fix | all 1,024 pairs of the 32 registered fractions | establish | open 120.17 s, 322 MB | proved 2.11 s, 30 MB | merged |
+| A3.2 | parent | 32 dividends, divisors MIN/2 and -1073741824/1 | refute | refuted 0.14 s, 37 MB | refuted 0.15 s, 37 MB | merged |
+| A3.2 | fix | 32 dividends, divisors MIN/2 and -1073741824/1 | establish | proved 0.11 s, 30 MB | proved 0.10 s, 30 MB | merged |
+| A3.3 | parent | 0 / (MIN/1) | refute | refuted 0.14 s, 36 MB | refuted 0.10 s, 37 MB | merged |
+| A3.3 | fix | 0 / (MIN/1) | establish | proved 0.05 s, 30 MB | proved 0.03 s, 30 MB | merged |
+| A3.4 | parent | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.02 s, 30 MB | merged |
+| A3.4 | fix | 1 / (MIN/1), which no int pair represents | establish | proved 0.04 s, 30 MB | proved 0.03 s, 30 MB | merged |
+| A3.5 | parent | every zero divisor of the grid | establish | proved 0.29 s, 30 MB | proved 0.18 s, 30 MB | merged |
+| A3.5 | fix | every zero divisor of the grid | establish | proved 0.30 s, 30 MB | proved 0.19 s, 30 MB | merged |
+| A3.6 | parent | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.37 s, 513 MB | proved 36.53 s, 150 MB | merged |
+| A3.6 | fix | every int numerator, 48 choices of the other three terms with \|b*c\| at most 6 | establish | open 120.09 s, 104 MB | proved 3.43 s, 57 MB | merged |
+| A3.7 | parent | every int numerator over 1, divided by MIN/1 | refute | refuted 0.14 s, 37 MB | refuted 0.10 s, 37 MB | merged |
+| A3.7 | fix | every int numerator over 1, divided by MIN/1 | establish | open 0.03 s, 30 MB | proved 0.81 s, 42 MB | merged |
+| A3.n-returns | parent | a checker that always returns a value | refute | refuted 0.15 s, 36 MB | refuted 0.15 s, 36 MB | merged |
+| A3.n-returns | fix | a checker that always returns a value | refute | refuted 0.19 s, 37 MB | refuted 0.12 s, 37 MB | merged |
 
 <!-- end -->
 
@@ -325,43 +341,43 @@ A checker without the start again with cycles decides all but the first claim an
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A4.physical | parent | every three words, physical bytes | establish | proved 0.03 s, 35 MB | proved 0.05 s, 34 MB | checked |
-| A4.physical | fix | every three words, physical bytes | establish | proved 0.04 s, 35 MB | proved 0.04 s, 34 MB | checked |
-| A4.1-months | fix | every months word, two sentinels | establish | open 0.04 s, 36 MB | proved 0.05 s, 37 MB | checked |
-| A4.1-days | fix | every days word, two sentinels | establish | open 0.03 s, 36 MB | proved 0.06 s, 36 MB | checked |
-| A4.1-millis | fix | every milliseconds word, two sentinels | establish | open 0.04 s, 36 MB | proved 0.05 s, 37 MB | checked |
-| A4.1-point | fix | milliseconds 0xffffffff | establish | open 0.03 s, 36 MB | proved 0.06 s, 36 MB | checked |
-| A4.2 | fix | every three words together | establish | open 0.03 s, 36 MB | proved 0.05 s, 36 MB | checked |
-| A4.3 | fix | every three words, written | establish | open 0.03 s, 36 MB | proved 0.05 s, 36 MB | checked |
-| A4.n-swapped | fix | months and days exchanged | refute | open 0.03 s, 36 MB | refuted 0.27 s, 91 MB | checked |
-| A4.n-signed | fix | a word read with its sign | refute | open 0.03 s, 36 MB | refuted 0.27 s, 91 MB | checked |
-| A4.4 | parent | every int as a day, and back | establish | not asked | proved 0.37 s, 47 MB | checked |
-| A4.4 | fix | every int as a day, and back | establish | not asked | proved 0.36 s, 47 MB | checked |
-| A4.5 | parent | every int as a day, against the count from March | establish | not asked | proved 0.18 s, 43 MB | checked |
-| A4.5 | fix | every int as a day, against the count from March | establish | not asked | proved 0.20 s, 42 MB | checked |
-| A4.6 | parent | every long of milliseconds, and back | establish | not asked | proved 0.14 s, 40 MB | checked |
-| A4.6 | fix | every long of milliseconds, and back | establish | not asked | proved 0.18 s, 40 MB | checked |
-| A4.7 | parent | every long of microseconds, and back | establish | not asked | proved 0.20 s, 42 MB | checked |
-| A4.7 | fix | every long of microseconds, and back | establish | not asked | proved 0.21 s, 42 MB | checked |
-| A4.8 | parent | every long of local milliseconds, and back | establish | not asked | proved 2.55 s, 83 MB | checked |
-| A4.8 | fix | every long of local milliseconds, and back | establish | not asked | proved 2.08 s, 85 MB | checked |
-| A4.9 | parent | every long of local microseconds, and back | establish | not asked | proved 2.09 s, 87 MB | checked |
-| A4.9 | fix | every long of local microseconds, and back | establish | not asked | proved 2.11 s, 86 MB | checked |
-| A4.10 | parent | every long of local milliseconds: date, hour, minute, second and nanosecond | establish | not asked | proved 0.91 s, 69 MB | checked |
-| A4.10 | fix | every long of local milliseconds: date, hour, minute, second and nanosecond | establish | not asked | proved 0.98 s, 69 MB | checked |
-| A4.n-slip | parent | the same count with 1,461 in place of 1,460 | refute | not asked | refuted 0.29 s, 46 MB | checked |
-| A4.n-slip | fix | the same count with 1,461 in place of 1,460 | refute | not asked | refuted 0.29 s, 46 MB | checked |
-| A4.n-cut | parent | the day by a division, which cuts off before 1970 | refute | not asked | refuted 0.67 s, 91 MB | checked |
-| A4.n-cut | fix | the day by a division, which cuts off before 1970 | refute | not asked | refuted 0.49 s, 92 MB | checked |
-| A4.11 | fix | twelve months from the first of March of each of two billion years | establish | not asked | proved 1.48 s, 48 MB | checked |
-| A4.12 | fix | twelve months from every date that an int holds | establish | not asked | proved 1.51 s, 59 MB | checked |
-| A4.13 | fix | 4,800 months from every date that an int holds | establish | not asked | proved 1.05 s, 50 MB | checked |
-| A4.14 | fix | any unsigned word of months added to every date before the 29th and taken off again | establish | not asked | proved 44.54 s, 80 MB | checked |
-| A4.n-this-year | fix | the length of the year itself in place of the days to the next March | refute | not asked | refuted 1.48 s, 48 MB | checked |
-| A4.n-leap-day | fix | wrong on the leap days alone, one date in 1,506 | refute | not asked | refuted 1.84 s, 56 MB | checked |
-| A4.n-four-years | fix | wrong for four years in most centuries | refute | not asked | refuted 1.77 s, 58 MB | checked |
-| A4.n-back | fix | the same way back from every date | refute | not asked | refuted 0.81 s, 60 MB | checked |
-| A4.no-advantage-years | fix | any number of years from any new year's day: the year after them is a sum of two inputs, and no cycle is one of both | undecided | not asked | proved 0.87 s, 47 MB · **not as registered** | checked |
+| A4.physical | parent | every three words, physical bytes | establish | proved 0.03 s, 35 MB | proved 0.04 s, 35 MB | merged |
+| A4.physical | fix | every three words, physical bytes | establish | proved 0.04 s, 35 MB | proved 0.04 s, 35 MB | merged |
+| A4.1-months | fix | every months word, two sentinels | establish | open 0.04 s, 36 MB | proved 0.04 s, 38 MB | merged |
+| A4.1-days | fix | every days word, two sentinels | establish | open 0.03 s, 36 MB | proved 0.04 s, 37 MB | merged |
+| A4.1-millis | fix | every milliseconds word, two sentinels | establish | open 0.04 s, 36 MB | proved 0.05 s, 38 MB | merged |
+| A4.1-point | fix | milliseconds 0xffffffff | establish | open 0.03 s, 36 MB | proved 0.05 s, 38 MB | merged |
+| A4.2 | fix | every three words together | establish | open 0.03 s, 36 MB | proved 0.04 s, 37 MB | merged |
+| A4.3 | fix | every three words, written | establish | open 0.03 s, 36 MB | proved 0.04 s, 37 MB | merged |
+| A4.n-swapped | fix | months and days exchanged | refute | open 0.03 s, 36 MB | refuted 0.23 s, 92 MB | merged |
+| A4.n-signed | fix | a word read with its sign | refute | open 0.03 s, 36 MB | refuted 0.22 s, 92 MB | merged |
+| A4.4 | parent | every int as a day, and back | establish | not asked | proved 0.30 s, 48 MB | merged |
+| A4.4 | fix | every int as a day, and back | establish | not asked | proved 0.33 s, 48 MB | merged |
+| A4.5 | parent | every int as a day, against the count from March | establish | not asked | proved 0.17 s, 43 MB | merged |
+| A4.5 | fix | every int as a day, against the count from March | establish | not asked | proved 0.17 s, 43 MB | merged |
+| A4.6 | parent | every long of milliseconds, and back | establish | not asked | proved 0.12 s, 41 MB | merged |
+| A4.6 | fix | every long of milliseconds, and back | establish | not asked | proved 0.13 s, 41 MB | merged |
+| A4.7 | parent | every long of microseconds, and back | establish | not asked | proved 0.15 s, 43 MB | merged |
+| A4.7 | fix | every long of microseconds, and back | establish | not asked | proved 0.13 s, 42 MB | merged |
+| A4.8 | parent | every long of local milliseconds, and back | establish | not asked | proved 1.34 s, 86 MB | merged |
+| A4.8 | fix | every long of local milliseconds, and back | establish | not asked | proved 1.48 s, 86 MB | merged |
+| A4.9 | parent | every long of local microseconds, and back | establish | not asked | proved 1.25 s, 90 MB | merged |
+| A4.9 | fix | every long of local microseconds, and back | establish | not asked | proved 1.15 s, 89 MB | merged |
+| A4.10 | parent | every long of local milliseconds: date, hour, minute, second and nanosecond | establish | not asked | proved 0.56 s, 70 MB | merged |
+| A4.10 | fix | every long of local milliseconds: date, hour, minute, second and nanosecond | establish | not asked | proved 0.54 s, 70 MB | merged |
+| A4.n-slip | parent | the same count with 1,461 in place of 1,460 | refute | not asked | refuted 0.17 s, 48 MB | merged |
+| A4.n-slip | fix | the same count with 1,461 in place of 1,460 | refute | not asked | refuted 0.18 s, 48 MB | merged |
+| A4.n-cut | parent | the day by a division, which cuts off before 1970 | refute | not asked | refuted 0.41 s, 93 MB | merged |
+| A4.n-cut | fix | the day by a division, which cuts off before 1970 | refute | not asked | refuted 0.48 s, 93 MB | merged |
+| A4.11 | fix | twelve months from the first of March of each of two billion years | establish | not asked | proved 1.17 s, 50 MB | merged |
+| A4.12 | fix | twelve months from every date that an int holds | establish | not asked | proved 1.39 s, 60 MB | merged |
+| A4.13 | fix | 4,800 months from every date that an int holds | establish | not asked | proved 0.76 s, 52 MB | merged |
+| A4.14 | fix | any unsigned word of months added to every date before the 29th and taken off again | establish | not asked | proved 34.08 s, 79 MB | merged |
+| A4.n-this-year | fix | the length of the year itself in place of the days to the next March | refute | not asked | refuted 1.24 s, 50 MB | merged |
+| A4.n-leap-day | fix | wrong on the leap days alone, one date in 1,506 | refute | not asked | refuted 1.44 s, 59 MB | merged |
+| A4.n-four-years | fix | wrong for four years in most centuries | refute | not asked | refuted 1.44 s, 59 MB | merged |
+| A4.n-back | fix | the same way back from every date | refute | not asked | refuted 0.66 s, 62 MB | merged |
+| A4.no-advantage-years | fix | any number of years from any new year's day: the year after them is a sum of two inputs, and no cycle is one of both | undecided | not asked | proved 0.73 s, 48 MB · **not as registered** | merged |
 
 <!-- end -->
 
@@ -387,64 +403,64 @@ A JVM found no wrong year from −999,999 to 999,998 and no wrong day of 726 mil
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A5.1 | parent | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | refute | open 0.03 s, 29 MB | refuted 0.44 s, 46 MB | checked |
-| A5.1 | fix | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | establish | open 0.03 s, 29 MB | proved 0.63 s, 37 MB | checked |
-| A5.2 | parent | the same 425 pairs, WEEKS | refute | open 0.03 s, 29 MB | refuted 0.42 s, 44 MB | checked |
-| A5.2 | fix | the same 425 pairs, WEEKS | establish | open 0.04 s, 29 MB | proved 0.61 s, 38 MB | checked |
-| A5.3 | parent | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | refute | open 0.04 s, 29 MB | refuted 0.12 s, 37 MB | checked |
-| A5.3 | fix | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | establish | open 0.04 s, 29 MB | proved 0.05 s, 29 MB | checked |
-| A5.4 | parent | the same 425 pairs, both units, both directions | refute | open 0.04 s, 29 MB | refuted 0.14 s, 37 MB | checked |
-| A5.4 | fix | the same 425 pairs, both units, both directions | establish | open 0.05 s, 29 MB | proved 1.26 s, 38 MB | checked |
-| A5.5 | parent | deltas -8 to 8, every offset to the second | refute | open 0.03 s, 29 MB | refuted 2.32 s, 57 MB | checked |
-| A5.5 | fix | deltas -8 to 8, every offset to the second | establish | open 0.04 s, 29 MB | proved 9.57 s, 91 MB | checked |
-| A5.6 | parent | every two dates LocalDate has and every two offsets | refute | open 0.03 s, 29 MB | refuted 15.28 s, 96 MB | checked |
-| A5.6 | fix | every two dates LocalDate has and every two offsets | establish | open 0.05 s, 29 MB | proved 11.21 s, 95 MB | checked |
-| A5.n-floor | parent | rounding down, which is what the parent does | establish | open 0.03 s, 29 MB | proved 0.40 s, 31 MB | checked |
-| A5.n-floor | fix | rounding down, which is what the parent does | refute | open 0.03 s, 29 MB | refuted 0.76 s, 69 MB | checked |
-| A5.7 | parent | every two dates LocalDate has and every two offsets, WEEKS | refute | not asked | refuted 13.72 s, 104 MB | checked |
-| A5.7 | fix | every two dates LocalDate has and every two offsets, WEEKS | establish | not asked | proved 10.04 s, 89 MB | checked |
-| A5.n-down | fix | the same, DAYS rounded down | refute | not asked | refuted 10.59 s, 90 MB | checked |
-| A5.no-advantage | fix | every two dates in order, and the MONTHS between them added to the first | undecided | not asked | open 120.09 s, 142 MB | checked |
-| A5.8 | parent | every long as a year of the Pax calendar | establish | not asked | proved 0.09 s, 29 MB | checked |
-| A5.8 | fix | every long as a year of the Pax calendar | establish | not asked | proved 0.10 s, 29 MB | checked |
-| A5.9 | parent | every long as a year of the International Fixed calendar | establish | not asked | proved 0.08 s, 29 MB | checked |
-| A5.9 | fix | every long as a year of the International Fixed calendar | establish | not asked | proved 0.07 s, 29 MB | checked |
-| A5.10 | parent | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.10 s, 29 MB | checked |
-| A5.10 | fix | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.09 s, 29 MB | checked |
-| A5.11 | parent | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.05 s, 29 MB | checked |
-| A5.11 | fix | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.06 s, 29 MB | checked |
-| A5.12 | parent | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.58 s, 38 MB | checked |
-| A5.12 | fix | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.72 s, 37 MB | checked |
-| A5.13 | parent | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.25 s, 33 MB | checked |
-| A5.13 | fix | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.38 s, 34 MB | checked |
-| A5.14 | parent | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.08 s, 29 MB | checked |
-| A5.14 | fix | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.06 s, 29 MB | checked |
-| A5.15 | parent | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 3.82 s, 47 MB | checked |
-| A5.15 | fix | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 3.63 s, 46 MB | checked |
-| A5.16 | parent | each day of the International Fixed calendar | establish | not asked | proved 0.58 s, 37 MB | checked |
-| A5.16 | fix | each day of the International Fixed calendar | establish | not asked | proved 0.58 s, 37 MB | checked |
-| A5.17 | parent | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.22 s, 35 MB | checked |
-| A5.17 | fix | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.24 s, 35 MB | checked |
-| A5.n-two-hundred | parent | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.10 s, 29 MB | checked |
-| A5.n-two-hundred | fix | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.15 s, 29 MB | checked |
-| A5.n-rare | parent | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.09 s, 29 MB | checked |
-| A5.n-rare | fix | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.08 s, 29 MB | checked |
-| A5.n-next | parent | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.04 s, 37 MB | checked |
-| A5.n-next | fix | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.16 s, 37 MB | checked |
-| A5.no-advantage-cycles | parent | every long by a cycle of any two lengths | undecided | not asked | open 120.08 s, 102 MB | checked |
-| A5.no-advantage-cycles | fix | every long by a cycle of any two lengths | undecided | not asked | open 120.10 s, 100 MB | checked |
-| A5.18 | parent | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.06 s, 104 MB | months |
-| A5.18 | fix | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.73 s, 161 MB | months |
-| A5.19 | parent | every two dates in order: so many months after the first is not past the second | establish | not asked | open 120.16 s, 125 MB | months |
-| A5.19 | fix | every two dates in order: so many months after the first is not past the second | establish | not asked | open 120.14 s, 171 MB | months |
-| A5.20 | parent | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | open 120.25 s, 113 MB | months |
-| A5.20 | fix | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | open 120.15 s, 172 MB | months |
-| A5.n-from-any | parent | the same from any day of the month, wrong at the ends of longer months | refute | not asked | open 120.16 s, 123 MB | months |
-| A5.n-from-any | fix | the same from any day of the month, wrong at the ends of longer months | refute | not asked | open 120.25 s, 155 MB | months |
-| A5.n-last-month | parent | the same up to the last date of all, where one month more throws | refute | not asked | open 120.15 s, 130 MB | months |
-| A5.n-last-month | fix | the same up to the last date of all, where one month more throws | refute | not asked | refuted 120.15 s, 127 MB | months |
-| A5.no-advantage-order | parent | every two days: in the order of their years, months and days | undecided | not asked | open 120.11 s, 97 MB | months |
-| A5.no-advantage-order | fix | every two days: in the order of their years, months and days | undecided | not asked | open 120.08 s, 96 MB | months |
+| A5.1 | parent | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | refute | open 0.03 s, 29 MB | refuted 0.44 s, 48 MB | merged |
+| A5.1 | fix | epoch day 10957, deltas -8 to 8, five offsets on each date, DAYS | establish | open 0.03 s, 29 MB | proved 0.69 s, 38 MB | merged |
+| A5.2 | parent | the same 425 pairs, WEEKS | refute | open 0.03 s, 29 MB | refuted 0.44 s, 45 MB | merged |
+| A5.2 | fix | the same 425 pairs, WEEKS | establish | open 0.04 s, 29 MB | proved 0.78 s, 39 MB | merged |
+| A5.3 | parent | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | refute | open 0.04 s, 29 MB | refuted 0.13 s, 37 MB | merged |
+| A5.3 | fix | OffsetDate.MIN and MAX, both directions, DAYS and WEEKS | establish | open 0.04 s, 29 MB | proved 0.07 s, 30 MB | merged |
+| A5.4 | parent | the same 425 pairs, both units, both directions | refute | open 0.04 s, 29 MB | refuted 0.16 s, 37 MB | merged |
+| A5.4 | fix | the same 425 pairs, both units, both directions | establish | open 0.05 s, 29 MB | proved 1.26 s, 39 MB | merged |
+| A5.5 | parent | deltas -8 to 8, every offset to the second | refute | open 0.03 s, 29 MB | refuted 1.36 s, 57 MB | merged |
+| A5.5 | fix | deltas -8 to 8, every offset to the second | establish | open 0.04 s, 29 MB | proved 9.84 s, 93 MB | merged |
+| A5.6 | parent | every two dates LocalDate has and every two offsets | refute | open 0.03 s, 29 MB | refuted 12.46 s, 102 MB | merged |
+| A5.6 | fix | every two dates LocalDate has and every two offsets | establish | open 0.05 s, 29 MB | proved 9.44 s, 94 MB | merged |
+| A5.n-floor | parent | rounding down, which is what the parent does | establish | open 0.03 s, 29 MB | proved 0.52 s, 32 MB | merged |
+| A5.n-floor | fix | rounding down, which is what the parent does | refute | open 0.03 s, 29 MB | refuted 0.79 s, 71 MB | merged |
+| A5.7 | parent | every two dates LocalDate has and every two offsets, WEEKS | refute | not asked | refuted 12.64 s, 103 MB | merged |
+| A5.7 | fix | every two dates LocalDate has and every two offsets, WEEKS | establish | not asked | proved 8.97 s, 92 MB | merged |
+| A5.n-down | fix | the same, DAYS rounded down | refute | not asked | refuted 8.72 s, 94 MB | merged |
+| A5.no-advantage | fix | every two dates in order, and the MONTHS between them added to the first | undecided | not asked | open 120.08 s, 156 MB | merged |
+| A5.8 | parent | every long as a year of the Pax calendar | establish | not asked | proved 0.07 s, 29 MB | merged |
+| A5.8 | fix | every long as a year of the Pax calendar | establish | not asked | proved 0.07 s, 29 MB | merged |
+| A5.9 | parent | every long as a year of the International Fixed calendar | establish | not asked | proved 0.06 s, 29 MB | merged |
+| A5.9 | fix | every long as a year of the International Fixed calendar | establish | not asked | proved 0.05 s, 29 MB | merged |
+| A5.10 | parent | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.06 s, 29 MB | merged |
+| A5.10 | fix | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.06 s, 29 MB | merged |
+| A5.11 | parent | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.07 s, 29 MB | merged |
+| A5.11 | fix | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.05 s, 29 MB | merged |
+| A5.12 | parent | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.18 s, 38 MB | merged |
+| A5.12 | fix | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.10 s, 38 MB | merged |
+| A5.13 | parent | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.09 s, 34 MB | merged |
+| A5.13 | fix | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.02 s, 34 MB | merged |
+| A5.14 | parent | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.04 s, 29 MB | merged |
+| A5.14 | fix | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.04 s, 29 MB | merged |
+| A5.15 | parent | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 2.97 s, 48 MB | merged |
+| A5.15 | fix | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 2.97 s, 49 MB | merged |
+| A5.16 | parent | each day of the International Fixed calendar | establish | not asked | proved 0.50 s, 38 MB | merged |
+| A5.16 | fix | each day of the International Fixed calendar | establish | not asked | proved 0.45 s, 38 MB | merged |
+| A5.17 | parent | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.19 s, 36 MB | merged |
+| A5.17 | fix | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.19 s, 36 MB | merged |
+| A5.n-two-hundred | parent | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.10 s, 29 MB | merged |
+| A5.n-two-hundred | fix | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.11 s, 29 MB | merged |
+| A5.n-rare | parent | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.06 s, 29 MB | merged |
+| A5.n-rare | fix | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.06 s, 29 MB | merged |
+| A5.n-next | parent | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 0.84 s, 38 MB | merged |
+| A5.n-next | fix | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 0.89 s, 38 MB | merged |
+| A5.no-advantage-cycles | parent | every long by a cycle of any two lengths | undecided | not asked | open 120.05 s, 111 MB | merged |
+| A5.no-advantage-cycles | fix | every long by a cycle of any two lengths | undecided | not asked | open 120.06 s, 104 MB | merged |
+| A5.18 | parent | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.03 s, 109 MB | merged |
+| A5.18 | fix | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.07 s, 195 MB | merged |
+| A5.19 | parent | every two dates in order: so many months after the first is not past the second | establish | not asked | open 120.05 s, 128 MB | merged |
+| A5.19 | fix | every two dates in order: so many months after the first is not past the second | establish | not asked | open 120.06 s, 198 MB | merged |
+| A5.20 | parent | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | open 120.10 s, 132 MB | merged |
+| A5.20 | fix | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | open 120.07 s, 185 MB | merged |
+| A5.n-from-any | parent | the same from any day of the month, wrong at the ends of longer months | refute | not asked | refuted 120.11 s, 141 MB | merged |
+| A5.n-from-any | fix | the same from any day of the month, wrong at the ends of longer months | refute | not asked | open 120.06 s, 211 MB | merged |
+| A5.n-last-month | parent | the same up to the last date of all, where one month more throws | refute | not asked | refuted 120.13 s, 136 MB | merged |
+| A5.n-last-month | fix | the same up to the last date of all, where one month more throws | refute | not asked | refuted 120.11 s, 134 MB | merged |
+| A5.no-advantage-order | parent | every two days: in the order of their years, months and days | undecided | not asked | open 120.06 s, 115 MB | merged |
+| A5.no-advantage-order | fix | every two days: in the order of their years, months and days | undecided | not asked | open 120.06 s, 115 MB | merged |
 
 <!-- end -->
 
@@ -458,22 +474,22 @@ A JVM found no wrong year from −999,999 to 999,998 and no wrong day of 726 mil
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A6.1 | parent | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | refute | open 0.05 s, 37 MB | refuted 1.85 s, 103 MB | checked |
-| A6.1 | fix | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | establish | proved 9.31 s, 104 MB | proved 9.28 s, 109 MB | checked |
-| A6.exact | parent | S09 exact doubles | refute | refuted 0.15 s, 42 MB | refuted 0.22 s, 42 MB | checked |
-| A6.exact | fix | S09 exact doubles | establish | proved 8.30 s, 100 MB | proved 9.42 s, 100 MB | checked |
-| A6.floats | parent | S09 exact floats | refute | refuted 0.15 s, 40 MB | refuted 0.16 s, 40 MB | checked |
-| A6.floats | fix | S09 exact floats | establish | proved 3.78 s, 70 MB | proved 4.11 s, 76 MB | checked |
-| A6.control | parent | an ordinary value between NaNs | establish | proved 0.04 s, 37 MB | proved 0.06 s, 36 MB | checked |
-| A6.control | fix | an ordinary value between NaNs | establish | proved 0.06 s, 37 MB | proved 0.06 s, 36 MB | checked |
-| A6.n-first | parent | the first NaN, not the last | refute | refuted 0.06 s, 38 MB | refuted 0.06 s, 38 MB | checked |
-| A6.n-first | fix | the first NaN, not the last | refute | refuted 0.08 s, 38 MB | refuted 0.06 s, 38 MB | checked |
-| A6.unordered | fix | every quiet NaN less zero against every element that is no signaling NaN, whatever the encoding | establish | open 0.04 s, 35 MB | proved 0.07 s, 36 MB | checked |
-| A6.addition | fix | the same with a sum | establish | open 0.05 s, 36 MB | proved 0.07 s, 35 MB | checked |
-| A6.classified | fix | every quiet NaN, canonical raw classification | establish | open 0.03 s, 35 MB | proved 0.06 s, 35 MB | checked |
-| A6.n-finite | fix | false whatever the encoding | refute | open 0.04 s, 35 MB | refuted 0.07 s, 36 MB | checked |
-| A6.open-kept | fix | observes the encoding of the difference | undecided | open 0.05 s, 35 MB | open 0.06 s, 34 MB | checked |
-| A6.open-canonical | fix | observes the encoding of the difference | undecided | open 0.04 s, 35 MB | open 0.05 s, 35 MB | checked |
+| A6.1 | parent | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | refute | open 0.05 s, 37 MB | refuted 1.23 s, 80 MB | merged |
+| A6.1 | fix | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | establish | proved 9.31 s, 104 MB | proved 7.59 s, 111 MB | merged |
+| A6.exact | parent | S09 exact doubles | refute | refuted 0.15 s, 42 MB | refuted 0.22 s, 44 MB | merged |
+| A6.exact | fix | S09 exact doubles | establish | proved 8.30 s, 100 MB | proved 7.22 s, 111 MB | merged |
+| A6.floats | parent | S09 exact floats | refute | refuted 0.15 s, 40 MB | refuted 0.15 s, 42 MB | merged |
+| A6.floats | fix | S09 exact floats | establish | proved 3.78 s, 70 MB | proved 3.17 s, 71 MB | merged |
+| A6.control | parent | an ordinary value between NaNs | establish | proved 0.04 s, 37 MB | proved 0.04 s, 38 MB | merged |
+| A6.control | fix | an ordinary value between NaNs | establish | proved 0.06 s, 37 MB | proved 0.05 s, 37 MB | merged |
+| A6.n-first | parent | the first NaN, not the last | refute | refuted 0.06 s, 38 MB | refuted 0.06 s, 39 MB | merged |
+| A6.n-first | fix | the first NaN, not the last | refute | refuted 0.08 s, 38 MB | refuted 0.06 s, 39 MB | merged |
+| A6.unordered | fix | every quiet NaN less zero against every element that is no signaling NaN, whatever the encoding | establish | open 0.04 s, 35 MB | proved 0.04 s, 38 MB | merged |
+| A6.addition | fix | the same with a sum | establish | open 0.05 s, 36 MB | proved 0.05 s, 38 MB | merged |
+| A6.classified | fix | every quiet NaN, canonical raw classification | establish | open 0.03 s, 35 MB | proved 0.04 s, 36 MB | merged |
+| A6.n-finite | fix | false whatever the encoding | refute | open 0.04 s, 35 MB | refuted 0.06 s, 37 MB | merged |
+| A6.open-kept | fix | observes the encoding of the difference | undecided | open 0.05 s, 35 MB | open 0.06 s, 36 MB | merged |
+| A6.open-canonical | fix | observes the encoding of the difference | undecided | open 0.04 s, 35 MB | open 0.04 s, 36 MB | merged |
 
 <!-- end -->
 
@@ -495,45 +511,47 @@ At first the rule carried over to three of the six positive questions, and to th
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A7.1 | parent | (-2, 63) returns the minimum | refute | refuted 0.05 s, 30 MB | refuted 0.08 s, 30 MB | checked |
-| A7.1 | fix | (-2, 63) returns the minimum | establish | proved 0.03 s, 30 MB | proved 0.05 s, 30 MB | checked |
-| A7.1-throws | parent | (-2, 63) throws ArithmeticException | establish | proved 0.03 s, 30 MB | proved 0.04 s, 30 MB | checked |
-| A7.1-throws | fix | (-2, 63) throws ArithmeticException | refute | refuted 0.06 s, 30 MB | refuted 0.05 s, 30 MB | checked |
-| A7.2 | parent | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.03 s, 30 MB | proved 0.05 s, 30 MB | checked |
-| A7.2 | fix | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.04 s, 30 MB | proved 0.06 s, 30 MB | checked |
-| A7.3 | parent | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.05 s, 30 MB | proved 0.04 s, 30 MB | checked |
-| A7.3 | fix | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.04 s, 30 MB | proved 0.06 s, 30 MB | checked |
-| A7.4 | parent | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.05 s, 30 MB | checked |
-| A7.4 | fix | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.06 s, 30 MB | checked |
-| A7.5 | parent | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | checked |
-| A7.5 | fix | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.06 s, 30 MB | checked |
-| A7.6 | pair | every base and every nonnegative exponent but (-2, 63) | equivalent | open 121.03 s, 151 MB | proved 82.27 s, 562 MB | checked |
-| A7.n-everywhere | pair | the same with (-2, 63), the only input that may differ | different | open 121.85 s, 155 MB | refuted 32.54 s, 494 MB | checked |
-| A7.int | pair | the int overload but (-2, 31) | equivalent | not asked | proved 7.27 s, 143 MB | checked |
-| A7.int-everywhere | pair | the int overload with (-2, 31) | different | not asked | refuted 4.86 s, 141 MB | checked |
-| A7.jar | pair | the G01 route, the JARs given as they are | different | not asked | refuted 1.00 s, 83 MB | checked |
-| A7.8 | parent | every int beside a number from -7 to 7 that is not zero | establish | not asked | proved 0.81 s, 47 MB | checked |
-| A7.8 | fix | every int beside a number from -7 to 7 that is not zero | establish | not asked | proved 0.71 s, 45 MB | checked |
-| A7.9 | parent | every long beside 1 to 16 | establish | not asked | proved 46.37 s, 166 MB | checked |
-| A7.9 | fix | every long beside 1 to 16 | establish | not asked | proved 45.79 s, 166 MB | checked |
-| A7.10 | parent | every int beside the least int | establish | not asked | proved 0.08 s, 30 MB | checked |
-| A7.10 | fix | every int beside the least int | establish | not asked | proved 0.09 s, 30 MB | checked |
-| A7.11 | parent | the least common multiple of every int and 1 to 12, or its overflow | establish | not asked | proved 53.47 s, 176 MB | checked |
-| A7.11 | fix | the least common multiple of every int and 1 to 12, or its overflow | establish | not asked | proved 52.00 s, 196 MB | checked |
-| A7.12 | parent | every int over 1 to 12, in lowest terms | establish | not asked | proved 23.10 s, 70 MB | checked |
-| A7.12 | fix | every int over 1 to 12, in lowest terms | establish | not asked | proved 23.69 s, 64 MB | checked |
-| A7.13 | parent | n and n + d beside d, for every int but the 12 greatest | establish | not asked | proved 41.35 s, 48 MB | checked |
-| A7.13 | fix | n and n + d beside d, for every int but the 12 greatest | establish | not asked | proved 41.40 s, 48 MB | checked |
-| A7.n-wraps | parent | the same for every int, where n + d can wrap | refute | not asked | refuted 2.77 s, 41 MB | checked |
-| A7.n-wraps | fix | the same for every int, where n + d can wrap | refute | not asked | refuted 2.93 s, 42 MB | checked |
-| A7.no-advantage | parent | every two ints | undecided | not asked | open 120.18 s, 81 MB | checked |
-| A7.no-advantage | fix | every two ints | undecided | not asked | open 120.12 s, 78 MB | checked |
+| A7.1 | parent | (-2, 63) returns the minimum | refute | refuted 0.05 s, 30 MB | refuted 0.04 s, 31 MB | merged |
+| A7.1 | fix | (-2, 63) returns the minimum | establish | proved 0.03 s, 30 MB | proved 0.04 s, 31 MB | merged |
+| A7.1-throws | parent | (-2, 63) throws ArithmeticException | establish | proved 0.03 s, 30 MB | proved 0.05 s, 31 MB | merged |
+| A7.1-throws | fix | (-2, 63) throws ArithmeticException | refute | refuted 0.06 s, 30 MB | refuted 0.05 s, 31 MB | merged |
+| A7.2 | parent | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.03 s, 30 MB | proved 0.05 s, 31 MB | merged |
+| A7.2 | fix | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.04 s, 30 MB | proved 0.04 s, 31 MB | merged |
+| A7.3 | parent | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.05 s, 30 MB | proved 0.04 s, 31 MB | merged |
+| A7.3 | fix | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.04 s, 30 MB | proved 0.04 s, 31 MB | merged |
+| A7.4 | parent | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.04 s, 31 MB | merged |
+| A7.4 | fix | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.04 s, 31 MB | merged |
+| A7.5 | parent | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.03 s, 31 MB | merged |
+| A7.5 | fix | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.04 s, 31 MB | merged |
+| A7.6 | pair | every base and every nonnegative exponent but (-2, 63) | equivalent | open 121.03 s, 151 MB | proved 49.63 s, 493 MB | merged |
+| A7.n-everywhere | pair | the same with (-2, 63), the only input that may differ | different | open 121.85 s, 155 MB | refuted 20.27 s, 293 MB | merged |
+| A7.int | pair | the int overload but (-2, 31) | equivalent | not asked | proved 5.55 s, 144 MB | merged |
+| A7.int-everywhere | pair | the int overload with (-2, 31) | different | not asked | refuted 4.10 s, 144 MB | merged |
+| A7.jar | pair | the G01 route, the JARs given as they are | different | not asked | refuted 0.79 s, 83 MB | merged |
+| A7.8 | parent | every int beside a number from -7 to 7 that is not zero | establish | not asked | proved 0.86 s, 48 MB | merged |
+| A7.8 | fix | every int beside a number from -7 to 7 that is not zero | establish | not asked | proved 0.86 s, 47 MB | merged |
+| A7.9 | parent | every long beside 1 to 16 | establish | not asked | proved 45.50 s, 146 MB | merged |
+| A7.9 | fix | every long beside 1 to 16 | establish | not asked | proved 45.50 s, 159 MB | merged |
+| A7.10 | parent | every int beside the least int | establish | not asked | proved 0.10 s, 30 MB | merged |
+| A7.10 | fix | every int beside the least int | establish | not asked | proved 0.09 s, 30 MB | merged |
+| A7.11 | parent | the least common multiple of every int and 1 to 12, or its overflow | establish | not asked | proved 51.24 s, 194 MB | merged |
+| A7.11 | fix | the least common multiple of every int and 1 to 12, or its overflow | establish | not asked | proved 51.91 s, 196 MB | merged |
+| A7.12 | parent | every int over 1 to 12, in lowest terms | establish | not asked | proved 20.00 s, 65 MB | merged |
+| A7.12 | fix | every int over 1 to 12, in lowest terms | establish | not asked | proved 21.05 s, 65 MB | merged |
+| A7.13 | parent | n and n + d beside d, for every int but the 12 greatest | establish | not asked | proved 41.42 s, 50 MB | merged |
+| A7.13 | fix | n and n + d beside d, for every int but the 12 greatest | establish | not asked | proved 41.44 s, 49 MB | merged |
+| A7.n-wraps | parent | the same for every int, where n + d can wrap | refute | not asked | refuted 1.76 s, 42 MB | merged |
+| A7.n-wraps | fix | the same for every int, where n + d can wrap | refute | not asked | refuted 1.78 s, 42 MB | merged |
+| A7.no-advantage | parent | every two ints | undecided | not asked | open 120.06 s, 95 MB | merged |
+| A7.no-advantage | fix | every two ints | undecided | not asked | open 120.10 s, 85 MB | merged |
 
 <!-- end -->
 
 ## What stays open
 
-All rows in this table were registered to stay open. Nine rows about the months between two dates are open as well, where an answer was registered. They are the [next experiment](#next).
+All rows in this table were registered to stay open. Nine more sides about
+the months between two dates remain open. Seven had a prediction of proof or
+refutation. The other two were expected to stay open. See the [next experiment](#next).
 
 | Row | First barrier |
 |---|---|
@@ -548,7 +566,9 @@ Of fourteen further questions about eight calendars of ThreeTen-Extra, asked to 
 
 ## Checkers and jobs
 
-Every batch was built from its own commit. The baseline has the library as it was before this work.
+The baseline has the library as it was before this work. The table gives each
+measured build. The 24 jobs in `merged-steps` are the same 24 table jobs as in
+`merged`. Each ran both passes. The additional job in `merged` measured months.
 
 <!-- checkers -->
 
@@ -572,8 +592,10 @@ Every batch was built from its own commit. The baseline has the library as it wa
 | checked | `0b24555ba2ba` | `9d4a8829ef00` | 24 | 192 | 191 |
 | checked-steps | `0b24555ba2ba` | `9d4a8829ef00` | 24 | 192 | 191 |
 | months | `0b24555ba2ba` | `5dc262df2370` | 1 | 12 | 3 |
+| merged | `13c2c588cc0e` | `a9502fa5cfe7` | 25 | 204 | 196 |
+| merged-steps | `13c2c588cc0e` | `a9502fa5cfe7` | 24 | 192 | 191 |
 
-With every step held to real arithmetic, 192 of 192 rows have the same answer, and the checker never stopped itself. In 190 rows there were steps and inputs to compare, 296,915,961 times in all. They took 1503 s, and 1418 s without.
+With every step held to real arithmetic, 192 of 192 rows have the same answer, and the checker never stopped itself. In 190 rows there were steps and inputs to compare, 297,583,997 times in all. They took 1409 s, and 1334 s without.
 
 <!-- end -->
 
@@ -623,13 +645,16 @@ All finished checker work is in the repository, the last of it in `59f5397fc139`
 | Three ways to compute the same date only once | Tried on A4.14 alone. No clear gain, so not adopted. | `saved/same1-src`, `saved/fun1-src`, `saved/reach1-src` |
 | Switches that leave out one step each | Only for measuring [what the steps are worth](#what-the-newest-steps-are-worth). | `sw/sw9.diff` |
 
-The final `checked` batch at `9d4a8829ef00` has all 46 jobs recorded. Its measurements predate the pre-landing fixes to input counts, wide sums and cycle offsets. [None of its answers rests on these](#ten-wrong-rules-and-how-they-were-found). The checker fingerprint above identifies the measured build.
+The earlier `checked` batch at `9d4a8829ef00` has all 46 jobs recorded.
+Its measurements predate the fixes to input counts, wide sums and cycle offsets.
+The [merged measurements](#measurements-on-the-merged-checker) now supersede it.
+Repetition alone cannot rule out a shared error in the old and new proofs.
 
 - **One deliberate fault.** Of the 19 newest ones, the quick tests noticed 17, and one changes nothing. For the last one `what_the_circuits_say_is_so_for_every_input` has a new line. Whether that line catches it has not been tried. The fault is "fact: wrong where it says something else" in `faults.json`, in the same folder.
 
 ## Next
 
-1. **The months between any two dates.** Three true claims, two wrong ones and one hard case are [registered](../../verification/experiments/proof-01-arithmetic/registration.months.json), about any two of 730 billion days. They take apart A5.no-advantage, the first row that was registered to stay open. Today's checker answers one of the twelve rows. On the fix it refutes the claim that is wrong only after the last month of the calendar, at the very end of its two minutes. On the parent the time ran out. [Prototypes](#left-out-and-where-it-lies) show what is missing, in small steps that name no calendar:
+1. **The months between any two dates.** Three true claims, two wrong ones and one hard case are [registered](../../verification/experiments/proof-01-arithmetic/registration.months.json), about any two of 730 billion days. They take apart A5.no-advantage. The merged checker refutes three of twelve sides. A JVM repeated both false controls on the parent and the last-month control on the landing. The two parent sides had been open. All three refutations came at the edge of the 120 s limit. A repeat may time out. The [prototypes](#left-out-and-where-it-lies) suggest three remaining steps.
    - A question about two dates is tried by all that it can see of each. A day of the month has 31 values, and what one larger question sees of a date has 4,896, in place of the 146,097 positions. The prototype settles all 24 million pairs of such views in 1.2 s.
    - A number that is cut to a `short` keeps the limits that trying gives it. `LocalDate` stores its month and day so, and the checker forgets there that a month is at most 12.
    - A sum has the limits of other sums that the path compares, also where these are `int`s and the sum is a `long`. Thirty-two times some months, and some days, are more than zero where the months are.
@@ -642,3 +667,66 @@ The final `checked` batch at `9d4a8829ef00` has all 46 jobs recorded. Its measur
    - The line `not vacuous` under a proof runs one input on the interpreter. Under the proof of `false` it named 15 ms after 1970, an input that the rule had lost. Asked for the same input, the checker's own encoding would have shown the mistake in the first such proof.
    - Two of the three rules that the review found wrapped a number of the checker's own. With `overflow-checks = true` a release build stops there and proves nothing. The 186 rows took 846 s with it and 836 s without, side by side on one machine, and came out the same. It would not have shown the offset, which wraps in the words that a rule builds.
 5. **Ask again elsewhere** what rests on the class of a `boolean[]` or on the order of a set, as [the top of this page](#proof-01--prove-the-arithmetic-behind-an-optimization) says.
+
+
+## Measurements on the merged checker
+
+Source `a9502fa5cfe72169edaa4bdd3bcceb716e726f99`, collected through
+`1b01ba89bb98d86d9818a51e85db29b094e5b1b3`. The 47 jobs include the
+[corrected months job](merged-proof-answers.md#the-months-output).
+Only its successful receipt counts. Earlier batches remain in the checker table.
+
+<details>
+<summary>24 tables, 22 random sets and one months job</summary>
+
+| Batch | Recorded job |
+|---|---|
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a1-fields-2d476283`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a1-fields-2d476283/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a2-bytes-9c48d5a3`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a2-bytes-9c48d5a3/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a2-chars-e70b56f0`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a2-chars-e70b56f0/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a2-pairs-484c69d4`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a2-pairs-484c69d4/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a2-formula-94c03b28`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a2-formula-94c03b28/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a3-grid-36cfcc46`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a3-grid-36cfcc46/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a3-free-e42abf45`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a3-free-e42abf45/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a4-words-05e65ea2`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a4-words-05e65ea2/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a5-grid-53b2260d`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a5-grid-53b2260d/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a5-wide-e703a42b`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a5-wide-e703a42b/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a6-search-362d0d96`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a6-search-362d0d96/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a6-payload-d1257c77`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a6-payload-d1257c77/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a7-points-319d3f72`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a7-points-319d3f72/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a7-pairs-56e2cc03`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a7-pairs-56e2cc03/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a7-int-c218e88a`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a7-int-c218e88a/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a4-calendar-2ad17a65`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a4-calendar-2ad17a65/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a5-any-66aead98`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a5-any-66aead98/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a2-product-687467a8`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a2-product-687467a8/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a7-divisors-2ed971e3`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a7-divisors-2ed971e3/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a7-free-7ed4db86`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a7-free-7ed4db86/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a5-leaps-f498c7de`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a5-leaps-f498c7de/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a5-nested-828b7ea0`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a5-nested-828b7ea0/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a4-periods-f16371e0`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a4-periods-f16371e0/result.json) |
+| [ask-merged-tables](../../verification/batches/ask-merged-tables.json) | [`20261226-155039-ask-merged-tables-a4-years-ff231b82`](../../verification/results/2026/12/26/20261226-155039-ask-merged-tables-a4-years-ff231b82/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-plain-0aa0c225`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-plain-0aa0c225/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-wide-632131ab`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-wide-632131ab/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-calendar-aa522ab1`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-calendar-aa522ab1/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-years-c2cbdefb`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-years-c2cbdefb/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-ends-f626e6d7`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-ends-f626e6d7/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-edges-4154af5a`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-edges-4154af5a/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-identities-b0a4ee7b`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-identities-b0a4ee7b/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-paths-f057b132`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-paths-f057b132/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-divisors-31dda5e6`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-divisors-31dda5e6/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-zeros-9ddd4df6`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-zeros-9ddd4df6/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-library-7bd12678`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-library-7bd12678/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-arrays-b5daa1df`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-arrays-b5daa1df/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-floats-6e401140`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-floats-6e401140/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-objects-f4751dd9`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-objects-f4751dd9/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-strings-4b200c80`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-strings-4b200c80/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-collections-8a1ae775`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-collections-8a1ae775/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-inputs-e2d3dc66`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-inputs-e2d3dc66/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-loops-f278d225`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-loops-f278d225/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-pairs-numbers-be0aedfb`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-pairs-numbers-be0aedfb/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-pairs-program-4292fa2a`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-pairs-program-4292fa2a/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-cut-b2afecdd`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-cut-b2afecdd/result.json) |
+| [ask-merged-random](../../verification/batches/ask-merged-random.json) | [`20261226-155039-ask-merged-random-random-cut-pairs-69e14742`](../../verification/results/2026/12/26/20261226-155039-ask-merged-random-random-cut-pairs-69e14742/result.json) |
+| [ask-merged-months](../../verification/batches/ask-merged-months.json) | [`20261226-155039-ask-merged-months-a5-months-e60fff47`](../../verification/results/2026/12/26/20261226-155039-ask-merged-months-a5-months-e60fff47/result.json) |
+
+</details>

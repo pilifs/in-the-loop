@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-26T19:08:41.172Z",
-  "duration_seconds": 178625,
+  "ended": "2026-12-26T19:53:05.681Z",
+  "duration_seconds": 181290,
   "stats": {
     "turns": 18,
-    "api_calls": 1556,
-    "tool_calls": 2963,
-    "tool_errors": 28,
-    "compactions": 4,
-    "peak_context_tokens": 550595,
+    "api_calls": 1732,
+    "tool_calls": 3320,
+    "tool_errors": 30,
+    "compactions": 5,
+    "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 2776590,
-      "output_tokens": 552592,
-      "cache_read_input_tokens": 374762406,
+      "input_tokens": 3093102,
+      "output_tokens": 642863,
+      "cache_read_input_tokens": 423102038,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1514,
-    "Bash": 1314,
-    "apply_patch": 112,
-    "send_message_to_user_async": 8,
+    "exec": 1687,
+    "Bash": 1478,
+    "apply_patch": 130,
+    "send_message_to_user_async": 9,
     "wait": 7,
     "sleep": 6,
-    "request_user_input_async": 2
+    "request_user_input_async": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/ask-1/prepare.py",
@@ -54,14 +54,26 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/docs/architecture.md",
     "~/code/in-the-loop-set/factory/actions.md",
+    "~/code/in-the-loop-set/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-set/factory/commands/open_jobs.py",
+    "~/code/in-the-loop-set/factory/operational/local_inputs.py",
+    "~/code/in-the-loop-set/factory/operational/local_views.py",
+    "~/code/in-the-loop-set/factory/operational/observe.py",
+    "~/code/in-the-loop-set/factory/operational/test_observe.py",
+    "~/code/in-the-loop-set/factory/operational/test_open_jobs.py",
+    "~/code/in-the-loop-set/factory/services/dark_jobs.py",
     "~/code/in-the-loop-set/factory/test_dark_jobs.py",
     "~/code/in-the-loop-set/jobs/README.md",
+    "~/code/in-the-loop-set/jobs/admission_look.py",
+    "~/code/in-the-loop-set/jobs/attempts.py",
+    "~/code/in-the-loop-set/jobs/claim_owner.py",
     "~/code/in-the-loop-set/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-set/jobs/pipeline.py",
     "~/code/in-the-loop-set/jobs/repository_bundle.py",
     "~/code/in-the-loop-set/jobs/repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/repository_source.py",
     "~/code/in-the-loop-set/jobs/source_grants.py",
+    "~/code/in-the-loop-set/jobs/staged_workspaces.py",
     "~/code/in-the-loop-set/jobs/storage.md",
     "~/code/in-the-loop-set/jobs/storage.py",
     "~/code/in-the-loop-set/jobs/storage_capacity.py",
@@ -75,6 +87,7 @@
     "~/code/in-the-loop-set/jobs/test_view.py",
     "~/code/in-the-loop-set/llm-dlc/loops/job-queue-set-3-results.md",
     "~/code/in-the-loop-set/llm-dlc/loops/job-recovery-set-4-results.md",
+    "~/code/in-the-loop-set/llm-dlc/loops/job-recovery-set-5-results.md",
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-04167980bf0e4baeba4cc34a0bf9c079.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-564b3b140dbf4032b4ef85a71d441736.json",
@@ -85,10 +98,13 @@
     "~/code/in-the-loop-set/llm-dlc/tools/delegation.py",
     "~/code/in-the-loop-set/llm-dlc/tools/test_delegation.py",
     "~/code/in-the-loop-set/replays/keeper/made-up-interrupted-collection.json",
+    "~/code/in-the-loop-set/replays/keeper/made-up-staging-outage.json",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/README.md",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/compare.py",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/proof_evidence.py",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/test_compare.py",
+    "~/code/in-the-loop-set/verification/experiments/proof-03-stateful-io/report.py",
+    "~/code/in-the-loop-set/verification/experiments/proof-03-stateful-io/test_stateful_io.py",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
     "~/code/in-the-loop-set/verification/storage/cleanup_trial.py",
@@ -167,24 +183,38 @@
     {
       "index": 4,
       "started": "2026-12-25T23:41:27.134Z",
-      "ended": "2026-12-26T19:08:41.172Z",
+      "ended": "2026-12-26T19:33:03.994Z",
       "turns": 4,
-      "api_calls": 411,
+      "api_calls": 471,
       "usage": {
-        "input_tokens": 763431,
-        "output_tokens": 149890,
-        "cache_read_input_tokens": 112606667,
+        "input_tokens": 842957,
+        "output_tokens": 194945,
+        "cache_read_input_tokens": 142991008,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 471954
+      "peak_context_tokens": 551150
+    },
+    {
+      "index": 5,
+      "started": "2026-12-26T19:33:04.015Z",
+      "ended": "2026-12-26T19:53:05.681Z",
+      "turns": 0,
+      "api_calls": 116,
+      "usage": {
+        "input_tokens": 236986,
+        "output_tokens": 45216,
+        "cache_read_input_tokens": 17955291,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 239312
     }
   ],
   "log": {
-    "sha256": "339523255136d04298da865079a91ff22422b10fa8a640c2a00faef5f28e7b82",
-    "bytes": 16090328,
-    "lines": 12374,
+    "sha256": "828367f31b5db6efb0da03b7b8cfce3f03474f707f838690aacdf265209d97dc",
+    "bytes": 18677856,
+    "lines": 13747,
     "gzip_bytes": null,
-    "cutId": "ccf1afc3716d448b4c943df0472c9a024aa9af23f8c4284ac97ce5126518bb0a",
+    "cutId": "3c2acc613a8582ade566ed7bba60b9349cee01c28ec352d80ae016af95d45551",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -477,6 +507,14 @@
       "summary": "Check measurement outputs and withhold partial proof totals",
       "body": "Keep a measurement part unchanged when assigning the run label. The original months command changed both and no longer wrote the folder it promised. Check commands, row names and outputs together. Preserve the failed command as a replay and test all planned destinations in memory.\n\nAllow an operator-confirmed hold to leave the comparison open. Distinguish an absent receipt from a failed job or missing outputs. Report exceptions without a partial roster and keep contradictions visible even if the report cannot be saved.\n\nThe quick checks passed 211 tests and matched 214 replays, including both guards of the manifest error. No slower checks, checker executions or queue operations were started.",
       "log_sha256": "339523255136d04298da865079a91ff22422b10fa8a640c2a00faef5f28e7b82"
+    },
+    {
+      "change_id": "svxmmoytksouymkzrzmtmltvpuowzuqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the registered arithmetic and stream answers after the merge",
+      "body": "Read the 76 recorded jobs at 1b01ba89bb98 for checker a9502fa5cfe7. Compare 776 checker sides and two JVM-only sides. No proof contradicted a JVM refutation. Record the 42 changes separately, including ten differences from the partial review. Preserve historical results and document the local-only source of one earlier batch.\n\nRefresh the two campaign pages and select combined law measurements without expanding their published rows. Reject incomplete combined page updates. The pages regenerate byte for byte. The quick check ran 38 tests, matched 214 replays and passed link and register checks. Slow checks remain for the integrated line.",
+      "log_sha256": "828367f31b5db6efb0da03b7b8cfce3f03474f707f838690aacdf265209d97dc"
     }
   ],
   "logs": {
@@ -756,6 +794,15 @@
       "lines": 12374,
       "gzip_bytes": null,
       "cutId": "ccf1afc3716d448b4c943df0472c9a024aa9af23f8c4284ac97ce5126518bb0a",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "828367f31b5db6efb0da03b7b8cfce3f03474f707f838690aacdf265209d97dc": {
+      "url": null,
+      "bytes": 18677856,
+      "lines": 13747,
+      "gzip_bytes": null,
+      "cutId": "3c2acc613a8582ade566ed7bba60b9349cee01c28ec352d80ae016af95d45551",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
