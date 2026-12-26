@@ -68,9 +68,11 @@ Found here, recorded and not repaired. Both ways seal the records in their last 
 | --- | --- | --- |
 | `sync.py commit`, the working copy changed meanwhile | made | yes |
 | a plain `jj commit`, the working copy changed meanwhile | made | **no** |
-| a retry that finds its receipt | made before | **no** |
+| `sync.py commit --submission`, repeated, finds its receipt | made before | **no** |
+| the hook of a plain commit, repeated, finds its receipt | made before | yes |
 
-The next commit of the workspace archives what is owed. Only a workspace's last commit can leave something out.
+The workspace's next commit archives a missed file as it is then. **If the file was rewritten in between, the missed version is in no archive.** The
+reviewer showed that with a throwaway archive. After a workspace's last commit nothing catches up.
 
 ## The slower tests
 

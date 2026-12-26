@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T01:38:03.253Z",
-  "duration_seconds": 359254,
+  "ended": "2026-12-26T01:41:51.630Z",
+  "duration_seconds": 359482,
   "stats": {
-    "turns": 141,
-    "api_calls": 2393,
-    "tool_calls": 3785,
+    "turns": 143,
+    "api_calls": 2400,
+    "tool_calls": 3793,
     "tool_errors": 54,
     "compactions": 36,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5054,
-      "output_tokens": 4261720,
-      "cache_read_input_tokens": 708460488,
-      "cache_creation_input_tokens": 17792853
+      "input_tokens": 5072,
+      "output_tokens": 4268492,
+      "cache_read_input_tokens": 711076474,
+      "cache_creation_input_tokens": 17808319
     }
   },
   "tools": {
-    "Bash": 3677,
+    "Bash": 3684,
     "Read": 30,
-    "Write": 22,
+    "Write": 23,
     "TaskStop": 15,
     "ToolSearch": 13,
     "SendMessage": 7,
@@ -54,6 +54,7 @@
     "~/.cache/in-the-loop/reports/zip-8-escape-c-2026-12-26.md",
     "~/.cache/in-the-loop/tmp/claude-1001/s/103273648307/scratchpad/zip2/note1.md",
     "~/.cache/in-the-loop/tmp/claude-1001/s/103273648307/scratchpad/zip5/names.py",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/escape-c-zip-8.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/held-results-keeper.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/multi-brief-orchestration.md",
     "~/.claude/settings.json",
@@ -573,24 +574,24 @@
     {
       "index": 36,
       "started": "2026-12-26T00:13:34.575Z",
-      "ended": "2026-12-26T01:38:03.253Z",
-      "turns": 1,
-      "api_calls": 47,
+      "ended": "2026-12-26T01:41:51.630Z",
+      "turns": 3,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 98,
-        "output_tokens": 93632,
-        "cache_read_input_tokens": 10345402,
-        "cache_creation_input_tokens": 411267
+        "input_tokens": 116,
+        "output_tokens": 100404,
+        "cache_read_input_tokens": 12961388,
+        "cache_creation_input_tokens": 426733
       },
-      "peak_context_tokens": 364789
+      "peak_context_tokens": 380764
     }
   ],
   "log": {
-    "sha256": "5ae89e02596e08ac0ca1f7ee4a1c4ce121201577a7c74d2d55f9f0ad2bff9dcd",
-    "bytes": 38499457,
-    "lines": 29298,
+    "sha256": "e37f7601d8036dc4227ac44c9e5610f82b9935528bc5975f48e2e3b1d2d4835b",
+    "bytes": 38553364,
+    "lines": 29368,
     "gzip_bytes": null,
-    "cutId": "c917d2eb9910c49695031060f606c827f12184493bd3081908e52ff1e630cf02",
+    "cutId": "eab28e1a00918bc5cffb3bb344b983720c6176d73348f9152cb9658613725ad5",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1885,6 +1886,14 @@
       "summary": "Notice every way to open another attempt's lock",
       "body": "The quick lock test noted only os.open, so a read through Path would have gone unnoticed. zi-r showed it with such a read of a lock in use. It notes the other two ways to open a file now.\n\nThe record and the strategy also name the one exception among the locks from before the step: an empty one on the name of the step's own attempt goes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5ae89e02596e08ac0ca1f7ee4a1c4ce121201577a7c74d2d55f9f0ad2bff9dcd"
+    },
+    {
+      "change_id": "yttnyvtzxnkxppppukprtolmwpwynrow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what a commit that leaves early can lose",
+      "body": "The record and the results page said that the workspace's next commit archives whatever an earlier one missed. zi-r showed on a throwaway archive that this holds only for a file that nobody rewrote in between. Otherwise the missed version is in no archive.\n\nThey also name the two cases more exactly now: a plain jj commit whose working copy changed meanwhile, and a repeated sync.py commit --submission that finds its receipt. A repeated hook that finds its receipt does archive. Only text changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e37f7601d8036dc4227ac44c9e5610f82b9935528bc5975f48e2e3b1d2d4835b"
     }
   ],
   "logs": {
@@ -2875,6 +2884,15 @@
       "lines": 29298,
       "gzip_bytes": null,
       "cutId": "c917d2eb9910c49695031060f606c827f12184493bd3081908e52ff1e630cf02",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "e37f7601d8036dc4227ac44c9e5610f82b9935528bc5975f48e2e3b1d2d4835b": {
+      "url": null,
+      "bytes": 38553364,
+      "lines": 29368,
+      "gzip_bytes": null,
+      "cutId": "eab28e1a00918bc5cffb3bb344b983720c6176d73348f9152cb9658613725ad5",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
