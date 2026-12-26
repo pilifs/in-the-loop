@@ -1,8 +1,8 @@
 """Run the ordinary unittest CLI with a machine-readable result next to its diagnostic log.
 
 ITL_TESTS_LEFT_OUT names tests to leave out, ITL_TESTS_ONLY the only ones to run. Each line names a method
-(`Class.test`) or a whole class (`Class.*`). The result says for each class what its set-up,
-its module's and an unusually slow import come to for one test, those left out included (quick_tests.py)."""
+(`Class.test`) or a whole class (`Class.*`). The result says for each class what its set-up and
+its module's come to for one test, those left out included (quick_tests.py)."""
 
 from collections import Counter
 import hashlib
@@ -100,7 +100,6 @@ class CaseResult(unittest.TextTestResult):
 
 
 def main():
-    began, loaded = time.monotonic(), []
     dest = Path(sys.argv[1])
     # Match python -m unittest's lookup order, including modules with the same name in different suites.
     sys.path[0] = os.getcwd()
@@ -125,7 +124,6 @@ def main():
                 return unittest.TestSuite(without(child) if isinstance(child, unittest.TestSuite) else child for child in item
                                           if isinstance(child, unittest.TestSuite) or selected(name(child.id())))
 
-            loaded.append(time.monotonic() - began)
             sizes.update(test_id.rpartition(".")[0] for test_id in ids(suite))
             if leave_out or only:
                 suite = without(suite)
@@ -142,8 +140,7 @@ def main():
         runner = Runner(resultclass=factory)
         program = unittest.main(module=None, argv=["unittest", *sys.argv[2:]], testRunner=runner, exit=False)
     result = program.result
-    imported = max(0, sum(loaded) - 0.3) / max(1, sizes.total())  # beyond what any test file takes to start
-    setup = {of: round(result.waited[of] / size + imported, 6) for of, size in sizes.items()}
+    setup = {of: round(result.waited[of] / size, 6) for of, size in sizes.items()}
     dest.write_text(json.dumps({"cases": result.cases, "fixtureErrors": result.fixture_errors, "setup": setup}))
     return int(not result.wasSuccessful()) if result.testsRun or result.skipped or ((leave_out or only) and sizes) else 5
 

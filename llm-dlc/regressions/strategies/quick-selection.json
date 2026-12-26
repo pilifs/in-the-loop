@@ -2,7 +2,8 @@
   "id": "quick-selection",
   "behavior": "Which tests does an ordinary commit run?",
   "paths": [
-    "lib/tools/quick_tests.py"
+    "lib/tools/quick_tests.py",
+    "lib/tools/unittest_evidence.py"
   ],
   "blocker": "The tests measured again are drawn at random, and every run changes the recorded times. A saved run keeps neither the times it read nor the order it drew.",
   "claims": [
@@ -14,6 +15,15 @@
       ],
       "reason": "One recorded run shows a single draw. The return takes several runs, and a truly slow test must stay out of all of them.",
       "alternative": "lib/tools/test_quick_tests.py::QuickTests.test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A test's recorded time is its own and its share of the set-up, never the import.",
+      "tests": [
+        "lib/tools/test_quick_tests.py::QuickTests.test_the_last_three_times_are_kept_with_a_share_of_the_set_up_and_a_whole_run_forgets_what_is_gone"
+      ],
+      "reason": "A real import takes a different time in every run.",
+      "alternative": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out"
     }
   ]
 }

@@ -551,17 +551,21 @@ class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
         for target, name, answer in ((runtime_jdk, "home", {"return_value": "/made-up"}), (runtime_jdk, "identity", {"return_value": {}}),
                                      (subprocess, "run", {}), (native_selectors, "selector_batch", {"side_effect": ValueError(wrong)})):
             self.enterContext(mock.patch.object(target, name, **answer))
-        for what, env, built, changed, others, says in (
-                ("absent", made, None, 1, "", "no built jvmcontract"), ("stale", made, 1, 2, "", f"1 of its 1 sources changed after {exe} was built, such as {source}."),
-                ("a source is gone", made, 2, 1, " /made-up/gone.rs", "1 of its 2 sources"), ("current", made, 2, 1, "", None),
-                ("unknown", made, 1, None, "", None), ("built by a job", job, 1, 2, "", None)):
+        spaced = str(source).replace(" ", "\\ ")
+        own = f"{exe}: {spaced}"
+        for what, env, built, changed, rule, says in (
+                ("absent", made, None, 1, own, "no built jvmcontract"), ("stale", made, 1, 2, own, f"1 of its 1 sources changed after {exe} was built, such as {source}."),
+                ("a source is gone", made, 2, 1, f"{own} /made-up/gone.rs", "1 of its 2 sources"), ("current", made, 2, 1, own, None),
+                ("built by a job", job, 1, 2, own, None), ("no rule", made, 1, 2, None, None), ("copied from another place", made, 1, 2, f"/made-up/jvmcontract: {spaced}", None),
+                ("two rules", made, 2, 1, f"{own}\n/made-up/other: /made-up/gone.rs", None), ("no paths", made, 2, 1, f"{exe}: not a rule", None), ("no text", made, 1, 2, "\udcff", None)):
             for file in (exe, listed, source):
                 file.unlink(missing_ok=True)
             if built:
                 exe.touch(mode=0o755), os.utime(exe, (built, built))
             if changed:
                 source.touch(), os.utime(source, (changed, changed))
-                listed.write_text(f"{exe}: {str(source).replace(' ', chr(92) + ' ')}{others}\n")
+            if rule:
+                listed.write_text(f"{rule}\n", errors="surrogateescape")
             result = unittest.TestResult()
             with self.subTest(what), mock.patch.dict(os.environ, env):
                 type(self)(live).run(result)

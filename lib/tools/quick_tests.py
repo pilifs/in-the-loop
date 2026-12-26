@@ -1,6 +1,7 @@
 """Which tests are quick enough for every commit, by what each took on this machine the last three times.
 
-A test's time includes its share of what its class and module set up. The least of the three times counts, because a busy
+A test's time includes its share of what its class and module set up. The import doesn't count: each file has once been imported in
+a third of a second here, and on a busy machine the same import took up to 26. The least of the three times counts, because a busy
 machine only adds to it. A test without three times runs, so one slow start doesn't put it out. All three can come from the
 same busy hours, and a test left out gets no new time by itself. So a quick run for a change has one second for tests that are left
 out, and each has a small chance of being drawn: one that was quick all along is back in a while, one that takes over a second never

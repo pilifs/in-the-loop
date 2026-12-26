@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T16:03:33.708Z",
-  "duration_seconds": 288407,
+  "ended": "2026-12-26T16:08:49.851Z",
+  "duration_seconds": 288724,
   "stats": {
     "turns": 85,
-    "api_calls": 1569,
-    "tool_calls": 2121,
+    "api_calls": 1578,
+    "tool_calls": 2132,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3298,
-      "output_tokens": 2457026,
-      "cache_read_input_tokens": 493469735,
-      "cache_creation_input_tokens": 8566483
+      "input_tokens": 3316,
+      "output_tokens": 2478642,
+      "cache_read_input_tokens": 496158454,
+      "cache_creation_input_tokens": 8601538
     }
   },
   "tools": {
-    "Bash": 2079,
+    "Bash": 2089,
     "TaskStop": 14,
-    "ToolSearch": 10,
+    "ToolSearch": 11,
     "Read": 4,
     "Skill": 4,
     "Write": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T16:03:33.708Z",
+      "ended": "2026-12-26T16:08:49.851Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 91392,
-        "cache_read_input_tokens": 10506142,
-        "cache_creation_input_tokens": 261252
+        "input_tokens": 134,
+        "output_tokens": 113008,
+        "cache_read_input_tokens": 13194861,
+        "cache_creation_input_tokens": 296307
       },
-      "peak_context_tokens": 283131
+      "peak_context_tokens": 318186
     }
   ],
   "log": {
-    "sha256": "f9c5c59788fdacdb376fcf1d30e9fb51b7578de935061b6875e0070ccfa0cd8b",
-    "bytes": 18720424,
-    "lines": 16837,
+    "sha256": "cee6d3edb1e47ef68445bf7d1c370c7db7342a9d4ad5b7af268c2731f41faa82",
+    "bytes": 18819556,
+    "lines": 16924,
     "gzip_bytes": null,
-    "cutId": "4084e056f009d91647b607ec9d7a80daaf4800c18baca3b4530db9e5b56d9e15",
+    "cutId": "cf339382fc9e76755722bf1ccd26f24af6c48f44d4d7bd395d93a17b14328fea",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1599,6 +1599,14 @@
       "summary": "Name the fixes in the escape records of round lab-11",
       "body": "The records of the test selection and of the old local checker now name the commits that repaired them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f9c5c59788fdacdb376fcf1d30e9fb51b7578de935061b6875e0070ccfa0cd8b"
+    },
+    {
+      "change_id": "rvkwvvpmrwlrllnmywxxztmoqnqsxwwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the import out of a test's time, and trust only Cargo's own source list",
+      "body": "Each test's recorded time included a share of its file's import. On a quiet machine none of 345 test files needs more than 0.34 seconds for it, on a busy one the same imports took up to 26. That share is what put out the review test of esc-c31b58c80e76, and in a file with a single test it would have been too long for the new draws as well, as la-r's review showed. The recorded time is now the test's own and its share of the set-up.\n\nThe check for an old local checker reads the source list only if it is one rule by Cargo for that very binary. A copied, damaged or foreign list says nothing, so the checker is used and a wrong answer fails.\n\nBoth tests fail without the change and notice nine and ten deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cee6d3edb1e47ef68445bf7d1c370c7db7342a9d4ad5b7af268c2731f41faa82"
     }
   ],
   "logs": {
@@ -2904,6 +2912,15 @@
       "lines": 16837,
       "gzip_bytes": null,
       "cutId": "4084e056f009d91647b607ec9d7a80daaf4800c18baca3b4530db9e5b56d9e15",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cee6d3edb1e47ef68445bf7d1c370c7db7342a9d4ad5b7af268c2731f41faa82": {
+      "url": null,
+      "bytes": 18819556,
+      "lines": 16924,
+      "gzip_bytes": null,
+      "cutId": "cf339382fc9e76755722bf1ccd26f24af6c48f44d4d7bd395d93a17b14328fea",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
