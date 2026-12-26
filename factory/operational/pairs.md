@@ -57,6 +57,39 @@ record at every check. A repack makes it locate the record again.
 | lab | LAB, la-r | zip | ZIP, zi-r |
 | mat | MAT, ma-r | | |
 
+## Rehearse with invented data
+
+The [test controller](../test_pairs_viewer.py) needs Linux, Git, curl, an existing ITL
+reader and the [v2 checker's dependencies](../contracts/README.md). Supply a private
+directory of synthetic JSON successes outside the contract. Each file starts with a
+distinct scene ID such as `S3-worker-closed.json`. Use S1 through S4 for a match, a
+writer-only acceptance, worker closure and both closures. R1–R5 and G1–G6 are optional
+independent cases. Other numbered stories can be supplied for the interactive trial.
+
+```sh
+python3 -B -m factory.test_pairs_viewer --scenes "$SCENES"
+python3 -B -m factory.test_pairs_viewer --scenes "$SCENES" --group R
+python3 -B -m factory.test_pairs_viewer --scenes "$SCENES" --group G
+```
+
+Each invocation makes an isolated Git installation, writer, work journal, state home and
+socket under a temporary home in `~/.cache/in-the-loop`. Only the fixture grant is used.
+The controller checks the real CLI and Unix socket against a stable publication and the
+pinned reader. It replaces the fixture scope, epoch, publication number and validity window
+at publication time. GET never advances a scene. The default trial checks both refusal
+states, a new epoch after regrant and a listener restart without permission. Each independent
+case gets a fresh epoch. The output lists socket milliseconds, source age in milliseconds
+(zero for refusals) and response bytes by state, plus publication delays and child costs.
+
+For a joint trial, add `--endpoint "$PRIVATE/new.json"` with a dedicated 0700 directory and
+an unused filename. The temporary file gives the viewer owner only the socket and synthetic
+scope. Keep these values out of reports. Use an isolated viewer on a free test port other
+than 4680. Start withheld. Type `allow` for unavailable, then one scene ID per line.
+Wait for a poll after each step. Use `fresh S3`, `deny`, `allow`, then `S3` to check clearing
+and recovery. Deny first, wait for clearing, stop the viewer and type `stop`. The controller
+refuses access before stopping the listener and removes its own trial. A failed comparison
+ends the trial. Start over with a new fixture. Never repair it with operational data.
+
 ## Authorize and start
 
 These are proposed operator steps after approval. Generate a fresh scope once per installation
