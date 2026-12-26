@@ -33,6 +33,9 @@ A separate script ran `release NAME --end-review --dry-run` with a stand-in writ
 change, 4 faults were noticed. The other 14 are noticed now. Without a fault all of them pass in the same copies. The slower tests didn't
 run, and may notice some of the 14: one of them checks that a second stop keeps its time.
 
+in-r then asked for two sharper checks, that each ticket gets its own answer and that a question knows of a commit since the last one.
+Three more faults, made for these, are noticed too.
+
 | Decision | Faults that are noticed only now |
 |---|---|
 | a finished round | rounds without a commit are left out of the count |
@@ -52,13 +55,17 @@ and gets no record. Before `495e52b01891` the help said "end the run after the c
 finishes and that only a compaction with no commit is put to the watcher. The runs did that. Reaching the agent during its turn, asking at every
 compaction and copying the scratch are new requirements. What the review of the first part found was repaired before its handoff.
 
+One fault is left in what was built for it, [`cycles +0`](#cycles-0-takes-a-stop-from-the-agent). It came with the new behaviour and has a
+record of its own. It has nothing to do with the hours that the two runs went on.
+
 Two of the three tests that the plan names take 0.27 and 0.33 seconds, so they belong to the slower set and didn't run here. The new quick
 cases cover the next compaction, the later command, the unrelated run and the order of the copy. The user's next slower run covers the rest.
 A restarted controller is covered by `ControllerEnd.test_cycle_zero_is_scoped_to_its_controller_even_after_interrupted_delivery`, which is quick.
 
 ## Two new defects
 
-Both are recorded and **not fixed**.
+Both are recorded and **not fixed**. INK keeps track of them, and the user decides whether and by whom they are repaired.
+in-r repeated both, with a made-up stop and a made-up scope.
 
 ### An experiment does not start for an agent with a memory limit
 
@@ -68,8 +75,14 @@ The limit puts each Python program into a scope of 16 GiB before it begins, and 
 `replay.py break` and `replay.py save` without a case name ask the same check. Seen on 26 December by INK, for whom the limit is on.
 The experiments of this round ran in the form that `CLAUDE.md` gives for a probe, with the limits of `experiment.py`: 1 GiB, no swap, one minute.
 
+To check a repair: a program in a scope of 16 GiB made by the memory limit starts an experiment, which runs under 1 GiB. As a control, a
+program in any other scope with a limit, such as a job's step, is still refused.
+
 ### `cycles +0` takes a stop from the agent
 
 After `single_run.py stop NAME`, `cycles NAME +0` changes no count, but it removes the note that the agent would read after its next tool
 call. The stop stays on record, and `status` says "the cycle ends by itself". The run then stops only at the end of its cycle, which can take
 hours. sp-r named the case in the review of VF-157 as an unlikely one. It was repeated here on a made-up run.
+
+To check a repair: after a stop and `cycles +0` the note is still there, and `status` says that the agent is told after its next tool call. As a
+control, `+1` takes back both the note and the stop, and `-1` leaves both.

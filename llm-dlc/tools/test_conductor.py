@@ -439,14 +439,16 @@ class Compactions(unittest.TestCase):
         order, said = [], []
         self.copied.side_effect = lambda *args: order.append([e["type"] for e in conductor.read_events(self.dir)]) or "made up: no copy"
         conductor.publish_locked(self.dir, "stop")
-        for answer, patience in (("continue", "900"), (None, "0")):
-            watch = compaction_watch.Watch(self.dir, "a", said.append, None, {**self.files, "LOOP_WATCH_STOP": "yes", "FEATURE_LOOP_CONDUCTOR_WAIT": patience})
-            self.assertEqual(self.ask(watch, answer)["type"], "compaction", "a failed copy keeps nobody from asking")
+        watch = compaction_watch.Watch(self.dir, "a", said.append, None, {**self.files, "LOOP_WATCH_STOP": "yes"})
+        for answer, commit, since in (("continue", "a", False), (None, "b", True), ("continue", "b", False)):  # only the second comes after a commit
+            watch.patience, self.commit.return_value = 900 if answer else 0, {"change": commit, "at": 0}
+            asked = self.ask(watch, answer)
+            self.assertEqual((asked["type"], asked["commitSince"]), ("compaction", since), "a failed copy keeps nobody from asking")
             watch.waiter.join(2)
             self.assertFalse(watch.waiter.is_alive())
             self.assertTrue((self.dir / conductor.STOP).exists(), "neither `continue` nor silence takes it back")
-        self.assertEqual(order, [[], ["compaction"]], "each copy comes before its question")
-        self.assertEqual(said.count("made up: no copy"), 2)
+        self.assertEqual(order, [[], ["compaction"], ["compaction"] * 2], "each copy comes before its question")
+        self.assertEqual(said.count("made up: no copy"), 3)
 
     def test_only_a_turn_that_can_not_be_told_is_ended_by_a_stop(self):
         mark, pid = Path(self.files["LOOP_WATCH_MARK"]), Path(self.files["LOOP_WATCH_PID"])

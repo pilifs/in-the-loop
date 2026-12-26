@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T01:29:27.236Z",
-  "duration_seconds": 236022,
+  "ended": "2026-12-26T01:31:09.384Z",
+  "duration_seconds": 236124,
   "stats": {
-    "turns": 76,
-    "api_calls": 1531,
-    "tool_calls": 2119,
+    "turns": 77,
+    "api_calls": 1536,
+    "tool_calls": 2124,
     "tool_errors": 25,
     "compactions": 16,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3230,
-      "output_tokens": 2783404,
-      "cache_read_input_tokens": 510045147,
-      "cache_creation_input_tokens": 8896841
+      "input_tokens": 3242,
+      "output_tokens": 2792593,
+      "cache_read_input_tokens": 511850917,
+      "cache_creation_input_tokens": 8908665
     }
   },
   "tools": {
-    "Bash": 2044,
+    "Bash": 2049,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -282,24 +282,24 @@
     {
       "index": 16,
       "started": "2026-12-25T23:55:27.081Z",
-      "ended": "2026-12-26T01:29:27.236Z",
-      "turns": 1,
-      "api_calls": 57,
+      "ended": "2026-12-26T01:31:09.384Z",
+      "turns": 2,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 92857,
-        "cache_read_input_tokens": 13502735,
-        "cache_creation_input_tokens": 334145
+        "input_tokens": 132,
+        "output_tokens": 102046,
+        "cache_read_input_tokens": 15308505,
+        "cache_creation_input_tokens": 345969
       },
-      "peak_context_tokens": 356927
+      "peak_context_tokens": 369356
     }
   ],
   "log": {
-    "sha256": "7937552df03aef8eb1c0f3d3175d61ebe1ef5c7031d1513a5949dbcc758149d1",
-    "bytes": 20520199,
-    "lines": 16785,
+    "sha256": "f545c045767e3be33c9fe3abb1a8588bc62f8e14418e079d86756202408f6496",
+    "bytes": 20564536,
+    "lines": 16828,
     "gzip_bytes": null,
-    "cutId": "ad123e8a6431c8ed282e7a5a3caccaebe17f6ac6334b6b6d8ded4bef9add080e",
+    "cutId": "4ece228d15967e4230aafc5e05859ad3ee3a09912e14f754e5f4b4249dc4f2fa",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1879,6 +1879,14 @@
       "summary": "Show what the guards of stopped reviews notice, and close their gaps",
       "body": "Round door-1 left four recorded faults, each with a guard but without the proof the records ask for. Each guard now ran alone against the revision that was handed over and against each repair. All four fail on the first and pass on their fix. The trial run was repaired by a later commit than the other three, and its record now names it.\n\n18 deliberate faults around these decisions showed what the quick tests miss. 14 went unnoticed. The new cases notice them: the final pass goes to the author, once, and leaves the other brief alone. A ticket that has been carried out is only reported, also for the flagged run. An altered text of the brief is refused by the trial run. A stop stands at the next compactions until a later command takes it back, and the scratch is copied before the question is asked.\n\nVF-157 is no escape: a stop was documented to wait for the end of the cycle, and reaching the agent was a new requirement.\n\nTwo new faults are recorded and not repaired, as the user asked. experiment.py refuses to start for an agent with the memory limit, and cycles +0 takes a stop from the agent. The user decides on both.\n\nOnly tests, records and text change. Made-up queues and runs only. The quick tests pass. No slower test has run, and two of the three that VF-157 names are among them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7937552df03aef8eb1c0f3d3175d61ebe1ef5c7031d1513a5949dbcc758149d1"
+    },
+    {
+      "change_id": "pskrovmlzvklmyzzklrzvsnswvnyvqxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell the tickets apart and cover a commit between compactions",
+      "body": "From in-r's review. The test of a ticket that goes on used one receipt for two tickets, so an answer that went to the wrong one would have passed. Each has its own now. The quick compaction test keeps one watch over three questions, and checks that only the one after a commit says so.\n\nThe two open faults name who keeps track of them, what fails today and what must stay as it is. The page keeps the original delay of VF-157 apart from the fault with cycles +0, which came with its repair.\n\nOnly tests, records and text. The quick tests pass, no slower test has run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f545c045767e3be33c9fe3abb1a8588bc62f8e14418e079d86756202408f6496"
     }
   ],
   "logs": {
@@ -3193,6 +3201,15 @@
       "lines": 16785,
       "gzip_bytes": null,
       "cutId": "ad123e8a6431c8ed282e7a5a3caccaebe17f6ac6334b6b6d8ded4bef9add080e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f545c045767e3be33c9fe3abb1a8588bc62f8e14418e079d86756202408f6496": {
+      "url": null,
+      "bytes": 20564536,
+      "lines": 16828,
+      "gzip_bytes": null,
+      "cutId": "4ece228d15967e4230aafc5e05859ad3ee3a09912e14f754e5f4b4249dc4f2fa",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

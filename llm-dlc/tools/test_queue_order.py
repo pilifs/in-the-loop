@@ -490,15 +490,16 @@ class EndedReview(QueueFile):
         """The author's final pass starts after the stop, and what a ticket has done already is only reported, also for the flagged run."""
         import hashlib
         from factory.briefs import writer_runs
-        folder, order, receipt = self.root / "run-inputs", [], {"id": "receipt", "kind": "AgentLegEnded"}
+        folder, order = self.root / "run-inputs", []
+        receipt = lambda run: {"id": f"receipt of {run}", "kind": "AgentLegEnded", "run": run}
         folder.mkdir()
         raw = json.dumps({"args": {"session": "author", "workspace": "ws"}, "extra": None, "inputs": {}}).encode()
         (folder / hashlib.sha256(raw).hexdigest()).write_bytes(raw)
         entry = self.data()["deadLetter"][0]
         data = {"entries": [{**{k: v for k, v in entry.items() if k != "deadLetter"}, "history": [{"action": "review-ended", "run": self.RUN, "at": "then"}]}], "flaggedSessions": self.data()["flaggedSessions"]}
         tickets = {"final": {"id": "final", "state": "recorded", "answer": None, "payload": {"run": "first-final", "phase": "final", "entry": "first", "envelope": hashlib.sha256(raw).hexdigest()}},
-                   "review": {"id": "review", "state": "completed", "answer": receipt, "payload": {"run": self.RUN, "phase": "review", "entry": "first"}}}
-        ledger = SimpleNamespace(command=tickets.get, transaction=contextlib.nullcontext, answer=lambda key, state, answer: (order.append("answered"), tickets[key].update(state=state, answer=answer)))
+                   "review": {"id": "review", "state": "completed", "answer": receipt(self.RUN), "payload": {"run": self.RUN, "phase": "review", "entry": "first"}}}
+        ledger = SimpleNamespace(command=tickets.get, transaction=contextlib.nullcontext, answer=lambda key, state, answer: (order.append(("answered", key)), tickets[key].update(state=state, answer=answer)))
         authority = SimpleNamespace(root=self.root, directory=self.root, ledger=lambda: contextlib.nullcontext(ledger))
 
         def start(run, args, extra, ticket):
@@ -513,10 +514,10 @@ class EndedReview(QueueFile):
               mock.patch.object(queue.single_run, "_start", start)):
             drive = lambda name: writer_runs._drive(None, authority, tickets[name])
             self.assertEqual(drive("final"), {"run": "first-final", "pid": 1})
-            self.assertEqual(order, ["asked", ("first-final", "author", "ws", "final"), "answered"])
+            self.assertEqual(order, ["asked", ("first-final", "author", "ws", "final"), ("answered", "final")])
             self.assertEqual(drive("final"), {"run": "first-final", "pid": 1}, "the same reply")
-            tickets["final"].update(state="completed", answer=receipt)
-            self.assertEqual((drive("final"), drive("review")), (receipt, receipt))
+            tickets["final"].update(state="completed", answer=receipt("first-final"))
+            self.assertEqual((drive("final"), drive("review")), (receipt("first-final"), receipt(self.RUN)), "each its own")
         self.assertEqual((len(order), (self.root / queue.QUEUE).read_bytes()), (3, before), "nothing starts or is written a second time")
 
     def test_a_flagged_session_starts_nothing_whoever_asks(self):
