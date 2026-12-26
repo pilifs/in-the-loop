@@ -80,7 +80,7 @@ def launch(command):
         raise SystemExit(f"Cannot start an experiment scope: {error}") from error
 
 
-def main():
+if __name__ == "__main__":
     if sys.argv[1:2] == ["--help"]:
         print(__doc__)
     elif len(sys.argv) < 3 or sys.argv[1] not in ("--", "--check"):
@@ -93,7 +93,3 @@ def main():
             os.execvp(sys.argv[2], sys.argv[2:])
         except OSError as error:
             raise SystemExit(f"Cannot start experiment: {error}") from error
-
-
-if __name__ == "__main__":
-    main()

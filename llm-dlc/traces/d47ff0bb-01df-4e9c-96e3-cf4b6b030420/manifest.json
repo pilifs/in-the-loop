@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T15:51:52.632Z",
-  "duration_seconds": 287767,
+  "ended": "2026-12-26T15:54:47.715Z",
+  "duration_seconds": 287942,
   "stats": {
     "turns": 79,
-    "api_calls": 1579,
-    "tool_calls": 2182,
+    "api_calls": 1585,
+    "tool_calls": 2188,
     "tool_errors": 25,
     "compactions": 17,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3332,
-      "output_tokens": 2852962,
-      "cache_read_input_tokens": 521091219,
-      "cache_creation_input_tokens": 9142804
+      "input_tokens": 3344,
+      "output_tokens": 2863548,
+      "cache_read_input_tokens": 522583706,
+      "cache_creation_input_tokens": 9159214
     }
   },
   "tools": {
-    "Bash": 2107,
+    "Bash": 2113,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -296,24 +296,24 @@
     {
       "index": 17,
       "started": "2026-12-26T02:30:52.831Z",
-      "ended": "2026-12-26T15:51:52.632Z",
+      "ended": "2026-12-26T15:54:47.715Z",
       "turns": 0,
-      "api_calls": 34,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 54103,
-        "cache_read_input_tokens": 5848250,
-        "cache_creation_input_tokens": 220335
+        "input_tokens": 80,
+        "output_tokens": 64689,
+        "cache_read_input_tokens": 7340737,
+        "cache_creation_input_tokens": 236745
       },
-      "peak_context_tokens": 241886
+      "peak_context_tokens": 258296
     }
   ],
   "log": {
-    "sha256": "93d007aeff5ccb25faf68988d607d815e92449ae9209f5482d2f4df2357b1774",
-    "bytes": 21138521,
-    "lines": 17284,
+    "sha256": "ffdff815cdfd909ef9439fee0b630d723257ea9ffbc555c6d954276a0cfa6814",
+    "bytes": 21188474,
+    "lines": 17330,
     "gzip_bytes": null,
-    "cutId": "09d8f845e9a8c2d9e89275203e4f84b5700bed6cd6c1a6317b0ecb353022fc6c",
+    "cutId": "335a400fe7640ab4f21da27e129a93a67ae02ad48c2e5fa8df25754c3c1197f2",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1933,6 +1933,14 @@
       "summary": "Name the commits that repaired the limit and the stop",
       "body": "The records of the two escaped defects of round ink-10 now name their repairs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "93d007aeff5ccb25faf68988d607d815e92449ae9209f5482d2f4df2357b1774"
+    },
+    {
+      "change_id": "qtmnznuoxusuzytmzyrrmxyyuusnrpsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the two new guards quick and their failures exact",
+      "body": "The guard of the stop ran 51 made-up runs and took 0.9 seconds beside the other tests. Later quick series would have left it out. It now sends eight commands to one run in about 10 milliseconds, and a small test asks the function itself about 25 lines.\n\nThe guard of experiment.py called a function that older revisions don't have. It now starts the file as a program, so on those revisions it fails only with the refusal, and it checks the whole command that is handed on. experiment.py keeps its old form.\n\nThe results page recommended +1 and then 0 to take a stop back and still end with the cycle. Those are two commands, and another cycle can begin between them. The page says so now.\n\nAll three were found by the review. 22 deliberate faults are noticed. 231 quick targets and 213 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ffdff815cdfd909ef9439fee0b630d723257ea9ffbc555c6d954276a0cfa6814"
     }
   ],
   "logs": {
@@ -3283,6 +3291,15 @@
       "lines": 17284,
       "gzip_bytes": null,
       "cutId": "09d8f845e9a8c2d9e89275203e4f84b5700bed6cd6c1a6317b0ecb353022fc6c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ffdff815cdfd909ef9439fee0b630d723257ea9ffbc555c6d954276a0cfa6814": {
+      "url": null,
+      "bytes": 21188474,
+      "lines": 17330,
+      "gzip_bytes": null,
+      "cutId": "335a400fe7640ab4f21da27e129a93a67ae02ad48c2e5fa8df25754c3c1197f2",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

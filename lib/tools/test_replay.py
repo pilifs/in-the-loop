@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -443,14 +444,19 @@ class ExperimentLimits(unittest.TestCase):
         own = lambda folder, name: (self.folder / folder.removeprefix("/sys/fs/cgroup/") / name).read_text()
         with mock.patch.object(python_limit_start, "group", return_value="/" + ours), mock.patch.object(python_limit_start, "read", own):
             self.assertTrue(python_limit_start.limited(), "these are the limits that an agent's script gets")
-        for tool, args in ((experiment, ["--", "made-up", "a $b"]), (replay, ["break", "shop", "--tests", "a.py"]), (replay, ["save", "shop"])):
-            with self.subTest(args=args), mock.patch.object(sys, "argv", [tool.__file__, *args]), \
+        real, seen = Path.read_text, {"/proc/self/cgroup": f"0::/{ours}\n", "/proc/self/oom_score_adj": "500"}
+        fake = lambda path, *how: seen.get(str(path)) or real(self.folder / str(path).removeprefix("/sys/fs/cgroup/"), *how)
+        payload = ["made-up", "a $b"]
+        for args, tail in ((["--", *payload], payload), *((args, [sys.executable, "-B", str(Path(replay.__file__).resolve()), *args])
+                                                          for args in (["break", "shop", "--tests", "a.py"], ["save", "shop"]))):
+            tool = experiment if tail is payload else replay
+            with self.subTest(args=args), mock.patch.object(sys, "argv", [tool.__file__, *args]), mock.patch.object(Path, "read_text", fake), \
                     mock.patch.object(os, "execvp", side_effect=FileNotFoundError) as launch, mock.patch.object(replay, "components") as load:
                 with self.assertRaisesRegex(SystemExit, "Cannot start an experiment scope"):
-                    tool.main()
+                    replay.main() if tool is replay else runpy.run_path(tool.__file__, run_name="__main__")
                 (exe, command), = (call.args for call in launch.call_args_list)
-                self.assertEqual((exe, command[-len(args[1:]):]), ("systemd-run", args[1:]))
-                self.assertTrue({"MemoryMax=1073741824", "MemorySwapMax=0", "RuntimeMaxSec=60s", "--check"} < set(command))
+                self.assertEqual((exe, command[command.index("--check") + 1:]), ("systemd-run", tail))
+                self.assertTrue({"MemoryMax=1073741824", "MemorySwapMax=0", "RuntimeMaxSec=60s"} < set(command))
                 load.assert_not_called()
         with self.assertRaisesRegex(SystemExit, "experiment.py"):  # a script that only imports it is told how to start
             experiment.require()

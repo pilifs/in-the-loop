@@ -523,32 +523,23 @@ class ControllerEnd(unittest.TestCase):
 
     # guards: esc-50ca2868970747d18093c00997b2590b
     def test_only_a_command_that_allows_another_cycle_takes_a_stop_from_the_agent_and_the_record(self):
-        zero, fewer, more = ("0", "=0", "00", "=00"), ("+0", "+00", "+ 0", "-", "-1", "-0"), ("+", "+1", "+ 1", "1", "=1", "01", "inf")
-        for before, line in itertools.product(("stop", "0", None), (*zero, *fewer, *more)):
-            with self.subTest(before=before, line=line), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
-                run = single_run.Run(Path(tmp), "fixture")
-                run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
-                conductor.append_event(run.dir, type="cycle-start", takesStop="yes")
-                if before == "stop":
-                    single_run.cmd_stop(run, False, "the user's")
-                elif before:
-                    single_run.cmd_cycles(run, before)
-                asked = run.read().get("stopAsked")
-                single_run.cmd_cycles(run, line)
-                stands, last = run.read().get("stopAsked"), said.getvalue().splitlines()[-1]
-                self.assertEqual((run.dir / conductor.STOP).exists(), before == "stop" and line not in more)
-                if line in more or before is None and line in fewer:
-                    self.assertIsNone(stands)
-                    self.assertNotIn("The run ends", last)
-                elif before == "stop":
-                    self.assertEqual(stands, asked, "the same stop, with its time and reason")
-                    self.assertIn("The run ends then, and its agent is told after its next tool call", last)
-                else:
-                    self.assertEqual(stands["by"], "cycles 0")
-                    self.assertIn("The run ends then, and its agent is not told: the cycle ends by itself", last)
-                single_run.cmd_stop(run, False)
-                self.assertTrue((run.dir / conductor.STOP).exists())
-                self.assertNotEqual(run.read()["stopAsked"]["by"], "cycles 0", "a stop tells the agent, whatever was sent before")
+        told, ends = "The run ends then, and its agent is told after its next tool call", "The run ends then, and its agent is not told: the cycle ends by itself"
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said, mock.patch.object(single_run.decided, "save"):
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+            conductor.append_event(run.dir, type="cycle-start", takesStop="yes")
+            for line, note, record, says in (
+                    ("stop", True, "the user's", ""), ("+0", True, "the user's", told), ("0", True, "the user's", told), ("-1", True, "the user's", told),
+                    ("+1", False, None, ""), ("00", False, "cycles 0", ends), ("+0", False, "cycles 0", ends), ("stop", True, "the user's", "")):
+                with self.subTest(line=line, note=note), mock.patch.object(conductor, "now", return_value=f"at {line}"):
+                    single_run.cmd_stop(run, False, "the user's") if line == "stop" else single_run.cmd_cycles(run, line)
+                    stands = run.read().get("stopAsked") or {}
+                    self.assertEqual((run.dir / conductor.STOP).exists(), note)
+                    self.assertEqual(stands.get("reason") or stands.get("by"), record)
+                    self.assertEqual(stands.get("at") == "at stop", note, "a stop that stands keeps its time")
+                    if line != "stop":
+                        last = said.getvalue().splitlines()[-1]
+                        self.assertEqual(last.partition("ends). ")[2], says)
 
     def test_work_that_is_only_in_scratch_is_said_wherever_the_run_is_judged_or_landed(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

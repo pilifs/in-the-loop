@@ -50,14 +50,15 @@ Two places each had their own rule for which line takes a stop back. Now one fun
 
 **`0` after a stop is a change of its own.** The guide said that `cycles NAME 0` lets any cycle come to its own end, and after a stop it withdrew
 the note. The user's rule for this round is that only a command that really allows more work takes a stop back, and `0` allows no other cycle. Without a
-stop before it, `0` works as it did. To take a stop back and still end with this cycle, send `+1` and then `0`.
+stop before it, `0` works as it did. No single command takes a stop back and still ends the run with this cycle. `+1` and then `0` are two commands:
+another cycle can begin between them, and the agent may have read the note already.
 
 If the run ends with its cycle, `cycles` now says so, and whether the agent is told. A plain `00` is recorded like `0`.
 
 Guard: `ControllerEnd.test_only_a_command_that_allows_another_cycle_takes_a_stop_from_the_agent_and_the_record` in
-[test_single_run.py](../../llm-dlc/tools/test_single_run.py), 17 lines after a stop, after `0` and after neither. Against `8a531104ebb1` and
-`90567530d029` the note is gone after each of the seven zero lines. The older test of the note in
-[test_conductor.py](../../llm-dlc/tools/test_conductor.py) expected that `0` removes it, and was changed. Nine deliberate faults are noticed. The loop's
-own reading of the 17 lines, run by itself, ends or goes on exactly as the function says.
+[test_single_run.py](../../llm-dlc/tools/test_single_run.py), eight commands in a row on one made-up run. Against `8a531104ebb1` and `90567530d029` the
+note is gone after `+0`, and `00` isn't recorded. A small test in [test_conductor.py](../../llm-dlc/tools/test_conductor.py) asks the function about 25
+lines. The older test of the note there expected that `0` removes it, and was changed. Ten deliberate faults are noticed. The loop's own reading of 17
+lines, run by itself, ends or goes on exactly as the function says.
 
 The end-to-end tests of a stopped run are slower ones and did not run.
