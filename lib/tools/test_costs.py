@@ -1650,15 +1650,17 @@ def python_results(runs, journal, retry, python_jobs, root, known, brief=False):
 
 def linked_guards(root, *change):
     """Compare the guards of earlier defects with a run that is about to start (guard_evidence.planned, CHANGE as there). The answer
-    gives their rows, for a finished run with its results."""
-    try:
-        import guard_evidence
+    gives their rows, for a finished run with its results, or None. It is advice: whatever goes wrong here, the run says so and goes on."""
+    def tried(ask):
+        try:
+            import guard_evidence
 
-        plan = guard_evidence.planned(root, *change)
-    except Exception as problem:  # it is advice: without it the run says so and goes on
-        print(f"guards of earlier defects: not compared, {type(problem).__name__}: {problem}")
-        return lambda run=None: None
-    return lambda run=None: guard_evidence.selection(root, plan, run)
+            return ask(guard_evidence)
+        except Exception as problem:
+            print(f"guards of earlier defects: not compared, {type(problem).__name__}: {problem}")
+
+    plan = tried(lambda tool: tool.planned(root, *change))
+    return lambda run=None: None if plan is None else tried(lambda tool: tool.selection(root, plan, run))
 
 
 def show_guards(rows):

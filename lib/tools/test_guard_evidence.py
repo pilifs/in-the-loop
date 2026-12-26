@@ -232,10 +232,11 @@ class Guards(unittest.TestCase):
         self.assertIn(f"  time filter: {self.selector}  ({self.key})\n", said)
         self.assertTrue(said.endswith("nothing to run for what changed\n"), said)
         self.assertIn(f"  time filter: {self.selector}  ({self.key})\n", quick(dry_run=True)[0])
-        with patch.object(evidence.escapes, "lookup", side_effect=ValueError("a damaged record")):
-            said, doc = quick()
-        self.assertIn("not compared, ValueError: a damaged record", said)
-        self.assertNotIn("guardSelection", doc)
+        for part, name in ((evidence.escapes, "lookup"), (evidence, "selection")):  # before the run, and when its results are read
+            with self.subTest(name), patch.object(part, name, side_effect=ValueError("a damaged record")):
+                said, doc = quick()
+                self.assertIn("not compared, ValueError: a damaged record", said)
+                self.assertEqual((doc["result"], "guardSelection" in doc), ("clean-pass", False))
         with patch.object(evidence.escapes, "lookup", return_value=[]):
             self.assertEqual(quick()[1]["guardSelection"], [])  # nothing is linked. A guard that can't be found is something else
         row = dict(file=self.path, name=self.name, tier="unit")

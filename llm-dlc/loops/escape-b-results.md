@@ -67,7 +67,7 @@ owner of the offline clients, who has the evidence.
 `test_costs.py run --changed` compares the guards of the related records with its own plan and then with its receipt. It prints a line for
 each guard that isn't shown as passed, and keeps all of them as `guardSelection`. The [guide](../../lib/README.md#tests) lists the words.
 The [receipt check](../../lib/tools/guard_evidence.py) behind `factory test guards` decides on the results, so both say the same about a run. The slow
-policy and the meaning of a pass are unchanged. If the comparison fails, or a linked guard can't be found in the test register, the run says
+policy and the meaning of a pass are unchanged. If the comparison fails before or after the run, or a linked guard can't be found in the test register, the run says
 "not compared", leaves the key out and goes on. An empty list only means that nothing is linked.
 
 For each of the 30 production files that an escape's record names, changed alone, as in the assessment of 26 December:
@@ -90,7 +90,7 @@ test register in memory once. It doesn't scan the repository or start a test.
 **One price.** The runner now uses `guard_evidence.py`, so a change to that file reaches 245 test files instead of 5. That is as many as for
 `guard_links.py` and the runner itself. No other file of the 30 reaches more tests, except the simulator above.
 
-In a temporary copy the comparison was broken in nine places, one at a time, among them an ignored time filter, an ignored tier and a missing result that
+In a temporary copy the comparison was broken in ten places, one at a time, among them an ignored time filter, an ignored tier and a missing result that
 counts as a pass. The tests noticed each one.
 
 ## An engine test that sometimes fails

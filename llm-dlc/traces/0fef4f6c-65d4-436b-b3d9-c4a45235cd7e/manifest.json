@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T01:47:17.594Z",
-  "duration_seconds": 237031,
+  "ended": "2026-12-26T01:49:09.833Z",
+  "duration_seconds": 237144,
   "stats": {
     "turns": 83,
-    "api_calls": 1502,
-    "tool_calls": 2043,
+    "api_calls": 1506,
+    "tool_calls": 2047,
     "tool_errors": 35,
     "compactions": 15,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3160,
-      "output_tokens": 2353883,
-      "cache_read_input_tokens": 479381341,
-      "cache_creation_input_tokens": 8279905
+      "input_tokens": 3168,
+      "output_tokens": 2361022,
+      "cache_read_input_tokens": 480780090,
+      "cache_creation_input_tokens": 8294200
     }
   },
   "tools": {
-    "Bash": 2001,
+    "Bash": 2005,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -259,24 +259,24 @@
     {
       "index": 15,
       "started": "2026-12-26T00:23:57.456Z",
-      "ended": "2026-12-26T01:47:17.594Z",
+      "ended": "2026-12-26T01:49:09.833Z",
       "turns": 0,
-      "api_calls": 44,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 85410,
-        "cache_read_input_tokens": 10729938,
-        "cache_creation_input_tokens": 323308
+        "input_tokens": 96,
+        "output_tokens": 92549,
+        "cache_read_input_tokens": 12128687,
+        "cache_creation_input_tokens": 337603
       },
-      "peak_context_tokens": 344859
+      "peak_context_tokens": 359154
     }
   ],
   "log": {
-    "sha256": "092b7ba508343db25f2cccde6d8e3a182768373452206c9455b05d11fb89c286",
-    "bytes": 18002611,
-    "lines": 16188,
+    "sha256": "3b0bb419d6f0170c1b25d4bc84f7cc9878f8774cd1ecfd53054110c5c31e766d",
+    "bytes": 18048024,
+    "lines": 16222,
     "gzip_bytes": null,
-    "cutId": "9fd4a628b760c51c2b8001a531d864cac3feeb489caad04c4c012d173f8c7dfd",
+    "cutId": "a973df938ce5a5b7128da9cbe47e98b2cc1882b320f289a150e6e67163a78846",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1521,6 +1521,14 @@
       "summary": "Tell a guard that can't be found from nothing being linked",
       "body": "la-r found that a linked guard which is missing from the test register, or is in it twice, gave an empty list, as if nothing were linked. The run now says that it didn't compare the guards, names the guard and leaves the key out. The comparison also goes through the register in memory once instead of once for each guard.\n\nThe figures on the results page are from the final code. Quick run 2248f92ad8b847e5861225baf662e6a3 passed. Nine deliberate breaks in a temporary copy were all noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "092b7ba508343db25f2cccde6d8e3a182768373452206c9455b05d11fb89c286"
+    },
+    {
+      "change_id": "uykmmlozusslstozprkzpvtmynuuqvtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a failed guard comparison from touching a run's result",
+      "body": "la-r found that only the first half of the comparison was protected. An error while the results are read after a run would have failed the run. Both halves now say that nothing was compared and leave the key out.\n\nThe strategy for guard verification names the new tests, what each shows, why no saved case replaces it and which other test covers the same ground.\n\nQuick run 11228f3e3f0042fdbe9588b4e5f8d822 passed. Ten deliberate breaks in a temporary copy were all noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3b0bb419d6f0170c1b25d4bc84f7cc9878f8774cd1ecfd53054110c5c31e766d"
     }
   ],
   "logs": {
@@ -2772,6 +2780,15 @@
       "lines": 16188,
       "gzip_bytes": null,
       "cutId": "9fd4a628b760c51c2b8001a531d864cac3feeb489caad04c4c012d173f8c7dfd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "3b0bb419d6f0170c1b25d4bc84f7cc9878f8774cd1ecfd53054110c5c31e766d": {
+      "url": null,
+      "bytes": 18048024,
+      "lines": 16222,
+      "gzip_bytes": null,
+      "cutId": "a973df938ce5a5b7128da9cbe47e98b2cc1882b320f289a150e6e67163a78846",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
