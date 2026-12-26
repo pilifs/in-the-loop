@@ -17,8 +17,8 @@ The tests didn't notice because their staged receipts were written by hand, with
 ## What changed
 
 - `collected` is left out of the comparison like the other three. The digest in it still has to be the one of the staged receipt.
-- Every other field has to be the same in both. Before, a field that only the checkout's receipt had was noticed only by the checksum
-  that a finished collect saves.
+- Every other field has to be the same in both. Before, only the checksum that a finished collect saves told of a field that was added in
+  the checkout's receipt, or of an empty one that was gone.
 - In the new tests, `RealReceipts` in [`test_held_back.py`](../tools/test_held_back.py), the runner's own code writes the staged receipt
   and the collector the other one. The older tests' receipts now have the empty field as well.
 
@@ -28,7 +28,7 @@ the staged copy. Each has a test. The comparison is the only place in `held_back
 ## How it was checked
 
 - The first test fails on `cc0baf23dfb3` and on `d7735a388c0f` with “its staged copy isn't complete”, and passes with the repair.
-- Eleven deliberate faults in the comparison are all noticed.
+- Twelve deliberate faults in the comparison are all noticed.
 - Ten made-up jobs went through the real `submit`, `run` and `collect` in a throwaway repository: passed and failed ones, both job
   formats, an output that wasn't applied, one that Git ignores, one that two jobs wrote, long diffs, and an error of the pipeline itself.
   The two receipts differed in no field but the four. After three collections, the last of them cut off, all ten came out and the
