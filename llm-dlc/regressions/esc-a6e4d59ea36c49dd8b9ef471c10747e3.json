@@ -1,0 +1,42 @@
+{
+  "id": "esc-a6e4d59ea36c49dd8b9ef471c10747e3",
+  "date": "2026-12-26",
+  "classification": "new requirement",
+  "stage": "review",
+  "component": "Pairs standing work",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/test_dispatch_standing.py"
+  ],
+  "head": "28f140cd7d740906ee8ae4a2940c2818ecaefc51",
+  "originalRun": "ffb28d3d04f648559d27d844bf82f381",
+  "detectingRun": "jet-7 review · standing attribution",
+  "expected": "The recorded scheduling actor agrees with the actions session in the approved proposal.",
+  "symptom": "The journal could attribute a valid, unchanged standing selection to the person.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#standing-attribution",
+  "invariant": "The operator authorizes the work list and the named advisor schedules a selection.",
+  "cause": "The signed origin was checked independently of the scheduling event's actor field.",
+  "miss": "missing scenario",
+  "whyMissed": "The regular writer always sets the event actor from the enrolled advisor.",
+  "lesson": "Check the recorded actor independently of the content of the signed selection.",
+  "next": "Keep this boundary check with the standing dispatcher.",
+  "strategy": "dispatch-standing",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Boundaries.test_approval_records_the_scheduling_session",
+      "strategy": "unit",
+      "claim": "A standing approval must record the actual scheduling session.",
+      "control": "The valid session, the person and an unrelated session carry the identical signed selection.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#standing-attribution"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The journal could attribute a valid, unchanged standing selection to the person.",
+    "fixed": "A standing approval must record the actual scheduling session.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-7-results.md#standing-attribution"
+  }
+}

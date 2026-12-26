@@ -434,3 +434,24 @@ class Boundaries(unittest.TestCase):
                 self.assertIn(f"relayed {seat['delivery']} {state}", response)
             self.assertIn("Do not resend", response)
             self.assertNotIn("relayed", wait())
+
+    # guards: esc-a6e4d59ea36c49dd8b9ef471c10747e3
+    def test_approval_records_the_scheduling_session(self):
+        from engine.python import itl_work as itl
+        from factory.base import pairing
+        from factory.services import dispatch_standing as standing, dispatch_delivery as delivery
+        actor = itl.agent("claude", "advisor")
+        proposal = dict(origin=dict(name="Sketch", owner=pairing.session(actor).split("/")[-1]))
+        self.d.proposal.return_value = proposal
+        self.msg.update(scope=self.d.scope, author="Sketch")
+        data = dict(channel="rehearsal", draft=self.msg["draft"], manifest=key(self.msg), proof=key(1), grant=self.ref)
+        event = dict(data=data, actor=actor, kind="DispatchStandingApproval")
+        self.d.work.show.return_value = dict(event=event)
+        batch = key(["approval", data["draft"], data["manifest"]])
+        desk = delivery.Deliveries(self.d)
+        with patch.object(standing, "verify", return_value=self.msg), patch.object(delivery, "verify_selection"):
+            self.assertEqual(desk.manifest(batch), self.msg)
+            for other in (itl.PERSON, itl.agent("claude", "different")):
+                event["actor"] = other
+                with self.assertRaises(Problem):
+                    desk.manifest(batch)

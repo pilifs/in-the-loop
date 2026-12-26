@@ -112,7 +112,13 @@ class Deliveries:
         require(("chat" in manifest) == (approval["kind"] == "DispatchChatApproval"), "wrong approval route")
         require(manifest["draft"] == data["draft"], "wrong draft")
         require(manifest["scope"] == self.d.scope, "message from another activation, ask for a new draft")
-        verify_selection(self.d.proposal(data["draft"]), manifest)
+        proposal = self.d.proposal(data["draft"])
+        if "standing" in manifest:
+            origin = proposal["origin"]
+            require(manifest["author"] == origin["name"] and
+                    pairing.session(approval["actor"]) == "pairs/session/" + origin["owner"],
+                    "standing approval names a different scheduler")
+        verify_selection(proposal, manifest)
         return manifest
 
     def ticket(self, delivery, actor=None):

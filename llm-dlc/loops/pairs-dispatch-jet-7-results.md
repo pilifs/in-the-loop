@@ -107,3 +107,14 @@ The focused clock check now gives no reminder at 119 seconds, one at 120 and
 none on a repeated wait. A queue offer does not qualify. In a separate journal
 the same relay remained unreported, produced no duplicate notice and stopped
 automatic sending at ten minutes.
+
+### Standing attribution
+
+The review of `28f140cd7d74` found that a test record naming the person as
+scheduler still produced exactly the approved selection. No text or recipients
+changed. A focused check now asks separately whether the actor in a standing
+approval agrees with the session that scheduled the signed work.
+
+The in-process guard failed before the comparison. After the change it kept
+the enrolled scheduler and rejected both the person and a different session.
+Ordinary terminal and chat approvals keep their existing checks.
