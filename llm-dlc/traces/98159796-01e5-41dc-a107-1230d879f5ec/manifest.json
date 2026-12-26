@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:27:09.529Z",
-  "duration_seconds": 416846,
+  "ended": "2026-12-26T16:29:22.746Z",
+  "duration_seconds": 416979,
   "stats": {
     "turns": 127,
-    "api_calls": 3605,
-    "tool_calls": 5638,
+    "api_calls": 3609,
+    "tool_calls": 5642,
     "tool_errors": 75,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7440,
-      "output_tokens": 8000927,
-      "cache_read_input_tokens": 1211404301,
-      "cache_creation_input_tokens": 24601501
+      "input_tokens": 7448,
+      "output_tokens": 8007824,
+      "cache_read_input_tokens": 1212915386,
+      "cache_creation_input_tokens": 24611353
     }
   },
   "tools": {
-    "Bash": 5465,
+    "Bash": 5469,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:27:09.529Z",
+      "ended": "2026-12-26T16:29:22.746Z",
       "turns": 0,
-      "api_calls": 80,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 111429,
-        "cache_read_input_tokens": 20050653,
-        "cache_creation_input_tokens": 353165
+        "input_tokens": 170,
+        "output_tokens": 118326,
+        "cache_read_input_tokens": 21561738,
+        "cache_creation_input_tokens": 363017
       },
-      "peak_context_tokens": 374716
+      "peak_context_tokens": 384568
     }
   ],
   "log": {
-    "sha256": "f7f6b4a4f9c75f110a755db459464436ba21e398f3c2b3734732608c7b5b965a",
-    "bytes": 52060481,
-    "lines": 43513,
+    "sha256": "7439632963d9f1c8061132d0b5e095700cb4aeff368022b5da77736d44738e83",
+    "bytes": 52093092,
+    "lines": 43546,
     "gzip_bytes": null,
-    "cutId": "b9bfdf5a51f68416a458d58306084d0280d7cf0ce2a4e47b46714d79f4a14956",
+    "cutId": "93c4856780bdd674680f429c9b0d303a21979789a6c0bde5a55fdc526ba05a62",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3172,6 +3172,14 @@
       "summary": "Fix the order in which two resolutions of one request meet",
       "body": "Two resolutions of one request can run at the same time. Before each request had a lock of its own, one that failed late could write its receipt over a ready one (R2 of the review of 28 November). The earlier test starts two of them, but nothing fixes their order. It also takes about a second, so ordinary commits leave it out.\n\nA new test takes 7 ms. The first resolution is at work until the second one has come and a request with another key is ready. The second one's task would fail, if it ever ran. The lock, the store and the receipts are real, only the task is played. On 236ed48fbae4 the failed receipt stays. From c37eda3d12ff on the second one finds the ready receipt and runs nothing.\n\nVerified by the quick run and by four faults planted one at a time in a copy, all noticed. The quick tests from before noticed none. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f7f6b4a4f9c75f110a755db459464436ba21e398f3c2b3734732608c7b5b965a"
+    },
+    {
+      "change_id": "ywqtwnxqktktnxtyypnxsvvzuurnwwsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare what resolve says with the jobs that it really wrote",
+      "body": "The admission tests read the command's answer into a table with one entry for each request. A job that was written and also reported as skipped was lost there, and so was a second job in one look. The tests now also compare the answer with the job files that appeared, and expect one answer to each request. Four planted faults of this kind went unnoticed before and are noticed now. All fourteen are.\n\nThe strategy's claim is exact now too. The committed operation is admitted if this checkout holds the same one or none. Another one in its place is refused, and so is a request that was committed nowhere. The commit that added these tests said it as if the committed operation were admitted in every case.\n\nThe reviewer found this. The tests still fail on the code before each repair. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7439632963d9f1c8061132d0b5e095700cb4aeff368022b5da77736d44738e83"
     }
   ],
   "logs": {
@@ -5008,6 +5016,15 @@
       "lines": 43513,
       "gzip_bytes": null,
       "cutId": "b9bfdf5a51f68416a458d58306084d0280d7cf0ce2a4e47b46714d79f4a14956",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7439632963d9f1c8061132d0b5e095700cb4aeff368022b5da77736d44738e83": {
+      "url": null,
+      "bytes": 52093092,
+      "lines": 43546,
+      "gzip_bytes": null,
+      "cutId": "93c4856780bdd674680f429c9b0d303a21979789a6c0bde5a55fdc526ba05a62",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

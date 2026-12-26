@@ -123,13 +123,20 @@ class AnAdmission(unittest.TestCase):
         self.job(name, needs=[{"readiness": key}])
         return self.write(f"readiness/{key}.json", operation)
 
+    def jobs(self):
+        return {path.relative_to(self.root).as_posix() for path in (self.root / "verification/jobs").rglob("*.json")}
+
     def resolve(self, *argv):
-        """What `resolve` did for each operation by its name: the job that it wrote and its file, or why it wrote none."""
+        """What `resolve` did for each operation by its name: the job that it wrote and its file, or why it wrote none. Each request
+        gets one answer, and no job appears that the answer doesn't name."""
+        before = self.jobs()
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(self.pipeline.main(["resolve", "--json", *(self.keys.get(a, a) for a in argv)]), 0)
         said, names = json.loads(out.getvalue()), {key: name for name, key in self.keys.items()}
-        return {names[row["key"]]: {**json.loads((self.root / row["path"]).read_text()), "file": row["path"]} if "path" in row else row["why"]
-                for row in said["written"] + said["skipped"]}
+        rows = said["written"] + said["skipped"]
+        self.assertEqual(self.jobs() - before, {row["path"] for row in said["written"]})
+        self.assertEqual(len({row["key"] for row in rows}), len(rows), rows)
+        return {names[row["key"]]: {**json.loads((self.root / row["path"]).read_text()), "file": row["path"]} if "path" in row else row["why"] for row in rows}
 
     @cost("tool")
     def test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds(self):
