@@ -49,7 +49,8 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
                                         A Claude Code agent is told after its next tool call, in fixed words
                                         (conductor.py, STOPPING): commit what is tested, write down the rest, end
                                         the turn. `status` says whether it was told, and `wait` when the turn still
-                                        runs after 30 minutes. `cycles NAME 0` lets the cycle end by itself.
+                                        runs after 30 minutes. Only a count above zero or inf takes it back.
+                                        `cycles NAME 0` instead of it lets the cycle end by itself.
                                         --now interrupts it mid-cycle instead, after a copy of its scratch.
                                         `start` continues it.
     single_run.py scratch NAME [--restore FOLDER [--copy COPY]]
@@ -1721,9 +1722,6 @@ def cmd_message(run: Run, text: str | None) -> int:
     return 0
 
 
-GOES_ON = re.compile(r"inf|\+|[+=]?0*[1-9]\d*")  # what takes a stop back: a count above zero, or none
-
-
 def queue_command(run, data, line, *, stop=None, locked=False):
     """Publish only to the controller that the command addressed. LOCKED: the caller holds the command lock."""
     with contextlib.nullcontext() if locked else conductor.command_lock(run.dir):
@@ -1746,9 +1744,11 @@ def queue_command(run, data, line, *, stop=None, locked=False):
             by = person.actor()
         if stop is not None:
             stands = current.get("stopAsked") or {}
-            again = line == "stop" and stands.get("leg") == leg and stands.get("by") != "cycles 0" and not stands.get("now")
-            run.update(stopAsked={"at": at, "leg": leg, "by": by, **(stands if again else {}), **stop})
-        elif GOES_ON.fullmatch(line.replace(" ", "")):
+            stopped = stands.get("leg") == leg and stands.get("by") != "cycles 0"
+            again = line == "stop" and stopped and not stands.get("now")
+            if not (stopped and stop.get("by") == "cycles 0"):  # which allows no other cycle either, so the stop stays as it is
+                run.update(stopAsked={"at": at, "leg": leg, "by": by, **(stands if again else {}), **stop})
+        elif conductor.allows_more(line):
             run.update(stopAsked=None)
         if line is not None:
             conductor.publish_locked(run.dir, line)
@@ -1764,11 +1764,13 @@ def cmd_cycles(run: Run, line: str) -> int:
     data = run.read()
     if not run.running():
         raise Problem(f"the run {run.name} is not under way: `start --cycles N` sets its count")
-    if (data.get("queue") or {}).get("phase") == "final" and line.replace(" ", "") not in ("0", "=0"):
+    none = re.fullmatch(r"=?0+", line.replace(" ", ""))
+    if (data.get("queue") or {}).get("phase") == "final" and not none:
         raise Problem("the final review has one cycle")
-    stop = {"now": False, "by": "cycles 0"} if line.replace(" ", "") in ("0", "=0") else None
-    queue_command(run, data, line, stop=stop)
-    print(f"left for the loop: {line} (applied when its cycle under way ends)")
+    queue_command(run, data, line, stop={"now": False, "by": "cycles 0"} if none else None)
+    stop = stopping(run, run.read())
+    print(f"left for the loop: {line} (applied when its cycle under way ends)"
+          + (f". The run ends then, and its agent {stop['agent']}" if stop else ""))
     return 0
 
 

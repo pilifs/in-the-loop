@@ -13,15 +13,31 @@
   "originalRun": "unknown",
   "detectingRun": "review of round spy-3, repeated in round ink-10",
   "symptom": "After a stop, cycles +0 removes the note for the agent, and the stop stays on record.",
-  "expected": "A command that changes no count leaves the stop as it is.",
+  "expected": "Only a command that allows another cycle takes the stop back.",
   "evidence": "llm-dlc/loops/ink-10-stopped-review-guards-results.md#cycles-0-takes-a-stop-from-the-agent",
   "invariant": "The note for the agent and the recorded stop are taken back together.",
   "cause": "conductor.py and single_run.py each decide on their own which line takes a stop back.",
   "miss": "missing scenario",
   "whyMissed": "The tests take a stop back with +1, 0 and a lower count, never with +0.",
   "lesson": "Let one function decide which command takes a stop back.",
-  "gap": "Not repaired in this round and without a guard.",
-  "owner": "INK",
-  "next": "The user decides whether and by whom it is repaired. Negative: the note is gone after a stop and +0 today. Control: +1 takes back the note and the stop, -1 leaves both.",
-  "settledBy": "After a stop and cycles +0 the agent is still told."
+  "next": "Ask conductor.allows_more wherever a line could take a stop back.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_single_run.py::ControllerEnd.test_only_a_command_that_allows_another_cycle_takes_a_stop_from_the_agent_and_the_record",
+      "strategy": "unit",
+      "claim": "After a stop, a line that allows no other cycle leaves the agent's note and the recorded stop.",
+      "control": "A count above zero, + and inf take both back. Without a stop, 0 leaves no note.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-11-limit-and-stop-results.md#only-more-work-takes-a-stop-back"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The note was gone after a stop and +0, and the stop stayed on record.",
+    "fixed": "The note and the recorded stop both stay, and +1 takes back both.",
+    "evidence": "llm-dlc/loops/ink-11-limit-and-stop-results.md#only-more-work-takes-a-stop-back"
+  },
+  "fix": "9a682f026e711790e16b8ffdf3016e8b7dc8c42e"
 }

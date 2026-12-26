@@ -521,6 +521,26 @@ class ControllerEnd(unittest.TestCase):
             self.assertEqual((run.dir / "commands").read_text(), "stop\nstop\n+1\n")
             self.assertEqual(untouched(), before)
 
+    # guards: esc-50ca2868970747d18093c00997b2590b
+    def test_only_a_command_that_allows_another_cycle_takes_a_stop_from_the_agent_and_the_record(self):
+        told, ends = "The run ends then, and its agent is told after its next tool call", "The run ends then, and its agent is not told: the cycle ends by itself"
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said, mock.patch.object(single_run.decided, "save"):
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+            conductor.append_event(run.dir, type="cycle-start", takesStop="yes")
+            for line, note, record, says in (
+                    ("stop", True, "the user's", ""), ("+0", True, "the user's", told), ("0", True, "the user's", told), ("-1", True, "the user's", told),
+                    ("+1", False, None, ""), ("00", False, "cycles 0", ends), ("+0", False, "cycles 0", ends), ("stop", True, "the user's", "")):
+                with self.subTest(line=line, note=note), mock.patch.object(conductor, "now", return_value=f"at {line}"):
+                    single_run.cmd_stop(run, False, "the user's") if line == "stop" else single_run.cmd_cycles(run, line)
+                    stands = run.read().get("stopAsked") or {}
+                    self.assertEqual((run.dir / conductor.STOP).exists(), note)
+                    self.assertEqual(stands.get("reason") or stands.get("by"), record)
+                    self.assertEqual(stands.get("at") == "at stop", note, "a stop that stands keeps its time")
+                    if line != "stop":
+                        last = said.getvalue().splitlines()[-1]
+                        self.assertEqual(last.partition("ends). ")[2], says)
+
     def test_work_that_is_only_in_scratch_is_said_wherever_the_run_is_judged_or_landed(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         run = single_run.Run(root, "fixture")

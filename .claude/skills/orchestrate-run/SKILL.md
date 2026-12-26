@@ -243,7 +243,8 @@ changes how many cycles are left.
 after its next tool call: it commits what is tested, writes down the rest and ends its turn. The loop then compacts and
 summarizes. A long tool call delays that, and `status` says whether the agent was told. An agent on Codex or Antigravity can't
 be told during its turn, nor can one whose loop started before 2026-12-25. `stop` says so then, and the run ends when the
-cycle does, which can take many hours. `cycles NAME 0` lets any cycle come to its own end.
+cycle does, which can take many hours. `cycles NAME 0` lets any cycle come to its own end, if no `stop` was sent before.
+Only a line that allows another cycle, such as `+1` or `inf`, takes a `stop` back.
 
 The loop copies the agent's scratch, its `TMPDIR`, at each compaction and at the end of each turn, and `stop NAME --now`
 does so before it interrupts. The questions, `status` and the handover say if newer work than the last commit lies only there.

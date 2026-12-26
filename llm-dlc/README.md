@@ -244,6 +244,8 @@ While it runs, the watcher changes how many cycles are left with `single_run.py 
 | `inf` | no limit |
 | `?`, `help` | where the loop stands, or the list of commands |
 
+After a `stop`, only a line that allows another cycle takes it back: a count above zero, `+` or `inf`. `0`, `+0` and `-N` leave it, and the agent is still told.
+
 The loop marks each batch of commands as applied once it has stored the new count. If it is interrupted before that, it stops, because it cannot tell whether they took effect. Look at where the loop stands before sending a count again, and never repeat a relative `+N` or `-N` blindly. A restart keeps lines it had not read as `commands.*.unconfirmed` and does not apply them.
 
 A cycle under way always finishes, compact included. When the count reaches 0 the loop exits 0. A turn that did not end well is not a cycle, whatever the count: when the client reports an error (a quota, an interruption, a failure of its own) or leaves no result at all, the loop stops there with status 1 and says in its record that the session needs attention, before any compaction or summary; so does a compaction that fails, after the summary when the run was ending anyway. A turn that ends well and commits nothing is the watcher's to judge. Ctrl-C stops it at once, with exit status 130. Started without a terminal, it runs the number of cycles it was given.

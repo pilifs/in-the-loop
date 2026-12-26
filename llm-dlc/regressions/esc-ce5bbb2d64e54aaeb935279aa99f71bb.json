@@ -20,8 +20,24 @@
   "miss": "missing integration",
   "whyMissed": "Each of the two was tried alone. No trial started experiment.py from an agent with the limit.",
   "lesson": "Try a new limit with every repository command that sets limits of its own.",
-  "gap": "Not repaired in this round and without a guard. Until then an experiment runs in the form that CLAUDE.md gives for a probe.",
-  "owner": "INK",
-  "next": "The user decides whether and by whom it is repaired. Negative: a program in a scope of the memory limit starts an experiment, refused today. Control: an unrelated scope with a limit is still refused, and a job keeps its own limits.",
-  "settledBy": "An experiment started by an agent with the limit runs under 1 GiB."
+  "next": "Start each new command that sets limits of its own once from an agent with the limit.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_replay.py::ExperimentLimits.test_an_agent_with_the_memory_limit_starts_an_experiment_under_the_tighter_one",
+      "strategy": "unit",
+      "claim": "experiment.py, replay.py break and replay.py save start their scope of 1 GiB from the scope of the memory limit.",
+      "control": "An unrelated scope with a limit, a similar name, other limits and a job's step are refused.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-11-limit-and-stop-results.md#an-experiment-starts-for-an-agent-with-a-memory-limit"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Cannot move an experiment outside its current limits.",
+    "fixed": "The experiment starts under 1 GiB, and an unrelated scope with a limit is still refused.",
+    "evidence": "llm-dlc/loops/ink-11-limit-and-stop-results.md#an-experiment-starts-for-an-agent-with-a-memory-limit"
+  },
+  "fix": "3293eed6624d3fec858d91e47a2b597763e393db"
 }

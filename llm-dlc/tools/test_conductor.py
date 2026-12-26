@@ -162,6 +162,11 @@ class ConductorTest(unittest.TestCase):
             f.write('{"n": 2, "type": "compac')
         self.assertEqual(len(conductor.read_events(self.dir)), 1)
 
+    def test_only_a_count_above_zero_or_no_limit_allows_another_cycle(self):
+        more = ("+", "+1", "+ 1", "+01", "1", "01", "=1", "=10", "inf")
+        others = ("0", "=0", "00", "=00", "+0", "+00", "+ 0", "-", "-0", "-1", "- 1", "-10", "stop", "?", "", "information")
+        self.assertEqual([line for line in (*more, *others) if conductor.allows_more(line)], list(more))
+
     @cost("tool")
     def test_a_stop_is_given_once_a_cycle_to_the_run_s_own_agent_and_its_hook_starts_nothing_before(self):
         run = self.dir / "it's here"
@@ -178,7 +183,7 @@ class ConductorTest(unittest.TestCase):
         self.assertIsNone(conductor.give_stop(run, {}), "it knows")
         self.assertEqual(look(), 0)
         (run / conductor.GIVEN).unlink()  # the loop ends the cycle
-        for line, left in (("stop", True), ("-1", True), ("0", False), ("stop", True), ("+1", False)):
+        for line, left in (("stop", True), ("-1", True), ("0", True), ("+0", True), ("+1", False)):
             conductor.publish_locked(run, line)
             self.assertEqual((run / conductor.STOP).exists(), left, line)
         self.assertIsNone(conductor.give_stop(run, {}), "taken back")
