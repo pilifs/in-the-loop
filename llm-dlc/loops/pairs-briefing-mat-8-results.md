@@ -54,7 +54,7 @@ such as “Fixing the paste step.” and accepted the form used for a whole grou
 `594b305598add8784e8aa90e1880f0625203c6b2` corrected both and rejected lists of messages.
 The [public guide](../../factory/pairs.md) also describes selecting a single message.
 The expanded guard still failed on `a2f2dd54f33c9d55a0a2e2af390d5f2d6d1348c3` for that
-case. The final grammar rejects that form wherever text can appear. A range written as
+case. `b8e1684db02180e5457924aafeb8e91f0b241a2a` rejects that form wherever text can appear. A range written as
 “Rounds 2 to 3” and a reference to group 16 remain ordinary text.
 
 Guard is `factory/test_pairs_briefing.py::Briefing.test_only_a_copyable_approval_is_refused_and_not_an_ordinary_word`.
