@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T01:28:23.341Z",
-  "duration_seconds": 235897,
+  "ended": "2026-12-26T01:28:36.234Z",
+  "duration_seconds": 235910,
   "stats": {
     "turns": 83,
-    "api_calls": 1477,
-    "tool_calls": 2014,
+    "api_calls": 1478,
+    "tool_calls": 2015,
     "tool_errors": 31,
     "compactions": 15,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3110,
-      "output_tokens": 2308336,
-      "cache_read_input_tokens": 471816194,
-      "cache_creation_input_tokens": 8189440
+      "input_tokens": 3112,
+      "output_tokens": 2309144,
+      "cache_read_input_tokens": 472070586,
+      "cache_creation_input_tokens": 8191505
     }
   },
   "tools": {
-    "Bash": 1972,
+    "Bash": 1973,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -259,24 +259,24 @@
     {
       "index": 15,
       "started": "2026-12-26T00:23:57.456Z",
-      "ended": "2026-12-26T01:28:23.341Z",
+      "ended": "2026-12-26T01:28:36.234Z",
       "turns": 0,
-      "api_calls": 19,
+      "api_calls": 20,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 39863,
-        "cache_read_input_tokens": 3164791,
-        "cache_creation_input_tokens": 232843
+        "input_tokens": 40,
+        "output_tokens": 40671,
+        "cache_read_input_tokens": 3419183,
+        "cache_creation_input_tokens": 234908
       },
-      "peak_context_tokens": 254394
+      "peak_context_tokens": 256459
     }
   ],
   "log": {
-    "sha256": "5585dd243faaa0256c8d6478a74a57e54934005222304dda0544cb25cf224258",
-    "bytes": 17725706,
-    "lines": 15961,
+    "sha256": "fbc45e2932f7f58132e4be5b7b55b5ae702c076640049278fd752777649b08f9",
+    "bytes": 17731056,
+    "lines": 15969,
     "gzip_bytes": null,
-    "cutId": "38aa097775bfe4f1791b83b3f7a7e5c5edc25c5487a61a24d6585dee9dd3899e",
+    "cutId": "9912b00bd3c276f43013c1689672c2e5f74bd9df15aeaa837b8308544f87e4b6",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1481,6 +1481,14 @@
       "summary": "Give the inventory matcher a guard and complete three records",
       "body": "The check of the action inventory once refused a listed Rust function, because its pattern knew only one scope. 26a3d5be5da4 corrected the pattern without a test of its own. The pattern is now a function that the check and a new quick test share. The test finds each accepted form and refuses an absent name and five look-alikes. The pattern of 98e7268abd4b misses three of the forms and the real declaration.\n\nThe record of that defect has its guard and fix now, so no second record was added. The record about looking up an unknown finding only lacked its fix. The power cut guard has its missing comparison: its program fails with the simulator from before the fix and passes since. That program ran in a temporary folder, the registered test did not run, because it is one of the slower ones.\n\nQuick run ea5a15f322ee43599a6fab6e9e7cdba2 passed 5 of 5 targets and 209 saved cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5585dd243faaa0256c8d6478a74a57e54934005222304dda0544cb25cf224258"
+    },
+    {
+      "change_id": "wwulxzxkuzwzzkxpspynyxousqnxwolx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show that a guard comment alone doesn't start a slow test",
+      "body": "The test of the quick filter already covered three slow times, a changed body and an ordinary comment. The comment is now a guard line before the test, which is the edit that people make when they link a record. The slow test stays out and the file's changed test runs.\n\nQuick run ea5a15f322ee43599a6fab6e9e7cdba2 passed with this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fbc45e2932f7f58132e4be5b7b55b5ae702c076640049278fd752777649b08f9"
     }
   ],
   "logs": {
@@ -2687,6 +2695,15 @@
       "lines": 15961,
       "gzip_bytes": null,
       "cutId": "38aa097775bfe4f1791b83b3f7a7e5c5edc25c5487a61a24d6585dee9dd3899e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "fbc45e2932f7f58132e4be5b7b55b5ae702c076640049278fd752777649b08f9": {
+      "url": null,
+      "bytes": 17731056,
+      "lines": 15969,
+      "gzip_bytes": null,
+      "cutId": "9912b00bd3c276f43013c1689672c2e5f74bd9df15aeaa837b8308544f87e4b6",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
