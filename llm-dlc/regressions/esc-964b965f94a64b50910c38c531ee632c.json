@@ -1,0 +1,48 @@
+{
+  "id": "esc-964b965f94a64b50910c38c531ee632c",
+  "strategy": "pairs-restart",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory pairs follower",
+  "paths": [
+    "factory/operational/pairs_capture.py",
+    "factory/operational/pairs_checkpoint.py",
+    "factory/services/pair_evidence.py"
+  ],
+  "symbols": [
+    "factory/operational/pairs_capture.py::selection",
+    "factory/services/pair_evidence.py::select"
+  ],
+  "head": "a60e1541ae77e063a2ee0629414e9eb170a4ed35",
+  "originalRun": "mat-6",
+  "detectingRun": "mat-6",
+  "submitted": "a60e1541ae77e063a2ee0629414e9eb170a4ed35",
+  "firstFailure": "a60e1541ae77e063a2ee0629414e9eb170a4ed35",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-provider-mat-6-results.md#a-change-to-event-selection",
+  "fix": "384c4af344ccf0458704d790405eb9c8ea86555c",
+  "symptom": "After an invented change to how earlier reports were selected, a restart still showed 12 reviewed seats. A full read of the same journal showed them as incomplete.",
+  "expected": "A restart interprets earlier events by the same rules as a full read.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-6-results.md#a-change-to-event-selection",
+  "invariant": "A checked journal prefix remains reusable only under the rules that selected its facts.",
+  "cause": "The checkpoint identified a storage format and journal, but no code or tool version for event selection.",
+  "miss": "missing scenario",
+  "whyMissed": "A matching final event can follow earlier events whose interpretation changed.",
+  "lesson": "Change the meaning of an earlier handoff without changing the last boundary, then compare restart against a full reading.",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board",
+      "strategy": "unit",
+      "claim": "Changing how an earlier report is interpreted discards the checkpoint even when the last event is unchanged.",
+      "control": "With the same selection and unchanged files the scan continues from the last pair event and checks current ownership and writer evidence.",
+      "reason": "The test controls the journal replies and the selector independently, and checks both the reported status and the position requested.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-provider-mat-6-results.md#a-change-to-event-selection"
+      }
+    }
+  ],
+  "owner": "Factory pairs provider",
+  "next": "Keep the selection identity and the unchanged-anchor case together when introducing another input to the selection rules."
+}

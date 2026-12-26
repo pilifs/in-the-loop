@@ -1,4 +1,4 @@
-"""One replaceable publication in the private store. No pair history or authority lives here."""
+"""One replaceable publication in the private store. Neither it nor its checkpoint is authority."""
 from __future__ import annotations
 
 from base64 import b64decode, b64encode
@@ -67,13 +67,19 @@ def _manifest(db, cfg):
     return manifest
 
 
+def sealed(db, cfg):
+    """The last commit of this store. It may be retired or belong to an earlier permit, so never serve it."""
+    old = _current(db, "pair_manifest")
+    seal = key(old).encode()
+    require(policy.read(witness(cfg), 72, private=True) in (seal, RETIRED + seal))
+    require(old["instance"] == database.instance(db) and old["contract"] == wire.CONTRACT and old["format"] == FORMAT)
+    return old
+
+
 def next_version(db, cfg, permit):
     """A failed refresh hides its version and loses none, so the same epoch goes on afterwards."""
     try:
-        old = _current(db, "pair_manifest")
-        seal = key(old).encode()
-        require(policy.read(witness(cfg), 72, private=True) in (seal, RETIRED + seal))
-        require(old["instance"] == database.instance(db) and old["contract"] == wire.CONTRACT and old["format"] == FORMAT)
+        old = sealed(db, cfg)
         if (old["binding"] == permit.stamp and old["scope"] == permit.scope and
                 type(old["serial"]) is int and 0 < old["serial"] < wire.MAX_INTEGER
                 and re.fullmatch("[a-f0-9]{32}", old["epoch"])):
@@ -97,7 +103,7 @@ def failed(db, cfg):
         _save(db, "pair_attempt", state="unavailable", at=now())
 
 
-def publish(db, cfg, permit, instance, payload):
+def publish(db, cfg, permit, instance, payload, *, checkpoint=None):
     board = wire.decode(payload)
     require(board["scope"] == permit.scope)
     digest = hashlib.sha256(payload).hexdigest()
@@ -108,6 +114,8 @@ def publish(db, cfg, permit, instance, payload):
     fields = dict(format=FORMAT, contract=wire.CONTRACT, instance=instance, binding=permit.stamp, scope=permit.scope,
                   epoch=board["epoch"], serial=board["version"], checked=board["checkedAtMs"], expires=board["expiresAtMs"],
                   work=board["workPin"], writer=board["writerPin"], size=len(payload), count=len(parts), digest=digest)
+    if checkpoint:
+        fields["checkpoint"] = checkpoint[0]
     seal = key(dict(fields, type="pair_manifest", version=1))
     # A crash after the digest switch but before COMMIT withholds both cuts.
     # A reader must find the exact same witness again after closing SQLite.
@@ -115,6 +123,9 @@ def publish(db, cfg, permit, instance, payload):
     with db:
         db.execute("BEGIN IMMEDIATE")
         require(instance == database.instance(db))
+        if checkpoint:
+            from . import pairs_checkpoint
+            pairs_checkpoint.save(db, checkpoint)
         db.execute("DELETE FROM pair_fragment")
         db.executemany("INSERT INTO pair_fragment VALUES(?,?)", parts)
         _save(db, "pair_manifest", **fields)
