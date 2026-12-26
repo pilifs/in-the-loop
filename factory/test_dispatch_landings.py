@@ -42,7 +42,7 @@ class Conditions(unittest.TestCase):
         doc = dict(draft=key("draft"), chat=dict(until=200), expires=500,
                    sections=[dict(members=["Birch-W"], after=dict(landed=["a" * 40]))])
         snapshot = dict(head=1, answers=[])
-        actor = dict(client="codex", id="reader")
+        actor = itl.agent("codex", "reader")
         with patch.object(line, "missing", return_value=[]), patch.object(line, "sender", return_value=snapshot):
             def ticket(state):
                 ids, checks = line.gate(d, doc, seat, state in ("pending", "attempting"))
@@ -56,6 +56,12 @@ class Conditions(unittest.TestCase):
             desk.transition(ticket("accepted"), "read", actor)
             desk.transition(ticket("read"), "acknowledged", actor)
             self.assertEqual(d.work.apply.call_count, 2)
+            for write, before, result, state in zip(d.work.apply.call_args_list, ("accepted", "read"),
+                                                    ("read", "acknowledged"), ("read", "completed"), strict=True):
+                receipt, answer = write.args[-2:]
+                self.assertEqual(receipt["record"]["actor"], actor)
+                self.assertEqual(receipt["record"]["data"], dict(delivery=seat["delivery"], result=result))
+                self.assertEqual(answer, itl.answer(seat["delivery"], state, receipt["record"]["id"], states=[before]))
 
     def test_unknown_and_moving_tips_never_suffice(self):
         ids = ["a" * 40, "b" * 40]

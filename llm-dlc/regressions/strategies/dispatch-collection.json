@@ -1,0 +1,59 @@
+{
+  "id": "dispatch-collection",
+  "behavior": "What may a recipient or courier do after an offer or a permission change?",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_routes.py",
+    "factory/services/dispatch_line.py",
+    "factory/services/dispatch_permission.py"
+  ],
+  "blocker": "Journal receipts omit the clock and selected grant at a rejected read, stale caller observations and repeated transaction replies. These tests supply the missing inputs in process. Signing, client behavior and journal atomicity remain separate boundaries.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Pending and in-progress attempts stop at the chat deadline. Read and acknowledgment writes for an accepted conditional notice still use the recipient and delivery.",
+      "tests": [
+        "factory/test_dispatch_landings.py::Conditions.test_chat_expiry_only_stops_unsent_notices"
+      ],
+      "reason": "The clock is fixed at the exact boundary. Inspect the outgoing journal records and commands. This does not exercise the reader lookup.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An inbox consumer can recover an accepted notice after chat expiry and before message expiry. A duplicate produces no second queue call, read write or acknowledgment.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
+      ],
+      "reason": "Two readers share one command and a stale ready projection. Check the intended session, the late client response, the inbox and the recorded effects. A direct reread can still show the instructions.",
+      "alternative": "factory/test_dispatch_landings.py::Conditions.test_chat_expiry_only_stops_unsent_notices"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A closed permission leaves a pending command unattempted despite a stale ready projection.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_closed_permission_blocks_even_a_stale_ready_row"
+      ],
+      "reason": "Advance only the permission generation. Check the status, ticket and absence of both a client call and a journal write. This assumes the grant was originally valid.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An uncertain client result remains unknown. Recovery offers no second attempt.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_uncertain_queue_result_is_not_a_new_attempt"
+      ],
+      "reason": "An injected timeout distinguishes an ambiguous result from a client that never started. It cannot attest to real transport behavior.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A recorded attempt and a repeated journal result independently prevent a second client call.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_earlier_attempt_or_repeated_receipt_never_sends"
+      ],
+      "reason": "A repeated reply can only be seen by the caller. An event history omits whether this reply was a replay.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "esc-76cfecdd8f6140caa8d9ce276c9fd6d1",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Pairs delivery recovery",
+  "paths": [
+    "factory/services/dispatch_delivery.py"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-8 independent review",
+  "head": "c966bda8cd6c80b7f1daebb4da017b1c55bc98ff",
+  "firstFailure": "c966bda8cd6c80b7f1daebb4da017b1c55bc98ff",
+  "expected": "A recipient recovering an instruction can distinguish a prior acknowledgment from a new task.",
+  "symptom": "Reading a confirmed delivery by ID returned the same text as the first read, with no indication of the earlier acknowledgment.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-8-results.md#a-notice-after-acknowledgment",
+  "invariant": "A recipient recovering an instruction can distinguish a prior acknowledgment from a new task.",
+  "cause": "The reader keeps the approved text available after confirmation and uses the same display for both states.",
+  "miss": "missing scenario",
+  "whyMissed": "Leaving the inbox and writing one receipt do not tell a recipient what a second direct read will look like.",
+  "lesson": "Check what the recipient sees on a repeat, separately from the journal state.",
+  "guards": [],
+  "gap": "Product behavior is unchanged in this evidence round. The proposed display and its acceptance test need a separate decision.",
+  "owner": "Pairs dispatcher maintainer",
+  "next": "Agree how to display an earlier acknowledgment without hiding the frozen message needed for recovery.",
+  "settledBy": "A duplicate notice in a fresh context identifies the original acknowledgment, keeps the original instructions available and causes no second task."
+}

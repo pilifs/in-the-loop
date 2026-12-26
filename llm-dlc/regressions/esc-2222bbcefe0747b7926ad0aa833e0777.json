@@ -1,0 +1,28 @@
+{
+  "id": "esc-2222bbcefe0747b7926ad0aa833e0777",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Pairs delivery guidance",
+  "paths": [
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_wait.py"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-8 independent review",
+  "head": "c966bda8cd6c80b7f1daebb4da017b1c55bc98ff",
+  "firstFailure": "c966bda8cd6c80b7f1daebb4da017b1c55bc98ff",
+  "expected": "A sender can distinguish a temporary workspace move from a replacement requiring a new draft.",
+  "symptom": "The approval receipt and overview showed moving without saying whether the sender had to intervene.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-8-results.md#a-seat-in-transit",
+  "invariant": "A sender can distinguish a temporary workspace move from a replacement requiring a new draft.",
+  "cause": "The two views use the internal availability label without an explanation of the next automatic check.",
+  "miss": "missing scenario",
+  "whyMissed": "The original receipt checks covered a stale seat and closed permission before conditional delivery introduced the moving state.",
+  "lesson": "Exercise guidance for a temporary move alongside a replacement.",
+  "guards": [],
+  "gap": "Product behavior is unchanged in this evidence round. The proposed display and its acceptance test need a separate decision.",
+  "owner": "Pairs dispatcher maintainer",
+  "next": "Agree the guidance for a moving seat in the receipt and overview, including when to keep the wait running.",
+  "settledBy": "Both views explain that a move can clear on its own. In a disposable exercise the original owner finishes a move and receives one offer, while a replacement still requires a new draft."
+}

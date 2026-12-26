@@ -1,0 +1,39 @@
+{
+  "id": "esc-9e464d8ee2c94e9eaf676c994e0c2548",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs numbered dispatch",
+  "paths": [
+    "factory/services/dispatch_groups.py"
+  ],
+  "symbols": [
+    "factory/services/dispatch_groups.py::receipts"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-8 independent review",
+  "head": "c966bda8cd6c80b7f1daebb4da017b1c55bc98ff",
+  "firstFailure": "c966bda8cd6c80b7f1daebb4da017b1c55bc98ff",
+  "integrated": "c966bda8cd6c80b7f1daebb4da017b1c55bc98ff",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/pairs-dispatch-jet-8-results.md#repeating-an-approval",
+  "expected": "A repeated approval still reports a read or acknowledgment when the notice is no longer available.",
+  "symptom": "At the deadline the stored state was acknowledged, but the repeated approval displayed only message expired. A paused dispatch or changed seat also hid the acknowledgment.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-8-results.md#repeating-an-approval",
+  "invariant": "An approval reports what is confirmed, what still needs a relay or paste, and what to do with a failed seat.",
+  "cause": "The summary chooses availability first, so an unavailable seat loses its receipt in the display.",
+  "miss": "missing scenario",
+  "whyMissed": "The open-window examples exercise successful receipts and failed recipients separately.",
+  "lesson": "Hold the recorded acknowledgment fixed and vary availability, including across expiry.",
+  "guards": [],
+  "gap": "The product still omits the receipt. Repair and a passing regression test require a separate product change.",
+  "owner": "Pairs dispatcher maintainer",
+  "next": "Preserve the observed receipt in the summary alongside current availability. Keep a pending seat distinguishable.",
+  "settledBy": "A repeated approval after expiry, pause or reassignment still shows the prior acknowledgment. A waiting control never claims a read. Neither case sends a second notice.",
+  "improvement": {
+    "cause": "A single summary label hides either the delivery outcome or the current reason the seat is unavailable.",
+    "change": "Display the last receipt independently from availability and the next useful action.",
+    "example": "An expired message can have an acknowledgment for one seat and no offer for its partner.",
+    "limit": "An acknowledgment records receipt. It cannot prove the recipient completed the work."
+  }
+}
