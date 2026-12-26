@@ -1,0 +1,215 @@
+"""The operator approves frozen work, a fixed set of editor sessions and narrow scheduling rights."""
+from __future__ import annotations
+
+from pathlib import Path
+import re
+
+from engine.python import itl_work as itl
+from factory.base import pairing
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules import pair_dispatch as rules
+from factory.rules.pair_dispatch import canonical, decode, require
+from . import dispatch_permission as permission
+from .dispatch_files import read_file
+from .dispatch_pages import snapshot
+from .dispatch_terminal import quoted
+from .pair_dispatch import CONTROL, guards, roster, still_current
+
+GRANT = "dispatch/standing"
+COUNT = GRANT + "/list-counter"
+CURSOR = GRANT + "/cursor"
+NUMBER = r"L[1-9][0-9]{0,11}"
+FORMAT = "pairs.dispatch.standing/1"
+LIMITS = dict(messages=40, hours=24, idle=1800, misses=3, outstanding=1, starts=1)
+CLOSED = "standing permission closed, expired or replaced"
+
+
+class StandingKey(permission.ChatKey):
+    @property
+    def namespace(self):
+        return "itl-pairs-standing-v1"
+
+
+def list_key(number):
+    require(isinstance(number, str) and re.fullmatch(NUMBER, number), "use a list number such as L1")
+    return GRANT + "/list/" + number
+
+
+def catalog(d):
+    """Expand 'any' now. A new seat, a new owner or a new team never joins a signed list."""
+    seen, teams = set(), {}
+    for row in d.work.events(kind="PairAssigned", newest=True):
+        data = row["event"]["data"]
+        name = data["seat"]
+        if name in seen:
+            continue
+        seen.add(name)
+        if data["role"] in pairing.EDITORS:
+            teams.setdefault(data["team"], []).append(name)
+    return {team: sorted(names) for team, names in teams.items() if len(names) == 2}
+
+
+def pair(d, names):
+    entries, snap = roster(d.work, names)
+    seats = {}
+    for seat, _, actor in entries:
+        if d.programs:
+            d.programs.check(d, seat["name"], actor)
+        seats[seat["role"]] = {k: seat[k] for k in ("name", "client", "owner", "team")}
+    require(set(seats) == set(pairing.EDITORS) and seats["worker"]["team"] == seats["reviewer"]["team"],
+            "expected one worker and one reviewer on the same team")
+    return seats, snap
+
+
+def directory(d):
+    if d.verifier.rehearsal:
+        return d.vault.folder.parent.resolve()
+    from .dispatch_installation import home
+    return (home() / ".cache/in-the-loop/reports").resolve()
+
+
+def freeze(d, actor, path):
+    origin, who, snap = permission.origin(d)
+    require(actor == who, "only the enrolled actions session may freeze a list")
+    path = Path(path).absolute()
+    doc = decode(read_file(path))
+    require(isinstance(doc, dict) and set(doc) == {"entries"} and isinstance(doc["entries"], list)
+            and 1 <= len(doc["entries"]) <= 100, "expected 1 to 100 work entries")
+    choices, teams, entries = catalog(d), {}, {}
+    checks = guards(snap)
+    for row in doc["entries"]:
+        require(isinstance(row, dict) and set(row) == {"queue", "title", "pages", "pairs"},
+                "give queue, title, pages and pairs for each entry")
+        queue = row["queue"]
+        require(isinstance(queue, str) and re.fullmatch(r"Q[1-9][0-9]{0,11}", queue)
+                and queue not in entries, "use distinct queue numbers such as Q24")
+        title = rules.message(row["title"], 256)
+        require("\n" not in title, "give a single line title")
+        names = sorted(choices) if row["pairs"] == "any" else rules.names(row["pairs"])
+        require(names, "no eligible pairs")
+        for name in names:
+            require(name in choices, f"no eligible pair named {name}")
+            if name not in teams:
+                seats, state = pair(d, choices[name])
+                require(seats["worker"]["team"] == name, "team changed during selection")
+                teams[name] = seats
+                checks.extend(guards(state))
+        require(isinstance(row["pages"], list) and 1 <= len(row["pages"]) <= 32, "name the work pages")
+        pages = []
+        for spelling in row["pages"]:
+            rules.prose(spelling, 1024)
+            require("\n" not in spelling and spelling.endswith((".md", ".txt")), "name a Markdown or text page")
+            page = snapshot(d, spelling, path.parent, directory(d))
+            require(page["digest"], f"cannot freeze {spelling} · {page.get('reason')}")
+            rules.prose(page["path"], 2048)
+            pages.append(dict(path=page["path"], digest=page["digest"]))
+        entries[queue] = dict(title=title, pages=pages, pairs=names)
+    _, generation = d.work.value(COUNT)
+    number = f"L{generation+1}"
+    book = dict(number=number, scope=d.scope, origin=origin, teams=teams, entries=entries)
+    ref = d.vault.save(canonical(book))
+    d.work.apply(*checks, itl.put(COUNT, generation+1, generation), itl.put(list_key(number), ref, 0))
+    return number
+
+
+def frozen(d, number):
+    ref, generation = d.work.value(list_key(number))
+    require(ref and generation == 1, "no such immutable work list")
+    book = decode(d.vault.read(ref))
+    require(book["number"] == number and book["scope"] == d.scope, "wrong list or activation")
+    return book
+
+
+def intact(d, entry):
+    for page in entry["pages"]:
+        try:
+            path = Path(page["path"])
+            require(path.is_relative_to(directory(d)) and path.resolve() == path)
+            require(read_file(path) == d.vault.read(page["digest"]))
+        except (Problem, OSError, RuntimeError):
+            raise Problem("page changed or unavailable · " + page["path"]) from None
+
+
+def describe(d, book):
+    lines = [f"Standing work list {book['number']} · {len(book['entries'])} entries"]
+    for team, seats in sorted(book["teams"].items()):
+        for role in pairing.EDITORS:
+            seat = seats[role]
+            lines.append(f"{team} · {role} {seat['name']} · {seat['client']} · owner {seat['owner']}")
+    for number, entry in book["entries"].items():
+        lines.extend([f"{number} · " + ", ".join(entry["pairs"]), quoted(entry["title"])])
+        for page in entry["pages"]:
+            raw = d.vault.read(page["digest"])
+            text = raw.decode("utf8").replace("\r\n", "\n").expandtabs()
+            lines.extend([f"Frozen page · {page['path']} · SHA-256 {page['digest']}",
+                          quoted("".join(c if c.isprintable() or c == "\n" else ascii(c)[1:-1] for c in text))])
+    return lines
+
+
+def verify(d, ref):
+    value = decode(d.vault.read(ref))
+    grant = d.verifier.verify(d.vault.read(value["payload"]), d.vault.read(value["signature"]))
+    require(grant["format"] == FORMAT and grant["scope"] == d.scope and grant["authority"] == rules.SCOPE
+            and grant["limits"] == LIMITS and grant["origin"]["name"] == permission.advisor(d)
+            and 0 < grant["until"] - grant["start"] <= 72 * 3600, "not a standing permission")
+    book = frozen(d, grant["list"])
+    require(grant["book"] == key(book) and grant["origin"] == book["origin"], "work list changed")
+    return grant, book
+
+
+def active(d, ref, grant):
+    sender, who, snap = permission.origin(d)
+    still_current(sender, grant["origin"])
+    require(d.work.value(GRANT) == (ref, grant["generation"]) and
+            d.work.value(CONTROL) == (None, grant["control"]) and grant["start"] <= d.clock() < grant["until"], CLOSED)
+    return who, [*guards(snap), itl.check(name=GRANT, generation=grant["generation"])]
+
+
+def check_book(d, book):
+    sender, who, snap = permission.origin(d)
+    still_current(sender, book["origin"])
+    checks = guards(snap)
+    for names in book["teams"].values():
+        seats, state = pair(d, [names[role]["name"] for role in pairing.EDITORS])
+        require(seats == names, "recipient changed since the list was frozen")
+        checks.extend(guards(state))
+    for entry in book["entries"].values():
+        intact(d, entry)
+    return who, checks
+
+
+def opening(d, book, who, start, end):
+    return [*describe(d, book), f"Allow {book['origin']['name']} · Claude session {who['id']}",
+            f"From {permission.utc(start)} until {permission.utc(end)}",
+            "Start listed work once per entry, close a landed round or ask one seat about current work.",
+            "One unconfirmed message per seat · at most 40 messages in 24 hours.",
+            "Unknown delivery, changed recipient or 3 consecutive misses after 30 idle minutes stop automatic sending.",
+            "No watcher, landing, push, publication, permission or exception to a hold or review.",
+            "Replaces any standing permission and stops its waiting notices. Ordinary chat is separate.",
+            "Processes sharing the account can impersonate the advisor. Ctrl-C cancels."]
+
+
+def authorize(d, number, hours):
+    from . import dispatch_approval as terminal
+    terminal.foreground()
+    require(d.programs and type(hours) is int and 1 <= hours <= 72, "open standing work for 1 to 72 hours")
+    book = frozen(d, number)
+    who, _ = check_book(d, book)
+    previous, generation = d.work.value(GRANT)
+    control = d.work.value(CONTROL)[1]
+    start = int(d.clock())
+    end = start + hours * 3600
+    with permission.signer(d, GRANT, generation, "standing-", StandingKey) as (path, public):
+        grant = dict(format=FORMAT, authority=rules.SCOPE, scope=d.scope, origin=book["origin"],
+                     list=number, book=key(book), limits=LIMITS, start=start, until=end, control=control,
+                     generation=generation+1, public=public, signer=path.name)
+        terminal.display("\n".join(opening(d, book, who, start, end)))
+        ref = permission.signed(d, grant)
+        caller, checks = check_book(d, book)
+        require(caller == who and d.work.value(CONTROL) == (None, control) and start <= d.clock() < end, CLOSED)
+        last = next(d.work.events(kind="PairHandoff", newest=True, limit=1), {})
+        d.work.apply(*checks, itl.put(GRANT, ref, generation),
+                     itl.put(CURSOR, last.get("seq", 0), d.work.value(CURSOR)[1]))
+    permission.retire(d, previous, standing=True)
+    terminal.display(f"Standing {number} open until {permission.utc(end)}. Keep the landing wait running.")

@@ -403,3 +403,27 @@ of a section by its one-based position, for example
 `/usr/local/lib/itl-pairs/dispatch withdraw 12-3 --section 2`. A long approved batch ID
 also works. Earlier attempts are preserved. A replacement requires fresh approval.
 Waiting gives no permission to land anything.
+
+### Sign a standing work list
+
+The enrolled actions advisor can prepare a list with `dispatch list FILE`. Each queue
+number such as `Q24` appears once. Pages are local Markdown or text files under the
+reports folder, relative to the list file or absolute. Use team names for `pairs` or
+the string `"any"` for every eligible pair at the time the list is frozen.
+
+```json
+{"entries":[{"queue":"Q24","title":"Tests with fixed inputs","pages":["tests.md"],"pairs":["Birch"]}]}
+```
+
+The person checks the complete frozen list with `dispatch show L1` or
+`/dispatch-show L1` in the actions window. Only the person's own foreground terminal
+can run `/usr/local/lib/itl-pairs/dispatch open --standing L1`. Check every entry,
+the session and pairs, then enter the key password. The default is 24 hours.
+Use `--hours N` for 1 to 72. A new list needs a fresh signature. Signing ends the
+previous standing permission. It leaves ordinary chat approval independent.
+
+Type `dispatch-close` alone in the actions window or run `dispatch close` in the
+terminal to end both permissions. The chat line can only close. It works through
+the existing prompt submission hook. The global stop and replacement of the
+actions session also disable standing work. An ordinary `dispatch open` never
+authorizes scheduling.

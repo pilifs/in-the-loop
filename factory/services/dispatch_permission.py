@@ -1,11 +1,13 @@
 """A short-lived, seat-limited credential for one Claude actions session."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import subprocess
 import uuid
 
 from engine.python import itl_work as itl
+from factory.base import pairing
 from factory.base.refs import key
 from factory.rules import pair_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, identity, require
@@ -64,6 +66,30 @@ def seats(d, requested):
     return allowed
 
 
+@contextmanager
+def signer(d, name, generation, prefix, verifier):
+    path = d.vault.folder / (prefix + uuid.uuid4().hex)
+    try:
+        subprocess.run([KEYGEN, "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", str(path)],
+                       env={"LC_ALL": "C"}, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=5)
+        public = read_file(str(path) + ".pub", 2048).decode("ascii").strip()
+        verifier(public, True)
+        yield path, public
+    finally:
+        path.with_suffix(".pub").unlink(missing_ok=True)
+        if d.work.value(name)[1] == generation:
+            path.unlink(missing_ok=True)
+
+
+def signed(d, grant):
+    from . import dispatch_approval as terminal
+    raw = canonical(grant)
+    signature = terminal.sign(d, raw)
+    terminal.foreground()
+    d.verifier.verify(raw, signature)
+    return d.vault.save(canonical(dict(payload=d.vault.save(raw), signature=d.vault.save(signature))))
+
+
 def open_channel(d, hours, requested):
     from . import dispatch_approval as terminal
     terminal.foreground()
@@ -74,12 +100,7 @@ def open_channel(d, hours, requested):
     control = d.work.value(CONTROL)[1]
     start = int(d.clock())
     end = start + 3600 * hours
-    path = d.vault.folder / ("chat-" + uuid.uuid4().hex)
-    try:
-        subprocess.run([KEYGEN, "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", str(path)],
-                       env={"LC_ALL": "C"}, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=5)
-        public = read_file(str(path) + ".pub", 2048).decode("ascii").strip()
-        ChatKey(public, True)
+    with signer(d, PERMISSION, generation, "chat-", ChatKey) as (path, public):
         grant = dict(format="pairs.dispatch.permission/1", authority=rules.SCOPE, scope=d.scope,
                      origin=sender, seats=names, start=start, until=end, control=control,
                      generation=generation+1, public=public, signer=path.name)
@@ -93,18 +114,10 @@ def open_channel(d, hours, requested):
                          f"Until {utc(end)} · {hours} hours · only these seats\n" + ", ".join(names) +
                          "\nOrdinary messages only. No landing, push, publication, permission or further delegation."
                          "\nProcesses under the same account can imitate a prompt. Ctrl-C cancels.")
-        raw = canonical(grant)
-        signature = terminal.sign(d, raw)
-        terminal.foreground()
-        d.verifier.verify(raw, signature)
-        ref = d.vault.save(canonical(dict(payload=d.vault.save(raw), signature=d.vault.save(signature))))
+        ref = signed(d, grant)
         require(d.clock() < end, CLOSED)
         d.work.apply(*guards(snapshot), itl.put(PERMISSION, ref, generation))
         terminal.display("Chat open until " + utc(end))
-    finally:
-        path.with_suffix(".pub").unlink(missing_ok=True)
-        if d.work.value(PERMISSION)[1] == generation:
-            path.unlink(missing_ok=True)
     retire(d, previous)
 
 
@@ -117,22 +130,29 @@ def permission(d, ref):
     return grant
 
 
-def retire(d, ref):
+def retire(d, ref, *, standing=False):
     if ref:
         import contextlib
         from factory.base.problem import Problem
         with contextlib.suppress(Problem, OSError, ValueError, KeyError):
-            grant = permission(d, ref)
+            from .dispatch_list import verify as read_standing
+            grant = read_standing(d, ref)[0] if standing else permission(d, ref)
             (d.vault.folder / rules.label(grant["signer"])).unlink(missing_ok=True)
 
 
 def close_channel(d):
     from .dispatch_approval import foreground
     foreground()
-    ref, generation = d.work.value(PERMISSION)
-    if ref:
-        d.work.apply(itl.put(PERMISSION, None, generation))
-        retire(d, ref)
+    close_both(d)
+
+
+def close_both(d, checks=()):
+    from .dispatch_list import GRANT
+    chat, standing = pairing.values(d.work, PERMISSION, GRANT)
+    if chat["value"] or standing["value"]:
+        d.work.apply(*checks, *(itl.put(row["name"], None, row["generation"]) for row in (chat, standing)))
+        retire(d, chat["value"])
+        retire(d, standing["value"], standing=True)
 
 
 def current(d, ref, grant):

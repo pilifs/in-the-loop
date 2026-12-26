@@ -23,7 +23,8 @@ def main():
         for raw in sys.stdin.buffer:
             payload = raw.removesuffix(b"\n")
             doc = decode(payload)
-            require(doc["format"] in (FORMAT, "pairs.dispatch.permission/1") and payload == canonical(doc), "expected a rehearsal message")
+            require(doc["format"] in (FORMAT, "pairs.dispatch.permission/1", "pairs.dispatch.standing/1")
+                    and payload == canonical(doc), "expected a rehearsal message")
             result = subprocess.run([KEYGEN, "-Y", "sign", "-n", TRIAL, "-f", key], input=payload,
                                     capture_output=True, check=True, env={"LC_ALL": "C"})
             print(result.stdout.hex(), flush=True)

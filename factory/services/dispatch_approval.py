@@ -118,10 +118,16 @@ def operator(args):
             import argparse
             from .dispatch_permission import open_channel
             cli = argparse.ArgumentParser(prog="dispatch open", allow_abbrev=False)
-            cli.add_argument("--hours", type=int, default=72)
+            cli.add_argument("--hours", type=int, help="1 to 72, default 24 for standing work or 72 for chat")
+            cli.add_argument("--standing", metavar="LIST", help="sign a work list such as L1, separate from chat")
             cli.add_argument("--seats", nargs="+")
             selected = cli.parse_args(words)
-            open_channel(connect(), selected.hours, selected.seats)
+            if selected.standing is not None:
+                from .dispatch_list import authorize
+                require(selected.seats is None, "standing seats come from the list")
+                authorize(connect(), selected.standing, selected.hours if selected.hours is not None else 24)
+            else:
+                open_channel(connect(), selected.hours if selected.hours is not None else 72, selected.seats)
             return 0
         require(len(words) == (1 if action in ("approve", "cancel", "continue") else 0), "wrong number of arguments")
         desk = Deliveries(connect())
@@ -130,7 +136,7 @@ def operator(args):
         elif action == "close":
             from .dispatch_permission import close_channel
             close_channel(desk.d)
-            display("Chat permission closed.")
+            display("Chat and standing permissions closed.")
         elif action == "continue":
             remaining(desk, identity(words[0]))
         elif action == "cancel":
