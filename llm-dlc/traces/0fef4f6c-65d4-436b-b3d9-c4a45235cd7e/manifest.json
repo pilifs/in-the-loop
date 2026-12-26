@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T17:25:41.175Z",
-  "duration_seconds": 293335,
+  "ended": "2026-12-26T20:43:10.462Z",
+  "duration_seconds": 305184,
   "stats": {
-    "turns": 88,
-    "api_calls": 1623,
-    "tool_calls": 2189,
-    "tool_errors": 36,
-    "compactions": 16,
+    "turns": 90,
+    "api_calls": 1688,
+    "tool_calls": 2278,
+    "tool_errors": 39,
+    "compactions": 18,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3416,
-      "output_tokens": 2552312,
-      "cache_read_input_tokens": 513334129,
-      "cache_creation_input_tokens": 8744334
+      "input_tokens": 3552,
+      "output_tokens": 2656887,
+      "cache_read_input_tokens": 526654406,
+      "cache_creation_input_tokens": 9190291
     }
   },
   "tools": {
-    "Bash": 2143,
-    "TaskStop": 17,
+    "Bash": 2231,
+    "TaskStop": 18,
     "ToolSearch": 11,
     "Read": 4,
     "Skill": 4,
@@ -273,24 +273,52 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T17:25:41.175Z",
-      "turns": 4,
-      "api_calls": 111,
+      "ended": "2026-12-26T17:54:34.785Z",
+      "turns": 5,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 234,
-        "output_tokens": 186678,
-        "cache_read_input_tokens": 30370536,
-        "cache_creation_input_tokens": 439103
+        "input_tokens": 254,
+        "output_tokens": 190183,
+        "cache_read_input_tokens": 34107265,
+        "cache_creation_input_tokens": 448388
       },
-      "peak_context_tokens": 462237
+      "peak_context_tokens": 471522
+    },
+    {
+      "index": 17,
+      "started": "2026-12-26T18:49:32.634Z",
+      "ended": "2026-12-26T19:30:42.761Z",
+      "turns": 0,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 56,
+        "output_tokens": 52583,
+        "cache_read_input_tokens": 5015249,
+        "cache_creation_input_tokens": 245832
+      },
+      "peak_context_tokens": 267383
+    },
+    {
+      "index": 18,
+      "started": "2026-12-26T20:25:47.945Z",
+      "ended": "2026-12-26T20:43:10.462Z",
+      "turns": 1,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 48487,
+        "cache_read_input_tokens": 4568299,
+        "cache_creation_input_tokens": 190840
+      },
+      "peak_context_tokens": 212391
     }
   ],
   "log": {
-    "sha256": "6140f803950e9641419ce91c865a3841388d9b5e97a61cea9c9e11ae738b5f74",
-    "bytes": 19268289,
-    "lines": 17371,
+    "sha256": "b6820cd320525bdd2732fdb8dfe3dada99bb6fbdea30f433efdb3d6df2d94377",
+    "bytes": 20194179,
+    "lines": 18106,
     "gzip_bytes": null,
-    "cutId": "28bead515f03ca22bb9b725357117f68ba83122be4a105ca8c05e310f7e83556",
+    "cutId": "685e4973c01c5a6b7519dd49669cccffaad9ef1eaf0339ca9ee9390ddcfb27c5",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1679,6 +1707,14 @@
       "summary": "Say precisely which engine locks try again, and what settled the record",
       "body": "Commands that write together take the lock in a loop of their own, not through directory_lock. The record keeps its original condition and names the 1,000 runs that met it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6140f803950e9641419ce91c865a3841388d9b5e97a61cea9c9e11ae738b5f74"
+    },
+    {
+      "change_id": "tloywlsynlmvqlqwxyxzpmxnnsumkwor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask Java 21 questions under Java 21 in five checker tests",
+      "body": "Five tests in lib/tests/claims.rs left out all or part of their questions unless the default Java was Temurin 21.0.13+9, and passed. They now start themselves once more under that image, as the test in dependencies.rs does, through one shared helper. Without the image, or with a Java 21 that has no working javac, they fail or say on the terminal what was skipped. A new control with stand-ins for every Java holds that, for a made-up question.\n\nUnder Java 21 the checker refuses claims.ClassTableChecks#lookups, which the test had expected as proved since 23 November. By the user's decision the test expects exactly that refusal for now, and esc-7e8672444dff4391b6a8ec2060fc3ec5 records the fault. The checker isn't changed.\n\nEach of the five tests failed under Java 21 for a fault planted in a scratch copy of the checker. The quick run f9d090d37a174602881b86888d155451 passed 1,240 tests. Slow tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b6820cd320525bdd2732fdb8dfe3dada99bb6fbdea30f433efdb3d6df2d94377"
     }
   ],
   "logs": {
@@ -3047,6 +3083,15 @@
       "lines": 17371,
       "gzip_bytes": null,
       "cutId": "28bead515f03ca22bb9b725357117f68ba83122be4a105ca8c05e310f7e83556",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "b6820cd320525bdd2732fdb8dfe3dada99bb6fbdea30f433efdb3d6df2d94377": {
+      "url": null,
+      "bytes": 20194179,
+      "lines": 18106,
+      "gzip_bytes": null,
+      "cutId": "685e4973c01c5a6b7519dd49669cccffaad9ef1eaf0339ca9ee9390ddcfb27c5",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

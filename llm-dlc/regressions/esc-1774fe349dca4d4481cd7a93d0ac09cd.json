@@ -5,7 +5,9 @@
   "stage": "review",
   "component": "checker tests",
   "paths": [
-    "lib/tests/dependencies.rs"
+    "lib/tests/dependencies.rs",
+    "lib/tests/claims.rs",
+    "lib/tests/temurin_21/mod.rs"
   ],
   "originalRun": "unknown",
   "detectingRun": "merge-q35, the evidence review of part J",
@@ -21,7 +23,8 @@
   "lesson": "A test that needs one tool runs under that tool or fails, and says so where it is skipped.",
   "strategy": "two-version-isolation",
   "related": [
-    "esc-061fb25bf3c045bf973b3fb7bae716d4"
+    "esc-061fb25bf3c045bf973b3fb7bae716d4",
+    "esc-7e8672444dff4391b6a8ec2060fc3ec5"
   ],
   "guards": [
     {
@@ -33,17 +36,27 @@
         "kind": "reconstruction",
         "evidence": "llm-dlc/loops/escape-j-results.md#a-guard-that-did-not-run"
       }
+    },
+    {
+      "selector": "lib/tests/claims.rs::a_question_for_java_21_never_goes_unasked_without_a_word",
+      "strategy": "tool",
+      "claim": "A question asked through temurin_21::here is asked under Temurin 21.0.13+9, or the test fails, or it says on the terminal that the question was skipped. That also holds for a Java 21 without a working javac.",
+      "control": "Each of seven faults in the test code makes it fail, among them the early return and a skip that is not said.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/java-21-tests-lab-12-results.md#each-test-under-a-planted-fault"
+      }
     }
   ],
-  "gap": "lib/tests/claims.rs::class_lookup_folds_and_local_resource_order_match_the_launch returns in the same way before it asks the checker, and four more tests there leave out a part on another Java. They are outside this round.",
+  "gap": "legacy_text.rs still leaves out three questions unless the default is Java 21.0.13, and four unless it is Java 8u512, so nothing asks them on this machine. cold_factory_lookup.rs returns without a word where Java 21 is missing, and the time stamp tests in arithmetic.rs then use the default Java.",
   "owner": "Checker test maintainers",
-  "next": "Give that test the same second run or a skip that is said, and decide on the four parts.",
-  "settledBy": "A quick run under a default Java 25 in which that test asks the checker, shown by a deliberate fault that it notices.",
+  "next": "Let these three files ask through temurin_21::here, and find a way for the questions of Java 8u512.",
+  "settledBy": "A quick run under a default Java 25 in which legacy_text.rs asks its questions for Java 21, shown by a planted fault that it notices, and a said skip or a failure in all three files where the image is missing.",
   "differential": {
     "kind": "reconstruction",
-    "failure": "At 665fa90888f3 the test passed under Java 25 without a call of the checker, and failed by hand once Java 21 was only first on the path.",
-    "fixed": "The test of this round takes 6.7 s under Java 25 and fails there with one class path for both versions.",
-    "evidence": "llm-dlc/loops/escape-j-results.md#a-guard-that-did-not-run"
+    "failure": "At 665fa90888f3 the test in dependencies.rs passed under Java 25 without a call of the checker. At 35a039f0d151 class_lookup_folds_and_local_resource_order_match_the_launch still did, and four more tests in claims.rs left a part out.",
+    "fixed": "Under a default Java 25 each of the five tests in claims.rs fails for a fault planted in the checker, in the process under Java 21.",
+    "evidence": "llm-dlc/loops/java-21-tests-lab-12-results.md#each-test-under-a-planted-fault"
   },
   "fix": "82d6d3222018b2c2bd3f30b7966ff8205b3efc4d"
 }
