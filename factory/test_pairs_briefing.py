@@ -17,7 +17,7 @@ from factory.operational.test_pairs_wire import check_bundle
 from factory.services import pairs_provider
 
 BUNDLE = ROOT / "factory/contracts/pairs_briefing_v1"
-PIN = "c2a46ead2308953b7cc72c463ebba297db5b69ba79b4e2ee2c1c9b5e9dd8bc71"
+PIN = "b9ac7235d0ecc2026546261adefd66017265c944be04c58284b05aaf0726c1a7"
 
 
 @cache
@@ -164,7 +164,8 @@ class Briefing(unittest.TestCase):
         ref = checker()
         doc = sample("01-briefing")
         for text, fits in (("Fixing the paste step.", True), ("Decide on group 16 and send your priorities.", True),
-                           ("Rounds 2-3 are done.", True), ("Choose 16-all.", False), ("Choose 16-1,2 now.", False),
+                           ("Rounds 2 to 3 are done.", True), ("Rounds 2-3 are done.", False),
+                           ("Choose 16-2.", False), ("Choose 16-all.", False), ("Choose 16-1,2 now.", False),
                            ("Then dispatch-approve it.", False)):
             doc["items"][2]["body"] = text
             with self.subTest(text):

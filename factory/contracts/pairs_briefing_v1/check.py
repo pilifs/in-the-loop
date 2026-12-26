@@ -65,7 +65,7 @@ def strings(value):
 
 def copyable(text):
     """What a person types to approve a group of messages must not be there to copy."""
-    return re.search(r"\b\d+-(?:all\b|\d+,\d)|\bdispatch-(?:approve|show|close)\b", text, re.I)
+    return re.search(r"\b\d+-(?:all|\d+)\b|\bdispatch-(?:approve|show|close)\b", text, re.I)
 
 
 def prose(row, keys):
@@ -426,7 +426,7 @@ def boundaries(values):
     replacement["subjects"][0]["earlier"] = None
     follows(view, replacement)
     spoken = copy.deepcopy(view)
-    for text in ("At 19:39 it had 1.6 of 2 pages.", "Rounds 2-3 repair the paste step. Decide on group 16."):
+    for text in ("At 19:39 it had 1.6 of 2 pages.", "Rounds 2 to 3 repair the paste step. Decide on group 16."):
         spoken["items"][2]["body"] = text
         validate("briefing", encode(spoken))
 

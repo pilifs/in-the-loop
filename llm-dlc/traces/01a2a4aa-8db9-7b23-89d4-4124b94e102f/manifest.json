@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T20:56:42.137Z",
-  "duration_seconds": 259546,
+  "ended": "2026-12-26T21:01:45.205Z",
+  "duration_seconds": 259849,
   "stats": {
     "turns": 50,
-    "api_calls": 3352,
-    "tool_calls": 5833,
+    "api_calls": 3373,
+    "tool_calls": 5878,
     "tool_errors": 83,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 5053163,
-      "output_tokens": 1057290,
-      "cache_read_input_tokens": 876692404,
+      "input_tokens": 5071357,
+      "output_tokens": 1063691,
+      "cache_read_input_tokens": 882788029,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2904,
-    "Bash": 2509,
-    "apply_patch": 204,
+    "exec": 2925,
+    "Bash": 2531,
+    "apply_patch": 206,
     "followup_task": 89,
     "send_message": 71,
     "spawn_agent": 34,
@@ -61,6 +61,7 @@
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/CASES.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/check.py",
+    "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/vectors.json",
     "~/code/in-the-loop-factory-views/factory/older/sync.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
     "~/code/in-the-loop-factory-views/factory/operational/attempt_history.py",
@@ -112,6 +113,7 @@
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_pairs_briefing.py",
     "~/code/in-the-loop-factory-views/factory/test_pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
@@ -119,6 +121,7 @@
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-8-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
@@ -130,6 +133,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-891ae29607bc471dbc0f4b6f18b43c20.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
@@ -317,24 +321,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T20:56:42.137Z",
+      "ended": "2026-12-26T21:01:45.205Z",
       "turns": 3,
-      "api_calls": 270,
+      "api_calls": 291,
       "usage": {
-        "input_tokens": 298115,
-        "output_tokens": 85445,
-        "cache_read_input_tokens": 41405150,
+        "input_tokens": 316309,
+        "output_tokens": 91846,
+        "cache_read_input_tokens": 47500775,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 281739
+      "peak_context_tokens": 299791
     }
   ],
   "log": {
-    "sha256": "a9b7c30e88ea6a69b897baa5970d1d43fed1d93dd34d7b894831b0b49d0caa29",
-    "bytes": 33564311,
-    "lines": 26727,
+    "sha256": "997d02ca37ef4f42a78d832f6e24d990ea38c25d6bf6171526f941e451cd3a8d",
+    "bytes": 33716542,
+    "lines": 26893,
     "gzip_bytes": null,
-    "cutId": "46d7b7dd79209b6432caf299f5a6fed37dd1fbfa97a3b277df08a79621ba9e93",
+    "cutId": "8e75ccb5382abe83a406afac89dbe789a6845d491f2bffbd9779b944847a18c2",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1059,6 +1063,14 @@
       "summary": "Guard missing evidence and retired owners in the briefing contract",
       "body": "Take the reviewer’s gap and clock corrections and record four independent failures against the original examples. A change of seat binding prevents reuse of an earlier summary even without an assignment warning. Keep all text ineligible if disclosure cannot be established and account for passive polling in the proposed session limits.\n\nThe offline checker passed, as did 36 quick targets and 215 saved cases. The four new guards discriminated between the initial handoff and the reviewer’s revision.",
       "log_sha256": "a9b7c30e88ea6a69b897baa5970d1d43fed1d93dd34d7b894831b0b49d0caa29"
+    },
+    {
+      "change_id": "voypkxqmlvwnlrotpkktzotrsurnoxmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject single-message approval forms in briefing display text",
+      "body": "The public Pairs guide includes a single message number as well as a list or the whole group. An ambiguous hyphenated range therefore has to be written out in words. Keep ordinary descriptions of work and independently check every presentation field.\n\nThe extended test failed on the preceding checker. The updated bundle passed its offline corpus, 36 quick targets and 215 replays.",
+      "log_sha256": "997d02ca37ef4f42a78d832f6e24d990ea38c25d6bf6171526f941e451cd3a8d"
     }
   ],
   "logs": {
@@ -1743,6 +1755,15 @@
       "lines": 26727,
       "gzip_bytes": null,
       "cutId": "46d7b7dd79209b6432caf299f5a6fed37dd1fbfa97a3b277df08a79621ba9e93",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "997d02ca37ef4f42a78d832f6e24d990ea38c25d6bf6171526f941e451cd3a8d": {
+      "url": null,
+      "bytes": 33716542,
+      "lines": 26893,
+      "gzip_bytes": null,
+      "cutId": "8e75ccb5382abe83a406afac89dbe789a6845d491f2bffbd9779b944847a18c2",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

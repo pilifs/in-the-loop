@@ -49,7 +49,12 @@ Guard is `factory/test_pairs_briefing.py::Briefing.test_a_gap_in_one_place_never
 
 [esc-cc055e06c92d58c3a996f1ec6f43f165](../regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json)
 
-Eight forbidden words refused ordinary sentences such as “Fixing the paste step.” and let the selection 16-all pass, which a person types to approve a group of messages. Ordinary sentences are accepted. A group selection and the dispatcher's prompt commands are refused in every displayed text. Rounds 2-3 and group 16 stay ordinary text.
-The first handoff and `025a6b020bbaa55d3f2c959c05bc1d1166add961` gave the wrong verdicts. `594b305598add8784e8aa90e1880f0625203c6b2` gives the right ones.
+The first handoff and `025a6b020bbaa55d3f2c959c05bc1d1166add961` refused ordinary sentences
+such as “Fixing the paste step.” and accepted the form used for a whole group.
+`594b305598add8784e8aa90e1880f0625203c6b2` corrected both and rejected lists of messages.
+The [public guide](../../factory/pairs.md) also describes selecting a single message.
+The expanded guard still failed on `a2f2dd54f33c9d55a0a2e2af390d5f2d6d1348c3` for that
+case. The final grammar rejects that form wherever text can appear. A range written as
+“Rounds 2 to 3” and a reference to group 16 remain ordinary text.
 
 Guard is `factory/test_pairs_briefing.py::Briefing.test_only_a_copyable_approval_is_refused_and_not_an_ordinary_word`.

@@ -255,14 +255,17 @@ digits, spaces and `. , : ' ? ! ( ) -`. A colon stands only between digits, as i
 of day. A full stop ends a word or stands once between digits. The same rules hold for
 `earlier`. No surrounding spaces, control characters, double hyphen, embedded dotted
 address or 32 consecutive hex digits. A text also never holds what a person types to
-approve a group of messages, a selection such as `16-all` or `16-1,2` and the words
-`dispatch-approve`, `dispatch-show` and `dispatch-close`. Render only as text. This
+approve a group of messages. Reject a whole number joined by a hyphen to another
+whole number or the word all, including the first selection of a comma-separated
+list. This also excludes ambiguous ranges. Write “2 to 3” instead. Reject the
+words `dispatch-approve`, `dispatch-show` and `dispatch-close`. These checks are
+case-insensitive and apply to names as well. Render only as text. This
 deliberately narrow grammar cannot establish authorship or detect an instruction or a
 false claim of approval. The producer must independently approve the author, audience,
 wording, eligibility and expiry, withhold private evidence and remove withdrawn prose
-before disclosure. A new text that breaks these rules ends its target as `failed`, and
-the row stays as it was. If only a sentence is unsuitable for display, suppress its
-row's claim and mark any affected rows uncertain. If permission or the safety of that
+before disclosure. Invalid new text ends its target as `failed` without advancing
+the previous review. Apply any newer warnings regardless. If existing text becomes
+ineligible, suppress its claim and mark any affected rows uncertain. If permission or the safety of that
 separation is unclear, withhold the whole briefing. Reject a malformed response in full.
 Never turn text into links, instructions to a model or actionable controls.
 
