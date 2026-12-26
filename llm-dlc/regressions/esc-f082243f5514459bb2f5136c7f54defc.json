@@ -26,7 +26,7 @@
     {
       "selector": "engine/cli/src/main.rs::report::a_report_detaches_an_already_unlocked_reader_before_rendering",
       "strategy": "unit",
-      "claim": "The writer gets the lock while the detached reader is still open, also beside tests that start processes.",
+      "claim": "The writer gets the lock while the reader is still open and before it is detached, also beside tests that start processes.",
       "control": "With a planted fault in the store, a reader that keeps its lock, the test fails.",
       "demonstration": {
         "kind": "historical",
@@ -67,5 +67,7 @@
       "evidence": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#what-happened"
     }
   ],
-  "fix": "93977cf41bd3996b376a7a274aef807de0ff193a"
+  "fix": "93977cf41bd3996b376a7a274aef807de0ff193a",
+  "settledBy": "The cause is shown in a small case, and the test passes 1,000 times beside the tests that start processes.",
+  "confirmedBy": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#the-test-under-load"
 }

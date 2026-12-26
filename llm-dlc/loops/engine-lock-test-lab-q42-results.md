@@ -29,8 +29,9 @@ started on purpose while `Store::offline` was opening a made-up journal: refused
 
 ## Why the program isn't affected
 
-Every reader and writer of a history takes this lock through `directory_lock` in [the store](../../engine/local/src/lib.rs). It tries again for at least
-2 seconds, and 30 where nothing can be recorded later. This was read in the code, not measured. The other tests that try only once are in the store's own test
+`Store::offline` and `Store::writer` take this lock through `directory_lock` in [the store](../../engine/local/src/lib.rs). It tries again for at least
+2 seconds, and 30 where nothing can be recorded later. Commands that write together ([waiting.rs](../../engine/local/src/waiting.rs)) take it
+in a loop of their own that also tries again. This was read in the code, not measured. The other tests that try only once are in the store's own test
 program, which starts no processes.
 
 ## The test under load
