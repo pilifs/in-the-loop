@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T19:26:13.608Z",
-  "duration_seconds": 300628,
+  "ended": "2026-12-26T19:28:48.285Z",
+  "duration_seconds": 300783,
   "stats": {
     "turns": 82,
-    "api_calls": 1662,
-    "tool_calls": 2279,
+    "api_calls": 1665,
+    "tool_calls": 2282,
     "tool_errors": 26,
     "compactions": 18,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3510,
-      "output_tokens": 2978548,
-      "cache_read_input_tokens": 540737280,
-      "cache_creation_input_tokens": 9490651
+      "input_tokens": 3516,
+      "output_tokens": 2988575,
+      "cache_read_input_tokens": 541739901,
+      "cache_creation_input_tokens": 9506708
     }
   },
   "tools": {
-    "Bash": 2203,
+    "Bash": 2206,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -311,24 +311,24 @@
     {
       "index": 18,
       "started": "2026-12-26T17:04:28.534Z",
-      "ended": "2026-12-26T19:26:13.608Z",
+      "ended": "2026-12-26T19:28:48.285Z",
       "turns": 1,
-      "api_calls": 64,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 134,
-        "output_tokens": 105060,
-        "cache_read_input_tokens": 14624836,
-        "cache_creation_input_tokens": 307722
+        "input_tokens": 140,
+        "output_tokens": 115087,
+        "cache_read_input_tokens": 15627457,
+        "cache_creation_input_tokens": 323779
       },
-      "peak_context_tokens": 329273
+      "peak_context_tokens": 345330
     }
   ],
   "log": {
-    "sha256": "7a5a739d71f2a8d6de55873eea7f279e67c20c1a1b636308ee225196f7865762",
-    "bytes": 22071596,
-    "lines": 18079,
+    "sha256": "9919fc423de02839197135cd21a47d7b585f3d4caec8eb3b0966992d3a462130",
+    "bytes": 22117189,
+    "lines": 18106,
     "gzip_bytes": null,
-    "cutId": "4cc639a1e860917a35cf006cc4ea6e4c8031dab1c193a9e92fd5f0f69d72153f",
+    "cutId": "cd058f1829b4baa9630db9cfbc982dc2cba35fb40125f8cbf1e2b7a348042fee",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2004,6 +2004,14 @@
       "summary": "Name the fix of the false stop in its record",
       "body": "The record of the escaped defect names the commit that repairs it. Nothing else changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7a5a739d71f2a8d6de55873eea7f279e67c20c1a1b636308ee225196f7865762"
+    },
+    {
+      "change_id": "zovusqylkuzxpsyktzmrosorkzpysoym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only jj's own entries pass, and name what was seen and reproduced",
+      "body": "in-r's review showed that the repair also passed over a result index that somebody had staged and then deleted. Git's index still has its contents, so it stops the collect again. Only the entries that jj makes for new files are left out.\n\nA removal that was cut off after the index was gone couldn't be finished for the same reason. That is reproduced now and has a test. The page and the record separate what the watcher saw at 18:12 UTC from what we reproduced.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9919fc423de02839197135cd21a47d7b585f3d4caec8eb3b0966992d3a462130"
     }
   ],
   "logs": {
@@ -3408,6 +3416,15 @@
       "lines": 18079,
       "gzip_bytes": null,
       "cutId": "4cc639a1e860917a35cf006cc4ea6e4c8031dab1c193a9e92fd5f0f69d72153f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "9919fc423de02839197135cd21a47d7b585f3d4caec8eb3b0966992d3a462130": {
+      "url": null,
+      "bytes": 22117189,
+      "lines": 18106,
+      "gzip_bytes": null,
+      "cutId": "cd058f1829b4baa9630db9cfbc982dc2cba35fb40125f8cbf1e2b7a348042fee",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

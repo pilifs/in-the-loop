@@ -1023,6 +1023,14 @@ class RealReceipts(unittest.TestCase):
     def test_a_collect_for_another_job_goes_on_after_its_own_removal(self):
         self.goes_on(THIRD)
 
+    # guards: esc-579593cf8e7348df8099282fbe35e5c5
+    def test_a_removal_that_was_cut_off_is_finished_though_git_still_lists_the_files(self):
+        self.seen = self.results()
+        with mock.patch.object(held_back.shutil, "rmtree", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.collect("--take-out")
+        self.assertLess(self.results(), self.seen, "the indexes are gone, and the receipt isn't")
+        self.comes_out()
+
 
 @cost("tool")
 class WhatNoCommitHas(unittest.TestCase):
@@ -1064,6 +1072,10 @@ class WhatNoCommitHas(unittest.TestCase):
             refused()
             left.unlink()
         pipeline.keeper_scope(root, set())
+        write(left, "somebody staged it")
+        pipeline.git("add", "-A")
+        left.unlink()
+        refused()    # Git's index still has its contents
 
 
 @cost("tool")
