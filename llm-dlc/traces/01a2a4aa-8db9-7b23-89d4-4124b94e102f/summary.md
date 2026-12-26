@@ -562,6 +562,26 @@ change `oklnzpykloml` · [log `8946f867004b`](https://terminalvalue.net/raw-trac
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.
 
+### Continue long pairs history reads across bounded attempts
+
+change `nmwnqruoqxkq` · [log `7e486e6d52b7`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/7e486e6d52b756b46d7fe05554adc3386b54f534603f6374826bb6510c9f1179.jsonl.gz)
+
+Stop paging early enough to validate a prefix covered by every event kind. Seal the saved facts under a retired witness and publish no fragments. Resume only at the same journal head and with the same code and tool. The final observation rechecks current evidence before issuing a version. Expose a progress header on the guarded HTTP 503 and a CLI indication with no schema or command change. Quick checks passed 229 targets and 213 replays. The existing restart guard was outside the time filter.
+
+### Verify recovery through kills and damage at ten times the history
+
+change `ustszpvrypvz` · [log `a6d30588bf61`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/a6d30588bf6189c1e1df6783cbba6d97bf038f44d434e18ca476bbbc491022fb.jsonl.gz)
+
+Record the failure on a 102,510-event installation and the guarded first board after three saved positions. Check that a completed prefix still survives an unrelated code change, unlike an unfinished read. The combined series passed 227 quick test targets, 213 saved cases, guide links and inventory checks.
+
+### Restart unfinished pairs reads on changes between attempts
+
+change `vttlpxsnwovs` · [log `ca4f331fdb8b`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/ca4f331fdb8b10b18a476f96fef2f57e20c5664e704be9059bb7ac43928add78.jsonl.gz)
+
+Keep checked events through journal movement inside a bounded reading. Seal its final journal head and sequence separately from the last event safe to page from. Check that position before decoding an unfinished checkpoint on the next attempt. Completed checkpoints still follow new events as before.
+
+The restart test caught reuse after a new event on the preceding revision. With the check restored, a synthetic 102,510-event history and reports every five seconds produced a complete board at 102,512 in 14.02 seconds, with no partial publication. The quick series passed 227 targets and 213 saved cases. Record an existing temporary-file cleanup issue separately.
+
 ### Correct the months measurement folder (verification pending)
 
 change `qwllzkulrvrm` · [log `e14677e7383b`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/e14677e7383b1ad88e370fa552d5061684566f01131bfc41459d2af3f99c21ad.jsonl.gz)

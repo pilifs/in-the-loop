@@ -808,6 +808,18 @@ change `oklnzpykloml` · [log `8fbabd53bab1`](https://terminalvalue.net/raw-trac
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.
 
+### Keep what a long pairs reading covered while the journal grows
+
+change `rovppkvszozx` · [log `760767f847a6`](https://terminalvalue.net/raw-traces/1167654a-07b1-4880-bd64-40bfa24aea1f/760767f847a6adf88f2ef25cbc123c0d7271b56ba60a081b00dbd41c781624bf.jsonl.gz)
+
+The first version tied an unfinished reading to the exact journal head. Every new event moves the head, so with one invented report every 20 seconds a reading of 105,633 events started over again and again. With one every 5 seconds it stayed at 750 saved events, because a repeated look inside an attempt read everything again and the first page replaced the part just saved.
+
+An unfinished part now ends at the last event before which nothing is missing. It has no head, so no board can be made from it, and it goes on like a finished saved position: same journal files, same selecting code, last event still there, no pair event inside the covered range. A repeated look inside an attempt reads only what came later. At most one page of new events is always finished instead of saved in part, so a busy machine doesn't hide a board for a short suffix.
+
+With the normal follower the first board now comes after 21 to 27 seconds at 105,600 invented events, also with a report every second, and equals a reading from zero. 18 kinds of damage or change between two attempts, 14 sudden kills and two restored journals gave no early or wrong board. Quick series 5800c069849b4b1a903b3a9747b88f00 passed 227 of 227 targets and 213 replays. No slow tests.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Release the corrected months job
 
 change `mlvoxmmwkkyw` · [log `e4b5b7d5a77f`](https://terminalvalue.net/raw-traces/1167654a-07b1-4880-bd64-40bfa24aea1f/e4b5b7d5a77fef6e2b3a40d7da69e0d404e7769946e8af4ec76850fc05441d1d.jsonl.gz)
