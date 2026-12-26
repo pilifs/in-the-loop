@@ -1,10 +1,18 @@
 """The only successful responses allowed by the pinned, synthetic pairs exchange."""
 from copy import deepcopy
+from functools import cache
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
+import runpy
+import shutil
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
+
+from jsonschema import ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT
@@ -12,6 +20,57 @@ from factory.operational import pairs_wire as wire
 
 
 CONTRACT = ROOT / "factory/contracts/pairs_board_v2"
+
+
+# The SHA256SUMS digest at reviewed revision 0948b716276f9ee8b0726e6a333c5346e9c7d2b3.
+# Independent of both the release pin and the provider. Never refresh it from the candidate.
+APPROVED = "a27aba7275fe8183cd031159e1414c2f829cd587b0c9d2fc3df6ad3cd9477690"
+
+
+def check_bundle(folder=CONTRACT):
+    pin = folder.with_suffix(".sha256")
+    manifest = folder / "SHA256SUMS"
+    if any(path.is_symlink() for path in (folder, pin, manifest)) or not pin.is_file() or not manifest.is_file():
+        raise ValueError("missing Pairs v2 release")
+    raw = manifest.read_bytes()
+    if (pin.read_bytes() != f"{APPROVED}  factory/contracts/pairs_board_v2/SHA256SUMS\n".encode()
+            or wire.CONTRACT != APPROVED or sha256(raw).hexdigest() != APPROVED):
+        raise ValueError("unapproved Pairs v2 release")
+    entries = {name: digest for digest, name in
+               (line.split("  ") for line in raw.decode("ascii").splitlines())}
+    expected = {*entries, "examples", "SHA256SUMS"}
+    for path in folder.rglob("*"):
+        name = path.relative_to(folder).as_posix()
+        # Import checks may leave Python's local bytecode beside the frozen source.
+        if path.is_symlink():
+            raise ValueError(name)
+        if (name == "__pycache__" and path.is_dir()) or (
+                re.fullmatch(r"__pycache__/check[.][\w.-]+[.]pyc", name) and path.is_file()):
+            continue
+        if name not in expected or not (path.is_dir() if name == "examples" else path.is_file()):
+            raise ValueError(name)
+        expected.remove(name)
+        if name in entries and sha256(path.read_bytes()).hexdigest() != entries[name]:
+            raise ValueError(name)
+    if expected:
+        raise ValueError(sorted(expected))
+
+
+@cache
+def reference():
+    check_bundle()
+    return runpy.run_path(str(CONTRACT / "check.py"))
+
+
+def response(raw):
+    """A v2 consumer checks HTTP independently of the producer and the JSON Schema."""
+    head, _, body = raw.partition(b"\r\n\r\n")
+    board = reference()["validate"](body)
+    status = {"withheld": "403 Forbidden", "unavailable": "503 Service Unavailable"}.get(board["state"], "200 OK")
+    if head != (f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {len(body)}"
+                "\r\nCache-Control: no-store\r\nConnection: close").encode():
+        raise ValueError("response disagrees with v2")
+    return board
 
 
 def example(name):
@@ -42,11 +101,40 @@ class PairsWire(unittest.TestCase):
                 self.assertRaises(ValueError, wire.decode, json.dumps(board).encode())
 
     def test_pin_covers_schema_checker_readme_and_every_example(self):
-        manifest = (CONTRACT / "SHA256SUMS").read_bytes()
-        self.assertEqual(sha256(manifest).hexdigest(), wire.CONTRACT)
-        for line in manifest.decode("ascii").splitlines():
-            digest, name = line.split("  ")
-            self.assertEqual(sha256((CONTRACT / name).read_bytes()).hexdigest(), digest)
+        self.assertEqual((wire.SCHEMA, wire.POLICY, wire.MAX_BYTES), ("pairs.board/2", "pairs-desk/2", 262_144))
+        check_bundle()
+
+    def test_a_candidate_cannot_approve_its_own_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / CONTRACT.name
+            shutil.copytree(CONTRACT, folder, ignore=shutil.ignore_patterns("__pycache__"))
+            pin = folder.with_suffix(".sha256")
+            shutil.copyfile(CONTRACT.with_suffix(".sha256"), pin)
+            check_bundle(folder)
+            extra = folder / "examples/new.json"
+            extra.write_bytes(b"{}")
+            self.assertRaises(ValueError, check_bundle, folder)
+            extra.unlink()
+            for name in ("board.schema.json", "check.py"):
+                path = folder / name
+                path.write_bytes(path.read_bytes() + b" ")
+            manifest = folder / "SHA256SUMS"
+            names = [line.split("  ")[1] for line in manifest.read_text().splitlines()]
+            manifest.write_text("".join(f"{sha256((folder / name).read_bytes()).hexdigest()}  {name}\n" for name in names))
+            proposed = sha256(manifest.read_bytes()).hexdigest()
+            pin.write_text(pin.read_text().replace(APPROVED, proposed))
+            with patch.object(wire, "CONTRACT", proposed):
+                self.assertRaisesRegex(ValueError, "unapproved", check_bundle, folder)
+
+    def test_reference_examples_and_incompatible_responses(self):
+        checker = reference()
+        checker["self_test"]()
+        self.assertRaises(ValidationError, checker["validate"], json.dumps(dict(example("06-empty"), extra=1)).encode())
+        for state, wrong in (("withheld", "503 Service Unavailable"), ("unavailable", "403 Forbidden")):
+            body = json.dumps(example("07-" + state)).encode()
+            head = (f"HTTP/1.1 {wrong}\r\nContent-Type: application/json\r\nContent-Length: {len(body)}"
+                    "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n").encode()
+            self.assertRaisesRegex(ValueError, "response disagrees", response, head + body)
 
     def test_examples_round_trip_and_refusals_never_become_boards(self):
         files = sorted((CONTRACT / "examples").glob("*.json"))

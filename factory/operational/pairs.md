@@ -7,7 +7,7 @@ test result, watcher status or client availability. The normal desk and writer d
 ## Before any live use
 
 This feature is off by default. Keep using invented data until both owners accept the
-[draft contract](../contracts/pairs_board_v2/README.md), an independent review is complete
+[Pairs v2 release](../contracts/README.md), an independent review is complete
 and the operator explicitly authorizes activation. Run the following checks from the
 integration checkout. They touch only the contract fixtures. The offline checker needs jsonschema 4.
 

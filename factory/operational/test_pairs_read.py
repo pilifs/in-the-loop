@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
+import time
 import sys
 import tempfile
 import unittest
@@ -13,8 +15,8 @@ from factory import ROOT, commands, run
 from factory.base.refs import BASE, encoded
 from factory.operational import database, pairs, pairs_policy as policy, pairs_read as guard, pairs_wire
 from factory.operational.test_pairs_store import SCOPE, no_disk
-from factory.operational.test_pairs_wire import example
-from factory.test_pairs_provider import SocketFixture
+from factory.operational.test_pairs_wire import example, reference, response
+from factory.test_pairs_provider import GET, SocketFixture, provider
 import held_results
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -98,6 +100,65 @@ class Access(SocketFixture, unittest.TestCase):
         with patch.object(pairs_wire, "CONTRACT", (ROOT / "factory/contracts/pairs_board_v1.sha256").read_text().split()[0]):
             self.allow()  # Permission for v1 doesn't cover v2.
         self.assertRaises(policy.Denied, self.publish)
+
+    def test_the_v2_reader_keeps_the_reviewers_receipt_after_the_worker_closes(self):
+        from dataclasses import replace
+        from factory.operational.test_pairs_board import desk, evidence, show
+
+        self.assertEqual(GET.splitlines()[0], b"GET /v2/pairs HTTP/1.1")
+
+        def read(status):
+            client, server = socket.socketpair()
+            with client, server:
+                client.settimeout(1)
+                client.sendall(GET)
+                code, body = provider._answer(server, lambda: guard.read(self.root), time.monotonic())
+                self.assertEqual(code, status)
+                provider._send(server, code, body)
+                server.shutdown(socket.SHUT_WR)
+                with client.makefile("rb") as f:
+                    board = response(f.read())
+            self.assertEqual(board, commands.store.pairs().data)
+            return board
+
+        def publish(doc):
+            with database.writer(self.cfg, "local", False) as db:
+                database.enable_pairs(db)
+                access = policy.permit(self.root, self.cfg)
+                epoch, version = pairs.next_version(db, self.cfg, access)
+                doc.update(scope=SCOPE, epoch=epoch, version=version)
+                pairs.publish(db, self.cfg, access, database.instance(db), pairs_wire.encode(doc))
+            self.assertEqual(read(200), doc)
+            return doc
+
+        read(403)
+        self.allow()
+        read(503)
+        line = evidence.writer(desk.authority(), [desk.REV])
+        first = publish(show(line=line))
+        next_board = publish(show(desk.status(5, state="closed"), bindings=(replace(desk.W, active=False), desk.R),
+                                  line=line, head="c"*64))
+        self.assertEqual(read(200), next_board)
+        self.assertEqual((next_board["version"], next_board["epoch"], next_board["writerPin"]),
+                         (first["version"] + 1, first["epoch"], first["writerPin"]))
+        self.assertNotEqual(first["workPin"], next_board["workPin"])
+        before, = first["rounds"]
+        after, = next_board["rounds"]
+        self.assertEqual((after["review"], after["baseReplaced"], after["gaps"]), ("unknown", None, []))
+        worker, reviewer = after["seats"]
+        self.assertNotEqual(worker["id"], before["seats"][0]["id"])
+        self.assertEqual(reviewer["id"], before["seats"][1]["id"])
+        self.assertEqual([(a["seat"], a["reason"]) for a in after["actions"]], [(reviewer["id"], "cleanup")])
+
+        def receipt(row):
+            return tuple(row[k] for k in ("id", "incoming", "integration", "admitted"))
+
+        self.assertTrue(before["admitted"])
+        self.assertEqual(receipt(after), receipt(before))
+        # A valid response can still be wrong for this particular history.
+        lost = dict(next_board, rounds=[dict(after, admitted=None)])
+        valid = reference()["validate"](json.dumps(lost).encode())
+        self.assertNotEqual(receipt(valid["rounds"][0]), receipt(before))
 
     @cost("tool")
     def test_v2_publications_reach_the_socket_and_command_with_the_same_evidence(self):

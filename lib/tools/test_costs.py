@@ -1329,6 +1329,16 @@ def _names(c, own, text):
     return c in text or distinctive and name in text
 
 
+# The closed Pairs contract includes an inventory. Even a new file has to select
+# the reader, producer and transport checks, before any test knows its name.
+PAIRS_INPUT = re.compile(
+    r"factory/(?:contracts/pairs_board_v2(?:/.*|[.]sha256)|operational/(?:pairs\w*|database|follow|revision|source)[.]py"
+    r"|services/(?:pairs|pairs_provider|pair_evidence)[.]py|commands/store[.]py|rules/pairs[.]py|base/pairing[.]py)"
+    r"|[.]itl/(?:events/pairs|operational-store)[.]toml|engine/python/itl_work[.]py")
+PAIRS_TESTS = {"factory/test_pairs_provider.py",
+               *(f"factory/operational/test_pairs_{part}.py" for part in ("board", "wire", "read", "store"))}
+
+
 def changed_selection(root, doc, changed):
     """What the change in CHANGED (repository paths) reaches: (`cargo test` arguments or None, the Python test files
     with why each). A Python test file is chosen when it changed itself, imports a changed module, also through other
@@ -1393,12 +1403,15 @@ def changed_selection(root, doc, changed):
         _facts(cache).load(keep)
     users = importers(python, tests.values(), direct_of) if python else {}
     scripts = {}  # for each test that nothing else chose, the scripts it runs as commands
+    pairs_input = next((c for c in changed if c in PAIRS_TESTS or PAIRS_INPUT.fullmatch(c)), None)
     for rel, test in tests.items():
         why = None
         if test in changed_abs:
             why = "it changed"
         elif rel in quick_tests.EVERYWHERE:
             why = everywhere
+        elif pairs_input and rel in PAIRS_TESTS:
+            why = f"it checks Pairs compatibility for {pairs_input}"
         elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}" + ("" if (root / hit).exists() else ", which is gone")
         elif case_of(rel) in cases:
