@@ -21,7 +21,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-ask-merged-u4-15-fix: U4/15 landing · a proof across the formatting and loop rules
+### VF-214: U4/15 landing · a proof across the formatting and loop rules
 
 - **Importance**: 1
 - **Status**: open
@@ -30,7 +30,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: A reviewer of both rules should check the exception conditions and the loop invariant together, including a control that can throw.
 - **Closes when**: An independent review records whether both rules apply to this proof.
 
-### VF-NEW-ask-merged-u4-16-fix: U4/16 landing · a proof across the formatting and loop rules
+### VF-213: U4/16 landing · a proof across the formatting and loop rules
 
 - **Importance**: 1
 - **Status**: open
@@ -39,7 +39,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: A reviewer of both rules should check the exception conditions and the loop invariant together, including a control that can throw.
 - **Closes when**: An independent review records whether both rules apply to this proof.
 
-### VF-NEW-ask-merged-l1-34-fix: L1/34 landing · the JVM default charset blocks the proof
+### VF-212: L1/34 landing · the JVM default charset blocks the proof
 
 - **Importance**: 2
 - **Status**: open
@@ -48,7 +48,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: The checker team should account for the startup choice and repeat this side with the same guard. A fixed default cannot settle it.
 - **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
 
-### VF-NEW-ask-merged-l1-35-fix: L1/35 landing · the JVM default charset blocks the proof
+### VF-211: L1/35 landing · the JVM default charset blocks the proof
 
 - **Importance**: 2
 - **Status**: open
@@ -57,7 +57,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: The checker team should account for the startup choice and repeat this side with the same guard. A fixed default cannot settle it.
 - **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
 
-### VF-NEW-ask-merged-l1-36-fix: L1/36 landing · the JVM default charset blocks the proof
+### VF-210: L1/36 landing · the JVM default charset blocks the proof
 
 - **Importance**: 2
 - **Status**: open
@@ -66,7 +66,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: The checker team should account for the startup choice and repeat this side with the same guard. A fixed default cannot settle it.
 - **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
 
-### VF-NEW-ask-merged-l1-37-fix: L1/37 landing · the JVM default charset blocks the refutation
+### VF-209: L1/37 landing · the JVM default charset blocks the refutation
 
 - **Importance**: 2
 - **Status**: open
@@ -75,7 +75,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: The checker team should account for the startup choice and repeat this side with the same guard. A fixed default cannot settle it.
 - **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
 
-### VF-NEW-ask-merged-l1-66-fix: L1/66 landing · the proof now reaches the time limit
+### VF-208: L1/66 landing · the proof now reaches the time limit
 
 - **Importance**: 2
 - **Status**: open
@@ -836,211 +836,211 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 
 ## Decided and closed
 
-### VF-NEW-ask-merged-a5-n-from-any-parent: A5.n-from-any parent · a JVM confirms the month control
+### VF-207: A5.n-from-any parent · a JVM confirms the month control
 
 - **Status**: closed for the measured change. The registered false control now has a JVM replay.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-months-a5-months-e60fff47`](../verification/results/2026/12/26/20261226-155039-ask-merged-months-a5-months-e60fff47/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → refuted against [`20261225-133831-proof-01-months-a5-months-d7edfb8c`](../verification/results/2026/12/25/20261225-133831-proof-01-months-a5-months-d7edfb8c/result.json). A JVM repeats the refutation of the intentionally false month rule. The earlier run timed out.
 
-### VF-NEW-ask-merged-a5-n-last-month-parent: A5.n-last-month parent · a JVM confirms the month control
+### VF-206: A5.n-last-month parent · a JVM confirms the month control
 
 - **Status**: closed for the measured change. The registered false control now has a JVM replay.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-months-a5-months-e60fff47`](../verification/results/2026/12/26/20261226-155039-ask-merged-months-a5-months-e60fff47/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → refuted against [`20261225-133831-proof-01-months-a5-months-d7edfb8c`](../verification/results/2026/12/25/20261225-133831-proof-01-months-a5-months-d7edfb8c/result.json). A JVM repeats the refutation of the intentionally false month rule. The earlier run timed out.
 
-### VF-NEW-ask-merged-b1-01-fix: B1/01 landing · the merged checker proves a previously open claim
+### VF-205: B1/01 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 5.07 s. All 348 JVM points agree.
 
-### VF-NEW-ask-merged-b1-02-fix: B1/02 landing · the merged checker proves a previously open claim
+### VF-204: B1/02 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 9.10 s. All 2,148 JVM points agree.
 
-### VF-NEW-ask-merged-b1-03-fix: B1/03 landing · the merged checker proves a previously open claim
+### VF-203: B1/03 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run timed out after 240 s. The new proof took 100.59 s. All 1,248 JVM points agree.
 
-### VF-NEW-ask-merged-b1-06-fix: B1/06 landing · the merged checker proves a previously open claim
+### VF-202: B1/06 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 8.01 s. All 2,148 JVM points agree.
 
-### VF-NEW-ask-merged-b1-07-fix: B1/07 landing · the merged checker proves a previously open claim
+### VF-201: B1/07 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run timed out after 240 s. The new proof took 30.16 s. All 1,248 JVM points agree.
 
-### VF-NEW-ask-merged-b1-11-fix: B1/11 landing · the merged checker proves a previously open claim
+### VF-200: B1/11 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run timed out after 240 s. The new proof took 26.50 s. All 1,248 JVM points agree.
 
-### VF-NEW-ask-merged-b1-15-fix: B1/15 landing · the merged checker proves a previously open claim
+### VF-199: B1/15 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run timed out after 240 s. The new proof took 10.88 s. All 1,248 JVM points agree.
 
-### VF-NEW-ask-merged-b1-19-fix: B1/19 landing · the merged checker proves a previously open claim
+### VF-198: B1/19 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 1.37 s. All 2,253 JVM points agree.
 
-### VF-NEW-ask-merged-b1-21-fix: B1/21 landing · the merged checker proves a previously open claim
+### VF-197: B1/21 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 3.91 s. All 9,498 JVM points agree.
 
-### VF-NEW-ask-merged-b1-23-fix: B1/23 landing · the merged checker proves a previously open claim
+### VF-196: B1/23 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run left a candidate unresolved and exhausted its time for the loop. The new proof took 8.65 s. All 5,448 JVM points agree.
 
-### VF-NEW-ask-merged-b1-25-fix: B1/25 landing · the merged checker proves a previously open claim
+### VF-195: B1/25 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 1.04 s. All 498 JVM points agree.
 
-### VF-NEW-ask-merged-b1-29-fix: B1/29 landing · the merged checker proves a previously open claim
+### VF-194: B1/29 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 0.36 s. All 2,253 JVM points agree.
 
-### VF-NEW-ask-merged-b1-31-fix: B1/31 landing · the merged checker proves a previously open claim
+### VF-193: B1/31 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 0.55 s. All 9,498 JVM points agree.
 
-### VF-NEW-ask-merged-b1-33-fix: B1/33 landing · the merged checker proves a previously open claim
+### VF-192: B1/33 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 1.27 s. All 5,448 JVM points agree.
 
-### VF-NEW-ask-merged-b1-35-fix: B1/35 landing · the merged checker proves a previously open claim
+### VF-191: B1/35 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b1-a150bb5d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b1-a150bb5d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b1-dd4ee544`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b1-dd4ee544/result.json). The old run exhausted the loop bound. The new proof took 0.28 s. All 498 JVM points agree.
 
-### VF-NEW-ask-merged-b3-04-fix: B3/04 landing · the merged checker proves a previously open claim
+### VF-190: B3/04 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b3-acdfcb57`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b3-acdfcb57/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against `20261225-034600-proof-03-paced-laws-b3-22a52502` at `2157a6e54ddf` (local only). The old run timed out after 240 s. The new proof took 26.83 s. All 1,848 JVM points agree.
 
-### VF-NEW-ask-merged-b4-04-fix: B4/04 landing · the merged checker proves a previously open claim
+### VF-189: B4/04 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b4-21292c08`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b4-21292c08/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b4-769f8d55`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b4-769f8d55/result.json). The old run timed out after 240 s. The new proof took 22.96 s. All 1,248 JVM points agree.
 
-### VF-NEW-ask-merged-b4-06-fix: B4/06 landing · the merged checker proves a previously open claim
+### VF-188: B4/06 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b4-21292c08`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b4-21292c08/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b4-769f8d55`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b4-769f8d55/result.json). The old run exhausted the loop bound. The new proof took 26.41 s. All 3,048 JVM points agree.
 
-### VF-NEW-ask-merged-b4-10-fix: B4/10 landing · the merged checker proves a previously open claim
+### VF-187: B4/10 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-b4-21292c08`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-b4-21292c08/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-034600-proof-03-paced-laws-b4-769f8d55`](../verification/results/2026/12/25/20261225-034600-proof-03-paced-laws-b4-769f8d55/result.json). The old run timed out after 240 s. The new proof took 13.41 s. All 6,048 JVM points agree.
 
-### VF-NEW-ask-merged-i1-06-fix: I1/06 landing · the merged checker proves a previously open claim
+### VF-186: I1/06 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i1-e0b2b8ef`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i1-e0b2b8ef/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-023200-proof-03-buffers-i1-82d62be4`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-i1-82d62be4/result.json). The old run timed out after 240 s. The new proof took 86.27 s. All 1,080 JVM points agree.
 
-### VF-NEW-ask-merged-i4-06-fix: I4/06 landing · the earlier CPIO proof returns
+### VF-185: I4/06 landing · the earlier CPIO proof returns
 
 - **Status**: closed for the measured change. The earlier full pass and the new result agree under the stated premise.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). The proof returns with the explicit 64 KiB JVM memory premise. All 65,280 JVM points agree.
 
-### VF-NEW-ask-merged-i4-06-parent: I4/06 parent · the earlier CPIO refutation returns
+### VF-184: I4/06 parent · the earlier CPIO refutation returns
 
 - **Status**: closed for the measured change. The refutation from the earlier full pass has a fresh JVM replay.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → refuted against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). A JVM reproduces the refutation again. The sweep also fails at 47,208 of 65,280 points.
 
-### VF-NEW-ask-merged-i4-07-fix: I4/07 landing · the earlier CPIO proof returns
+### VF-183: I4/07 landing · the earlier CPIO proof returns
 
 - **Status**: closed for the measured change. The earlier full pass and the new result agree under the stated premise.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). The proof returns with the explicit 64 KiB JVM memory premise. All 6,800 JVM points agree.
 
-### VF-NEW-ask-merged-i4-07-parent: I4/07 parent · the earlier CPIO refutation returns
+### VF-182: I4/07 parent · the earlier CPIO refutation returns
 
 - **Status**: closed for the measured change. The refutation from the earlier full pass has a fresh JVM replay.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → refuted against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). A JVM reproduces the refutation again. The sweep also fails at 233 of 6,800 points.
 
-### VF-NEW-ask-merged-i4-08-fix: I4/08 landing · the earlier CPIO refutation returns
+### VF-181: I4/08 landing · the earlier CPIO refutation returns
 
 - **Status**: closed for the measured change. The refutation from the earlier full pass has a fresh JVM replay.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → refuted against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). A JVM reproduces the refutation again. The sweep also fails at 4,758 of 6,800 points.
 
-### VF-NEW-ask-merged-i4-08-parent: I4/08 parent · the earlier CPIO proof returns
+### VF-180: I4/08 parent · the earlier CPIO proof returns
 
 - **Status**: closed for the measured change. The earlier full pass and the new result agree under the stated premise.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). The proof returns with the explicit 64 KiB JVM memory premise. All 6,800 JVM points agree.
 
-### VF-NEW-ask-merged-i4-09-fix: I4/09 landing · the earlier CPIO proof returns
+### VF-179: I4/09 landing · the earlier CPIO proof returns
 
 - **Status**: closed for the measured change. The earlier full pass and the new result agree under the stated premise.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). The proof returns with the explicit 64 KiB JVM memory premise. The single JVM point agrees.
 
-### VF-NEW-ask-merged-i4-09-parent: I4/09 parent · the earlier CPIO proof returns
+### VF-178: I4/09 parent · the earlier CPIO proof returns
 
 - **Status**: closed for the measured change. The earlier full pass and the new result agree under the stated premise.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). The proof returns with the explicit 64 KiB JVM memory premise. The single JVM point agrees.
 
-### VF-NEW-ask-merged-i4-10-fix: I4/10 landing · the earlier CPIO refutation returns
+### VF-177: I4/10 landing · the earlier CPIO refutation returns
 
 - **Status**: closed for the measured change. The refutation from the earlier full pass has a fresh JVM replay.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → refuted against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). A JVM reproduces the refutation again. The only point in the sweep also fails.
 
-### VF-NEW-ask-merged-i4-10-parent: I4/10 parent · the earlier CPIO refutation returns
+### VF-176: I4/10 parent · the earlier CPIO refutation returns
 
 - **Status**: closed for the measured change. The refutation from the earlier full pass has a fresh JVM replay.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-i4-73b3d3ec`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-i4-73b3d3ec/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → refuted against [`20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4`](../verification/results/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4/result.json). A JVM reproduces the refutation again. The only point in the sweep also fails.
 
-### VF-NEW-ask-merged-u1-46-fix: U1/46 landing · the merged checker proves a previously open claim
+### VF-175: U1/46 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-u1-13d164fd`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-u1-13d164fd/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-023200-proof-03-buffers-law-u1-70c67676`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-u1-70c67676/result.json). The old run exhausted the loop bound. The new proof took 0.88 s. All 4,748 JVM points agree.
 
-### VF-NEW-ask-merged-u2-59-fix: U2/59 landing · the merged checker proves a previously open claim
+### VF-174: U2/59 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-u2-c788e56b`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-u2-c788e56b/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
 - **Found**: open → proof against [`20261225-023200-proof-03-buffers-law-u2-2178dd71`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-u2-2178dd71/result.json). The old run exhausted the loop bound. The new proof took 0.73 s. All 4,748 JVM points agree.
 
-### VF-NEW-ask-merged-u6-10-fix: U6/10 landing · the merged checker proves a previously open claim
+### VF-173: U6/10 landing · the merged checker proves a previously open claim
 
 - **Status**: closed for the measured change. The queued measurement supplies the previously missing verdict.
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-u6-5a6a0dca`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-u6-5a6a0dca/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
