@@ -196,6 +196,38 @@ pub fn compare(view: &View, history: History, ids: &[&str], out: &mut Vec<u8>) -
     Ok(())
 }
 
+/// Try for the lock as long as the store itself does. A program that another test is starting has a copy of every open
+/// file until it runs, and with it a lock that its owner has already let go.
+#[cfg(test)]
+fn locked_within(file: &std::fs::File, time: std::time::Duration) -> bool {
+    let start = std::time::Instant::now();
+    while let Err(error) = file.try_lock() {
+        assert!(matches!(error, std::fs::TryLockError::WouldBlock), "{error}");
+        if start.elapsed() >= time { return false; }
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    true
+}
+
+// guards: esc-f082243f5514459bb2f5136c7f54defc
+#[test]
+fn a_lock_whose_copy_goes_away_is_taken_and_one_that_is_kept_is_not() {
+    use std::{fs::{File, TryLockError::WouldBlock}, thread, time::Duration};
+
+    let tmp = tempfile::tempdir().unwrap();
+    let (reader, writer) = (File::open(tmp.path()).unwrap(), File::open(tmp.path()).unwrap());
+    reader.try_lock_shared().unwrap();
+    let copy = reader.try_clone().unwrap(); // the same open file, as a starting program has it
+    drop(reader);
+    assert!(matches!(writer.try_lock(), Err(WouldBlock))); // one try is too early
+    assert!(!locked_within(&writer, Duration::from_millis(5)));
+    thread::scope(|scope| {
+        scope.spawn(|| { thread::sleep(Duration::from_millis(5)); drop(copy); });
+        assert!(locked_within(&writer, Duration::from_secs(2)));
+    });
+}
+
+// guards: esc-f082243f5514459bb2f5136c7f54defc
 #[test]
 fn a_report_detaches_an_already_unlocked_reader_before_rendering() {
     use itl_engine::{journal::{simulation::Memory, Journal}, Event};
@@ -213,7 +245,7 @@ fn a_report_detaches_an_already_unlocked_reader_before_rendering() {
 
     let writer = File::open(&path).unwrap();
     let reader = Store::offline(path).unwrap();
-    writer.try_lock().unwrap();
+    assert!(locked_within(&writer, std::time::Duration::from_secs(2))); // while the reader is still there
     assert_eq!(reader.history().unwrap().head(), log.head());
     print(reader, true, |store, _, _| {
         assert!(store.history().is_err());

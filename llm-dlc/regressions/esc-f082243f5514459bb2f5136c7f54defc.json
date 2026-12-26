@@ -1,7 +1,7 @@
 {
   "id": "esc-f082243f5514459bb2f5136c7f54defc",
   "date": "2026-12-26",
-  "classification": "suspected flake",
+  "classification": "escape",
   "stage": "automated checks",
   "component": "itl report test",
   "paths": [
@@ -16,8 +16,55 @@
   "symptom": "The test's own writer lock is refused with WouldBlock, although the reader should already have let go. It passes when repeated.",
   "expected": "The writer gets the lock as soon as the reader has been opened.",
   "evidence": "llm-dlc/loops/escape-b-results.md#an-engine-test-that-sometimes-fails",
-  "cause": "unknown",
-  "owner": "itl engine maintainers",
-  "next": "Check whether a process started by a parallel test briefly holds a copy of the reader's lock, before changing the test or the reader.",
-  "settledBy": "The cause is shown in a small case, and the test passes 1,000 times beside the tests that start processes."
+  "cause": "A process that another thread starts has a copy of every open file until it runs its program. The reader lets go by closing its file, so the lock stays taken for as long as such a copy exists. The test tried only once.",
+  "next": "Nothing is open. Look at the start of processes first when another lock test fails now and then.",
+  "invariant": "A test that checks a released lock allows for processes that parallel tests are starting.",
+  "miss": "missing scenario",
+  "whyMissed": "The test passes alone. It fails only when a parallel test starts a process in the short time while the reader is open.",
+  "lesson": "In a test program that also starts processes, try for a lock within a time limit, as the program does.",
+  "guards": [
+    {
+      "selector": "engine/cli/src/main.rs::report::a_report_detaches_an_already_unlocked_reader_before_rendering",
+      "strategy": "unit",
+      "claim": "The writer gets the lock while the detached reader is still open, also beside tests that start processes.",
+      "control": "With a planted fault in the store, a reader that keeps its lock, the test fails.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#the-test-under-load"
+      }
+    },
+    {
+      "selector": "engine/cli/src/main.rs::report::a_lock_whose_copy_goes_away_is_taken_and_one_that_is_kept_is_not",
+      "strategy": "unit",
+      "claim": "A released lock is taken as soon as the last copy of the open file is gone, and one try before that is refused.",
+      "control": "A lock whose copy stays is refused at the end of the time limit.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#the-test-under-load"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Beside four threads that start processes the old test fails 40 and 125 of 1,000 times in two rounds.",
+    "fixed": "The repaired test fails 0 of 1,000 times in both.",
+    "evidence": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#the-test-under-load"
+  },
+  "sightings": [
+    {
+      "run": "c81dc5e85d4d4d25a5a18c5b3b82d762",
+      "stage": "automated checks",
+      "evidence": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#what-happened"
+    },
+    {
+      "run": "fe13fb827dbe4b9e90bb0ce337222532",
+      "stage": "automated checks",
+      "evidence": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#what-happened"
+    },
+    {
+      "run": "4eb493c15ff4476ab513dc4d1e89e068",
+      "stage": "automated checks",
+      "evidence": "llm-dlc/loops/engine-lock-test-lab-q42-results.md#what-happened"
+    }
+  ]
 }

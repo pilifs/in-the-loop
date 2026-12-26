@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T16:24:03.160Z",
-  "duration_seconds": 289637,
+  "ended": "2026-12-26T17:23:18.660Z",
+  "duration_seconds": 293192,
   "stats": {
-    "turns": 86,
-    "api_calls": 1599,
-    "tool_calls": 2159,
+    "turns": 88,
+    "api_calls": 1620,
+    "tool_calls": 2185,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3362,
-      "output_tokens": 2518094,
-      "cache_read_input_tokens": 503421777,
-      "cache_creation_input_tokens": 8662860
+      "input_tokens": 3410,
+      "output_tokens": 2547378,
+      "cache_read_input_tokens": 511966445,
+      "cache_creation_input_tokens": 8734384
     }
   },
   "tools": {
-    "Bash": 2114,
-    "TaskStop": 16,
+    "Bash": 2139,
+    "TaskStop": 17,
     "ToolSearch": 11,
     "Read": 4,
     "Skill": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T16:24:03.160Z",
-      "turns": 2,
-      "api_calls": 87,
+      "ended": "2026-12-26T17:23:18.660Z",
+      "turns": 4,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 152460,
-        "cache_read_input_tokens": 20458184,
-        "cache_creation_input_tokens": 357629
+        "input_tokens": 228,
+        "output_tokens": 181744,
+        "cache_read_input_tokens": 29002852,
+        "cache_creation_input_tokens": 429153
       },
-      "peak_context_tokens": 380138
+      "peak_context_tokens": 452287
     }
   ],
   "log": {
-    "sha256": "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b",
-    "bytes": 19013848,
-    "lines": 17136,
+    "sha256": "9b898db0fcfe8fd23d62e9f3cb0c5b4198085f6fbf0736ebad88d3d2a0f9afc3",
+    "bytes": 19233715,
+    "lines": 17341,
     "gzip_bytes": null,
-    "cutId": "77f41392eb7acf719ca5e38dc33279c8603de569eea67de1f82869d4c7a97e29",
+    "cutId": "72397a6e1120a6d6fdcfecfb8be1335dc00a3892cd55e03a1935bfefddce4d75",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1655,6 +1655,14 @@
       "summary": "Name the commit that completes the test selection's repair",
       "body": "The escape record now names the commit that also remembers a quick time before it goes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b"
+    },
+    {
+      "change_id": "zospwtutmquvmxlsmnxxyzynrquxozxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the engine's lock test wait for a lock that a starting process copied",
+      "body": "The report test takes the writer's lock right after a reader has let go. A process that a parallel test starts has a copy of every open file until it runs its program, and with it that lock. The test tried once, so it failed in 4 of 353 recorded runs (esc-f082243f5514). It now tries for up to two seconds, as the store itself does, while the reader is still open. The program is unchanged.\n\nBeside four threads that start processes the old test fails 40 and 125 of 1,000 times, the new one never. With a planted fault, a reader that keeps its lock, it still fails. A second small test holds both sides.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b898db0fcfe8fd23d62e9f3cb0c5b4198085f6fbf0736ebad88d3d2a0f9afc3"
     }
   ],
   "logs": {
@@ -3005,6 +3013,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9b898db0fcfe8fd23d62e9f3cb0c5b4198085f6fbf0736ebad88d3d2a0f9afc3": {
+      "url": null,
+      "bytes": 19233715,
+      "lines": 17341,
+      "gzip_bytes": null,
+      "cutId": "72397a6e1120a6d6fdcfecfb8be1335dc00a3892cd55e03a1935bfefddce4d75",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
