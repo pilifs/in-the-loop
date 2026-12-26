@@ -165,9 +165,9 @@ The second one's task would then fail, if it ever ran.
 
 | Code | Receipt that stays | The second one |
 |---|---|---|
-| `236ed48fbae4`, 28 November | Failed | Runs its task and fails |
-| `c37eda3d12ff`, a lock for each key | Ready | Finds the ready receipt and runs nothing |
-| Today | Ready | Finds the ready receipt and runs nothing |
+| `236ed48fbae4`, 28 November | The second one's, failed | Runs its task and fails |
+| `c37eda3d12ff`, a lock for each key | The first one's, ready | Runs nothing and hands out the first one's receipt |
+| Today | The first one's, ready | Runs nothing and hands out the first one's receipt |
 
 ## A source that nobody asked for
 
@@ -193,7 +193,7 @@ Each fault went alone into a copy of the code. The last column has the quick tes
 | Reports of a step | 8 | 8 | 2 |
 | Home of a release match | 9 | 9 | 1 |
 | Admission of a request | 14 | 14 | 2 |
-| Two resolutions at once | 4 | 4 | 0 |
+| Two resolutions at once | 6 | 6 | 0 |
 
 C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were seen again after a handoff.
 

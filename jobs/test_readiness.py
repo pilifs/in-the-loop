@@ -315,7 +315,7 @@ class TwoResolutionsAtOnce(unittest.TestCase):
         def resolve(name, task="one"):
             operation = {"schema": readiness.OPERATION, "title": task, "describes": {"task": task}, "level": "builds", "base": {"path": str(folder / "base")},
                          "repositories": [], "task": {"steps": [{"name": "build", "run": "played"}]}, "outputs": [{"path": "built.txt"}]}
-            receipts[name] = readiness.resolve(operation, store, folder / "checkout", folder / name, [])
+            receipts[name] = readiness.resolve(operation, store, folder / "checkout", folder / name, [], by={"job": name})
 
         def lock(file, how, flock=fcntl.flock):
             if threading.current_thread().name == "second":
@@ -347,10 +347,11 @@ class TwoResolutionsAtOnce(unittest.TestCase):
             first.join(10)
             first_is_ready.set()
             second.join(10)
+        # The store keeps the first one's receipt, and the second one hands out exactly that.
         kept = store.receipt(receipts["first"]["key"])
-        self.assertEqual((kept["state"], kept["attempts"], store.verify(kept["key"])), ("ready", [], []))
-        self.assertEqual({name: (receipt["state"], receipt.get("reused", False)) for name, receipt in receipts.items()},
-                         {"other": ("ready", False), "first": ("ready", False), "second": ("ready", True)})
+        self.assertEqual((kept["state"], kept["resolvedBy"]["job"], kept["attempts"], store.verify(kept["key"])), ("ready", "first", [], []))
+        self.assertEqual((receipts["first"], receipts["second"]), (kept, {**kept, "reused": True}))
+        self.assertEqual((receipts["other"]["state"], receipts["other"]["resolvedBy"]["job"], receipts["other"]["key"] == kept["key"]), ("ready", "other", False))
         self.assertEqual(ran, ["first", "MainThread", ("the second came", True, "the other is ready", True)])
 
 
