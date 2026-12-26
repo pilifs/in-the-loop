@@ -25,15 +25,32 @@
   "miss": "missing scenario",
   "whyMissed": "The open-window examples exercise successful receipts and failed recipients separately.",
   "lesson": "Hold the recorded acknowledgment fixed and vary availability, including across expiry.",
-  "guards": [],
-  "gap": "The product still omits the receipt. Repair and a passing regression test require a separate product change.",
-  "owner": "Pairs dispatcher maintainer",
-  "next": "Preserve the observed receipt in the summary alongside current availability. Keep a pending seat distinguishable.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Recovery.test_repeat_preserves_each_receipt_when_availability_changes",
+      "strategy": "unit",
+      "claim": "The receipt names each reader and each acknowledged seat even after expiry, pause or replacement.",
+      "control": "A waiting neighbor stays unconfirmed. Repeating either approval path causes no second offer or receipt.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#repeating-an-approval"
+      }
+    }
+  ],
+  "next": "Keep the receipt check with the dispatcher.",
   "settledBy": "A repeated approval after expiry, pause or reassignment still shows the prior acknowledgment. A waiting control never claims a read. Neither case sends a second notice.",
   "improvement": {
     "cause": "A single summary label hides either the delivery outcome or the current reason the seat is unavailable.",
     "change": "Display the last receipt independently from availability and the next useful action.",
     "example": "An expired message can have an acknowledgment for one seat and no offer for its partner.",
     "limit": "An acknowledgment records receipt. It cannot prove the recipient completed the work."
-  }
+  },
+  "strategy": "dispatch-groups",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#repeating-an-approval",
+    "failure": "The summary dropped the seat name while open and the receipt after a change of availability.",
+    "fixed": "The receipt names each reader and each acknowledged seat even after expiry, pause or replacement."
+  },
+  "confirmedBy": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#repeating-an-approval"
 }

@@ -260,7 +260,9 @@ after a positive answer or `dispatch relayed ID unknown` after an uncertain one.
 window can invalidate that answer. For Antigravity, the person pastes the final line once.
 
 The recipient uses the installed `dispatch read ID` and `dispatch ack ID` in the original
-session. A neutral notice, a copied header and a message from a relay establish no authority.
+session. Reading an acknowledged message again shows the original acknowledgment time
+in UTC above the same instructions. Check earlier progress before resuming the work.
+A neutral notice, a copied header and a message from a relay establish no authority.
 The signature covers the final text, audience, expiration and the limit to ordinary messages.
 Landings, pushes, publication, permissions and exceptions from holds or reviews always require
 the established direct channels.
@@ -308,8 +310,10 @@ The advisor can use `dispatch wait --group 12 --seconds 28800` for the Claude re
 In your terminal, use `/usr/local/lib/itl-pairs/dispatch show 12` for the frozen list.
 Use `/usr/local/lib/itl-pairs/dispatch approve 12-2`, `approve 12-1,3` or
 `approve 12-all` with the group number shown. One signature covers precisely the displayed
-selection. The last form includes only unapproved messages in that group. A repeat shows
-status. A competing edit or decision cannot silently change the selection under review.
+selection. The last form includes only unapproved messages in that group. A repeat names
+the seats that read or acknowledged each message, even after expiry or a change of owner.
+After explicit cancellation, use `dispatch status BATCH` for earlier receipts.
+A competing edit or decision cannot silently change the selection under review.
 
 Name local Markdown or text pages inside the reports folder with ordinary paths without
 spaces. Resolve relative names from the input file's folder. The draft stores their bytes
@@ -393,7 +397,8 @@ The wait follows new approvals too. It queues ready Codex notices, prints a rela
 for a reachable Claude window and shows the Antigravity line only to the original
 advisor. Pass the latter to the person to paste once. Repeat the wait in the background
 when requested. After a restart, run the overview and resume the wait from the same
-session. An unavailable client or a workspace move can recover. Never repeat an uncertain
+session. When a seat is moving, the running wait checks again automatically. No action
+is needed for the sync. A missing client can also recover. Never repeat an uncertain
 attempt. Check the overview for an offered paste that was interrupted.
 
 Closing a round is safe while the same session holds its last assignment. A replacement

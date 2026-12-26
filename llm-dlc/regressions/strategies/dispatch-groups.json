@@ -4,7 +4,11 @@
   "paths": [
     "factory/services/dispatch_groups.py",
     "factory/services/dispatch_prompt.py",
-    "factory/services/dispatch_pages.py"
+    "factory/services/dispatch_pages.py",
+    "factory/services/dispatch_terminal.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/pair_dispatch.py"
   ],
   "blocker": "A compact receipt and a saved approval do not record the exact rows and slot generations seen at each poll. Use fixed observations, a fake clock and intercepted calls. The separate page test needs actual filesystem behavior.",
   "claims": [
@@ -16,7 +20,7 @@
         "factory/test_dispatch_groups.py::Review.test_queued_show",
         "factory/test_dispatch_groups.py::Review.test_stable_wait"
       ],
-      "reason": "When seat names or answers overlap, a substring anywhere in an approval can pass for the wrong reason. Compare per-seat lines and exact summaries. Availability changes after a read are a separate open issue.",
+      "reason": "When seat names or answers overlap, a substring anywhere in an approval can pass for the wrong reason. Compare per-seat lines and exact summaries.",
       "alternative": "factory/test_dispatch_groups.py::Review.test_page_references",
       "exceptions": {
         "factory/test_dispatch_groups.py::Review.test_stable_wait": {
@@ -40,6 +44,33 @@
       "reason": "A path string cannot establish what bytes a real file read returns.",
       "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance",
       "shrink": "Extract path selection before the existing temporary file test."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The receipt names each reader and each acknowledged seat even after expiry, pause or replacement.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_repeat_preserves_each_receipt_when_availability_changes"
+      ],
+      "reason": "Hold one receipt fixed across two approval paths. Match names against independent rows and count writes and offers. This does not recover a batch after explicit cancellation.",
+      "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The approval receipt, overview and detailed status explain automatic recovery for the same seat during a workspace move.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_workspace_move_resumes_without_sender_action"
+      ],
+      "reason": "Vary the owner, assignment and move in the same binding lookup. Compare the three views and count offers before and after the move. A live wait must still be running.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_repeat_preserves_each_receipt_when_availability_changes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A seat moving after an attempt still reports client acceptance, uncertainty or a paste to complete.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_move_after_an_attempt_preserves_the_client_result_or_paste"
+      ],
+      "reason": "Change the move marker only after recording the client result. Inspect the human answer, continued refusal of collection and absence of a retry. This assumes the recorded result.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_workspace_move_resumes_without_sender_action"
     }
   ]
 }

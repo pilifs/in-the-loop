@@ -12,6 +12,7 @@ from . import dispatch_line as line
 from .dispatch_approval import executable
 from .dispatch_delivery import Notice, STATES
 from .dispatch_routes import destination, offer
+from .dispatch_terminal import availability
 from .pair_dispatch import roster
 
 ACTION = ("expired", "recipient changed", "sender changed", "permission closed", "landed, not sent yet",
@@ -121,7 +122,7 @@ def display(service, entries):
             if all(dates):
                 reason = f"landed via merge {max(dates)} · {reason}"
         count = entry["acknowledged"]
-        lines.append(f"{entry['number']} §{entry['section']} | {names} | {missing} | {reason} · "
+        lines.append(f"{entry['number']} §{entry['section']} | {names} | {missing} | {availability(reason)} · "
                      f"{count}/{len(entry['members'])} acknowledged | {expires}")
         if entry["requires"] and entry["pending"]:
             can_withdraw = True

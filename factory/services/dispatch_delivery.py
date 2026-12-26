@@ -14,7 +14,7 @@ from factory.rules.pair_dispatch import identity, instructions, require, verify_
 from .dispatch_clients import NotStarted
 from . import dispatch_line as line, dispatch_history as history, dispatch_standing as standing
 from factory.rules.pair_dispatch import landed
-from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
+from .pair_dispatch import CONTROL, event, guards, recipient_moving, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
 AWAITING_DELIVERY = {"pending", "attempting"}
@@ -80,6 +80,7 @@ class Ticket:
     state: str
     checks: tuple = ()
     revisions: tuple = ()
+    answer: str | None = None
 
     @property
     def delivery(self):
@@ -157,7 +158,8 @@ class Deliveries:
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
             require(self.d.clock() < m["chat"]["until"], "chat permission expired")
-        return Ticket(batch, m, seat, caller, snapshot, command["state"], tuple(checks + extra), tuple(revisions))
+        return Ticket(batch, m, seat, caller, snapshot, command["state"], tuple(checks + extra), tuple(revisions),
+                      command.get("answer"))
 
     def stop(self, *, stopped=True):
         if not self.d.verifier.rehearsal:
@@ -255,7 +257,8 @@ class Deliveries:
         self.finish(delivery, "accepted" if accepted else "unknown")
 
     @reconcile
-    def read(self, delivery, actor, *, acknowledge=False):
+    def read(self, delivery, actor, *, acknowledge=False, with_receipt=False):
+        """The participant view adds a receipt to the header without changing the original message."""
         require(actor is not None, "a reader needs a session")
         t = self.ticket(delivery, actor)
         if acknowledge:
@@ -264,16 +267,26 @@ class Deliveries:
                 self.transition(t, "acknowledged", actor)
             return "Acknowledged " + delivery
         from .dispatch_pages import copies
+        from .dispatch_permission import utc
         pages = copies(self.d, t.document, t.seat["name"])
         if t.state not in ("read", "completed"):
             self.transition(t, "read", actor)
         doc = t.document
         note = " · edited by operator" if doc["edited"] else ""
         approval = ""
+        if with_receipt and t.state == "completed":
+            require(t.answer == key(["receipt", delivery, "acknowledged"]), "invalid acknowledgment reference")
+            row = self.work.show(t.answer)
+            require(row and row["event"]["kind"] == "DispatchReceipt" and row["event"]["actor"] == actor
+                    and row["event"]["inputs"] == [delivery]
+                    and row["event"]["data"] == dict(delivery=delivery, result="acknowledged"),
+                    "invalid acknowledgment receipt")
+            at = utc(row["recorded"]["at"] // 1000)
+            approval = (f"Already acknowledged at {at}. This is a reread.\n"
+                        "Check what is already done before continuing. Do not repeat completed work.\n")
         if "chat" in doc:
-            from .dispatch_permission import utc
             chat = doc["chat"]
-            approval = f"Approved in main:18's chat at {utc(chat['at'])} · permission until {utc(chat['until'])}\n"
+            approval += f"Approved in main:18's chat at {utc(chat['at'])} · permission until {utc(chat['until'])}\n"
         if t.revisions:
             approval += line.confirmation(self.d, t.revisions)
             line.check(self.d, t.revisions)
@@ -376,24 +389,22 @@ class Deliveries:
             elif valid == "open" and state in AWAITING_DELIVERY:
                 if required and sender_changed:
                     valid = "sender changed"
-                elif reason:
+                elif reason and (reason != "moving" or state == "pending"):
                     valid = reason
                 elif seat["name"] in busy:
                     valid = "awaiting confirmation"
                 elif permission_closed:
                     valid = "permission closed"
-            if valid == "open":
+            if valid in ("open", "moving"):
                 try:
                     if state in ("read", "completed"):
                         previous_reader(self.work, delivery, seat)
-                    else:
-                        entries, _ = roster(self.work, [seat["name"]])
-                        still_current(entries[0][0], seat)
-                except Problem:
-                    if required and self.work.value("pairs/moving/" + seat["name"])[0]:
+                    # The wait resumes pending work only. Never hide a paste,
+                    # acceptance or uncertain result behind an automatic retry.
+                    elif recipient_moving(self.work, seat) and state == "pending":
                         valid = "moving"
-                    else:
-                        valid = "recipient changed" if required else "stale"
+                except Problem:
+                    valid = "recipient changed" if required else "stale"
             extra = {}
             if required:
                 if index not in conditions:

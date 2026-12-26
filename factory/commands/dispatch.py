@@ -198,8 +198,8 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
 @command("dispatch read", CHANGE)
 @participant
 def read(desk, actor, delivery):
-    """Verify the signature and recipient and collect this delivery. Acknowledge separately."""
-    text = desk.read(delivery, actor)
+    """Collect the verified message, including any prior acknowledgment time. Acknowledge separately."""
+    text = desk.read(delivery, actor, with_receipt=True)
     return Answer([text], dict(text=text), whole=True)
 
 

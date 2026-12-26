@@ -12,30 +12,43 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T16:27:17.556Z",
-  "duration_seconds": 155015,
+  "ended": "2026-12-26T17:33:07.636Z",
+  "duration_seconds": 158965,
   "stats": {
-    "turns": 24,
-    "api_calls": 2113,
-    "tool_calls": 3744,
-    "tool_errors": 50,
-    "compactions": 5,
+    "turns": 25,
+    "api_calls": 2210,
+    "tool_calls": 3933,
+    "tool_errors": 54,
+    "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 3577918,
-      "output_tokens": 849219,
-      "cache_read_input_tokens": 579467668,
+      "input_tokens": 3762447,
+      "output_tokens": 894005,
+      "cache_read_input_tokens": 598781162,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2079,
-    "Bash": 1657,
+    "exec": 2174,
+    "Bash": 1740,
+    "apply_patch": 11,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "factory/commands/dispatch.py",
+    "factory/pairs.md",
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_terminal.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/pair_dispatch.py",
+    "factory/test_dispatch_groups.py",
+    "factory/test_dispatch_standing.py",
+    "factory/test_pair_dispatch.py",
+    "llm-dlc/loops/pairs-dispatch-jet-q39-results.md"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -110,24 +123,38 @@
     {
       "index": 5,
       "started": "2026-12-25T23:16:12.189Z",
-      "ended": "2026-12-26T16:27:17.556Z",
-      "turns": 4,
-      "api_calls": 423,
+      "ended": "2026-12-26T17:16:52.820Z",
+      "turns": 5,
+      "api_calls": 442,
       "usage": {
-        "input_tokens": 1024734,
-        "output_tokens": 171655,
-        "cache_read_input_tokens": 117804052,
+        "input_tokens": 1045881,
+        "output_tokens": 184272,
+        "cache_read_input_tokens": 128001616,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 527504
+      "peak_context_tokens": 548630
+    },
+    {
+      "index": 6,
+      "started": "2026-12-26T17:16:52.845Z",
+      "ended": "2026-12-26T17:33:07.636Z",
+      "turns": 0,
+      "api_calls": 78,
+      "usage": {
+        "input_tokens": 163382,
+        "output_tokens": 32169,
+        "cache_read_input_tokens": 9115930,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 166694
     }
   ],
   "log": {
-    "sha256": "07af52f2bcf65e095d2a43d23392c4bd8cd3baf5adbf6faaf0a37919254560fc",
-    "bytes": 21832347,
-    "lines": 16933,
+    "sha256": "da4cae6382adbcd040e0627f1ada0ab31bf182b57fbcfd6aed3c67768c5d9075",
+    "bytes": 23316563,
+    "lines": 17721,
     "gzip_bytes": null,
-    "cutId": "3285007af7df3da311481cc007115d72034a1bf9a8c5341fa5f4d45067931c58",
+    "cutId": "d9c9700dff8c92a56ee4008a8a7012ba90a57668196e12c58b0b8d6344010fb8",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -740,6 +767,14 @@
       "summary": "Demonstrate the dispatcher guards against their original failures",
       "body": "Exercise the same quick checks on faulty and corrected dispatcher sources in isolated fixtures. Name each fixing revision and link the evidence for the exact guard. Extend the receipt, page and polling controls and use an in-memory delivery to distinguish collection through the inbox from a direct reread after recovery.\n\nThe changed quick run passed 42 tests and 213 replays. All six historical guards matched. Three product observations remain open for the dispatcher maintainer, including a repeated approval that can hide an existing acknowledgment. Only tests, evidence, strategies and test registration change here.",
       "log_sha256": "07af52f2bcf65e095d2a43d23392c4bd8cd3baf5adbf6faaf0a37919254560fc"
+    },
+    {
+      "change_id": "wmmmzqmnknvwnqysrzknvznwzqynwmkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show Pairs receipts across expiry, replacement and rereads",
+      "body": "Keep read and acknowledgment evidence visible alongside the availability of each seat. In the participant command, show the original UTC acknowledgment time and prompt a returning reader to check earlier progress. Distinguish a workspace sync from a changed assignment and keep an existing paste or client result visible.\n\nThree quick guards failed on 665fa90888f3. Added checks for a retracted landing, separate standing and chat signatures and a sync after an offer. Checked seven earlier corrections and recorded their revisions. Explicit cancellation can still lose the batch in a repeated selector, recorded separately as esc-956a18a252e248199be0319b0f048106.\n\nQuick run 281e434881d5433a867540ded8f55403 passed 230 targets and 213 replays. Test inventory and guide links passed. Slower checks remain with the user.",
+      "log_sha256": "da4cae6382adbcd040e0627f1ada0ab31bf182b57fbcfd6aed3c67768c5d9075"
     }
   ],
   "logs": {
@@ -1397,6 +1432,15 @@
       "lines": 16933,
       "gzip_bytes": null,
       "cutId": "3285007af7df3da311481cc007115d72034a1bf9a8c5341fa5f4d45067931c58",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "da4cae6382adbcd040e0627f1ada0ab31bf182b57fbcfd6aed3c67768c5d9075": {
+      "url": null,
+      "bytes": 23316563,
+      "lines": 17721,
+      "gzip_bytes": null,
+      "cutId": "d9c9700dff8c92a56ee4008a8a7012ba90a57668196e12c58b0b8d6344010fb8",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

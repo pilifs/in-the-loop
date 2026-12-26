@@ -1,0 +1,31 @@
+{
+  "id": "esc-956a18a252e248199be0319b0f048106",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Pairs numbered dispatch",
+  "paths": [
+    "factory/services/dispatch_groups.py",
+    "factory/services/pair_dispatch.py"
+  ],
+  "symbols": [
+    "factory/services/dispatch_groups.py::prepare"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-q39 synthetic cancellation",
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "firstFailure": "665fa90888f3b13f694a6924a3682932875df764",
+  "expected": "Repeating a cancelled group shows the cancellation and any receipts recorded before it.",
+  "symptom": "After explicit cancellation, repeating 2-all reported only 2-1 · cancelled. Status by batch still reported the acknowledgment.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#explicit-cancellation",
+  "invariant": "A cancelled group member remains traceable to the original batch and its receipts.",
+  "cause": "Closing the draft replaces the batch in its slot with cancelled. Preparation passes only that word to the summary.",
+  "miss": "missing scenario",
+  "whyMissed": "Checking the summary with a batch already in hand bypasses the group lookup.",
+  "lesson": "Repeat the original selector after cancellation and compare the answer with status by batch.",
+  "guards": [],
+  "gap": "The repeated selector loses the batch before receipt formatting. This needs a separate decision on retaining or resolving the reference.",
+  "owner": "Pairs dispatcher maintainer",
+  "next": "Keep cancellation final and make the original approval discoverable for display only.",
+  "settledBy": "Repeating a cancelled selection names the earlier reader and the cancelled status, with no offer or fresh approval."
+}

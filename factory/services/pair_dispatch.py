@@ -50,7 +50,7 @@ def last_closed(work, missing):
     return refs
 
 
-def roster(work, names):
+def _bindings(work, names):
     """Discover immutable assignment IDs, then read all mutable bindings together."""
     require(1 <= len(names) <= rules.MAX_SEATS + 1 and len(set(names)) == len(names))
     active = [pairing.active(name) for name in names]
@@ -83,10 +83,14 @@ def roster(work, names):
     status, *values = snapshot["answers"]
     state = {row["name"]: row for row in values}
     require(not status["paused"] and state[CONTROL]["value"] is None, "dispatch stopped or work paused")
+    moving = None
     for (target, expected, actor), start in zip(targets, initial, strict=True):
         active_key = pairing.active(target["name"])
         require(state[active_key] == start, "round changed during lookup")
-        require(all(state[k]["value"] == v for k, v in expected.items()),
+        move = "pairs/moving/" + target["name"]
+        if state[move]["value"] is not None:
+            moving = target["name"]
+        require(all(state[k]["value"] == v for k, v in expected.items() if k != move),
                 f"assignment, owner or workspace changed for {target['name']}")
         # A completed sync leaves the owner intact. Guard in-flight moves only until the write.
         # Normalize only the one generation consumed by close. Keep the real
@@ -95,7 +99,20 @@ def roster(work, names):
         if target["name"] in closed:
             bound[active_key] = dict(start, value=target["assignment"], generation=start["generation"] - 1)
         target["binding"] = key([status["generation"], [bound[k] for k in expected if not k.startswith("pairs/moving/")]])
+    return targets, snapshot, moving
+
+
+def roster(work, names):
+    targets, snapshot, moving = _bindings(work, names)
+    require(moving is None, f"workspace moving for {moving}")
     return targets, snapshot
+
+
+def recipient_moving(work, seat):
+    """Only the status display can distinguish a sync from a changed binding."""
+    targets, _, moving = _bindings(work, [seat["name"]])
+    still_current(targets[0][0], seat)
+    return moving is not None
 
 
 def guards(snapshot):

@@ -14,7 +14,7 @@ from factory.rules import pair_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, require
 from .dispatch_files import read_file
 from .dispatch_pages import freeze_pages, locations, reference
-from .dispatch_terminal import quoted
+from .dispatch_terminal import availability, quoted
 from .pair_dispatch import event, guards, roster, slot
 
 COUNTER = "dispatch/group-counter"
@@ -292,18 +292,21 @@ def verify(d, payload, proof):
 
 def receipts(desk, batches, *, concise=False):
     """A client acceptance and a relay handoff are different from a confirmed read."""
-    from collections import Counter
     from .dispatch_delivery import Notice
     lines, pastes = [], []
     reasons = {
-        "sender changed": "sender changed · submit a new draft",
-        "recipient changed": "recipient changed · submit a new draft",
         "withdrawn": "section withdrawn",
-        "stale": "session, assignment or workspace changed. Check the seat before a new draft",
+        "stale": "session, assignment or workspace changed",
         "expired": "message expired",
-        "permission closed": "chat permission ended. Ask main:18 for a new draft for unsent seats",
+        "permission closed": "chat permission ended",
         "paused": "dispatch is paused",
         "cancelled": "message was cancelled",
+    }
+    actions = {
+        "sender changed": "sender changed · submit a new draft",
+        "recipient changed": "recipient changed · submit a new draft",
+        "stale": reasons["stale"] + ". Check the seat before a new draft",
+        "permission closed": reasons["permission closed"] + ". Ask main:18 for a new draft for unsent seats",
         "unknown": "client result unknown. Check the receipt before any other action",
         "waiting": "no notice yet. Check the client before continuing",
     }
@@ -314,8 +317,10 @@ def receipts(desk, batches, *, concise=False):
             lines.append(f"{number} · {batch}")
             continue
         rows = desk.status(batch)
-        counts = Counter()
+        summary = {}
         for row in rows:
+            # A later change of seat or deadline cannot undo a receipt.
+            received = row["state"] in ("read", "acknowledged")
             if row["availability"] != "open":
                 outcome = row["availability"]
             elif row.get("landed") and row["route"] == "paste" and row["state"] in ("waiting", "offered"):
@@ -324,21 +329,24 @@ def receipts(desk, batches, *, concise=False):
                 outcome = "awaiting Claude"
             else:
                 outcome = row["state"]
-            if outcome == "awaiting landing":
-                lines.append(f"{number} · {row['name']} · awaiting landing of " +
-                             ", ".join(rev[:12] for rev in row["missing"]))
-            elif outcome in labels:
-                counts[labels[outcome]] += 1
+            if outcome in labels:
+                summary.setdefault(labels[outcome], []).append(row["name"])
             else:
-                lines.append(f"{number} · {row['name']} · {reasons.get(outcome, outcome)}")
+                reason = reasons.get(outcome, availability(outcome))
+                if outcome == "awaiting landing":
+                    reason += " of " + ", ".join(rev[:12] for rev in row["missing"])
+                detail = f"{row['state']} · {reason}" if received else actions.get(outcome, reason)
+                lines.append(f"{number} · {row['name']} · {detail}")
             if outcome == "offered":
                 window = desk.manifest(batch)["group"]["windows"][row["name"]]
                 target = f"in window {window} " if window is not None else ""
                 pastes.extend([f"Paste once {target}for {row['name']}",
                                Notice(row["name"], "paste", row["delivery"]).line])
-        if counts:
+        if summary:
             total = "1 window" if len(rows) == 1 else f"{len(rows)} windows"
-            lines.append(f"{number} · {total} · " + ", ".join(f"{n} {k}" for k, n in counts.items()))
+            parts = [f"{len(names)} {label}" + (f" ({', '.join(names)})" if label in ("read", "acknowledged") else "")
+                     for label, names in summary.items()]
+            lines.append(f"{number} · {total} · " + ", ".join(parts))
         if not concise:
             lines.append("Batch " + batch)
     return lines + pastes

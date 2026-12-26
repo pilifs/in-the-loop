@@ -127,12 +127,18 @@ def operator_review(dispatch, draft, key_file):
     return review(dispatch, draft, partial(dispatch_signing.ssh_sign, key_file=key_file, verifier=dispatch.verifier))
 
 
+def availability(reason):
+    if reason == "moving":
+        return "moving · delivery resumes automatically while the wait runs · no action needed"
+    return reason
+
+
 def progress(rows):
     counts = Counter(row["state"] for row in rows)
     lines = [" · ".join(f"{n} {state}" for state, n in sorted(counts.items()))]
     for row in rows:
         at = datetime.fromtimestamp(row["at"]/1000, timezone.utc).isoformat() if row["at"] else "unavailable"
-        lines.append(f"{row['name']}  {row['route']}  {row['state']}  {row['availability']}  {at}")
+        lines.append(f"{row['name']}  {row['route']}  {row['state']}  {availability(row['availability'])}  {at}")
         if row["availability"] == "open" and row["state"] not in ("read", "acknowledged"):
             lines.append("  Delivery " + row["delivery"])
     return lines
