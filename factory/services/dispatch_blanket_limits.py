@@ -127,10 +127,6 @@ def available(d, g, ref, parts, people, *, releasing):
         policy.budget(g["limits"], earlier, parts)
         checks.append(itl.put(serial, version+1, version))
         for part in parts:
-            if part["category"] in policy.WORK:
-                name = lock("round", [part["team"], part["round"]])
-                require(not d.work.value(name)[0], "this round was already released")
-                checks.append(itl.put(name, ref, 0))
             if part["category"] == "answer":
                 marker = lock("answer", part["source"])
                 require(not d.work.value(marker)[0], "this question was already answered")

@@ -438,6 +438,139 @@ of a section by its one-based position, for example
 also works. Earlier attempts are preserved. A replacement requires fresh approval.
 Waiting gives no permission to land anything.
 
+### Use a time-limited blanket approval
+
+Only the person opens a window, in a foreground terminal with the signing key.
+The installed executable is `/usr/local/lib/itl-pairs/dispatch`. Below, `dispatch`
+means that executable. In a disposable rehearsal use only the trial executable
+given by the operator, for example `./dispatch`, for every command.
+
+A window allows the enrolled Claude actions advisor (main:18) to assign ordinary
+work from specified evidence. The person has not seen its messages. The text can
+be wrong even if the source is genuine. Authority, standing rules, permissions,
+product direction and decisions between alternatives stay with the person.
+
+For a queue, first use `dispatch list FILE` to prepare a [work list](#sign-a-standing-work-list)
+with the agreed numbers, titles, eligible teams and pages. Use the resulting list
+number when opening. Without `--list` no queue entries qualify. The other source
+categories remain available. Opening the blanket window does not open the list
+permission or the permission to approve in chat.
+
+```sh
+dispatch open --blanket --hours 12 --list L1
+```
+
+The duration is 1 to 24 hours, default 12. Limit recipients with `--seats NAME ...`
+and leave out held entries with `--hold-queue Q2 Q3`. The person may lower
+`--messages 60`, `--rounds 3` per pair or `--per-source 2` sections. Check the exact
+sender, seats, end, list, waiting group and limits on screen before signing.
+Replacing a window ends its pending offers. It never extends a prior decision.
+
+By default window 0's existing landing procedure applies. With `--hold-landings`,
+only starts released by this blanket window require the person's separate release.
+Before every landing, window 0 must run `dispatch holds`. Require a successful,
+complete answer. Stop on silence, failure or uncertainty about the team, round
+or revision. A matching hold outlives the window and any restart. Only the person
+may sign `dispatch lift B1 TEAM ROUND` in their terminal for that exact hold.
+This removes no review requirement and performs no landing.
+
+#### For main:18 during the window
+
+1. Use `dispatch show blanket` to see the current window, waiting items and
+   questions. Stay in the enrolled actions conversation. Keep a single
+   `dispatch wait --landings --seconds 28800` running in the background.
+2. Write a private UTF-8 group file with `messages` and `windows` as in
+   [numbered groups](#approve-a-numbered-group). Give each message an
+   absolute future UTC `expires` within 24 hours. Use full Git IDs in
+   `after.landed`. Every required revision must be on the writer line before
+   delivery. Use one section per pair. For new work include both seats and
+   an unused target `round` as a field. Pick a pair ready to start and check its
+   handoff, review and previous landing before asking it to move.
+3. Declare `sensitive` on **each** section. Use `"no"` only when the work changes
+   none of authority, standing rules, permissions or product direction.
+   `"yes"`, `"unsure"`, missing evidence and any decision for the person wait.
+   Write in your own voice. Never attribute a decision to the person. Keep
+   the title, common text, section and attachments within the same source.
+   Do not request a landing, push, publication, installation, permission,
+   exception, rule change or slow tests. Never address the watcher.
+4. Run `dispatch group FILE`. Inspect the frozen number, recipients and source.
+   Then run **`dispatch release 18-all`** with that number, or `dispatch release 18-1,3`.
+   Only eligible messages go out. The release command checks the source again.
+   Do not type an approval on the person's behalf. If the answer says to try
+   again, wait for the named condition. Leave personal decisions for the person.
+   Use `dispatch withdraw 18-2` for an obsolete open message before replacing it.
+5. For each returned `dispatch relay BATCH`, follow the [relay procedure](#deliver-a-notice-and-check-the-result)
+   including `dispatch relayed ID accepted` or `unknown`. Relay only the neutral
+   notice. A client acceptance is not an acknowledgment. Check `dispatch overview`
+   before offering a manual paste. Never repeat an uncertain send.
+6. Start the first state view after the window with `dispatch show blanket`.
+   Check pending decisions, failed deliveries and the named rounds against
+   actual progress. `dispatch show 18` gives the full group and sources.
+   `dispatch show B1` revisits a previous window. The person can also type
+   `/dispatch-show blanket`, inspect `/dispatch-show 18` and explicitly approve
+   a remaining message with `/dispatch-approve 18-2` if chat permission is open.
+
+A complete example follows. Substitute actual window numbers, seat names,
+deadline, team, number and signed list. Queue round names are TEAM-qN.
+
+```json
+{
+  "windows": {"Birch-W": 41, "Birch-R": 42},
+  "messages": [{
+    "seats": ["Birch-W", "Birch-R"],
+    "expires": "2027-01-02T08:00:00Z",
+    "message": "Count the leaves for the class album.",
+    "everybody": "Quick tests only. Use your existing workspaces.",
+    "sections": [{
+      "members": ["Birch-W", "Birch-R"],
+      "category": "queue", "reference": "Q1", "list": "L1",
+      "sensitive": "no", "round": "Birch-q1",
+      "text": "Start Birch-q1. Birch-W builds and Birch-R reviews. Check the green leaves."
+    }]
+  }]
+}
+```
+
+| Section category | `reference` and proof |
+|---|---|
+| `queue` | A number such as `Q1`. Give the list name as `list` if freezing before opening. The number, pair and frozen pages must match the signed queue. |
+| `defect` | Full `esc-` ID with 32 lowercase hex digits. The writer line must have an actionable escape or pre-existing defect, unfixed or with an outstanding named gap. |
+| `finding` | A full number such as `VF-017` with a plain open status on the writer line. Parked, restricted and deferred findings wait. |
+| `review` | An object with `team`, `round`, full `revision` and `reviewer` naming the source round. Its worker's handoff and enrolled reviewer's review must match. The target round is a separate field. |
+| `close` | An object with the current `team` and `round`. Both seats, matching handoff and review, and a confirmed landing are required. Omit the outer `round`. |
+| `answer` | An object with `question` (the waiting report ID in `show blanket`) and `page` (a repository-relative Markdown or text page on the writer line). Include the waiting seat. Omit the outer `round`. Answer only from that evidence. Private decisions wait. |
+
+For a close, for example, replace the section with the following object once
+the review and landing are recorded. A next start uses a fresh group and a new
+round. Never infer a landing from the text of a report.
+
+```json
+{"members":["Birch-W","Birch-R"],"category":"close","sensitive":"no",
+ "reference":{"team":"Birch","round":"Birch-q1"},
+ "text":"Check the landing, sync, settle advice and close Birch-q1. Keep your workspaces."}
+```
+
+A later defect or finding needs an additional `assignment` object using the
+same four fields as a review reference. The program compares the reviewed
+revision and the merge that brought it onto the line. A later review also
+requires proof of the original assignment. Both members must have read a
+structured start from the person, a signed list or this window before joining.
+A name in prose, a report from a self-assigned round, an earlier blanket window
+or a newly numbered finding that cannot be traced this way needs personal approval.
+
+After one unconfirmed message the seat must catch up. An unknown outcome or
+changed owner stops its pair. Three blocked pairs or three consecutive misses
+after 30 idle minutes stop the window. Ending the window stops pending deliveries,
+including those waiting on a landing. Previously delivered instructions remain
+readable until their own deadlines subject to ownership and global checks.
+A pending unsigned message survives later groups. If it expires, only a new
+personal approval can sign a fresh displayed deadline through the next day.
+
+Use `dispatch-close` in the actions chat or `dispatch close` in the person's
+terminal to end all three permissions. For an immediate global stop the person
+uses `dispatch stop`. The switch and the existing emergency procedures remain
+available. Restarting never reopens approvals.
+
 ### Sign a standing work list
 
 The enrolled actions advisor can prepare a list with `dispatch list FILE`. Each queue

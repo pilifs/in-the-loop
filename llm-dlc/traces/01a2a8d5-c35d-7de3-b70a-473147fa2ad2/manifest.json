@@ -12,39 +12,43 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T22:49:40.536Z",
-  "duration_seconds": 177958,
+  "ended": "2026-12-26T23:01:25.144Z",
+  "duration_seconds": 178663,
   "stats": {
     "turns": 31,
-    "api_calls": 2517,
-    "tool_calls": 4501,
+    "api_calls": 2555,
+    "tool_calls": 4575,
     "tool_errors": 69,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4268852,
-      "output_tokens": 1042343,
-      "cache_read_input_tokens": 696672186,
+      "input_tokens": 4311325,
+      "output_tokens": 1066508,
+      "cache_read_input_tokens": 716214637,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2472,
-    "Bash": 1984,
-    "apply_patch": 34,
+    "exec": 2510,
+    "Bash": 2015,
+    "apply_patch": 39,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
     "request_user_input_async": 1
   },
   "files_touched": [
+    "docs/architecture.md",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
     "factory/dispatch_bundle.py",
     "factory/pairs.md",
+    "factory/rules/blanket.py",
     "factory/rules/pair_dispatch.py",
     "factory/services/dispatch_approval.py",
     "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/services/dispatch_blanket_limits.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_entry.py",
     "factory/services/dispatch_groups.py",
@@ -53,6 +57,7 @@
     "factory/services/dispatch_recipient.py",
     "factory/services/dispatch_routes.py",
     "factory/services/dispatch_sources.py",
+    "factory/services/dispatch_standing.py",
     "factory/services/dispatch_terminal.py",
     "factory/services/dispatch_wait.py",
     "factory/services/pair_dispatch.py",
@@ -151,24 +156,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T22:49:40.536Z",
+      "ended": "2026-12-26T23:01:25.144Z",
       "turns": 6,
-      "api_calls": 385,
+      "api_calls": 423,
       "usage": {
-        "input_tokens": 669787,
-        "output_tokens": 180507,
-        "cache_read_input_tokens": 107006954,
+        "input_tokens": 712260,
+        "output_tokens": 204672,
+        "cache_read_input_tokens": 126549405,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 491906
+      "peak_context_tokens": 533998
     }
   ],
   "log": {
-    "sha256": "91d5e12be107b364c1a7490aa01b9184e6109ea16d41c59757c15cbc4eb499d7",
-    "bytes": 26166857,
-    "lines": 20240,
+    "sha256": "86f04e1f7beeec8ad078e2dfad69a5b29413d324c87d60deb2c2521760a69b9d",
+    "bytes": 26500811,
+    "lines": 20568,
     "gzip_bytes": null,
-    "cutId": "9a9cf2fb340eaf203e0d238788398d6e6f3b809bba1989638696c7dca4d2b760",
+    "cutId": "ad7a30f64389c74f29e5ffdca93876c0fb5a770a0dabeaa424cbbe0fe1a87ee0",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -853,6 +858,14 @@
       "summary": "Release source-checked Pairs groups within a signed window",
       "body": "Keep this terminal grant and key separate from typed and listed work. Capture the writer line, journal sequence, queue, audience and caps. Verify the source again around signing and before an offer. The original group slot serializes competing approvals. Keep unapproved messages reviewable through later refreshes.\n\nIntroduce distinct journal evidence, an advisor header, the morning view and a read-only landing hold check. Only a signed terminal decision can clear a specific blanket hold. Typed and listed starts keep their original rules.\n\nQuick run 54f6dc27cdd94a70b72aa7629687a924 passed 238 targets, 215 replays and 15 guard checks. Disposable trials covered delayed delivery, refusal, expiry, isolation of blocked pairs, concurrent approvals, hold retention and release. Nothing was installed or opened on the real journal.",
       "log_sha256": "91d5e12be107b364c1a7490aa01b9184e6109ea16d41c59757c15cbc4eb499d7"
+    },
+    {
+      "change_id": "rxnyloooquknzsqkowuwukuquyynvkol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate Pairs close and answer context from new work",
+      "body": "Give the recipient a fixed close instruction and clearly separate an answer from a new assignment. Check the round label and supporting text. Keep a first offer blocked when its landing resolved the source. Distinguish a retired unoffered queue entry from collected work and retry unrelated journal changes before committing a release.\n\nExplain the workflow and the trust boundary. Show the current source, personal approval command and outcome in the morning view. Retain signed holds across global stops, and check the remote-tracking ref before offering a develop link.\n\nQuick run 02e45aafb52e459eb16d34aadf1c6bb7 passed 2,487 checks and 215 replays. Isolated trials covered independent source histories, a competing typed approval, a delayed source change and replacement windows. No slow suite ran.",
+      "log_sha256": "86f04e1f7beeec8ad078e2dfad69a5b29413d324c87d60deb2c2521760a69b9d"
     }
   ],
   "logs": {
@@ -1591,6 +1604,15 @@
       "lines": 20240,
       "gzip_bytes": null,
       "cutId": "9a9cf2fb340eaf203e0d238788398d6e6f3b809bba1989638696c7dca4d2b760",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "86f04e1f7beeec8ad078e2dfad69a5b29413d324c87d60deb2c2521760a69b9d": {
+      "url": null,
+      "bytes": 26500811,
+      "lines": 20568,
+      "gzip_bytes": null,
+      "cutId": "ad7a30f64389c74f29e5ffdca93876c0fb5a770a0dabeaa424cbbe0fe1a87ee0",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

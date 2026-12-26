@@ -117,6 +117,51 @@
       "tests": [
         "factory/test_dispatch_blanket.py::Window.test_hold_query_fails_if_the_journal_moves_or_pauses"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_answer_separates_a_pointer_from_a_decision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A factual pointer may answer a question, a choice needs the user.",
+      "reason": "Contrast a path with decision language, and reject a code-fenced finding. Wording checks cannot infer intent.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_answer_separates_a_pointer_from_a_decision"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_only_a_never_offered_expired_blanket_entry_can_be_reused"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A later window can take back only work never offered by the prior blanket window.",
+      "reason": "Vary the command state under a retired grant and compare the exact conditional write. A real journal checks the generation.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_only_a_never_offered_expired_blanket_entry_can_be_reused"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_user_only_lift_names_one_exact_start"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A landing release covers one signed start, pair, round and window.",
+      "reason": "Vary each field independently around a verified decision. The disposable terminal exercise checks signature verification.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_user_only_lift_names_one_exact_start"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_later_review_cannot_be_attributed_to_another_round"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An invented later review or an ambiguous pair fails closed.",
+      "reason": "Compare the expected pair with a missing start and an additional reviewer. Actual signed starts are tested in an isolated journal.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_later_review_cannot_be_attributed_to_another_round"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_context_cannot_start_unchecked_work_or_speak_as_the_user"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close or answer cannot authorize extra work and a round label cannot impersonate the user.",
+      "reason": "Vary only the context and target label. Check the program's fixed instruction independently of the wording tripwires.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_context_cannot_start_unchecked_work_or_speak_as_the_user"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
     }
   ]

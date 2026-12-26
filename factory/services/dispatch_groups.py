@@ -173,6 +173,7 @@ def label(doc):
 
 
 def describe(d, doc):
+    from .dispatch_blanket import review_reason
     from .dispatch_line import review
     info, packet = doc["group"], doc["packet"]
     people = [f"{s['name']} (window {info['windows'][s['name']]}, {s['client']})"
@@ -183,8 +184,14 @@ def describe(d, doc):
     if "requests" in info:
         for req in info["requests"]:
             lines.append("Declared source · " + quoted(canonical(req).decode()))
-        if why := info["checked"].get("why"):
+        if why := review_reason(d, doc) if d.work.value(slot(doc["draft"]))[0] == "open" else None:
             lines.append("Needs your approval · " + why)
+        for part in info["checked"].get("sections", []):
+            for page in part["pages"]:
+                raw = d.vault.read(page["digest"]).decode().expandtabs()
+                text = "".join(c if c.isprintable() or c == "\n" else " " for c in raw)
+                lines.append("Frozen source · " + page["name"] + " · " + page["digest"])
+                lines.append(quoted(text) if len(text) <= 16000 else "Verified copy · " + str(d.vault.folder / page["digest"]))
     if rules.deadline(packet) <= d.clock() and d.work.value(slot(doc["draft"]))[0] == "open":
         from .dispatch_blanket import deferred
         from .dispatch_permission import utc
@@ -203,6 +210,8 @@ def describe(d, doc):
 
 def listing(d, number):
     from .dispatch_approval import executable
+    from . import dispatch_blanket as blanket
+    from factory.rules.blanket import APPROVAL
     group, docs = frozen(d, number)
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
@@ -217,6 +226,9 @@ def listing(d, number):
         state = d.work.value(slot(doc["draft"]))[0]
         if state == "open":
             pending.append(label(doc))
+        elif state not in ("withdrawn", "cancelled") and d.work.show(state)["event"]["kind"] == APPROVAL:
+            grant = blanket.verify(d, d.work.show(state)["event"]["data"]["grant"])
+            lines.append(f"Released by main:18 under {grant['number']} · no personal approval")
         else:
             lines.append("Already approved" if state not in ("withdrawn", "cancelled") else state)
     if group["yours"]:
@@ -227,6 +239,9 @@ def listing(d, number):
         except Problem as exc:
             lines.append(str(exc))
         else:
+            grant, ref = blanket.current(d)
+            if grant and d.work.value(blanket.keep(int(number)))[0] == ref:
+                lines.append(f"main:18 · release checked messages with {executable(d)} release {number}-all")
             for word in [f"{number}-all", *pending]:
                 lines.extend([f"/dispatch-approve {word}", f"{executable(d)} approve {word}"])
     return lines

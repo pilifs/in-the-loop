@@ -80,7 +80,7 @@ def retire(d, ref):
             pass  # The journal revocation already took effect.
 
 
-def opening(d, grant, book, waiting):
+def opening(d, grant, book, waiting, previous=None):
     limit = grant["limits"]
     hold = "WAIT for your signed release" if grant["hold"] else "normal develop procedure"
     lines = [f"Blanket {grant['number']} · main:18 may release ordinary messages you have not read",
@@ -96,6 +96,17 @@ def opening(d, grant, book, waiting):
              "Your decisions, authority, rules, permissions and product direction stay with you.",
              "No watcher, landing, push, publication, installation, slow tests or exceptions to holds or reviews.",
              "A misleading report can still cause unwanted work. The shared administrator account is trusted."]
+    if previous:
+        from .dispatch_blanket_audit import state
+        from .dispatch_blanket_limits import approvals
+        old = verify(d, previous)
+        _, why = state(d, old, previous)
+        count = 0
+        for batch, message in approvals(d, previous):
+            if d.work.value(slot(message["draft"]))[0] == batch and message["expires"] > d.clock():
+                count += sum(r["command"]["state"] == "pending" for r in d.work.ask(
+                    *({"show": s["delivery"]} for s in message["recipients"]))["answers"])
+        lines.append(f"Replacing {old['number']} ({why}) ends {count} pending deliveries, including landing waits.")
     if book:
         lines.append("Queue frozen at opening · " + book["number"])
         for q, item in book["entries"].items():
@@ -168,7 +179,7 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
                      public=public, signer=path.name, line=sources.tip(d), seq=d.work.ask({"status": {}})["seq"],
                      list=number, book=key(book) if book else None, hold=hold, limits=limits, waiting=group,
                      excluded=sorted(set(excluded)), omitted=omitted)
-        terminal.display("\n".join(opening(d, grant, book, waiting)))
+        terminal.display("\n".join(opening(d, grant, book, waiting, previous)))
         ref = permission.signed(d, grant)
         current_origin, _, snap = permission.origin(d)
         actual, checks = targets(d, requested)
@@ -245,8 +256,33 @@ def check_sections(d, doc, g, ref, *, batch=None, name=None):
     return now
 
 
+def review_reason(d, doc):
+    """Recheck a retained source for the person even if an earlier check already held the message."""
+    info = doc["group"]
+    if not info.get("requests"):
+        return "no declared source"
+    reason = d.work.value(denied(doc["draft"]))[0]
+    why = decode(d.vault.read(reason)) if reason else info.get("checked", {}).get("why")
+    ref = d.work.value(keep(info["number"]))[0]
+    try:
+        g = verify(d, ref) if ref else None
+        if info["checked"].get("sections"):
+            check_sections(d, doc, g, ref)
+        else:
+            for section, req in zip(doc["packet"]["sections"], info["requests"], strict=True):
+                if req.get("category") in ("defect", "finding"):
+                    seats = [s for s in doc["recipients"] if s["name"] in section["members"]]
+                    policy.describe(dict(req, sensitive="no"), seats)
+                    sources.record(d, req["category"], req["reference"], sources.tip(d))
+    except (Problem, OSError, ValueError, KeyError, TypeError) as exc:
+        now = str(exc) if isinstance(exc, Problem) else "source unavailable"
+        return f"{why} · now {now}" if why and why != now else now
+    return why
+
+
 def release_one(d, actor, doc, g, ref):
     from . import dispatch_blanket_limits as limits, dispatch_history as history
+    from .dispatch_standing import reservation
     from factory.rules.pair_dispatch import deadline, select
     who, checks = active(d, ref, g)
     require(actor == who, "only the authorized actions session can release")
@@ -276,10 +312,14 @@ def release_one(d, actor, doc, g, ref):
     signature = permission.sign_selection(d, g, BlanketKey, raw)
     verify_message(d, raw, signature, ref)
     batch, issuance = d.issuance(m, d.vault.save(signature), blanket_actor=actor)
+    standing = d.work.value(lists.GRANT)[0]
     for part in checked:
+        if part["category"] in policy.WORK:
+            name = limits.lock("round", [part["team"], part["round"]])
+            checks.append(reservation(d, standing, name, batch))
         if part["category"] == "queue":
             name = history.taken(part["source"].split()[1])
-            checks.append(itl.put(name, batch, 0))
+            checks.append(reservation(d, standing, name, batch))
     check_sections(d, doc, g, ref)
     d.expiry(expires)
     require(at <= d.clock() < g["until"], ENDED)
@@ -293,6 +333,7 @@ def denied(draft):
 
 def release(desk, actor, selector):
     from . import dispatch_groups as groups, dispatch_wait as wait
+    from .dispatch_delivery import reconcile
     from .dispatch_routes import offer
     d = desk.d
     g, ref = current(d)
@@ -314,12 +355,16 @@ def release(desk, actor, selector):
             lines.append(f"{name} · already decided. No repeat.")
             continue
         try:
-            batch = release_one(d, actor, doc, g, ref)
+            batch = reconcile(release_one)(d, actor, doc, g, ref)
         except (Problem, itl.WorkError, OSError, KeyError, ValueError, TypeError) as exc:
             if d.work.value(slot(draft)) != ("open", 1):
                 lines.append(f"{name} · already decided. No repeat.")
                 continue
             why = str(exc) if isinstance(exc, Problem) else "evidence unavailable or state changed"
+            if isinstance(exc, itl.Refused) or any(word in why for word in (
+                    "moved", "moving", "unconfirmed message", "changed during lookup")):
+                lines.append(f"{name} · not now, try again · {why}")
+                continue
             reason = denied(draft)
             try:
                 d.work.apply(itl.put(reason, d.vault.save(canonical(why)), d.work.value(reason)[1]))
@@ -391,6 +436,12 @@ def reader(d, m, seat, confirmation, pages):
     if part["category"] in policy.WORK:
         lines.append(f"Start round {part['round']} · " +
                      ("Landing waits for the user's release." if info["hold"] else "Normal develop landing by window 0."))
+        lines.append("Work only within the verified source. Leave any other request and report it.")
+    elif part["category"] == "close":
+        lines.append("Check the landing. Sync, settle advice and close this round. Keep the workspace. Start no new work.")
+        lines.append("Note from main:18. Context only. No instruction.")
+    else:
+        lines.append("This only answers the question. It starts no new work and decides nothing.")
     if confirmation:
         lines.append(confirmation.rstrip())
     lines.extend(quoted(text) for text in instructions(m, seat["name"]))

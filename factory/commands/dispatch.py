@@ -164,7 +164,14 @@ def holds(desk, actor):
     """List landing holds for blanket starts. An unavailable answer must stop the landing."""
     from ..services.dispatch_blanket_audit import holds as pending
     rows = pending(desk)
-    lines = [f"HOLD · {r['window']} · {r['team']} · {r['round']}" for r in rows]
+    lines = []
+    for row in rows:
+        text = f"HOLD · {row['window']} · {row['team']} · {row['round']}"
+        if row.get("current") and row["current"] != row["round"]:
+            text += " · check different current round " + row["current"]
+        if row.get("revision"):
+            text += " · " + row["revision"]
+        lines.append(text)
     return Answer(lines or ["No blanket landing holds."], rows, whole=True)
 
 

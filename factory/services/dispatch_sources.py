@@ -87,7 +87,7 @@ def reviewed(d, ref):
     name = members["reviewer"]["event"]["data"]["seat"]
     require(work["state"] == "handoff" and review["state"] == "reviewed" and
             work.get("revision") and work["revision"] == review.get("revision")
-            and work.get("base") and work["base"] == review.get("base") and work["base"] != work["revision"]
+            and work.get("base") and work["base"] != work["revision"]
             and name == ref.get("reviewer", name) and work["revision"] == ref.get("revision", work["revision"]),
             "need the enrolled reviewer's matching review of this handoff")
     return members, reviewer
@@ -150,12 +150,14 @@ def origin(d, req, raw, grant, ref, head):
     source = req["assignment"]
     members, review = reviewed(d, source)
     data = review["event"]["data"]
+    require(data.get("base") and data["base"] != data["revision"], "no reviewed range to trace")
     revision, base = data["revision"], data["base"]
     require(line.git(d, "merge-base", "--is-ancestor", revision, head) is not None
             and line.git(d, "merge-base", "--is-ancestor", base, revision) is not None
             and record(d, cat, ident, revision) == raw, "source outside the reviewed revision on the line")
     merge = line.bringing_merge(d, revision)
-    require(merge and record(d, cat, ident, merge[0]) == raw, "no verified bringing merge for the source")
+    require(merge and line.git(d, "merge-base", "--is-ancestor", grant["line"], merge[1]) is not None
+            and record(d, cat, ident, merge[0]) == raw, "no later bringing merge for the source")
     if cat == "defect":
         path = "llm-dlc/regressions/" + ident + ".json"
         previous = line.git(d, "ls-tree", merge[1], "--", path)
@@ -181,8 +183,11 @@ def evidence(d, req, info, seats, grant, ref, save):
             require(value not in grant["excluded"], "held queue item")
         item = book["entries"].get(value)
         require(item and info["team"] in item["pairs"], "entry or pair outside the queue shown at opening")
-        require(not d.work.value(history.taken(value))[0] or info.get("issued") == d.work.value(history.taken(value))[0],
-                "queue entry already started")
+        if info.get("issued"):
+            require(d.work.value(history.taken(value))[0] == info["issued"], "queue entry was reassigned")
+        else:
+            from .dispatch_standing import reservation
+            reservation(d, d.work.value(lists.GRANT)[0], history.taken(value), None)
         lists.intact(d, item)
         policy.check_text(item["title"], source=True)
         pages.extend((page["path"], d.vault.read(page["digest"])) for page in item["pages"])
@@ -205,6 +210,8 @@ def evidence(d, req, info, seats, grant, ref, save):
         else:
             require({s["assignment"] for s in seats} == {m["event"]["id"] for m in members.values()},
                     "different close assignments")
+            require(any(d.work.value(pairing.active(s["name"]))[0] == s["assignment"] for s in seats),
+                    "the round is already closed")
             line.check(d, [data["revision"]])
     elif cat == "answer":
         question = d.work.show(value["question"])
@@ -223,6 +230,8 @@ def evidence(d, req, info, seats, grant, ref, save):
         pages.extend([("Question", text), (path, blob(d, tip(d), path))])
     for name, raw in pages:
         require(0 < len(raw) <= PACKET, "source exceeds the page limit")
+        if cat == "queue" or cat == "answer" and name != "Question":
+            continue  # Exact bytes approved at opening or read from the writer line.
         policy.check_text(name, source=True)
         policy.check_text(raw.decode(), source=True)
     return [dict(name=name, digest=d.vault.save(raw) if save else digest(raw)) for name, raw in pages]
@@ -244,6 +253,14 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
         if member and member not in section["members"]:
             continue
         policy.check_text(section["text"])
+        if req.get("category") in ("answer", "close"):
+            for text in (pkt["message"], pkt["everybody"], section["text"]):
+                policy.context(text)
+                if req["category"] == "answer":
+                    policy.check_answer(text)
+            for page in group["pages"]:
+                if set(page["members"]).intersection(section["members"]):
+                    policy.context(d.vault.read(page["digest"]).decode())
         seats = [s for s in doc["recipients"] if s["name"] in section["members"]]
         info = policy.describe(req, seats)
         if issued:

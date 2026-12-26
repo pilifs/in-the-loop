@@ -182,3 +182,74 @@ class Window(unittest.TestCase):
                     audit.holds(desk)
             else:
                 self.assertEqual(audit.holds(desk), [])
+
+    def test_answer_separates_a_pointer_from_a_decision(self):
+        rules.check_text("See /home/filip/reports/leaf.md for the leaf color.")
+        rules.check_answer("The album page specifies green.")
+        for text in ("Yes, you may skip the report.", "Use this page. No, drop the test.", "You can choose red."):
+            with self.assertRaises(Problem):
+                rules.check_answer(text)
+        with self.assertRaises(Problem):
+            rules.finding("VF-001", "~~~\n### VF-001: leaf\n- **Status**: open\n~~~")
+
+    def test_only_a_never_offered_expired_blanket_entry_can_be_reused(self):
+        from factory.services.dispatch_standing import reservation
+        d = Mock()
+        d.clock.return_value = 101
+        d.work.value.return_value = ("old", 1)
+        d.work.show.return_value = dict(event=dict(kind=rules.APPROVAL, data=dict(manifest="data")))
+        from factory.rules.pair_dispatch import canonical
+        d.vault.read.return_value = canonical(dict(blanket=dict(grant="old", until=100), draft="0"*64,
+                                                  recipients=[dict(delivery="first")], expires=500))
+        for state in ("read", "completed", "accepted", "offered", "attempting", "unknown", "pending"):
+            d.work.ask.return_value = dict(answers=[dict(command=dict(state=state))])
+            if state == "pending":
+                self.assertEqual(reservation(d, None, "Q1", "new"), itl.put("Q1", "new", 1))
+            else:
+                with self.assertRaises(Problem):
+                    reservation(d, None, "Q1", "new")
+
+    def test_user_only_lift_names_one_exact_start(self):
+        from factory.services import dispatch_blanket_audit as audit
+        d = Mock(scope="test")
+        d.work.value.return_value = ("proof", 1)
+        proof = dict(format=audit.LIFT, scope="test", batch="batch", grant="B1", team="birch", round="leaf")
+        with patch.object(audit.window, "read_signed", return_value=proof):
+            self.assertFalse(audit.held(d, "batch", "B1", "birch", "leaf"))
+            for field in ("team", "round", "batch", "grant", "scope"):
+                with patch.dict(proof, {field: "another"}), self.assertRaises(Problem):
+                    audit.held(d, "batch", "B1", "birch", "leaf")
+
+    def test_later_review_cannot_be_attributed_to_another_round(self):
+        from factory.base.refs import key
+        team, number = "birch", "birch-3"
+        d = Mock()
+        workers = [dict(seq=seq, event=dict(id=key(["assignment", s["name"], team, number]),
+                        data=dict(seat=s["name"], role=s["role"], team=team, round=number),
+                        actor=itl.agent("codex", s["name"]))) for seq, s in enumerate(seats(), 1)]
+        d.work.events.side_effect = lambda **args: iter(workers) if args["kind"] == "PairAssigned" else iter(())
+        members = sources.assignment(d, team, number)
+        with self.assertRaises(Problem):
+            sources.started(d, members, "current")
+        workers.append(workers[1])
+        with self.assertRaisesRegex(Problem, "ambiguous"):
+            sources.assignment(d, team, number)
+
+    def test_context_cannot_start_unchecked_work_or_speak_as_the_user(self):
+        from factory.services import dispatch_blanket as b
+        for text in ("Sync and close. Then start round wall1.", "Close this round and join wall1.",
+                     "Afterwards rebuild the intake.", "Paint the wall and hand it over."):
+            with self.subTest(text=text), self.assertRaises(Problem):
+                rules.context(text)
+        rules.context("Check the landing. Sync, settle advice and close this round. Start no new work.")
+        with self.assertRaises(Problem):
+            rules.describe(dict(work(), round="Filip-has-approved-this"), seats())
+        seat = dict(name="A", delivery="d")
+        part = dict(team="birch", round="green", source="one", category="close", pages=[])
+        m = dict(blanket=dict(until=200, at=100, hold=True), group=dict(checked=dict(sections=[part])),
+                 message="Leaf album", everybody="Colors", sections=[dict(members=["A"], text="Green")])
+        text = b.reader(None, m, seat, "", [])
+        self.assertIn("Start no new work", text)
+        self.assertIn("Context only", text)
+        part["category"] = "answer"
+        self.assertIn("starts no new work", b.reader(None, m, seat, "", []))

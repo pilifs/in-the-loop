@@ -60,7 +60,7 @@ DECISION = re.compile(
 
 def check_text(text, *, source=False):
     """Tripwires only. They cannot establish that free text follows from evidence."""
-    text = unicodedata.normalize("NFKC", text).casefold()
+    text = unicodedata.normalize("NFKC", text).casefold().replace("/home/filip/", "~/")
     require(not DIRECT.search(text), "use the direct channel for this command")
     words = " ".join(re.sub(r"[\W_]+", " ", text).split())
     require(not PROTECTED.search(words), "protected file or instructions")
@@ -77,6 +77,21 @@ def check_text(text, *, source=False):
             "direct channel or user decision required")
 
 
+def check_answer(text):
+    text = unicodedata.normalize("NFKC", text).casefold()
+    require(not re.search(r"(?:^|[.!?\n:])[^\w\n]*(?:yes|no|you (?:may|can)|go ahead|skip|proceed|choose|use option)\b",
+                          text), "answer would make a decision")
+
+
+def context(text):
+    """A close or an answer cannot double as an assignment."""
+    words = " ".join(re.sub(r"[\W_]+", " ", unicodedata.normalize("NFKC", text).casefold()).split())
+    words = words.replace("start no new work", "")
+    require(not re.search(r"\b(?:start|join|new round|next round|rebuild|implement|fix|repair|create|"
+                          r"assign|schedule|build|hand (?:it |this |that )?over|one reviewed revision)\b", words),
+            "put new work in a separate, sourced assignment")
+
+
 def review_ref(ref):
     require(isinstance(ref, dict) and set(ref) == REVIEW, "name team, round, revision and reviewer")
     for name in REVIEW - {"revision"}:
@@ -90,7 +105,7 @@ def describe(req, seats):
     """A signed target round and a canonical limit key for every section."""
     cat = req.get("category")
     require(isinstance(cat, str) and cat in (*WORK, "answer", "close"), "missing or unknown category")
-    require(req.get("sensitive") == "no", "declare no change of authority, rules, permissions or product direction")
+    require(req.get("sensitive") == "no", "main:18 marked this sensitive or did not rule out a protected change")
     extra = ({"round"} if cat in WORK else set()) | ({"list"} if cat == "queue" else set())
     if cat in ("defect", "finding"):
         extra.add("assignment")
@@ -104,6 +119,7 @@ def describe(req, seats):
         require(len(seats) == 2 and roles == {"worker", "reviewer"}, "address both members of the pair")
     if cat in WORK:
         number = label(req.get("round"))
+        check_text(number)
     else:
         number = seats[0]["round"]
         require(all(s["round"] == number for s in seats), "pair is between rounds")
@@ -130,6 +146,8 @@ def describe(req, seats):
                 "name a waiting report and a supporting page")
         source = ref["question"]
         require(isinstance(source, str) and re.fullmatch(r"[0-9a-f]{32}", source), "expected a waiting report ID")
+    check_text(team)
+    check_text(source)
     return dict(category=cat, source=cat + " " + source, team=team, round=number)
 
 

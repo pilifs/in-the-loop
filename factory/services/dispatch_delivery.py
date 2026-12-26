@@ -161,7 +161,13 @@ class Deliveries:
         if "standing" in m:
             checks = standing.gate(self.d, m, batch, seat, command["state"], collecting=actor is not None)
         revisions, extra = line.gate(self.d, m, seat, pending)
-        if "blanket" in m and pending:
+        if "blanket" in m:
+            index, _ = line.section_for(m, seat["name"])
+            part = m["group"]["checked"]["sections"][index - 1]
+            if part["category"] == "close" and part["revision"] not in revisions:
+                revisions = [*revisions, part["revision"]]
+                line.check(self.d, revisions)
+        if "blanket" in m and pending and (command["state"] == "pending" or actor is None):
             checks = blanket.gate(self.d, m, batch, seat)
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
@@ -201,7 +207,7 @@ class Deliveries:
             require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
         if "standing" in ticket.document and (ticket.state == "pending" or result == "attempting"):
             require(self.d.clock() < ticket.document["standing"]["until"], "standing permission expired")
-        if "blanket" in ticket.document and ticket.state in AWAITING_DELIVERY:
+        if "blanket" in ticket.document and ticket.state == "pending":
             require(self.d.clock() < ticket.document["blanket"]["until"], blanket.ENDED)
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.

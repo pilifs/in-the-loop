@@ -17,7 +17,7 @@ from .pair_dispatch import roster
 
 ACTION = ("expired", "recipient changed", "sender changed", "permission closed", "landed, not sent yet",
           "unknown", "stale", "paused", "invalid evidence", "standing stopped", "page changed",
-          "handover changed", "round ended", "pair has other work")
+          "handover changed", "round ended", "pair has other work", "source changed", "pair stopped", "blanket stopped")
 AGAIN = "Keep waiting with"
 
 

@@ -32,7 +32,7 @@ def holds(desk):
     d = desk.d
     before = d.work.ask({"status": {}}, {"value": CONTROL})
     status, control = before["answers"]
-    require(not status["paused"] and not control["value"], "no landing answer while dispatch is stopped")
+    require(not status["paused"], "no landing answer while the journal is paused")
     result = []
     for row in d.work.events(kind=policy.APPROVAL):
         event = row["event"]
@@ -45,7 +45,19 @@ def holds(desk):
         for part in m["group"]["checked"]["sections"]:
             team, number = part["team"], part["round"]
             if part["category"] in policy.WORK and held(d, batch, ref, team, number):
-                result.append(dict(window=grant["number"], team=team, round=number, batch=batch))
+                item = dict(window=grant["number"], team=team, round=number, batch=batch)
+                # A spelling discrepancy must be apparent before the watcher
+                # considers the actual handoff. Do not put a hold on other channels.
+                for seat in m["recipients"]:
+                    if seat["team"] == team and seat["role"] == "worker":
+                        member = d.work.value(pairing.active(seat["name"]))[0]
+                        if member:
+                            assigned = pairing.event(d.work, member, "PairAssigned")
+                            item["current"] = assigned["data"]["round"]
+                            last = next(d.work.events(kind="PairHandoff", member=member, newest=True, limit=1), None)
+                            if last:
+                                item["revision"] = last["event"]["data"].get("revision")
+                result.append(item)
     # A concurrent new start cannot silently disappear from the answer.
     latest = d.work.ask({"status": {}}, {"value": CONTROL},
                         {"list": {"keys": {"kind": policy.APPROVAL}, "after": before["seq"], "limit": 1}})
@@ -116,8 +128,8 @@ def landing(d, m, batch, part):
     except Problem:
         return "no matching review yet"
     revision = review["event"]["data"]["revision"]
-    if line.missing(d, [revision]):
-        return "not confirmed on develop"
+    if line.git(d, "merge-base", "--is-ancestor", revision, "refs/remotes/origin/develop") is None:
+        return "awaiting develop" if not line.missing(d, [revision]) else "not confirmed on develop"
     return "on develop · https://github.com/pilifs/in-the-loop/commit/" + revision
 
 
@@ -135,6 +147,19 @@ def questions(d, grant):
                 yield f"{name} · {event['id']}\n" + quoted(safe)
         except (Problem, KeyError, OSError, ValueError):
             continue
+
+
+def excerpt(d, part, page):
+    raw = d.vault.read(page["digest"])
+    if part["category"] == "defect":
+        record = decode(raw)
+        text = " · ".join(str(record.get(k, "")) for k in ("symptom", "next"))
+    elif part["category"] == "finding":
+        lines = raw.decode().splitlines()
+        text = " · ".join([lines[0], *(s for s in lines[1:] if "**Needs**" in s)])
+    else:
+        text = " ".join(raw.decode().splitlines())
+    return quoted("".join(c if c.isprintable() else " " for c in text)[:240])
 
 
 def report(desk, actor, name="blanket"):
@@ -162,14 +187,14 @@ def report(desk, actor, name="blanket"):
             targets = ", ".join(doc["packet"]["seats"])
             selected = d.work.value(slot(draft))[0]
             if selected == "open":
-                reason = d.work.value(window.denied(draft))[0]
-                why = decode(d.vault.read(reason)) if reason else info.get("checked", {}).get("why")
-                if not why:
-                    try:
-                        window.check_sections(d, doc, grant, ref)
-                    except (Problem, KeyError, ValueError, TypeError, OSError) as exc:
-                        why = str(exc) if isinstance(exc, Problem) else "source unavailable"
-                waiting.append(f"{code} · {targets} · {why or 'not released'} · dispatch show {n}")
+                until = window.deferred(d, doc)
+                if until <= d.clock():
+                    if own:
+                        log.append(f"{code} · {targets} · expired unsigned draft")
+                    continue
+                why = window.review_reason(d, doc)
+                waiting.append(f"{code} · {targets} · {why or 'not released'} · {permission.utc(until)}\n"
+                               f"  /dispatch-show {n} · /dispatch-approve {code}")
                 continue
             if not own:
                 continue
@@ -189,8 +214,14 @@ def report(desk, actor, name="blanket"):
                 log.append(f"{code} · {when} · {targets} · ordinary approval")
                 continue
             require(m["blanket"]["grant"] == ref, "window mismatch")
+            rows = desk.status(selected)
             states = {r["name"]: r["state"] + (" · " + r["availability"] if r["availability"] != "open" else "")
-                      for r in desk.status(selected)}
+                      for r in rows}
+            for r in rows:
+                if r["state"] == "waiting" and r["availability"] in (
+                        "source changed", "pair stopped", "blanket stopped", "permission closed",
+                        "recipient changed", "sender changed", "stale", "expired"):
+                    waiting.append(f"{code} · {r['name']} · {r['availability']} · check /dispatch-show {n} before a fresh draft")
             log += [f"{code} · {permission.utc(m['blanket']['at'])} · dispatch show {n}",
                     quoted(doc["packet"]["message"]), quoted(doc["packet"]["everybody"])]
             for part, section in zip(info["checked"]["sections"], m["sections"], strict=True):
@@ -201,9 +232,6 @@ def report(desk, actor, name="blanket"):
                 if part["category"] in policy.WORK:
                     log.append(landing(d, m, selected, part))
                 for page in part["pages"]:
-                    raw = d.vault.read(page["digest"]).decode().expandtabs()
-                    text = "".join(c if c.isprintable() or c == "\n" else " " for c in raw)
-                    log += [page["name"] + " · " + page["digest"], quoted(text) if len(text) <= 3000 else
-                            "Verified copy · " + str(d.vault.folder / page["digest"])]
+                    log.append(excerpt(d, part, page))
     return [f"Blanket {grant['number']} · {status}", "Waiting for you", *(waiting or ["None."]),
             "Decisions and delivery", *(log or ["None."]), "Waiting reports", *questions(d, grant)]
