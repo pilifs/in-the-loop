@@ -80,7 +80,7 @@ def observations(d, current, *, today=False):
         req = info["request"]
         live = current == info["grant"]
         selected = next(replies)["value"] == batch
-        msg = dict(batch=batch, at=info["at"], request=req, members=[], live=live,
+        msg = dict(batch=batch, at=info["at"], request=req, members=[], live=live, selected=selected,
                    problem="", lapsed=False, late=False, offered=False, confirmed=True, sent=None, expires=m["expires"])
         for seat in m["recipients"]:
             row, stamp, owner, active = [next(replies) for _ in range(4)]
@@ -130,7 +130,8 @@ def observations(d, current, *, today=False):
                         detail += " · overdue"
                     elif now - when >= 7200:
                         detail += " · check activity"
-            msg["members"].append(dict(name=name, delivery=seat["delivery"], state=state, detail=detail,
+            msg["members"].append(dict(name=name, delivery=seat["delivery"], route=seat.get("route"),
+                                       state=state, detail=detail,
                                        at=when, outstanding=waiting and not pending and (live or state == "read")))
         if msg["lapsed"]:
             msg["offered"] = msg["late"] = False
@@ -237,6 +238,31 @@ def today(d, actor):
     return lines
 
 
+def relay_reminders(d, rows):
+    """Claim each reminder like a cursor update. Never change the delivery itself."""
+    from .dispatch_approval import executable
+    now = d.clock()
+    lines, changes = [], []
+    for row in rows:
+        if not row["live"] or not row["selected"] or row["lapsed"] or row["expires"] <= now:
+            continue
+        for seat in row["members"]:
+            if seat["route"] != "relay" or seat["state"] != "attempting" or seat["at"] is None:
+                continue
+            if not 120 <= now - seat["at"] < 600:
+                continue
+            delivery = seat["delivery"]
+            marker = GRANT + "/reminded/" + delivery
+            if d.work.value(marker)[0]:
+                continue
+            changes.extend([itl.check(command=delivery, state=["attempting"]), itl.put(marker, True, 0)])
+            command = f"{executable(d)} relayed {delivery}"
+            lines.extend([f"{seat['name']} · missing relay outcome. Do not resend.",
+                          "Only if the client confirmed acceptance, record it with", command + " accepted",
+                          "If the outcome is uncertain, record it with", command + " unknown"])
+    return lines, changes
+
+
 def updates(d, actor):
     """Read first. A wait advances its cursor after preparing the offers, immediately before returning."""
     from . import dispatch_list as lists
@@ -264,7 +290,8 @@ def updates(d, actor):
             *checks, itl.put(notice, True, 0)]
     cursor, gen = d.work.value(lists.CURSOR)
     allowed = {s["name"]: s["owner"] for team in book["teams"].values() for s in team.values()}
-    lines, last = [], cursor
+    lines, changes = relay_reminders(d, rows)
+    last = cursor
     # Read both kinds through the same upper bound, so the faster query cannot skip a concurrent event.
     horizon = d.work.ask({"status": {}})["seq"]
     for row in d.work.events(kind="PairHandoff", after=cursor):
@@ -285,5 +312,6 @@ def updates(d, actor):
         last = max(last, row["seq"])
         if row["event"]["data"]["topic"].startswith("answer-"):
             lines.append("A reply is held for the actions advisor. Collect it at the next Pairs stop.")
-    changes = [*checks, itl.put(lists.CURSOR, last, gen)] if last != cursor else []
-    return lines, True, changes
+    if last != cursor:
+        changes.append(itl.put(lists.CURSOR, last, gen))
+    return lines, True, [*checks, *changes] if changes else []

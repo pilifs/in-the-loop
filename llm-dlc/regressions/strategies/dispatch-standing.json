@@ -222,6 +222,15 @@
       ],
       "reason": "The partner assignment and its owner are pinned. A new offer still requires an unchanged journal head. The separate journal exercise verifies the effects behind the stand-in.",
       "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One reminder for an unreported Claude offer names both explicit outcomes after two minutes.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_remind_only_once_for_an_open_relay"
+      ],
+      "reason": "An earlier look, a queue offer and an immediate second wait issue no reminder. The ten-minute stop remains. The separate journal exercise verifies the effects behind the stand-in.",
+      "alternative": "replay:standing:made-up/busy"
     }
   ]
 }

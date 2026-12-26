@@ -396,3 +396,41 @@ class Boundaries(unittest.TestCase):
         self.d.work.value.return_value = (None, 0)
         desk.transition(t, "attempting", actor)
         self.assertEqual(self.d.work.apply.call_args.kwargs["expect"], key(0))
+
+    # guards: esc-fc2c582a2320402788c1bb508b19bd44
+    def test_remind_only_once_for_an_open_relay(self):
+        from factory.services import dispatch_wait as watch, dispatch_history as history
+        self.d.vault.folder = Path("trial")
+        actor = dict(kind="agent", client="claude", id="helper")
+        seat = dict(delivery=key("delivery"), name="B", route="relay", state="attempting", at=3880)
+        rows = [dict(live=True, lapsed=False, selected=True, offered=False, expires=6000, members=[seat])]
+        values = {lists.GRANT: (self.ref, 1), lists.CURSOR: (2, 1)}
+        self.d.work.value.side_effect = lambda name: values.get(name, (None, 0))
+        self.d.work.events.side_effect = lambda **kw: iter([])
+        self.d.work.ask.return_value = dict(seq=2)
+        def save(*changes):
+            for command in changes:
+                self.assertTrue(set(command) <= {"put", "check"})
+                if "put" in command:
+                    saved = command["put"]
+                    values[saved["name"]] = (saved["value"], 1)
+        self.d.work.apply.side_effect = save
+        def wait():
+            return "\n".join(watch.wait(Mock(d=self.d, work=self.d.work), actor, 0)[0])
+        grant = dict(origin=dict(assignment=key(4)))
+        with (patch.object(lists, "verify", return_value=(grant, dict(teams={}))),
+              patch.object(lists, "active", return_value=(actor, [])),
+              patch.object(history, "observations", return_value=rows),
+              patch.object(watch, "batches", return_value=[]), patch.object(watch.line, "tip", return_value=None),
+              patch.object(watch, "drain", side_effect=lambda *a, **kw: ([], [], False))):
+            self.d.clock.return_value = 3999
+            self.assertNotIn("relayed", wait())
+            self.d.clock.return_value = 4000
+            seat["route"] = "queue"
+            self.assertNotIn("relayed", wait())
+            seat["route"] = "relay"
+            response = wait()
+            for state in ("accepted", "unknown"):
+                self.assertIn(f"relayed {seat['delivery']} {state}", response)
+            self.assertIn("Do not resend", response)
+            self.assertNotIn("relayed", wait())

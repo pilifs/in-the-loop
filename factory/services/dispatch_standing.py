@@ -23,7 +23,7 @@ class Outside(Problem):
 
 
 def checked_pair(d, ref, book, team):
-    require(team in book["teams"], "pair outside the signed list")
+    require(team in book["teams"], "pair outside the signed list · exact team names " + ", ".join(book["teams"]))
     names = book["teams"][team]
     for seat in names.values():
         if d.work.value("pairs/owner/" + seat["name"])[0] != "pairs/session/" + seat["owner"]:
@@ -154,11 +154,11 @@ def schedule(d, actor, request):
     try:
         number = policy.shape(request)
         team = request["team"]
-        require(team in book["teams"], "pair outside the signed list")
+        require(team in book["teams"], "pair outside the signed list · exact team names " + ", ".join(book["teams"]))
         if request["kind"] == "start":
             entry = book["entries"].get(request["queue"])
             require(entry, "entry outside the signed list")
-            require(team in entry["pairs"], "pair not permitted for this entry")
+            require(team in entry["pairs"], "pair not permitted for this entry · eligible " + ", ".join(entry["pairs"]))
             lists.intact(d, entry)
     except Problem as exc:
         raise Outside(str(exc)) from None

@@ -95,3 +95,15 @@ own bindings. The same case read and acknowledged the notice on the first try
 with the independent write still present. A partner switching rounds continued
 to invalidate a stale receipt. Initial offers and a first collection directly
 from pending still check the whole head at the effect boundary.
+
+### Unreported relay
+
+A disposable Claude sender passed on a notice and omitted the outcome. On
+`28f140cd7d74` a wait in the same situation was silent at two minutes. The
+ten-minute deadline would stop further automatic sending. The review added
+a requirement to remind the original sender once before that stop.
+
+The focused clock check now gives no reminder at 119 seconds, one at 120 and
+none on a repeated wait. A queue offer does not qualify. In a separate journal
+the same relay remained unreported, produced no duplicate notice and stopped
+automatic sending at ten minutes.

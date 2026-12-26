@@ -479,7 +479,10 @@ Keep one `dispatch wait --landings --seconds 28800` running in the background.
 Follow any paste or relay instructions and restart the wait when requested. It
 also reports new handoffs, reviews, round closures and incoming answer notes.
 `dispatch show today` and `/dispatch-show today` show the past 24 hours. Include
-that list in each state view. Check unknown results before any further action.
+that list in each state view. After two minutes the wait reminds the sender once
+about an unreported Claude relay. Do not resend. Record acceptance only if the
+client confirmed it. An uncertain outcome or ten minutes without a result
+stops automatic sending. Check the daily view before any further action.
 
 One pair message uses one of 40 places in a rolling day, including work waiting
 for a landing. Only one unconfirmed notice can be out for a seat. Unknown outcomes,
