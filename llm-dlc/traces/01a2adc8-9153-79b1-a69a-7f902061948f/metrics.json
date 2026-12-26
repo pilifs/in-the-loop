@@ -1,0 +1,59 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a2adc8-9153-79b1-a69a-7f902061948f",
+  "source": {"log_sha256":"2242ff65273db8043d0325df258b5b39e5bbffcddc0cd345860bb257ffeee254","log_lines":1529,"redaction_policy":12},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":5,"compactions":0,"subagents":0,"tool_errors":12,"peak_context_tokens":520332,"api_calls":195,"tool_calls":364,"input_tokens":512651,"output_tokens":50874,"thinking_tokens":16564,"cache_read_tokens":67677935,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":59.310335,"uncached_usd":1015.965332,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":1837474,"agent_ms":1836978,"model_ms":1519247,"tool_ms":1251503,"busy_ms":1836978,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":195,"tool_calls":364,"input_tokens":512651,"output_tokens":50874,"thinking_tokens":16564,"cache_read_tokens":67677935,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":59.310335,"uncached_usd":1015.965332,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"max","api_calls":195,"tool_calls":364,"input_tokens":512651,"output_tokens":50874,"thinking_tokens":16564,"cache_read_tokens":67677935,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":59.310335,"uncached_usd":1015.965332,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":195,"errors":0,"no_result":0,"total_ms":359998,"median_ms":503,"max_ms":25010,"result_chars":1606950},
+    {"name":"Bash","calls":158,"errors":12,"no_result":0,"total_ms":1371753,"median_ms":15,"max_ms":289226,"result_chars":1690528},
+    {"name":"apply_patch","calls":11,"errors":0,"no_result":0,"total_ms":1027,"median_ms":76,"max_ms":177,"result_chars":963}
+  ],
+  "by_bash_family": [
+    {"family":"sed","calls":47,"errors":4,"no_result":0,"total_ms":1584,"median_ms":0,"max_ms":343,"result_chars":811556},
+    {"family":"python3","calls":31,"errors":2,"no_result":0,"total_ms":237712,"median_ms":275,"max_ms":46463,"result_chars":122460},
+    {"family":"jj","calls":18,"errors":2,"no_result":0,"total_ms":880106,"median_ms":8063,"max_ms":289226,"result_chars":76900},
+    {"family":"rg","calls":15,"errors":0,"no_result":0,"total_ms":1077,"median_ms":1,"max_ms":361,"result_chars":165427},
+    {"family":"cat","calls":10,"errors":0,"no_result":0,"total_ms":1981,"median_ms":10,"max_ms":1750,"result_chars":263499},
+    {"family":"tail","calls":9,"errors":0,"no_result":0,"total_ms":1088,"median_ms":1,"max_ms":885,"result_chars":93942},
+    {"family":"cargo","calls":7,"errors":4,"no_result":0,"total_ms":186203,"median_ms":27617,"max_ms":32858,"result_chars":10842},
+    {"family":"date","calls":5,"errors":0,"no_result":0,"total_ms":1,"median_ms":0,"max_ms":1,"result_chars":8597},
+    {"family":"cp","calls":3,"errors":0,"no_result":0,"total_ms":60644,"median_ms":18253,"max_ms":42033,"result_chars":18377},
+    {"family":"head","calls":3,"errors":0,"no_result":0,"total_ms":78,"median_ms":1,"max_ms":77,"result_chars":47668},
+    {"family":"ls","calls":3,"errors":0,"no_result":0,"total_ms":47,"median_ms":0,"max_ms":47,"result_chars":44279},
+    {"family":"git","calls":2,"errors":0,"no_result":0,"total_ms":1120,"median_ms":1120,"max_ms":1120,"result_chars":2438},
+    {"family":"ps","calls":2,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":16827},
+    {"family":"wc","calls":2,"errors":0,"no_result":0,"total_ms":110,"median_ms":110,"max_ms":110,"result_chars":4536},
+    {"family":"grep","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":3180}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-25","api_calls":195,"tool_calls":364,"input_tokens":512651,"output_tokens":50874,"thinking_tokens":16564,"cache_read_tokens":67677935,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":59.310335,"uncached_usd":1015.965332,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-25T15:18:53.474Z","ended":"2026-12-25T15:49:28.012Z","prompts":1,"peak_context_tokens":520332,"api_calls":195,"tool_calls":364,"input_tokens":512651,"output_tokens":50874,"thinking_tokens":16564,"cache_read_tokens":67677935,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":59.310335,"uncached_usd":1015.965332,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"nkzkmnowtynutouqrqzzkmkpmplloqyl","summary":"Stop counting input combinations past the search limits","log_sha256":"e23c55ce22755c25ee4812228198941b9febeccfda4a59034b0928369c39e635","log_lines":481,"log_bytes":2297687,"log_gzip_bytes":453342,"ts":"2026-12-25T15:27:42.768Z","api_calls":64,"tool_calls":122,"input_tokens":304872,"output_tokens":13802,"thinking_tokens":4712,"cache_read_tokens":12107321,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.305063,"uncached_usd":121.286724,"unpriced_calls":0,"prompts":1,"agent_ms":1836978,"tool_errors":5},
+    {"index":1,"change_id":"zwxvvurrksvnuxlllpqspnltvyuptqzs","summary":"Preserve the input domain when arithmetic bounds overflow","log_sha256":"4246535a8d35904a1aa98ffd6d7d1031cb52264c8ee963594a66063d8243488c","log_lines":981,"log_bytes":3196715,"log_gzip_bytes":612564,"ts":"2026-12-25T15:39:22.323Z","api_calls":62,"tool_calls":114,"input_tokens":113717,"output_tokens":22692,"thinking_tokens":7996,"cache_read_tokens":22440079,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":21.133053,"uncached_usd":362.222256,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":4},
+    {"index":2,"change_id":"vnvksnxwpyovovklssnuvnqrxnkvwnmt","summary":"Match Jackson replay to its claim and report the full batch","log_sha256":"2c6b17e8a4a7ebfc07b07c8973f8434bf7531e36c3a3eecd267ab69780f7f491","log_lines":1075,"log_bytes":3306606,"log_gzip_bytes":629432,"ts":"2026-12-25T15:41:01.046Z","api_calls":11,"tool_calls":22,"input_tokens":12126,"output_tokens":2047,"thinking_tokens":397,"cache_read_tokens":4759919,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.124772,"uncached_usd":76.47554,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":1},
+    {"index":3,"change_id":"vpksklpyztpmxzzqzolqsxvmxrtvkqqs","summary":"Register the Jackson replay test in the script inventory","log_sha256":"884cd1ad4fb09ee5ce027f50d94548f46b5f747c785c3ee533c0d998e935cb1a","log_lines":1470,"log_bytes":3958696,"log_gzip_bytes":737767,"ts":"2026-12-25T15:48:32.913Z","api_calls":51,"tool_calls":95,"input_tokens":76550,"output_tokens":10622,"thinking_tokens":3049,"cache_read_tokens":24751034,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":21.662946,"uncached_usd":397.878664,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":2},
+    {"index":4,"change_id":"yomurzpsztutmpzuvvlorllzwlrppttt","summary":"Record the arithmetic review and remaining evidence limits","log_sha256":"2242ff65273db8043d0325df258b5b39e5bbffcddc0cd345860bb257ffeee254","log_lines":1529,"log_bytes":4009007,"log_gzip_bytes":744919,"ts":"2026-12-25T15:49:30.464Z","api_calls":7,"tool_calls":11,"input_tokens":5386,"output_tokens":1711,"thinking_tokens":410,"cache_read_tokens":3619582,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.084501,"uncached_usd":58.102148,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-25T15:18:53.474Z","end":"2026-12-25T15:49:30.452Z","line":14,"window":0,"commit":0,"chars":7784,"text":"You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/proof-01-arithmetic.md`. You are reviewing the unlanded commits `fa694bb5b603..d7b0da80f560` produced by `proof-01-arithmetic` in thi…","api_calls":195,"tool_calls":364,"input_tokens":512651,"output_tokens":50874,"thinking_tokens":16564,"cache_read_tokens":67677935,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":59.310335,"uncached_usd":1015.965332,"unpriced_calls":0,"tool_errors":12,"models":["gpt-6.3-astra"],"agent_ms":1836978,"model_ms":1519247,"tool_ms":1251503,"busy_ms":1836978,"peak_context_tokens":520332,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":195,"usd":59.310335}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":195,"tools":364,"bytes":206252,"sha256":"71fd831feb7168053e3d0abc3d6a0de9c58753177ac1c3d77dda570b36f0a797"},
+  "cache_events": []
+}
