@@ -80,6 +80,7 @@
         "state",
         "summary",
         "waitingFor",
+        "earlier",
         "dependsOn",
         "roundId",
         "reviewedAtMs",
@@ -94,13 +95,19 @@
         "state": {"type": "string", "enum": ["decision", "waiting", "unassigned", "working", "other", "unknown"]},
         "summary": {
           "anyOf": [
-            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,:'?!()-]*$"},
             {"type": "null"}
           ]
         },
         "waitingFor": {
           "anyOf": [
-            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,:'?!()-]*$"},
+            {"type": "null"}
+          ]
+        },
+        "earlier": {
+          "anyOf": [
+            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,:'?!()-]*$"},
             {"type": "null"}
           ]
         },
@@ -157,7 +164,7 @@
         "area": {"type": "string", "enum": ["headline", "action", "upcoming", "queue", "note"]},
         "title": {
           "anyOf": [
-            {"type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,:'?!()-]*$"},
             {"type": "null"}
           ]
         },
@@ -167,7 +174,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 1200,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,:'?!()-]*$"
             },
             {"type": "null"}
           ]
@@ -188,7 +195,7 @@
         },
         "gate": {
           "anyOf": [
-            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,'?!()-]*$"},
+            {"type": "string", "minLength": 1, "maxLength": 320, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,:'?!()-]*$"},
             {"type": "null"}
           ]
         },

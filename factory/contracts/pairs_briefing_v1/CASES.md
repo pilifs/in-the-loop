@@ -33,6 +33,8 @@ accept a duplicate key, float or rounded integer.
 | No interpretation | no-advisor, read-offline, unknown-advisor | Unreviewed rows have no narrative. A checked reading can remain current while the interpreter is offline or its availability is unknown. |
 | No pairs, missing roster, missing owner | no-pairs, missing-roster, missing-owner | Only the first establishes zero pair slots. The others establish no capacity. Never turn missing input into an empty success. |
 | Repeated content and links | 01-briefing → 06-linked-change → 07-selected-only | Another occurrence of the same report changes the first subject and its dependents. A fresh interpretation of the same content covers only the first. The second subject, queue item and headline remain flagged. The independent action and idle slot remain current. |
+| Missing source | source-missing | The queue list cannot be read. The general subject names the gap, no queue entry is listed and nothing can be refreshed. An empty queue would look the same without that row. |
+| Older interpretation | 06-linked-change, owner-replaced | A changed pair may repeat its last summary under `earlier`. After a change of owner it may not. |
 | Unrelated observation | 01-briefing → heartbeat | The version and check change. The review times and selection stay put. |
 | Owner and assignment | owner-replaced, early-closure | The former models a new owner at equal event sequence. The latter closes the old assignment and changes both seat generations. Discard stale selections even if names and windows agree. |
 | Independent inputs | writer-only, job-change, expired-metric | The source of a warning matters. A dated count disappears when its evidence ages. |

@@ -67,7 +67,8 @@ def prose(row, keys):
     for field in keys:
         text = row[field]
         if text is not None:
-            require(not re.search(r"\.(?! |$)|[a-fA-F0-9]{32}|--", text))
+            # A decimal number or a time of day is text. An address, a path or an option is not.
+            require(not re.search(r"(?<!\d)\.(?! |$)|\.(?!\d| |$)|\d\.\d+\.\d|(?<!\d):|:(?!\d)|[a-fA-F0-9]{32}|--", text))
             require(not re.search(r"\b(approve|authorize|dispatch|execute|grant|paste|send|sign)\b", text, re.I))
 
 
@@ -93,8 +94,10 @@ def freshness(row, subjects, cut):
         require(source in subjects and (source in deps or source == row["id"]))
         require(seat is None or seat in index(subjects[source]["seats"]))
         require(at is None or at <= cut)
+        require(at is None or evidence is None or reason["kind"] == "age" or at <= evidence)
         if reason["kind"] == "linked":
             require(source in deps)
+    require(len({(r["kind"], r["subjectId"], r["seatId"]) for r in reasons}) == len(reasons))
     kinds = {r["kind"] for r in reasons}
     if f == "unknown":
         require("gap" in kinds)
@@ -123,13 +126,19 @@ def briefing(doc):
     else:
         require(sum(s["type"] == "general" for s in rows) == 1)
     require(not doc["canRefresh"] or complete and doc["interpreter"]["state"] == "ready")
+    # Partial coverage has to show where. Otherwise current rows look like the whole picture.
+    require(complete or not rows or any(r["freshness"] == "unknown" for r in rows + items))
     require(sum(i["area"] == "headline" for i in items) <= 1)
     for row in rows + items:
         freshness(row, by_id, doc["checkedAtMs"])
         if row["freshness"] == "unknown":
             require(not complete)
     for s in rows:
-        prose(s, ("summary", "waitingFor"))
+        prose(s, ("summary", "waitingFor", "earlier"))
+        if s["earlier"] is not None:
+            # Never the words about another assignment or a retired owner.
+            require(s["freshness"] in ("changed", "aged"))
+            require(not any(r["kind"] == "assignment" and r["subjectId"] == s["id"] for r in s["reasons"]))
         roles = [seat["role"] for seat in s["seats"]]
         if s["type"] == "general":
             require(not roles and s["state"] in ("other", "unknown") and s["waitingFor"] is None)
@@ -273,6 +282,12 @@ def follows(old, new):
             def roster(doc):
                 return {s["id"]: (s["type"], index(s["seats"])) for s in doc["subjects"]}
             require(roster(old) == roster(new))
+        # Without a new review the earlier text is the one that was accepted, or nothing.
+        before = index(old["subjects"])
+        for s in new["subjects"]:
+            was = before.get(s["id"])
+            if was and s["earlier"] is not None and was["reviewedAtMs"] == s["reviewedAtMs"]:
+                require(s["earlier"] in (was["summary"], was["earlier"]))
 
 
 def inventory(folder, expected=None):
@@ -337,7 +352,7 @@ def examples(vectors):
         kind, status = types[base]
         for k in path[:-1]:
             holder = holder[int(k)] if isinstance(holder, list) else holder[k]
-        holder[path[-1]] = case["value"]
+        holder[int(path[-1]) if isinstance(holder, list) else path[-1]] = case["value"]
         refused(validate, kind, encode(obj), status=status)
     for case in vectors["comparisons"]:
         rule = {"match": match, "follows": follows}[case["rule"]]
@@ -378,6 +393,24 @@ def boundaries(values):
     refused(match, view, values["04-refresh-all"], dict(all_receipt, targets=all_receipt["targets"][:-1]))
     replacement = dict(values["owner-replaced"], selectionRevision=view["selectionRevision"])
     refused(follows, view, replacement)
+    for wrong in (dict(queued, requestId="0"*32), dict(queued, targets=[view["subjects"][1]["id"]])):
+        refused(match, view, selected, wrong)
+    beat, busy = values["heartbeat"], values["reviewing"]
+    for wrong in (dict(beat, epoch="0"*32), dict(beat, checkedAtMs=view["checkedAtMs"]-1)):
+        refused(follows, view, wrong)
+    refused(follows, values["publishing"], dict(busy, updatedAtMs=values["publishing"]["updatedAtMs"]))
+    refused(validate, "refresh", intent, status=200)
+    refused(validate, "briefing", base, now=True)
+
+    # An earlier text without a new review is a repetition. It can disappear and never say something new.
+    changed = copy.deepcopy(values["06-linked-change"])
+    changed["subjects"][0]["earlier"] = None
+    follows(view, changed)
+    changed["subjects"][0]["earlier"] = "The label samples are complete."
+    refused(follows, view, changed)
+    spoken = copy.deepcopy(view)
+    spoken["items"][2]["body"] = "At 19:39 it had 1.6 of 2 pages."
+    validate("briefing", encode(spoken))
 
     path = PATH + "/refreshes"
     for method, route, name, status in (

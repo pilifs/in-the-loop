@@ -6,6 +6,14 @@ a list, runs work or tells a worker what to do. The selection names the subjects
 review. It cannot select its recipient. No route, service, session or permission exists
 by virtue of this bundle.
 
+A refresh also says nothing about its author's opinion. It is no evidence that the operator
+read, agreed with or answered anything in the briefing. Text in a briefing is an advisor's
+wording, never the operator's, whoever reads it. The dispatcher uses the same word for
+freezing a new group of messages. The two are unrelated, and neither may cause the other.
+The interpreter gets a fixed task, “Review the evidence for these subjects and return
+text”, through a path that reaches no message, group, list, signature or approval. A
+session that holds such a power cannot be the interpreter until that path is separate.
+
 The current Pairs board and its two pages remain independent. No fields, permissions or
 commands carry over from that board. Except for the invented examples this release
 contains no roster, text, journal associations or authorization material.
@@ -57,10 +65,11 @@ Upstream deadline two seconds, browser deadline six seconds. Schedule reads and
 commands independently. Never cache or share a success or refusal between sessions.
 
 Limit the raw POST body to 8,192 bytes and any response to 262,144 bytes, including
-whitespace. Reject invalid UTF-8, BOM, duplicate keys including escaped equivalents,
-non-integer number syntax, non-finite numbers, booleans as integers, unknown keys and
-enum values. Use positive safe integers up to 9,007,199,254,740,991 except that a window
-may start at zero. Reject rather than round, truncate, coerce or ignore.
+whitespace. A briefing that would be larger is unavailable. Never drop rows silently.
+Reject invalid UTF-8, BOM, duplicate keys including escaped equivalents, non-integer
+number syntax, non-finite numbers, booleans as integers, unknown keys and enum values.
+Use positive safe integers up to 9,007,199,254,740,991 except that a window may start at
+zero. Reject rather than round, truncate, coerce or ignore.
 
 ### Refusals and uncertainty
 
@@ -72,15 +81,16 @@ Never include a subject, diagnostic, underlying text or proof. Status and code m
 | 400, 413, 415 | invalid, too-large, media-type respectively | Correct the input before trying again. |
 | 401, 403 | unpaired, withheld respectively | Clear content, selection, receipts and session immediately. No fallback. |
 | 409 | selection-changed, conflict, busy | Reload the roster and reselect, stop on ID reuse, or inspect status, respectively. |
-| 429 | limited | Back off. Never create a replacement request automatically. |
+| 429 | limited | Wait at least 60 seconds. Never create a replacement request automatically. |
 | 503 | unavailable | Clear a failed read. Treat a lost command response as uncertain. |
 | 503 | paused, offline | New refresh refused. Preserve an independently valid, authorized read. |
 
-The 409 codes and paused/offline apply only to refresh submission. Clear the affected
-read on malformed data, lost access, expiry, transport failure or a mismatched response.
-If access is in doubt, clear everything. For an ambiguous POST show “Checking request
-status” and recover by the original ID. A missing receipt in a bounded list cannot
-prove rejection. Never infer cancellation from a timeout.
+Anything outside the five operations gets 400 and `invalid`, without a hint whether a
+session exists. The 409 codes and paused/offline apply only to refresh submission. Clear
+the affected read on malformed data, lost access, expiry, transport failure or a
+mismatched response. If access is in doubt, clear everything. For an ambiguous POST show
+“Checking request status” and recover by the original ID. A missing receipt in a bounded
+list cannot prove rejection. Never infer cancellation from a timeout.
 
 ## Authorization boundary for a future pilot
 
@@ -93,8 +103,10 @@ prove rejection. Never infer cancellation from a timeout.
   `capabilities` and `expiresAtMs`. Proof and session are distinct opaque, random
   32-byte values encoded as 64 lowercase hex digits. Reserve the all-zero test
   pattern exclusively for offline checks. Reject it at any future live boundary.
-  A proof has one atomic use within 60 seconds. The session ends within two hours
-  and after 30 minutes without operator activity. Background polls never extend it.
+  A proof has one atomic use within 60 seconds. The session ends within two hours.
+  Nothing on the wire tells a poll from a person. The authority therefore enforces only
+  that end. The viewer measures 30 minutes without operator input in the tab and then
+  deletes the session. A stolen session lasts until its end or its revocation.
 - Only the ordered capabilities `[briefing.read]` and
   `[briefing.read, briefing.refresh]` exist. Require read for the document and
   receipts, and both for submission. An interpreter requires a separate binding.
@@ -116,6 +128,11 @@ prove rejection. Never infer cancellation from a timeout.
   or explicitly accept which programs are trusted. If the intended isolation cannot
   be demonstrated, stay offline. No current permit, standing list, signing authority
   or exception for kept cases is sufficient.
+- Without that boundary assume that every program under the account can read an open
+  briefing, take over its session and ask for one review after another. This is the
+  most it may ever gain. So a briefing holds nothing that such a program may not see,
+  and a review can only cost its bounded time and return text. Never show a proof in a
+  terminal or session that another program records. A recorded proof can reach a log.
 
 ## What a briefing means
 
@@ -149,11 +166,18 @@ live session. No inference about authority follows from an ID, timestamp or stat
 **Coverage.** Complete refers to the expressly declared inputs. It says nothing about
 unregistered work, correctness, reviews, capacity or whether there are outstanding
 questions. Partial coverage suppresses headline conclusions, totals and refresh.
+It also names its gap. At least one row is unknown, the general subject if no other fits.
+Beside `gap` its reasons name the kind of source that is missing, if known.
 An absent roster has empty arrays and partial coverage. A known roster includes
 exactly one general subject and zero to 64 pairs, including idle slots. General alone
 means zero known pair slots in this roster. Only explicit, dated evidence can establish
 unassigned capacity. A missing assignment, a stop and a report of review do not prove
 availability, a question or a verdict.
+
+**Null and absence.** Null means not stated. A null `waitingFor` or `gate` never means
+that nothing is awaited, a null `group` never that no group is pending, a null `window`
+never that no window is open. No headline, no action or no item at all means that none
+was written. Never turn any of these into “nothing to do” or “all clear”.
 
 **Subjects.** Each pair has one worker and one reviewer, in either order. Match by
 ID and role. A missing seat requires unknown freshness and partial coverage.
@@ -196,25 +220,38 @@ dependency. Linked means a dependency. A seat must belong to that reason's subje
 The reason time is the observed arrival or expiry, null if unavailable. Use only the
 fixed vocabulary in the schema. Include the relevant subject directly when a change
 travels through several edges. Use a gap when its identity cannot be established.
+Kind, subject and seat occur once together, with the latest time. If more than eight
+remain, keep the newest. Eight reasons may therefore be incomplete. Except for age, no
+reason is later than the evidence time of its row.
 
 A noncurrent subject has unknown state, null summary and null waitingFor. A current
 one needs a summary and a current decision or waiting state needs waitingFor.
 Noncurrent items have null title, body and gate. Never repeat an unverified instruction,
-obsolete group reference or reassuring aggregate. The only older interpretation shown
-is one whose evidence remains covered. An unrelated heartbeat cannot advance review
-times. A selected review never clears a linked subject by implication.
+obsolete group reference or reassuring aggregate. An unrelated heartbeat cannot advance
+review times. A selected review never clears a linked subject by implication.
+
+A pair at work reports often, so its row is changed most of the time. For such rows
+`earlier` may repeat the last accepted summary, word for word, on a changed or aged
+subject. Show it only together with the review time and the reason, visibly apart from
+current text. Never derive a state, a count or a conclusion from it. It is null in every
+other case, after a change of owner or assignment, once its source is withdrawn, and
+whenever the producer's policy keeps it back. Items have no such field, because they
+hold recommendations and totals.
 
 **Text policy.** Names are approved display labels or neutral substitutes of at most
 48 ASCII letters, digits or hyphens, starting with a letter. Do not expose arbitrary
 source labels. Titles have 140 characters, summaries, waitingFor and gates 320, bodies
 1,200. Current items require nonempty title and body. The grammar starts with a letter
-or digit and otherwise permits ASCII letters, digits, spaces and `. , ' ? ! ( ) -`.
+or digit and otherwise permits ASCII letters, digits, spaces and `. , : ' ? ! ( ) -`.
+A colon stands only between digits, as in a time of day. A full stop ends a word or
+stands once between digits. The same rules hold for `earlier`.
 No surrounding spaces, control characters, double hyphen, embedded dotted address,
 32 consecutive hex digits or the standalone words approve, authorize, dispatch,
 execute, grant, paste, send or sign. Render only as text. This deliberately narrow
 grammar cannot establish authorship or detect arbitrary misleading instructions.
 The producer must independently approve the author, audience, wording, eligibility
 and expiry, withhold private evidence and remove withdrawn prose before disclosure.
+It checks each row by itself. One refused sentence costs its row, never the briefing.
 Never turn text into links, instructions to a model or actionable controls.
 
 ## One review intent
@@ -249,6 +286,19 @@ changed-again target keeps its warning even when alone. Failed has only unavaila
 or failed outcomes. Expired, cancelled and superseded each repeat that single outcome.
 A lost lease conveys no permission to retry work or accept a late result. Publication
 failure cannot be reported as success.
+
+| Outcome | Meaning for this target |
+|---|---|
+| updated | Reviewed and reworded. No statement about whether the work is good or done. |
+| unchanged | Reviewed, and the accepted wording still fits. Not “no news”. |
+| changed-again | Reviewed, but newer evidence arrived meanwhile. The warning stays. |
+| unavailable, failed | Its evidence could not be read, or no valid text came back. |
+| expired | The deadline passed first. |
+| cancelled | The operator withdrew or paused the grant. There is no cancel operation here. |
+| superseded | Its owner, assignment, interpreter or epoch was replaced. |
+
+A rotated epoch ends an outstanding request as superseded before the new epoch serves.
+A busy refusal therefore always has a receipt in the list of the same operator and epoch.
 
 A `pairs.refresh-list/1` is a separately timed read for one authorized operator, scope
 and epoch. Return the active receipt if present and at least the last terminal one if

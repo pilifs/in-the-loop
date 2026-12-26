@@ -17,7 +17,7 @@ from factory.operational.test_pairs_wire import check_bundle
 from factory.services import pairs_provider
 
 BUNDLE = ROOT / "factory/contracts/pairs_briefing_v1"
-PIN = "5d27ff34b21157a5d2948a487f8680166c0a08b5d4b704ecff2bc5b024aea8b9"
+PIN = "18117d2f3578c16f9c0f7d8a2e918e06305eefafb0a6fd90ebd930360529717c"
 
 
 @cache
@@ -97,6 +97,14 @@ class Briefing(unittest.TestCase):
         self.assertEqual(reviewed["items"], changed["items"])
         self.assertEqual(changed["items"][2:], base["items"][2:])
         self.assertEqual([i["freshness"] for i in reviewed["items"][:2]], ["changed", "changed"])
+        # Older words have their own field and never pass for the present state.
+        for name, first in (("06-linked-change", base["subjects"][0]["summary"]), ("07-selected-only", None),
+                            ("owner-replaced", None), ("missing-owner", None), ("source-missing", None)):
+            self.assertEqual(sample(name)["subjects"][0]["earlier"], first, name)
+        # A source that can't be read is visible even when every pair is up to date.
+        self.assertEqual([s["freshness"] for s in sample("source-missing")["subjects"]], ["current"]*3 + ["unknown"])
+        silent = dict(base, coverage="partial", canRefresh=False, items=[])
+        self.assertRaises(ValueError, checker()["validate"], "briefing", checker()["encode"](silent), status=200)
         for name in ("no-advisor", "missing-owner", "withdrawn-group", "during-review", "expired-metric"):
             doc = sample(name)
             for row in doc["subjects"] + doc["items"]:
