@@ -383,6 +383,66 @@ class RunnerWakeupTest(unittest.TestCase):
             self.assertEqual("job" in runner.broken, fail)
             self.assertTrue(runner.worker_done.is_set())
 
+    def test_interrupted_attempt_returns_its_claim_slot_and_sampler_before_waking(self):
+        runner = self.runner
+        runner.runner.update(machine_name="fixture", backend="local", max_timeout=10, stall_window=1,
+                             disk_mode="report", disk_sample_seconds=60, keep_workdirs="always")
+        plan = dict(cpus=2, memoryLimit=1024, timeout=10, memoryEstimate=1024, durationEstimate=1)
+        write = pipeline.attempts.write_durably
+
+        def write_attempt(path, record):
+            # The step handler has returned. Fail the first local capture record, before the sampler stops.
+            if record["job"] == "interrupted" and record["capture"]["state"] == "off" and "pipelineError" not in record:
+                raise OSError("no room")
+            write(path, record)
+
+        def prepared(job, source, work, result, entry):
+            result.update(status="passed", summary="stand-in")
+
+        # Keep the claim link and the attempt file replacements. No power loss is being simulated.
+        with (mock.patch.dict(os.environ, ITL_EVENT_CLI=""), mock.patch("builtins.print"), mock.patch.object(os, "fsync"),
+              mock.patch.multiple(pipeline, originals=lambda: None, environment=lambda *_: {},
+                                  disk_free=lambda _: 4096, mem_available=lambda: 4096),
+              mock.patch.object(runner, "moment"), mock.patch.object(runner, "prepare", prepared),
+              mock.patch.object(runner, "finish"), mock.patch.object(pipeline.attempts, "write_durably", write_attempt)):
+            for name in ("interrupted", "clean"):
+                job = {"id": name, "schema": pipeline.JOB_SCHEMA_V2, "title": name}
+                path = runner.state / "claims" / name
+                runner.worker_done.clear()
+                # Admit into a real temporary claim. Drive the worker synchronously with no job steps.
+                with mock.patch.object(pipeline.threading.Thread, "start"):
+                    self.assertTrue(runner.start(job, "job.json", "rev", plan, 1024))
+                    self.assertFalse(runner.start(job, "job.json", "rev", plan, 1024))
+                entry = runner.running[name]
+                resources = json.loads(path.read_text())["resources"]
+                self.assertEqual((resources["cpus"], resources["memory"]), (2, 1024))
+                self.assertIn("CPUs", runner.fits(1, 0))
+                self.assertIn("reserved", runner.fits(0, 1))
+                signals = []
+                signal = runner.worker_done.set
+
+                def wake():
+                    signals.append((path.exists(), len(runner.running), entry["diskPeak"]._thread.is_alive()))
+                    signal()
+
+                with (mock.patch.object(runner, "release", wraps=runner.release) as release,
+                      mock.patch.object(runner.worker_done, "set", wake)):
+                    runner.execute(job, "job.json", "rev", plan, entry)
+                release.assert_called_once_with(name)
+                self.assertEqual(signals, [(False, 0, False)])
+                self.assertIsNone(runner.fits(2, 1024))
+                self.assertEqual(runner.broken, {"interrupted"})
+                attempt, = pipeline.attempts.of(runner.state, name)
+                self.assertEqual(attempt.number, 1)
+                staged = runner.state / "results" / name / "result.json"
+                if name == "interrupted":
+                    error = attempt.record["pipelineError"]
+                    self.assertEqual((error["stage"], error["exception"]), ("finish attempt", "OSError"))
+                    self.assertFalse(staged.exists())
+                else:
+                    self.assertEqual(json.loads(staged.read_text())["attempt"]["id"], attempt.id)
+                    self.assertEqual((runner.finished, runner.ended), ([name], [attempt.id]))
+
     def test_wakes_during_a_pass_coalesce_and_handover_waits_for_release(self):
         from types import SimpleNamespace
         runner = self.runner

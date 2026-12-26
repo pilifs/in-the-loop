@@ -655,6 +655,69 @@ class ARunnerInAnotherWorkspace(View):
     """A repository has one runner (VF-051), and an agent that submits from a workspace is not where it is: the
     watcher's runner, in the default workspace, runs its jobs. The lock all workspaces share names that runner."""
 
+    def test_staged_job_across_two_restarts_and_collection_by_its_owner(self):
+        import pipeline
+        from types import SimpleNamespace
+
+        store = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        owner, other = store / "first", store / "second"
+        local = owner / "verification/.state"
+        remote = other / "verification/.state"
+        known = {}
+        jobs = [({"id": "original"}, "original.json", "rev"),
+                ({"id": "waiting", "supersedes": "original"}, "waiting.json", "rev"),
+                ({"id": "fresh"}, "fresh.json", "rev")]
+
+        def stage(state, name):
+            attempt = pipeline.attempts.begin(state, name, "rev", "fixture").finished("passed")
+            path = state / "results" / name / "result.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(dict(id=name, status="passed", sourceCommit="rev", summary="stand-in",
+                                            attempt={"id": attempt.id, "number": attempt.number}, outputs=[], attention=[])))
+            return attempt.id
+
+        def restart(expected):
+            runner = pipeline.Runner({"runner": {"state_dir": remote}}, "none")
+            with mock.patch.object(pipeline, "ROOT", other), pipeline.take_repo_lock(remote):
+                selected = runner.pending(["rev"])
+                self.assertEqual([job["id"] for job, _, _ in selected], expected)
+                for job, _, _ in selected:
+                    stage(remote, job["id"])
+                self.assertEqual(runner.pending(["rev"]), [])
+            self.assertEqual(pipeline.attempts.of(remote, "waiting"), [])
+            self.assertEqual(pipeline.attempts.of(remote, "original"), [])
+            self.assertEqual(len(pipeline.attempts.of(remote, "fresh")), 1)
+
+        # Only the two temporary roots share this lock. They share no state directory.
+        with (mock.patch.dict(os.environ, ITL_EVENT_CLI=""), mock.patch.object(os, "fsync"),
+              mock.patch.object(pipeline, "ROOT", owner), mock.patch.object(pipeline, "repo_store", return_value=store),
+              mock.patch.object(pipeline, "recorded_on_heads", return_value=known),
+              mock.patch.object(pipeline, "queued_jobs", return_value=jobs), mock.patch.object(pipeline, "load_priorities", return_value={}),
+              mock.patch.object(pipeline, "rehearsal_hold", return_value=None), contextlib.redirect_stdout(None)):
+            with pipeline.take_repo_lock(local):
+                attempt = stage(local, "waiting")
+            restart(["fresh"])
+            self.assertEqual(pipeline.carried_workspaces(store), [owner])
+            restart([])
+            self.assertEqual(pipeline.carried_workspaces(store), [owner])
+            config = {"runner": dict(state_dir=local, disk_mode="off", keep_workdirs="always")}
+            args = SimpleNamespace(ids=["waiting"], json=True)
+            with (mock.patch.object(pipeline, "originals", return_value=None), mock.patch.object(pipeline, "write_index"),
+                  mock.patch.object(pipeline, "admitted_receipts", return_value={}),
+                  mock.patch.object(pipeline.held_back, "generated", return_value=[]),
+                  mock.patch.object(pipeline.held_back, "jobs", return_value=[])):
+                self.assertEqual(pipeline.collect_locked(args, config, []), 0)
+            result = pipeline.layout.find_result(owner, "waiting") / "result.json"
+            self.assertEqual(json.loads(result.read_text())["attempt"]["id"], attempt)
+            self.assertFalse((local / "results/waiting").exists())
+            known["waiting"] = "a" * 40  # That checkout's collection is now recorded on a head.
+            with mock.patch.object(pipeline, "show", lambda rev, path: result.read_bytes() if owner / path == result else None):
+                restart([])
+            self.assertFalse((store / pipeline.STAGED_ELSEWHERE).exists())
+            self.assertEqual([a.id for a in pipeline.attempts.of(local, "waiting")], [attempt])
+            self.assertEqual(list(pipeline.layout.results(owner)), ["waiting"])
+            self.assertEqual(pipeline.layout.results(other), {})
+
     def another_workspace(self, claimed=(), staged=None):
         d = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="another-workspace-")))
         store, root = d / "store", d / "default"
@@ -875,6 +938,59 @@ class AFieldOfAnotherType(unittest.TestCase):
             self.enterContext(mock.patch.object(pipeline, name, stand_in))
         self.enterContext(mock.patch.object(pipeline.Runner, "done_ids", return_value=set()))
         return pipeline, pipeline.Runner({"runner": {"state_dir": Path(tmp)}}, "none")
+
+    def test_invalid_siblings_have_local_reasons_and_an_unread_queue_has_no_count(self):
+        with mock.patch.object(sys, "path", [*sys.path, str(HERE.parent / "llm-dlc/tools")]):
+            from factory.briefs import queue_keeping
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        valid, malformed, absent = ["20261225-000000-" + name for name in "abc"]
+        files = {"a": {"id": valid}, "b": [], "c": {"id": absent, "schema": "itl-job/v2", "source": {"revision": "0" * 40}}}
+        pipeline, runner = self.queue(files, root)
+
+        def resolve(revision):
+            if revision == "0" * 40:
+                raise RuntimeError("missing")
+            return revision
+
+        with (mock.patch.object(pipeline, "resolve", resolve), contextlib.redirect_stdout(None)):
+            pending = runner.pending(["1" * 40], wanted={valid, malformed, absent})
+        self.assertEqual([job["id"] for job, _, _ in pending], [valid])
+        self.assertEqual(runner.told_broken, {
+            malformed: "not a job: a JSON list where an object is expected",
+            absent: f"its revision '{'0' * 40}' is not a commit of this repository",
+        })
+
+        config = {"runner": {"machine_name": "fixture", "state_dir": root, "fetch_allow": []}}
+        facts = dict(collected_index={}, recorded_on_heads={}, runner_pid=None, workspace_elsewhere=None,
+                     runner_record={}, format_read={"level": 1, "handsOver": False}, drain_mark=None, permits_now=None,
+                     load_priorities={}, originals=None, repo_store=None, validate=[], project_problems=[], plan=None,
+                     format_needed=(1, []), disk_view={}, job_format={"level": 1}, code_digest="fixture")
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(pipeline, "ROOT", root))
+            stack.enter_context(mock.patch.object(pipeline, "resolve", resolve))
+            for name, value in facts.items():
+                stack.enter_context(mock.patch.object(pipeline, name, return_value=value))
+            view = pipeline.lifecycle_view(config, ["1" * 40])
+        self.assertIs(view["idle"], False)
+        self.assertEqual([(row["id"], row["state"]) for row in view["jobs"]],
+                         [(valid, "queued"), (malformed, "invalid"), (absent, "invalid")])
+        for row in view["jobs"][1:]:
+            self.assertIn(runner.told_broken[row["id"]], row["reason"])
+        self.assertEqual(queue_keeping.runnable_jobs(view), [valid])
+
+        # Even a reader that exits zero cannot certify an empty queue without a revision.
+        with (mock.patch.multiple(pipeline, load_config=lambda _: config, queue_revs=lambda: [],
+                                  runner_pid=lambda _: None, runner_elsewhere=lambda: None,
+                                  drain_mark=lambda _: None, disk_view=lambda *_: {})):
+            unknown = pipeline.view_of(None)
+        self.assertIsNone(unknown["idle"])
+        self.assertIn("unavailable", unknown["snapshot"]["views"]["queue"])
+        reply = mock.Mock(returncode=0, stdout=json.dumps(unknown))
+        with mock.patch.object(queue_keeping.run_common.subprocess, "run", return_value=reply):
+            status = queue_keeping.queue(root)
+        self.assertIsNone(status)
+        self.assertIsNone(queue_keeping.left(status))
+        self.assertEqual(queue_keeping.proposals(root, status), [])
 
     def test_that_file_is_one_row_and_the_runner_says_it_once_and_takes_up_the_other_jobs(self):
         ids = {name: f"20261225-000000-{name}" for name in "abc"}

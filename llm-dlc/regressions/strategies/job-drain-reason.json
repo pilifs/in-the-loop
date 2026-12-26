@@ -1,0 +1,16 @@
+{
+  "id": "job-drain-reason",
+  "behavior": "Can an operator stop new admissions with a reason containing a filesystem byte?",
+  "paths": ["jobs/pipeline.py", "jobs/test_disk_admission.py"],
+  "blocker": "The failure occurs while writing the mark. A saved decision starts after the failed encoding and has no mark to replay.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Both ordinary text and an argument decoded with a filesystem escape survive the stop command, mark read and resume report.",
+      "tests": ["jobs/test_disk_admission.py::TheDrainMark.test_stop_reason_round_trips_a_filesystem_byte"],
+      "reason": "Reading a prewritten mark misses an encoding exception before it is published.",
+      "alternative": "jobs/test_disk_admission.py::TheDrainMark.test_it_is_in_the_store_every_workspace_shares_and_a_runner_reads_it_again_only_when_it_changed",
+      "shrink": "Use only the commands and one temporary mark with two reasons. No runner process is required."
+    }
+  ]
+}
