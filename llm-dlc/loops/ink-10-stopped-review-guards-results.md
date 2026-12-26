@@ -69,6 +69,8 @@ in-r repeated both, with a made-up stop and a made-up scope.
 
 ### An experiment does not start for an agent with a memory limit
 
+[Repaired in round ink-11](ink-11-limit-and-stop-results.md#an-experiment-starts-for-an-agent-with-a-memory-limit). It was:
+
 `python3 lib/tools/experiment.py -- COMMAND` answers "Cannot move an experiment outside its current limits. Queue it as a job." for every
 agent that has the limit of [VF-152](../../verification/findings.md#vf-152-an-agents-own-script-without-a-memory-limit-took-down-its-whole-window-and-other-sessions-work).
 The limit puts each Python program into a scope of 16 GiB before it begins, and `experiment.py` leaves no scope that has a limit. It knows only

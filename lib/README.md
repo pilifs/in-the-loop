@@ -1713,6 +1713,9 @@ For a short script of your own, start it under the same limits with [experiment.
 python3 lib/tools/experiment.py -- python3 SCRIPT.py
 ```
 
+An agent whose own scripts have [a memory limit](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out) can start one
+as well: the experiment leaves that scope of 16 GiB for its own. It leaves no other scope that has a limit, and a job keeps its limits.
+
 A script that imports replay must be under the limits before it swaps code or starts trial workers. The 2 GiB
 data limit on each process alone would let several workers exhaust the machine. If the scope cannot be verified,
 the experiment stops. [Queue larger experiments](../jobs/README.md) so the job controls the budget and deadline.

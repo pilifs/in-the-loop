@@ -3,16 +3,21 @@
 
     python3 lib/tools/experiment.py -- COMMAND [ARGUMENT ...]
 
-Inline work gets 1 GiB, no swap and one minute. A queued job keeps its own limits.
+Inline work gets 1 GiB, no swap and one minute, also for an agent whose scripts have a memory limit.
+A queued job keeps its own limits.
 """
 
 import functools
 import os
 from pathlib import Path
+import re
 import sys
 
 MEMORY = 1 << 30
 PREFIX = "itl-experiment-"
+# The scope that an agent's own Python script gets (VF-152), as factory/services/python_limit_start.py makes it.
+AGENT = re.compile(r"agent-python-[0-9a-f]{24}\.scope")
+AGENT_LIMITS = {"memory.max": str(16 << 30), "memory.swap.max": "0", "memory.high": "max", "memory.oom.group": "1"}
 SCORE = Path("/proc/self/oom_score_adj")
 GUIDE = "Run the script with python3 lib/tools/experiment.py -- COMMAND or queue it as a job."
 
@@ -24,6 +29,12 @@ def group():
     raise SystemExit("Experiment needs a cgroup v2 memory limit.")
 
 
+def agents(here):
+    """Whether HERE is the scope of an agent's own script, with exactly its limits. An experiment may leave it for its tighter ones."""
+    return (here.parent.name == "app.slice" and AGENT.fullmatch(here.name) is not None
+            and all((here / name).read_text().strip() == value for name, value in AGENT_LIMITS.items()))
+
+
 def bounded():
     """Verify the actual group before running the experiment, including when invoked from a script."""
     try:
@@ -32,7 +43,7 @@ def bounded():
         job = here.name.startswith("vjob-") and here.name.endswith(".scope")
         if not job and not (here.name.startswith(PREFIX) and here.name.endswith(".scope")):
             # A fresh systemd user scope would take the process out of its existing budget.
-            if memory != "max" or "VERIFY_STEP_RUN" in os.environ:
+            if "VERIFY_STEP_RUN" in os.environ or memory != "max" and not agents(here):
                 raise SystemExit("Cannot move an experiment outside its current limits. Queue it as a job.")
             return False
         if (memory == "max" or int(memory) <= 0 or int((here / "memory.swap.max").read_text()) != 0
@@ -69,7 +80,7 @@ def launch(command):
         raise SystemExit(f"Cannot start an experiment scope: {error}") from error
 
 
-if __name__ == "__main__":
+def main():
     if sys.argv[1:2] == ["--help"]:
         print(__doc__)
     elif len(sys.argv) < 3 or sys.argv[1] not in ("--", "--check"):
@@ -82,3 +93,7 @@ if __name__ == "__main__":
             os.execvp(sys.argv[2], sys.argv[2:])
         except OSError as error:
             raise SystemExit(f"Cannot start experiment: {error}") from error
+
+
+if __name__ == "__main__":
+    main()

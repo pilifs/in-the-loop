@@ -12,11 +12,12 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools")]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"), str(Path(__file__).resolve().parents[2])]
 import experiment
 import replay
 import run_evidence
 from cost_tier import cost  # noqa: E402
+from factory.services import python_limit_start  # noqa: E402
 
 SHOP = '''
 def price(order):
@@ -368,10 +369,10 @@ class ExperimentLimits(unittest.TestCase):
         experiment.require.cache_clear()
         self.addCleanup(experiment.require.cache_clear)
 
-    def scope(self, name, memory, swap=0, together=1):
+    def scope(self, name, memory, swap=0, together=1, high="max"):
         here = self.group.return_value = self.folder / name
-        here.mkdir(exist_ok=True)
-        for key, value in (("memory.max", memory), ("memory.swap.max", swap), ("memory.oom.group", together)):
+        here.mkdir(parents=True, exist_ok=True)
+        for key, value in (("memory.max", memory), ("memory.swap.max", swap), ("memory.oom.group", together), ("memory.high", high)):
             (here / key).write_text(str(value))
 
     def test_the_whole_command_is_capped_before_bulk_save_or_a_deliberate_change(self):
@@ -433,6 +434,36 @@ class ExperimentLimits(unittest.TestCase):
             experiment.bounded()
         self.group.side_effect = OSError("unreadable")
         with self.assertRaisesRegex(SystemExit, "Cannot verify"):
+            experiment.bounded()
+
+    # guards: esc-ce5bbb2d64e54aaeb935279aa99f71bb
+    def test_an_agent_with_the_memory_limit_starts_an_experiment_under_the_tighter_one(self):
+        ours, limit = f"app.slice/{python_limit_start.UNIT}{'0a' * 12}.scope", python_limit_start.LIMIT
+        self.scope(ours, limit)
+        own = lambda folder, name: (self.folder / folder.removeprefix("/sys/fs/cgroup/") / name).read_text()
+        with mock.patch.object(python_limit_start, "group", return_value="/" + ours), mock.patch.object(python_limit_start, "read", own):
+            self.assertTrue(python_limit_start.limited(), "these are the limits that an agent's script gets")
+        for tool, args in ((experiment, ["--", "made-up", "a $b"]), (replay, ["break", "shop", "--tests", "a.py"]), (replay, ["save", "shop"])):
+            with self.subTest(args=args), mock.patch.object(sys, "argv", [tool.__file__, *args]), \
+                    mock.patch.object(os, "execvp", side_effect=FileNotFoundError) as launch, mock.patch.object(replay, "components") as load:
+                with self.assertRaisesRegex(SystemExit, "Cannot start an experiment scope"):
+                    tool.main()
+                (exe, command), = (call.args for call in launch.call_args_list)
+                self.assertEqual((exe, command[-len(args[1:]):]), ("systemd-run", args[1:]))
+                self.assertTrue({"MemoryMax=1073741824", "MemorySwapMax=0", "RuntimeMaxSec=60s", "--check"} < set(command))
+                load.assert_not_called()
+        with self.assertRaisesRegex(SystemExit, "experiment.py"):  # a script that only imports it is told how to start
+            experiment.require()
+        near = python_limit_start.UNIT
+        for name, limits in (("app.slice/session.scope", {}), (f"app.slice/{near}1.scope", {}), (ours.replace(".scope", ".service"), {}),
+                             (ours.replace("app", "user"), {}), (ours, {"memory": limit // 2}), (ours, {"memory": 2 * limit}),
+                             (ours, {"swap": 1}), (ours, {"together": 0}), (ours, {"high": limit // 2})):
+            self.scope(name, **{"memory": limit, **limits})
+            with self.subTest(name=name, limits=limits), self.assertRaisesRegex(SystemExit, "outside"):
+                experiment.bounded()
+        self.scope(ours, limit)
+        os.environ["VERIFY_STEP_RUN"] = "fixture"
+        with self.assertRaisesRegex(SystemExit, "outside"):
             experiment.bounded()
 
 

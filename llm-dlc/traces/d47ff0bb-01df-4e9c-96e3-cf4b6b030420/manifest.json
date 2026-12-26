@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T01:32:52.485Z",
-  "duration_seconds": 236227,
+  "ended": "2026-12-26T15:50:21.315Z",
+  "duration_seconds": 287676,
   "stats": {
-    "turns": 78,
-    "api_calls": 1540,
-    "tool_calls": 2129,
+    "turns": 79,
+    "api_calls": 1577,
+    "tool_calls": 2180,
     "tool_errors": 25,
-    "compactions": 16,
+    "compactions": 17,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3252,
-      "output_tokens": 2796820,
-      "cache_read_input_tokens": 513341819,
-      "cache_creation_input_tokens": 8915696
+      "input_tokens": 3328,
+      "output_tokens": 2848266,
+      "cache_read_input_tokens": 520616606,
+      "cache_creation_input_tokens": 9137549
     }
   },
   "tools": {
-    "Bash": 2054,
+    "Bash": 2105,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -282,24 +282,38 @@
     {
       "index": 16,
       "started": "2026-12-25T23:55:27.081Z",
-      "ended": "2026-12-26T01:32:52.485Z",
-      "turns": 3,
-      "api_calls": 66,
+      "ended": "2026-12-26T01:35:44.564Z",
+      "turns": 4,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 142,
-        "output_tokens": 106273,
-        "cache_read_input_tokens": 16799407,
-        "cache_creation_input_tokens": 353000
+        "input_tokens": 154,
+        "output_tokens": 108312,
+        "cache_read_input_tokens": 18700557,
+        "cache_creation_input_tokens": 359773
       },
-      "peak_context_tokens": 376387
+      "peak_context_tokens": 383292
+    },
+    {
+      "index": 17,
+      "started": "2026-12-26T02:30:52.831Z",
+      "ended": "2026-12-26T15:50:21.315Z",
+      "turns": 0,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 64,
+        "output_tokens": 49407,
+        "cache_read_input_tokens": 5373637,
+        "cache_creation_input_tokens": 215080
+      },
+      "peak_context_tokens": 236631
     }
   ],
   "log": {
-    "sha256": "c3ef4601bba55e467d9118e71ed9dda03e996d8cdade65f66bcf2dc7fdb3a13b",
-    "bytes": 20592475,
-    "lines": 16863,
+    "sha256": "ae6b35f3026b002e16b4fe8d56f5d803cf8a7dbc81e49a858433d71166e8db55",
+    "bytes": 21118176,
+    "lines": 17266,
     "gzip_bytes": null,
-    "cutId": "af7e85103b0f547f778dca5876ba2deb08e6fa011942798503f49950727bf5c8",
+    "cutId": "19d178b166cb0b30a41b6fff50d18279010162d2e98b6bdf1491c09aa754b7e6",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1895,6 +1909,14 @@
       "summary": "Say rightly which scopes an experiment accepts",
       "body": "in-r checked the control that the last commit gave for a repair of experiment.py. It was wrong: a job's scope is accepted and keeps its limits. Only an unrelated scope with a limit is refused. The page, the record and VF-152 say so now. Text only, the quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c3ef4601bba55e467d9118e71ed9dda03e996d8cdade65f66bcf2dc7fdb3a13b"
+    },
+    {
+      "change_id": "lkvpylzzxsortxtktxwkpknqvukkoumn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start experiments for an agent with a memory limit",
+      "body": "An agent whose own scripts have the memory limit of VF-152 could not start an experiment. The limit puts each Python program into a scope of 16 GiB before it begins, and experiment.py left no scope that has a limit. replay.py break, and replay.py save without a case name, refused as well.\n\nexperiment.py now leaves this one scope for its own of 1 GiB, no swap and one minute. It knows the scope by its name, its place and its four limits. An unrelated scope with a limit is still refused, even with the same limits, and so is a job's step. A job keeps the limits it has. Who has the memory limit is unchanged.\n\nThe new test goes through all three commands and fails on the revisions before this one. Twelve deliberate faults are noticed. Started for real by an agent with the limit, an experiment ran under 1 GiB, and one in an unrelated scope of 2 GiB was refused. 232 quick targets and 213 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ae6b35f3026b002e16b4fe8d56f5d803cf8a7dbc81e49a858433d71166e8db55"
     }
   ],
   "logs": {
@@ -3227,6 +3249,15 @@
       "lines": 16863,
       "gzip_bytes": null,
       "cutId": "af7e85103b0f547f778dca5876ba2deb08e6fa011942798503f49950727bf5c8",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ae6b35f3026b002e16b4fe8d56f5d803cf8a7dbc81e49a858433d71166e8db55": {
+      "url": null,
+      "bytes": 21118176,
+      "lines": 17266,
+      "gzip_bytes": null,
+      "cutId": "19d178b166cb0b30a41b6fff50d18279010162d2e98b6bdf1491c09aa754b7e6",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
