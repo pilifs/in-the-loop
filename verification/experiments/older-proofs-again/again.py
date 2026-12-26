@@ -14,8 +14,13 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
     again.py outside CREATED [REVISION [ROWS]]    the batch for those two kinds, a job an example
     again.py experiments NNN                   run the experiment scripts of NNN again and compare what the checker printed
     again.py statements CREATED [REVISION [ROWS]] the batch for those, a job an example
-    again.py single JOB                        a queued job of its own (VF-002) without its condition, for `submit --from-file`
+    again.py single JOB                        a queued job of its own (VF-002) without its condition and with the declared
+                                               inputs, for `submit --from-file`
     again.py queued [REVISION]                 what the queue has of the batches: rows on REVISION, rows that still wait
+    again.py ready BATCH REVISION ROWS [--listed]  before a portion: would each row's job get as far as the checker? BATCH is
+                                               manifest, beside, layout, outside or statements. The checker is not asked
+    again.py ready single REVISION JOB         the same for a job of its own
+    again.py jars NNN FOLDER                   the JARs that NNN's target.json pins, from the cache, by name (a job's own step)
 
 REVISION is the commit whose checker and whose copy of this script a job uses. It takes the place of the condition
 "after the landings of the briefs", which a job cannot have beside it. ROWS (105,197,...) names the rows that get it:
@@ -59,6 +64,22 @@ run and put back after it. Either way the new outputs go to results/experiments,
 checker's statistics fails the run. An experiment runs with the checker's own solver unless the table names the one
 its job set (308, whose pilot.py takes the cached jars, the JDK and the checker as arguments).
 
+A job's step starts with an empty home folder and no more than its job declares (jobs/README.md, "An ordinary job on
+routed storage starts each step with an empty home"). The first three jobs of the recheck declared only tools and
+stopped before the checker was asked (2026-12-26, esc-9bf6183f0053486bad3b53e1a9b6d3e4). So a row that gets a
+revision also names what it reads: inputs.json holds a readiness operation (JDK 21 and 25, Bitwuzla, two folders of
+JARs), whose request is verification/readiness/KEY.json, and the job needs it, has no network, as every job with a
+readiness, and sets JAVA_HOME. A row beside the route also gets a first step that lays its pinned JARs from the cache by
+name, and its scripts take them with --jars and check their hashes as before. 24 rows can't run that way, because
+their preparation downloads (a pinned commit from github.com, or a sources JAR): inputs.json lists them under `fetch`
+with the reason, and their jobs stay as they were written, which means they stop as the first three did.
+
+`ready` runs each named row's own steps in the sandbox that the runner gives a job with a readiness (jobs/sandbox.py),
+on this checkout with its writes thrown away, with a stand-in at $JVMCONTRACT that notes each call and exits 97. A row is
+ready when every task (or every step that asks) got as far as that call with a JDK, with Bitwuzla where it is named, and
+for a task of the route with the claim, the revisions and the bytes of its stored answer. Exit 1 unless every row is.
+It can't show what a step needs after its first call, and it runs the checkout's files where a job runs REVISION's.
+
 An example of the older layout keeps one result.json in its own folder. `run NNN` keeps the whole new record in
 results/older-layout, also when nothing changed. That record leaves out the counts that are lists, so the report keeps
 the statistics as the checker printed them, from the logs of the job's attempt, and a run that has none of them exits 1
@@ -75,6 +96,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 from pathlib import Path
 
@@ -98,6 +120,24 @@ SOLVER, BITWUZLA = "JVMCONTRACT_SOLVER", "JVMCONTRACT_BITWUZLA"  # lib/src/bmc/s
 OUTSIDE = "older-answers-outside-receipts"
 STORED, SELECTORS = "stored", "selectors"  # the two kinds of that batch, and their folders under results/
 STATEMENTS, EXPERIMENTS = "older-experiment-statements", "experiments"
+# What a job reads besides the tools it requires: the readiness operation that names it, the variables that go with it,
+# and under `fetch` the rows that can't run on it, each with what `ready` said of it.
+INPUTS = "inputs.json"
+SINGLE = "single"  # where inputs.json would list a job of its own that can't run on the inputs
+JARS = "jars"  # the command of a job's own first step that asks nothing of the checker
+LISTED = []    # not empty while `ready ... --listed` tries the rows that inputs.json lists under `fetch` as well
+MARK = "again.py ready: a stand-in for the checker, nothing was asked"
+STAND_IN = f"""#!/usr/bin/env python3
+import glob, json, os, sys
+home = os.environ.get("JAVA_HOME") or ""
+bitwuzla = os.environ.get("{BITWUZLA}") or os.path.expanduser("~/tools/bitwuzla/current")
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "calls"), "a") as calls:  # the runtime hands down few variables
+    calls.write(json.dumps({{"argv": sys.argv[1:], "cwd": os.getcwd(), "javaHome": home, "java": os.path.isfile(os.path.join(home, "bin/java")),
+                            "solver": os.environ.get("{SOLVER}"),
+                            "bitwuzla": bool(glob.glob(os.path.join(bitwuzla, "**", "libbitwuzla.so*"), recursive=True))}}) + "\\n")
+print("{MARK}", file=sys.stderr)
+sys.exit(97)
+"""
 
 
 def receipts(task: Path) -> dict[str, dict]:
@@ -597,10 +637,34 @@ def run_experiments(number: str) -> int:
     return report(folder, build, rows, out)
 
 
+def inputs() -> dict:
+    return json.loads((HERE / INPUTS).read_text())
+
+
+def inputs_key(operation: dict) -> str:
+    """The key the queue knows the operation by: its request is verification/readiness/KEY.json."""
+    sys.path.insert(0, str(HERE.parents[2] / "jobs"))
+    import readiness
+    return readiness.key(operation)
+
+
+def declared(batch: str, row: str) -> dict:
+    """What the job of a released row says besides its tools, as top-level keys of the job: the readiness it needs,
+    no network (a job that needs a readiness has none), and the variables that go with the inputs. Nothing for a
+    row that can't run on them (`fetch` in inputs.json): its job stays as it was written before."""
+    said = inputs()
+    if row in (said["fetch"].get(batch) or {}) and not LISTED:
+        return {}
+    # Whole values, as the runner hands them down: a path of the home is written out. PATH stays the runner's own:
+    # it is where a script finds the job's checker, and where `javac` is the JDK that the operation reads at `current`.
+    variables = {k: str(Path(v).expanduser()) for k, v in said["variables"].items()}
+    return {"needs": [{"readiness": inputs_key(said["operation"])}], "environment": {"network": "none", "variables": variables}}
+
+
 def pinned(document: dict, revision: str | None, rows: list[str] | None, queued: bool = True) -> dict:
     """The batch with REVISION as the source of ROWS, or of every row. A job can't have a revision and the condition
     `afterBriefs`, so a row with the revision loses the condition. A row of another portion stays as it was QUEUED, or
-    is left out of a batch that never was."""
+    is left out of a batch that never was. A row with the revision also declares its inputs (`declared`)."""
     if not revision:
         return document
     if not re.fullmatch("[0-9a-f]{40}", revision):
@@ -611,13 +675,16 @@ def pinned(document: dict, revision: str | None, rows: list[str] | None, queued:
     template = document["template"]
     without = {k: v for k, v in template["links"].items() if k != "afterBriefs"}
     if rows is None:
-        return {**document, "template": {**template, "links": without, "source": {"revision": revision}}}
+        each = [{**row, "override": {**row.get("override", {}), **more}} if (more := declared(document["batch"], row["row"])) else row
+                for row in document["rows"]]
+        return {**document, "template": {**template, "links": without, "source": {"revision": revision}}, "rows": each}
     out = []
     for row in document["rows"]:
         if row["row"] in rows:
             # A row's override is taken as it is written, so the row's name is filled in here.
             links = {k: [v.replace("{row}", row["row"]) for v in values] for k, values in without.items()}
-            out.append({**row, "override": {**row.get("override", {}), "links": links, "source": {"revision": revision}}})
+            out.append({**row, "override": {**row.get("override", {}), "links": links, "source": {"revision": revision},
+                                            **declared(document["batch"], row["row"])}})
         elif queued:
             out.append(row)
     return {**document, "rows": out}
@@ -677,7 +744,7 @@ def beside(created: str, revision: str | None = None, portion: list[str] | None 
                          "vars": {"example": path.parent.name, "job": job},
                          "override": {**again, "requires": was["requires"],
                                       "resources": {k: v for k, v in was["resources"].items() if k in ("cpus", "memory", "duration", "timeout")}}}
-    return pinned({"schema": "itl-job-batch/v1", "batch": BESIDE, "title": "Older answers beside the route on today's checker", "created": created,
+    document = pinned({"schema": "itl-job-batch/v1", "batch": BESIDE, "title": "Older answers beside the route on today's checker", "created": created,
             "submitted": {"by": "the clean-up of the findings list"},
             "template": {
                 "title": "Decide the answers of {example} beside the route again",
@@ -688,6 +755,36 @@ def beside(created: str, revision: str | None = None, portion: list[str] | None 
                 "links": {"findings": ["VF-055"], "afterBriefs": AFTER_BRIEFS}, "expected": "every step exits 0: each verdict is the one the task expects",
                 "steps": [], "stopOnFailure": False},
             "rows": list(rows.values())}, revision, portion)
+    # A script beside the route downloads its pinned JARs unless a folder has them by name (--jars). A job on declared
+    # inputs has no network, so its first step lays them there from the cache, and each script checks their hashes as before.
+    where, out = HERE.relative_to(HERE.parents[2]), []
+    for row in document["rows"]:
+        said = row.get("override") or {}
+        if said.get("needs"):
+            folder = f"verification/.work-{row['row'][:3]}/{BESIDE}/jars"
+            first = {"name": "the pinned JARs, from the cache", "run": f"python3 {where}/again.py {JARS} {row['row'][:3]} {folder}", "cwd": "."}
+            row = {**row, "override": {**said, "steps": [first, *({**step, "run": f"{step['run']} --jars {folder}"} for step in said["steps"])]}}
+        out.append(row)
+    return {**document, "rows": out}
+
+
+def jars(number: str, to: Path) -> int:
+    """The JARs that an example's target.json pins, in one folder by their file names: each from the example tools' cache
+    by its SHA-256, which the cache checks again. Exit 1 if the cache lacks one. Nothing is fetched."""
+    sys.path.insert(0, str(HERE.parents[2] / "examples/tools"))
+    from targets import runtime_maven
+    folder = next(ROOT.glob(f"examples/{number}-*"))
+    cache, missing = runtime_maven.Cache(), []
+    to.mkdir(parents=True, exist_ok=True)
+    for artifact in json.loads((folder / "target.json").read_text())["preparation"]["artifacts"]:
+        name = artifact["url"].rsplit("/", 1)[1]
+        hit, note = cache.restore(artifact["sha256"], to / name)
+        print(f"{name} sha256 {artifact['sha256']}: {note}")
+        if not hit:
+            missing.append(name)
+    if missing:
+        print(f"{folder.name}: not in the cache at {cache.root}: {', '.join(missing)}", file=sys.stderr)
+    return int(bool(missing))
 
 
 def layout(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
@@ -784,7 +881,7 @@ def single(job: str) -> dict:
     if "batch" in was or "afterBriefs" not in (was.get("links") or {}):
         raise SystemExit(f"{job} is a row of a batch or waits for no briefs: change the batch's manifest instead")
     return {**{k: v for k, v in was.items() if k not in ("id", "submitted", "supersedes", "revision", "source", "format", "$schema")},
-            "links": {k: v for k, v in was["links"].items() if k != "afterBriefs"}, "supersedes": job}
+            "links": {k: v for k, v in was["links"].items() if k != "afterBriefs"}, "supersedes": job, **declared(SINGLE, job)}
 
 
 def queued(revision: str | None = None) -> list[str]:
@@ -811,6 +908,163 @@ def queued(revision: str | None = None) -> list[str]:
                      + (f"; neither, or not in the queue: {', '.join(other)}" if other else "")
                      + (f"; WITHDRAWN by a submission that left them out: {', '.join(gone)}" if gone else ""))
     return lines
+
+
+def job_of(document: dict, name: str) -> dict:
+    """The job the queue writes for one row: the template with the row's variables in every string, then the row's
+    override as it is written (jobs/batch.py, `expand`)."""
+    row = next(r for r in document["rows"] if r["row"] == name)
+    variables = {**row.get("vars", {}), "row": name, "batch": document["batch"]}
+
+    def fill(value):
+        if isinstance(value, str):
+            return re.sub(r"\{\{|\}\}|\{([A-Za-z_][A-Za-z0-9_]*)\}", lambda m: m[0][0] if m[0] in ("{{", "}}") else str(variables.get(m[1], m[0])), value)
+        if isinstance(value, list):
+            return [fill(v) for v in value]
+        return {k: fill(v) for k, v in value.items()} if isinstance(value, dict) else value
+    return {**fill(document["template"]), **(row.get("override") or {})}
+
+
+def route_tasks(document: dict, name: str) -> dict[str, dict | None] | None:
+    """{task: its stored receipt} for a row whose job asks the checker once a task through the target route, else None."""
+    variables = next(r for r in document["rows"] if r["row"] == name).get("vars", {})
+    folder = ROOT / "examples" / variables.get("example", "")
+    if "tasks" in variables:
+        return {t: newest(receipts(folder / "receipts" / t)) for t in variables["tasks"].split(",")}
+    if variables.get("kind") == STORED:
+        return {t: json.loads(path.read_text()) for t, path in stored()[variables["example"]]["tasks"].items()}
+    return None
+
+
+def diagnostic(record) -> str | None:
+    """The first diagnostic anywhere in a record of the example tools: what a preparation says of where it stopped."""
+    if isinstance(record, dict):
+        if isinstance(record.get("diagnostic"), str) and record["diagnostic"].strip():
+            return record["diagnostic"]
+        record = list(record.values())
+    return next((d for part in record if (d := diagnostic(part))), None) if isinstance(record, list) else None
+
+
+def probe(job: dict, tasks: dict[str, dict | None] | None, example: str, seconds: int = 900) -> dict:
+    """Run a job's steps where its tasks would run and with what they would find, and never ask the checker: in the
+    runner's sandbox for a job with a readiness (jobs/sandbox.py, `alone`: no network, an empty home, and read-only
+    what the operation in inputs.json reads), with the job's own variables, and with a stand-in at $JVMCONTRACT that
+    writes down each call and exits 97. The checkout is the work folder, and what the steps write there is thrown away.
+
+    A row is ready when every task's work got as far as a call of the checker, found a JDK at JAVA_HOME and, where it
+    names Bitwuzla, its library, and prepared the bytes its stored answer names. A row with no tasks of its own is
+    ready when every step called the checker. What a step needs after its first call isn't seen here."""
+    sys.path.insert(0, str(HERE.parents[2] / "jobs"))
+    import sandbox
+    said = inputs()
+    operation = said["operation"]
+    if [n.get("readiness") for n in job.get("needs") or []] != [inputs_key(operation)]:
+        return {"ready": False, "why": [f"its job declares no inputs, so its step gets an empty home and stops as portion 0 did. {INPUTS} lists the row under "
+                                        f"`fetch` with the reason; `ready ... --listed` tries it on the declared inputs all the same"]}
+    if not sandbox.overlays()["can"]:
+        return {"ready": None, "why": [f"this machine can't lay a folder of writes over the checkout: {sandbox.overlays().get('why')}"]}
+    scratch = Path(tempfile.mkdtemp(prefix="again-ready-"))
+    try:
+        out = scratch / "out"
+        out.mkdir()
+        stand_in, calls = out / "jvmcontract", out / "calls"
+        stand_in.write_text(STAND_IN)
+        stand_in.chmod(0o755)
+        reads = [str(Path(r["path"] if isinstance(r, dict) else r).expanduser()) for r in operation.get("reads") or []]
+        box, _ = sandbox.alone(scratch / "box", [out], [str(Path(operation["base"]["path"]).expanduser()), *reads],
+                               discarded={ROOT: scratch / "over"}, network_isolated=True)
+        if not box:
+            return {"ready": None, "why": ["bubblewrap (bwrap) is not installed: the job's sandbox can't be made here"]}
+        env = {k: v for k, v in os.environ.items() if not k.startswith("JVMCONTRACT")}
+        env["PATH"] = f"{out}{os.pathsep}{sandbox.runner_path()}"  # the job's checker is first on it (jobs/workloads/verification.py)
+        # As the runner sets it (jobs/pipeline.py, `run_steps`): its own environment without the variables that point a
+        # build tool at a cache of the home, then the checker, then what the job itself names.
+        revision = (job.get("source") or {}).get("revision") or "HEAD"
+        ids = {name: subprocess.run(["git", "rev-parse", f"{revision}{part}"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+               for name, part in (("VERIFY_SOURCE_COMMIT", "^{commit}"), ("VERIFY_SOURCE_TREE", "^{tree}"), ("JVMCONTRACT_LIB_TREE", ":lib"))}
+        megabytes = int(1536 * float(re.sub(r"[^0-9.]", "", str((job.get("resources") or {}).get("memory", "2G"))) or 2))  # the runner allows half as much again
+        env = {**sandbox.clean(env, Path("/tmp")), **ids, "JVMCONTRACT": str(stand_in), "VERIFY_WORKDIR": str(ROOT), "VERIFY_JOB_ID": "again-ready",
+               "VERIFY_ATTEMPT_ID": "again-ready.001", "VERIFY_CPUS": f"{(job.get('resources') or {}).get('cpus', 2):g}", "VERIFY_MEMORY_LIMIT_MB": str(megabytes),
+               "JVMCONTRACT_JBMC_MEMORY_MB": str(max(256, megabytes - 512)), "JVMCONTRACT_JAVA_OPTS": f"-Xmx{max(256, int(megabytes * 0.6))}m",
+               **{k: str(v) for k, v in ((job.get("environment") or {}).get("variables") or {}).items()}}
+        steps, seen = [], []
+        for step in job["steps"]:
+            try:
+                proc = subprocess.run([*box, "bash", "-c", step["run"]], cwd=ROOT / step.get("cwd", "."), env=env, stdout=subprocess.PIPE,
+                                      stderr=subprocess.STDOUT, text=True, timeout=seconds)
+                code, printed_ = proc.returncode, proc.stdout
+            except subprocess.TimeoutExpired as e:
+                code, printed_ = None, (e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else e.stdout or "") + f"\nstopped after {seconds} seconds"
+            now = [json.loads(line) for line in calls.read_text().splitlines()] if calls.is_file() else []
+            steps.append({"name": step.get("name"), "exit": code, "calls": now[len(seen):], "said": printed_})
+            seen = now
+        why = []
+        for call in seen:
+            if not call["java"]:
+                why.append(f"no JDK at JAVA_HOME ({call['javaHome'] or 'unset'}) when the checker is called")
+            if (call["solver"] or "").startswith("bitwuzla") and not call["bitwuzla"]:
+                why.append(f"{SOLVER}={call['solver']} and no Bitwuzla library where the checker looks for it")
+        if tasks is None:
+            for step in steps:
+                if f"again.py {JARS} " in next(s["run"] for s in job["steps"] if s.get("name") == step["name"]):
+                    if step["exit"] != 0:
+                        why.append(f"step {step['name']!r} exited {step['exit']}: " + " | ".join(step["said"].strip().splitlines()[-3:])[-600:])
+                elif not step["calls"]:
+                    lines = step["said"].strip().splitlines()
+                    faults = [line.strip() for line in lines[:-3] if re.search(r"Error\b|error:|fatal:|No such file|not found|not-executed|failed", line)]
+                    why.append(f"step {step['name']!r} never called the checker (exit {step['exit']}): " + " | ".join([*faults[-3:], *lines[-3:]])[-900:])
+            asking = sum(f"again.py {JARS} " not in s["run"] for s in job["steps"])
+            return {"ready": not why, "steps": asking, "calls": len(seen), "why": list(dict.fromkeys(why))}
+        reached = {parts[parts.index("targets") + 2] for call in seen if "targets" in (parts := Path(call["cwd"]).parts)
+                   and len(parts) > parts.index("targets") + 2}
+        printed_ = "\n".join(step["said"] for step in steps)
+        other = []
+        for task, then in tasks.items():
+            new = [json.loads(f.read_text()) for f in sorted((scratch / "over/upper/examples" / example / "receipts" / task).glob("20*/result.json"))]
+            if task not in reached:
+                lines = [line.strip() for line in printed_.splitlines() if f"task {task}" in line and "running" not in line]
+                lines += [reason for receipt in new[-1:] if (reason := (receipt["attempt"].get("execution") or {}).get("reason"))]
+                # A task that stopped in its preparation has no record but its execution's own.
+                stopped = sorted((scratch / "over/upper/examples" / example / "receipts" / task / "executions").glob("20*/attempt.json"))
+                lines += [" ".join(d.split()) for f in stopped[-1:] if (d := diagnostic(json.loads(f.read_text())))]
+                why.append(f"task {task} never called the checker: " + (" | ".join(lines)[:900] or "its step printed nothing about it"))
+                continue
+            target = lambda receipt: {k: (receipt.get("claim") or {}).get("target", {}).get(k) for k in ("claimKey", "revisions", "dependencies")}
+            if then is None or not new or target(new[-1]) != target(then):
+                other.append(task)
+        if other:
+            why.append("not the claim, the revisions or the bytes of the stored answer, or no new record to read them from: " + ", ".join(other))
+        return {"ready": not why, "tasks": len(tasks), "reached": len(reached & set(tasks)), "calls": len(seen), "why": list(dict.fromkeys(why))}
+    finally:
+        for folder in (scratch / "over").glob("work/work"):  # the kernel leaves an overlay's own work folder without any permission
+            folder.chmod(0o700)
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def ready(document: dict, rows: list[str], revision: str) -> int:
+    """A line a row, and exit 1 unless every row is ready. The steps run from this checkout, so files that differ
+    from REVISION among the ones a row reads are named: a job reads them as REVISION has them."""
+    worst = 0
+    for name in rows:
+        variables = next(r for r in document["rows"] if r["row"] == name).get("vars", {})
+        tasks = route_tasks(document, name)
+        said = probe(job_of(document, name), tasks, variables.get("example", ""))
+        if said["ready"]:
+            what = (f"{said['reached']} of {said['tasks']} tasks reach the checker, each with the claim and the bytes of its stored answer" if tasks is not None
+                    else f"every one of the {said['steps']} steps that ask the checker reaches it")
+            print(f"{name}: ready: {what} ({said['calls']} calls of the stand-in)")
+        else:
+            worst = 1
+            print(f"{name}: {'NOT READY' if said['ready'] is False else 'NOT CHECKED'}" + (f": {said['reached']} of {said['tasks']} tasks reach the checker" if "reached" in said else ""))
+            for line in said["why"]:
+                print(f"  {line}")
+        paths = [f"examples/{variables['example']}"] if variables.get("example") else []
+        moved = subprocess.run(["git", "diff", "--name-only", revision, "--", *paths, "examples/tools", "lib/benchmark"], cwd=ROOT, capture_output=True, text=True)
+        if moved.returncode or moved.stdout.strip():
+            listed = moved.stdout.split()
+            print(f"  this checkout differs from {revision[:12]} in {len(listed)} files that the row may read"
+                  + (f": {', '.join(listed[:5])}{' ...' if len(listed) > 5 else ''}" if listed else f" (git: {moved.stderr.strip()[:200]})"))
+    return worst
 
 
 def main(argv: list[str]) -> int:
@@ -854,6 +1108,18 @@ def main(argv: list[str]) -> int:
         batch = {"manifest": manifest, "beside": beside, "layout": layout, "outside": outside, "statements": statements}[argv[0]]
         print(json.dumps(batch(*argv[1:3], *([argv[3].split(",")] if len(argv) == 4 else [])), indent=1))
         return 0
+    if argv[:1] == ["ready"] and len(argv) in (4, 5) and argv[1] in ("manifest", "beside", "layout", "outside", "statements") and argv[4:] in ([], ["--listed"]):
+        batch = {"manifest": manifest, "beside": beside, "layout": layout, "outside": outside, "statements": statements}[argv[1]]
+        rows = argv[3].split(",")
+        LISTED.extend(argv[4:])
+        return ready(batch("", argv[2], rows), rows, argv[2])
+    if argv[:1] == ["ready"] and len(argv) == 4 and argv[1] == SINGLE:
+        said = probe({**single(argv[3]), "source": {"revision": argv[2]}}, None, "")
+        print(f"{argv[3]}: " + (f"ready: every one of the {said['steps']} steps that ask the checker reaches it ({said['calls']} calls of the stand-in)" if said["ready"]
+                                else "NOT READY\n  " + "\n  ".join(said["why"])))
+        return int(not said["ready"])
+    if argv[:1] == [JARS] and len(argv) == 3:
+        return jars(argv[1], Path(argv[2]))
     if argv[:1] == ["queued"] and len(argv) in (1, 2):
         print("\n".join(queued(*argv[1:])))
         return 0

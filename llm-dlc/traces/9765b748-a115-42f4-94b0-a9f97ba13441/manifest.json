@@ -12,30 +12,31 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-26T22:01:26.617Z",
-  "duration_seconds": 96333,
+  "ended": "2026-12-26T23:23:34.902Z",
+  "duration_seconds": 101261,
   "stats": {
-    "turns": 26,
-    "api_calls": 999,
-    "tool_calls": 1011,
-    "tool_errors": 12,
+    "turns": 30,
+    "api_calls": 1181,
+    "tool_calls": 1193,
+    "tool_errors": 14,
     "compactions": 6,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2046,
-      "output_tokens": 1079320,
-      "cache_read_input_tokens": 285757813,
-      "cache_creation_input_tokens": 2769667
+      "input_tokens": 2420,
+      "output_tokens": 1256340,
+      "cache_read_input_tokens": 342117410,
+      "cache_creation_input_tokens": 3142968
     }
   },
   "tools": {
-    "Bash": 978,
-    "Read": 21,
-    "Write": 11,
+    "Bash": 1157,
+    "Read": 23,
+    "Write": 12,
     "Edit": 1
   },
   "files_touched": [
     "llm-dlc/loops/escape-j-results.md",
+    "llm-dlc/regressions/strategies/job-declared-inputs.json",
     "~/.cache/in-the-loop/prf-4-prf/portion.py",
     "~/.cache/in-the-loop/reports/prf-1-commands-for-window-0.md",
     "~/.cache/in-the-loop/reports/prf-1-prf.md",
@@ -134,24 +135,24 @@
     {
       "index": 6,
       "started": "2026-12-26T20:15:44.065Z",
-      "ended": "2026-12-26T22:01:26.617Z",
-      "turns": 2,
-      "api_calls": 25,
+      "ended": "2026-12-26T23:23:34.902Z",
+      "turns": 6,
+      "api_calls": 207,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 15305,
-        "cache_read_input_tokens": 2300970,
-        "cache_creation_input_tokens": 94007
+        "input_tokens": 428,
+        "output_tokens": 192325,
+        "cache_read_input_tokens": 58660567,
+        "cache_creation_input_tokens": 467308
       },
-      "peak_context_tokens": 113743
+      "peak_context_tokens": 487044
     }
   ],
   "log": {
-    "sha256": "a6b94bc5e0f0a5ec7fae17e1edd208e23f809dbb57b45ba80c0cf036147b6e3d",
-    "bytes": 7145182,
-    "lines": 7557,
+    "sha256": "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127",
+    "bytes": 8335705,
+    "lines": 8822,
     "gzip_bytes": null,
-    "cutId": "1257907f101f6029a4207733faf5df27853f69ae48061387230802158db69bf7",
+    "cutId": "4b4f3c5265b30af023ffc7f2cf284b43e8366c481c36e816c25d771be8299870",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -276,6 +277,14 @@
       "summary": "older-example-proofs · 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-197-ed3f7f70: failed: 1 failed step(s) in 2.8s, peak 125.8 MiB (estimated 5m00s, 2.0 GiB); 43 output file(s) changed; signals: example:task-unexpected×3 20261223-225600-older-example-proofs-312-b4aa2fec: failed: 1 failed step(s) in 10.7s, peak 128.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 20261223-225600-older-example-proofs-313-b59148fa: failed: 1 failed step(s) in 0.6s, peak 70.4 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 Collected by the shared verification keeper.",
       "log_sha256": "a6b94bc5e0f0a5ec7fae17e1edd208e23f809dbb57b45ba80c0cf036147b6e3d"
+    },
+    {
+      "change_id": "qppxlommwlyurxnmxskqvzqsoprvvqpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a job of the recheck of older proofs declare what it reads",
+      "body": "VF-055, round prf-4. The first three jobs of the recheck (rows 197, 312 and 313) stopped before the checker was asked: a job's step starts with an empty home since 25 December, and the batches declared tools only. A row that gets a revision now names one readiness operation (inputs.json: JDK 21 and 25, Bitwuzla, two folders of JARs), no network and JAVA_HOME, and a row beside the route lays its pinned JARs from the cache in a first step. again.py ready runs a row's own steps in the runner's sandbox for such a job with a stand-in for the checker, which is never asked. 84 of 108 rows and the two jobs of VF-002 get as far as the checker that way. 24 rows can't, because their preparation downloads: inputs.json lists them with the reason and their jobs stay as written.\n\nChecked with the quick tests the change reaches (run a2dd452376fc458dbe0df2c728784f7a, clean, 215 replays agree), the ready check over all 108 rows, and four planted faults that the new tests notice (llm-dlc/loops/recheck-inputs-results.md). No job was submitted or run, the checker was not asked, and no slow or proof-tier test ran. Escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4.",
+      "log_sha256": "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127"
     }
   ],
   "logs": {
@@ -411,6 +420,15 @@
       "lines": 7557,
       "gzip_bytes": null,
       "cutId": "1257907f101f6029a4207733faf5df27853f69ae48061387230802158db69bf7",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127": {
+      "url": null,
+      "bytes": 8335705,
+      "lines": 8822,
+      "gzip_bytes": null,
+      "cutId": "4b4f3c5265b30af023ffc7f2cf284b43e8366c481c36e816c25d771be8299870",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
