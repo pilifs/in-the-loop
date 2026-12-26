@@ -38,6 +38,8 @@ def offer(desk, batch, submit=None, *, advisor=None):
     for row in desk.status(batch):
         if row["route"] == "relay" or row["availability"] != "open" or row["state"] != "waiting":
             continue
+        if row.get("inboxWait") or row.get("collecting"):
+            continue  # Leave the notice pending for a read or a later manual fallback.
         delivery = row["delivery"]
         try:
             ticket = desk.ticket(delivery)
@@ -61,8 +63,8 @@ def offer(desk, batch, submit=None, *, advisor=None):
                 notice = desk.begin(delivery, "paste")
                 if notice:
                     check(desk, desk.ticket(delivery))
-                    lines.append(f"Paste for {notice.name} · {notice.line}")
                     desk.finish(delivery, "offered")
+                    lines.append(f"Paste for {notice.name} · {notice.line}")
         except Problem as exc:
             if str(exc) == "session outside the throwaway list":
                 lines.append(f"{row['name']} · {exc}")

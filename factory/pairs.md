@@ -257,7 +257,8 @@ uses the installed `dispatch relay BATCH` after its wait and passes only the ret
 to the named session via SendMessage. The name must still be unique for the registered ID.
 A missing or ambiguous listing leaves the notice waiting. Use `dispatch relayed ID accepted`
 after a positive answer or `dispatch relayed ID unknown` after an uncertain one. A changed
-window can invalidate that answer. For Antigravity, the person pastes the final line once.
+window can invalidate that answer. Antigravity can collect a notice in the background.
+Keep the paste line for recovery if the [recipient wait](#collect-messages-in-antigravity) stops.
 
 The recipient uses the installed `dispatch read ID` and `dispatch ack ID` in the original
 session. Reading an acknowledged message again shows the original acknowledgment time
@@ -274,6 +275,29 @@ commands `dispatch stop` and `dispatch restart` pause and resume through the jou
 The independent off switch is removal of the protected `enabled` file. A fresh activation
 value prevents an old signature being used on a later activation. An in-flight client call
 can still finish. Stopping cannot recall text already collected.
+
+### Collect messages in Antigravity
+
+After `dispatch ack` or `pairs close`, keep one inbox wait running in this
+conversation. If none is running, use Antigravity's background command
+facility to start this once, even if you have other work left.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch wait --seconds 28800
+```
+
+Continue your work or end the turn as soon as the command is in the background.
+Keep the prompt free for the user. Do not poll, start a second wait or set a timer.
+If the dispatcher reports an existing wait, leave it running. The same
+conversation can keep waiting across a round change.
+
+An eligible delivery ends the wait, including a read still awaiting acknowledgment.
+A missing landing keeps the wait open. When the background command finishes,
+use its `read` command for each ID in the same conversation. After verification
+use `ack` separately and check earlier progress before continuing. On refusal,
+stop work on that delivery and tell the user. Keep a wait for later messages.
+After an empty eight-hour wait, start a single new one the same way.
+The wait itself gives no authority.
 
 ### Approve a numbered group
 
@@ -312,7 +336,7 @@ Use `/usr/local/lib/itl-pairs/dispatch approve 12-2`, `approve 12-1,3` or
 `approve 12-all` with the group number shown. One signature covers precisely the displayed
 selection. The last form includes only unapproved messages in that group. A repeat names
 the seats that read or acknowledged each message, even after expiry or a change of owner.
-After explicit cancellation, use `dispatch status BATCH` for earlier receipts.
+After explicit cancellation, a repeat still shows earlier receipts. It cannot reopen delivery.
 A competing edit or decision cannot silently change the selection under review.
 
 Name local Markdown or text pages inside the reports folder with ordinary paths without
@@ -393,9 +417,14 @@ revisions still missing. It puts expired messages, ownership changes, ended perm
 and unattempted notices for landed revisions first. It omits completed or withdrawn
 work and drops expired entries after another day. Use `--json` for the underlying IDs.
 
-The wait follows new approvals too. It queues ready Codex notices, prints a relay command
-for a reachable Claude window and shows the Antigravity line only to the original
-advisor. Pass the latter to the person to paste once. Repeat the wait in the background
+The wait follows new approvals too. It queues ready Codex notices and prints a relay
+command for a reachable Claude window. While the recipient has an active wait,
+the overview suppresses its Antigravity paste line. If the wait ends before acknowledgment,
+the original advisor can see the line again. Check for a read in progress before asking
+the person to paste it once. After a wake-up the window has five minutes to collect
+messages before the landing wait prompts for a paste. A new wait replaces that grace
+period. If the wait is interrupted, the manual fallback remains available.
+Repeat the landing wait in the background
 when requested. After a restart, run the overview and resume the wait from the same
 session. When a seat is moving, the running wait checks again automatically. No action
 is needed for the sync. A missing client can also recover. Never repeat an uncertain

@@ -205,6 +205,19 @@ def listing(d, number):
     return lines
 
 
+@dataclass(frozen=True)
+class Cancelled:
+    draft: str
+
+    def for_display(self, work):
+        # Closing replaces the slot. Only the original decision still names the
+        # batch. Bind it to this draft and let status verify the signed selection.
+        decisions = (row["event"] for row in work.events(input=self.draft))
+        batches = [e["id"] for e in decisions if e["kind"] in ("DispatchApproval", "DispatchChatApproval")
+                   and e["data"]["draft"] == self.draft]
+        return batches[0] if len(batches) == 1 else "cancelled"
+
+
 def prepare(d, selector):
     number, indices = parse(selector)
     group, docs = frozen(d, number)
@@ -219,6 +232,8 @@ def prepare(d, selector):
                 prior.append((label(doc), "expired"))
             else:
                 selected.append(doc)
+        elif state == "cancelled" and version == 3:
+            prior.append((label(doc), Cancelled(doc["draft"])))
         else:
             prior.append((label(doc), state))
     if not selected:
@@ -313,6 +328,8 @@ def receipts(desk, batches, *, concise=False):
     labels = {"awaiting Claude": "through main:18", "offered": "need a paste",
               "accepted": "accepted by client", "read": "read", "acknowledged": "acknowledged"}
     for number, batch in batches:
+        if isinstance(batch, Cancelled):
+            batch = batch.for_display(desk.work)
         if batch in ("withdrawn", "cancelled", "expired"):
             lines.append(f"{number} · {batch}")
             continue
@@ -323,6 +340,10 @@ def receipts(desk, batches, *, concise=False):
             received = row["state"] in ("read", "acknowledged")
             if row["availability"] != "open":
                 outcome = row["availability"]
+            elif row.get("inboxWait") and not received:
+                outcome = "Antigravity wait running"
+            elif row.get("collecting") and not received:
+                outcome = "Antigravity is collecting messages"
             elif row.get("landed") and row["route"] == "paste" and row["state"] in ("waiting", "offered"):
                 outcome = "paste via main:18"
             elif row["state"] == "waiting" and row["route"] == "relay":
@@ -356,7 +377,7 @@ def recover(desk, prior, *, chat_only=False):
     """Only attempt previously untouched offers, never an unknown client result."""
     from .dispatch_routes import offer
     for _, batch in prior:
-        if batch not in ("withdrawn", "cancelled", "expired"):
+        if not isinstance(batch, Cancelled) and batch not in ("withdrawn", "cancelled", "expired"):
             if chat_only and "chat" not in desk.manifest(batch):
                 continue
             offer(desk, batch)

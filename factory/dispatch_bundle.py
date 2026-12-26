@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "engine/python/itl_work", "factory/run", "factory/base/pairing", "factory/base/person",
     "factory/base/problem", "factory/base/refs", "factory/rules/pair_dispatch", "factory/rules/standing", "factory/commands/dispatch",
-    "factory/services/dispatch_delivery", "factory/services/dispatch_files", "factory/services/dispatch_lab",
+    "factory/services/dispatch_delivery", "factory/services/dispatch_recipient",
+    "factory/services/dispatch_files", "factory/services/dispatch_lab",
     "factory/services/dispatch_routes", "factory/services/dispatch_signing", "factory/services/dispatch_terminal",
     "factory/services/dispatch_history", "factory/services/dispatch_standing",
     "factory/services/dispatch_list", "factory/services/dispatch_line", "factory/services/dispatch_wait",
@@ -16,9 +17,15 @@ MODULES = (
     "factory/services/pair_dispatch", "factory/services/dispatch_clients", "factory/services/dispatch_installation",
 )
 PACKAGES = ("engine", "engine/python", "factory/base", "factory/commands", "factory/rules", "factory/services")
-ENTRY = b"""from factory.services.dispatch_entry import main
+# A wait can outlive the archive at its path. zipimport would otherwise
+# look up an offset from the old directory in the replacement file.
+ENTRY = f"""import sys
+from factory.services.dispatch_entry import main
+if sys.argv[1:2] == ["wait"]:
+    for name in {tuple(name.replace('/', '.') for name in MODULES)!r}:
+        __import__(name)
 raise SystemExit(main())
-"""
+""".encode("ascii")
 
 
 def build(path, *, trial=None):

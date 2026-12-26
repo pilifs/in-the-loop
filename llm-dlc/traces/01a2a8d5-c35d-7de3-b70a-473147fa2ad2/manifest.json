@@ -12,41 +12,48 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T17:33:58.384Z",
-  "duration_seconds": 159016,
+  "ended": "2026-12-26T20:24:17.131Z",
+  "duration_seconds": 169235,
   "stats": {
-    "turns": 25,
-    "api_calls": 2217,
-    "tool_calls": 3944,
-    "tool_errors": 54,
+    "turns": 27,
+    "api_calls": 2407,
+    "tool_calls": 4297,
+    "tool_errors": 66,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 3767171,
-      "output_tokens": 895098,
-      "cache_read_input_tokens": 599960391,
+      "input_tokens": 4135712,
+      "output_tokens": 981296,
+      "cache_read_input_tokens": 650167019,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2181,
-    "Bash": 1744,
-    "apply_patch": 11,
+    "exec": 2369,
+    "Bash": 1892,
+    "apply_patch": 28,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
   },
   "files_touched": [
     "factory/commands/dispatch.py",
+    "factory/commands/pairs.py",
+    "factory/dispatch_bundle.py",
     "factory/pairs.md",
+    "factory/services/dispatch_approval.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_recipient.py",
+    "factory/services/dispatch_routes.py",
     "factory/services/dispatch_terminal.py",
     "factory/services/dispatch_wait.py",
     "factory/services/pair_dispatch.py",
     "factory/test_dispatch_groups.py",
+    "factory/test_dispatch_recipient.py",
     "factory/test_dispatch_standing.py",
     "factory/test_pair_dispatch.py",
+    "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-q39-results.md"
   ],
   "context_windows": [
@@ -137,24 +144,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T17:33:58.384Z",
-      "turns": 0,
-      "api_calls": 85,
+      "ended": "2026-12-26T20:24:17.131Z",
+      "turns": 2,
+      "api_calls": 275,
       "usage": {
-        "input_tokens": 168106,
-        "output_tokens": 33262,
-        "cache_read_input_tokens": 10295159,
+        "input_tokens": 536647,
+        "output_tokens": 119460,
+        "cache_read_input_tokens": 60501787,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 171331
+      "peak_context_tokens": 358701
     }
   ],
   "log": {
-    "sha256": "d0607a1a436c60e03349ffbe938482febfa3025ed7ca666fc21f44a8baf1349e",
-    "bytes": 23352466,
-    "lines": 17782,
+    "sha256": "d42f3669142aebb66c54969ca1b80809fcd439a73b61dd44e344fbcabc937d47",
+    "bytes": 24966064,
+    "lines": 19352,
     "gzip_bytes": null,
-    "cutId": "92b8af90ed47fcdcf50b73ef57a3af50b9309c6ffa5cd09590dc2db983f6027e",
+    "cutId": "c44cdfa43922578ba4268996d4357d8bdd75af6340fa22943a9d54e765269959",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -783,6 +790,46 @@
       "summary": "Link the three dispatcher records to their verified correction",
       "body": "Record 0866ea3c98914409db9ce9af17ad28afc0b44630 as the first fix for the receipt, acknowledgment and workspace move displays. The seven jet-7 corrections refer to their own original commits. Explicit cancellation remains open.\n\nQuick run b51da1bbcb86413d8e3031996b63bd49 passed 28 checks and 213 replays on the metadata change. The focused guards passed on the preceding code commit. No slower suite was requested.",
       "log_sha256": "d0607a1a436c60e03349ffbe938482febfa3025ed7ca666fc21f44a8baf1349e"
+    },
+    {
+      "change_id": "nsmsyrpmrmwozymxtoxtpvwstwskotmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show earlier Pairs receipts after a group member is cancelled",
+      "body": "Keep the cancellation separate from a live batch. Only while formatting the answer, find the unique approval by the draft it signed. A missing or ambiguous decision stays cancelled. A repeated selector never initiates delivery of a cancelled message.\n\nThe quick guard failed before the fix. In a disposable journal with a throwaway signer, the original approval showed the earlier acknowledgment, left the head unchanged and both recipients remained unable to read. Quick run 89f7b781f7cc40799b4f6f4fa0d83f91 passed 214 replays and the new guard. No slower suite ran.",
+      "log_sha256": "f5e602cb23bc8309a22e8722a7543891ac01d47cbc2508236d79861c9cd5136e"
+    },
+    {
+      "change_id": "kzrmklmlztovkyqtllopnztsvqquwtvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let Antigravity collect approved Pairs messages while idle",
+      "body": "Keep one background inbox wait for up to eight hours per registered Antigravity conversation. Check the original recipient, approval and landing on every observation. A read without acknowledgment can still be recovered. A held process lock suppresses manual paste lines until the wait exits, including on interruption.\n\nRemind the recipient after acknowledgment or closure, and put the verified read and acknowledgment commands in the wake-up response. Link the cancellation record to its correction. In an isolated journal a second wait was refused, an interrupted one restored the fallback, and the same owner collected a notice after closing. A disposable streaming client collected and acknowledged one signed message.\n\nQuick run f124da065580473b8593210d7ed5eaf7 passed 2,393 checks and 214 replays. Guide links and test inventory passed. No slower suite ran.",
+      "log_sha256": "d34444ef19a91227f87d1fcc9433cb0b958d9e5730649bc7b60c031ca18ce6b6"
+    },
+    {
+      "change_id": "kyrxozvlwzlxzqzsmsnrlquuxosksmyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give Antigravity time to collect before offering a manual paste",
+      "body": "Keep the notice pending until read or manually offered. While a wait runs and for up to five minutes after it returns an ID, the advisor can leave delivery to the same conversation. The manual overview remains available immediately after the wait exits. An interruption clears the delay and a storage error cannot lose an eligible ID.\n\nLoad the whole bundle before waiting to avoid reading stale ZIP offsets after replacement. Back off during short journal outages. Explain how to keep waiting after confirmation, refusal and an eight-hour timeout.\n\nThree review guards failed on 92702c0733c6 and passed after correction. A disposable archive swap and a two-message trial with one cancellation passed. Quick run fa0e96275aa04a9e821b77f0b26b3bba passed 2,410 checks and 214 replays. No slower suite ran.",
+      "log_sha256": "530d1410426fdd42c9d2a2f56adfff13f2ca33f2ddabd7c6d2c874d4496f0907"
+    },
+    {
+      "change_id": "vywqwzxxnwxqxmvsrynnklkyuunxuurp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify recipient retries and link the Pairs review corrections",
+      "body": "Two outages separated by a quiet observation must each get a fresh retry budget. Check which messages can wake Codex and Claude and verify the original advisor before showing a pending paste. Link the three first-handoff regressions to 88ad8ff66e1f and record the evidence.\n\nQuick run 758241fc18934014acefa5237d860820 passed all 41 checks, three linked guards and 214 replays. Inventory and links passed. No slower suite ran.",
+      "log_sha256": "88b56629931241a99ce954fa4052ca47a16d694b0dd1c9308c0159c6e54fb7b4"
+    },
+    {
+      "change_id": "nusytnozuozwonzloqslkqmqylrupxzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the dispatcher refusal after a mid-round replacement",
+      "body": "The reviewer observed a fresh draft refused for the new owner both during the same round and after closing. Capture the original revision, evidence and conditions for resolving esc-88d71a394af94359826edaf4a5730518. Runtime code and assignment checks are unchanged.\n\nQuick run d535b09588be4ec7aa99beb08b021d21 passed 28 checks and 214 replays. Test inventory and document links passed.",
+      "log_sha256": "d42f3669142aebb66c54969ca1b80809fcd439a73b61dd44e344fbcabc937d47"
     }
   ],
   "logs": {
@@ -1458,6 +1505,51 @@
       "lines": 17782,
       "gzip_bytes": null,
       "cutId": "92b8af90ed47fcdcf50b73ef57a3af50b9309c6ffa5cd09590dc2db983f6027e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "f5e602cb23bc8309a22e8722a7543891ac01d47cbc2508236d79861c9cd5136e": {
+      "url": null,
+      "bytes": 24020590,
+      "lines": 18344,
+      "gzip_bytes": null,
+      "cutId": "fd980ce80de39bb91eae4df162cd45c7bf1933a23be00d75578d4efc799c7435",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d34444ef19a91227f87d1fcc9433cb0b958d9e5730649bc7b60c031ca18ce6b6": {
+      "url": null,
+      "bytes": 24317940,
+      "lines": 18606,
+      "gzip_bytes": null,
+      "cutId": "eb7614d5976e6183e66cdc14146e51790dada88b4444c1ad3ac32cc8dae4141d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "530d1410426fdd42c9d2a2f56adfff13f2ca33f2ddabd7c6d2c874d4496f0907": {
+      "url": null,
+      "bytes": 24755774,
+      "lines": 19104,
+      "gzip_bytes": null,
+      "cutId": "843775ff97d7b2f65279fb4112b9110f5b274ee0918fd3f7ba2cf99c1d3188fe",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "88b56629931241a99ce954fa4052ca47a16d694b0dd1c9308c0159c6e54fb7b4": {
+      "url": null,
+      "bytes": 24828729,
+      "lines": 19183,
+      "gzip_bytes": null,
+      "cutId": "796cc14d965df03b089e16e093de2832a7a8d60b3c2242498a72ecda9327e400",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d42f3669142aebb66c54969ca1b80809fcd439a73b61dd44e344fbcabc937d47": {
+      "url": null,
+      "bytes": 24966064,
+      "lines": 19352,
+      "gzip_bytes": null,
+      "cutId": "c44cdfa43922578ba4268996d4357d8bdd75af6340fa22943a9d54e765269959",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

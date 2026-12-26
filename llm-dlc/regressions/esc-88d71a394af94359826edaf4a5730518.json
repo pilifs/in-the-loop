@@ -1,0 +1,33 @@
+{
+  "id": "esc-88d71a394af94359826edaf4a5730518",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Pairs recipient assignment",
+  "paths": [
+    "factory/services/pairs.py",
+    "factory/services/pair_dispatch.py"
+  ],
+  "symbols": [
+    "factory/services/pairs.py::Pairs.join",
+    "factory/services/pair_dispatch.py::_bindings",
+    "factory/services/pair_dispatch.py::last_closed"
+  ],
+  "head": "c9578153c6a1de2388609c6c52eeb70eaba29463",
+  "firstFailure": "c9578153c6a1de2388609c6c52eeb70eaba29463",
+  "originalRun": "unknown",
+  "detectingRun": "jet-9 replacement trial by the reviewer",
+  "expected": "After a confirmed mid-round replacement, the new owner can receive a fresh approval, including the next start after closing.",
+  "symptom": "Fresh drafts to the replaced seat failed during the same round and after close. They worked only after the next join. The old approval did not transfer.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-9-results.md#replacement-of-a-session-during-a-round",
+  "invariant": "A fresh draft can target the confirmed owner without transferring approvals from an earlier session.",
+  "cause": "Replacement preserves the assignment ID and the original assignment actor while updating the owner. The dispatcher compares the new owner and close against that original actor.",
+  "miss": "missing scenario",
+  "whyMissed": "A stand-in for a replaced owner also changed the assignment ID. The actual replacement keeps it.",
+  "lesson": "Exercise a real replacement in a disposable journal, then check a fresh draft both before and after closure.",
+  "guards": [],
+  "gap": "Changing ownership evidence is outside this delivery change. The failure remains reproducible in the reviewer trial.",
+  "owner": "Pairs assignment and dispatcher maintainers",
+  "next": "Reconcile the confirmed owner with evidence for a new approval and a later close.",
+  "settledBy": "The reviewer trial can collect a fresh message under the new owner and after close, while a previous approval remains unusable by the replacement."
+}

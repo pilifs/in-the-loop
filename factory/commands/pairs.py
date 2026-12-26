@@ -176,7 +176,12 @@ def sync(room, *, draft=False, partner="", rev=""):
 def close(room):
     """End the current assignment after integration while retaining your workspace."""
     name = room.close()
-    return Answer([f"{name} closed"], {"closed": name})
+    lines = [f"{name} closed"]
+    if room.actor.get("client") == "agy":
+        from ..services.dispatch_installation import COMMAND
+        from ..services.dispatch_recipient import reminder
+        lines.append(reminder(COMMAND))
+    return Answer(lines, {"closed": name})
 
 
 @command("pairs desk")

@@ -188,14 +188,17 @@ class Review(unittest.TestCase):
                 self.assertEqual(desk.status.call_args_list, [call(batch) for batch in expected])
 
 
-class Recovery(unittest.TestCase):
+class DispatchFixture:
     """Keep just the selected command and its receipts across two runs of recovery."""
+
+    client = "codex"
+    route = "queue"
 
     def setUp(self):
         from factory.services import dispatch_line as line, dispatch_permission as permission
         from factory.services.pair_dispatch import CONTROL, Dispatch, roster, slot
 
-        self.actor = itl.agent("codex", "reader")
+        self.actor = itl.agent(self.client, "reader")
         self.batch, self.ref = key("approval"), key("delivery")
         self.selection = [("2-1", self.batch)]
         owner = pairing.session(self.actor)
@@ -203,16 +206,16 @@ class Recovery(unittest.TestCase):
         data = dict(seat="Birch-W", role="worker", team="Birch", round="autumn")
         assignment = dict(kind="PairAssigned", id=assigned, data=data, actor=self.actor)
         later = dict(assignment, id=key("later"), data=dict(data, round="winter"))
-        seat = dict(route="queue", delivery=self.ref)
+        seat = dict(route=self.route, delivery=self.ref)
         doc = dict(packet(["Birch-W"]), draft=key("draft"), author=ADVISOR, edited=False, expires=300,
                    recipients=[seat], group=dict(number=2, index=1, pages=[], windows={"Birch-W": 17}),
                    chat=dict(permission=key("permission"), at=100, until=200))
         doc["sections"][0]["after"] = dict(landed=["a" * 40])
-        data = dict(batch=self.batch, owner=owner.split("/")[-1], route="queue")
+        data = dict(batch=self.batch, owner=owner.split("/")[-1], route=self.route)
         command = dict(generation=1, selected=True, state="pending")
         event = dict(kind="DispatchDelivery", id=self.ref, item="dispatch/" + self.ref, data=data)
         row = dict(event=event, command=command, recorded=dict(at=100000))
-        records = {self.ref: row, assigned: dict(event=assignment), later["id"]: dict(event=later)}
+        records = self.records = {self.ref: row, assigned: dict(event=assignment), later["id"]: dict(event=later)}
         self.values = {slot(doc["draft"]): (self.batch, 2), CONTROL: (None, 0),
                        permission.PERMISSION: (doc["chat"]["permission"], 1),
                        pairing.active("Birch-W"): (assigned, 1), "pairs/moving/Birch-W": (None, 0),
@@ -264,6 +267,8 @@ class Recovery(unittest.TestCase):
         self.enterContext(patch.object(permission, "permission", return_value=grant))
         self.enterContext(patch.object(permission, "origin", return_value=(sender, itl.agent("claude", "sender"), snapshot)))
 
+
+class Recovery(DispatchFixture, unittest.TestCase):
     # guards: esc-9e464d8ee2c94e9eaf676c994e0c2548
     def test_repeat_preserves_each_receipt_when_availability_changes(self):
         from factory.services import dispatch_prompt as prompt, dispatch_approval as terminal
@@ -308,6 +313,45 @@ class Recovery(unittest.TestCase):
             rows[0]["availability"] = rows[1]["availability"] = "open"
             self.assertEqual(groups.receipts(self.desk, self.selection, concise=True),
                              ["2-1 · Oak · message expired", "2-1 · 3 windows · 1 read (Ash), 1 acknowledged (Elm)"])
+
+    # guards: esc-956a18a252e248199be0319b0f048106
+    def test_cancelled_selector_shows_receipts_without_recovering_the_batch(self):
+        from factory.services import dispatch_prompt as prompt, dispatch_approval as terminal, dispatch_routes as routes
+        from factory.services.pair_dispatch import slot
+        groups.recover(self.desk, self.selection, chat_only=True)
+        self.desk.read(self.ref, self.actor)
+        doc = self.desk.manifest(self.batch)
+        self.enterContext(patch.object(groups, "frozen", return_value=({}, [doc])))
+        self.enterContext(patch.object(prompt, "check_sender"))
+        self.enterContext(patch.object(terminal, "foreground"))
+        display = self.enterContext(patch.object(terminal, "display"))
+        offer = self.enterContext(patch.object(routes, "offer"))
+        approval = dict(id=self.batch, kind="DispatchChatApproval", data=dict(draft=doc["draft"]))
+        events = self.enterContext(patch.object(self.d.work, "events", return_value=[dict(event=approval)]))
+        for state in ("read", "acknowledged"):
+            if state == "acknowledged":
+                self.desk.read(self.ref, self.actor, acknowledge=True)
+            writes = self.d.work.apply.call_count
+            with patch.dict(self.values, {slot(doc["draft"]): ("cancelled", 3)}):
+                with self.assertRaisesRegex(Problem, "cancelled"):
+                    self.desk.read(self.ref, self.actor)
+                chat = prompt.approve(self.d, "sender", "2-all", {})["reason"]
+                groups.approve(self.desk, "2-1")
+                for text in (chat, display.call_args.args[0]):
+                    self.assertIn(f"Birch-W · {state} · message was cancelled", text)
+                    self.assertNotIn("Paste", text)
+                self.assertEqual(self.d.work.apply.call_count, writes)
+        self.assertEqual(events.call_args_list, [call(input=doc["draft"])] * 4)
+        events.return_value = [dict(event=approval), dict(event=dict(approval, id=key("other")))]
+        with patch.dict(self.values, {slot(doc["draft"]): ("cancelled", 3)}):
+            self.assertEqual(prompt.approve(self.d, "sender", "2-1", {})["reason"],
+                             "Nothing new to approve.\n2-1 · cancelled")
+        events.return_value = []
+        with patch.dict(self.values, {slot(doc["draft"]): ("cancelled", 2)}):
+            self.assertEqual(prompt.approve(self.d, "sender", "2-1", {})["reason"],
+                             "Nothing new to approve.\n2-1 · cancelled")
+        offer.assert_not_called()
+        self.d.programs.queue.assert_called_once()
 
     # guards: esc-76cfecdd8f6140caa8d9ce276c9fd6d1
     def test_reread_shows_the_original_acknowledgment_time(self):
@@ -378,6 +422,9 @@ class Recovery(unittest.TestCase):
         self.d.programs.queue.assert_called_once()
 
     def test_move_after_an_attempt_preserves_the_client_result_or_paste(self):
+        import tempfile
+        from factory.services.dispatch_files import Vault
+        self.d.vault = Vault(Path(self.enterContext(tempfile.TemporaryDirectory())).resolve())
         doc = self.desk.manifest(self.batch)
         seat = doc["recipients"][0]
         row = self.d.work.show(self.ref)

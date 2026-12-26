@@ -1,0 +1,138 @@
+{
+  "id": "dispatch-recipient",
+  "behavior": "How does an Antigravity conversation collect an approved message while idle?",
+  "paths": [
+    "factory/commands/dispatch.py",
+    "factory/commands/pairs.py",
+    "factory/dispatch_bundle.py",
+    "factory/services/dispatch_recipient.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_approval.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/dispatch_routes.py",
+    "factory/services/dispatch_groups.py"
+  ],
+  "blocker": "A receipt cannot record a failed lock, a quiet interval, an interrupted wait or the moment a landing becomes visible. Use an isolated vault and clock. An actual client trial checks wake-up and responsiveness.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "One Antigravity session holds at most one inbox wait. Other clients retain their five-minute bound.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_one_wait_in_this_conversation_only"
+      ],
+      "reason": "Contend for one real lock, probe another owner and release a short shared lock. A simulated flag cannot establish kernel exclusion.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_wait_returns_pending_and_read_but_not_confirmed",
+      "shrink": "Use independent descriptors on one temporary file. A separate process trial covers abrupt exit."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A wait returns current pending and read messages immediately. A confirmed one stays out.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_wait_returns_pending_and_read_but_not_confirmed"
+      ],
+      "reason": "A frozen clock fails on unexpected sleep. Inspect the returned commands and count journal writes. No live agent is involved.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_only_a_collectible_message_wakes_the_wait"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A missing landing delays the notice, and expiry keeps it out.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_only_a_collectible_message_wakes_the_wait"
+      ],
+      "reason": "Change the simulated Git answer once during a local sleep and require the same delivery. The test supplies the ancestor answer.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_wait_returns_pending_and_read_but_not_confirmed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A transient journal timeout alone does not wake the user.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_brief_journal_failure_does_not_wake_the_window"
+      ],
+      "reason": "Separate two outages by a good quiet observation and verify that the backoff resets. A persistent outage needs operator attention.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_only_a_collectible_message_wakes_the_wait"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only Antigravity gets the background reminder on acknowledgment and closure.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_only_antigravity_gets_the_background_reminder_after_ack_and_close"
+      ],
+      "reason": "Compare the two command responses for all three clients. Text alone cannot show whether an agent follows it.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_wait_returns_pending_and_read_but_not_confirmed"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only a running wait hides a paste from the original advisor. Interruption restores it until acknowledgment.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_paste_returns_on_timeout_or_interruption_until_confirmation"
+      ],
+      "reason": "A real held lock distinguishes a running wait from the file left behind. Inspect the fallback after the offer, read and acknowledgment.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_an_ordinary_offer_has_no_paste_in_either_approval_during_a_wait",
+      "shrink": "Use a temporary file and a simulated journal with one recipient. Replace the relay check for the other advisor."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Both approval displays omit the paste while an Antigravity wait is running.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_an_ordinary_offer_has_no_paste_in_either_approval_during_a_wait"
+      ],
+      "reason": "Observe both approval formats with an active wait and then an ordinary offer. A stale status row cannot start the offer during a wait.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_paste_returns_on_timeout_or_interruption_until_confirmation",
+      "shrink": "Change only the lifetime of the lock around two views of a single offer."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The automatic fallback waits five minutes after a recipient gets an ID. The advisor's manual overview remains available immediately.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_delivered_id_defers_only_the_automatic_paste_for_five_minutes"
+      ],
+      "reason": "Move the clock just before and onto the boundary. Check the pending state, continued wait, immediate manual fallback and exactly one later automatic line. This does not time a model.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_ordinary_chat_waits_for_the_same_recipient_then_stops_on_a_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A live wait leaves the notice pending so an interrupted process can still yield one automatic paste.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_interrupted_wait_keeps_the_advisors_only_automatic_fallback"
+      ],
+      "reason": "Compare drain output and journal writes with and without a real lock. The temporary journal does not start a model.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_paste_returns_on_timeout_or_interruption_until_confirmation"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every bundled module is imported before the wait handler can outlive the old program.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Bundle.test_wait_loads_all_dispatch_modules_before_handling_a_message"
+      ],
+      "reason": "Compare imports from the generated entry with every module in a freshly built archive. An actual layout change separately exercises the ZIP reader.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_wait_returns_pending_and_read_but_not_confirmed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A second notice in the same conversation can be collected automatically while its first wake-up is being handled.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_another_notice_in_the_same_window_gets_time_to_be_collected"
+      ],
+      "reason": "Change the delivery ID, owner and lock lifetime independently. The hint expires on a new wait and cannot authorize a read.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_delivered_id_defers_only_the_automatic_paste_for_five_minutes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An ordinary approval leaves a pending paste under observation and stops waiting once read.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_ordinary_chat_waits_for_the_same_recipient_then_stops_on_a_read"
+      ],
+      "reason": "Omit the landing condition, observe both approval views and change only the read state. The fixture supplies the sender.",
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_interrupted_wait_keeps_the_advisors_only_automatic_fallback"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A failed timestamp write after eligibility cannot lose an inbox result.",
+      "reason": "Return a short write and raise a storage error. Both must leave the exact ID visible and release the lock. This assumes the initial lock could be created.",
+      "tests": [
+        "factory/test_dispatch_recipient.py::Recipient.test_failed_wake_timestamp_cannot_hide_a_collectible_notice"
+      ],
+      "alternative": "factory/test_dispatch_recipient.py::Recipient.test_wait_returns_pending_and_read_but_not_confirmed"
+    }
+  ]
+}

@@ -209,6 +209,11 @@ class Deliveries:
             self.check_relay(ticket, relay)
         if ticket.state != "pending":
             return None
+        if route == "paste":
+            # An inbox wait can start after the sender's status lookup.
+            from .dispatch_recipient import collection
+            if collection(self.d, ticket.seat["owner"]):
+                return None
         result = self.transition(ticket, "attempting", SERVICE, destination=destination)
         if result["repeated"]:
             return None  # A reply was lost. Do not interpret a replay as permission.
@@ -299,22 +304,43 @@ class Deliveries:
                             *instructions(doc, t.seat["name"]), *pages))
 
     def inbox(self, actor, seconds=0):
-        require(type(seconds) is int and 0 <= seconds <= 300, "wait from 0 to 300 seconds")
+        agy = actor.get("client") == "agy"
+        limit = 28800 if agy else 300
+        require(type(seconds) is int and 0 <= seconds <= limit, f"wait from 0 to {limit} seconds")
+        if agy and seconds:
+            from .dispatch_recipient import waiting, woke
+            with waiting(self.d, actor) as fd:
+                found = self._inbox(actor, seconds, include_read=True, interval=5)
+                if found:
+                    woke(fd, self.d.clock())
+                return found
+        return self._inbox(actor, seconds, include_read=not seconds, interval=1)
+
+    def _inbox(self, actor, seconds, *, include_read, interval):
         owner = pairing.session(actor).split("/")[-1]
-        visible = STATES - ({"read", "completed"} if seconds else {"completed"})
+        visible = STATES - ({"completed"} if include_read else {"read", "completed"})
         end = time.monotonic() + seconds
+        failures = 0
         while True:
             found = []
-            for row in self.work.events(kind="DispatchDelivery", owner=owner, newest=True,
-                                        command_state=sorted(visible)):
-                try:
-                    found.append(self.ticket(row["event"]["id"], actor).delivery)
-                except Problem:
-                    continue
+            try:
+                for row in self.work.events(kind="DispatchDelivery", owner=owner, newest=True,
+                                            command_state=sorted(visible)):
+                    try:
+                        found.append(self.ticket(row["event"]["id"], actor).delivery)
+                    except Problem:
+                        continue
+                failures = 0
+            except (itl.Unavailable, itl.Unrecorded):
+                failures += 1
+                if not seconds or actor["client"] != "agy" or failures > 8 or time.monotonic() >= end:
+                    raise
+                found.clear()
             left = end - time.monotonic()
             if found or left <= 0:
                 return found
-            time.sleep(min(1, left))
+            delay = min(60, interval * 2 ** max(0, failures - 1))
+            time.sleep(min(delay, left))
 
     def wait_decision(self, draft, actor, seconds):
         require(type(seconds) is int and 0 <= seconds <= 8 * 3600, "wait at most eight hours")
@@ -413,6 +439,11 @@ class Deliveries:
                 if valid == "open" and absent:
                     valid = "awaiting landing"
                 extra = dict(section=index, landed=required, missing=absent)
+            if seat["route"] == "paste" and valid == "open" and last in ("waiting", "offered", "read"):
+                from .dispatch_recipient import collection
+                hint = collection(self.d, seat["owner"])
+                if hint:
+                    extra[hint] = True
             result.append(dict(name=seat["name"], delivery=delivery, route=seat["route"], state=last,
                                at=(note or row or {}).get("recorded", {}).get("at"), availability=valid, **extra))
         return result
