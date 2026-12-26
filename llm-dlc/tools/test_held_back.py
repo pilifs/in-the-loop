@@ -1036,10 +1036,14 @@ class RealReceipts(unittest.TestCase):
 class WhatNoCommitHas(unittest.TestCase):
     """What the pipeline takes for uncommitted results, asked of the real Git."""
 
+    @cost("tool")
     def test_a_new_file_that_is_gone_is_none_and_every_index_that_somebody_left_is_one(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         committed, new, receipt = (root / "verification/results/2026/12" / name for name in ("23/index.json", "24/index.json", f"24/{SECOND}/result.json"))
         self.enterContext(mock.patch.object(pipeline, "ROOT", root))
+
+        def git(*args):
+            return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout
 
         def write(path, text):
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -1049,17 +1053,17 @@ class WhatNoCommitHas(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, why):
                 pipeline.keeper_scope(root, set())
         write(committed, "as it was")
-        pipeline.git("init", "-q")
-        pipeline.git("add", "-A")
-        pipeline.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "start")
+        git("init", "-q")
+        git("add", "-A")
+        git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "start")
         write(new, "new")
         write(receipt, "{}")
-        pipeline.git("add", "--intent-to-add", "-A")    # as jj lists them
+        git("add", "--intent-to-add", "-A")    # as jj lists them
         self.assertEqual(set(pipeline.uncommitted_results()), {path.relative_to(root).as_posix() for path in (new, receipt)})
         refused("unrelated uncommitted receipt")
         new.unlink()
         receipt.unlink()
-        self.assertIn(" D verification/results/2026/12/24/index.json", pipeline.git("status", "--porcelain").stdout.splitlines())
+        self.assertIn(" D verification/results/2026/12/24/index.json", git("status", "--porcelain").splitlines())
         self.assertEqual(pipeline.uncommitted_results(), [])
         pipeline.keeper_scope(root, set())
         committed.write_text("edited")
@@ -1073,7 +1077,7 @@ class WhatNoCommitHas(unittest.TestCase):
             left.unlink()
         pipeline.keeper_scope(root, set())
         write(left, "somebody staged it")
-        pipeline.git("add", "-A")
+        git("add", "-A")
         left.unlink()
         refused()    # Git's index still has its contents
 

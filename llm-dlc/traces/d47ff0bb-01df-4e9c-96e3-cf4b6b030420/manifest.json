@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-26T19:28:48.285Z",
-  "duration_seconds": 300783,
+  "ended": "2026-12-26T19:31:14.527Z",
+  "duration_seconds": 300929,
   "stats": {
     "turns": 82,
-    "api_calls": 1665,
-    "tool_calls": 2282,
+    "api_calls": 1668,
+    "tool_calls": 2285,
     "tool_errors": 26,
     "compactions": 18,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3516,
-      "output_tokens": 2988575,
-      "cache_read_input_tokens": 541739901,
-      "cache_creation_input_tokens": 9506708
+      "input_tokens": 3522,
+      "output_tokens": 2994031,
+      "cache_read_input_tokens": 542785930,
+      "cache_creation_input_tokens": 9516907
     }
   },
   "tools": {
-    "Bash": 2206,
+    "Bash": 2209,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -311,24 +311,24 @@
     {
       "index": 18,
       "started": "2026-12-26T17:04:28.534Z",
-      "ended": "2026-12-26T19:28:48.285Z",
+      "ended": "2026-12-26T19:31:14.527Z",
       "turns": 1,
-      "api_calls": 67,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 115087,
-        "cache_read_input_tokens": 15627457,
-        "cache_creation_input_tokens": 323779
+        "input_tokens": 146,
+        "output_tokens": 120543,
+        "cache_read_input_tokens": 16673486,
+        "cache_creation_input_tokens": 333978
       },
-      "peak_context_tokens": 345330
+      "peak_context_tokens": 355529
     }
   ],
   "log": {
-    "sha256": "9919fc423de02839197135cd21a47d7b585f3d4caec8eb3b0966992d3a462130",
-    "bytes": 22117189,
-    "lines": 18106,
+    "sha256": "240c227fc690d94915c1f2387a7d0d7d2173aacefb5b07d214ab3e4f0e816be1",
+    "bytes": 22146065,
+    "lines": 18129,
     "gzip_bytes": null,
-    "cutId": "cd058f1829b4baa9630db9cfbc982dc2cba35fb40125f8cbf1e2b7a348042fee",
+    "cutId": "b08f688fa9a1a699c82d5d38e7c3e15a34523668ce40e4eed743ae46be6ccda9",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2012,6 +2012,14 @@
       "summary": "Let only jj's own entries pass, and name what was seen and reproduced",
       "body": "in-r's review showed that the repair also passed over a result index that somebody had staged and then deleted. Git's index still has its contents, so it stops the collect again. Only the entries that jj makes for new files are left out.\n\nA removal that was cut off after the index was gone couldn't be finished for the same reason. That is reproduced now and has a test. The page and the record separate what the watcher saw at 18:12 UTC from what we reproduced.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9919fc423de02839197135cd21a47d7b585f3d4caec8eb3b0966992d3a462130"
+    },
+    {
+      "change_id": "rnqnnzzkkrxlslpkymkrnltsxrmyllpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List the test with the real Git as one that starts programs",
+      "body": "The inventory of the tests' costs couldn't see that this test runs Git, because it went through the pipeline's own function. It calls Git itself now, so it is listed as a tool test, as its tag says. What it checks is the same.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "240c227fc690d94915c1f2387a7d0d7d2173aacefb5b07d214ab3e4f0e816be1"
     }
   ],
   "logs": {
@@ -3425,6 +3433,15 @@
       "lines": 18106,
       "gzip_bytes": null,
       "cutId": "cd058f1829b4baa9630db9cfbc982dc2cba35fb40125f8cbf1e2b7a348042fee",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "240c227fc690d94915c1f2387a7d0d7d2173aacefb5b07d214ab3e4f0e816be1": {
+      "url": null,
+      "bytes": 22146065,
+      "lines": 18129,
+      "gzip_bytes": null,
+      "cutId": "b08f688fa9a1a699c82d5d38e7c3e15a34523668ce40e4eed743ae46be6ccda9",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
