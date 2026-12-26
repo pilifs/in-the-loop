@@ -1,0 +1,50 @@
+{
+  "id": "esc-e9b87a7122e64eacbba88a39004beb1e",
+  "strategy": "absent-job-output",
+  "date": "2026-12-11",
+  "classification": "escape",
+  "stage": "use",
+  "component": "Promotion inventory",
+  "paths": [
+    "llm-dlc/tools/promotion_records.py",
+    "llm-dlc/tools/promotion.py"
+  ],
+  "symbols": [
+    "llm-dlc/tools/promotion_records.py::originals",
+    "llm-dlc/tools/promotion_records.py::_failed_attempt",
+    "llm-dlc/tools/promotion.py::inventory"
+  ],
+  "vf": "VF-130",
+  "originalRun": "unknown",
+  "detectingRun": "promotion preview of 76d884bd4061",
+  "head": "76d884bd406166511ed44d3416df8898fc43b37b",
+  "fix": "460fc620a16f6e2a75172abdfce0842865965a38",
+  "expected": "Count a verified empty failure as not_produced. Keep the original custody state and explain any unresolved gap.",
+  "symptom": "The preview counted 14 missing inputs despite recorded absence and no blockers. Thirteen jobs failed and one ran out of memory.",
+  "evidence": "verification/findings.md#vf-130-a-failed-job-that-wrote-none-of-its-declared-outputs-is-counted-as-a-job-outputs-original-with-custody-missing_input",
+  "invariant": "The inventory count must reflect the explanation of an absent output without changing custody.",
+  "cause": "The report tallied custody before checking why the output was missing.",
+  "miss": "weak assertion",
+  "whyMissed": "An explained row and an empty blocker list could both be correct while the aggregate still counted a loss.",
+  "lesson": "Check the original custody, receipt identity, visible reason and aggregate together for matching and mismatched attempts.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_publication.py::Transfers.test_a_source_only_job_needs_verified_evidence_of_the_same_empty_failure",
+      "strategy": "tool",
+      "claim": "Only the matching verified result can explain an empty failure and supply the saved receipt.",
+      "control": "A different attempt ID or a damaged result leaves an open row with an unexplained missing input and no absence receipt.",
+      "reason": "The proof of absence depends on matching a verified compressed receipt to one occurrence and on the rendered count.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-g-results.md#absent-job-outputs"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "With one matching and one mismatched receipt, edaceecc8853 counted two missing inputs.",
+    "fixed": "460fc620a16f counted one not_produced and one missing_input. Both custody states remained missing_input.",
+    "evidence": "llm-dlc/loops/escape-g-results.md#absent-job-outputs"
+  },
+  "next": "Keep the row and count assertions together when changing how the inventory consumes archive observations."
+}

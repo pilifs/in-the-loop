@@ -186,12 +186,13 @@ class Publication(unittest.TestCase):
                     self.assertEqual(next(stream), {})
                 finally:
                     stream.close()
-                if following:
-                    first = publications[0][0]
-                    self.assertEqual(publications, [(first, 1000), (first+1, 16000), (first+2, 31000), (first+3, 46000)])
-                    self.assertGreaterEqual(code.return_value.verify.call_count, 50)  # Still at every event.
-                else:
-                    self.assertEqual(publications, [(1, 1000)] * 4)
+                with self.subTest(backlog="writer" if busy is ledger else "briefing", follow=following):
+                    if following:
+                        first = publications[0][0]
+                        self.assertEqual(publications, [(first, 1000), (first+1, 16000), (first+2, 31000), (first+3, 46000)])
+                        self.assertGreaterEqual(code.return_value.verify.call_count, 50)  # Still at every event.
+                    else:
+                        self.assertEqual(publications, [(1, 1000)] * 4)
 
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
         from factory.operational.test_pairs_board import PAIR, desk

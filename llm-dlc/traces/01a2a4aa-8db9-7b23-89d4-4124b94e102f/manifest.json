@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T23:21:35.254Z",
-  "duration_seconds": 181839,
+  "ended": "2026-12-26T01:31:03.512Z",
+  "duration_seconds": 189607,
   "stats": {
-    "turns": 41,
-    "api_calls": 2560,
-    "tool_calls": 4381,
-    "tool_errors": 68,
+    "turns": 43,
+    "api_calls": 2641,
+    "tool_calls": 4532,
+    "tool_errors": 72,
     "compactions": 8,
     "peak_context_tokens": 550114,
     "usage": {
-      "input_tokens": 3891806,
-      "output_tokens": 802100,
-      "cache_read_input_tokens": 662937108,
+      "input_tokens": 3991608,
+      "output_tokens": 824846,
+      "cache_read_input_tokens": 671476774,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2203,
-    "Bash": 1850,
-    "apply_patch": 151,
+    "exec": 2277,
+    "Bash": 1917,
+    "apply_patch": 158,
     "followup_task": 71,
     "send_message": 68,
-    "spawn_agent": 22,
+    "spawn_agent": 25,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
@@ -112,16 +112,21 @@
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/loop-common.sh",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_capture_store.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_conductor.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_feature_loop.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_project_routing.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_review_preparation.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_writer_publication.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/trace_store.py",
     "~/code/in-the-loop-factory-views/replays/compactions/component.py",
     "~/code/in-the-loop-factory-views/replays/cycles/component.py",
@@ -278,24 +283,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-25T23:21:35.254Z",
-      "turns": 0,
-      "api_calls": 22,
+      "ended": "2026-12-26T01:31:03.512Z",
+      "turns": 2,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 50640,
-        "output_tokens": 4445,
-        "cache_read_input_tokens": 937523,
+        "input_tokens": 150442,
+        "output_tokens": 27191,
+        "cache_read_input_tokens": 9477189,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 54773
+      "peak_context_tokens": 151474
     }
   ],
   "log": {
-    "sha256": "7d9bae907e24f9aec2fb1b6c6a03ba228dec7d4a9c7759aa24a8ae0bfebc16b9",
-    "bytes": 26807524,
-    "lines": 20387,
+    "sha256": "ad43b43572e120956f844dc127e335269db5ca48d169981f703325cb016479fc",
+    "bytes": 27701574,
+    "lines": 21010,
     "gzip_bytes": null,
-    "cutId": "86fc5a034aaa9a6c7c3a45aac052c51fdb53cb1d9a5eef04506a206a49ec8e76",
+    "cutId": "b1d90cbf58191345de18a9130d8d46e56ab0bfc313dd9b0c5cca4e594f74e754",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -868,6 +873,14 @@
       "summary": "Record both backlog cases for the Work updates provider",
       "body": "Document the second delay found in review during briefing ingestion and attach it to the original regression. Both 50-second synthetic backlogs now keep publishing. The 24 invented socket answers matched the command and the v2 checker across a restart. Clarify the existing v2-only route and the remaining limit of a single blocking operation. All 1,587 quick tests and 207 saved cases passed from the round base, along with the guide and test register checks.",
       "log_sha256": "7d9bae907e24f9aec2fb1b6c6a03ba228dec7d4a9c7759aa24a8ae0bfebc16b9"
+    },
+    {
+      "change_id": "wsuowzrnxmpxwwqqnyunkrkzyrqrwnrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify reports after partial work against four past failures",
+      "body": "Link VF-111 and VF-130 to the queued review and receipt tests, with distinct checks for a missing reason and a result from the wrong attempt. Exercise both busy follower paths independently and check that withdrawal preserves the previous page and cache entry. Record the historical comparisons and controls for all five existing tests. No product behavior or test tier changes. Quick run a6183f1bab524115bba4aa02b2a75472 passed 105 tests and 209 saved cases. Guide links, inventory and retired names passed.",
+      "log_sha256": "ad43b43572e120956f844dc127e335269db5ca48d169981f703325cb016479fc"
     }
   ],
   "logs": {
@@ -1399,6 +1412,15 @@
       "lines": 20387,
       "gzip_bytes": null,
       "cutId": "86fc5a034aaa9a6c7c3a45aac052c51fdb53cb1d9a5eef04506a206a49ec8e76",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ad43b43572e120956f844dc127e335269db5ca48d169981f703325cb016479fc": {
+      "url": null,
+      "bytes": 27701574,
+      "lines": 21010,
+      "gzip_bytes": null,
+      "cutId": "b1d90cbf58191345de18a9130d8d46e56ab0bfc313dd9b0c5cca4e594f74e754",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

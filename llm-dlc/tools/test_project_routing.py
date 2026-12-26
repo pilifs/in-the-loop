@@ -37,6 +37,7 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    # guards: esc-31335f812ab343af99b14951de760b34
     def test_public_reason_accepts_none_and_strips_signed_queries(self):
         self.assertEqual(project_pr.public_reason(None), "")
         self.assertEqual(project_pr.public_reason("fetched https://example.com/a.jar?sig=secret ok"),

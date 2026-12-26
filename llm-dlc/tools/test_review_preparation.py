@@ -117,6 +117,7 @@ class ReviewPreparation(unittest.TestCase):
         project_review._write_review_record(record, projection)
         self.assertEqual(record.read_bytes(), prior_bytes)
 
+    # guards: esc-31335f812ab343af99b14951de760b34
     def test_queued_null_then_collected_receipt_and_retried_private_render(self):
         with tempfile.TemporaryDirectory() as tmp:
             scratch = Path(tmp)
@@ -136,11 +137,25 @@ class ReviewPreparation(unittest.TestCase):
             write(case / "comparison.json", pair)
             write(case / "plan.json", plan)
             write(repo / "verification/batches/fixture-review-proof.json", {"rows": {"review": {"history": [{"job": job}]}}})
-            view = {"jobs": [{"id": job, "state": "queued", "why": None}]}
+            def explained(review, text, reason):
+                claim, = review["claims"]
+                for side in ("parent", "fix"):
+                    self.assertEqual(claim["sides"][side], {"kind": "open", "conclusion": "open", "blocker": reason})
+                    self.assertIn(f"- **{side}** · open · open. {reason}", text)
+
+            waiting = "awaiting a collected job receipt"
+            view = {"jobs": [{"id": job, "state": "queued"}]}
+            for fields, reason in (({}, waiting), ({"why": "waiting for a worker"}, "waiting for a worker")):
+                view["jobs"][0].update(fields)
+                queued = project_review.collect(repo, pair, view)
+                self.assertEqual(queued["state"], "waiting for jobs")
+                self.assertEqual(queued["attempts"], [{"job": job, "state": "queued", "blocker": reason}])
+                explained(queued, project_review.render(queued, case), reason)
+            view["jobs"][0]["why"] = None
             pending = project_review.publish(repo, pair, view)
-            self.assertEqual(pending["attempts"][0]["blocker"], "awaiting a collected job receipt")
-            self.assertIn("awaiting a collected job receipt", (case / "review.md").read_text())
-            self.assertEqual(pending["claims"][0]["sides"]["fix"]["kind"], "open")
+            self.assertEqual(pending["state"], "waiting for jobs")
+            self.assertEqual(pending["attempts"], [{"job": job, "state": "queued", "blocker": waiting}])
+            explained(pending, (case / "review.md").read_text(), waiting)
             previous = review_preparation.files(case)
             collected = repo / "verification/results/2026/12/07" / job
             name = (rel / "runs" / job / "sample.txt").as_posix()
@@ -172,7 +187,14 @@ class ReviewPreparation(unittest.TestCase):
             review_preparation.install(repo, pair, candidate, manifest)
             self.assertEqual((repo / name).read_bytes(), b"sample")
             self.assertEqual(json.loads((case / "review.json").read_bytes()), review)
-            self.assertEqual(review["attempts"][0]["receiptSha256"], review_preparation.sha(collected / "result.json"))
+            attempt, = review["attempts"]
+            self.assertEqual(attempt["receiptSha256"], review_preparation.sha(collected / "result.json"))
+            self.assertEqual(attempt["blocker"], "the job produced no execution record")
+            self.assertEqual((review["state"], attempt["job"], attempt["state"], attempt["status"]),
+                             ("reported", job, "collected", "passed"))
+            text = (case / "review.md").read_text()
+            self.assertNotIn(waiting, text)
+            explained(review, text, "the job produced no execution record")
 
 
 if __name__ == "__main__":
