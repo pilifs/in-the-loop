@@ -1925,6 +1925,14 @@
       "summary": "Let only a command that allows more work take a stop back",
       "body": "After single_run.py stop, cycles NAME +0 changed no count but removed the note that the agent reads after its next tool call. The stop stayed on record, so the run looked stopped while its agent could go on for hours. 00 did the same.\n\nconductor.py and single_run.py each had a rule of their own for this. Now one function has it: a count above zero, + or inf takes back the note and the recorded stop together, and every other line leaves both.\n\nOne documented command changes with it. After a stop, cycles NAME 0 used to withdraw the note and let the cycle end by itself. It allows no other cycle, so it now leaves the stop, as the user asked for this round. Without a stop before it, 0 works as it did. cycles also says now whether the run ends with its cycle and whether the agent is told.\n\nThe new test sends 17 lines after a stop, after 0 and after neither, and fails on the revisions before this one. Nine deliberate faults are noticed, and the loop's own reading of the lines agrees. 232 quick targets and 213 replays pass. The slower tests, the end-to-end ones of a stopped run among them, have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "93d007aeff5ccb25faf68988d607d815e92449ae9209f5482d2f4df2357b1774"
+    },
+    {
+      "change_id": "ruznmmvpxzqxkvwmponwpmyqwrltvnmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the commits that repaired the limit and the stop",
+      "body": "The records of the two escaped defects of round ink-10 now name their repairs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "93d007aeff5ccb25faf68988d607d815e92449ae9209f5482d2f4df2357b1774"
     }
   ],
   "logs": {
