@@ -6,33 +6,34 @@
     "factory/services/dispatch_prompt.py",
     "factory/services/dispatch_pages.py"
   ],
-  "blocker": "A safe fixture needs the approval state and visible inputs before each poll. Use the current stand-ins until that transition is isolated.",
+  "blocker": "A compact receipt and a saved approval do not record the exact rows and slot generations seen at each poll. Use fixed observations, a fake clock and intercepted calls. The separate page test needs actual filesystem behavior.",
   "claims": [
     {
       "strategy": "deterministic test",
-      "claim": "Check the display and instructions on each branch of a partial dispatch.",
+      "claim": "An open receipt gives distinct offer, acceptance, read and acknowledgment labels. Each blocked seat has its own reason.",
       "tests": [
         "factory/test_dispatch_groups.py::Review.test_receipt_guidance",
         "factory/test_dispatch_groups.py::Review.test_queued_show",
         "factory/test_dispatch_groups.py::Review.test_stable_wait"
       ],
-      "reason": "A saved success misses work still outstanding or a forbidden call during a busy turn.",
+      "reason": "When seat names or answers overlap, a substring anywhere in an approval can pass for the wrong reason. Compare per-seat lines and exact summaries. Availability changes after a read are a separate open issue.",
       "alternative": "factory/test_dispatch_groups.py::Review.test_page_references",
       "exceptions": {
         "factory/test_dispatch_groups.py::Review.test_stable_wait": {
-          "claim": "Repeated polls of fixed inputs avoid redundant work.",
-          "reason": "Count calls over several polls, including a slot change.",
+          "claim": "The wait skips unchanged answers until the minute boundary and picks up a new decision.",
+          "reason": "Two clock schedules and exact batch identities distinguish a lost decision from redundant status reads. They do not measure elapsed client time.",
           "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance"
         },
         "factory/test_dispatch_groups.py::Review.test_queued_show": {
-          "claim": "A busy display never calls approval.",
-          "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance"
+          "claim": "An attended display expansion requests the given group for the given session, without approval.",
+          "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance",
+          "reason": "The simulated hook counts display and approval calls for the exact event. It cannot establish that a busy client supplies the event."
         }
       }
     },
     {
       "strategy": "real boundary",
-      "claim": "Only copy a supported, readable page under the allowed directory.",
+      "claim": "Copy a valid local neighbor while retaining uncopied names for absent, oversized, invalid or indirect pages.",
       "tests": [
         "factory/test_dispatch_groups.py::Review.test_page_references"
       ],

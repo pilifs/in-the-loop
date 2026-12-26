@@ -6,9 +6,12 @@
   "component": "Pairs landing conditions",
   "paths": [
     "factory/services/dispatch_delivery.py",
-    "factory/test_dispatch_landings.py"
+    "factory/test_dispatch_landings.py",
+    "factory/test_dispatch_groups.py"
   ],
   "head": "1a8e18febe0b3e7cb9b7546e1aca7a1007d7e1ec",
+  "firstFailure": "1a8e18febe0b3e7cb9b7546e1aca7a1007d7e1ec",
+  "fix": "de5d89c369d98b3520019e64de68a4d1dce0d18a",
   "originalRun": "96364729d7064d1783cb1faaea1d8ddb",
   "detectingRun": "jet-6 synthetic clock at chat expiry",
   "expected": "A recipient may read and acknowledge a delivered notice until its own deadline while the landing and ownership still hold.",
@@ -24,11 +27,21 @@
     {
       "selector": "factory/test_dispatch_landings.py::Conditions.test_chat_expiry_only_stops_unsent_notices",
       "strategy": "unit",
-      "claim": "After client acceptance a valid conditional notice can be read and acknowledged after chat expiry.",
-      "control": "The same clock blocks pending and in-progress attempts before they update the journal.",
+      "claim": "An accepted conditional notice permits read and acknowledgment transitions after chat expiry.",
+      "control": "Both pending and in-progress attempts are refused without writes at that same instant.",
       "demonstration": {
         "kind": "historical",
-        "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#chat-expiry-after-delivery"
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-8-results.md#conditional-receipts"
+      }
+    },
+    {
+      "selector": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry",
+      "strategy": "unit",
+      "claim": "The selected owner can first collect and acknowledge an accepted conditional notice after chat closure and expiry, until the message deadline.",
+      "control": "A different session and a premature acknowledgment are rejected. An inbox-driven consumer gets one task despite duplicate recovery.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-8-results.md#recovery-through-the-inbox"
       }
     }
   ],
@@ -37,5 +50,6 @@
     "failure": "The first read after acceptance raised chat permission expired.",
     "fixed": "Reading and acknowledging succeeded. The pending and in-progress attempts were still refused.",
     "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#chat-expiry-after-delivery"
-  }
+  },
+  "strategy": "dispatch-collection"
 }

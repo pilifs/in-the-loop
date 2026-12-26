@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
@@ -72,14 +72,13 @@ class Review(unittest.TestCase):
         record = dict(hook_event_name="UserPromptExpansion", session_id="trial", prompt_id="one",
                       prompt="/dispatch-show 12", command_source="userSettings",
                       expansion_type="slash_command", command_name="dispatch-show", command_args="12")
-        with patch.dict(os.environ, window, clear=True), patch.object(prompt, "connect"), \
+        with patch.dict(os.environ, window, clear=True), patch.object(prompt, "connect") as connect, \
                 patch.object(prompt, "answer", return_value="Frozen group") as show, \
                 patch.object(prompt, "approve") as approve, patch.object(prompt.sys, "stdin") as stream, \
                 patch.object(prompt.sys, "stdout", new_callable=io.StringIO) as result:
             stream.buffer.read.return_value = canonical(record)
             self.assertEqual(prompt.hook(), 0)
-            show.assert_called_once()
-            self.assertEqual(show.call_args.args[2], ("show", "12"))
+            show.assert_called_once_with(connect.return_value, "trial", ("show", "12"))
             self.assertEqual(json.loads(result.getvalue()), dict(decision="block", reason="Frozen group"))
             approve.assert_not_called()
 
@@ -90,61 +89,252 @@ class Review(unittest.TestCase):
         from factory.services.dispatch_files import Vault
         from factory.services.dispatch_pages import freeze_pages
         with TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder) / "reports"
+            root.mkdir()
             d = SimpleNamespace(vault=Vault(root / "private"), verifier=SimpleNamespace(rehearsal=True))
             (root / "small.md").write_bytes(b"green")
             (root / "large.md").write_bytes(b"a" * 131073)
-            text = f"Write {root}/future.md after reading small.md, large.md and CLAUDE.md."
-            pages = freeze_pages(d, packet(message=text), root)
-            original = {p["path"]: p for p in pages}
-            self.assertEqual(d.vault.read(original[str(root / "small.md")]["digest"]), b"green")
-            self.assertIn("CLAUDE.md", original)
-            self.assertIn("large", original["large.md"]["reason"])
-            self.assertIn("not there", original[str(root / "future.md")]["reason"])
-            self.assertFalse(original["CLAUDE.md"]["digest"])
+            (root / "binary.md").write_bytes(b"\xff")
+            outside = root.parent / "outside.md"
+            outside.write_text("private neighbor")
+            (root / "link.md").symlink_to(outside)
+            (root / "parent").symlink_to(root.parent, target_is_directory=True)
+            good, future = str(root / "small.md"), str(root / "future.md")
+            # A missing output must not mask the oversized file or the relative path.
+            for names in [(), (future,), ("large.md",), ("CLAUDE.md",), (future, "large.md", "CLAUDE.md"),
+                          (str(outside), "../outside.md", "parent/outside.md", "link.md", "binary.md")]:
+                with self.subTest(names=names):
+                    text = "Read " + ", ".join(("small.md", *names)) + "."
+                    pages = freeze_pages(d, packet(message=text), root)
+                    original = {page["path"]: page for page in pages}
+                    self.assertEqual(set(original), {good, *names})
+                    self.assertEqual(d.vault.read(original[good]["digest"]), b"green")
+                    for name in names:
+                        self.assertIsNone(original[name]["digest"])
+                        self.assertTrue(original[name]["reason"])
+                    if future in names:
+                        self.assertIn("not there", original[future]["reason"])
+                    if "large.md" in names:
+                        self.assertIn("large", original["large.md"]["reason"])
 
     # guards: esc-17c5afdf58cf4825b0a9863e20ed1166
     def test_receipt_guidance(self):
-        from unittest.mock import Mock
         desk = Mock()
-        desk.status.return_value = [dict(name=n, state=state, route=route, availability=status)
-                                    for n, state, route, status in [
-                                        ("A", "accepted", "queue", "open"),
-                                        ("B", "waiting", "relay", "open"),
-                                        ("C", "waiting", "queue", "stale"),
-                                        ("D", "waiting", "queue", "permission closed")]]
-        lines = " ".join(groups.receipts(desk, [("2-1", key("test"))], concise=True))
-        for words in ("accepted", "main:18", "C", "session", "permission ended", "new draft"):
-            self.assertIn(words, lines)
-        self.assertNotIn("acknowledged", lines)
+        selection = [("2-1", key("test"))]
+        failures = [
+            ("Cedar", "waiting", "stale", "session", "new draft"),
+            ("Maple", "waiting", "permission closed", "permission ended", "new draft"),
+            ("Oak", "unknown", "open", "unknown", "Check the receipt"),
+            ("Ash", "waiting", "open", "no notice", "Check the client"),
+            ("Elm", "waiting", "expired", "expired", "message"),
+        ]
+        desk.status.return_value = [dict(name=name, state=state, route="queue", availability=availability)
+                                    for name, state, availability, _, _ in failures]
+        lines = groups.receipts(desk, selection, concise=True)
+        for name, _, _, reason, guidance in failures:
+            with self.subTest(seat=name):
+                own = [line for line in lines if line.startswith(f"2-1 · {name} · ")]
+                self.assertEqual(len(own), 1)
+                self.assertIn(reason, own[0])
+                self.assertIn(guidance, own[0])
+
+        desk.status.return_value = [dict(name="A", state="accepted", route="queue", availability="open"),
+                                    dict(name="B", state="waiting", route="relay", availability="open")]
+        self.assertEqual(groups.receipts(desk, selection, concise=True),
+                         ["2-1 · 2 windows · 1 accepted by client, 1 through main:18"])
+
+        delivery = key("paste")
+        desk.manifest.return_value = dict(group=dict(windows={"E": 17}))
+        for state, label in (("offered", "need a paste"), ("read", "read"), ("acknowledged", "acknowledged")):
+            with self.subTest(state=state):
+                desk.status.return_value = [dict(name="E", state=state, route="paste", availability="open",
+                                                 delivery=delivery)]
+                lines = groups.receipts(desk, selection, concise=True)
+                self.assertEqual(lines[0], f"2-1 · 1 window · 1 {label}")
+                if state == "offered":
+                    self.assertEqual(lines[1:], ["Paste once in window 17 for E",
+                                                f"A Pairs message is waiting. Delivery {delivery}."])
+                else:
+                    self.assertEqual(lines[1:], [])
 
     # guards: esc-9576bd8117954564918cfaf29f8f4b06
     def test_stable_wait(self):
-        from unittest.mock import Mock
         desk = Mock()
         actor = itl.agent("claude", "test")
         group = dict(origin=dict(owner=pairing.session(actor).split("/")[-1], name="Sketch"), number=1)
         docs = [dict(draft=key(i), packet=packet()) for i in range(2)]
         first, second = key("approved"), key("next")
-        decision = [0]
-        def state(name):
-            if name == groups.latest("Sketch"):
-                return (1, 1)
-            if name == groups.slot(key(0)):
-                return (first, 2)
-            return (second, 2) if decision[0] >= 2 else ("open", 1)
-        desk.d.work.value.side_effect = state
         desk.d.clock.return_value = 100
         desk.d.programs = None
-        desk.status.side_effect = lambda batch: [dict(route="relay", state="waiting" if batch == second
-                                                       else "read", availability="open")]
+        desk.status.side_effect = lambda batch: [dict(route="relay", availability="open",
+                                                      state="waiting" if batch == second else "read")]
+
         def tick(_):
-            decision[0] += 1
-            self.assertLessEqual(decision[0], 3)
-        with patch.object(groups, "frozen", return_value=(group, docs)), patch("time.sleep", side_effect=tick), \
-                patch("factory.services.dispatch_approval.executable", return_value="dispatch"):
-            self.assertEqual(groups.wait_group(desk, actor, 1, 60), ["dispatch relay " + second])
-        self.assertEqual(desk.status.call_count, 2)
+            now[0] = next(polls)
+            if now[0] == approval:
+                slots[groups.slot(key(1))] = (second, 2)
+
+        for times, expected in [((2, 4), [first, second]), ((59, 60), [first, first, second])]:
+            with self.subTest(times=times):
+                slots = {groups.latest("Sketch"): (1, 1), groups.slot(key(0)): (first, 2),
+                         groups.slot(key(1)): ("open", 1)}
+                desk.d.work.value.side_effect = slots.__getitem__
+                now, polls, approval = [0], iter(times), times[-1]
+                desk.status.reset_mock()
+                with (patch.object(groups, "frozen", return_value=(group, docs)),
+                      patch("time.sleep", side_effect=tick), patch("time.monotonic", side_effect=lambda: now[0]),
+                      patch("factory.services.dispatch_approval.executable", return_value="dispatch")):
+                    self.assertEqual(groups.wait_group(desk, actor, 1, 120), ["dispatch relay " + second])
+                self.assertEqual(desk.status.call_args_list, [call(batch) for batch in expected])
+
+
+class Recovery(unittest.TestCase):
+    """Keep just the selected command and its receipts across two runs of recovery."""
+
+    def setUp(self):
+        from factory.services import dispatch_delivery as delivery, dispatch_line as line, dispatch_permission as permission
+        from factory.services.pair_dispatch import CONTROL, Dispatch, slot
+
+        self.actor = itl.agent("codex", "reader")
+        self.batch, self.ref = key("approval"), key("delivery")
+        self.selection = [("2-1", self.batch)]
+        owner = pairing.session(self.actor)
+        member = dict(name="Birch-W", owner=owner.split("/")[-1])
+        seat = dict(member, route="queue", delivery=self.ref)
+        doc = dict(packet(["Birch-W"]), draft=key("draft"), author=ADVISOR, edited=False, expires=300,
+                   recipients=[seat], chat=dict(permission=key("permission"), at=100, until=200))
+        doc["sections"][0]["after"] = dict(landed=["a" * 40])
+        data = dict(batch=self.batch, owner=seat["owner"], route="queue", manifest=key(doc))
+        command = dict(generation=1, selected=True, state="pending")
+        event = dict(kind="DispatchDelivery", id=self.ref, item="dispatch/" + self.ref, data=data)
+        row = dict(event=event, command=command, recorded=dict(at=100))
+        records = {self.ref: row}
+        self.values = {slot(doc["draft"]): (self.batch, 2), CONTROL: (None, 0),
+                       permission.PERMISSION: (doc["chat"]["permission"], 1),
+                       "pairs/owner/Birch-W": (owner, 1), owner: ("Birch-W", 1)}
+
+        def answer(q):
+            if "show" in q:
+                return records[q["show"]]
+            if "value" in q:
+                name = q["value"]
+                value, generation = self.values[name]
+                return dict(name=name, value=value, generation=generation)
+            self.assertEqual(q, {"status": {}})
+            return dict(paused=False)
+
+        self.repeated = False
+
+        def save(*changes, **kwargs):
+            receipt, update = changes[-2]["record"], changes[-1]["answer"]
+            self.assertEqual(update["from"], [command["state"]])
+            self.assertEqual(update["command"], self.ref)
+            command.update(state=update["state"], answer=update["answer"])
+            records[receipt["id"]] = dict(event=receipt, recorded=dict(at=150))
+            return dict(repeated=self.repeated)
+
+        def events(*, kind, owner, command_state, newest):
+            return [row] if kind == event["kind"] and owner == seat["owner"] and command["state"] in command_state else []
+
+        work = Mock()
+        work.show.side_effect = records.get
+        work.value.side_effect = lambda name: self.values.get(name, (None, 0))
+        work.ask.side_effect = lambda *queries: dict(answers=[answer(q) for q in queries])
+        work.apply.side_effect = save
+        work.events.side_effect = events
+        self.d = Dispatch(work, Mock(), key("scope"), Mock(sender="Trial"), clock=lambda: 150)
+        self.d.programs = Mock()
+        self.d.programs.queue.return_value = True
+        self.desk = Deliveries(self.d)
+        snapshot = dict(answers=[], head=key("head"))
+        sender = dict(name=ADVISOR)
+        grant = dict(origin=sender, generation=1, start=100, until=200, control=0)
+        self.enterContext(patch.object(Deliveries, "manifest", return_value=doc))
+        self.enterContext(patch.object(line, "missing", return_value=[]))
+        self.enterContext(patch.object(line, "sender", return_value=snapshot))
+        self.enterContext(patch.object(line, "confirmation", return_value=""))
+        self.enterContext(patch.object(delivery, "roster", return_value=([(member, {}, self.actor)], snapshot)))
+        self.enterContext(patch.object(permission, "permission", return_value=grant))
+        self.enterContext(patch.object(permission, "origin", return_value=(sender, itl.agent("claude", "sender"), snapshot)))
+
+    def test_closed_permission_blocks_even_a_stale_ready_row(self):
+        from factory.services.dispatch_permission import PERMISSION
+        ready = self.desk.status(self.batch)
+        self.assertEqual(ready[0]["availability"], "open")
+        self.values[PERMISSION] = (None, 2)
+        self.assertEqual(self.desk.status(self.batch)[0]["availability"], "permission closed")
+        with self.assertRaisesRegex(Problem, "permission"):
+            self.desk.ticket(self.ref, self.actor)
+        with patch.object(self.desk, "status", return_value=ready):
+            groups.recover(self.desk, self.selection, chat_only=True)
+        self.d.programs.queue.assert_not_called()
+        self.d.work.apply.assert_not_called()
+
+    # guards: esc-8717a24fca6c41b0b983c4108bc1b38a
+    def test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry(self):
+        from factory.services.dispatch_permission import PERMISSION
+        from factory.services.dispatch_delivery import Notice
+        task = Mock()
+        ready = self.desk.status(self.batch)
+        groups.recover(self.desk, self.selection, chat_only=True)
+        self.values[PERMISSION] = (None, 2)
+        self.d.clock = lambda: 250  # After permission expiry, before the message deadline.
+        [row] = self.desk.status(self.batch)
+        self.assertEqual((row["state"], row["availability"]), ("accepted", "open"))
+        self.assertIsNone(self.desk.begin(self.ref, "queue"))
+        with self.assertRaisesRegex(Problem, "read this delivery first"):
+            self.desk.read(self.ref, self.actor, acknowledge=True)
+        with self.assertRaisesRegex(Problem, "intended session"):
+            self.desk.read(self.ref, itl.agent("codex", "another"))
+        for _ in range(2):
+            desk = Deliveries(self.d)
+            with patch.object(desk, "status", return_value=ready):
+                groups.recover(desk, self.selection, chat_only=True)
+            if self.ref in desk.inbox(self.actor):
+                text = desk.read(self.ref, self.actor)
+                desk.finish(self.ref, "accepted")  # A late client reply cannot undo a read.
+                self.assertEqual(desk.status(self.batch)[0]["state"], "read")
+                desk.read(self.ref, self.actor, acknowledge=True)
+                task(text)
+        task.assert_called_once()
+        self.assertIn("Blue.", task.call_args.args[0])
+        self.assertIn("Blue.", desk.read(self.ref, self.actor))  # A direct reread stays possible.
+        desk.read(self.ref, self.actor, acknowledge=True)
+        self.assertEqual(desk.status(self.batch)[0]["state"], "acknowledged")
+        self.d.programs.queue.assert_called_once_with(self.d, self.actor, Notice("Birch-W", "queue", self.ref))
+        self.assertEqual([c.args[-1]["answer"]["state"] for c in self.d.work.apply.call_args_list],
+                         ["attempting", "accepted", "read", "completed"])
+        self.d.clock = lambda: 300
+        with self.assertRaisesRegex(Problem, "expired"):
+            desk.read(self.ref, self.actor)
+
+    def test_uncertain_queue_result_is_not_a_new_attempt(self):
+        from factory.services.dispatch_routes import relay_offers
+        self.d.programs.queue.side_effect = TimeoutError()
+        groups.recover(self.desk, self.selection, chat_only=True)
+        [row] = self.desk.status(self.batch)
+        self.assertEqual(row["state"], "unknown")
+        self.d.programs.ready.reset_mock()
+        groups.recover(Deliveries(self.d), self.selection, chat_only=True)
+        self.d.programs.ready.assert_not_called()
+        self.d.programs.queue.assert_called_once()
+        self.assertEqual(self.d.work.apply.call_count, 2)
+        with (patch.object(self.desk, "status", return_value=[dict(row, route="relay")]),
+              patch.object(self.desk, "ticket") as ticket):
+            self.assertEqual(relay_offers(self.desk, itl.agent("claude", "sender"), self.batch), [])
+            ticket.assert_not_called()
+
+    def test_earlier_attempt_or_repeated_receipt_never_sends(self):
+        marker = "dispatch/attempt/" + self.ref
+        self.values[marker] = (True, 1)
+        with self.assertRaisesRegex(Problem, "already attempted"):
+            self.desk.begin(self.ref, "queue")
+        self.d.work.apply.assert_not_called()
+        del self.values[marker]
+        self.repeated = True
+        groups.recover(self.desk, self.selection, chat_only=True)
+        self.d.work.apply.assert_called_once()
+        self.d.programs.queue.assert_not_called()
 
 
 @cost("tool")
