@@ -6,7 +6,10 @@
   "component": "Pairs delivery guidance",
   "paths": [
     "factory/services/dispatch_groups.py",
-    "factory/services/dispatch_wait.py"
+    "factory/services/dispatch_wait.py",
+    "factory/services/dispatch_terminal.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/services/pair_dispatch.py"
   ],
   "originalRun": "unknown",
   "detectingRun": "jet-8 independent review",
@@ -20,9 +23,27 @@
   "miss": "missing scenario",
   "whyMissed": "The original receipt checks covered a stale seat and closed permission before conditional delivery introduced the moving state.",
   "lesson": "Exercise guidance for a temporary move alongside a replacement.",
-  "guards": [],
-  "gap": "Product behavior is unchanged in this evidence round. The proposed display and its acceptance test need a separate decision.",
-  "owner": "Pairs dispatcher maintainer",
-  "next": "Agree the guidance for a moving seat in the receipt and overview, including when to keep the wait running.",
-  "settledBy": "Both views explain that a move can clear on its own. In a disposable exercise the original owner finishes a move and receives one offer, while a replacement still requires a new draft."
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Recovery.test_workspace_move_resumes_without_sender_action",
+      "strategy": "unit",
+      "claim": "The approval receipt, overview and detailed status explain automatic recovery for the same seat during a workspace move.",
+      "control": "A changed owner or assignment needs a new draft. Only the original binding can finish moving and receive one offer.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#a-workspace-move"
+      }
+    }
+  ],
+  "next": "Keep the receipt check with the dispatcher.",
+  "settledBy": "Both views explain that a move can clear on its own. In a disposable exercise the original owner finishes a move and receives one offer, while a replacement still requires a new draft.",
+  "strategy": "dispatch-groups",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#a-workspace-move",
+    "failure": "A temporary move had no guidance and an unconditional notice reported a stale seat. A simultaneous replacement could still show moving.",
+    "fixed": "The approval receipt, overview and detailed status explain automatic recovery for the same seat during a workspace move."
+  },
+  "confirmedBy": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#a-workspace-move",
+  "fix": "0866ea3c98914409db9ce9af17ad28afc0b44630"
 }

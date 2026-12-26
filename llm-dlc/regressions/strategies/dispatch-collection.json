@@ -6,7 +6,8 @@
     "factory/services/dispatch_groups.py",
     "factory/services/dispatch_routes.py",
     "factory/services/dispatch_line.py",
-    "factory/services/dispatch_permission.py"
+    "factory/services/dispatch_permission.py",
+    "factory/commands/dispatch.py"
   ],
   "blocker": "Journal receipts omit the clock and selected grant at a rejected read, stale caller observations and repeated transaction replies. These tests supply the missing inputs in process. Signing, client behavior and journal atomicity remain separate boundaries.",
   "claims": [
@@ -53,6 +54,24 @@
         "factory/test_dispatch_groups.py::Recovery.test_earlier_attempt_or_repeated_receipt_never_sends"
       ],
       "reason": "A repeated reply can only be seen by the caller. An event history omits whether this reply was a replay.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The participant sees the original UTC acknowledgment time when reading the same instructions again.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_reread_shows_the_original_acknowledgment_time"
+      ],
+      "reason": "Use different times for the first read, acknowledgment and repeat. Compare the participant header, body and effects across fresh readers. The clock comes from a simulated journal.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A retracted landing stops collection of an accepted notice and a later reread.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Recovery.test_retracted_landing_stops_collection_of_an_accepted_notice"
+      ],
+      "reason": "Change only the ancestor answer before collection and during merge lookup. Check the command state, inbox and a restored landing. The Git responses are simulated.",
       "alternative": "factory/test_dispatch_groups.py::Recovery.test_recovery_collects_one_notice_through_the_inbox_after_chat_expiry"
     }
   ]

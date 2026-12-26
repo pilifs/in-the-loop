@@ -1,5 +1,6 @@
 """Small policy decisions. Use invented pages, inputs and clocks only."""
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,9 +12,48 @@ from factory.base.refs import key
 from factory.rules.pair_dispatch import canonical
 from factory.services import dispatch_list as lists, dispatch_prompt as prompt
 from factory.services.dispatch_files import Vault
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class WorkList(unittest.TestCase):
+    @cost("tool")
+    def test_standing_and_chat_signatures_are_separate_for_the_same_key_and_bytes(self):
+        from engine.python import itl_work as itl
+        from factory.rules.pair_dispatch import decode
+        from factory.services import dispatch_permission as permission, dispatch_standing as standing
+        actor, ref = itl.agent("claude", "advisor"), key("grant")
+        pair = dict(worker=dict(name="A"), reviewer=dict(name="B"))
+        book = dict(number="L1", origin=dict(name="Sketch", owner=key("advisor")), teams=dict(Tree=pair))
+        request = dict(kind="ask", list="L1", team="Tree", seat="A", round="leaf", question="Which files overlap?")
+        seats = [(dict(seat, role=role, owner=key(role), assignment=key(seat), team="Tree",
+                       round="leaf", client="codex"), {}, None) for role, seat in pair.items()]
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        d = Mock(scope=key("trial"), vault=Vault(Path(folder).resolve()))
+        d.clock.return_value = 100
+        d.work.value.return_value = (ref, 1)
+        d.issuance.return_value = (key("batch"), [])
+        path, public = self.enterContext(permission.signer(d, lists.GRANT, 1, "test-", lists.StandingKey))
+        grant = dict(public=public, signer=path.name, origin=book["origin"], start=1, until=200)
+        with (patch.object(lists, "verify", return_value=(grant, book)),
+              patch.object(lists, "active", return_value=(actor, [])),
+              patch.object(standing, "checked_pair", return_value=[]),
+              patch.object(standing, "roster", return_value=(seats, dict(answers=[]))),
+              patch.object(standing.history, "admission", return_value=[])):
+            standing.schedule(d, actor, request)
+            doc = d.work.apply.call_args.args[-2]["record"]["data"]["document"]
+            d.proposal.return_value = decode(d.vault.read(doc))
+            manifest, proof = d.issuance.call_args.args
+            payload, signature = canonical(manifest), d.vault.read(proof)
+            self.assertEqual(standing.verify(d, payload, signature, ref), manifest)
+            chat = subprocess.run([permission.KEYGEN, "-Y", "sign", "-n", "itl-pairs-chat-v1", "-f", str(path)],
+                                  env={"LC_ALL": "C"}, input=payload, capture_output=True, timeout=5, check=True).stdout
+            self.assertEqual(permission.ChatKey(public, True).verify(payload, chat), manifest)
+            with self.assertRaisesRegex(Problem, "signature does not cover"):
+                standing.verify(d, payload, chat, ref)
+            with self.assertRaisesRegex(Problem, "signature does not cover"):
+                permission.ChatKey(public, True).verify(payload, signature)
+
     def test_only_close_accepts_a_plain_prompt(self):
         def recognize(text):
             return prompt.recognize(dict(hook_event_name="UserPromptSubmit", prompt=text))

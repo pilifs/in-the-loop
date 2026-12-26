@@ -5,7 +5,8 @@
   "stage": "review",
   "component": "Pairs delivery recovery",
   "paths": [
-    "factory/services/dispatch_delivery.py"
+    "factory/services/dispatch_delivery.py",
+    "factory/commands/dispatch.py"
   ],
   "originalRun": "unknown",
   "detectingRun": "jet-8 independent review",
@@ -19,9 +20,27 @@
   "miss": "missing scenario",
   "whyMissed": "Leaving the inbox and writing one receipt do not tell a recipient what a second direct read will look like.",
   "lesson": "Check what the recipient sees on a repeat, separately from the journal state.",
-  "guards": [],
-  "gap": "Product behavior is unchanged in this evidence round. The proposed display and its acceptance test need a separate decision.",
-  "owner": "Pairs dispatcher maintainer",
-  "next": "Agree how to display an earlier acknowledgment without hiding the frozen message needed for recovery.",
-  "settledBy": "A duplicate notice in a fresh context identifies the original acknowledgment, keeps the original instructions available and causes no second task."
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Recovery.test_reread_shows_the_original_acknowledgment_time",
+      "strategy": "unit",
+      "claim": "The participant sees the original UTC acknowledgment time when reading the same instructions again.",
+      "control": "A second read before confirmation has no hint. Duplicate acknowledgment leaves the timestamp unchanged. A different actor or expired message is refused.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#rereading-a-message"
+      }
+    }
+  ],
+  "next": "Keep the receipt check with the dispatcher.",
+  "settledBy": "A duplicate notice in a fresh context identifies the original acknowledgment, keeps the original instructions available and causes no second task.",
+  "strategy": "dispatch-collection",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#rereading-a-message",
+    "failure": "The first read and the read after acknowledgment had identical headers.",
+    "fixed": "The participant sees the original UTC acknowledgment time when reading the same instructions again."
+  },
+  "confirmedBy": "llm-dlc/loops/pairs-dispatch-jet-q39-results.md#rereading-a-message",
+  "fix": "0866ea3c98914409db9ce9af17ad28afc0b44630"
 }
