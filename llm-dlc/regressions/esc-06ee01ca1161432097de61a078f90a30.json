@@ -25,20 +25,49 @@
       "selector": "lib/src/lib.rs::classfile::bytecode::tests::boolean_and_byte_array_allocations_are_distinct",
       "strategy": "unit",
       "claim": "The two allocations are decoded as different.",
-      "control": "Load and store stay shared."
+      "control": "Load and store stay shared.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/escape-j-results.md#a-new-boolean-array"
+      }
     },
     {
       "selector": "lib/tests/claims.rs::boolean_allocations_keep_their_class_through_casts_and_slices",
       "strategy": "tool",
-      "claim": "A cast, a type test and a slice see a boolean[].",
-      "control": "The same questions about a byte[] have the opposite answer."
+      "claim": "A cast, a type test and a slice see a boolean[], and a boolean[] that is cloned and copied keeps its class for every n.",
+      "control": "The same type tests, clone and copy of a byte[] give the other class, on a JVM for five values of n and in the checker for every n. That the two count as one is refuted.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-j-results.md#a-new-boolean-array"
+      }
+    },
+    {
+      "selector": "lib/tests/conformance.rs::the_corpus_agrees_with_the_jvm_on_the_tools_own_checker",
+      "strategy": "proof, retier pending",
+      "claim": "The corpus case flags: a new boolean[] is cloned, copied and asked for its class. A JVM, the interpreter and the checker give 7 and 6, the checker proves that sum for every n and refutes that it is never 7.",
+      "control": "A byte[] would add 8 in place of 4. The claims test has that twin.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-j-results.md#a-new-boolean-array"
+      }
     }
   ],
-  "next": "Proof-01 corrected this too. Keep one of the two in the merge.",
+  "next": "Both corrections are on the line and make the same change to the decoder. Proofs elsewhere that clone, cast, test or copy a boolean[] are still to be asked again, as VF-163 says.",
   "differential": {
     "kind": "historical",
     "failure": "4afa8eb0a445 verified that a new boolean[] is a byte[].",
     "fixed": "d385f49aab85 refutes it.",
     "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
-  }
+  },
+  "integrated": "6bb6986574f5fb6647a5ba174e1ec4db9a78fd9d",
+  "sightings": [
+    {
+      "run": "proof-01-arithmetic, random methods over arrays compared with a JVM",
+      "stage": "use",
+      "date": "2026-12-24",
+      "head": "6bb6986574f5fb6647a5ba174e1ec4db9a78fd9d",
+      "fix": "4eb86b6eeee19398fad20026e3edc88a327e1871",
+      "evidence": "llm-dlc/loops/proof-01-arithmetic-results.md#ten-wrong-rules-and-how-they-were-found"
+    }
+  ]
 }

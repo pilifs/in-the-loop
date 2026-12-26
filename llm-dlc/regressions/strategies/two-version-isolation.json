@@ -1,0 +1,54 @@
+{
+  "id": "two-version-isolation",
+  "behavior": "Does a comparison of two versions keep each version's names, providers and stored answers apart?",
+  "paths": [
+    "lib/tests/dependencies.rs",
+    "lib/src/relocate.rs",
+    "lib/src/closure.rs",
+    "lib/src/proof_cache.rs",
+    "lib/src/jvm_witness.rs"
+  ],
+  "blocker": "The answer is the checker's own, on classes compiled for the test, beside what a JVM prints for each build alone. A saved answer would be the stored verdict that this behavior is about.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Where a program reads a class name, the build that prints the original names is proved equal and the build that prints the renamed ones is refuted. The witness holds the two JVMs' strings, when first found and when stored.",
+      "tests": [
+        "lib/tests/dependencies.rs::ordinary_equivalence_observes_original_binary_names_in_proofs_and_replayed_witnesses"
+      ],
+      "reason": "The names come from a JVM that runs each build alone, with nothing renamed. A stand-in would have to assume the very names in question.",
+      "alternative": "lib/tests/dependencies.rs::a_cached_class_lookup_cannot_hide_a_newly_available_class",
+      "shrink": "One class with a nested class, two inputs and three builds. A pair of real releases belongs in a job."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A stored proof is given again only while the providers are the same. After an edited resource JAR or a class added to one version the question is asked anew. The new answer is the JVMs', it is the one stored, and it stays with a second provider in front.",
+      "tests": [
+        "lib/tests/dependencies.rs::a_cached_class_lookup_cannot_hide_a_newly_available_class"
+      ],
+      "reason": "Whether Class.forName finds the class is decided by the class path of a real launch.",
+      "alternative": "lib/tests/dependencies.rs::a_cached_answer_does_not_outlive_a_change_in_the_order_of_two_providers",
+      "shrink": "One lookup of one name, with a class file of a few bytes as the added class."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Two providers hold a class of one name. With their order swapped on one side the JVM links the other class, the stored proof is not given again, and the refutation carries both JVMs' numbers.",
+      "tests": [
+        "lib/tests/dependencies.rs::a_cached_answer_does_not_outlive_a_change_in_the_order_of_two_providers"
+      ],
+      "reason": "Which of two classes of one name is linked is the JVM's choice by the order of its class path.",
+      "alternative": "lib/tests/dependencies.rs::a_cached_class_lookup_cannot_hide_a_newly_available_class",
+      "shrink": "Two JARs with one class each, and a method that returns its number."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Each version reads resources through its own providers, under a nested and under a plain key. Equal bytes are proved equal and the proof is stored, a changed byte on one side is refuted without the stored proof, and each JVM prints its own byte.",
+      "tests": [
+        "lib/tests/dependencies.rs::original_loaders_keep_resource_bytes_and_cache_keys_separate"
+      ],
+      "reason": "The JAR handler is modelled for one JDK image, Temurin 21.0.13+9, and only a launch of that image says what it finds. With another default Java the test runs itself once more under the image, and fails where the image is missing unless JVMCONTRACT_SKIP_MISSING_TOOLS is 1.",
+      "alternative": "lib/tests/dependencies.rs::a_cached_class_lookup_cannot_hide_a_newly_available_class",
+      "shrink": "One resource of one byte on each side."
+    }
+  ]
+}

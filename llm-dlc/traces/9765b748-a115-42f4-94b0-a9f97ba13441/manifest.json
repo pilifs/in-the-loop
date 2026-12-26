@@ -12,29 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T23:34:02.523Z",
-  "duration_seconds": 15488,
+  "ended": "2026-12-26T18:25:07.986Z",
+  "duration_seconds": 83354,
   "stats": {
-    "turns": 16,
-    "api_calls": 365,
-    "tool_calls": 374,
-    "tool_errors": 4,
-    "compactions": 2,
-    "peak_context_tokens": 560284,
+    "turns": 19,
+    "api_calls": 936,
+    "tool_calls": 954,
+    "tool_errors": 12,
+    "compactions": 5,
+    "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 752,
-      "output_tokens": 457471,
-      "cache_read_input_tokens": 100064134,
-      "cache_creation_input_tokens": 1218156
+      "input_tokens": 1904,
+      "output_tokens": 1046783,
+      "cache_read_input_tokens": 269182040,
+      "cache_creation_input_tokens": 2645887
     }
   },
   "tools": {
-    "Bash": 346,
+    "Bash": 925,
     "Read": 19,
-    "Write": 8,
+    "Write": 9,
     "Edit": 1
   },
   "files_touched": [
+    "llm-dlc/loops/escape-j-results.md",
     "~/.cache/in-the-loop/reports/prf-1-commands-for-window-0.md",
     "~/.cache/in-the-loop/reports/prf-1-prf.md",
     "~/.cache/in-the-loop/reports/prf-2-extension-to-the-plan.md",
@@ -75,24 +76,66 @@
     {
       "index": 2,
       "started": "2026-12-25T23:01:35.911Z",
-      "ended": "2026-12-25T23:34:02.523Z",
-      "turns": 3,
-      "api_calls": 64,
+      "ended": "2026-12-26T00:01:13.604Z",
+      "turns": 4,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 80714,
-        "cache_read_input_tokens": 12655694,
-        "cache_creation_input_tokens": 265823
+        "input_tokens": 338,
+        "output_tokens": 203937,
+        "cache_read_input_tokens": 54234952,
+        "cache_creation_input_tokens": 541006
       },
-      "peak_context_tokens": 289746
+      "peak_context_tokens": 565933
+    },
+    {
+      "index": 3,
+      "started": "2026-12-26T00:01:16.040Z",
+      "ended": "2026-12-26T02:36:03.132Z",
+      "turns": 0,
+      "api_calls": 213,
+      "usage": {
+        "input_tokens": 426,
+        "output_tokens": 231533,
+        "cache_read_input_tokens": 73218864,
+        "cache_creation_input_tokens": 542644
+      },
+      "peak_context_tokens": 565454
+    },
+    {
+      "index": 4,
+      "started": "2026-12-26T02:36:04.062Z",
+      "ended": "2026-12-26T03:14:34.822Z",
+      "turns": 1,
+      "api_calls": 111,
+      "usage": {
+        "input_tokens": 224,
+        "output_tokens": 91067,
+        "cache_read_input_tokens": 21910420,
+        "cache_creation_input_tokens": 271365
+      },
+      "peak_context_tokens": 295442
+    },
+    {
+      "index": 5,
+      "started": "2026-12-26T04:09:59.027Z",
+      "ended": "2026-12-26T18:25:07.986Z",
+      "turns": 1,
+      "api_calls": 149,
+      "usage": {
+        "input_tokens": 300,
+        "output_tokens": 143489,
+        "cache_read_input_tokens": 32409364,
+        "cache_creation_input_tokens": 338539
+      },
+      "peak_context_tokens": 358132
     }
   ],
   "log": {
-    "sha256": "4e807472b32e51c6ddc7ff8816db066eeeb3f63837970d330db6417bd531f10f",
-    "bytes": 3105688,
-    "lines": 2839,
+    "sha256": "446ab789789e4ee1775ee4726397d2bc78685dbf26d0896dbcca70bd94fd4020",
+    "bytes": 6831938,
+    "lines": 7070,
     "gzip_bytes": null,
-    "cutId": "d9a5e717a8774a10673506e2d05396ee84ccdf362fdfe0bfbff069a4e6f5ca3d",
+    "cutId": "576def26e3323b1d4a49cebb7cde3fe1c554320624cafc9aa084f9e6676762a2",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -177,6 +220,22 @@
       "summary": "Put stored experiment outputs back after any killed run",
       "body": "VF-055, round prf-3, from pr-r's review of 8e20e161e050. Three experiment scripts write where the stored outputs are, so 'again.py experiments' moves those aside for the run. If a run was killed after its script had begun to write, the next run found a folder in the stored place, took the outputs as back in place and deleted the ones set aside with the old results. They are tracked files, so jj could restore them, and a job's copy never repeats a run. Now the next run always puts the set-aside outputs back and drops what the killed script wrote.\n\nVerified: the unit test of the experiment command covers both killed runs (18 tests in test_again.py); test_costs.py lint; the quick run for the change. No slower test ran, no script or checker ran on a claim, no job was submitted.\n\n- Escapes none",
       "log_sha256": "4e807472b32e51c6ddc7ff8816db066eeeb3f63837970d330db6417bd531f10f"
+    },
+    {
+      "change_id": "xuqvutvyzlnpnlkqplmssnqmsxqulvku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tie four older checker faults to guards that a JVM decides",
+      "body": "Part J of the escaped defects (round merge-q35). The name, cache and resource errors of VF-062, the boolean array of VF-163 and the loop count of VF-011 each get a record with a guard and a control. No checker source changes. The page llm-dlc/loops/escape-j-results.md has the evidence for each.\n\nTwo guards were weaker than they looked. The resource test of VF-062 returned at its first line unless the default Java was Temurin 21.0.13+9, so on a machine with Java 25 it passed without asking the checker anything. It now starts itself once more under that image and fails where the image is missing, unless JVMCONTRACT_SKIP_MISSING_TOOLS is 1. The loop test of VF-011 passed with the count over the whole path put back, because an invariant decided its cases. It now asks them by the count alone, and has an entry of 5 rounds alone and after an entry of 3.\n\nAdded controls: the names test runs each build on a JVM and compares the witness with what it prints. The lookup test asks the stored answer after the class is added and with a second provider in front. A new test swaps the order of two providers that hold one class. The resource test asks a nested and a plain key. The claims fixture Flags has the byte twin of the corpus case flags.\n\nChecked: each guard was run on the revision before its correction, or on a copy of this tree with the fault put back, and failed there. The quick tests that the change reaches passed (run 521159be38a641d29f479316b71ad93c, 83 targets, 1,308 tests, 213 replays agree), before the last edit of the results page. The inventory lint and the links agree. The slower tests and the proof tier have not run.",
+      "log_sha256": "412a9acd9bfc9bccfde21f5fad625fe7033698bd25cfddc05b7f4c33fd044fe1"
+    },
+    {
+      "change_id": "uplrrxvotmnzmxlokxzqztwxqortszly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the commit that made the resource test run",
+      "body": "The record esc-1774fe349dca4d4481cd7a93d0ac09cd gets 82d6d3222018 as its fix: since that commit the resource test of VF-062 runs under Temurin 21.0.13+9 also where the default Java is another. What stays open in the record is one test in lib/tests/claims.rs that returns early in the same way, which is outside round merge-q35.\n\nChecked with the quick tests that the record reaches.",
+      "log_sha256": "446ab789789e4ee1775ee4726397d2bc78685dbf26d0896dbcca70bd94fd4020"
     }
   ],
   "logs": {
@@ -267,6 +326,24 @@
       "lines": 2839,
       "gzip_bytes": null,
       "cutId": "d9a5e717a8774a10673506e2d05396ee84ccdf362fdfe0bfbff069a4e6f5ca3d",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "412a9acd9bfc9bccfde21f5fad625fe7033698bd25cfddc05b7f4c33fd044fe1": {
+      "url": null,
+      "bytes": 6821964,
+      "lines": 7054,
+      "gzip_bytes": null,
+      "cutId": "ec63617132756a79a5760f701fec56657e67ff70df19dc3b2d84c1fa9489041d",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "446ab789789e4ee1775ee4726397d2bc78685dbf26d0896dbcca70bd94fd4020": {
+      "url": null,
+      "bytes": 6831938,
+      "lines": 7070,
+      "gzip_bytes": null,
+      "cutId": "576def26e3323b1d4a49cebb7cde3fe1c554320624cafc9aa084f9e6676762a2",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

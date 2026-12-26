@@ -1,0 +1,45 @@
+{
+  "id": "esc-c3b3508ac55b4eba80687b7abd7e3c08",
+  "date": "2026-11-24",
+  "classification": "escape",
+  "stage": "use",
+  "component": "proof cache",
+  "paths": [
+    "lib/src/closure.rs",
+    "lib/src/classpath.rs",
+    "lib/src/proof_cache.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "beyond-jbmc-java-change-verification-campaign",
+  "head": "unknown",
+  "integrated": "49fea1f23f601f77b5c3c10f5ba77a0c58bc51cb",
+  "fix": "dec29e80c1d8801eadecd015b39e9a26d23f5bb5",
+  "vf": "VF-062",
+  "symptom": "A stored proof of equality was given again after a class that the program looks up by name had been added to one version only. The JVMs then answered false and true.",
+  "evidence": "llm-dlc/loops/beyond-jbmc-java-change-verification-campaign-results.md#class-names-after-the-freeze",
+  "invariant": "A stored answer is given again only while everything the program can find is the same.",
+  "cause": "The key of a stored proof covered the code that the target reaches. A class or resource that is only looked up by name was not part of it.",
+  "miss": "missing scenario",
+  "whyMissed": "The cache was tested with changes to code that the target calls. Nothing changed what a lookup by name finds.",
+  "lesson": "For each thing a program can look up at run time, change it between two questions and require the answer of a fresh JVM, not only a miss.",
+  "strategy": "two-version-isolation",
+  "guards": [
+    {
+      "selector": "lib/tests/dependencies.rs::a_cached_class_lookup_cannot_hide_a_newly_available_class",
+      "strategy": "tool",
+      "claim": "After an edited resource JAR and after a class added to one version the stored proof is not given again. The refutation has the JVMs' false and true, is the answer stored, and stays with a second provider in front.",
+      "control": "With nothing changed the stored proof is given again. A fresh answer that is wrong would fail on the verdict and on the JVMs' two words.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-j-results.md#stored-answers-and-the-providers"
+      }
+    }
+  ],
+  "next": "Nothing is open. The order of two providers that hold one class has a test of its own, which the old key was not shown to miss.",
+  "differential": {
+    "kind": "historical",
+    "failure": "49fea1f23f60 gave the stored proof again after the resource JAR was edited, and again after the class was added once that assertion was taken out.",
+    "fixed": "dec29e80c1d8 passes the test as it was committed.",
+    "evidence": "llm-dlc/loops/escape-j-results.md#stored-answers-and-the-providers"
+  }
+}

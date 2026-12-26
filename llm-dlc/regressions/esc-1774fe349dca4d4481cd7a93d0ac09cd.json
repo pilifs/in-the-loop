@@ -1,0 +1,49 @@
+{
+  "id": "esc-1774fe349dca4d4481cd7a93d0ac09cd",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "checker tests",
+  "paths": [
+    "lib/tests/dependencies.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "merge-q35, the evidence review of part J",
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "integrated": "665fa90888f3b13f694a6924a3682932875df764",
+  "vf": "VF-062",
+  "symptom": "With a default Java other than Temurin 21.0.13+9 the resource test of VF-062 returned at its first line and passed. On a machine whose default is Temurin 25.0.5+8 no run asked the checker its question.",
+  "evidence": "llm-dlc/loops/escape-j-results.md#a-guard-that-did-not-run",
+  "invariant": "A test that passes has asked its question, or says that it was skipped.",
+  "cause": "The test compared the default Java with the one image that the JAR handler is modelled for, and returned without a word where they differ.",
+  "miss": "test left out",
+  "whyMissed": "A test that returns early is reported as passed. Its recorded time of 1.5 s is from runs under the image and looked plausible.",
+  "lesson": "A test that needs one tool runs under that tool or fails, and says so where it is skipped.",
+  "strategy": "two-version-isolation",
+  "related": [
+    "esc-061fb25bf3c045bf973b3fb7bae716d4"
+  ],
+  "guards": [
+    {
+      "selector": "lib/tests/dependencies.rs::original_loaders_keep_resource_bytes_and_cache_keys_separate",
+      "strategy": "tool",
+      "claim": "With another default Java the test runs itself once more under Temurin 21.0.13+9 and takes that run's answer. Where the image is missing it fails, unless JVMCONTRACT_SKIP_MISSING_TOOLS is 1.",
+      "control": "With one class path given to both versions the test fails under a default Java 25, with the proof of equality for 65 and 66.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/escape-j-results.md#a-guard-that-did-not-run"
+      }
+    }
+  ],
+  "gap": "lib/tests/claims.rs::class_lookup_folds_and_local_resource_order_match_the_launch returns in the same way before it asks the checker, and four more tests there leave out a part on another Java. They are outside this round.",
+  "owner": "Checker test maintainers",
+  "next": "Give that test the same second run or a skip that is said, and decide on the four parts.",
+  "settledBy": "A quick run under a default Java 25 in which that test asks the checker, shown by a deliberate fault that it notices.",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "At 665fa90888f3 the test passed under Java 25 without a call of the checker, and failed by hand once Java 21 was only first on the path.",
+    "fixed": "The test of this round takes 6.7 s under Java 25 and fails there with one class path for both versions.",
+    "evidence": "llm-dlc/loops/escape-j-results.md#a-guard-that-did-not-run"
+  },
+  "fix": "82d6d3222018b2c2bd3f30b7966ff8205b3efc4d"
+}

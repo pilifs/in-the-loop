@@ -1,0 +1,19 @@
+{
+  "id": "loop-unwinding",
+  "behavior": "Which rounds of a loop count against the bound?",
+  "paths": [
+    "lib/src/bmc/mod.rs"
+  ],
+  "blocker": "The engine decides this on bytecode that the test builds, so there is no saved decision to replay. Example 052, where the limit was met, is a proof for the queue.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The bound holds for each entry of an inner loop. Four entries of 3 rounds are within 4, and so are entries of 3 and 4. One entry of 5 is beyond it: alone, with a second outer entry, and as the second entry after one of 3.",
+      "tests": [
+        "lib/src/lib.rs::bmc::tests::an_inner_loop_is_unwound_per_entry_of_it"
+      ],
+      "reason": "The numbers of rounds are constants in the bytecode, so the expected answer is known without the checker. Loops whose rounds depend on an input, and example 052 itself, are not covered by these cases.",
+      "alternative": "lib/src/lib.rs::bmc::tests::a_loop_entered_again_by_an_outer_back_edge_is_bounded_by_the_outer_count"
+    }
+  ]
+}
