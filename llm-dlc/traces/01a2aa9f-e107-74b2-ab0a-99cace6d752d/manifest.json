@@ -12,36 +12,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-26T15:32:32.141Z",
-  "duration_seconds": 139876,
+  "ended": "2026-12-26T16:16:12.482Z",
+  "duration_seconds": 142497,
   "stats": {
-    "turns": 18,
-    "api_calls": 1665,
-    "tool_calls": 2779,
-    "tool_errors": 40,
+    "turns": 19,
+    "api_calls": 1718,
+    "tool_calls": 2865,
+    "tool_errors": 42,
     "compactions": 4,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 2581924,
-      "output_tokens": 514695,
-      "cache_read_input_tokens": 490547217,
+      "input_tokens": 2647473,
+      "output_tokens": 526300,
+      "cache_read_input_tokens": 495922603,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1327,
-    "Bash": 1221,
+    "exec": 1376,
+    "Bash": 1255,
     "wait": 99,
     "send_message": 63,
-    "followup_task": 51,
+    "followup_task": 52,
     "send_message_to_user_async": 5,
+    "apply_patch": 4,
+    "list_agents": 4,
     "sleep": 4,
-    "apply_patch": 3,
-    "list_agents": 3,
     "spawn_agent": 3
   },
   "files_touched": [
     "~/code/in-the-loop-sha/factory/landing/change_log.py",
+    "~/code/in-the-loop-sha/lib/tests/conformance.rs",
     "~/code/in-the-loop-sha/llm-dlc/tools/test_change_log.py"
   ],
   "context_windows": [
@@ -104,24 +105,24 @@
     {
       "index": 4,
       "started": "2026-12-26T15:24:48.521Z",
-      "ended": "2026-12-26T15:32:32.141Z",
-      "turns": 1,
-      "api_calls": 26,
+      "ended": "2026-12-26T16:16:12.482Z",
+      "turns": 2,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 52196,
-        "output_tokens": 5899,
-        "cache_read_input_tokens": 1153875,
+        "input_tokens": 117745,
+        "output_tokens": 17504,
+        "cache_read_input_tokens": 6529261,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 61407
+      "peak_context_tokens": 125183
     }
   ],
   "log": {
-    "sha256": "7c37911c88f958c29c4e139f1d5e6be108fb09d0e9b34d33436e4fecda74b1ad",
-    "bytes": 17933855,
-    "lines": 12994,
+    "sha256": "c213ee0401ccd4a8fd3983a85843716a22c1eaa23f0b8ceff33ae82257afb01a",
+    "bytes": 18491966,
+    "lines": 13383,
     "gzip_bytes": null,
-    "cutId": "a82948ec25eaa9e477b5d878c770ae7936e8b11bf0d350556ee0b2eed8f5c357",
+    "cutId": "1e959a881df376105f96402bc82ac23ee69b38cbde3bb65126a9fc38924659e1",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -446,6 +447,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "7c37911c88f958c29c4e139f1d5e6be108fb09d0e9b34d33436e4fecda74b1ad"
+    },
+    {
+      "change_id": "kvzlwqkovswutlvzktonpwmtltnltxlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run native conformance proofs on four threads",
+      "body": "Give each independent proof its original result slot. Workers share the compiled classes and a contracts file initialized once. JVM checks and diagnostics still consume results in corpus order. Keep JBMC and transcript recording serial.\n\nThe standalone test took 105.02 s before and 25.77 s after on a busy host. All 855 verdicts and both JVM input files matched byte for byte. A temporary wrong expectation named the monitor case and was removed. The 11 quick Rust cases, 113 Python tests and 213 saved replays passed.",
+      "log_sha256": "c213ee0401ccd4a8fd3983a85843716a22c1eaa23f0b8ceff33ae82257afb01a"
     }
   ],
   "logs": {
@@ -770,6 +779,15 @@
       "lines": 12994,
       "gzip_bytes": null,
       "cutId": "a82948ec25eaa9e477b5d878c770ae7936e8b11bf0d350556ee0b2eed8f5c357",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "c213ee0401ccd4a8fd3983a85843716a22c1eaa23f0b8ceff33ae82257afb01a": {
+      "url": null,
+      "bytes": 18491966,
+      "lines": 13383,
+      "gzip_bytes": null,
+      "cutId": "1e959a881df376105f96402bc82ac23ee69b38cbde3bb65126a9fc38924659e1",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
