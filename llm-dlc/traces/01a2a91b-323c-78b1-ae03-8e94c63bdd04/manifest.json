@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-26T20:06:59.000Z",
-  "duration_seconds": 182123,
+  "ended": "2026-12-26T20:07:45.012Z",
+  "duration_seconds": 182169,
   "stats": {
     "turns": 18,
-    "api_calls": 1817,
-    "tool_calls": 3491,
+    "api_calls": 1824,
+    "tool_calls": 3505,
     "tool_errors": 36,
     "compactions": 5,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 3161113,
-      "output_tokens": 668343,
-      "cache_read_input_tokens": 446142468,
+      "input_tokens": 3164549,
+      "output_tokens": 669473,
+      "cache_read_input_tokens": 448297846,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1771,
-    "Bash": 1552,
-    "apply_patch": 142,
+    "exec": 1778,
+    "Bash": 1558,
+    "apply_patch": 143,
     "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
@@ -198,24 +198,24 @@
     {
       "index": 5,
       "started": "2026-12-26T19:33:04.015Z",
-      "ended": "2026-12-26T20:06:59.000Z",
+      "ended": "2026-12-26T20:07:45.012Z",
       "turns": 0,
-      "api_calls": 201,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 304997,
-        "output_tokens": 70696,
-        "cache_read_input_tokens": 40995721,
+        "input_tokens": 308433,
+        "output_tokens": 71826,
+        "cache_read_input_tokens": 43151099,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 306577
+      "peak_context_tokens": 309926
     }
   ],
   "log": {
-    "sha256": "013c5bbbd5f40522be7d585e3ab95ecbff0c979ab19a4cfc01b777d015557432",
-    "bytes": 19354245,
-    "lines": 14438,
+    "sha256": "50d4ae03772b689530178a48773ccf495e983a5c9154c5061f25890b2101d7e2",
+    "bytes": 19389098,
+    "lines": 14499,
     "gzip_bytes": null,
-    "cutId": "c6575673c79337c49c30de874c4c4caae8bf59fe0eff867d729b2c6c5b56f25a",
+    "cutId": "5ebcb01a14a360dc75a08d14a2fb1364f0a33af61389a9f6f24a1818f3042dbe",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -532,6 +532,14 @@
       "summary": "Verify claim owners and preserve inaccessible staging workspaces",
       "body": "A recycled local PID could keep a job running forever. Record the boot and process start, check the same identity in cleanup and the view, and keep uncertain claims with an explanation. Use the claim time with a margin for earlier formats.\n\nA failed directory read could lose a staged result at a workspace handover. Preserve its location and reserve job IDs before starting work. Hold possible duplicates through failed reads, including superseded predecessors. Allow a person to retire one inaccessible pointer with an audited reason. Independent waits can continue.\n\nBoth regression tests failed before the changes. Quick file selection passed 2,446 tests and both guards on temporary data. All 215 saved replays agreed. Link, register and retired-name checks passed. Slow tests remain for the integrated line. Land only while no job is running.",
       "log_sha256": "013c5bbbd5f40522be7d585e3ab95ecbff0c979ab19a4cfc01b777d015557432"
+    },
+    {
+      "change_id": "mtputoussuttpkoortrtnyzyoxsuyvws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both job recovery regressions to their repair",
+      "body": "Record the verified implementation at 86591fafd605 without changing either original failure or the historical demonstrations. The quick checks for the records and all 215 replays passed. The final series check covers the linked tests.",
+      "log_sha256": "50d4ae03772b689530178a48773ccf495e983a5c9154c5061f25890b2101d7e2"
     }
   ],
   "logs": {
@@ -838,6 +846,15 @@
       "lines": 14438,
       "gzip_bytes": null,
       "cutId": "c6575673c79337c49c30de874c4c4caae8bf59fe0eff867d729b2c6c5b56f25a",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "50d4ae03772b689530178a48773ccf495e983a5c9154c5061f25890b2101d7e2": {
+      "url": null,
+      "bytes": 19389098,
+      "lines": 14499,
+      "gzip_bytes": null,
+      "cutId": "5ebcb01a14a360dc75a08d14a2fb1364f0a33af61389a9f6f24a1818f3042dbe",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
