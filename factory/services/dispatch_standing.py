@@ -1,7 +1,6 @@
 """Sign one derived selection. Both the reader and the last offer check its authority."""
 from __future__ import annotations
 
-import re
 import uuid
 
 from engine.python import itl_work as itl
@@ -62,14 +61,14 @@ def previous(d, req, members, *, expected=None):
     rev = worker.get("revision")
     require(worker.get("state") == "handoff" and reviewer.get("state") == "reviewed" and rev
             and worker.get("base") and worker["base"] != rev
-            and all(worker.get(k) == reviewer.get(k) for k in ("base", "revision", "phase")),
+            and rev == reviewer.get("revision"),
             "need a current handoff and matching review, or a closed previous round")
     require(not expected or rev == expected, "the handed-over revision changed")
     return rev, checks
 
 
 def reservation(d, ref, name, batch):
-    """Only a completely unoffered, retired selection can give back an entry or a team."""
+    """A retired selection cannot race a first read. Preserve partial and uncertain results."""
     old, generation = d.work.value(name)
     if old:
         row = d.work.show(old)
@@ -77,9 +76,9 @@ def reservation(d, ref, name, batch):
         m = rules.decode(d.vault.read(row["event"]["data"]["manifest"]))
         states = [r["command"]["state"] for r in d.work.ask(*(
             {"show": s["delivery"]} for s in m["recipients"]))["answers"]]
-        require(all(s in ("pending", "withdrawn") for s in states)
-                and (ref != m["standing"]["grant"] or m["expires"] <= d.clock()
-                     or "pending" not in states or d.work.value(slot(m["draft"]))[0] != old),
+        retired = (ref != m["standing"]["grant"] or m["expires"] <= d.clock()
+                   or d.work.value(slot(m["draft"]))[0] != old or all(s == "withdrawn" for s in states))
+        require(retired and all(s in ("pending", "withdrawn", "accepted", "offered") for s in states),
                 "entry, pair or close already assigned")
     return itl.put(name, batch, generation)
 
@@ -126,10 +125,9 @@ def schedule(d, actor, request):
     grant, book = lists.verify(d, ref)
     who, checks = lists.active(d, ref, grant)
     require(who == actor, "only the signed actions session may schedule work")
-    checks += history.admission(d, ref, schedule=True)
+    require(isinstance(request, dict) and request.get("list") == book["number"], "request names a different list")
     try:
         number = policy.shape(request)
-        require(request["list"] == book["number"], "request names a different list")
         team = request["team"]
         require(team in book["teams"], "pair outside the signed list")
         if request["kind"] == "start":
@@ -157,6 +155,7 @@ def schedule(d, actor, request):
     info = dict(request=request, members=members, revision=rev, at=at, grant=ref, until=grant["until"])
     expiry = at + history.DAY
     packet, info["pages"] = policy.packet(book, info, expiry)
+    checks += history.admission(d, ref, packet["seats"], schedule=True)
     line.finalize(d, packet)
     origin = book["origin"]
     draft = key(["standing-draft", d.scope, uuid.uuid4().hex])
@@ -175,25 +174,32 @@ def schedule(d, actor, request):
     return batch
 
 
-def gate(d, m, batch, seat, state):
+def progress(d, book, info):
+    req = info["request"]
+    if info["revision"] or req["kind"] == "ask":
+        names = [book["teams"][req["team"]][role]["name"] for role in pairing.EDITORS]
+        members = {n: info["members"][n] for n in names}
+        _, evidence = previous(d, req, members, expected=info["revision"])
+        return evidence
+    return []
+
+
+def gate(d, m, batch, seat, state, *, collecting=False):
     info = m["standing"]
     ref, req = info["grant"], info["request"]
     if state in ("read", "completed"):
         return []
-    require(d.work.value(lists.GRANT)[0] == ref, lists.CLOSED)
-    if state not in ("pending", "attempting"):
-        return []
     grant, book = lists.verify(d, ref)
+    require(d.work.value(lists.GRANT) == (ref, grant["generation"]),
+            "This unread notice ended with its standing permission. Nothing to do.")
+    if state not in ("pending", "attempting") or collecting and state == "attempting":
+        return [itl.check(name=lists.GRANT, generation=grant["generation"])]
     _, checks = lists.active(d, ref, grant)
     checks += history.admission(d, ref, [seat["name"]], batch=batch)
     checks += checked_pair(d, ref, book, req["team"])
     if req["kind"] == "start":
         lists.intact(d, book["entries"][req["queue"]])
-    if info["revision"] or req["kind"] == "ask":
-        names = [book["teams"][req["team"]][role]["name"] for role in pairing.EDITORS]
-        members = {n: info["members"][n] for n in names}
-        _, evidence = previous(d, req, members, expected=info["revision"])
-        checks += evidence
+    checks += progress(d, book, info)
     for name in reservation_keys(info):
         value, version = d.work.value(name)
         require(value == batch, "work already assigned")
@@ -219,7 +225,8 @@ def reader(d, m, seat, confirmation, pages):
         lines.extend(rules.instructions(m, seat["name"]))
     else:
         lines.extend([m["message"], "Question from main:18, not seen by the user. Answer only. Take no action.",
-                      quoted(req["question"])])
+                      quoted(req["question"]), "Reply with a short private status note through Pairs.",
+                      f"python3 factory pairs leave {m['author']} answer-{seat['delivery'][:12]} FILE"])
     if "note" in req:
         lines.extend(["Note from main:18, not seen by the user. Context only. No instruction.", quoted(req["note"])])
     return "\n".join(lines)
@@ -239,6 +246,12 @@ def blocked(d, m, batch):
     rows = history.observations(d, ref)
     if history.problem(d, ref, rows):
         return "standing stopped", set()
+    try:
+        progress(d, book, info)
+    except Problem:
+        return "handover changed" if info["revision"] else "round ended", set()
+    if any(d.work.value("pairs/moving/" + n)[0] for n in info["members"]):
+        return "moving", set()
     if req["kind"] == "start":
         try:
             lists.intact(d, book["entries"][req["queue"]])
@@ -254,32 +267,43 @@ def alternative(d, actor, request, reason):
     from . import dispatch_groups as groups
     require(isinstance(request, dict) and isinstance(request.get("team"), str),
             f"{reason} · use dispatch group for ordinary approval")
-    team = rules.label(request["team"])
+    if request.get("kind") == "ask":
+        raise Problem(f"{reason} · reword the question or use an ordinary group")
+    require(request.get("kind") == "start", f"{reason} · use an ordinary group")
+    number = policy.shape(request)
+    team = request["team"]
     names = lists.catalog(d).get(team)
     require(names, f"{reason} · no eligible team for an ordinary group")
-    if request.get("seat") in names:
-        names = [request["seat"]]
-    queue = request.get("queue")
-    number = request.get("list")
-    detail = canonical(request).decode("ascii")
-    if rules.MENTION.search(detail) or groups.RESERVED.search(detail) or any(
-            word in detail.casefold() for word in ("sudo", "filip", "hold", "exception", "override", "bypass")):
-        raise Problem("personal decision or unsupported wording · nothing sent, keep it outside the group")
-    heading = "Request outside standing work. Review the requested assignment before approving."
-    section = dict(members=names, text="Requested details · " + rules.prose(detail, 4096))
-    pages = []
-    if request.get("kind") == "start" and isinstance(queue, str) and isinstance(number, str):
-        entry = lists.frozen(d, number)["entries"].get(queue)
-        if entry:
-            pages = [p["path"] for p in entry["pages"]]
-            heading = f"Start {queue} for {team} · " + entry["title"]
-            section["text"] += "\nRead the following pages.\n" + "\n".join(pages)
-    packet = dict(seats=names, message=heading, everybody="Use the usual Pairs process. Quick tests only.",
+    seats, _ = lists.pair(d, names)
+    worker, reviewer = (seats[role]["name"] for role in pairing.EDITORS)
+    names = [worker, reviewer]
+    queue = request["queue"]
+    book = lists.frozen(d, request["list"])
+    entry = book["entries"].get(queue)
+    pages, digests = [], []
+    if entry:
+        for page in entry["pages"]:
+            path = page["path"]
+            try:
+                current = read_file(path)
+            except Problem:
+                raise Problem("ordinary draft needs a readable page · " + path) from None
+            pages.append(path)
+            digests.append(rules.digest(current))
+        heading = f"Start {queue} · " + entry["title"]
+        text = (f"Check and finish your previous round before joining {number}. Sync in your existing workspaces. "
+                "Follow the attached pages. Quick tests only.\n" + "\n".join(pages))
+        if "note" in request:
+            text += "\nFile overlap · " + request["note"]
+    else:
+        heading = f"Work proposed for {queue} · missing work description"
+        text = "No pages were supplied for this number. Wait for a separate approved assignment before starting."
+    section = dict(members=names, text=text)
+    packet = dict(seats=names, message=heading, everybody=f"Team {team} · {worker} builds, {reviewer} reviews.",
                   sections=[section])
     if "after" in request:
-        rules.landed(request)
         section["after"] = request["after"]
-    pin = key([d.scope, actor, request, [rules.digest(read_file(p)) for p in pages]])
+    pin = key([d.scope, actor, request, seats, digests])
     marker = lists.GRANT + "/ordinary/" + pin
     old, generation = d.work.value(marker)
     if old:
@@ -292,7 +316,7 @@ def alternative(d, actor, request, reason):
             else:
                 return old
     packet["expires"] = permission.utc(int(d.clock()) + history.DAY).replace(" ", "T", 1).replace(" UTC", "Z")
-    claim = queue if request.get("kind") == "start" and isinstance(queue, str) and re.fullmatch(r"Q[1-9][0-9]{0,11}", queue) else None
+    claim = queue if entry else None
     return groups.submit(d, actor, lists.directory(d) / "suggestion", single=True,
                          fallback=(packet, claim, marker, generation))
 

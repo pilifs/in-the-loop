@@ -237,8 +237,8 @@ def authorize(d, number, hours):
         ref = permission.signed(d, grant)
         caller, checks = check_book(d, book)
         require(caller == who and d.work.value(CONTROL) == (None, control) and start <= d.clock() < end, CLOSED)
-        last = next(d.work.events(kind="PairHandoff", newest=True, limit=1), {})
+        last = d.work.ask({"status": {}})["seq"]
         d.work.apply(*checks, itl.put(GRANT, ref, generation),
-                     itl.put(CURSOR, last.get("seq", 0), d.work.value(CURSOR)[1]))
+                     itl.put(CURSOR, last, d.work.value(CURSOR)[1]))
     permission.retire(d, previous, standing=True)
     terminal.display(f"Standing {number} open until {permission.utc(end)}. Keep the landing wait running.")

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T00:50:41.381Z",
-  "duration_seconds": 98819,
+  "ended": "2026-12-26T01:00:20.315Z",
+  "duration_seconds": 99398,
   "stats": {
     "turns": 22,
-    "api_calls": 1813,
-    "tool_calls": 3210,
+    "api_calls": 1857,
+    "tool_calls": 3288,
     "tool_errors": 43,
     "compactions": 5,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 2859293,
-      "output_tokens": 727768,
-      "cache_read_input_tokens": 476182898,
+      "input_tokens": 2902442,
+      "output_tokens": 748979,
+      "cache_read_input_tokens": 486401831,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1781,
-    "Bash": 1421,
+    "exec": 1825,
+    "Bash": 1455,
     "wait": 4,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -110,24 +110,24 @@
     {
       "index": 5,
       "started": "2026-12-25T23:16:12.189Z",
-      "ended": "2026-12-26T00:50:41.381Z",
+      "ended": "2026-12-26T01:00:20.315Z",
       "turns": 2,
-      "api_calls": 123,
+      "api_calls": 167,
       "usage": {
-        "input_tokens": 306109,
-        "output_tokens": 50204,
-        "cache_read_input_tokens": 14519282,
+        "input_tokens": 349258,
+        "output_tokens": 71415,
+        "cache_read_input_tokens": 24738215,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 212781
+      "peak_context_tokens": 255469
     }
   ],
   "log": {
-    "sha256": "25319c6b0d9f63d4d002981aef260320f9c0642c0089933489ff3ab38f7a92c4",
-    "bytes": 19071471,
-    "lines": 14483,
+    "sha256": "cb794057fdbdc7c42324ea5bd3fca08114e19fcdc924b7fe046569f7673b7c24",
+    "bytes": 19425021,
+    "lines": 14845,
     "gzip_bytes": null,
-    "cutId": "25b6ae4a7a0a679d65626eade08f689d9fcbcb90eecd9d2cebf8adc6f4193ea7",
+    "cutId": "7117782f5f7af404939842e877f536d2f1a8b54122936fd8b904283c42d6176f",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -668,6 +668,14 @@
       "summary": "Schedule bounded Pairs work and recheck it at delivery",
       "body": "Add a distinct standing approval event, derived messages, one work claim per queue entry, ordinary approval for work outside the list and a rolling activity view. The reader reconstructs the approved work and separates advisor questions and notes. The background wait reports new handoffs, reviews and closures once. Count only declared idle time before treating an unconfirmed delivery as overdue.\n\nRehearsals with temporary journals and repositories covered starts before and after a landing, concurrent waits, refusals, one question, matching review evidence, closure, unknown delivery and replacing an active list. The idle replay crosses two busy periods. The changed quick run passed 1,848 tests and 210 replays. Operators need to register DispatchStandingApproval before enabling this feature.",
       "log_sha256": "25319c6b0d9f63d4d002981aef260320f9c0642c0089933489ff3ab38f7a92c4"
+    },
+    {
+      "change_id": "vpnrpulysksrpuvknnsywwlkoottqylo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep standing receipts and wake-ups consistent across renewals",
+      "body": "Distinguish an outstanding offer from a first read. Protect that read against replacement, allow a wholly unread retired assignment to return to the queue and keep partially read or unknown outcomes reserved. Show changed handoff evidence before a client call, deliver wake-ups once after checking offers and exclude busy seats from the late streak. Route questions back through Pairs advice. Preserve human review for work outside the list.\n\nIn disposable journals the race between a new grant and a read rejected the stale operation. A reviewer could collect an in-flight notice during a partner move, a fresh ordinary approval could take retired work, and a changed report or stop did not cause repeated wakes. The quick run passed 1,835 tests and 210 replays.",
+      "log_sha256": "cb794057fdbdc7c42324ea5bd3fca08114e19fcdc924b7fe046569f7673b7c24"
     }
   ],
   "logs": {
@@ -1244,6 +1252,15 @@
       "lines": 14483,
       "gzip_bytes": null,
       "cutId": "25b6ae4a7a0a679d65626eade08f689d9fcbcb90eecd9d2cebf8adc6f4193ea7",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "cb794057fdbdc7c42324ea5bd3fca08114e19fcdc924b7fe046569f7673b7c24": {
+      "url": null,
+      "bytes": 19425021,
+      "lines": 14845,
+      "gzip_bytes": null,
+      "cutId": "7117782f5f7af404939842e877f536d2f1a8b54122936fd8b904283c42d6176f",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

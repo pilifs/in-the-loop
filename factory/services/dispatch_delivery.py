@@ -144,7 +144,7 @@ class Deliveries:
             from .dispatch_permission import active
             _, checks = active(self.d, m["chat"])
         if "standing" in m:
-            checks = standing.gate(self.d, m, batch, seat, command["state"])
+            checks = standing.gate(self.d, m, batch, seat, command["state"], collecting=actor is not None)
         revisions, extra = line.gate(self.d, m, seat, pending)
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
@@ -180,7 +180,7 @@ class Deliveries:
         self.d.expiry(ticket.document["expires"])
         if "chat" in ticket.document and ticket.state in AWAITING_DELIVERY:
             require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
-        if "standing" in ticket.document and ticket.state in AWAITING_DELIVERY:
+        if "standing" in ticket.document and (ticket.state == "pending" or result == "attempting"):
             require(self.d.clock() < ticket.document["standing"]["until"], "standing permission expired")
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.

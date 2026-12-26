@@ -104,6 +104,33 @@
         "factory/test_dispatch_standing.py::Decisions.test_close_needs_a_current_matching_review"
       ],
       "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reading a delivered notice checks the precise permission generation even during a relay.",
+      "reason": "An idle timer does not exercise concurrent replacement. Check the actual generation condition and a stale return of the same identifier.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_replacement_and_first_read_use_the_same_permission_generation"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a wholly unread, retired selection can free work for reassignment.",
+      "reason": "Hold the first seat fixed and vary the second outcome. A single recorded journal state cannot cover all transitions.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_unread_retired_batch_can_release_a_claim_only_as_a_whole"
+      ],
+      "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An absent Claude session cannot produce a relay target.",
+      "reason": "The client listing can change between polls. Check the missing and present cases against the same actor. The live listing remains a separate assumption.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_no_relay_target_when_recipient_is_absent"
+      ],
+      "alternative": "replay:standing:made-up/busy"
     }
   ]
 }

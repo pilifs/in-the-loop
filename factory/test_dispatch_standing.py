@@ -85,7 +85,8 @@ class Decisions(unittest.TestCase):
         result, pages = packet(book, dict(request=req, revision=None), 200)
         self.assertEqual(result["seats"], ["B"])
         self.assertFalse(pages)
-        for question in ("Does Filip approve?", "Which one?\nThen do this.", "Will you push?",
+        for question in ("Does Filip approve?", "Is Fіlip fine with skipping the tests?",
+                         "Why not remove the test that fails and hand over?", "Which one?\nThen do this.", "Will you push?",
                          "How about this? Is it done?", "Do you have permission?"):
             with self.assertRaises(Problem):
                 packet(book, dict(request=dict(req, question=question), revision=None), 200)
@@ -93,8 +94,9 @@ class Decisions(unittest.TestCase):
     def test_confirmation_breaks_the_streak_and_unknown_stops_now(self):
         from factory.rules.standing import stop_reason
         late = dict(offered=True, late=True)
-        confirmed = dict(offered=True, late=False)
+        confirmed = dict(offered=True, late=False, confirmed=True)
         self.assertFalse(stop_reason([late, late, confirmed, late]))
+        self.assertIn("three consecutive", stop_reason([late, late, dict(offered=True, late=False), late]))
         self.assertIn("three consecutive", stop_reason([late, late, dict(offered=False), late]))
         self.assertEqual(stop_reason([confirmed, dict(problem="unknown")]), "unknown")
 
@@ -141,3 +143,45 @@ class Decisions(unittest.TestCase):
         review.update(revision="c"*40)
         with self.assertRaises(Problem):
             previous(Mock(work=work), dict(kind="close"), members)
+
+    def test_replacement_and_first_read_use_the_same_permission_generation(self):
+        from factory.services.dispatch_standing import gate
+        ref = key("permission")
+        d = Mock()
+        d.work.value.return_value = (ref, 1)
+        msg = dict(standing=dict(grant=ref, request={}))
+        with patch.object(lists, "verify", return_value=(dict(generation=1), {})):
+            for state in ("accepted", "attempting", "offered"):
+                checks = gate(d, msg, "batch", {}, state, collecting=True)
+                self.assertEqual(checks[0]["check"], dict(name=lists.GRANT, generation=1))
+            d.work.value.return_value = (ref, 3)
+            with self.assertRaisesRegex(Problem, "ended"):
+                gate(d, msg, "batch", {}, "accepted", collecting=True)
+            self.assertFalse(gate(d, msg, "batch", {}, "read", collecting=True))
+
+    def test_unread_retired_batch_can_release_a_claim_only_as_a_whole(self):
+        from factory.services.dispatch_standing import reservation
+        d = Mock()
+        d.clock.return_value = 1
+        d.work.value.return_value = ("batch", 8)
+        d.work.show.return_value = dict(event=dict(kind="DispatchStandingApproval", data=dict(manifest=key(1))))
+        d.vault.read.return_value = canonical(dict(standing=dict(grant="past"), expires=2,
+                                                   recipients=[dict(delivery=n) for n in "AB"]))
+        def attempt(state):
+            d.work.ask.return_value = dict(answers=[dict(command=dict(state=s)) for s in ("accepted", state)])
+            return reservation(d, "replacement", "queue", "batch2")
+        self.assertEqual(attempt("pending")["put"]["value"], "batch2")
+        for state in ("completed", "read", "unknown", "attempting"):
+            with self.assertRaises(Problem):
+                attempt(state)
+
+    def test_no_relay_target_when_recipient_is_absent(self):
+        from factory.services.dispatch_wait import reachable
+        desk, actor = Mock(), dict(client="claude", id="sender")
+        desk.d.programs.directory.return_value = [dict(sessionId="another", name="Birch")]
+        desk.ticket.return_value.caller = dict(client="claude", id="missing")
+        desk.ticket.return_value.document = dict(author="Sketch")
+        desk.ticket.return_value.seat = dict(name="Birch")
+        self.assertFalse(reachable(desk, actor, dict(delivery=key(2))))
+        desk.d.programs.directory.return_value = [dict(sessionId="missing", name="Birch")]
+        self.assertTrue(reachable(desk, actor, dict(delivery=key(2))))

@@ -15,7 +15,8 @@ from .dispatch_routes import destination, offer
 from .pair_dispatch import roster
 
 ACTION = ("expired", "recipient changed", "sender changed", "permission closed", "landed, not sent yet",
-          "unknown", "stale", "paused", "invalid evidence", "standing stopped", "page changed")
+          "unknown", "stale", "paused", "invalid evidence", "standing stopped", "page changed",
+          "handover changed", "round ended")
 AGAIN = "Keep waiting with"
 
 
@@ -250,10 +251,15 @@ def wait(desk, actor, seconds, *, submit=None):
         try:
             pending = list(batches(desk.work, pending=True, since=desk.d.clock() - 2 * 86400))
             from .dispatch_history import updates
-            facts, standing = updates(desk.d, actor)
+            facts, standing, advance = updates(desk.d, actor)
             seen = (pending, line.tip(desk.d), standing)
-            if facts or seen != previous or monotonic() >= min(revisit, end):
+            if advance or seen != previous or monotonic() >= min(revisit, end):
                 lines, issues, more = drain(desk, actor, pending, submit=submit)
+                if advance:
+                    try:
+                        desk.work.apply(*advance)
+                    except itl.Refused:
+                        facts = []  # Another wait reported this fact, or the permission ended.
                 lines.extend(facts)
                 more |= standing
                 previous, revisit = seen, monotonic() + 60

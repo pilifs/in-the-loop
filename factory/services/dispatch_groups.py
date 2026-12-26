@@ -170,6 +170,11 @@ def listing(d, number):
     group, docs = frozen(d, number)
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
+    if "queue" in group:
+        from .dispatch_history import taken
+        old = d.work.value(taken(group["queue"]))[0]
+        if old:
+            lines.append(f"Check the earlier assignment of {group['queue']} · dispatch status {old}")
     pending = []
     for doc in docs:
         lines.extend(describe(d, doc))
@@ -245,9 +250,11 @@ def release(d, selector, payload, signature):
         batches.append((label(doc), batch))
     if "queue" in group:
         from .dispatch_history import taken
-        name = taken(group["queue"])
-        require(not d.work.value(name)[0], "queue entry already assigned")
-        changes.append(itl.put(name, batches[0][1], 0))
+        from .dispatch_list import GRANT
+        from .dispatch_standing import reservation
+        ref, generation = d.work.value(GRANT)
+        changes.extend([itl.check(name=GRANT, generation=generation),
+                        reservation(d, ref, taken(group["queue"]), batches[0][1])])
     for manifest in envelope["messages"]:
         d.expiry(manifest["expires"])
     if actor:

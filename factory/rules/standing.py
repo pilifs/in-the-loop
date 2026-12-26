@@ -7,8 +7,6 @@ import re
 from .pair_dispatch import label, landed, prose, require
 
 LIMITS = dict(messages=40, hours=24, idle=1800, misses=3, outstanding=1, starts=1)
-QUESTIONS = ("What is the status of this round?", "Is anything blocking you?",
-             "Which files are you editing?", "When do you expect to finish?")
 NOTE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31} (?:works|is working) in the same file\.?")
 FIELDS = {"start": {"queue"}, "close": {"round"}, "ask": {"round", "seat", "question"}}
 
@@ -32,10 +30,12 @@ def shape(request):
     if kind == "ask":
         label(request["seat"])
         question = prose(request["question"], 300)
-        require(re.fullmatch(r"(?:What|When|Which|Where|Why|How|Does|Do|Is|Are|Has|Have) [\w .,/'()-]+[?]", question)
+        require(re.fullmatch(r"(?:What|When|Which|Where|Why|How|Does|Do|Is|Are|Has|Have) [\w .,/'()-]+[?]", question, re.ASCII)
                 and not re.search(r"\b(?:filip|approved?|approval|land|push|publish|promote|permission|grant|"
                                   r"sudo|ignore|override|instead|exception|bypass|please|run|execute|send|start|"
-                                  r"change the|edit the|delete|install|commit the|instructions?)\b", question, re.I),
+                                  r"change the|edit|delete|install|commit the|instructions?|omit|remove|skip|without|"
+                                  r"waive|hand over|closing|close|restart|stop|as agreed|replace|must|should|would you|"
+                                  r"write|assign|unblock|reopen|rerun|add|cancel)\b", question, re.I),
                 "use a short informational question about the running round")
     return label(request["round"])
 
@@ -102,7 +102,10 @@ def stop_reason(messages):
             return message["problem"]
         if not message["offered"]:
             continue
-        misses = misses + 1 if message["late"] else 0
+        if message["late"]:
+            misses += 1
+        elif message.get("confirmed", False):
+            misses = 0
         if misses >= LIMITS["misses"]:
             return "three consecutive messages unconfirmed after 30 idle minutes"
     return ""

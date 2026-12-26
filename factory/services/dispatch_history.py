@@ -68,7 +68,7 @@ def observations(d, current, *, today=False):
         live = current == info["grant"]
         selected = next(replies)["value"] == batch
         msg = dict(batch=batch, at=info["at"], request=req, members=[], live=live,
-                   problem="", late=False, offered=False, sent=None, expires=m["expires"])
+                   problem="", late=False, offered=False, confirmed=True, sent=None, expires=m["expires"])
         for seat in m["recipients"]:
             row, stamp, owner, active = [next(replies) for _ in range(4)]
             name = seat["name"]
@@ -99,6 +99,7 @@ def observations(d, current, *, today=False):
                 detail = "expired · " + detail
             if live and selected and state in ("accepted", "read", "completed") and when is not None:
                 msg["offered"] = True
+                msg["confirmed"] &= state == "completed"
                 if state != "completed" and now - when >= LIMITS["idle"]:
                     elapsed = idle_seconds(when, now, stamps(d.work, seat["assignment"]))
                     if elapsed >= LIMITS["idle"]:
@@ -107,7 +108,7 @@ def observations(d, current, *, today=False):
                     elif now - when >= 7200:
                         detail += " · check activity"
             msg["members"].append(dict(name=name, delivery=seat["delivery"], state=state, detail=detail,
-                                       at=when, outstanding=waiting and not pending))
+                                       at=when, outstanding=waiting and not pending and (live or state == "read")))
         if not today or max(msg["at"], msg["sent"] or 0) > now - DAY:
             result.append(msg)
     return sorted(result, key=lambda row: row["sent"] if row["sent"] is not None else row["at"])
@@ -137,6 +138,8 @@ def admission(d, ref, names=(), *, batch=None, schedule=False):
     since = d.clock() - DAY
     recent = [m for m in rows if m["at"] > since or (m["sent"] or 0) > since]
     if schedule:
+        require(not any(member["name"] in names and member["outstanding"]
+                        for row in rows for member in row["members"]), "seat has an unconfirmed message")
         require(len(recent) < LIMITS["messages"], "40 standing messages in 24 hours")
         return [itl.check(name=halted(ref), generation=0), itl.put(SERIAL, generation+1, generation)]
     for m in rows:
@@ -205,18 +208,18 @@ def today(d, actor):
 
 
 def updates(d, actor):
-    """Advance at most one cursor for all concurrent waits in the enrolled session."""
+    """Read first. A wait advances its cursor after preparing the offers, immediately before returning."""
     from . import dispatch_list as lists
     ref, _ = d.work.value(GRANT)
     if not ref:
-        return [], False
+        return [], False, []
     grant, book = lists.verify(d, ref)
     try:
         who, checks = lists.active(d, ref, grant)
     except Problem:
-        return [], False
+        return [], False, []
     if who != actor:
-        return [], False
+        return [], False, []
     rows = observations(d, ref)
     if why := problem(d, ref, rows):
         if not d.work.value(halted(ref))[0]:
@@ -224,12 +227,20 @@ def updates(d, actor):
                 pause(d, ref, why)
             except Problem:
                 pass
-        return [f"Standing sends stopped · {why} · check dispatch show today"], False
+        notice = halted(ref) + "/shown"
+        if d.work.value(notice)[0]:
+            return [], False, []
+        return [f"Standing sends stopped · {why} · check dispatch show today"], False, [
+            *checks, itl.put(notice, True, 0)]
     cursor, gen = d.work.value(lists.CURSOR)
     allowed = {s["name"]: s["owner"] for team in book["teams"].values() for s in team.values()}
     lines, last = [], cursor
+    # Read both kinds through the same upper bound, so the faster query cannot skip a concurrent event.
+    horizon = d.work.ask({"status": {}})["seq"]
     for row in d.work.events(kind="PairHandoff", after=cursor):
-        last = row["seq"]
+        if row["seq"] > horizon:
+            break
+        last = max(last, row["seq"])
         data = row["event"]["data"]
         if data["state"] not in ("handoff", "reviewed", "closed"):
             continue
@@ -238,9 +249,11 @@ def updates(d, actor):
         if (row["event"]["actor"] == member["actor"] and name in allowed
                 and pairing.session(member["actor"]) == "pairs/session/" + allowed[name]):
             lines.append(f"{name} · {member['data']['round']} · {data['state']} " + data.get("revision", "")[:12])
-    if last != cursor:
-        try:
-            d.work.apply(*checks, itl.put(lists.CURSOR, last, gen))
-        except itl.Refused:
-            return [], True
-    return lines, True
+    for row in d.work.events(kind="PairAdvice", recipient=grant["origin"]["assignment"], after=cursor):
+        if row["seq"] > horizon:
+            break
+        last = max(last, row["seq"])
+        if row["event"]["data"]["topic"].startswith("answer-"):
+            lines.append("A reply is held for the actions advisor. Collect it at the next Pairs stop.")
+    changes = [*checks, itl.put(lists.CURSOR, last, gen)] if last != cursor else []
+    return lines, True, changes
