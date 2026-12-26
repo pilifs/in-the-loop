@@ -177,20 +177,35 @@ class PlanAttempts(Checkout):
         self.assertEqual([r["kind"] for r in self.operations()], ["PlanOperationAttempted"] * 2)
         self.assertIn("ITL plan outcome gap", self.err.getvalue())
 
+    # guards: esc-906dee17d6b843dd8630123f69583701
     def test_closed_output_after_a_check_is_a_failure_even_with_a_denied_receipt(self):
         from test_evidence_coverage import analyze
-        closed = StringIO()
-        closed.close()
-        # Where colour is allowed, Python 3.14's argparse asks the stream whether it is a terminal (VF-138).
-        with (patch.dict(os.environ, ITL_EVENT_ATTEMPT_ROSTER="/unused", NO_COLOR="1"),
-              patch("observation_roster.plan", side_effect=PermissionError("private")),
-              redirect_stdout(closed)):
-            self.assertEqual(project_plan.main(["check", URL], self.root), 2)
-        report = analyze({"w": list(self.history.rows.values())})
-        self.assertEqual(report["plans"]["facts"], 1)
-        self.assertEqual(self.results()[0]["outcome"], "failed")
-        self.assertEqual(report["gaps"], [])
-        self.assertEqual(report["reasons"]["denied"], 1)
+
+        class Closing(StringIO):
+            """A terminal when the command starts, gone when it writes its answer."""
+            writes = 0
+
+            def isatty(self):
+                return True
+
+            def write(self, text):
+                self.writes += 1
+                self.close()
+                return super().write(text)
+
+        # Where colour is allowed, Python 3.14's argparse asks the stream whether it is a terminal, before the check starts.
+        for number, colour in enumerate(({"NO_COLOR": "1"}, {"NO_COLOR": "", "TERM": "xterm"}), 1):
+            closing = Closing()
+            with (self.subTest(colour),
+                  patch.dict(os.environ, {"PYTHON_COLORS": "", "FORCE_COLOR": "", "ITL_EVENT_ATTEMPT_ROSTER": "/unused", **colour}),
+                  patch("observation_roster.plan", side_effect=PermissionError("private")),
+                  redirect_stdout(closing)):
+                self.assertEqual(project_plan.main(["check", URL], self.root), 2)
+                self.assertEqual((closing.writes, closing.closed), (1, True))
+                report = analyze({"w": list(self.history.rows.values())})
+                self.assertEqual([r["outcome"] for r in self.results()], ["failed"] * number)
+                self.assertEqual((report["plans"]["facts"], report["reasons"]["denied"]), (1, number))  # one plan, checked twice
+                self.assertEqual(report["gaps"], [])
 
     def test_output_failure_keeps_applied_revision_but_reports_command_failure(self):
         from test_evidence_coverage import analyze

@@ -1,0 +1,50 @@
+{
+  "id": "esc-6719eacf17b4409c8a8dc9db93e45f9f",
+  "vf": "VF-138",
+  "date": "2026-12-21",
+  "classification": "unknown",
+  "stage": "integration",
+  "component": "Tests with the local checker",
+  "strategy": "local-checker",
+  "paths": [
+    "examples/tools/targets/runtime.py",
+    "examples/tools/targets/test_proof_output.py",
+    "examples/tools/targets/test_class_binding.py",
+    "examples/tools/test_targets_contract.py"
+  ],
+  "symbols": [
+    "examples/tools/targets/runtime.py::jvmcontract_unfit"
+  ],
+  "head": "506b90e9857e0b6ee08eb037edd3f73ff0dfd59b",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "symptom": "A test that asks the local checker failed in the default checkout with exit code 2 and passed after the checker was built again.",
+  "expected": "A test says whether the checker is missing, older than its sources or wrong.",
+  "evidence": "verification/findings.md#vf-138",
+  "invariant": "An old build never counts as a wrong answer of today's checker.",
+  "cause": "A stale build is the likely cause. The binary of that day is gone, so it can't be shown.",
+  "miss": "missing scenario",
+  "lesson": "A test that uses a program built earlier checks first that it was built from today's sources.",
+  "guards": [
+    {
+      "selector": "examples/tools/targets/test_proof_output.py::BatchEnvelopeAndBooleanPredicates.test_a_stale_checker_is_told_from_a_missing_one_and_from_a_wrong_answer",
+      "strategy": "unit",
+      "claim": "A missing and a stale checker skip the live test, each with its own reason.",
+      "control": "A wrong answer still fails the test with a checker that isn't known to be stale, one that nothing is known about and one that a job built.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#an-old-local-checker"
+      }
+    }
+  ],
+  "next": "Build the checker of the default checkout again before its tests count there.",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "At a9502fa5cfe7 a wrong answer of a checker older than its source fails the live test like a real one.",
+    "fixed": "The live test is skipped and names the changed source.",
+    "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#an-old-local-checker"
+  },
+  "fix": "b092e803a6fd652fc971059ed8a87c296390f602",
+  "owner": "Checker test maintainers",
+  "settledBy": "A live test fails with a checker known to be stale and passes after nothing but a new build."
+}

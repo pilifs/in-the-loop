@@ -1,0 +1,19 @@
+{
+  "id": "local-checker",
+  "behavior": "When may a test ask the local checker?",
+  "paths": [
+    "examples/tools/targets/runtime.py"
+  ],
+  "blocker": "The question is about dates of files on this machine. A saved run records neither them nor the old binary.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Missing, stale, unknown and job-built checkers are told apart, and a wrong answer stays a failure.",
+      "tests": [
+        "examples/tools/targets/test_proof_output.py::BatchEnvelopeAndBooleanPredicates.test_a_stale_checker_is_told_from_a_missing_one_and_from_a_wrong_answer"
+      ],
+      "reason": "One checkout has one state at a time, and the live test needs a real checker and a JDK.",
+      "alternative": "examples/tools/targets/test_proof_output.py::BatchEnvelopeAndBooleanPredicates.test_sparse_guard_negative_selectors_interface_specialization_and_live_replay"
+    }
+  ]
+}

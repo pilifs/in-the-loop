@@ -1,6 +1,7 @@
 {
   "id": "esc-c31b58c80e764430acb5762472fd30e8",
   "date": "2026-12-26",
+  "strategy": "quick-selection",
   "classification": "escape",
   "stage": "review",
   "component": "Quick test selection",
@@ -23,8 +24,44 @@
   "miss": "missing scenario",
   "whyMissed": "The three samples guard against one slow start. All three can come from the same busy hours.",
   "lesson": "Check which guards a later commit will run, not only that they ran in the commit that changed them.",
-  "gap": "Recorded only. This round changes no product behavior, so no guard exists yet.",
-  "owner": "Test selection maintainer",
-  "next": "Decide whether a test left out gets a new time now and then, or whether the import share counts at all.",
-  "settledBy": "A quick test with three samples from a busy host returns to the quick run without a change to its text."
+  "next": "Run python3 lib/tools/quick_tests.py once after the landing, then look at the line \"usually left out, now measured again\" in a few quick runs.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_quick_tests.py::QuickTests.test_the_last_three_times_are_kept_with_a_share_of_the_set_up_and_a_whole_run_forgets_what_is_gone",
+      "strategy": "unit",
+      "claim": "A slow import adds nothing to the recorded time of a test, also when it runs alone.",
+      "control": "The share of a class's set-up still counts, and a failed test records no time.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
+      }
+    },
+    {
+      "selector": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out",
+      "strategy": "unit",
+      "claim": "A test of 0.03 s that was quick once and whose last three times were 0.48 to 0.61 s returns to the quick run by itself and stays there.",
+      "control": "Tests that were never quick never run, also alone in their file, nor does one of 5 s. Once quick ones of 0.7 and 0.8 s run in less than a fifth of the runs, a deleted test takes no room, a run of named files draws none, and one run draws at most a second by recorded times.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
+      }
+    },
+    {
+      "selector": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_time_is_remembered_before_it_goes_and_damaged_entries_are_ignored",
+      "strategy": "unit",
+      "claim": "A test whose only quick time is the oldest of the three stored ones is remembered as quick before that time goes.",
+      "control": "A test with three slow times isn't remembered, and damaged entries of either file change nothing.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the rule of a9502fa5cfe7 the quick test is still left out after 100 quick runs.",
+    "fixed": "With a second for tests that were quick once and a chance of one in ten for each it runs in more than half of the 100 runs and in the last one.",
+    "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#tests-that-a-busy-machine-put-out"
+  },
+  "fix": "0a8c21761b10d55c6785a25f1a531e2e8c9f232d"
 }

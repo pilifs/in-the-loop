@@ -1597,7 +1597,7 @@ incomplete unwinding and for `around` it reached its call-depth limit. The two J
 
 ### VF-138: a new plan-attempts test fails under Python 3.14 when the terminal allows colour, and a stale `jvmcontract` fails a proof-output test in the default checkout
 
-- **Status**: closed 2026-12-23. Both tests pass in the default checkout (run on 2026-12-23 in a colour terminal, Python 3.14.4). `jvmcontract` was rebuilt there that day at 14:35Z. Nothing refuses an older build, so a stale one can come back.
+- **Status**: closed 2026-12-23. Both tests pass in the default checkout (run on 2026-12-23 in a colour terminal, Python 3.14.4). `jvmcontract` was rebuilt there that day at 14:35Z. Nothing refused an older build until 2026-12-26, and by then a stale one had come back.
 - **Until then**: open. Neither failure comes from the merge it was found on.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). After landing main:2's docs foundation as the merge `506b90e9` (main:9's evidence-coverage stack `49e65592` × docs-foundation `106cd283`), `test_costs.py run --changed --from 49e65592` ran in the default checkout: 263 of 267 suites passed. The other two failures are VF-136.
 - **Found**:
@@ -1612,6 +1612,7 @@ incomplete unwinding and for `around` it reached its call-depth limit. The two J
   - The test, or `project_plan.main`, should not depend on whether the terminal allows colour: build the parser before the stream is replaced, or give the test a stream with a `fileno`.
   - The default checkout's `jvmcontract` should be rebuilt, or the test should refuse a binary older than its sources, before a default run here is trusted.
 - **Update 2026-12-21**: the plan-attempts test now sets `NO_COLOR` and passes in a colour terminal. The stale `jvmcontract` in the default checkout is what is left.
+- **Update 2026-12-26**: the plan-attempts test now covers a terminal with and without colour. Tests that ask the local `jvmcontract` skip a build older than its sources and say so ([round lab-11](../llm-dlc/loops/test-selection-lab-11-results.md#an-old-local-checker)).
 - **Closes when**: the plan-attempts test passes under a colour terminal, and `test_proof_output.py` passes in the default checkout.
 
 ### VF-137: a started Brief Workflow brief cannot take a review (or any setting) before it lands

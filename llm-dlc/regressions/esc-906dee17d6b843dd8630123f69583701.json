@@ -1,0 +1,45 @@
+{
+  "id": "esc-906dee17d6b843dd8630123f69583701",
+  "vf": "VF-138",
+  "date": "2026-12-21",
+  "classification": "escape",
+  "stage": "integration",
+  "component": "Plan attempt tests",
+  "paths": [
+    "llm-dlc/tools/test_plan_attempts.py"
+  ],
+  "symbols": [
+    "llm-dlc/tools/test_plan_attempts.py::PlanAttempts.test_closed_output_after_a_check_is_a_failure_even_with_a_denied_receipt"
+  ],
+  "head": "49e655922eab7d94d7061e517ab27ebfdaa221e9",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "symptom": "In a terminal that allows colour the test of a closed output failed before the command had started its check.",
+  "expected": "The test fails or passes for the write it is about, whatever the terminal.",
+  "evidence": "verification/findings.md#vf-138",
+  "invariant": "A test of a failed write reaches that write in every terminal.",
+  "cause": "The test closed its stream before the start. Python 3.14's argparse asks the stream whether it is a terminal, unless a variable such as NO_COLOR has already decided about colour.",
+  "miss": "missing scenario",
+  "whyMissed": "The runs before the handoff most likely had no colour terminal. The first correction set NO_COLOR and left the colour case untested.",
+  "lesson": "Let a stand-in fail at the step under test, and try the settings that decide how the program starts.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_plan_attempts.py::PlanAttempts.test_closed_output_after_a_check_is_a_failure_even_with_a_denied_receipt",
+      "strategy": "unit",
+      "claim": "With colour allowed and with colour off the command starts, writes once, fails there and records the failed check.",
+      "control": "The original stream fails inside argparse where colour is allowed. A write that goes through fails the test in both settings.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#a-closed-output-in-a-colour-terminal"
+      }
+    }
+  ],
+  "next": "Nothing is open. A new test of a broken output can use the same stand-in.",
+  "fix": "58885fa2152d02dff9301686a73eb7a0530bd106",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the stream of 49e655922eab the test raises ValueError in argparse under TERM=xterm.",
+    "fixed": "With a stream that closes at its first write it passes with colour allowed and off.",
+    "evidence": "llm-dlc/loops/test-selection-lab-11-results.md#a-closed-output-in-a-colour-terminal"
+  }
+}

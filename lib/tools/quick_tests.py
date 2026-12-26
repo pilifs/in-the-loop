@@ -1,16 +1,25 @@
 """Which tests are quick enough for every commit, by what each took on this machine the last three times.
 
-A test's time includes its share of what its class and module set up. The least of the three times counts, because a busy
-machine only adds to it. A test without three times runs: once left out it gets no new time, so one slow start would keep it
-out for good. A test whose own text has changed runs too.
+A test's time includes its share of what its class and module set up. The import doesn't count: each file has once been imported in
+a third of a second here, and on a busy machine the same import took up to 26. The least of the three times counts, because a busy
+machine only adds to it. A test without three times runs, so one slow start doesn't put it out. All three can come from the
+same busy hours, and a test left out gets no new time by itself. So a quick run for a change has one second for tests that are left
+out but were quick once here, and each has a small chance of being drawn. It is back after one quick time. A test that was never quick
+stays out, and so does one that takes over a second. A test whose own text has changed runs too.
+
+    python3 lib/tools/quick_tests.py    # once: learn from the recorded runs which tests were quick
 """
 import ast
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+import contextlib
 import fcntl
 import json
 import math
+import multiprocessing
 import os
 from pathlib import Path
+import random
 import subprocess
 
 import run_evidence
@@ -18,6 +27,8 @@ from unittest_evidence import name
 
 LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --changed --slow`.
 TRIES = 3  # times that are kept, and that a test needs before it can count as slow
+AGAIN = 1  # second. At most so much of the tests left out that were quick once, by their least time, runs with a change for a new time.
+CHANCE = 0.1  # of each to be drawn in one run, or a small change would run its one slow test every time
 TIMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/python-case-seconds.json"
 PART = 10  # seconds. A test file that takes less isn't worth a second process.
 # These read the whole repository, so no import tells when a change concerns them. They run whole with every change.
@@ -42,18 +53,66 @@ def times(path=TIMES):
             for file, tests in known.items() if isinstance(tests, dict)}
 
 
+def quick_once(path=TIMES):
+    """{test file: its tests that once took at most LIMIT}, as `save` remembers them beside the times"""
+    try:
+        known = json.loads(path.with_name("python-cases-once-quick.json").read_bytes())
+    except (OSError, ValueError):
+        return {}
+    return {file: {test for test in tests if isinstance(test, str)} for file, tests in known.items() if isinstance(tests, list)} if isinstance(known, dict) else {}
+
+
+def remember(found, path=TIMES):
+    """Add the tests FOUND to be quick, {test file: tests}. The caller holds the lock of the times."""
+    once = quick_once(path)
+    new = {file: tests | once.get(file, set()) for file, tests in found.items() if tests - once.get(file, set())}
+    if new:
+        run_evidence.save(path.with_name("python-cases-once-quick.json"), {file: sorted(tests) for file, tests in {**once, **new}.items()})
+
+
+def seconds(row):
+    """What each passed test of a finished test file took, with its share of the set-up"""
+    return {name(c["name"]): round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3) for c in row["cases"] if c["status"] == "passed"}
+
+
 def save(rows, path=TIMES):
     """Add the times of finished test files, ROWS as run_evidence records them."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         known = times(path)
+        # Before the oldest times go. A new one is still there the next time.
+        remember({file: {test for test, took in tests.items() if min(took) <= LIMIT} for file, tests in known.items()}, path)
         for row in rows:
             old = known.get(row["target"], {})
-            took = {name(c["name"]): [*old.get(name(c["name"]), []), round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3)][-TRIES:]
-                    for c in row["cases"] if c["status"] == "passed"}
+            took = {test: [*old.get(test, []), new][-TRIES:] for test, new in seconds(row).items()}
             known[row["target"]] = {**old, **took} if row["leftOut"] else took  # a whole run also tells what is gone
         run_evidence.save(path, known)
+
+
+def quick_in(folder):
+    """The quick tests of one recorded run, {test file: tests}"""
+    found = defaultdict(set)
+    for attempt in folder.glob("*/attempt.json"):
+        with contextlib.suppress(OSError, ValueError, KeyError, TypeError, AttributeError):  # an old or unfinished one
+            row = json.loads(attempt.read_bytes())
+            if row["target"].endswith(".py") and row["complete"]:
+                found[row["target"]] |= {test for test, took in seconds(row).items() if took <= LIMIT}
+    return found
+
+
+def learn(path=TIMES, jobs=1):
+    """Remember what the recorded runs know of quick tests, for a machine whose tests went out before `save` did. How many there are now."""
+    folders, found = list(run_evidence.home().iterdir()), defaultdict(set)
+    with ProcessPoolExecutor(jobs, multiprocessing.get_context("fork")) if jobs > 1 else contextlib.nullcontext() as pool:
+        for one in pool.map(quick_in, folders, chunksize=20) if pool else map(quick_in, folders):
+            for file, tests in one.items():
+                found[file] |= tests
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        remember(found, path)
+    return sum(map(len, quick_once(path).values()))
 
 
 def texts(source):
@@ -73,22 +132,34 @@ def rewritten(root, file, parents):
     return set(now)
 
 
-def only(runs, inventory, changed, parents, root, known):
-    """RUNS without the tests over LIMIT, and how many those are. A file that has no other test isn't started."""
-    names, kept, left = defaultdict(set), [], 0
+def only(runs, inventory, changed, parents, root, known, once):
+    """RUNS without the tests over LIMIT, how many those are, and which run all the same for a new time, if they are among
+    those that were quick ONCE and there is a change. A file that has no other test isn't started."""
+    names, kept, out = defaultdict(set), [], {}
     for row in inventory["python"]:
         names[row["file"]].add(row["name"])
-    for label, argv, env, cwd in runs:
+    for label, *_ in runs:
         slow = {test for test, took in known.get(label, {}).items() if len(took) == TRIES and min(took) > LIMIT} if label not in EVERYWHERE else set()
         if slow and label in changed:
             try:
                 slow -= rewritten(root, label, parents)
             except SyntaxError:
                 slow = set()
-        left += len(slow)
+        out[label] = slow
+    room, again = AGAIN, []
+    waiting = sorted((label, test) for label, slow in out.items() for test in slow & names[label] & once.get(label, set())) if changed else []  # not one that is gone
+    waiting = [one for one in waiting if random.random() < CHANCE]
+    random.shuffle(waiting)
+    for label, test in waiting:
+        if (least := min(known[label][test])) <= room:
+            room -= least
+            out[label].remove(test)
+            again.append(f"{label}::{test}")
+    for label, argv, env, cwd in runs:
+        slow = out[label]
         if label in changed or not names[label] or names[label] - slow:
             kept.append((label, argv, {**env, "ITL_TESTS_LEFT_OUT": "\n".join(sorted(slow))} if slow else env, cwd))
-    return kept, left
+    return kept, sum(map(len, out.values())), again
 
 
 def expected(run, known):
@@ -138,3 +209,7 @@ def parts(run, known, most):
             return [(sum(first.values()), {"ITL_TESTS_LEFT_OUT": "\n".join(sorted(left))}),
                     *((sum(group.values()), {"ITL_TESTS_ONLY": "\n".join(sorted(group))}) for group in others)]
     return [(sum(took.values()), {})]
+
+
+if __name__ == "__main__":
+    print(f"{learn(jobs=8)} tests were once quick on this machine")

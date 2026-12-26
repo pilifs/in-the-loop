@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T15:54:05.574Z",
-  "duration_seconds": 287839,
+  "ended": "2026-12-26T16:24:03.160Z",
+  "duration_seconds": 289637,
   "stats": {
-    "turns": 84,
-    "api_calls": 1547,
-    "tool_calls": 2099,
+    "turns": 86,
+    "api_calls": 1599,
+    "tool_calls": 2159,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3252,
-      "output_tokens": 2422719,
-      "cache_read_input_tokens": 487945194,
-      "cache_creation_input_tokens": 8510505
+      "input_tokens": 3362,
+      "output_tokens": 2518094,
+      "cache_read_input_tokens": 503421777,
+      "cache_creation_input_tokens": 8662860
     }
   },
   "tools": {
-    "Bash": 2057,
-    "TaskStop": 14,
-    "ToolSearch": 10,
+    "Bash": 2114,
+    "TaskStop": 16,
+    "ToolSearch": 11,
     "Read": 4,
     "Skill": 4,
     "Write": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T15:54:05.574Z",
-      "turns": 0,
-      "api_calls": 35,
+      "ended": "2026-12-26T16:24:03.160Z",
+      "turns": 2,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 57085,
-        "cache_read_input_tokens": 4981601,
-        "cache_creation_input_tokens": 205274
+        "input_tokens": 180,
+        "output_tokens": 152460,
+        "cache_read_input_tokens": 20458184,
+        "cache_creation_input_tokens": 357629
       },
-      "peak_context_tokens": 226825
+      "peak_context_tokens": 380138
     }
   ],
   "log": {
-    "sha256": "13d50669f74eb1cb2db44b721b96d3b8463ec652f5a24ae371335c01410c0c95",
-    "bytes": 18535489,
-    "lines": 16656,
+    "sha256": "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b",
+    "bytes": 19013848,
+    "lines": 17136,
     "gzip_bytes": null,
-    "cutId": "f0de47d8570c3e3b427f587f4ee8b210db5405b574cce803feb0224ec23fa92c",
+    "cutId": "77f41392eb7acf719ca5e38dc33279c8603de569eea67de1f82869d4c7a97e29",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1575,6 +1575,86 @@
       "summary": "Release the merged checker all portion",
       "body": "User released ask-merged-tables ask-merged-random ask-merged-months ask-merged-io ask-merged-programs on a9502fa5cfe72169edaa4bdd3bcceb716e726f99.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "13d50669f74eb1cb2db44b721b96d3b8463ec652f5a24ae371335c01410c0c95"
+    },
+    {
+      "change_id": "tsnvmzlukvyztrmmzqqrzorlkoyrpkxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure tests again that a busy machine put out of the quick run",
+      "body": "The quick run leaves a test out when its last three times are all over 0.2 seconds, and a test left out got no new time. Three slow starts in the same busy hours therefore kept a quick test out until its text changed (esc-c31b58c80e76, found in round mat-4). Of 1,602 tests left out on 26 December, 336 had once taken at most 0.2 seconds.\n\nEach quick run now has one second for such tests, drawn at random from those the change reaches and counted by their least recorded time. One quick time brings a test back, and a test of over a second never fits. The run names the tests it drew.\n\nThe new test fails on the old code after 30 runs and notices seven deliberate faults. The same large change took 14.2 seconds with the second and 14.9 without it, medians of 13 runs each in turns. Quick tests: 234 of 235 files pass. The one failure, test_a_log_closes_while_the_writer_is_measuring_the_session, is on the line already and has its correction in 1f7c4bbdfeaf. Slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e3510f5ce443481eb82b7cc0e18e4af2c61e0c53da7bba4cf112d54a9198023a"
+    },
+    {
+      "change_id": "nsqvzwyltvsyupmpqssqvuqzntvxtvsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Draw a left-out test only now and then, and none for named files",
+      "body": "The first version drew a left-out test whenever there was room. A small change that reaches a single slow test would then have run it every time, as la-r's review showed. Each such test now has a chance of one in ten in a run for a change, and a run of named files draws none.\n\nReplayed on paper over the 1,536 quick runs since 23 December, 418 of the 489 tests that had once been quick would still have been measured again, against 433 before. The test covers both and notices nine deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "195e2fa2c79d89d34f00d9ddfd1289daa705f8d151358da136a3876ef67e7c43"
+    },
+    {
+      "change_id": "qrrropzwluymkmlrwrtrsrqxulxstyrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell an old local checker from a wrong answer, and test both colour settings",
+      "body": "This settles the two observations of VF-138 that part B had left. A test of the plan command gave it a closed output stream. Where colour is allowed, Python 3.14 asks that stream about the terminal before the command starts, so the test never reached the write it is about. NO_COLOR had only hidden that. The stream now closes at its first write, and the test runs with colour allowed and off.\n\nFive tests ask the local jvmcontract. They skipped when there was none, but an old build failed them like a wrong answer. jvmcontract_unfit reads the list of sources that Cargo keeps beside the binary, and a test now skips with the reason when one of them has changed since or is gone. Unknown and job-built binaries are used as before, and a wrong answer still fails.\n\nBoth new tests fail on the old code. The live tests with a real checker didn't run. On 26 December 49 of 203 sources had changed since the checker of the default checkout was built.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6f318b5d08b3d63b2b481ad8ea9e7c16d8400b944ed38b84eab1dbd13600d7be"
+    },
+    {
+      "change_id": "nztovyvlvkzwmlzmwlvvtwwmkouuuswk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fixes in the escape records of round lab-11",
+      "body": "The records of the test selection and of the old local checker now name the commits that repaired them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f9c5c59788fdacdb376fcf1d30e9fb51b7578de935061b6875e0070ccfa0cd8b"
+    },
+    {
+      "change_id": "rvkwvvpmrwlrllnmywxxztmoqnqsxwwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the import out of a test's time, and trust only Cargo's own source list",
+      "body": "Each test's recorded time included a share of its file's import. On a quiet machine none of 345 test files needs more than 0.34 seconds for it, on a busy one the same imports took up to 26. That share is what put out the review test of esc-c31b58c80e76, and in a file with a single test it would have been too long for the new draws as well, as la-r's review showed. The recorded time is now the test's own and its share of the set-up.\n\nThe check for an old local checker reads the source list only if it is one rule by Cargo for that very binary. A copied, damaged or foreign list says nothing, so the checker is used and a wrong answer fails.\n\nBoth tests fail without the change and notice nine and ten deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cee6d3edb1e47ef68445bf7d1c370c7db7342a9d4ad5b7af268c2731f41faa82"
+    },
+    {
+      "change_id": "trynpuvotlmmrwklvwqyrpkvrrqpnoos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the commit that completes both repairs of round lab-11",
+      "body": "The records of the test selection and of the old local checker named commits that hold only a part of the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8576410f6fd2d5158d256f87d7032adaca79d168e6be748d024d98acd64f4a22"
+    },
+    {
+      "change_id": "ousvrlzpxuykwvtwqkptyyrvyvrmoyzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure again only what was quick once",
+      "body": "The second for tests that are left out was open to every test under a second, so truly slow ones ran now and then too. la-r's review showed that. Each run now remembers which tests took at most 0.2 seconds, and only those are drawn. A command learns the earlier ones from the recorded runs. It is needed once on this machine after the landing: python3 lib/tools/quick_tests.py, 11 seconds.\n\nReplayed on paper over the quick runs since 23 December, 447 of the 489 tests that had once been quick would have been measured again within three days, half of them within 11 hours. A new test that was never quick in a recorded run still waits for a change of its text or for --slow.\n\nThe test fails with the old rule and with the version before this one, and notices eleven deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771"
+    },
+    {
+      "change_id": "nspkvsuknqznwlluwputnvrwnprkpuyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final fix of the test selection in its escape record",
+      "body": "The record named the commit before the last one, which still drew tests that were never quick.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771"
+    },
+    {
+      "change_id": "xsnppvntwppwrskkssmlvtoyrmlztpzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remember a quick time before it leaves the stored ones",
+      "body": "Three times are stored for each test. With one quick time followed by two slow ones, the next slow time pushed out the only quick one before anything had noted it, so the test was never drawn. la-r found this for the change from the old list. A save now takes in the stored times before it adds to them. Damaged entries in either file are ignored.\n\nThe new test fails on the version before, and three planted faults are noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b"
+    },
+    {
+      "change_id": "lkrwwwkskoyyzunrpuyursmmrrqlqpzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the commit that completes the test selection's repair",
+      "body": "The escape record now names the commit that also remembers a quick time before it goes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b"
     }
   ],
   "logs": {
@@ -1704,6 +1784,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "13d50669f74eb1cb2db44b721b96d3b8463ec652f5a24ae371335c01410c0c95": {
+      "bytes": 18535489,
+      "lines": 16656,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f0de47d8570c3e3b427f587f4ee8b210db5405b574cce803feb0224ec23fa92c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b": {
       "bytes": 14462517,
       "lines": 13419,
@@ -1737,6 +1826,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "9d4e4164b8be041f22fbdf678f3b32517cf4d3a93e1fe72cf751ecabafd9f4b2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "195e2fa2c79d89d34f00d9ddfd1289daa705f8d151358da136a3876ef67e7c43": {
+      "bytes": 18646129,
+      "lines": 16770,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13bb5d41da15e30ad81a9611e9a97ef4df919861f6f1a6e657ff945d8dda9fdd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1845,6 +1943,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "61f6ec8af9757b56ceceb7a2a86dd4abcd4ba4690254372f85e56b535e91ea68",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "37cc66931383f869f556a368185cb1d7958c822c567e4d62895f700aa9ad164b": {
+      "bytes": 19013848,
+      "lines": 17136,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "77f41392eb7acf719ca5e38dc33279c8603de569eea67de1f82869d4c7a97e29",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -2127,6 +2234,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "6f318b5d08b3d63b2b481ad8ea9e7c16d8400b944ed38b84eab1dbd13600d7be": {
+      "bytes": 18713746,
+      "lines": 16828,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "41aa524ccfa12deba6a5de395169c8a7832957a8053b928cf981de2195834c33",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "70d66cc8b5725109c44ccdcc6d8bdfb454767646bc4fd36c28129f43662705da": {
       "bytes": 11284588,
       "lines": 10670,
@@ -2259,6 +2375,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd850ec1f4dbf9fa52552c0799b92fe28ccbe0a76e324f1b01f209f6dbb2cec1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8576410f6fd2d5158d256f87d7032adaca79d168e6be748d024d98acd64f4a22": {
+      "bytes": 18848387,
+      "lines": 16964,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "346fb75477d86a3d4909361c47a50ac378b2877f37e2359e0d1a9725b3e1c9dd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -2595,6 +2720,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "cee6d3edb1e47ef68445bf7d1c370c7db7342a9d4ad5b7af268c2731f41faa82": {
+      "bytes": 18819556,
+      "lines": 16924,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cf339382fc9e76755722bf1ccd26f24af6c48f44d4d7bd395d93a17b14328fea",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "cf867d86cdc772e6bc6bb3f56d03b9dc72eb5c28eeb9ceacf1255773eb8ffa3b": {
       "bytes": 14978664,
       "lines": 13844,
@@ -2694,6 +2828,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "e3510f5ce443481eb82b7cc0e18e4af2c61e0c53da7bba4cf112d54a9198023a": {
+      "bytes": 18567976,
+      "lines": 16694,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2b85b349309b74b7aee9acfcd96e10e8a7b54e1d347bda114d01b608365e617f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370": {
       "bytes": 11382267,
       "lines": 10764,
@@ -2784,12 +2927,30 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "f4bd0f2816b52e9ac7e9d6416b4bc18f2d6f82baadbdbafc9c1144f80aef0771": {
+      "bytes": 18965212,
+      "lines": 17086,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "726f662760f7a9b79e7e8c30559065f0c085c77b7da900ba5d4537a9088e9ec7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "f90e9481c01274ca7a2ed05a3f877e7bc07f19580ec70c6e16ce2a7612c12021": {
       "bytes": 2754587,
       "lines": 2226,
       "gzip_bytes": null,
       "url": null,
       "cutId": "d02d579f2c59eb0e314bae99bbd4404b5000352d6e324f687f5470f6ffc660f0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f9c5c59788fdacdb376fcf1d30e9fb51b7578de935061b6875e0070ccfa0cd8b": {
+      "bytes": 18720424,
+      "lines": 16837,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4084e056f009d91647b607ec9d7a80daaf4800c18baca3b4530db9e5b56d9e15",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -2844,15 +3005,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "13d50669f74eb1cb2db44b721b96d3b8463ec652f5a24ae371335c01410c0c95": {
-      "url": null,
-      "bytes": 18535489,
-      "lines": 16656,
-      "gzip_bytes": null,
-      "cutId": "f0de47d8570c3e3b427f587f4ee8b210db5405b574cce803feb0224ec23fa92c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
