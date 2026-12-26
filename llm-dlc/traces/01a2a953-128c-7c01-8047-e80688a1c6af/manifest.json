@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T23:48:42.110Z",
-  "duration_seconds": 105287,
+  "ended": "2026-12-26T15:44:51.626Z",
+  "duration_seconds": 162656,
   "stats": {
-    "turns": 24,
-    "api_calls": 1695,
-    "tool_calls": 3501,
-    "tool_errors": 62,
+    "turns": 26,
+    "api_calls": 1734,
+    "tool_calls": 3579,
+    "tool_errors": 64,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 3155333,
-      "output_tokens": 646992,
-      "cache_read_input_tokens": 484078301,
+      "input_tokens": 3461846,
+      "output_tokens": 659257,
+      "cache_read_input_tokens": 490386861,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1662,
-    "Bash": 1661,
-    "apply_patch": 173,
+    "exec": 1700,
+    "Bash": 1699,
+    "apply_patch": 175,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -72,6 +72,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-7-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-ea78203e17474a798b19df49d3ccd18b.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
@@ -147,24 +148,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-25T23:48:42.110Z",
-      "turns": 0,
-      "api_calls": 68,
+      "ended": "2026-12-26T15:44:51.626Z",
+      "turns": 2,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 128722,
-        "output_tokens": 15746,
-        "cache_read_input_tokens": 6076383,
+        "input_tokens": 435235,
+        "output_tokens": 28011,
+        "cache_read_input_tokens": 12384943,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 131468
+      "peak_context_tokens": 191742
     }
   ],
   "log": {
-    "sha256": "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6",
-    "bytes": 25335950,
-    "lines": 14102,
+    "sha256": "683b0f01c2ffa14f7bc5792ff5bd9119546fb5aaaeea4aa52925088e47f8f419",
+    "bytes": 25999090,
+    "lines": 14400,
     "gzip_bytes": null,
-    "cutId": "cd075c16c6d5f6e9490c22194e6b646877e81f2cead599ee74aa024faabc97ab",
+    "cutId": "ab7ffd2eca0562f1164d0887a93895ecbce4d20fdc40e6a78488699e7a34f8d0",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -617,6 +618,14 @@
       "summary": "Name the fault records in the tests that guard them",
       "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6"
+    },
+    {
+      "change_id": "oyqmmtvxpympmovqvknvrszqmxtlyvtx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check settlement and usage after interrupted offline work",
+      "body": "Make the existing Pi reply-order test discriminate an earlier refusal from cancellation. Check the saved checkpoint, token totals and continuation after each interruption. Reuse the two client tests for withdrawal before send and document their separate controls.\n\nBoth Pi tests failed against 5ab311b00c27 and passed against b430e7439c8a. Suppressing withdrawal for one client stopped only its test. The quick run passed 65 tests and 212 replays, with four matched guards. The two managed worker tests were outside this selection.",
+      "log_sha256": "683b0f01c2ffa14f7bc5792ff5bd9119546fb5aaaeea4aa52925088e47f8f419"
     }
   ],
   "logs": {
@@ -1067,6 +1076,15 @@
       "lines": 14102,
       "gzip_bytes": null,
       "cutId": "cd075c16c6d5f6e9490c22194e6b646877e81f2cead599ee74aa024faabc97ab",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "683b0f01c2ffa14f7bc5792ff5bd9119546fb5aaaeea4aa52925088e47f8f419": {
+      "url": null,
+      "bytes": 25999090,
+      "lines": 14400,
+      "gzip_bytes": null,
+      "cutId": "ab7ffd2eca0562f1164d0887a93895ecbce4d20fdc40e6a78488699e7a34f8d0",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

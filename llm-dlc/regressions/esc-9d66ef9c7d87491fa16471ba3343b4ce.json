@@ -26,16 +26,22 @@
       "strategy": "unit",
       "demonstration": {
         "kind": "historical",
-        "evidence": "llm-dlc/loops/oco-5-results.md#checks-added-during-review"
+        "evidence": "llm-dlc/loops/oco-7-results.md#stop-after-a-saved-refusal"
       },
-      "claim": "An already refused compaction stays failed when the stop arrives.",
-      "control": "A stop before a summary with no refusal still records cancellation."
+      "reason": "Only a stop between saving the failure and closing the binding exercises the conflicting second write.",
+      "claim": "A saved refusal stays failed with one terminal checkpoint, no gap and no added usage.",
+      "control": "The next prompt on the reopened session settles and only its own usage is added."
     },
     {
       "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_compact_response_can_follow_abort_or_precede_it",
       "strategy": "unit",
-      "claim": "Cancellation can arrive on either side of the compact response.",
-      "control": "A saved summary stays settled."
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-7-results.md#stop-while-compacting"
+      },
+      "reason": "The order of the two RPC replies alone cannot show whether Pi had refused compaction.",
+      "claim": "A refusal event before the abort acknowledgement stays failed even if the compact response arrives later.",
+      "control": "Without a refusal, cancellation survives either reply order. A saved summary settles and counts once."
     }
   ],
   "next": "Keep the stop between the two writes covered when changing Pi settlement.",

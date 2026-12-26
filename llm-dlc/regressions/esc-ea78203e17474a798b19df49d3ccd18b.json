@@ -47,14 +47,24 @@
     {
       "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_takes_back_an_intent_that_was_never_sent",
       "strategy": "unit",
-      "claim": "A stop inside the worker intent write restores the exact previous bytes.",
-      "control": "The next prompt on that same session settles."
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-7-results.md#stop-before-send"
+      },
+      "reason": "The OpenCode transport prepares a message ID before sending. Recovery must restore the earlier file, including the previous attempt.",
+      "claim": "Withdrawing an unsent OpenCode request restores the exact binding and leaves the transcript and usage unchanged.",
+      "control": "The next OpenCode prompt settles on the reopened session and its two model calls count once."
     },
     {
       "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_takes_back_an_intent_that_was_never_sent",
       "strategy": "unit",
-      "claim": "A stop inside the worker intent write restores the exact previous bytes.",
-      "control": "The next prompt on that same session settles."
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-7-results.md#stop-before-send"
+      },
+      "reason": "The Pi transport must recover the earlier file before another RPC can extend the same session.",
+      "claim": "Withdrawing an unsent Pi request restores the exact binding and leaves the transcript and usage unchanged.",
+      "control": "The next Pi prompt settles on the reopened session and its two model calls count once."
     }
   ],
   "next": "Keep the unsent request and the unresolved delivery as separate cases when changing the handshake.",

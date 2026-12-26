@@ -1,0 +1,51 @@
+# Interrupted offline work and recovery (oco-7)
+
+The [transcript tests](../tools/test_offline_transcript.py) use invented
+messages and temporary files. The comparisons below ran under
+[`experiment.py`](../../lib/tools/experiment.py) with no client process.
+Historical comparisons used the same test against each revision's Python
+sources. Reconstructions changed one behavior in memory.
+
+Each ordinary prompt in this fixture has two model calls, with 19 and 38
+tokens. A saved summary accounts for 57 tokens in a single call. The tests
+check the outcome and the counters separately.
+
+## Stop before send
+
+The two [withdrawal checks](../regressions/esc-ea78203e17474a798b19df49d3ccd18b.json)
+interrupt the write after the intent reaches disk and before delivery.
+`5ab311b00c27` lacked both the send flag and the withdrawal method. To
+test the effect of losing the earlier binding, each reconstruction on
+`a9502fa5cfe7` suppressed withdrawal for just one transport.
+
+| Method in `Conversation` | OpenCode withdrawal suppressed | Pi withdrawal suppressed | Unchanged |
+|---|---|---|---|
+| `test_opencode_takes_back_an_intent_that_was_never_sent` | Binding still pending | Passed | Passed |
+| `test_pi_takes_back_an_intent_that_was_never_sent` | Passed | Binding still pending | Passed |
+
+Both tests require byte-for-byte restoration and an unchanged transcript
+report. Reopening the session and sending the next prompt adds exactly
+two checkpoints and takes the total from 57 to 114 tokens. A first launch
+has no prior binding. The [managed test](../tools/test_managed_worker.py)
+separately checks the call to withdraw and the point after which delivery
+is uncertain.
+
+## Stop while compacting
+
+The original `test_pi_compact_response_can_follow_abort_or_precede_it`
+passed with the faulty `Pi.cancel`. Changing reply order never supplied
+the missing fact, Pi's own refusal. The extended table puts a refusal
+event before the abort acknowledgement and the compact response after it.
+On `5ab311b00c27` the phase was `cancelled` instead of `failed`.
+On `b430e7439c8a` the refusal stayed failed. Without a refusal, both
+reply orders produced a cancellation. Only a saved summary added usage.
+The prompt after it brought the total to 171 tokens.
+
+## Stop after a saved refusal
+
+In `test_a_stop_does_not_rename_a_compaction_that_pi_had_refused` the
+worker already saved the [failure](../regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json)
+when the stop arrived. On `5ab311b00c27` a second outcome opened a gap.
+On `b430e7439c8a` the binding was ready, there was one failed checkpoint
+and the earlier prefix and totals were intact. A new prompt then took
+the total from 57 to 114 tokens.
