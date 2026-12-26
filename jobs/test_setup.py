@@ -867,6 +867,10 @@ class WhatThePinJobFinds(Fixture):
     def test_a_first_pin_that_completes_a_shallow_mirror_gives_a_readable_lock(self):
         """VF-150, with real Git and the whole way to the lock. A second pin would find a complete mirror and say `held`,
         so only the first one shows whether the lock takes what the pin job wrote."""
+        try:
+            import jsonschema  # noqa: F401
+        except ImportError:
+            self.skipTest("VF-150 unverified without jsonschema")
         shallow = self.dir / "shallow.git"
         self.git("clone", "--quiet", "--bare", "--depth=1", self.upstream.as_uri(), str(shallow))
         self.assertTrue(setup.is_shallow(shallow))
@@ -879,11 +883,17 @@ class WhatThePinJobFinds(Fixture):
         asked["sources"][0]["url"] = self.upstream.as_uri()
         pinned = self.pin(asked)
         self.assertEqual((pinned["state"], pinned["problems"], setup.is_shallow(shallow)), ("pinned", [], False))
-        self.assertEqual(self.entry(pinned, "source:made-up")["how"], "unshallowed")
+        mirror = self.entry(pinned, "source:made-up")
+        self.assertEqual(mirror["how"], "unshallowed")
         with unittest.mock.patch.object(setup, "batch_rows", return_value={"pin": {"id": "the-pin-job"}}), \
                 unittest.mock.patch.object(setup, "output_of", return_value=(json.dumps(pinned).encode(), "passed")):
             composed = setup.compose_lock(asked, "request.json", {"jobs": []})
         self.assertEqual((composed["state"], setup.lock_problems(composed)), ("pinned", []))
+        # The lock holds the entry as the pin job wrote it, and its reader looks at that word.
+        self.assertIn(mirror, composed["entries"])
+        place = composed["entries"].index(mirror)
+        composed["entries"][place]["how"] = "other"
+        self.assertEqual([p.split(":")[0] for p in setup.lock_problems(composed)], [f"entries/{place}/how"])
 
     @cost("tool")
     def test_a_gradle_rebuild_without_its_version_names_gradle_properties(self):

@@ -13,7 +13,8 @@ under `lib/tools/experiment.py`. A comparison runs today's test against the code
 One of the three guards had no demonstration, and the quick run left it out.
 
 `jobs/test_setup.py::WhatThePinJobFinds.test_a_first_pin_that_completes_a_shallow_mirror_gives_a_readable_lock` replaces it.
-It uses real Git and goes on to the composed lock. Its other half, about a Gradle rebuild, is now a test of its own.
+It uses real Git and goes on to the composed lock, which must hold the pin's own entry and refuse any other word in it.
+The other half, about a Gradle rebuild, is now a test of its own.
 
 | Code | First pin of a shallow mirror |
 |---|---|

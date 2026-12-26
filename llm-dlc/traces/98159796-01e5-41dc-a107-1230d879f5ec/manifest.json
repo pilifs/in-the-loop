@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-26T16:08:25.807Z",
-  "duration_seconds": 415722,
+  "ended": "2026-12-26T16:10:10.877Z",
+  "duration_seconds": 415827,
   "stats": {
     "turns": 127,
-    "api_calls": 3557,
-    "tool_calls": 5588,
+    "api_calls": 3564,
+    "tool_calls": 5595,
     "tool_errors": 74,
     "compactions": 49,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7342,
-      "output_tokens": 7920916,
-      "cache_read_input_tokens": 1197082450,
-      "cache_creation_input_tokens": 24459857
+      "input_tokens": 7358,
+      "output_tokens": 7927359,
+      "cache_read_input_tokens": 1198755265,
+      "cache_creation_input_tokens": 24473240
     }
   },
   "tools": {
-    "Bash": 5415,
+    "Bash": 5422,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -780,24 +780,24 @@
     {
       "index": 49,
       "started": "2026-12-26T16:00:01.667Z",
-      "ended": "2026-12-26T16:08:25.807Z",
+      "ended": "2026-12-26T16:10:10.877Z",
       "turns": 0,
-      "api_calls": 32,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 31418,
-        "cache_read_input_tokens": 5728802,
-        "cache_creation_input_tokens": 211521
+        "input_tokens": 80,
+        "output_tokens": 37861,
+        "cache_read_input_tokens": 7401617,
+        "cache_creation_input_tokens": 224904
       },
-      "peak_context_tokens": 233072
+      "peak_context_tokens": 246455
     }
   ],
   "log": {
-    "sha256": "4e1ebcaaf261e251ffdeffb04b3ccffa4089f9b7f6c7d6f19ffae019a7dd7260",
-    "bytes": 51626705,
-    "lines": 43116,
+    "sha256": "8b52bd2fb3da8579e4418773a27f81ea6bd848b137f0a1e2285b0d88214253b4",
+    "bytes": 51679520,
+    "lines": 43174,
     "gzip_bytes": null,
-    "cutId": "f01eaa9b2fb8538078835d674e397b3c2770099b0eab1177f54f56ab23420591",
+    "cutId": "bfc2f13349a420aea6f6b47f3667e673edf12a1524ee4a113084833d25509c90",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3124,6 +3124,14 @@
       "summary": "Check whose test reports count when two steps look in one place",
       "body": "A job step can promise to run tests, and its reports show whether it did. The review of 28 November saw a step pass on the reports of the step before it. The tests since then give the reader a time of their own, so none showed which time the runner itself takes. A quick test now sends two steps through the runner's own loop, on a clock that it sets. It fails on the code before the fix fcc0f945fc11.\n\nThe test also settles the tie: the runner reads the clock after one step has ended and before the next one starts, so a report with exactly that time belongs to the next step.\n\nThis showed a defect that is still there. Unless a promise names its tests, a report less than two seconds old counts for the next step too, although the guide says otherwise. It is recorded as esc-4a42201c1312459b89f34985792f679c and not repaired here. No result in the repository is affected.\n\nVerified by the quick run and by eight faults planted one at a time in a copy. The new test noticed all eight, and the quick tests from before noticed two. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4e1ebcaaf261e251ffdeffb04b3ccffa4089f9b7f6c7d6f19ffae019a7dd7260"
+    },
+    {
+      "change_id": "uwxzqotpkttuzssrvwntvnprwxmpkknt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the composed lock to the mirror entry that the pin job wrote",
+      "body": "The guard for the first pin of a shallow mirror (VF-150) asked only whether the composed lock was readable. A lock without that entry is readable too, so a composer that dropped or rewrote it would have passed. The test now expects the pin job's own entry in the lock, and another word in it has to be refused. Without jsonschema it is skipped, because the reader then checks no words at all.\n\nThe reviewer found this. The test still fails at aca4df77ca7b and passes at da185afa0a32. A composer that drops the entry, one that rewrites it and a reader without the schema are each noticed in a copy. No slower test ran, and no product code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8b52bd2fb3da8579e4418773a27f81ea6bd848b137f0a1e2285b0d88214253b4"
     }
   ],
   "logs": {
@@ -4906,6 +4914,15 @@
       "lines": 43116,
       "gzip_bytes": null,
       "cutId": "f01eaa9b2fb8538078835d674e397b3c2770099b0eab1177f54f56ab23420591",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "8b52bd2fb3da8579e4418773a27f81ea6bd848b137f0a1e2285b0d88214253b4": {
+      "url": null,
+      "bytes": 51679520,
+      "lines": 43174,
+      "gzip_bytes": null,
+      "cutId": "bfc2f13349a420aea6f6b47f3667e673edf12a1524ee4a113084833d25509c90",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
