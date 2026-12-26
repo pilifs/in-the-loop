@@ -131,9 +131,9 @@ class Access(SocketFixture, unittest.TestCase):
                                         version=version, checked=1000, expires=61000)
                 pairs.publish(db, self.cfg, access, database.instance(db), pairs_wire.encode(doc))
 
-        def check(expect, code=3):
+        def check(expect, code=3, *more):
             said = []
-            self.assertEqual(run.run(["store", "compare", "--pairs", "--json"], out=said.append), code)
+            self.assertEqual(run.run(["store", "compare", "--pairs", *more, "--json"], out=said.append), code)
             self.assertEqual(json.loads(said[0]), expect)
 
         update = pair_updates.board(pair_updates.prepare(PAIR), desk.LINE_OUTSIDE, 1000)
@@ -150,6 +150,8 @@ class Access(SocketFixture, unittest.TestCase):
             return update
 
         with patch("factory.services.pair_updates.read", return_value=update) as terminal:
+            for other in ("--local", "--briefing"):
+                check({"state": "bad-query"}, 2, other)
             check({"state": "withheld"})
             self.allow()
             check({"state": "unavailable"})
@@ -189,7 +191,17 @@ class Access(SocketFixture, unittest.TestCase):
             self.assertEqual(check(board, dict(updates, updates=[dict(row, **edits)]))["different"], 1)
         changed = check(board, dict(updates, updates=[dict(row, round="another")]))
         self.assertEqual((changed["state"], changed["missing"], changed["extra"]), ("different", 1, 1))
-        self.assertEqual(check(board, dict(updates, updates=None)), {"state": "incomplete"})
+        shown, = [r for r in board["rounds"] if r["label"] == pairs_board.Labels(INFO["scope"], INFO["epoch"]).label("round", r["id"])
+                  and len(r["seats"]) == 2]
+        old = dict(shown, id="0"*32, closed=True)
+        for rows, rounds, found in (([row, dict(row, round="another")], [], ("different", 1, 1, 0, 0)), ([], [], ("different", 0, 0, 1, 0)),
+                                    ([row], [old], ("agrees", 1, 0, 0, 0)), ([row], [dict(old, closed=False)], ("different", 1, 0, 1, 0))):
+            result = check(dict(board, rounds=board["rounds"]+rounds), dict(updates, updates=rows))
+            self.assertEqual(tuple(result[k] for k in ("state", "matched", "missing", "extra", "different")), found)
+        renamed = dict(board, rounds=[dict(r, label="mat-1") if r is shown else r for r in board["rounds"]])
+        self.assertEqual(check(renamed, updates)["different"], 1)
+        for unsure in (dict(updates=None), dict(problems=["writer-moved"]), dict(updates=[dict(row, uncertain=["INK"])])):
+            self.assertEqual(check(board, dict(updates, **unsure)), {"state": "incomplete"})
         warned = check(board, dict(updates, updates=[dict(row, kind="check", review="unmatched")]))
         self.assertEqual((warned["state"], warned["different"], warned["checks"]), ("different", 1, 1))
         self.assertEqual(check(board, dict(updates, updates=[row, row])), {"state": "incomplete"})

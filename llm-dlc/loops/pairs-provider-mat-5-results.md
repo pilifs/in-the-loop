@@ -53,6 +53,23 @@ not change inside this sample. Successful publication intervals during continuou
 still need an operator-authorized measurement. The reader's ten-second budget also includes
 child startup and grant checks, which the source measurements exclude.
 
+## Four busy minutes with an invented journal
+
+This trial covers what the ungranted reading of real data could not, successful publications while the
+journal moves. A disposable installation held 7,024 invented events in 12 rounds and its own fixture
+grant. A writer added 113 events at the pace of the busiest four minutes of the real journal, taken over
+as gaps in milliseconds only. The real follower published and the real listener answered every 0.25 s.
+
+| | Result |
+|---|---|
+| First board, with child start and grant checks | 0.92 s after the start of the follower |
+| Boards in 240 s | 17 in one epoch, each 15.0 s after the last |
+| Answers from the socket | 916, all HTTP 200 and complete |
+
+The same trial with two attempts instead of five had the same result. At the calculated rates a gap in 17
+readings is unlikely either way, so this shows the rhythm and not the gain from more attempts. The line did
+not move in it.
+
 ## Compare after permission
 
 The [operator check](../../factory/operational/pairs.md#check-refuse-and-recover) compares
@@ -63,4 +80,6 @@ The comparison preserves the warning and exits 3.
 
 The [invented cases](../../factory/operational/test_pairs_read.py) include a successor with a
 previous worker's handoff, an equal-size substitution of one round for another, changing source
-positions, a new publication, expiry and revocation. A refusal reveals no counts.
+positions, a new publication, expiry and revocation. A refusal reveals no counts. In review, 23 of 30
+faults planted one at a time were noticed. A single missing round, a single extra one, a closed round, a
+changed label, an unclear owner, a reported problem and a contradictory option were added as cases. Now all 30 are.
