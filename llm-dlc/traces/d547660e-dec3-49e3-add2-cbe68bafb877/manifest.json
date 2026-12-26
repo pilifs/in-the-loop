@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-26T00:11:06Z",
-  "duration_seconds": 16805,
+  "ended": "2026-12-26T00:12:22Z",
+  "duration_seconds": 16881,
   "stats": {
     "turns": 7,
-    "api_calls": 388,
-    "tool_calls": 716,
+    "api_calls": 393,
+    "tool_calls": 735,
     "tool_errors": 22,
     "compactions": 4,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 2607454,
-      "output_tokens": 511994,
-      "cache_read_input_tokens": 112326425,
+      "input_tokens": 2645946,
+      "output_tokens": 520761,
+      "cache_read_input_tokens": 112775686,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 348,
-    "Read": 259,
+    "Bash": 357,
+    "Read": 269,
     "manage_task": 71,
     "Write": 21,
     "update_steps": 11,
@@ -119,24 +119,24 @@
     {
       "index": 4,
       "started": "2026-12-26T00:08:27Z",
-      "ended": "2026-12-26T00:11:06Z",
+      "ended": "2026-12-26T00:12:22Z",
       "turns": 0,
-      "api_calls": 10,
+      "api_calls": 15,
       "usage": {
-        "input_tokens": 76112,
-        "output_tokens": 9774,
-        "cache_read_input_tokens": 389982,
+        "input_tokens": 114604,
+        "output_tokens": 18541,
+        "cache_read_input_tokens": 839243,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 73942
+      "peak_context_tokens": 112424
     }
   ],
   "log": {
-    "sha256": "0893ee04b4d7cc304bc7ecbe69437b6f2d1b28d92a6212d009da76f9567c3b07",
-    "bytes": 6001732,
-    "lines": 1181,
+    "sha256": "4ba48849e31f616207182785ca6d74f693cf76d48bcafa55fea6e8852b5cfbd3",
+    "bytes": 6112743,
+    "lines": 1205,
     "gzip_bytes": null,
-    "cutId": "af7e7a4f15ce0699c80095e88c05e585f055d611bbdd552f5bb19c61e71d7b70",
+    "cutId": "d5fe076fe4d5c651cddd17b4d6a12740a7e47e5924fef05f44d8d44267c7438d",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -189,6 +189,14 @@
       "summary": "Return proof-01-arithmetic to the brief queue",
       "body": "`brief_queue.py release proof-01-arithmetic` puts it back where it was. In it, a provider's filter stopped proof-01-arithmetic-review in round 2 of 3. A person, at their terminal ended the review there, so rounds 2 to 3 never finished. The reason given: My exception of 25 December 2026: the review ends after round 1 of 3",
       "log_sha256": "0893ee04b4d7cc304bc7ecbe69437b6f2d1b28d92a6212d009da76f9567c3b07"
+    },
+    {
+      "change_id": "qlwlxstyupynnzqqnkuwoktvlpsvqksm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "4ba48849e31f616207182785ca6d74f693cf76d48bcafa55fea6e8852b5cfbd3"
     }
   ],
   "logs": {
@@ -243,6 +251,15 @@
       "lines": 1181,
       "gzip_bytes": null,
       "cutId": "af7e7a4f15ce0699c80095e88c05e585f055d611bbdd552f5bb19c61e71d7b70",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "4ba48849e31f616207182785ca6d74f693cf76d48bcafa55fea6e8852b5cfbd3": {
+      "url": null,
+      "bytes": 6112743,
+      "lines": 1205,
+      "gzip_bytes": null,
+      "cutId": "d5fe076fe4d5c651cddd17b4d6a12740a7e47e5924fef05f44d8d44267c7438d",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }
