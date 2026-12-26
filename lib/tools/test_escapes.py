@@ -44,6 +44,22 @@ class Escapes(unittest.TestCase):
         self.assertEqual(shown.data["guardHealth"], "no linked guards")
         self.assertIn("No guard recorded", " ".join(shown.lines))
         self.assertIn(first["next"], " ".join(shown.lines))
+        query = tests.escapes(needs_work=True).data
+        self.assertEqual(query["needsWork"], [first["id"]])
+        self.assertEqual(query["followUp"][0]["needs"], ["classification"])
+        self.assertEqual(query["followUp"][0]["landedAtDetection"], "unknown")
+        capture(self.root, **first, classification="escape")
+        self.assertEqual(tests.escapes(needs_work=True).data["followUp"][0]["needs"], ["guard or owned gap", "fix"])
+        waiting = dict(first, classification="escape", gap="No safe sample", owner="reader", settledBy="Read the first entry")
+        capture(self.root, **waiting)
+        item, = tests.escapes(needs_work=True).data["followUp"]
+        self.assertTrue(item["ownedGap"])
+        self.assertEqual(item["needs"], ["owned gap", "fix", "confirmation"])
+        capture(self.root, **dict(waiting, owner="unknown"))
+        self.assertFalse(tests.escapes(needs_work=True).data["followUp"][0]["ownedGap"])
+        capture(self.root, **first, classification="disputed")
+        self.assertEqual(tests.escapes(needs_work=True).data["followUp"][0]["needs"], ["classification"])
+        capture(self.root, **first)
         for kind in ("suspected flake", "pre-existing", "new requirement"):
             capture(self.root, classification=kind)
         overview = tests.escapes(patterns=True).data
@@ -66,6 +82,8 @@ class Escapes(unittest.TestCase):
         self.assertEqual(tests.escapes(first["id"]).data["records"], [updated])
         data = tests.escapes(patterns=True).data
         self.assertEqual((data["counts"], data["sightings"]), ({"escape": 2}, 1))
+        with mock.patch.object(escapes, "_commits", return_value=set()):
+            self.assertCountEqual(tests.escapes(needs_work=True).data["needsWork"], [updated["id"], repeat["id"]])
         family, = data["families"]
         self.assertCountEqual(family["ids"], [first["id"], repeat["id"]])
         self.assertEqual(family["sightings"], 1)
@@ -75,6 +93,51 @@ class Escapes(unittest.TestCase):
             group = data["patterns"][key][facts[key]]
             self.assertCountEqual(group["ids"], [first["id"], repeat["id"]])
             self.assertEqual((group["defects"], group["sightings"]), (2, 1))
+
+    def test_each_guard_and_each_landing_fact_needs_its_own_current_evidence(self):
+        case = self.root / "test_read.py"
+        names = ["Read.test_first", "Read.test_again"]
+        folder = self.root / "lib/tests"
+        folder.mkdir(parents=True)
+        (folder / "costs.json").write_text(json.dumps({"python": [
+            dict(file=case.name, name=n, tier="unit") for n in names]}))
+        proof = dict(kind="historical", evidence="check.md#control")
+        page = self.root / "check.md"
+        page.write_text("# Control\n")
+        guards = [dict(selector=case.name + "::" + name, claim="Check input", control="Valid input passes") for name in names]
+        guards[0]["demonstration"] = proof
+        record = capture(self.root, id=escapes.PIN, vf="VF-150", classification="escape", guards=guards,
+                         submitted="a"*40, firstFailure="b"*40, fix="c"*40, integrated="d"*40,
+                         landingEvidence=proof["evidence"], settledBy="First use", confirmedBy="absent.md")
+        marker = "    # guards: " + record["id"] + "\n"
+        text = "class Read(unittest.TestCase):\n" + "".join(
+            marker + "    def " + name.split(".")[1] + "(self): pass\n" for name in names)
+        case.write_text(text)
+
+        def read(**fields):
+            capture(self.root, **{**record, **fields})
+            with mock.patch.object(replay, "ask", side_effect=AssertionError("follow-up must never replay")):
+                return tests.escapes("VF-150", needs_work=True).data["followUp"][0]
+
+        with mock.patch.object(escapes, "_commits", return_value={ch*40 for ch in "abcd"}):
+            item = read()
+            self.assertEqual(item["needs"], ["proof", "confirmation"])
+            self.assertEqual(item["unproved"], [guards[1]["selector"]])
+            self.assertEqual(item["landedAtDetection"], "unknown")
+            self.assertEqual(read(landedAtDetection="no")["landedAtDetection"], "no")
+            self.assertEqual(read(landedAtDetection="yes")["landedAtDetection"], "yes")
+            self.assertEqual(read(landedAtDetection="yes", integrated="e"*40)["landedAtDetection"], "unknown")
+            self.assertEqual(read(fix="stale")["fix"], "unknown")
+            guards[1]["demonstration"] = proof
+            self.assertEqual(read(confirmedBy=proof["evidence"])["needs"], [])
+            case.write_text(text.replace(marker, "", 1))
+            self.assertEqual(read()["unlinked"], [guards[0]["selector"]])
+            self.assertEqual(read()["unproved"], [guards[0]["selector"]])
+            case.write_text(text)
+            page.write_text("# Gone\n")
+            stale = read(landedAtDetection="yes", confirmedBy=proof["evidence"])
+            self.assertEqual(stale["needs"], ["proof", "confirmation"])
+            self.assertEqual(stale["landedAtDetection"], "unknown")
 
     def test_a_directory_covers_children_but_not_neighboring_names_or_other_selectors(self):
         row = capture(self.root, paths=["jobs"], component="pins", symbols=["jobs/setup.py::_obtain"])
@@ -106,7 +169,7 @@ class Escapes(unittest.TestCase):
     def test_handoff_uses_the_existing_diff_and_keeps_the_check_verdict(self):
         record = capture(self.root, owner="reader", next="Ask about the first real delivery")
         file = f"{escapes.FOLDER}/{record['id']}.json"
-        result = tests.Said(0, 'ITL test evidence {"run":"r1","suites":[]}\ndefault tier: 1 passed', Path("log"))
+        result = tests.Said(0, '- Escapes none\nITL test evidence {"run":"r1","suites":[]}\ndefault tier: 1 passed', Path("log"))
         with (mock.patch("test_costs.changed_paths", return_value=[file]) as changed,
               mock.patch.object(changes, "tool", return_value=result)):
             check = changes.check(from_="base")
@@ -114,11 +177,25 @@ class Escapes(unittest.TestCase):
             self.assertEqual(check.code, 0)
             self.assertEqual(check.data["tests"]["run"], "r1")
             self.assertEqual(check.data["tests"]["related"], [record["id"]])
+            self.assertEqual(check.data["tests"]["changedIds"], [record["id"]])
+            self.assertIn("Changed escape records  " + record["id"], check.lines)
+            self.assertNotIn("guardSelection", check.data["tests"])
             self.assertIn(record["next"], "\n".join(check.lines))
             self.assertIn("guard health no linked guards", "\n".join(check.lines))
+            selector = "jobs/test_read.py::Reader.test_first"
+            capture(self.root, **record, guards=[dict(selector=selector)])
+            item = dict(escape=record["id"], selector=selector, status="matched")
+            for values, expected in (([item], "matched"), ([item, item], "ambiguous"),
+                                     ([dict(item, escape="different")], "unavailable"),
+                                     ([dict(item, status="time filter")], "time filter"),
+                                     ([dict(item, status="planned")], "unavailable")):
+                lines, data = tests.handoff([file], None, 'ITL test evidence ' + json.dumps(dict(run="r1", guardSelection=values)))
+                self.assertEqual(data["guardSelection"], [dict(item, status=expected)])
+                self.assertEqual(any(line.startswith("Guard " + expected) for line in lines), expected != "matched")
             (self.root / file).write_text("{")
             check = changes.check()
             self.assertEqual(check.code, 0)
+            self.assertEqual(check.data["tests"]["changedIds"], [record["id"]])
             self.assertIn("lessons unavailable", "\n".join(check.lines))
             with mock.patch.object(changes, "tool", return_value=tests.Said(1, "failed", Path("log"))):
                 self.assertEqual(changes.check().code, 1)

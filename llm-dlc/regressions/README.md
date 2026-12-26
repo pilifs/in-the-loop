@@ -7,6 +7,29 @@ for a series. `--patterns` groups independent escapes and counts additional sigh
 Use `--full` or `--json` for evidence and open work. Link health and past demonstrations are shown separately.
 The [VF-150 example](esc-9248288247824aef8feceefd20471776.json) also has a named check, `python3 factory test escapes VF-150`.
 
+## Reconcile at handoff
+
+Run `python3 factory test escapes --needs-work --changed --from BASE --full`. Omit
+`--changed --from BASE` for the whole collection. The view is read-only, including for VF-150.
+The JSON `needsWork` list names outstanding IDs. `followUp` explains each decision, including
+settled records. Check `changedIds` even when the review note says `- Escapes none`.
+Keep an earlier review comment in the review notes. Count only a confirmed escape after handoff.
+
+- A minimal report awaits classification. Leave a dispute as `disputed` or `unknown`. For an
+  escape, link a guard or record the `gap`, `owner`, `next` and `settledBy` together. Name one
+  owner of the first shared failure. Append later sightings to that ID.
+- Record the `fix` once committed. For each guard supply its own claim, control and
+  [demonstration](#link-a-guard). An overall comparison cannot establish that every test
+  detects the fault. Keep operational confirmation separate. Add `confirmedBy` with a public
+  Markdown reference once the stated condition has been observed.
+- `stage` says where the fault was found. Optional `submitted`, `firstFailure` and `integrated`
+  give the submitted commit, the first observed faulty commit and a known integrated revision
+  containing the fault. Use full Git IDs. Keep the original `head` and the first failure intact.
+  Record `landedAtDetection` as `yes` or `no` only with a `landingEvidence` page and known
+  `firstFailure`. A yes also needs `integrated`. A later fix or merge cannot supply this answer.
+  Missing objects and unresolved references leave the fact unknown. Use repository-relative
+  Markdown paths and current heading fragments for evidence.
+
 ## Choose a strategy
 
 For new or substantially changed factory behavior, check `python3 factory test strategy PATH --full`.

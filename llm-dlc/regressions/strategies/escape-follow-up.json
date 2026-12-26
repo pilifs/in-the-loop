@@ -1,0 +1,38 @@
+{
+  "id": "escape-follow-up",
+  "behavior": "What still needs attention after the first report?",
+  "paths": ["factory/briefs/regression_record.py", "lib/tools/escapes.py", "lib/tools/guard_links.py", "factory/commands/tests.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "A linked second guard and a later correction leave distinct questions open.",
+      "tests": ["replay:escape-review:made-up/partial"],
+      "rule": "factory/briefs/regression_record.py::follow_up",
+      "origin": "synthetic",
+      "expected": "Only the first guard has evidence. The second still needs a proof. Operational confirmation is separate and the fix gives no landing date."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep a six-field report, a disputed classification and an owned gap visible.",
+      "tests": [
+        "lib/tools/test_escapes.py::Escapes.test_a_minimal_capture_is_visible_before_attribution_or_a_guard",
+        "lib/tools/test_escapes.py::Escapes.test_handoff_uses_the_existing_diff_and_keeps_the_check_verdict"
+      ],
+      "exceptions": {
+        "lib/tools/test_escapes.py::Escapes.test_handoff_uses_the_existing_diff_and_keeps_the_check_verdict": {
+          "claim": "Report changed IDs despite a no-escape note and require the exact run selector for a match."
+        }
+      },
+      "reason": "Vary missing fields, malformed reports and contradictory selections independently of the saved partial proof.",
+      "alternative": "replay:escape-review:made-up/partial"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Losing a marker or a heading invalidates the corresponding proof.",
+      "tests": ["lib/tools/test_escapes.py::Escapes.test_each_guard_and_each_landing_fact_needs_its_own_current_evidence"],
+      "reason": "Supplying resolved facts assumes the reader found the exact source and evidence page.",
+      "alternative": "replay:escape-review:made-up/partial",
+      "shrink": "Keep only the temporary sources, inventory and evidence page. Replay the follow-up decision separately."
+    }
+  ]
+}
