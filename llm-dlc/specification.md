@@ -749,6 +749,14 @@ one version of a file at one path, or the message of one commit. Everything else
 any later version of a listed file, also when a tool writes it. If the list is missing or differs, nothing passes.
 Remove the entry once these places are on develop.
 
+Each check reads the decision anew. Once the user clears the hold, new text of it may land, be pushed and stand in
+generated pages. Pages that had left it out get it back with the next rendering. Waiting and kept holds refuse, so
+keeping it again stops at once what hasn't left yet. Every hold counts for itself, also for text that two of them share.
+The replaced commits stay refused as parents, and nothing passes while the holds or the private inventory can't be read.
+The next collect brings the result back if its staged copy is still there. Once that copy was released, as after a landing
+before the case was kept, only the replaced history has the files. Then the operator restores them from there onto the
+current line as a new commit.
+
 A backup from before the swap restores the original history without the new barrier.
 Keep that writer paused, stop the consumers and repeat the isolation before resuming.
 Check the exact line, journal and recovery point before any restore. Do not replace a writer

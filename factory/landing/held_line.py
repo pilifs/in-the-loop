@@ -41,7 +41,12 @@ def inventory(root, number, path):
 
 
 def inventories(authority, mode):
-    held = {r["id"]: r for r in held_results.holds(authority.root)}
+    """What is still refused of the replaced collections, by the decision of this moment. Clearing a hold ends it, for this hold alone.
+    A list that can't be read is an error even then."""
+    try:
+        held = {r["id"]: r for r in held_results.holds(authority.root)}
+    except held_results.Problem as exc:
+        raise WriterError(str(exc)) from exc    # an ordinary refusal for all who ask
     for oid in mode.get("replacements", []):
         record = authority.read(oid)[0]
         number = record["hold"]
@@ -51,7 +56,8 @@ def inventories(authority, mode):
             items = json.loads((authority.directory / "private-line" / digest).read_bytes())
             require(key(items) == digest and number in held and items[0] == held[number]["case"],
                     "cannot verify the retained inventory")
-            yield held[number], items
+            if held[number]["state"] != held_results.CLEARED:
+                yield held[number], items
         except (KeyError, OSError, ValueError, RuntimeError, TypeError) as exc:
             raise WriterError("cannot verify retained collection " + number) from exc
 

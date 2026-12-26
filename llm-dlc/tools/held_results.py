@@ -10,7 +10,7 @@ ends up in that agent's log.
     python3 llm-dlc/tools/held_results.py show H1 --impact      also show affected paths and records locally
     python3 llm-dlc/tools/held_results.py history H1            private record of earlier settings
     python3 llm-dlc/tools/held_results.py restore H1 CHANGE     preview the settings immediately before CHANGE
-    python3 llm-dlc/tools/held_results.py clear H1 --why TEXT   it is no security problem: everything goes on
+    python3 llm-dlc/tools/held_results.py clear H1 --why TEXT   it is no security problem: everything of H1 goes on
     python3 llm-dlc/tools/held_results.py keep H1 --why TEXT    it stays on this machine, and so do its sessions' logs
 
 These are a person's, in their private terminal. An agent stops a case with `python3 factory result hold CASE --why TEXT`.
@@ -572,8 +572,9 @@ def _find(root, ident) -> dict:
 
 
 def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
-    """A person's word on a held case. It can be changed: `keep` after `clear` stops what has not left yet. MAY_GO names the
-    files or folders of a kept case that may leave all the same."""
+    """A person's word on a held case. `clear` lets all of it go on, also what the line had before its collection was replaced
+    (factory/landing/held_line.py). It can be changed: `keep` after `clear` stops what has not left yet. MAY_GO names the files or
+    folders of a kept case that may leave all the same."""
     if not person.at_terminal():
         raise Problem("only a person at their own terminal decides this")
     import held_policy
@@ -610,7 +611,8 @@ def reason(row) -> list[str]:
         lines.append(f"  you     {row['decided']['why']}")
     if row["state"] != CLEARED:
         lines += ["", f"  It is no security problem:  {TOOL} clear {row['id']} --why TEXT",
-                  "    The case can land. The logs of all sessions that saw it can be uploaded, with the reason if it is in them.",
+                  "    The case can land, also if its collection was replaced on the line before. Another hold on the same text still counts.",
+                  "    The logs of all sessions that saw it can be uploaded, with the reason if it is in them.",
                   f"  Keep it private:  {TOOL} keep {row['id']} --why TEXT",
                   "    The case and the logs of the sessions listed above stay on this machine. Name every other session that saw it with",
                   "    --session, such as the reviewer's and the watcher's. --may-go runs lets these files of the case go all the same."]

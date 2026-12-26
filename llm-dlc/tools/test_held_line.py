@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -16,8 +17,9 @@ import checkpoint
 import held_results
 import test_checkpoint
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+sys.path += [str(Path(__file__).resolve().parents[2] / name) for name in ("lib/tools", "jobs")]
 from cost_tier import cost  # noqa: E402
+import held_back  # noqa: E402
 
 
 class Replacement(test_checkpoint.Sandbox):
@@ -225,9 +227,10 @@ class LetGo(unittest.TestCase):
         cls.mode = {"excluded": [cls.replaced], "replacements": ["one"]}
 
     def setUp(self):
-        hold = {"id": "H1", "state": held_results.KEPT, "case": self.CASE, "decided": {}}
-        for owner, name, value in ((held_results, "holds", lambda _: [hold]), (held_line, "PLACES", self.list), (held_line, "LET_GO", {}),
-                                   (writer.Authority, "read", lambda *_: [{"hold": "H1", "inventory": self.inventory.name}])):
+        self.hold = {"id": "H1", "state": held_results.KEPT, "case": self.CASE, "decided": {}}
+        self.holds, self.replacements = [self.hold], {"one": {"hold": "H1", "inventory": self.inventory.name}}
+        for owner, name, value in ((held_results, "holds", lambda _: self.holds), (held_line, "PLACES", self.list), (held_line, "LET_GO", {}),
+                                   (writer.Authority, "read", lambda _, oid: [self.replacements[oid]])):
             self.enterContext(mock.patch.object(owner, name, value))
 
     @classmethod
@@ -325,3 +328,53 @@ class LetGo(unittest.TestCase):
         nothing, other = held_line.page_check(self.writer, {"mode": "active"})
         self.assertIsNone(nothing)
         self.assertNotEqual(other, state)
+
+    def whole_way(self):
+        """What a finished result meets on its way: the collect, the landing, the check before a push, and a page that quotes it."""
+        services = SimpleNamespace(repo=SimpleNamespace(REPO=self.writer.root))
+        staged = self.writer.root / "spool/results" / self.JOB / "result.json"
+        staged.parent.mkdir(parents=True, exist_ok=True)
+        staged.write_text(json.dumps({"id": self.JOB, "status": "passed", "outputs": [{"path": self.CASE + "/output"}]}))
+        with (mock.patch("factory.landing.writer_workspace.configured", lambda _: self.writer),
+              mock.patch.object(writer.Authority, "mode", lambda _: self.mode)):
+            return (held_back.jobs(self.writer.root, self.writer.root / "spool", [self.JOB, "other"]), self.refused(self.tip),
+                    checkpoint.held_back(services, checkpoint.placements(services, self.tip, [self.base]), self.tip, self.base),
+                    self.writer.page_check()[0](self.CLAIM.encode()))
+
+    # guards: esc-57b548d0d1444d92b2be6476b273308c
+    @cost("tool")
+    def test_a_cleared_result_goes_the_whole_way_and_is_refused_once_it_is_kept_again(self):
+        stopped = {self.JOB}, "H1", ["the writer could not clear this history against its retained collections"], True
+        for state, met in ((held_results.CLEARED, (set(), None, [], False)), (held_results.KEPT, stopped)):
+            self.hold["state"] = state
+            self.assertEqual(self.whole_way(), met, state)
+
+    # guards: esc-57b548d0d1444d92b2be6476b273308c
+    @cost("tool")
+    def test_each_of_two_holds_that_share_text_counts_for_itself(self):
+        items = ["cases/second", "20300101-000001-second", [self.CLAIM]]
+        self.inventory.with_name(key(items)).write_text(json.dumps(items))
+        second = {**self.hold, "id": "H2", "case": items[0]}
+        self.holds, self.replacements["two"] = [self.hold, second], {"hold": "H2", "inventory": key(items)}
+        self.mode = {**self.mode, "replacements": ["one", "two"]}
+        shared = self.commit("Later", {"new": self.CLAIM}, self.base)
+        kept, cleared, waits = held_results.KEPT, held_results.CLEARED, held_results.WAITS
+        for states, by, pages in (((kept, kept), "H1", [True] * 3), ((cleared, kept), "H2", [True, False, True]),
+                                  ((waits, cleared), "H1", [True, True, False]), ((cleared, cleared), None, [False] * 3)):
+            self.hold["state"], second["state"] = states
+            refused, _ = held_line.page_check(self.writer, self.mode)
+            self.assertEqual((self.refused(shared), [refused(text.encode()) for text in (self.CLAIM, self.JOB, items[1])]), (by, pages), states)
+
+    @cost("tool")
+    def test_clearing_opens_no_old_commit_and_needs_records_that_can_be_read(self):
+        self.hold["state"] = held_results.CLEARED
+        merge = self.writer.call("-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit-tree", self.base + "^{tree}",
+                                 "-p", self.base, "-p", self.replaced, "-m", "Merge").decode().strip()
+        with self.assertRaisesRegex(writer.WriterError, "replaced private history"):
+            held_line.refuse(self.writer, self.mode, merge, self.base)
+
+        def unreadable(_):
+            raise held_results.Problem("cannot read the held results")
+        for owner, name, value in ((self, "holds", []), (held_results, "holds", unreadable), (self, "replacements", {"one": {"hold": "H1", "inventory": "0" * 64}})):
+            with mock.patch.object(owner, name, value), self.assertRaisesRegex(writer.WriterError, "^cannot "):
+                held_line.refuse(self.writer, self.mode, self.tip, self.base)

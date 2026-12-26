@@ -1,18 +1,67 @@
 {
   "id": "esc-57b548d0d1444d92b2be6476b273308c",
+  "strategy": "cleared-hold",
   "date": "2026-12-26",
+  "stage": "review",
+  "classification": "escape",
+  "head": "665fa90888f3b13f694a6924a3682932875df764",
+  "originalRun": "unknown",
+  "detectingRun": "the tests of round zip-q38",
+  "component": "held results",
   "paths": [
     "factory/landing/held_line.py",
+    "jobs/held_back.py",
     "llm-dlc/tools/held_results.py"
   ],
-  "stage": "review",
-  "classification": "unknown",
-  "component": "held results",
-  "head": "665fa90888f3b13f694a6924a3682932875df764",
-  "symptom": "After a hold is cleared, the writer still refuses the text of a case whose collection was replaced on the line.",
   "evidence": "llm-dlc/loops/zip-q38-results.md#clearing-a-hold-does-not-end-the-guards-refusal",
-  "gap": "No test asks the guard about a cleared case after its collection was replaced.",
-  "owner": "watcher",
-  "next": "Ask a person whether a cleared case should pass the guard.",
-  "settledBy": "A decision, and a test of the guard for a cleared case."
+  "symptom": "After a hold is cleared, the writer still refuses the text of a case whose collection was replaced on the line.",
+  "expected": "Once a person has cleared a hold, everything of it may go on. Every other hold still counts.",
+  "invariant": "One decision counts the same at every gate, at the moment it is asked.",
+  "cause": "The list of replaced collections was read without the decision on their holds.",
+  "miss": "missing scenario",
+  "whyMissed": "The replacement was built for a hold that is kept. Nobody asked what clearing it afterwards does.",
+  "lesson": "When a gate gets a list of its own, test it with each later decision of the person, also a changed one.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_held_line.py::LetGo.test_a_cleared_result_goes_the_whole_way_and_is_refused_once_it_is_kept_again",
+      "strategy": "unit",
+      "claim": "The collect, the landing, the check before a push and the page check all let a cleared result pass.",
+      "control": "All four refuse it once the hold is kept again.",
+      "reason": "The writer, the guard and the push check are real, on a made-up repository.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-q38-results.md#decided-and-repaired-in-round-zip-10"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_held_line.py::LetGo.test_each_of_two_holds_that_share_text_counts_for_itself",
+      "strategy": "unit",
+      "claim": "Clearing one of two holds ends the refusal for that hold alone.",
+      "control": "Shared text is refused while either hold is open.",
+      "reason": "Both replaced collections are made up. The guard and the page check are real.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-q38-results.md#decided-and-repaired-in-round-zip-10"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_trace_pages.py::TracePages.test_clearing_the_hold_brings_the_text_back_and_keeping_it_again_takes_it_out",
+      "strategy": "unit",
+      "claim": "A page that had left the text out is rendered again and is whole.",
+      "control": "The text is left out again once the hold is kept again.",
+      "reason": "The renderer, the page check and the ledger are real. The writer's commit is a stand-in.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/zip-q38-results.md#decided-and-repaired-in-round-zip-10"
+      }
+    }
+  ],
+  "next": "After the first real clearing of such a hold, look whether its result was collected.",
+  "differential": {
+    "kind": "historical",
+    "failure": "All three still found the refusal after clearing.",
+    "fixed": "All three pass.",
+    "evidence": "llm-dlc/loops/zip-q38-results.md#decided-and-repaired-in-round-zip-10"
+  },
+  "fix": "c4fb15e66d9e45c96fc57c10ffc343b6cd802c9c"
 }
