@@ -486,14 +486,17 @@ class-initializer:conformance.Conformance$Boom.<clinit>()V
   written-by: an agent (claude-opus-5-5, sound-verdicts step 3b)
 ";
 
-/// The corpus's contracts, for the JDK the tests run on.
+/// Write once so no proof truncates the shared contracts while another reads them.
 fn corpus_contracts() -> PathBuf {
-    let dir = target_tmp().join("conformance-contracts");
-    std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("corpus.contracts");
-    let jdk = jvmcontract::bmc::gaps::jdk_release().map(|v| format!("jdk-{v}")).unwrap_or_default();
-    std::fs::write(&file, CORPUS_CONTRACTS.replace("{jdk}", &jdk)).unwrap();
-    file
+    static FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    FILE.get_or_init(|| {
+        let dir = target_tmp().join("conformance-contracts");
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("corpus.contracts");
+        let jdk = jvmcontract::bmc::gaps::jdk_release().map(|v| format!("jdk-{v}")).unwrap_or_default();
+        std::fs::write(&file, CORPUS_CONTRACTS.replace("{jdk}", &jdk)).unwrap();
+        file
+    }).clone()
 }
 
 fn prove(case: &Case, claim: &Claim, index: usize, (engine, gaps, confirm, contracts): Mode, classes: &Path) -> property::Outcome {
@@ -511,7 +514,7 @@ fn prove(case: &Case, claim: &Claim, index: usize, (engine, gaps, confirm, contr
     let work = target_tmp().join(format!("conformance-{engine:?}-{gaps:?}{}{}", if confirm { "-confirm" } else { "" }, match contracts { Contracts::None => "", Contracts::File => "-contracts", Contracts::Library => "-library" })).join(format!("{}-{index}", case.method));
     let _ = std::fs::remove_dir_all(&work);
     options.work = Some(work);
-    property::run(&options).unwrap()
+    property::run(&options).unwrap_or_else(|e| panic!("{} [{}] {engine:?}/{gaps:?} {contracts:?}: {e}", case.method, claim_text(claim)))
 }
 
 fn claim_text(claim: &Claim) -> String {
@@ -575,16 +578,36 @@ fn conformance(engines: &[Mode], recorded: bool) -> Option<Vec<String>> {
         }
     }
 
-    // 2. The claims, through each engine.
-    let mut runs = Vec::new();
+    // 2. Keep one result slot per proof in corpus order. The first harness for each
+    // claim, the witness checks and the failure report all depend on that order.
+    let mut proofs = Vec::new();
     for (c, case) in corpus.iter().enumerate() {
-        for (k, claim) in case.claims.iter().enumerate() {
-            for &(engine, gaps, confirm, contracts) in engines {
-                let outcome = prove(case, claim, k, (engine, gaps, confirm, contracts), &compiled.classes);
-                runs.push(Run { case: c, claim: k, engine, gaps, confirm, contracts, outcome });
-            }
+        for k in 0..case.claims.len() {
+            proofs.extend(engines.iter().map(|&mode| ((c, k, mode), None)));
         }
     }
+    let pending = std::sync::Mutex::new(proofs.iter_mut());
+    let worker = || loop {
+        // Only taking a slot needs the lock. Each proof has its own work directory.
+        let Some((key, slot)) = pending.lock().unwrap().next() else { break };
+        let (case, claim, mode) = *key;
+        let (engine, gaps, confirm, contracts) = mode;
+        let item = &corpus[case];
+        let outcome = prove(item, &item.claims[claim], claim, mode, &compiled.classes);
+        *slot = Some(Run { case, claim, engine, gaps, confirm, contracts, outcome });
+    };
+    // Keep JBMC serial. Transcript filenames also depend on the order of execution.
+    let native = engines.iter().all(|&(engine, _, confirm, _)| engine == Engine::Native && !confirm);
+    if native && std::env::var_os(jvmcontract::bmc::transcript::ENV).is_none() {
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(worker);
+            }
+        });
+    } else {
+        worker();
+    }
+    let runs: Vec<Run> = proofs.into_iter().map(|(_, run)| run.unwrap()).collect();
 
     // 3. Each claim's harness on the JVM: on the case's calls, and on every witness an engine found.
     let mut checks = Vec::new();
