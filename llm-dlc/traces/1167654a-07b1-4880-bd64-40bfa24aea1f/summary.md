@@ -704,6 +704,20 @@ Checked with 25 faults planted in finish_cycle and two in the reading of the rul
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
+### Publish pairs during the briefing's catch-up and guard access quickly
+
+change `lxvprumsrkww` · [log `5cae745d0127`](https://terminalvalue.net/raw-traces/1167654a-07b1-4880-bd64-40bfa24aea1f/5cae745d0127980bdc59a45e2dec69b16748b216ada2d6bacbfdc94762ed2bb9.jsonl.gz)
+
+The follower now looks for a due pairs observation between the briefing's events too. That second catch-up walks the same history as the writer's, one event at a time, and kept the plain code check. With fifty made-up seconds of it the reader answered 503 from second 41, as before the last commit for the writer.
+
+The quick run left out all eight tests of the reader and seven of eight of the publication, because they waited for the disk and took over 0.2 s. A normal commit could have broken the access check unseen. They no longer wait for the disk. The two classes have new names, since the runner keeps times by class and test and would have gone on leaving them out.
+
+Three checks were missing. An open hold refuses the next observation too, not only the stored one. A failed reading takes the last good board away. The follower still checks its code at every event of a catch-up. The test of a restored database uses the backup function, because eleven of about 170 fault trials ended in a segmentation fault at the test that used deserialize(). It could not be reproduced outside those trials, and no production code uses that function.
+
+38 faults planted one at a time. The quick checks notice 36, before it was 12 of 37. The other two change nothing. Quick run 5d08500d2f9b4e24a4c8aca5b0277db9 passed 1,586 tests and 207 saved cases. No slow tests ran.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Name the fault records in the six tests that guard them
 
 change `myomqyxzxkvr` · [log `9348daed7463`](https://terminalvalue.net/raw-traces/1167654a-07b1-4880-bd64-40bfa24aea1f/9348daed74634fbe4b17e7d9509733b97ae7542a2b265b6273929e8b02fa7d82.jsonl.gz)
