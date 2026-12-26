@@ -5,11 +5,54 @@ FOLDER = "llm-dlc/regressions"
 ID = re.compile(r"esc-[0-9a-f]{32}")
 GROUPS = ("invariant", "cause", "component", "miss")
 STAGES = ("review", "final pass", "integration", "automated checks", "use", "unknown")
-CLASSES = ("escape", "pre-existing", "unknown", "suspected flake", "new requirement")
+CLASSES = ("escape", "pre-existing", "unknown", "suspected flake", "new requirement", "disputed")
+REVISIONS = ("submitted", "firstFailure", "integrated", "fix")
 
 
 def _text(value):
     return isinstance(value, str) and bool(value.strip())
+
+
+def known(value):
+    return _text(value) and value.strip().casefold() not in ("unknown", "unassigned", "pending")
+
+
+def follow_up(row, linked, demonstrated, commits, evidence, without_fix=()):
+    """Read-only reconciliation. A first report never depends on any of these observations."""
+    revisions = {k: row[k] if _text(row.get(k)) and row[k] in commits else "unknown" for k in REVISIONS}
+    if known(row.get("fix")):
+        for key in ("firstFailure", "integrated"):
+            if revisions[key] == revisions["fix"] or revisions[key] not in without_fix:
+                revisions[key] = "unknown"
+    landed = row.get("landedAtDetection")
+    if (landed not in ("yes", "no") or revisions["firstFailure"] == "unknown"
+            or not _text(row.get("landingEvidence")) or row["landingEvidence"] not in evidence
+            or (landed == "yes" and revisions["integrated"] == "unknown")):
+        landed = "unknown"
+
+    kind = row.get("classification", "unknown")
+    owned = all(known(row.get(k)) for k in ("owner", "next", "gap", "settledBy"))
+    guards = [g["selector"] for g in row.get("guards", [])]
+    unlinked = [s for s in guards if s not in linked]
+    unproved = [s for s in guards if s not in linked or s not in demonstrated]
+    needs = []
+    if kind in ("unknown", "suspected flake", "disputed"):
+        needs.append("classification")
+    if kind == "escape":
+        if not guards or len(unlinked) == len(guards):
+            needs.append("owned gap" if owned else "guard or owned gap")
+        if revisions["fix"] == "unknown":
+            needs.append("fix")
+    if unlinked:
+        needs.append("link")
+    if unproved:
+        needs.append("proof")
+    if any(k in row for k in ("gap", "settledBy", "confirmedBy")):
+        if not _text(row.get("confirmedBy")) or row["confirmedBy"] not in evidence:
+            needs.append("confirmation")
+    return dict(id=row["id"], classification=kind, stage=row["stage"], needs=needs,
+                unlinked=unlinked, unproved=unproved, ownedGap=owned,
+                landedAtDetection=landed, **revisions)
 
 
 def _path(value):

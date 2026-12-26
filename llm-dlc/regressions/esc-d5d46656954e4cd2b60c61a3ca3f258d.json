@@ -1,0 +1,39 @@
+{
+  "id": "esc-d5d46656954e4cd2b60c61a3ca3f258d",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "escape follow-up",
+  "strategy": "escape-follow-up",
+  "guards": [
+    {
+      "selector": "lib/tools/test_escapes.py::Escapes.test_a_merge_including_the_fix_cannot_establish_when_the_fault_landed",
+      "claim": "A later correction, its merge or an unavailable ancestry result cannot prove a faulty landing.",
+      "control": "An explicitly evidenced faulty landing outside the correction history can be reported.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-a-results.md#later-correction"
+      }
+    }
+  ],
+  "paths": [
+    "factory/briefs/regression_record.py",
+    "lib/tools/escapes.py"
+  ],
+  "originalRun": "axe-2",
+  "detectingRun": "axe-2 review",
+  "head": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "submitted": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "firstFailure": "6f2020275dee6fd578f5e733de364b41ec03d4ca",
+  "fix": "aeb63ff2f62fe4221b72b9dd967d5a6868f29145",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/escape-a-results.md#this-rounds-handoff",
+  "symptom": "A correction or a merge containing it was accepted as the faulty version already landed at detection.",
+  "evidence": "llm-dlc/loops/escape-a-results.md#later-correction",
+  "invariant": "A correction cannot establish prior integration of a faulty revision.",
+  "cause": "Presence was confused with ancestry.",
+  "miss": "missing scenario",
+  "whyMissed": "The fixture used distinct IDs without a history containing the correction.",
+  "lesson": "Check the ancestry before crediting the reported landing.",
+  "next": "Check the ancestry before crediting the reported landing."
+}

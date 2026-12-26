@@ -1,0 +1,51 @@
+{
+ "id": "made-up/partial",
+ "why": "The later read still lacks its own proof and operational confirmation. The fix alone says nothing about whether the faulty revision had landed at detection.",
+ "input": {
+  "row": {
+   "id": "esc-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "stage": "review",
+   "classification": "escape",
+   "paths": [
+    "reader.py"
+   ],
+   "symptom": "A second read returned a stale entry.",
+   "evidence": "audit.md",
+   "next": "Check a later read.",
+   "fix": "cccccccccccccccccccccccccccccccccccccccc",
+   "guards": [
+    {
+     "selector": "test_read.py::Read.test_first"
+    },
+    {
+     "selector": "test_read.py::Read.test_again"
+    }
+   ],
+   "owner": "reader",
+   "settledBy": "A fresh read after replacement."
+  },
+  "linked": [
+   "test_read.py::Read.test_first",
+   "test_read.py::Read.test_again"
+  ],
+  "demonstrated": [
+   "test_read.py::Read.test_first"
+  ],
+  "commits": [
+   "cccccccccccccccccccccccccccccccccccccccc"
+  ],
+  "evidence": [
+   "audit.md"
+  ]
+ },
+ "answer": {
+  "needs": [
+   "proof",
+   "confirmation"
+  ],
+  "unproved": [
+   "test_read.py::Read.test_again"
+  ],
+  "landedAtDetection": "unknown"
+ }
+}

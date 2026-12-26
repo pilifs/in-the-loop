@@ -99,6 +99,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None):
     root = Path(root).resolve()
     sources, cases, links, errors = {}, {}, [], []
     wanted = defaultdict(Counter)
+    broken = set()
     for row in rows:
         seen = set()
         if scope is not None and row["id"] not in scope:
@@ -120,6 +121,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None):
                     wanted[facts["file"]][key, selector] += 1
                 links.append(dict(escape=key, selector=selector, demonstrated=demonstrated(guard), **facts))
             except (ValueError, OSError, SyntaxError, KeyError, TypeError, AttributeError) as error:
+                broken.add((key, selector))
                 errors.append(f"{key} {selector} · {error if type(error) is ValueError else type(error).__name__}")
     # A new marker on a test with no record must be visible too. Scan only changed test sources.
     for file in set(changed) - sources.keys():
@@ -136,6 +138,11 @@ def inspect(root, rows, changed=(), inventory=None, scope=None):
             marked = Counter({k: n for k, n in marked.items() if k in scope})
         if actual != wanted[file] or marked != Counter(key for key, _ in actual.elements()):
             errors.append(f"{file} · source guards and escape records disagree")
+            # An extra marker for this ID is ambiguous even when its expected selector resolved.
+            extra = marked - Counter(key for key, _ in wanted[file].elements())
+            broken.update(pair for pair in wanted[file] if actual[pair] != wanted[file][pair] or pair[0] in extra)
+    # A discovered name on its own is insufficient for the advisory, even when other links resolve.
+    links = [g for g in links if (g["escape"], g["selector"]) not in broken]
     return links, errors
 
 

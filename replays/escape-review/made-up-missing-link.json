@@ -1,0 +1,44 @@
+{
+ "id": "made-up/missing-link",
+ "why": "A past demonstration cannot establish a guard whose marker no longer resolves. Keep the link and proof obligations open.",
+ "input": {
+  "row": {
+   "id": "esc-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "stage": "review",
+   "classification": "escape",
+   "paths": [
+    "read.py"
+   ],
+   "symptom": "The reader missed a guard.",
+   "evidence": "check.md",
+   "next": "Restore the link.",
+   "fix": "cccccccccccccccccccccccccccccccccccccccc",
+   "guards": [
+    {
+     "selector": "test_read.py::Read.test_first"
+    }
+   ]
+  },
+  "linked": [],
+  "demonstrated": [
+   "test_read.py::Read.test_first"
+  ],
+  "commits": [
+   "cccccccccccccccccccccccccccccccccccccccc"
+  ],
+  "evidence": [
+   "check.md"
+  ]
+ },
+ "answer": {
+  "needs": [
+   "guard or owned gap",
+   "link",
+   "proof"
+  ],
+  "unproved": [
+   "test_read.py::Read.test_first"
+  ],
+  "landedAtDetection": "unknown"
+ }
+}

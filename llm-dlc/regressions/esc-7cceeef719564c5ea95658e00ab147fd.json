@@ -1,0 +1,44 @@
+{
+  "id": "esc-7cceeef719564c5ea95658e00ab147fd",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "automated checks",
+  "component": "combined guard check",
+  "strategy": "escape-follow-up",
+  "paths": ["lib/tools/guard_links.py", "factory/landing/writer_workspace.py"],
+  "originalRun": "unknown",
+  "detectingRun": "tests-4",
+  "head": "cfb8c9d3baa97789d523df7f4ff54e9ef8518721",
+  "submitted": "unknown",
+  "firstFailure": "cfb8c9d3baa97789d523df7f4ff54e9ef8518721",
+  "integrated": "cfb8c9d3baa97789d523df7f4ff54e9ef8518721",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/escape-a-results.md#the-first-shared-failure",
+  "symptom": "A quick check on the merged line stopped because six existing guard selectors had no corresponding source marker.",
+  "evidence": "llm-dlc/loops/escape-a-results.md#the-first-shared-failure",
+  "invariant": "The guard reader and the records on the proposed line must agree with its test sources.",
+  "cause": "Private checks saw different versions of the record and the reader.",
+  "miss": "missing integration",
+  "whyMissed": "A check of each parent alone did not observe the incompatible combination.",
+  "lesson": "Inspect the complete proposed tree. Assign the first report once and append other observations.",
+  "sightings": [
+    {"stage": "automated checks", "evidence": "llm-dlc/loops/dlc-26-37-results.md"},
+    {"stage": "integration", "head": "21dd5d068e918a24831867b3f33d132d78aab14d", "evidence": "llm-dlc/loops/escape-a-results.md#later-observations"},
+    {"stage": "integration", "head": "abc61ca0d22fff7f7af223024407628598054909", "evidence": "llm-dlc/loops/escape-a-results.md#later-observations"}
+  ],
+  "guards": [
+    {
+      "selector": "lib/tools/test_escapes.py::Escapes.test_each_guard_and_each_landing_fact_needs_its_own_current_evidence",
+      "claim": "A missing marker on the combined tree is visible even when the only change is the reader.",
+      "control": "With the marker restored the same preflight passes and both guards resolve.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/escape-a-results.md#disposable-combination"
+      }
+    }
+  ],
+  "gap": "The individual marker repairs left the preview without an automatic comparison of the combined tree.",
+  "owner": "AXE",
+  "next": "Give the writer owner the preview proposal. Keep any writer change separate pending approval.",
+  "settledBy": "A disposable preview reports missing markers before landing, clears on restoration and changes no writer decision."
+}

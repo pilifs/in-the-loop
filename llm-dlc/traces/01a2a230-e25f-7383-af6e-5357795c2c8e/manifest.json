@@ -12,29 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T23:56:44.987Z",
-  "duration_seconds": 225504,
+  "ended": "2026-12-26T01:48:10.180Z",
+  "duration_seconds": 232190,
   "stats": {
-    "turns": 31,
-    "api_calls": 5318,
-    "tool_calls": 11033,
-    "tool_errors": 134,
+    "turns": 33,
+    "api_calls": 5463,
+    "tool_calls": 11324,
+    "tool_errors": 135,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6091224,
-      "output_tokens": 1659854,
-      "cache_read_input_tokens": 1492206913,
+      "input_tokens": 6210213,
+      "output_tokens": 1708283,
+      "cache_read_input_tokens": 1521799369,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5417,
-    "exec": 5077,
-    "apply_patch": 337,
+    "Bash": 5534,
+    "exec": 5220,
+    "apply_patch": 367,
     "sleep": 184,
     "send_message_to_user_async": 17,
-    "request_user_input_async": 1
+    "request_user_input_async": 1,
+    "wait": 1
   },
   "files_touched": [
     "factory/README.md",
@@ -284,6 +285,7 @@
     "~/code/in-the-loop-u33-keeper/lib/tools/test_guard_links.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/README.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/durable-briefs.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/loops/escape-a-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-1-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-2-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-3-results.md",
@@ -294,10 +296,14 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2900aca33e374ebea38717eab081288b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-298578a76ffb41e1a799a7988159e74d.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c21deb4aef149f49880f2d4f1688c79.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c60a0a8b44a48a3b9e51688cbf40633.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5abb12dee55e42beb32f153f2d68ac4b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-d5d46656954e4cd2b60c61a3ca3f258d.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-f8fcbe02fc3a4fa1a7e2269cbabb234b.json",
@@ -307,6 +313,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/commit-span.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/cycle-stop.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/dispatch-groups.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/first-pin.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/guard-verification.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/setup-wait.json",
@@ -319,6 +326,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_recovery.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_unblock.py",
+    "~/code/in-the-loop-u33-keeper/replays/escape-review/component.py",
     "~/code/in-the-loop-u33-keeper/replays/setup-waits/component.py",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
     "~/code/in-the-loop-u33-keeper/verification/findings.md"
@@ -481,24 +489,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-25T23:56:44.987Z",
-      "turns": 0,
-      "api_calls": 140,
+      "ended": "2026-12-26T01:48:10.180Z",
+      "turns": 2,
+      "api_calls": 285,
       "usage": {
-        "input_tokens": 137338,
-        "output_tokens": 27668,
-        "cache_read_input_tokens": 13371589,
+        "input_tokens": 256327,
+        "output_tokens": 76097,
+        "cache_read_input_tokens": 42964045,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 140111
+      "peak_context_tokens": 258021
     }
   ],
   "log": {
-    "sha256": "7902d16e95c8adc370eb23f0a576f2537af65252b06790935b4b0ce239a959f0",
-    "bytes": 51043887,
-    "lines": 43524,
+    "sha256": "fda2192e8cfe05c8f21a9bd50a3d492ed983a1980863aa9f6b96496a72b5bd41",
+    "bytes": 52142089,
+    "lines": 44688,
     "gzip_bytes": null,
-    "cutId": "e7984b766726df5e80199398f04b8a9b83501d7c85b661c2a0a0be42af269c32",
+    "cutId": "03e13859f818174032e36bee5603ec2d3d1d0be95d67a2291ba382feecf39b0c",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1367,6 +1375,46 @@
       "summary": "Merge the test strategy with the line containing the new test tools",
       "body": "Combine the reviewed 5984d052974d with 918728a6740b, including the landed 1c52668f49ba. Follow the setup decision test into its new unit class and refresh the inventory counts. Quick series c70d4fb16053408ca4dc1a8888c8a542 passed 1,819 tests including the moved method and the isolated finding control. All 209 saved cases matched. Slow suites and live proofs were excluded.",
       "log_sha256": "7902d16e95c8adc370eb23f0a576f2537af65252b06790935b4b0ce239a959f0"
+    },
+    {
+      "change_id": "ytyqpmymlqkmprqpossqpsuomynmzpqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show open escape obligations and keep changed IDs in the handoff",
+      "body": "Separate classification, guard links, individual demonstrations, fix attribution, operational confirmation and known landing evidence. A minimal record still needs only six fields. The read-only check uses local objects and never treats a later fix as evidence of earlier admission. Keep the runner advisory independent of the verdict. The first quick check exposed an area dependency. After passing heading lookup through the command, run d6e1c630d0e54ca9a7e5e17a27b12ce9 passed 1,814 quick tests and 210 saved cases. Slower tests were excluded.",
+      "log_sha256": "a089233c2d8b05be78df4cc38ac80bb47d07d1b7e11fb32682c932633b3a05cd"
+    },
+    {
+      "change_id": "ymlyvqxqpopkoxnwwvrmmostspxvknum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile four guard fixes and document the combined-tree gap",
+      "body": "Use the review evidence and line history to distinguish the first failing submissions from the later merge of the correction. Keep duplicate reports with one owner and a seven-link control. The quick filter left the Rust marker test for an authorized later run. Series eee5901cc77e4bfb9ad99f86e6ef5085 passed 1,810 quick tests and 210 saved cases. The writer change remains a proposal.",
+      "log_sha256": "86344ae818f3be178cf82deadf544e096b0f320421bcac4488076c478bbe281a"
+    },
+    {
+      "change_id": "zwrqkrmpllkspnmkmwlsxkwrlpytwtrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep stale demonstrations and ambiguous markers visible in review",
+      "body": "A removed heading must stop counting towards the demonstration total. An orphan marker for a linked record also needs attention. Keep failure details with the affected entry. The synthetic stale, clean and orphan controls and the seven-marker merge fixture passed. Run e08fc681aa3846dcba3308e3547c5867 passed 1,810 quick tests and 210 saved cases. No slower tests ran.",
+      "log_sha256": "b294a6d4639376c7a0cd165a103a769f5bed94c391c65d6aac4429d574678f88"
+    },
+    {
+      "change_id": "uznrwvrlptxmmllmtwuvlrsosnpoqrux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject misleading landing evidence and proofs without a link",
+      "body": "The submitted reader counted a fix or a later merge as a faulty observation, accepted an empty heading and let a stale demonstration hide a lost link. Retain unknown on unavailable ancestry and require both current facts for each proof. The bounded Git and reference controls now pass. The new replay differs on 6f2020275dee and matches here. Run 8d14672e03294f848c68cae4aabf5af2 passed 1,813 quick tests and 211 saved cases. Slower tests stayed out.",
+      "log_sha256": "e99592c8c19702b1c415eab6ed44d2e9e81d8efcef238d0e149999ed6894dbcd"
+    },
+    {
+      "change_id": "moqpvonvwzwroqpswlrurpvmksqunurw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the three review findings to the verified correction",
+      "body": "All three new guards matched on aeb63ff2f62f. Keep the first handoff and the actual correction separate. Run 09592e9b5f6b449bad1c0a1a79f182b0 from the round base passed 1,813 quick tests, 211 saved cases, guide and inventory checks. Slower tests stayed out.",
+      "log_sha256": "fda2192e8cfe05c8f21a9bd50a3d492ed983a1980863aa9f6b96496a72b5bd41"
     }
   ],
   "logs": {
@@ -2267,6 +2315,51 @@
       "lines": 43524,
       "gzip_bytes": null,
       "cutId": "e7984b766726df5e80199398f04b8a9b83501d7c85b661c2a0a0be42af269c32",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "a089233c2d8b05be78df4cc38ac80bb47d07d1b7e11fb32682c932633b3a05cd": {
+      "url": null,
+      "bytes": 51646460,
+      "lines": 44047,
+      "gzip_bytes": null,
+      "cutId": "d4c0cb649c68761651dc1541a45ed8c33695fc9a00aecf461c847583bcca4fab",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "86344ae818f3be178cf82deadf544e096b0f320421bcac4488076c478bbe281a": {
+      "url": null,
+      "bytes": 51805305,
+      "lines": 44227,
+      "gzip_bytes": null,
+      "cutId": "309af76645a954edcb0e2cd804efb7a1ad2d4b7bf4fc0cfe3c2f6fb3c3267285",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "b294a6d4639376c7a0cd165a103a769f5bed94c391c65d6aac4429d574678f88": {
+      "url": null,
+      "bytes": 51905828,
+      "lines": 44383,
+      "gzip_bytes": null,
+      "cutId": "80a141de576882c825dead9f16a3a08f164685244ee17b0943b158893f0df9f7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e99592c8c19702b1c415eab6ed44d2e9e81d8efcef238d0e149999ed6894dbcd": {
+      "url": null,
+      "bytes": 52092424,
+      "lines": 44613,
+      "gzip_bytes": null,
+      "cutId": "62d226984c8c4d26ce9f49207c7cb0a7b6d1c9513fd86ed81abd673e7fd42d1e",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "fda2192e8cfe05c8f21a9bd50a3d492ed983a1980863aa9f6b96496a72b5bd41": {
+      "url": null,
+      "bytes": 52142089,
+      "lines": 44688,
+      "gzip_bytes": null,
+      "cutId": "03e13859f818174032e36bee5603ec2d3d1d0be95d67a2291ba382feecf39b0c",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

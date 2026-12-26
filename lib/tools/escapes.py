@@ -1,8 +1,12 @@
 """Small, tracked accounts of defects found after handoff. No local history is needed to read them."""
 from collections import Counter, defaultdict
+from functools import cache
 import json
 from pathlib import Path
+import re
+import subprocess
 
+from factory.briefs import regression_record
 from factory.briefs.regression_record import FOLDER, GROUPS, ID, valid
 
 PIN = "esc-9248288247824aef8feceefd20471776"
@@ -76,6 +80,12 @@ def lookup(root, query=None, *, files=None, search=None):
     return rows
 
 
+def changed_ids(files):
+    """A handoff note cannot hide the changed files, even if the reader refuses one of them."""
+    return sorted({p.stem for p in map(Path, files) if p.parent == Path(FOLDER)
+                   and p.suffix == ".json" and ID.fullmatch(p.stem)})
+
+
 def summary(rows, files=(), health="not checked"):
     changed = set(files)
     lines = [f"Related records  {len(rows)} · guard health {health}"]
@@ -86,6 +96,100 @@ def summary(rows, files=(), health="not checked"):
                   *[f"  {guard}" for guard in selectors(r) or ["No guard recorded"]],
                   f"  Next  {r['next']}"]
     return lines
+
+
+def _commits(root, rows):
+    """One local query. Neither a missing object nor an arbitrary string establishes attribution."""
+    import git_objects
+    names = {value for row in rows for key in regression_record.REVISIONS
+             if isinstance(value := row.get(key), str) and re.fullmatch(r"[0-9a-f]{40}", value)}
+    if not names:
+        return set()
+    try:
+        with git_objects.offline():
+            result = git_objects.git(root, "cat-file", "--batch-check=%(objectname) %(objecttype)",
+                                     data="".join(n + "\n" for n in sorted(names)).encode(), timeout=5)
+        if result.returncode == 0:
+            return {line.split()[0] for line in result.stdout.decode().splitlines() if line.endswith(" commit")}
+    except (OSError, subprocess.TimeoutExpired, UnicodeError):
+        pass
+    return set()
+
+
+def _without_fix(root, fix, revision):
+    """Only an explicit negative ancestry result rules out a merge containing the correction."""
+    import git_objects
+    try:
+        with git_objects.offline():
+            return git_objects.git(root, "merge-base", "--is-ancestor", fix, revision, timeout=5).returncode == 1
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _evidence(root, rows, anchors):
+    """A stale or missing page cannot substantiate a demonstration or confirmation."""
+    found, pages = set(), {}
+    for row in rows:
+        refs = [row.get("landingEvidence"), row.get("confirmedBy")]
+        refs.extend(d.get("evidence") for g in row.get("guards", [])
+                    if isinstance(d := g.get("demonstration"), dict))
+        for ref in refs:
+            if not isinstance(ref, str):
+                continue
+            name, sep, anchor = ref.partition("#")
+            if (sep and not anchor) or not name.endswith(".md") or not regression_record._path(name):
+                continue
+            path = root / name
+            if path not in pages:
+                pages[path] = set()
+                try:
+                    if path.resolve() == path and path.is_file():
+                        pages[path] = {""} | (anchors(path.read_text()) if anchors else set())
+                except (OSError, ValueError, RuntimeError):
+                    pass
+            if anchor in pages[path]:
+                found.add(ref)
+    return found
+
+
+def follow_ups(root, rows, links, anchors):
+    commits = _commits(root, rows)
+    without_fix = cache(_without_fix)
+    evidence = _evidence(Path(root).resolve(), rows, anchors)
+    by_guard = {(r["id"], g["selector"]): g for r in rows for g in r.get("guards", [])}
+    linked, demonstrated = defaultdict(set), defaultdict(set)
+    for g in links:
+        linked[g["escape"]].add(g["selector"])
+        guard = by_guard[g["escape"], g["selector"]]
+        g["demonstrated"] = (g["demonstrated"] and guard["demonstration"]["evidence"] in evidence
+                             and all(regression_record.known(guard.get(k)) for k in ("claim", "control")))
+        if g["demonstrated"]:
+            demonstrated[g["escape"]].add(g["selector"])
+    for row in rows:
+        key = row["id"]
+        fix = row.get("fix")
+        earlier = set()
+        if isinstance(fix, str) and fix in commits:
+            for rev in (row.get("firstFailure"), row.get("integrated")):
+                if isinstance(rev, str) and rev in commits and rev != fix and without_fix(root, fix, rev):
+                    earlier.add(rev)
+        yield regression_record.follow_up(row, linked[key], demonstrated[key], commits, evidence, earlier)
+
+
+def outstanding(root, rows, data, anchors):
+    follow = list(follow_ups(root, rows, data["guards"], anchors))
+    pending = {item["id"]: item for item in follow if item["needs"]}
+    data["guardHealth"] = guard_summary(data["guards"], data["issues"])
+    lines = [f"Needs work  {len(pending)} of {len(rows)} records · guard health {data['guardHealth']}", *data["issues"]]
+    for row in rows:
+        if not (item := pending.get(row["id"])):
+            continue
+        lines += [f"{row['id']}  {item['classification']} · {', '.join(item['needs'])}",
+                  f"  {row['symptom']}",
+                  f"  Found during {row['stage']} · already landed {item['landedAtDetection']}",
+                  *(f"  {'Unlinked' if s in item['unlinked'] else 'Needs proof'}  {s}" for s in item["unproved"]),
+                  f"  {row.get('owner', 'Unassigned')}  {row['next']}"]
+    return lines, dict(data, followUp=follow, needsWork=list(pending))
 
 
 def patterns(rows, health="not checked"):
@@ -165,14 +269,21 @@ def outcomes(answer):
     return str(answer)
 
 
+def guard_summary(links, issues):
+    if issues:
+        return "broken"
+    if not links:
+        return "no linked guards"
+    return f"{len(links)} linked, {sum(g['demonstrated'] for g in links)} demonstrated, execution not checked"
+
+
 def health(root, rows):
     import guard_links
     if not any(selectors(r) for r in rows):
         return {"guardHealth": "no linked guards", "guards": [], "issues": []}
     selected, issues = guard_links.inspect(root, rows, scope={r["id"] for r in rows})
     links = [dict(g, linked=True, execution="not checked") for g in selected]
-    state = "broken" if issues else f"{len(links)} linked, {sum(g['demonstrated'] for g in links)} demonstrated, execution not checked"
-    return {"guardHealth": state, "guards": links, "issues": issues}
+    return {"guardHealth": guard_summary(links, issues), "guards": links, "issues": issues}
 
 
 def strategy(root, query=None):
@@ -219,9 +330,13 @@ def strategy(root, query=None):
     return lines, dict(data, records=rows, strategies=groups, unreviewed=len(legacy), legacy=legacy if query else [])
 
 
-def view(root, query=None, *, files=None, grouped=False, search=None):
+def view(root, query=None, *, files=None, grouped=False, search=None, needs_work=False, anchors=None):
     rows = lookup(root, query, files=files, search=search)
     data = {"records": rows, **health(root, rows)}
+    if files is not None:
+        data["changedIds"] = changed_ids(files)
+    if needs_work:
+        return outstanding(root, rows, data, anchors)
     if grouped:
         lines, groups = patterns(rows, data["guardHealth"])
         return lines, {**data, **groups}

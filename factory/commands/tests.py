@@ -10,25 +10,30 @@ RUNNER = "lib/tools/test_costs.py"
 
 
 @command("test escapes")
-def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = None, patterns=False, search: "TEXT" = None):
+def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = None, patterns=False,
+            search: "TEXT" = None, needs_work=False):
     """Find prior defects, guard selectors and gaps for a change.
 
     Give a repository path, record ID, VF or exact selector. --changed uses the current diff
     or the series since --from REV. --search finds a symptom, path, invariant or lesson.
     --patterns flags two independent escapes with the same invariant and missed check.
     Additional sightings count separately. --full includes the records.
+    --needs-work shows disputed or missing facts, unproved guards and outstanding
+    confirmations. This read-only view never runs a replay, even for VF-150.
     These views do not test the guards. Asking for VF-150 also replays its first pin and controls.
     That check needs jsonschema and returns 1 if it differs or cannot run."""
-    if from_ and not changed or patterns and (changed or query or search) or search and (changed or query):
+    if from_ and not changed or patterns and (changed or query or search or needs_work) or search and (changed or query):
         raise Refused("choose a lookup, --search, --changed [--from REV] or --patterns", WRONG)
     try:
         files = load("test_costs").changed_paths(ROOT, from_) if changed else None
-        lines, data = load("escapes").view(ROOT, query, files=files, grouped=patterns, search=search)
+        lines, data = load("escapes").view(ROOT, query, files=files, grouped=patterns, search=search,
+                                           needs_work=needs_work, anchors=load("doc_links").anchors if needs_work else None)
     except (OSError, ValueError, SystemExit) as error:
         raise Refused(str(error)) from None
     if query and not changed and not data["records"] and query.startswith(("VF-", "esc-")):
         raise Refused(f"no escape record for {query}", WRONG)
-    details = [json.dumps(r, indent=2, ensure_ascii=False) for r in data["records"]]
+    details = [json.dumps(r, indent=2, ensure_ascii=False) for r in data["records"]
+               if not needs_work or r["id"] in data["needsWork"]]
     return Answer(lines, data, details=tuple(details), code=0 if data.get("status", "matched") == "matched" else NO)
 
 
@@ -69,20 +74,45 @@ def account(text: str) -> dict:
     return json.loads(line.partition("evidence ")[2]) if line else {}
 
 
+def guard_selection(records, reported):
+    """Only report an observed result for the exact record and selector named in this check."""
+    statuses = ("matched", "mismatch", "retry-only", "timed out", "skipped", "incomplete", "ambiguous",
+                "unavailable", "file not reached", "time filter", "other tier")
+    seen = {}
+    for item in reported if isinstance(reported, list) else ():
+        if not isinstance(item, dict) or not all(isinstance(item.get(k), str) for k in ("escape", "selector")):
+            continue
+        key = item["escape"], item["selector"]
+        value = item.get("status")
+        seen[key] = "ambiguous" if key in seen else value if value in statuses else "unavailable"
+    return [dict(escape=r["id"], selector=g["selector"], status=seen.get((r["id"], g["selector"]), "unavailable"))
+            for r in records for g in r.get("guards", [])]
+
+
 def handoff(files, since, output):
     """Reuse the quick check's file list and run receipt. An advisory can never fail a check."""
+    lines, data = [], {}
     try:
         log = load("escapes")
+        ids = log.changed_ids(files)
+        if ids:
+            lines.append("Changed escape records  " + ", ".join(ids))
+            data["changedIds"] = ids
         records = log.lookup(ROOT, files=files)
+        report = account(output)
+        if "guardSelection" in report:
+            checks = guard_selection(records, report["guardSelection"])
+            data["guardSelection"] = checks
+            lines += [f"Guard {g['status']}  {g['escape']}  {g['selector']}" for g in checks if g["status"] != "matched"]
         if not records:
-            return [], {}
-        run = account(output).get("run")
+            return lines, data
+        run = report.get("run")
         see = "python3 factory test escapes --changed" + (" --from " + since if since else "")
         health = log.health(ROOT, records)["guardHealth"]
-        lines = [f"Quick run  {run or 'no receipt'} · details with {see}", *log.summary(records, files, health)]
-        return lines, {"run": run, "related": [r["id"] for r in records], "guardHealth": health}
+        lines += [f"Quick run  {run or 'no receipt'} · details with {see}", *log.summary(records, files, health)]
+        return lines, dict(data, run=run, related=[r["id"] for r in records], guardHealth=health)
     except Exception:
-        return ["Related lessons unavailable. Check llm-dlc/regressions/."], {"guardHealth": "not checked"}
+        return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
 def said(run: Said, seconds: float) -> list[str]:
