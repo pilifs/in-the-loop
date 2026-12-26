@@ -1,0 +1,61 @@
+{
+  "id": "job-recovery",
+  "behavior": "Which interrupted jobs still need a runner or a collection?",
+  "paths": ["jobs/pipeline.py", "jobs/attempts.py", "factory/briefs/queue_keeping.py", "factory/services/dark_jobs.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "The independent keeper calculation requests collection of a written result and a runner for a different job.",
+      "tests": ["replay:keeper:made-up/interrupted-collection"],
+      "rule": "factory/services/dark_jobs.py::due",
+      "origin": "synthetic",
+      "expected": "The review omitted the full queue snapshot. The uncommitted job alone needs collection. The remote workspace retains its result, a late receipt rules out another start and the clean sibling alone needs a runner."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "On success and failure the claim release happens after removing the charge and before the wakeup.",
+      "tests": ["verification/test_pipeline.py::RunnerWakeupTest.test_success_and_failure_signal_only_after_the_claim_has_been_released"],
+      "reason": "Sampling after the wakeup can miss an early signal. Substituting the release captures its exact position but assumes it worked.",
+      "alternative": "verification/test_pipeline.py::RunnerWakeupTest.test_interrupted_attempt_returns_its_claim_slot_and_sampler_before_waking"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A write failure outside the step handler releases a real claim once, stops the sampler and returns capacity. Only the interrupted job is excluded on this runner.",
+      "tests": ["verification/test_pipeline.py::RunnerWakeupTest.test_interrupted_attempt_returns_its_claim_slot_and_sampler_before_waking"],
+      "reason": "A release call alone cannot establish that the claim disappeared or that the sampler stopped.",
+      "alternative": "verification/test_pipeline.py::RunnerWakeupTest.test_success_and_failure_signal_only_after_the_claim_has_been_released",
+      "shrink": "Use one interrupted attempt and a clean sibling in a temporary state directory. Stub the job body and disk flush, retaining file replacement, locks, sampling and wakeup."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A dead local owner without a runner permits one replacement. Live and remote owners keep their claims. A result prevents another start even across a stale view.",
+      "tests": ["factory/test_dark_jobs.py::RunnerNoticeObservations.test_only_a_lost_local_claim_needs_one_replacement_and_a_result_wins"],
+      "reason": "A recorded running list presupposes the liveness decision and cannot check a second keeper observation or the receipt arriving in between. Process number reuse remains open.",
+      "alternative": "replay:keeper:made-up/interrupted-collection",
+      "shrink": "Use the lifecycle view, the keeper and a stand-in launcher on one claim. Count launches and attempts without starting a runner."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "An interrupted collect leaves the correct owner, hook and attention visible until admission of the exact receipt. Retries preserve a single result.",
+      "tests": ["factory/test_dark_jobs.py::RunnerNoticeObservations.test_one_result_through_interrupted_collection_and_admission"],
+      "reason": "The replay starts with the debt already visible. It cannot show whether the collector recorded it, or which bytes settle it.",
+      "alternative": "replay:keeper:made-up/interrupted-collection",
+      "shrink": "Interrupt the first regeneration after a single output is installed. Supply absent, different and matching writer bytes and check repeated views."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Two lock handovers preserve a readable staged result, suppress retries of both the job and its predecessor, and admit the clean sibling once.",
+      "tests": ["jobs/test_view.py::ARunnerInAnotherWorkspace.test_staged_job_across_two_restarts_and_collection_by_its_owner"],
+      "reason": "The replay assumes the other workspace was discovered. The lock must retain its path until collection. An unreadable directory remains an open case.",
+      "alternative": "jobs/test_view.py::ARunnerInAnotherWorkspace.test_a_runner_started_here_does_not_run_again_what_waits_for_a_collect_there_and_keeps_the_way_to_it",
+      "shrink": "Use two ordinary directories with one repository lock, a fixed job list, recorded attempts and a stand-in for the head after collection."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A malformed file and an unresolved source each get a reason without hiding an eligible sibling. An unavailable queue has no count.",
+      "tests": ["jobs/test_view.py::AFieldOfAnotherType.test_invalid_siblings_have_local_reasons_and_an_unread_queue_has_no_count"],
+      "reason": "The known listing determines the three rows independently. A failure to read the listing cannot justify zero work. These inputs do not check the command's exit status.",
+      "alternative": "jobs/test_view.py::AQueueThatCouldNotBeRead.test_is_unknown_and_never_idle"
+    }
+  ]
+}

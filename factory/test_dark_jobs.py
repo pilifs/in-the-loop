@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import socket
 import sys
 import tempfile
 import unittest
@@ -339,7 +340,7 @@ class RunnerNoticeObservations(unittest.TestCase):
         def now(cls, tz=None):
             return cls(2026, 12, 24, 21, 37, 9, tzinfo=timezone.utc)
 
-    def _run_view(self, root, *, jobs, pid, elsewhere=None, code_digest="e" * 64, reads=None, recorded=None):
+    def _run_view(self, root, *, jobs, pid, elsewhere=None, code_digest="e" * 64, reads=None, recorded=None, admitted=None):
         config = {"runner": {"state_dir": root, "machine_name": "fixture",
                              "readiness_dir": str(root / "readiness"), "fetch_allow": []}}
         store = mock.Mock()
@@ -352,7 +353,7 @@ class RunnerNoticeObservations(unittest.TestCase):
             format_read=reads, drain_mark=None, permits_now=None, load_priorities={},
             originals=None, repo_store=None, validate=[], project_problems=[], plan=None,
             format_needed=(1, []), disk_view={}, job_format={"level": 13}, code_digest=code_digest,
-            request_operation=None, sources_not_allowed=[], collected_not_committed=[])
+            request_operation=None, sources_not_allowed=[])
         with contextlib.ExitStack() as stack:
             stack.enter_context(mock.patch.object(pipeline, "ROOT", root))
             stack.enter_context(mock.patch.object(queue_keeping, "datetime", self._Frozen))
@@ -360,7 +361,6 @@ class RunnerNoticeObservations(unittest.TestCase):
                 stack.enter_context(mock.patch.object(pipeline, name, return_value=value))
             for obj, name, value in ((pipeline.storage.Router, "from_runner", None),
                                      (pipeline.readiness, "Store", store),
-                                     (pipeline.layout, "results", {}),
                                      (pipeline.layout, "jobs", [])):
                 stack.enter_context(mock.patch.object(obj, name, return_value=value))
             status = pipeline.lifecycle_view(config, ["fixture"])
@@ -369,8 +369,139 @@ class RunnerNoticeObservations(unittest.TestCase):
             actual = {p["action"]: p.get("keys") or p["jobs"] for p in plans}
             saved = queue_keeping._look(status, True, evidence)
         look = dark_jobs.keeper_saw({"look": saved})
-        shadow = dark_jobs.due(look, dark_jobs.nearby(look), files(jobs))
+        shadow = dark_jobs.due(look, {**dark_jobs.nearby(look), **(admitted or {})}, files(jobs))
         return status, actual, saved, shadow
+
+    def _claimed(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(os, "fsync"))
+        runner = pipeline.Runner({"runner": {"state_dir": root}}, "none")
+        self.assertTrue(runner.claim("a"))
+        first = pipeline.attempts.begin(root, "a", "rev", "fixture")
+        return root, runner, first, A | {"submitted": {"run": "single-fixture"}}
+
+    def _stage_replacement(self, runner, first):
+        root = runner.state
+        with contextlib.redirect_stdout(None):
+            runner.clear_stale_claims()
+        self.assertFalse((root / "claims/a").exists())
+        self.assertTrue(runner.claim("a"))
+        second = pipeline.attempts.begin(root, "a", "rev", "fixture").finished("passed")
+        self.assertEqual((second.number, second.record["previous"]), (2, first.id))
+        staged = root / "results/a"
+        (staged / "outputs").mkdir(parents=True)
+        (staged / "outputs/answer").write_bytes(b"answer")
+        (staged / "result.json").write_text(json.dumps(dict(
+            id="a", sourceCommit="rev", status="passed", summary="fixture", attention=["review output"],
+            outputs=[{"path": "answer", "change": "added"}], finishedAt="2026-12-24T01:00:00+00:00",
+            attempt={"id": second.id, "number": 2, "previous": [first.id]})))
+        return second
+
+    def test_only_a_lost_local_claim_needs_one_replacement_and_a_result_wins(self):
+        root, runner, first, job = self._claimed()
+        claim = root / "claims/a"
+        owner = json.loads(claim.read_text())
+        dead = 2**31 - 1
+        local = socket.gethostname()
+        start = self.enterContext(mock.patch.object(queue_keeping, "detached", return_value=42))
+        self.enterContext(mock.patch.object(queue_keeping.managed_recording, "keeper_env", return_value={}))
+        self.enterContext(mock.patch.object(queue_keeping, "alive", side_effect=lambda pid: pid == 42))
+        self.enterContext(mock.patch.object(queue_keeping, "nudge", side_effect=AssertionError("duplicate nudge")))
+
+        def observe(state, expected, pid=None):
+            view, actions, _, replayed = self._run_view(root, jobs=[job], pid=pid)
+            row, = view["jobs"]
+            self.assertEqual((row["state"], view["idle"]), (state, False))
+            self.assertEqual((actions, replayed), (expected, expected))
+            return view
+
+        for host, pid in ((local, os.getpid()), ("other-host", dead)):
+            claim.write_text(json.dumps(dict(owner, host=host, pid=pid)))
+            self.assertIsNone(queue_keeping.ensure_runner(root, observe("running", {})))
+            runner.clear_stale_claims()
+            self.assertTrue(claim.exists())
+        start.assert_not_called()
+
+        claim.write_text(json.dumps(dict(owner, host=local, pid=dead)))
+        first.save(pid=dead)
+        observe("running", {}, pid=42)  # A local runner already has responsibility for cleanup.
+        lost = observe("queued", {"runner": ["a"]})
+        self.assertIn("runner that is gone", lost["jobs"][0]["why"])
+        self.assertEqual([a["state"] for a in lost["jobs"][0]["attempts"]], ["interrupted"])
+        replacement = queue_keeping.ensure_runner(root, lost)
+        self.assertEqual((replacement["jobs"], replacement["owners"]), (["a"], {"a": "fixture"}))
+        self.assertIsNone(queue_keeping.ensure_runner(root, lost))
+        start.assert_called_once()
+        second = self._stage_replacement(runner, first)
+        # The worker staged the receipt but died before releasing its claim.
+        claim.write_text(json.dumps(dict(json.loads(claim.read_text()), pid=dead)))
+        self.assertEqual(queue_keeping.runnable_jobs(lost), [])
+        finished = observe("finished", {"collect": ["a"]})
+        self.assertEqual([a["state"] for a in finished["jobs"][0]["attempts"]], ["interrupted", "finished"])
+        self.assertEqual(finished["jobs"][0]["result"]["attempt"]["id"], second.id)
+        self.assertIsNone(queue_keeping.ensure_runner(root, finished))
+        start.assert_called_once()
+
+    def test_one_result_through_interrupted_collection_and_admission(self):
+        from types import SimpleNamespace
+        root, worker, first, job = self._claimed()
+        claim = root / "claims/a"
+        first.save(pid=2**31 - 1)
+        claim.write_text(json.dumps(dict(json.loads(claim.read_text()), pid=first.record["pid"])))
+        second = self._stage_replacement(worker, first)
+        worker.release("a")
+        staged = root / "results/a"
+        admitted = {}
+        runner = dict(state_dir=root, disk_mode="off", keep_workdirs="always")
+        args = SimpleNamespace(ids=["a"], json=True)
+
+        def collect():
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(pipeline.collect_locked(args, {"runner": runner}, []), 0)
+            return json.loads(out.getvalue())
+
+        def observe(owed):
+            view, actual, _, replayed = self._run_view(root, jobs=[job], pid=None, admitted={} if owed else {"a": "passed"})
+            self.assertEqual(view["collectedNotCommitted"], ["a"] if owed else [])
+            row, = view["jobs"]
+            self.assertEqual((row["state"], row["result"]["attempt"]["id"]), ("collected", second.id))
+            self.assertEqual([a["state"] for a in row["attempts"]], ["interrupted", "finished"])
+            self.assertEqual(actual, {"collect": ["a"]} if owed else {})
+            self.assertEqual(replayed, actual)
+            plans = queue_keeping.proposals(root, view)
+            self.assertEqual([p["owners"] for p in plans], [["fixture"]] if owed else [])
+
+        # Keep the real writer-line byte comparison. No Git writes, subprocess hooks or job steps.
+        with (mock.patch.dict(os.environ, ITL_EVENT_CLI=""), mock.patch.object(pipeline, "ROOT", root),
+              mock.patch.object(pipeline, "git", return_value=SimpleNamespace(returncode=0, stdout="line")),
+              mock.patch.object(pipeline, "show_many", lambda rev, paths: {p: admitted.get(p) for p in paths}),
+              mock.patch.object(pipeline, "originals", return_value=None), mock.patch.object(pipeline, "show", return_value=None),
+              mock.patch.object(pipeline, "write_index"), mock.patch.object(pipeline.held_back, "generated", return_value=[]),
+              mock.patch.object(pipeline.held_back, "jobs", return_value=[]),
+              mock.patch.object(pipeline, "regenerate", side_effect=[InterruptedError, [], []]) as hooks):
+            with self.assertRaises(InterruptedError):
+                collect()
+            self.assertFalse(staged.exists())
+            receipt = pipeline.layout.find_result(root, "a") / "result.json"
+            name, original = receipt.relative_to(root).as_posix(), receipt.read_bytes()
+            for _ in range(2):
+                observe(True)
+                retry = collect()
+                self.assertEqual(retry["collected"], [])
+                pending, = retry["uncommitted"]
+                self.assertEqual((pending["id"], pending["applied"], pending["attention"]), ("a", ["answer"], ["review output"]))
+                self.assertEqual(retry["commit"]["summary"], "Job results · 1 passed")
+                self.assertEqual(receipt.read_bytes(), original)
+            admitted[name] = b"another attempt"
+            observe(True)
+            admitted[name] = original
+            observe(False)
+            settled = collect()
+            self.assertEqual((settled["collected"], settled["uncommitted"], settled["commit"]), ([], [], None))
+            self.assertEqual([call.args[1] for call in hooks.call_args_list], [["answer"]] * 3)
+            self.assertFalse((root / pipeline.NOT_COMMITTED).exists())
+            self.assertEqual((root / "answer").read_bytes(), b"answer")
+            self.assertEqual(list(pipeline.layout.results(root)), ["a"])
 
     def test_keeper_saves_the_source_of_a_result_outside_the_queue(self):
         from factory.services import dark_queue

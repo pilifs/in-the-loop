@@ -1,0 +1,43 @@
+{
+ "id": "made-up/interrupted-collection",
+ "why": "A collect wrote a receipt but no commit followed. Its owner still owes the commit. The other workspace owns its staged result. Another job finished between the view and the spool check. Only the independent sibling needs a runner.",
+ "input": {
+  "look": {
+   "automatic": true,
+   "began": "2026-12-26T00:00:00+00:00",
+   "finished": {},
+   "jobs": {},
+   "asked": null,
+   "cannotRun": {},
+   "drain": null,
+   "level": 1,
+   "meanwhile": ["just-finished"],
+   "permits": null,
+   "refused": [],
+   "running": [],
+   "storage": null,
+   "toRelease": {},
+   "uncommitted": {"owed": "passed"},
+   "ids": null,
+   "minPriority": null,
+   "rehearsal": null,
+   "stagedAway": {"away": "passed"},
+   "broken": [],
+   "heard": null,
+   "stopped": false
+  },
+  "statuses": {"owed": "passed"},
+  "files": {
+   "jobs": [
+    ["owed", {"id": "owed"}, "rev"],
+    ["away", {"id": "away"}, "rev"],
+    ["just-finished", {"id": "just-finished"}, "rev"],
+    ["sibling", {"id": "sibling"}, "rev"]
+   ],
+   "levels": {"owed": 1, "away": 1, "just-finished": 1, "sibling": 1},
+   "priorities": {},
+   "problems": {}
+  }
+ },
+ "answer": {"collect": ["owed"], "runner": ["sibling"]}
+}

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T23:49:56.364Z",
-  "duration_seconds": 109100,
+  "ended": "2026-12-26T01:38:58.570Z",
+  "duration_seconds": 115643,
   "stats": {
-    "turns": 14,
-    "api_calls": 1195,
-    "tool_calls": 2262,
-    "tool_errors": 22,
+    "turns": 16,
+    "api_calls": 1353,
+    "tool_calls": 2562,
+    "tool_errors": 25,
     "compactions": 4,
     "peak_context_tokens": 550595,
     "usage": {
-      "input_tokens": 2110315,
-      "output_tokens": 421682,
-      "cache_read_input_tokens": 265738113,
+      "input_tokens": 2296841,
+      "output_tokens": 474090,
+      "cache_read_input_tokens": 296387001,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1170,
-    "Bash": 993,
-    "apply_patch": 90,
+    "exec": 1324,
+    "Bash": 1120,
+    "apply_patch": 107,
     "wait": 6,
-    "send_message_to_user_async": 2,
+    "send_message_to_user_async": 4,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -48,6 +48,7 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/docs/architecture.md",
     "~/code/in-the-loop-set/factory/actions.md",
+    "~/code/in-the-loop-set/factory/test_dark_jobs.py",
     "~/code/in-the-loop-set/jobs/README.md",
     "~/code/in-the-loop-set/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-set/jobs/pipeline.py",
@@ -67,11 +68,17 @@
     "~/code/in-the-loop-set/jobs/test_storage.py",
     "~/code/in-the-loop-set/jobs/test_view.py",
     "~/code/in-the-loop-set/llm-dlc/loops/job-queue-set-3-results.md",
+    "~/code/in-the-loop-set/llm-dlc/loops/job-recovery-set-4-results.md",
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-04167980bf0e4baeba4cc34a0bf9c079.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-564b3b140dbf4032b4ef85a71d441736.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-9f726b454c5541f1a2185a20a5ebab44.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-drain-reason.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-recovery.json",
     "~/code/in-the-loop-set/llm-dlc/specification.md",
     "~/code/in-the-loop-set/llm-dlc/tools/delegation.py",
     "~/code/in-the-loop-set/llm-dlc/tools/test_delegation.py",
+    "~/code/in-the-loop-set/replays/keeper/made-up-interrupted-collection.json",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/README.md",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/compare.py",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/proof_evidence.py",
@@ -80,6 +87,7 @@
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
     "~/code/in-the-loop-set/verification/storage/cleanup_trial.py",
     "~/code/in-the-loop-set/verification/storage/test_cleanup_impact.py",
+    "~/code/in-the-loop-set/verification/test_pipeline.py",
     "~/code/in-the-loop-st/docs/architecture.md",
     "~/code/in-the-loop-st/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-st/jobs/storage.md",
@@ -153,24 +161,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:41:27.134Z",
-      "ended": "2026-12-25T23:49:56.364Z",
-      "turns": 0,
-      "api_calls": 50,
+      "ended": "2026-12-26T01:38:58.570Z",
+      "turns": 2,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 97156,
-        "output_tokens": 18980,
-        "cache_read_input_tokens": 3582374,
+        "input_tokens": 283682,
+        "output_tokens": 71388,
+        "cache_read_input_tokens": 34231262,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 100526
+      "peak_context_tokens": 286710
     }
   ],
   "log": {
-    "sha256": "61c4184d4b69cf29fe545d1f45fb36d01df5377162d27a0954d87fe9ff5d574b",
-    "bytes": 12783327,
-    "lines": 9614,
+    "sha256": "6f713bb1549aaaee2fca89505cabf7a76dbc106d15606bbe388b67aeba8bcf04",
+    "bytes": 14489707,
+    "lines": 10819,
     "gzip_bytes": null,
-    "cutId": "a89e05b103f40432700b54a388b41eeb34a85d06c61ce722e5fa8fa3624e8480",
+    "cutId": "dc7960e9f2a531f96c40d17970070d02f54727220090dac6133d519eb0cae6a6",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -447,6 +455,14 @@
       "summary": "Compare registered proof answers by check and side",
       "body": "Read the registration and collected results at exact commits. Compare the two table passes, the latest eligible stored answers and both random comparisons. Check the JVM replays, preserve native statistics and give a contradiction priority over missing data elsewhere.\n\nThe quick selection passed 100 tests and matched 207 saved cases. An offline self-comparison accounted for 778 primary sides and 192 step-check twins. No checker or job ran. The manifest recipe stays outside the checkout until the two campaigns have landed.",
       "log_sha256": "61c4184d4b69cf29fe545d1f45fb36d01df5377162d27a0954d87fe9ff5d574b"
+    },
+    {
+      "change_id": "lqwvkooyyvwvzzlmotooxnomowtvlnul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test job recovery across runner and keeper restarts",
+      "body": "Follow an interrupted attempt through release, replacement, staging and collection in disposable directories. Check that the keeper still requests a commit for an unadmitted receipt, that a remote result prevents duplicate work and that invalid job files leave their sibling eligible.\n\nLink the existing stop-reason demonstration and add a synthetic keeper replay. Record two pre-existing gaps involving reused process numbers and unreadable staging directories. Production code stays unchanged.\n\nThe quick selection passed 231 tests and matched 210 saved cases. Guide links and test registration passed. No live jobs or slower tests ran.",
+      "log_sha256": "6f713bb1549aaaee2fca89505cabf7a76dbc106d15606bbe388b67aeba8bcf04"
     }
   ],
   "logs": {
@@ -708,6 +724,15 @@
       "lines": 9614,
       "gzip_bytes": null,
       "cutId": "a89e05b103f40432700b54a388b41eeb34a85d06c61ce722e5fa8fa3624e8480",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "6f713bb1549aaaee2fca89505cabf7a76dbc106d15606bbe388b67aeba8bcf04": {
+      "url": null,
+      "bytes": 14489707,
+      "lines": 10819,
+      "gzip_bytes": null,
+      "cutId": "dc7960e9f2a531f96c40d17970070d02f54727220090dac6133d519eb0cae6a6",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
