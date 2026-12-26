@@ -8,6 +8,8 @@ import time
 from factory.services import pair_evidence as evidence
 from . import pairs_board
 
+ATTEMPTS = 5  # Absorb short bursts of appends within the child's single deadline.
+
 
 def capture(work, authority, repository, previous=None):
     """Bracket the writer observation with the same work head, even without a new event.
@@ -22,7 +24,7 @@ def capture(work, authority, repository, previous=None):
         after = last[0].seq if last else 0
         if after < previous.seq:
             prefix = replace(previous, head="", seq=after)
-    for attempt in range(2):
+    for left in reversed(range(ATTEMPTS)):
         try:
             cut, consumers = evidence.history(work, repository, prefix)
             if previous:
@@ -36,7 +38,7 @@ def capture(work, authority, repository, previous=None):
             _, _, (status, *known) = evidence.ask(work, [{"status": {}}, *({"show": e.id} for e in last)], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
             evidence.require(all(row and evidence.select(row, e.kind) == e for row, e in zip(known, last)))
-            if not attempt and line.problem == "writer-moved":
+            if left and line.problem == "writer-moved":
                 continue
             return cut, line
         except evidence.Moved:

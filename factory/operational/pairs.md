@@ -201,7 +201,8 @@ The follower targets a new observation every 15 seconds, including between event
 the catch-up of the writer and of the briefing. An individual operation that blocks the writer can still interrupt that schedule.
 Its single child has ten seconds to read the desk
 inputs without a store writer handle. A completed observation can wait for other work until it is
-25 seconds old. A failed capture gets one early retry after about two seconds. The owner publishes
+25 seconds old. If the journal or the line moves meanwhile, the reading starts over, up to four times
+within its ten seconds. A failed capture gets one early retry after about two seconds. The owner publishes
 a complete version in one SQLite transaction,
 with an independent digest to reject a database-only rollback. Never restore a prior permit or
 digest together with old data. After restoring a backup keep the viewer disconnected, issue a new
