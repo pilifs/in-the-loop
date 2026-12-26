@@ -16,7 +16,7 @@ def repository(d):
     return home() / "code/in-the-loop"
 
 
-def git(d, *args):
+def git(d, *args, raw=False):
     root = repository(d)
     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
                GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
@@ -26,7 +26,7 @@ def git(d, *args):
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return result.stdout.strip() if result.returncode == 0 else None
+    return (result.stdout if raw else result.stdout.strip()) if result.returncode == 0 else None
 
 
 def title(d, revision):

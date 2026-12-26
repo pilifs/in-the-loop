@@ -12,29 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-26T20:24:17.131Z",
-  "duration_seconds": 169235,
+  "ended": "2026-12-26T22:35:14.192Z",
+  "duration_seconds": 177092,
   "stats": {
-    "turns": 27,
-    "api_calls": 2407,
-    "tool_calls": 4297,
+    "turns": 31,
+    "api_calls": 2472,
+    "tool_calls": 4413,
     "tool_errors": 66,
     "compactions": 6,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4135712,
-      "output_tokens": 981296,
-      "cache_read_input_tokens": 650167019,
+      "input_tokens": 4215119,
+      "output_tokens": 1008755,
+      "cache_read_input_tokens": 675618095,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2369,
-    "Bash": 1892,
+    "exec": 2427,
+    "Bash": 1947,
     "apply_patch": 28,
+    "send_message_to_user_async": 4,
     "wait": 4,
-    "send_message_to_user_async": 3,
-    "sleep": 1
+    "sleep": 2,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "factory/commands/dispatch.py",
@@ -144,24 +145,24 @@
     {
       "index": 6,
       "started": "2026-12-26T17:16:52.845Z",
-      "ended": "2026-12-26T20:24:17.131Z",
-      "turns": 2,
-      "api_calls": 275,
+      "ended": "2026-12-26T22:35:14.192Z",
+      "turns": 6,
+      "api_calls": 340,
       "usage": {
-        "input_tokens": 536647,
-        "output_tokens": 119460,
-        "cache_read_input_tokens": 60501787,
+        "input_tokens": 616054,
+        "output_tokens": 146919,
+        "cache_read_input_tokens": 85952863,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 358701
+      "peak_context_tokens": 438545
     }
   ],
   "log": {
-    "sha256": "d42f3669142aebb66c54969ca1b80809fcd439a73b61dd44e344fbcabc937d47",
-    "bytes": 24966064,
-    "lines": 19352,
+    "sha256": "54c1bc57f173570caa339b92cfbc9c81239eaa9a72cb1d4de9eeda3fefa0f4ea",
+    "bytes": 25707402,
+    "lines": 19863,
     "gzip_bytes": null,
-    "cutId": "c44cdfa43922578ba4268996d4357d8bdd75af6340fa22943a9d54e765269959",
+    "cutId": "153b9abb1b1eb46d495ff4d979d93f4ac8c4959b58d65d8f5a1dcc39a63a7cad",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -830,6 +831,14 @@
       "summary": "Record the dispatcher refusal after a mid-round replacement",
       "body": "The reviewer observed a fresh draft refused for the new owner both during the same round and after closing. Capture the original revision, evidence and conditions for resolving esc-88d71a394af94359826edaf4a5730518. Runtime code and assignment checks are unchanged.\n\nQuick run d535b09588be4ec7aa99beb08b021d21 passed 28 checks and 214 replays. Test inventory and document links passed.",
       "log_sha256": "d42f3669142aebb66c54969ca1b80809fcd439a73b61dd44e344fbcabc937d47"
+    },
+    {
+      "change_id": "ywuoxqnprukqrzkqurwoquuvyrktsytx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve Pairs assignment sources against the writer line and journal",
+      "body": "Separate source declarations from instruction text. Look up open records and precise pair evidence rather than trusting a supplied summary. For later material require a matching signed start and check the reviewed change. Untraceable sources wait for the user. This first slice adds no command or live permission.\n\nQuick run ab09d1ea82f84094850d3813b730efa2 passed 2,460 checks and 215 replays. Six deterministic checks cover source identity, eligibility, categories, decision wording and caps. Inventory and guide links passed.",
+      "log_sha256": "54c1bc57f173570caa339b92cfbc9c81239eaa9a72cb1d4de9eeda3fefa0f4ea"
     }
   ],
   "logs": {
@@ -1550,6 +1559,15 @@
       "lines": 19352,
       "gzip_bytes": null,
       "cutId": "c44cdfa43922578ba4268996d4357d8bdd75af6340fa22943a9d54e765269959",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "54c1bc57f173570caa339b92cfbc9c81239eaa9a72cb1d4de9eeda3fefa0f4ea": {
+      "url": null,
+      "bytes": 25707402,
+      "lines": 19863,
+      "gzip_bytes": null,
+      "cutId": "153b9abb1b1eb46d495ff4d979d93f4ac8c4959b58d65d8f5a1dcc39a63a7cad",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

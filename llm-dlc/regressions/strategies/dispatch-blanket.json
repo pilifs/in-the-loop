@@ -1,0 +1,66 @@
+{
+  "id": "dispatch-blanket",
+  "behavior": "Which assignments can the actions advisor release under a user-signed time limit?",
+  "paths": [
+    "factory/rules/blanket.py",
+    "factory/services/dispatch_sources.py",
+    "factory/test_dispatch_blanket.py"
+  ],
+  "blocker": "A successful release omits refused sources, an intervening change of line, caller or slot, and the losing concurrent decision. Synthetic checks supply those observations. Disposable journals and keys cover storage and signature behavior.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A single source and an explicit declaration cover the exact pair.",
+      "reason": "Change the role, team, reference and declaration separately. These fixed inputs do not validate a journal.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_decisions_and_protected_files_wait_even_in_source_material"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Decision wording and sensitive paths wait for the user.",
+      "reason": "Contrast obfuscated decisions with informational mentions. A finite vocabulary cannot establish intent.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_decisions_and_protected_files_wait_even_in_source_material"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_finding_requires_one_bare_open_status"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only one unqualified open finding qualifies.",
+      "reason": "Keep a neighboring closed finding, vary the status and duplicate the heading. Other Markdown formats need review.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_finding_requires_one_bare_open_status"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_defect_must_be_open_and_actionable"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an actionable defect with outstanding work qualifies.",
+      "reason": "Vary the classification, fix, gap and next owner. Actual authorship is a separate check.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_defect_must_be_open_and_actionable"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_later_records_need_a_verified_start_and_a_change_in_the_reviewed_range"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A later record needs a trace to an authorized round and the reviewed change.",
+      "reason": "Hold the new bytes fixed, change their history and remove the signed start. A separate trial checks a real journal and Git line.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_later_records_need_a_verified_start_and_a_change_in_the_reviewed_range"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_limits_count_sections_per_source_and_new_rounds_per_pair"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the user can lower limits. Count a source across messages.",
+      "reason": "Cross each bound independently and reject booleans. A separate race checks atomic admission.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_limits_count_sections_per_source_and_new_rounds_per_pair"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
+    }
+  ]
+}
