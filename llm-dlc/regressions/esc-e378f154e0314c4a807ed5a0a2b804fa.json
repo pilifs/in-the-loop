@@ -1,0 +1,55 @@
+{
+  "id": "esc-e378f154e0314c4a807ed5a0a2b804fa",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "use",
+  "component": "registered proof manifests",
+  "paths": [
+    "verification/experiments/merged-proofs/prepare.py",
+    "verification/measurement_commands.py"
+  ],
+  "originalRun": "ask-1",
+  "detectingRun": "ask-2",
+  "head": "9cf25136eb482029a519c40bfc38285064dd3fdb",
+  "symptom": "The months step exited zero but its declared output was absent. Renaming the batch also renamed the part.",
+  "evidence": "llm-dlc/loops/merged-proof-answers.md#the-months-output",
+  "next": "Keep the positional label guard and check all expanded destinations before issuing another manifest.",
+  "expected": "A new label selects a new run folder while the case and part still name the declared output.",
+  "invariant": "The expanded measurement command writes exactly the folder its job promises.",
+  "cause": "The recipe changed every matching word in the command. The old label was also the name of the part.",
+  "miss": "weak assertion",
+  "whyMissed": "The manifest checks required a changed label and a matching path prefix. Neither compared the command arguments with the declared destination.",
+  "lesson": "Exercise a label also used as a part name. Derive each destination from the expanded arguments and compare it with the batch row and the promised outputs.",
+  "guards": [
+    {
+      "selector": "verification/experiments/merged-proofs/test_prepare.py::ManifestOutputs.test_relabelling_keeps_the_months_part_and_both_table_destinations",
+      "strategy": "unit",
+      "claim": "Changing the months label preserves the part and leaves the row and output aligned.",
+      "control": "The same recipe still labels the plain and step-checked tables separately.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/merged-proof-answers.md#the-months-output"
+      }
+    },
+    {
+      "selector": "replays/proof-manifests/b5ccb667ba.json",
+      "caseId": "20261226-155039-ask-merged-months-a5-months-57ccda79",
+      "digest": "dd7352c99fcf02cfe343bf20a4ca42e7538a86ad7b30d4524340db3dab04c925",
+      "strategy": "replay",
+      "claim": "The issued months command changes the positional label only.",
+      "control": "The matching word in the part argument stays unchanged.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/merged-proof-answers.md#the-months-output",
+        "digest": "dd7352c99fcf02cfe343bf20a4ca42e7538a86ad7b30d4524340db3dab04c925"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The issued command replaced both occurrences of months. The step completed but the required output was absent.",
+    "fixed": "The same manifest test sees a changed run label, an unchanged months part and two correctly labelled table steps.",
+    "evidence": "llm-dlc/loops/merged-proof-answers.md#the-months-output"
+  },
+  "strategy": "proof-manifests"
+}

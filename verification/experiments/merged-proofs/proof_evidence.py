@@ -28,6 +28,10 @@ class Alarm(ValueError):
     """Evidence contradicts a check. No further portion may start."""
 
 
+class MissingReceipt(ValueError):
+    """The current receipt itself is absent. Missing outputs are separate errors."""
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -156,7 +160,11 @@ class Job:
         require(re.fullmatch(r"[0-9]{8}-[a-zA-Z0-9_.-]+", job), "invalid job identifier")
         self.read, self.rev, self.job = read, rev, job
         self.folder = f"verification/results/{job[:4]}/{job[4:6]}/{job[6:8]}/{job}"
-        receipt = self.receipt = decode(read(rev, self.folder + "/result.json"))
+        try:
+            data = read(rev, self.folder + "/result.json")
+        except FileNotFoundError as exc:
+            raise MissingReceipt("no collected receipt") from exc
+        receipt = self.receipt = decode(data)
         spec = receipt["job"]["spec"]
         self.source = receipt["sourceCommit"]
         require(receipt["id"] == spec["id"] == job and HEX.fullmatch(self.source), "wrong result receipt")
