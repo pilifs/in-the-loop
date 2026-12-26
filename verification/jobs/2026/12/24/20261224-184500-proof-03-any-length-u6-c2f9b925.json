@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-184500-proof-03-any-length-u6-c2f9b925",
+  "title": "U6 · Commons IO sequence reader, unseen: registered questions on one side, any-length-laws",
+  "description": "Ask a fresh JVM every registered point of each question on the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "proof-03-any-length-laws",
+    "row": "U6",
+    "work": "c2f9b925704368f7162993ff0fa44365860fb03ce3610f5136eeac03488e158f"
+  },
+  "submitted": {
+    "at": "2026-12-24T18:45:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "10m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py any-length-laws --case U6 --workers 4 --seconds 240"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/any-length-laws/U6"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-083600-proof-03-unmodified-t5-bbd615b9",
+  "title": "T5 · overwriting output: registered questions on both sides, unmodified",
+  "description": "Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "proof-03-unmodified",
+    "row": "T5",
+    "work": "bbd615b9347914b5cb6c06f37a441bb9c0cc4c7dd55a46be083e04b82aae1c3c"
+  },
+  "submitted": {
+    "at": "2026-12-24T08:36:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045"
+    },
+    {
+      "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+    },
+    {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "2m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unmodified --case T5 --workers 4 --seconds 240 --checker ~/code/in-the-loop/verification/.state/tools/jvmcontract/78fdb2b27942d02d392ad46089860f0f530a357d/jvmcontract --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/unmodified/T5"
+  ],
+  "supersedes": "20261224-083600-proof-03-unmodified-t5-5ebc2d72"
+}

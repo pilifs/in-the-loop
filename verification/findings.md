@@ -392,6 +392,15 @@ Only the user contacts maintainers. A row goes once the user has filed or dismis
 | **V09.10** [#52810](https://github.com/spring-projects/spring-boot/pull/52810) `RC-413dccbf96` | A deprecated key written as a YAML list is neither migrated nor reported. Older than this change. Issue #27854 fixed the same gap for maps. | **Open,** ready to file as `RC-413dccbf96`, a report. Checked since then: it still happens in 4.2.1. Noted at first: **Question** or small report. | [results](../llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md) |
 | **V01.9** [#52984](https://github.com/spring-projects/spring-boot/pull/52984) `RC-4f6b74999f` | A channel name that an application maps itself is reported as supported, but creating the channel throws. Boot sets a load-balancing policy, which gRPC refuses on an in-process channel. Older than this change. One channel property avoids it. | **Open,** ready to file as `RC-4f6b74999f`, a question. Checked since then: it still happens in 4.2.1. Noted at first: **Question:** should such a name need a channel property? | [results](../llm-dlc/loops/boot-v01-v02-grpc-results.md) |
 | **U35.5** [#50799](https://github.com/spring-projects/spring-boot/pull/50799) `RC-d45a747ada` | With overall gRPC health disabled, `check("")` always answers `SERVING`, also when an indicator is down. | **Open,** ready to file as `RC-d45a747ada`, a question. Checked since then: it still happens in 4.2.1. Noted at first: **Question:** what should the overall name answer when it is disabled? | [notes](projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/evidence-notes.md) |
+| **I7.9 and I7.11** [Avro #2282](https://github.com/apache/avro/pull/2282) | `BigDecimalConversion.fromBytes` ignores a heap buffer's position and limit as well, not only a slice's offset ([entry 26](#entries)). For arrays of up to four bytes the checker proves that a buffer decodes to what its whole array decodes to. | **Report,** in one with entry 26. First run the reproduction on a released version. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#i7--equal-remaining-bytes-at-different-backing-offsets) |
+| **I1.9** [Commons IO #860](https://github.com/apache/commons-io/pull/860) | A `BoundedReader` over a `StringReader` can step back with a negative `skip`. Since this change the step is not counted, so the window then ends that many characters early. | **Mention at most,** with entry 25. `Reader.skip` allows no negative request, only `StringReader` does. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#i1--how-far-did-the-underlying-reader-move) |
+| **T6.3** [Commons CSV #613](https://github.com/apache/commons-csv/pull/613) | A single read that reports the end adds three to the byte count of `ExtendedBufferedReader` and one to its position. The same before and after this change. | **Mention at most.** The class is internal, and no caller of the public API was seen to notice. | [results](../llm-dlc/loops/proof-03-stateful-io-results.md#the-held-back-set) |
+| **`UnsynchronizedBufferedReader`** [Commons IO #851](https://github.com/apache/commons-io/pull/851) | `skip` returns the reader's new position and not how many characters it skipped. After three reads `skip(2)` answers 5. Introduced in May 2026 and still on `master` on 2026-12-21 ([entry 39](#entries)). | **Report, before 2.23.0 comes out.** Release 2.22.0 is right. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`FastBufferedInputStream`** fastutil 8.5.19 | After a skip past its buffer, `position(p)` to a place shortly before gives bytes of the old buffer. Over a file, without an exception ([entry 40](#entries)). | **Report.** The strongest of the released ones. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`CircularBufferInputStream`** Commons IO 2.22.0 | It says that it supports marks, but passes `mark`, `reset` and `skip` to the stream behind its own buffer ([entry 41](#entries)). | **Report.** | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`UnsynchronizedBufferedInputStream`** Commons IO 2.22.0 | After `mark(100)` and a skip of 10,000, `reset()` neither refuses nor goes back ([entry 42](#entries)). | **Report,** in one with the last. Its `builder()` is the inherited one and opens a stream without a buffer. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`skip(Long.MAX_VALUE)`** Commons Text 1.15.0, Groovy 5.1.3 | The usual way to skip to the end throws `ArithmeticException` in `TextStringBuilder.asReader()`, and answers -1 and goes a step back in Groovy's `CharSequenceReader` ([entry 43](#entries)). Commons IO fixed the same in [#932](https://github.com/apache/commons-io/pull/932). | **Report** of small weight, one for each project. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
+| **`CharSequenceInputStream`** Commons IO 2.22.0 | `reset()` without a mark neither refuses nor goes back to the start, as `InputStream` asks. | **Mention at most,** with the others. | [plain calls](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects) |
 
 Settled, with how each one ended:
 
@@ -408,7 +417,7 @@ Settled, with how each one ended:
 | **Setup of C2** (Eclipse Collections [#1786](https://github.com/eclipse-collections/eclipse-collections/pull/1786)). The build depends on the path of its folder | Nothing to report: it takes a build of that project itself in a folder whose path contains `test` or `impl`. [Judged 2026-12-24](noticed/README.md#what-became-of-the-older-register) | [judgment of the earlier setup](setups/preservation-bytecode/setup-record.md) |
 | **Setup of T5** (JavaParser [#5176](https://github.com/javaparser/javaparser/pull/5176)). Surefire 3.6.0 runs 0 tests | Repaired in Maven Surefire 3.6.1. [Judged 2026-12-24](noticed/README.md#what-became-of-the-older-register) | Judgment J8 in the setup record of `proof-04-unicode-parsing`, which lands with that brief. 2026-12-24 |
 
-The rows named after a setup come from `proof-01-arithmetic` to `proof-04-unicode-parsing`. All others concern Spring Boot and come from the briefs U06 to U50 and V01 to V10.
+The rows named after a setup come from `proof-01-arithmetic` to `proof-04-unicode-parsing`. The last nine open rows come from the brief `proof-03-stateful-io` and stand as that brief wrote them on 2026-12-24: nobody has judged them since. All others concern Spring Boot and come from the briefs U06 to U50 and V01 to V10.
 Older candidates are not repeated here. They are in the [generated index](review-candidates.md) and under [Candidates to sort](#candidates-to-sort).
 
 #### Entries
@@ -483,7 +492,7 @@ For entries 21–24: [Release witnesses and reporting scope](merged-pr-links/q01
 
 **25. Apache Commons IO, PR #860. A bounded reader can skip past the read-ahead limit of a mark.** Settled by [877237ef5729](https://github.com/apache/commons-io/commit/877237ef57290934a14ec39c7ba5bc002e059707): the Javadoc now says that a skip may pass a mark. [Reproduction and global-bound control](merged-pr-links/r01-r50/upstream.md#commons-io-marks-and-skips)
 
-**26. Apache Avro, PR #2282. BigDecimalConversion reads a preceding value outside a heap buffer slice.** A standalone copy decoded to 12.30. A slice exposing the same bytes decoded to the preceding 7, changing both the integer and its scale. [Two independent decodes](merged-pr-links/r01-r50/upstream.md#avro-big-decimal-buffer-slices)
+**26. Apache Avro, PR #2282. BigDecimalConversion reads a preceding value outside a heap buffer slice.** A standalone copy decoded to 12.30. A slice exposing the same bytes decoded to the preceding 7, changing both the integer and its scale. [Two independent decodes](merged-pr-links/r01-r50/upstream.md#avro-big-decimal-buffer-slices) The position and the limit of a buffer are ignored too, each with a repeated counterexample ([I7](../llm-dlc/loops/proof-03-stateful-io-results.md#i7--equal-remaining-bytes-at-different-backing-offsets), 2026-12-24).
 
 **Open,** ready to file as `NT-aa82d96d38`. Checked since then: it still happens in 1.12.2.
 
@@ -531,6 +540,34 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
 [Reproduction and source paths](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/evidence-notes.md) · [Registered histories](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/plan.json)
 
 **Open,** ready to file as `RC-096bb4d998`. Checked since then: it still happens in 4.2.1.
+
+Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md#defects-found-in-other-projects), on 2026-12-24. What the JDK promises of a stream, a reader or a channel was asked of 33 classes of other projects, and of the JDK's own buffered stream beside them. The checker refuted it for these and a fresh JVM repeated each refutation. Groovy's was found by a JVM at the registered points, and Commons Text's by its likeness to Commons Lang's `StrBuilder`. [One small program](experiments/proof-03-stateful-io/PlainCalls.java) shows all of them in plain calls on the released jars beside the JDK's own classes. No tracker was searched. All are open for the user to report or dismiss.
+
+**39. Apache Commons IO [#851](https://github.com/apache/commons-io/pull/851). `UnsynchronizedBufferedReader.skip` answers with the position instead of the number of skipped characters.** Not released yet.
+
+- Over `abcdefghij`, three reads and `skip(2)` give 5, then `skip(1)` gives 7. The reader itself stands in the right place, so only a caller that counts by the answer goes wrong.
+- `skip` ends in `return incPos(amount)`, and `incPos` returns the new position. The change came with `26a6fbcdb0be` in May 2026 and is on `master` at `126ac9755` of 2026-12-21, version 2.23.0-SNAPSHOT. The method's tests ask only for `getPosition()`.
+- 2.21.0 and 2.22.0 answer rightly. It can still be fixed before a release has it.
+
+**40. fastutil 8.5.19. `FastBufferedInputStream.position` can go back into a buffer that a skip has left behind.**
+
+- Over a file of `abcdefghij` with a buffer of four bytes: one read, `skip(5)`, `position(5)`. `position()` says 5 and the next read gives `a`, not `f`. With the default buffer of 8,192 bytes it takes a skip past that much.
+- `skip` empties the buffer by `avail = 0` and leaves `pos`. `position` then takes a place up to `pos` bytes back for one that the buffer still holds. With `pos` set to 0 as well, none of 3,885 short sequences is wrong. As released 668 are. The source at `cbf3c2ec` of 2026-09-13 has the same code.
+
+**41. Apache Commons IO 2.21.0 and 2.22.0. `CircularBufferInputStream` hands marks and skips to the stream behind its buffer.**
+
+- It extends `FilterInputStream` and overrides only the reads and `close`. Over a stream that supports marks it says so too, but `mark(9)`, two reads and `reset()` go on with the third byte. After one read `skip(2)` answers 2 and the next byte is the second one, because the skip was taken from behind the buffer.
+
+**42. Apache Commons IO 2.21.0 and 2.22.0. `UnsynchronizedBufferedInputStream.reset` loses what a long skip passed.**
+
+- Of 20,000 bytes: one read, `mark(100)`, a skip of 10,000, `reset()`. No exception, and 18,190 bytes are left where 19,999 are owed. `InputStream` allows either a refusal or the bytes since the mark.
+- A skip of more than the mark's limit goes to the source directly and leaves the mark standing. Its `builder()` is the inherited one and opens a stream that has no buffer. `new UnsynchronizedBufferedInputStream.Builder()` opens the right one.
+
+**43. Commons Text 1.15.0 and Groovy 5.1.3. A reader over text fails when a caller skips to the end with `Long.MAX_VALUE`.**
+
+- After one or more reads, the reader of `TextStringBuilder.asReader()` throws `ArithmeticException`. Commons Lang's deprecated `StrBuilder` does the same.
+- After two reads, Groovy's `CharSequenceReader.skip` answers -1 and stands one character further back.
+- In both the position and the request are added first and overflow. Commons IO repaired the same mistake in [#932](https://github.com/apache/commons-io/pull/932).
 
 #### Candidates to sort
 
@@ -735,6 +772,121 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-NEW-proof-03-array-and-list-replay: replay could lose the caller's array or list observation
+
+- **Status** closed on the prepared checker `7bd6130eef4c` by the [interpreter and stream regressions](jobs/2026/12/25/20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf.json).
+- **Raised** on 2026-12-25 from direct interpreter comparisons at `e2de711ce3e4` with JDK 21 and 25.
+- **Found** A range passed to `Arrays.equals` could panic. The interpreter ignored a comparator or the class requested for an array copy. It compared signed zeros as equal, NaNs with different payloads as unequal and hashed boolean cells as integers. Boxed narrowing via long missed saturation to int. A list search could invoke the wrong object's `equals` or miss a replacement it made.
+- **Correction** [Array and number observations](../lib/tests/fixtures/claims/claims/ReplayChecks.java) exercise the four overload refusals, primitive equality and hashing, and narrowing. [List searches](../lib/tests/fixtures/claims/claims/ListSearch.java) exercise the query's callbacks, reverse search and removal. Structural changes during a search now stop replay.
+- **Scope** These faults could change witness replay and interpreter-derived contracts. Recheck older contracts that relied on these operations. The registered stream refutations have independent JVM checks.
+
+### VF-NEW-proof-03-unknown-bytes: Base64 could encode stale bytes
+
+- **Status** closed by `607d996928cc`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** A loop or a computed store after an unrelated allocation marked a 66-byte array unknown. The encoder read old zeroes and proved both claims about the encoded text. A JVM refuted the loop claim for every length from 30 to 60 and the store claim for each index from 0 to 5. The encoder now requires current bytes. The loop gives a counterexample and the computed store leaves the claim open.
+- **Scope** Check older proofs of the basic encoder after an array summary. The [regression](../lib/tests/fixtures/claims/claims/Encoded.java) exercises both ways to lose the bytes.
+
+### VF-NEW-proof-03-loop-interval: a labelled continue could hide the rest of an iteration
+
+- **Status** closed by `7ae4ca51bb2e`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The outer loop's last back edge can precede the code that changes a local and jumps back into the loop. The checker accepted result zero at both bounds. On a JVM the value became one at 5,000. The search now declines crossing intervals and exceptional re-entry before using an invariant.
+- **Scope** The [countermodels](../lib/tests/fixtures/loop-countermodels/lo/L.java) also cover a late exception and restarting a scan after a repair.
+
+### VF-NEW-proof-03-branch-exit: one covered back edge could discard a loop exit
+
+- **Status** closed by `8e500075b2f6`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The checker verified a zero result when it explored only a jump to a covered head. The JVM returned one on three zero inputs. The jump now executes on its own path, including a switch target. The other path still has to justify its result.
+- **Scope** The [test](../lib/src/bmc/mod.rs) forces unanswered branch probes on a conditional and a switch. The measurement includes the original product 68,988,439,549 and a control using 6.
+
+### VF-NEW-proof-03-memory-size: configured heap limits could be mistaken for usable memory
+
+- **Status** closed by `89bae68e7385`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** With a 2 MiB maximum heap and Serial GC, the JVM reported 1,966,080 bytes. The checker proved a 2 MiB lower bound under an assumption that excluded this working configuration. The fix allowed any nonnegative reading of all three Runtime memory figures.
+- **Scope** The [platform control](../lib/tests/fixtures/claims/claims/Platform.java) checks the small heap. In the [CPIO diagnostic](jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json), five proofs reopened and five refutations repeated.
+- **Final pass** From `5482ea1a9ffc` on, the total and the maximum are taken to be at least 64 KiB, and a result that asked for them states this. JDK 8, 17, 21 and 25 reported no less than 1,048,576 bytes in total and 1,507,328 at most, with the smallest heap that each of their collectors accepts. The five proofs hold again in tries, and the claim about 2 MiB stays open.
+
+### VF-NEW-proof-03-default-charset: an unnamed UTF-8 default could determine a proof
+
+- **Status** closed by `c12fd6ed837f`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** Both a direct lookup and a reader using its default charset appeared to require UTF-8. Both answers changed on the JVM under LC_ALL=C with -Dfile.encoding=COMPAT. The embedded model leaves the default unspecified.
+- **Scope** Recheck callers relying on an implicit encoding. The [controls](../lib/tests/fixtures/claims/claims/Defaults.java) cover both paths.
+- **Final pass** The fix also refused code that only keeps the default until its caller names a charset, as the stream builders of Commons IO do. Beside ten CPIO sides this lost 20 recorded answers. From `5482ea1a9ffc` on, the checker carries the default as a reference that it knows nothing of, and refuses whatever depends on which charset it is. The controls hold eleven such ways and four that do not depend on it. All 30 answers came back in tries.
+
+### VF-NEW-proof-03-signed-zero: equivalence could hide the sign of a floating zero
+
+- **Status** closed by `45fbc1e9c687`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The JVM exposed different bits for both widths, yet the harness accepted equality of positive and negative zero. Default comparisons now use canonical bits for scalar results, array cells and fields. Two NaNs still agree.
+- **Scope** The generated code also used integer loads on floating arrays. `3faa65e6fef1` corrects the loads and stores. Recheck older equivalence proofs with floating-point observations. The [paired test](../lib/tests/pairing.rs) also compares distinct NaN payloads.
+
+### VF-NEW-proof-03-length-model: shortening a large array witness could abort the checker
+
+- **Status** closed by `4af140cf348a`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The length search read a SAT model after arithmetic alone had answered. At a bound of 100,000 the process aborted. At 2,147,483,647 it reported 1,073,807,360 elements. The search now obtains a satisfying SAT model before reading its lengths.
+- **Scope** The [CLI regression](../lib/tests/claims.rs) requires exit 1 and an open result naming 70,001 elements at both bounds. An abort provided no verdict.
+
+### VF-NEW-proof-03-second-loop: a later loop could keep two changed arrays equal
+
+- **Status** closed by `c7c38a930f11`. The paired checker now records a write when a named array’s contents change or lose their name.
+- **Raised** on 2026-12-25 on vm-1. [The first comparison](jobs/2026/12/25/20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4.json) used `6c7153f3e345`. [The repeat](jobs/2026/12/25/20261225-173212-compare-the-corrected-array-summaries-wi-19d40416eaec.json) used `30374af398da`.
+- **Found** in a synthetic pair. Both versions fill a table of 256 integers in the same loop. In a second loop at index 50, one stores 1 and the other stores 2 into cell zero. The JVM returned those different values for x = 0. The first checker verified equality in strict mode. It reused the name for the contents of the first loop because the individual cells were already unknown. The corrected checker refuted equality at x = 0.
+- **Scope** covers paired comparisons past the unwind bound. The 2,267 stateful I/O measurements are single-side properties. None used the paired rule. Recheck an older paired proof if a later loop can change an array whose contents were shared after an earlier summary. The checker from before the brief, `0dad3736c209`, has the same error, and so has proof-01's at `33ad3c1a1011`. The regression is in [pairing.rs](../lib/tests/pairing.rs).
+
+### VF-NEW-proof-03-boolean-arrays: a boolean array could pass for a byte array
+
+- **Status** closed by `9871ab90a1b8`. The [repeat on the corrected checker](jobs/2026/12/25/20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472.json) refuted both this claim and the two-loop claim in strict mode.
+- **Raised** on 2026-12-25 on vm-1. [The earlier checker](jobs/2026/12/25/20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1.json) at `30374af398da` verified that `System.arraycopy` from a freshly allocated boolean array to a byte array could complete normally for every length from 0 through 100,000. JDK 21 and 25 threw `ArrayStoreException` at 0, 1 and 100,000. The repeat refuted the claim at zero.
+- **Found** in the [decoder](../lib/src/classfile/bytecode.rs). The arrays use the same load and store instructions, but `newarray` operands 4 and 8 denote different component types. Both the native checker and interpreter now retain that distinction. [Lengths.java](../lib/tests/fixtures/claims/claims/Lengths.java) covers a valid boolean copy and a rejected mixed copy.
+- **Scope** includes code that observes the type or representation of a newly allocated boolean array, including through callees. Recheck older proofs on this route. The registered stream callers contain no direct boolean array allocation. That check alone cannot exclude allocations in library or JDK code.
+
+### VF-NEW-proof-03-assumed-objects: a proof under `--gaps assume` could take a returned object for one of exactly its declared class
+
+- **Status**: closed 2026-12-24 by `7ca240dcf7cb`. No recorded answer rests on it.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), while looking for relatives of an error in its own new code.
+- **Found**: under `--gaps assume` the checker makes up what a JDK call without a model returns: an object of the declared class or of any class below it. Where such a path met one that had made an object of just that class, `Engine::alike` ([`mod.rs`](../lib/src/bmc/mod.rs)) compared class and fields and left out whether the class was only assumed. The two became one object of a known class. For a method declared to return `Object`, the checker then proved that the result is no `Comparable`, although a JVM returns a `String`. The error is in the checker from before the brief, `0dad3736c209`.
+- **When it could happen**: only under `--gaps assume`, and only if the checker joined the two objects. By default it does that after 1,024 paths. The strict mode refuses such a call, so no strict proof is affected.
+- **Evidence at review.** No dependency found. Each of the 2,267 available stateful I/O checker outputs says `strict` in both `search` and `stated`. In `lib/benchmark/results.json`, the 16 native or auto verifications listing assumed gaps have constructor, void-method or invokedynamic gaps only. Ten report zero merges and six omit the count. The eight such verifications in the earlier benchmark receipt (`20261106-094317-benchmark-corpus-step-5a-both-engines-un`) have zero merges. The two archived native `gapMode: assume` example records (144 and 145, jobs beginning `20261106-025930-example-`) also report zero merges. Their current example records say strict. A refusal suggesting the option and assumptions about the JVM environment do not establish that a reference return was assumed.
+- **Fixed by**: two objects are joined only if both classes are known or both are assumed. [`tests/heap.rs`](../lib/tests/heap.rs) has the returned object in both orders, next to what a JVM says. [`random_programs.rs`](../lib/tests/random_programs.rs) now holds the checker to small generated programs whose answers a JVM gave.
+- **Not covered**: the random programs don't use `--gaps assume`.
+
+### VF-NEW-proof-03-replay-answers: the checker's own interpreter could confirm or reject a counterexample that a JVM treats otherwise
+
+- **Status**: closed 2026-12-24 by `143bf1214e08`.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md).
+- **Found**: a counterexample is replayed in the tool's interpreter, or on a JVM where the interpreter can't run it. Two of the interpreter's answers were not a JVM's.
+  - **Large arrays.** It threw `OutOfMemoryError` for every array over 2^24 elements. A program that allocates one was then said to throw, whatever memory its JVM has. HotSpot 21.0.13 and 25.0.5 refuse only the two lengths 2,147,483,646 and 2,147,483,647 always.
+  - **Characters.** `Character` and the case-insensitive comparisons of `String` were answered from Rust's Unicode tables. Over the 65,536 units they differ from JDK 25.0.5 on 365 for `isDigit`, 957 for `isLetter`, 2,153 for `toUpperCase` and 8 for `isWhitespace`. The last are partly ASCII controls, such as U+001C.
+- **What it could affect**: a replay, and a contract derived by running the interpreter over characters. A proof never uses the interpreter, and the checker has the JDK's own tables. So a wrong answer could confirm another tool's false counterexample or reject a true one of the checker's. All 70 recorded replays give the same answer after the fix.
+- **Fixed by**: the interpreter leaves both to a JVM where it can't know the answer: arrays over 2^24 elements, and characters from U+0100 on. Below that it gives the JDK's answers. If the statement assumes that there is enough memory, a JVM that runs out of it during a replay shows nothing. Tests in [`claims.rs`](../lib/tests/claims.rs) compare with a JVM.
+- **Not checked**: whether an older derived contract covers characters from U+0100 on. Deriving it again now says so by stopping there.
+
+### VF-NEW-proof-03-listed-order: the checker's own interpreter could confirm a false counterexample about a set or a sorted map
+
+- **Status**: closed 2026-12-24 by the commit that adds this entry. No recorded answer rests on it.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), while it admitted the JDK's own `TreeMap`.
+- **Found**: two versions can be equal and yet be reported as changed, "replayed in the interpreter". Both causes are in the checker from before the brief, `0dad3736c209`.
+  - **Listing.** The interpreter kept a `HashSet`, a `TreeSet`, a `TreeMap` and what `Set.of` and `Map.of` make in the order in which the elements came, and listed them so. A JVM lists the first by hash, sorts the next two, and orders the last two by a number it draws at its start. One version put `c + 2`, `c + 1` and `c` into a `TreeSet` and returned the first, the other returned `c`. The answer was "before 2, after 0". A JVM gives 0 for both.
+  - **Comparing.** The results of two versions are compared as text. Two equal `HashSet`s that were filled in another order had different texts, `[0, 1]` and `[1, 0]`.
+- **When it could happen**: for a counterexample found by JBMC, whose stubs return anything, or past an invariant. The checker's own engine refuses these collections or runs the JDK's code. It proves the two `HashSet` pairs equal, so the two engines contradicted each other.
+- **What rests on it**: nothing that is recorded. Where a result names such a collection beside a replay, the strict checker had refused the call, or the counterexample is about numbers alone. All 70 saved replays give the same answer after the fix.
+- **Fixed by**: `TreeSet` and `TreeMap` run as the JDK's own bytecode, as `HashMap` already did. Of the others the interpreter refuses to list two or more elements, and a JVM is asked instead. What doesn't depend on the order is still answered. For the comparison, a set's elements are put in one order. [`values.rs`](../lib/tests/values.rs) compares 18 calls with a JVM, and the texts of equal sets. The four pairs that were reported as changed no longer are.
+- **Not covered**: a behaviour contract still shows a returned `HashSet` in the order its elements came. It would report a change if only that order changes.
+
+### VF-NEW-proof-03-shrunk-input: a counterexample made smaller could be an input on which the claim holds
+
+- **Status**: closed 2026-12-24 by the commit that adds this entry. No recorded input is affected.
+- **Raised**: 2026-12-24 on `claude-vm` by the brief [`proof-03-stateful-io`](../llm-dlc/loops/proof-03-stateful-io-results.md), from a test of its own.
+- **Found**: `prove` and the regression check make a counterexample smaller by running smaller inputs in the interpreter. All of them ran on one machine, whose static fields kept what the runs before had written. `lo.L.callee(n)` calls a method that sets a static field on its seventh call. The claim `result == 0` was refuted at `n=7`, and then `callee(n=0)` was reported, with the outcome 0 that the claim asks for. The checker from before the brief, `0dad3736c209`, does the same.
+- **What it could affect**: only which input is shown. The verdict was right, because the input found first was run on a new machine.
+- **What rests on it**: nothing that is recorded. 825 recorded counterexamples were made smaller. Of the 729 that keep an outcome, each breaks its claim or tells the two versions apart. The other 96 are of contracts and keep none.
+- **Fixed by**: the smaller input is run once more on a new machine. If the claim holds there, the search is repeated with a new machine for each input. [`loop_countermodels.rs`](../lib/tests/loop_countermodels.rs) asks for the least input of 15 such programs.
 
 ### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
 
@@ -1183,6 +1335,7 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
   - **What they share:** both run a JBMC stand-in script through `stand_in` (`lib/src/jbmc.rs`, near lines 1348 and 1372). Both runs were made while an agent's run worked in another workspace and the runner had jobs, so the machine was loaded.
   - **What isn't known:** neither failure's message was kept, only the retry's pass. So it's not known whether the cause is timing (a stand-in killed or slow under load), the memory limit the test reads (`ulimit -v`, `oom_score_adj`), or two tests sharing something in one temp folder.
 - **2026-12-08 controlled repair**: Both original tests failed with the same inherited 1 MiB setting. The repaired fixtures specify their child configuration and retain the real killed-child and Linux resource checks. Both passed the identical input, in isolation and during a live JBMC array regression. The first-attempt journal retains the failures, subsequent results, and original diagnostics. This demonstrates an ambient-configuration defect. The two November failures remain unattributed and the historical finding stays open under its closure rule. [Measurements](../lib/tests/feedback-study.md)
+- **2026-12-26, a failing attempt's output**: the first of the two tests failed again in a quick run, on a loaded machine. I repeated the 16 tests of `jbmc::tests` with 16 threads. Four of 25 runs failed, each in one test: both of these and `without_a_proof_from_the_lemmas_the_run_goes_on_from_where_it_was`. Where a test kept the result, its problem was "jbmc is not installed (… not found)", and no log was written. So the stand-in could not be started at all, right after the test had written it. That fits a script that a process started by another thread still holds open for writing (`ETXTBSY`). I haven't proved this.
 - **Needs**:
   - The next default run that flakes on either test: keep the failing attempt's output, as `default_run.py` keeps a failure's.
   - Then decide whether the test needs a wider margin, its own temp folder, or to run alone.

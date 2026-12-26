@@ -35,8 +35,8 @@
 //!   `NullPointerException` for null.
 //! - `Matcher.matches()` of such a Matcher: whether the pieces match the whole input.
 //!
-//! The syntax of a constant, in ASCII: a character that stands for itself (a letter or digit, the space and
-//! `! " # % & ' , - / : ; < = > @ _ ` ~`), `\` before a punctuation character, `\t \n \r \f \e \a`, `.`, the
+//! The syntax of a constant, in ASCII: a character that stands for itself (a letter or digit, the space, a tab, a
+//! line feed, a form feed, a carriage return and `! " # % & ' , - / : ; < = > @ _ ` ~`), `\` before a punctuation character, `\t \n \r \f \e \a`, `.`, the
 //! classes `\d \w \s` and their complements `\D \W \S` (ASCII's, as without `UNICODE_CHARACTER_CLASS`), a class in
 //! brackets (characters, ranges, `\d \w \s` and escaped punctuation, negated by a leading `^`; no nested class and
 //! no intersection), a group (`(` or `(?:`, which differ only in what a match records, not in what matches),
@@ -430,7 +430,7 @@ impl Reader<'_> {
 /// Whether the ASCII character is itself in a regular expression, with no flag that reads white space or `#`
 /// another way: the module's syntax.
 fn stands_for_itself(c: char) -> bool {
-    c.is_ascii_alphanumeric() || " !\"#%&',-/:;<=>@_`~".contains(c)
+    c.is_ascii_alphanumeric() || " !\"#%&',-/:;<=>@_`~\t\n\r\u{c}".contains(c)
 }
 
 /// The units that stand for themselves ([`stands_for_itself`]), as the ranges of a class.

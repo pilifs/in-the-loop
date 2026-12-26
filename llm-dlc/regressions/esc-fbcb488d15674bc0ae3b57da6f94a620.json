@@ -1,0 +1,37 @@
+{
+  "id": "esc-fbcb488d15674bc0ae3b57da6f94a620",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "exact arithmetic",
+  "paths": [
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/linear.rs"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "4af140cf348a0329848ac29264c654456114eecf",
+  "vf": "VF-NEW-proof-03-length-model",
+  "symptom": "With --max-array-length 100000 the checker aborted while it shortened a counterexample of 70,001 elements. With 2147483647 it named 1,073,807,360 elements.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "A value is read from the solver only after the solver itself found the question satisfiable.",
+  "cause": "Arithmetic had answered, and the lengths were read from a solver that nobody had asked.",
+  "miss": "missing integration",
+  "lesson": "A second engine that answers for the first has to hand over its own model.",
+  "guards": [
+    {
+      "selector": "lib/tests/claims.rs::oversized_witnesses_are_reported_without_reading_an_unset_model",
+      "strategy": "tool",
+      "claim": "Both bounds end with an open claim that names 70,001 elements.",
+      "control": "A JVM runs the method at 70,000 and 70,001 elements."
+    }
+  ],
+  "next": "Look for other reads of the model when another engine is put before the solver.",
+  "differential": {
+    "kind": "historical",
+    "failure": "4afa8eb0a445 ended by signal 6 at the first bound.",
+    "fixed": "d385f49aab85 leaves both open and names 70,001 elements.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

@@ -62,6 +62,21 @@ public final class Operations {
         return dst[0] + 31 * dst[1] + 961 * dst[2];
     }
 
+    /** A text read into a buffer far longer than it, and part of the buffer copied into another, each from a known place. */
+    static int unitsInLongBuffer(int n, int unit, int count) {
+        String s = of(n, unit, 'b', 'c');
+        char[] buffer = new char[200];
+        for (int i = 0; i < 8; i++) buffer[i] = (char) (17 + i);
+        s.getChars(0, count, buffer, 3);
+        char[] copy = new char[150];
+        copy[139] = copy[140] = copy[143] = copy[144] = 5;
+        System.arraycopy(buffer, 2, copy, 140, count + 1);
+        int sum = 0;
+        for (int i = 0; i < 8; i++) sum = 31 * sum + buffer[i];
+        for (int i = 138; i < 146; i++) sum = 31 * sum + copy[i];
+        return sum;
+    }
+
     static int separateUnits(int n, int unit) {
         String s = of(n, unit, 0, 0);
         char[] a = s.toCharArray(), b = s.toCharArray();
@@ -110,6 +125,19 @@ public final class Operations {
 
     static boolean startsWith(int n, int a, int b, int c, int m, int d, int e, int f) {
         return of(n, a, b, c).startsWith(of(m, d, e, f));
+    }
+
+    static boolean sameButForCase(int n, int a, int b, int c, int m, int d, int e, int f) {
+        return of(n, a, b, c).equalsIgnoreCase(of(m, d, e, f));
+    }
+
+    static int orderedButForCase(int n, int a, int b, int c, int m, int d, int e, int f) {
+        return of(n, a, b, c).compareToIgnoreCase(of(m, d, e, f));
+    }
+
+    /** The order a map with names of any case is made with: the same one, which takes null for neither. */
+    static int orderedByTheComparator(int n, int a, int b, int c, int m, int d, int e, int f) {
+        return String.CASE_INSENSITIVE_ORDER.compare(of(n, a, b, c), of(m, d, e, f));
     }
 
     static boolean prefixAt(int n, int a, int b, int c, int m, int d, int e, int f, int offset) {

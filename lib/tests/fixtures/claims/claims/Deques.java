@@ -97,6 +97,75 @@ public class Deques {
         return true;
     }
 
+    /**
+     * Both ends of the JDK's own deque, which starts with room for one element and grows: it holds what an array keeps
+     * between two marks, through any few operations at either end, and an empty one refuses what has no element to give.
+     */
+    public static boolean ended(int[] script) {
+        ArrayDeque<Item> deque = new ArrayDeque<>(1);
+        Item[] kept = new Item[2 * script.length + 1];
+        int from = script.length;
+        int to = script.length;
+        for (int i = 0; i < script.length; i++) {
+            int what = script[i] & 7;
+            Item item = new Item(i);
+            if (what == 0) {
+                deque.addFirst(item);
+                kept[--from] = item;
+            } else if (what == 1) {
+                deque.addLast(item);
+                kept[to++] = item;
+            } else if (what == 2) {
+                if (deque.pollFirst() != (from == to ? null : kept[from++])) {
+                    return false;
+                }
+            } else if (what == 3) {
+                if (deque.pollLast() != (from == to ? null : kept[--to])) {
+                    return false;
+                }
+            } else if (what == 4) {
+                deque.clear();
+                from = to;
+            } else {
+                try {
+                    Item given = what == 5 ? deque.removeFirst() : what == 6 ? deque.removeLast() : deque.getFirst();
+                    if (from == to || given != (what == 6 ? kept[--to] : kept[from])) {
+                        return false;
+                    }
+                    if (what == 5) {
+                        from++;
+                    }
+                } catch (NoSuchElementException none) {
+                    if (from != to) {
+                        return false;
+                    }
+                }
+            }
+            if (deque.size() != to - from || from != to && deque.getLast() != kept[to - 1]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** False once an element was added at the front after one at the back: the first is not the oldest. */
+    public static boolean oldestFirst(int[] script) {
+        ArrayDeque<Item> deque = new ArrayDeque<>();
+        Item oldest = null;
+        for (int i = 0; i < script.length; i++) {
+            Item item = new Item(i);
+            if ((script[i] & 1) == 0) {
+                deque.addFirst(item);
+            } else {
+                deque.addLast(item);
+            }
+            if (i == 0) {
+                oldest = item;
+            }
+        }
+        return oldest == null || deque.getFirst() == oldest;
+    }
+
     /** {@code offer}, which the model does not keep: the JDK call it names. */
     public static boolean offered(int x) {
         Deque<Item> deque = new ArrayDeque<>();
@@ -114,7 +183,7 @@ public class Deques {
             }
             int pops = random.nextInt(7);
             boolean again = random.nextBoolean();
-            if (!stacked(a, pops) || !refused(a) || !cleared(a, again) || !offered(a.length)) {
+            if (!stacked(a, pops) || !refused(a) || !cleared(a, again) || !offered(a.length) || !ended(a)) {
                 System.out.println("fails: " + java.util.Arrays.toString(a) + " pops " + pops + " again " + again);
                 return;
             }

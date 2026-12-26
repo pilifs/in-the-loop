@@ -129,7 +129,9 @@ impl Trials {
             }
             let lazy;
             let (few, many): ([Lit; 3], &[&Bits]) = match b.defs[v] {
-                Def::Input | Def::Word(_) => {
+                // What an array that may hold anything holds at a place ([`super::Read`]) is no input that was listed: two reads of
+                // one place have one value, which a row for each would not say.
+                Def::Input | Def::Word(_) | Def::Read(_) => {
                     self.put(v, OTHER);
                     continue;
                 }
@@ -162,7 +164,7 @@ impl Trials {
                     Def::Xor(x, y) => self.combine(v, [x, y, TRUE], |x, y, _| x ^ y),
                     Def::Ite(c, x, y) => self.combine(v, [c, x, y], |c, x, y| c & x | !c & y),
                     Def::Lazy(i) => self.operate(b, i as usize),
-                    Def::Input | Def::Word(_) => unreachable!("not listed"),
+                    Def::Input | Def::Word(_) | Def::Read(_) => unreachable!("not listed"),
                 }
             }
         }
@@ -269,7 +271,8 @@ impl Trials {
                 Def::Input => free.push(v),
                 Def::And(x, y) | Def::Xor(x, y) => stack.extend([x, y].map(|l| l.unsigned_abs() as usize)),
                 Def::Ite(c, x, y) => stack.extend([c, x, y].map(|l| l.unsigned_abs() as usize)),
-                Def::Lazy(_) | Def::Word(_) => return None,
+                // A read is no free bit: it is chosen together with every other read of its place.
+                Def::Lazy(_) | Def::Word(_) | Def::Read(_) => return None,
             }
             if seen.len() > GATES {
                 return None;
@@ -488,6 +491,7 @@ impl Blaster {
             model.set(v, value);
         }
         self.point = Some(RefCell::new(model));
+        (self.at_hand, self.together) = (None, None);
         self.hits += u64::from(drawn);
         Some(true)
     }

@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-080100-proof-03-settled-i4-9afbbaee",
+  "title": "I4 · CPIO checksum: registered questions on both sides, settled",
+  "description": "Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "proof-03-settled",
+    "row": "I4",
+    "work": "9afbbaee6e61013369ef1f8232c4df27fbf998554fa80b3e23e9a2925b8eeaf9"
+  },
+  "submitted": {
+    "at": "2026-12-24T08:01:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606"
+    },
+    {
+      "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "10m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py settled --case I4 --workers 4 --seconds 240"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/settled/I4"
+  ],
+  "format": 4
+}

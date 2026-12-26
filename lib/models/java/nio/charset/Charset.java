@@ -123,15 +123,8 @@ public abstract class Charset implements Comparable<Charset> {
         return null;
     }
 
-    /**
-     * Returns the default charset of this Java virtual machine. Since JDK 18 (JEP 400) it is UTF-8 unless the
-     * {@code file.encoding} system property says otherwise; the model returns UTF-8.
-     *
-     * @return the default charset
-     */
-    public static Charset defaultCharset() {
-        return StandardCharsets.UTF_8;
-    }
+    // Leave defaultCharset() unmodelled. Even on JDK 18 and later,
+    // -Dfile.encoding=COMPAT can select a charset other than UTF-8.
 
     /**
      * Returns this charset's canonical name.

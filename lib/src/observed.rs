@@ -53,9 +53,10 @@
 //!   table. The checker binds every class file, installs the fields and all represented aliases, and refuses
 //!   overlapping captures, absent application supertypes and operations that inspect opaque state. Selected
 //!   application receivers preserve their float and double fields by their observed IEEE 754 bits. A reference
-//!   can pass through an application constructor into a field until such an operation. This scope includes any
-//!   cross-class registration the JVM made. It assumes that unrecorded external state and aliases do not affect
-//!   the checked call. The ordinary first-use observation still compares each transitive class independently.
+//!   can pass through an application constructor or a static application method, and into a field, until such an
+//!   operation. This scope includes any cross-class registration the JVM made. It assumes that unrecorded external
+//!   state and aliases do not affect the checked call. The ordinary first-use observation still compares each
+//!   transitive class independently.
 //!   `weakMapValues: true` additionally captures exact WeakHashMaps whose entries all have null values.
 //!   Their identities are shared. Reading a value and writing null with an identity key preserve the invariant
 //!   on qualified JDK images. Key membership, size, iteration and user callbacks require further evidence.

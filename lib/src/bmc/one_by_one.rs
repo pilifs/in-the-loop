@@ -109,7 +109,9 @@ impl Engine<'_> {
     /// which would be one of many.
     pub(super) fn ask_together_first(&mut self, path: &Path) {
         let whole = |t: &Type| !matches!(t, Type::Float | Type::Double);
-        let numbers = self.params.iter().all(|(_, t, _)| whole(t)) && self.arrays.is_empty() && self.string_arrays.is_empty() && self.object_arrays.is_empty();
+        let numbers = self.params.iter().all(|(_, t, _)| whole(t)) && self.arrays.is_empty() && self.string_arrays.is_empty() && self.object_arrays.is_empty()
+            // proof-03's texts of any length are inputs too, and no parameter with a few values.
+            && self.texts.is_empty();
         let plain = self.pure.is_none() && self.frame.is_none() && !self.b.takes_terms() && self.b.transcript_path().is_none();
         if !numbers || !plain || !self.part.fixed.is_empty() || self.part.outside.len() == DEPTH || !self.small.is_empty() {
             return;
@@ -166,7 +168,7 @@ impl Outcome {
         macro_rules! add {
             ($($field:ident),*) => { $(self.$field += other.$field;)* };
         }
-        add!(paths, merges, solves, conflicts, inputs_tried, calls_tried, calls_drawn, calls_mended, step_checks, solving, evaluated, evaluating, clauses, variables, divisions, refined,
+        add!(paths, merges, solves, arithmetic_answers, conflicts, inputs_tried, calls_tried, calls_drawn, calls_mended, step_checks, solving, evaluated, evaluating, clauses, variables, divisions, refined,
             multiplications, refined_multiplications, reciprocals, reciprocals_proved, quotients, common_divisors, odd_parts, read_backs, read_backs_proved,
             word_operations, seconds, loading, decoding, encoding, witness, tied, summaries_reused, calls_as_one_function, calls_related);
     }
@@ -180,7 +182,8 @@ impl Outcome {
                 }
             })* };
         }
-        unite!(assumed, loops, exhausted);
+        // proof-03: what the invariants say of two numbers, and the arrays without cells, are what a proof rests on too.
+        unite!(assumed, loops, exhausted, relations, large_arrays);
         for gap in &other.gaps {
             match self.gaps.iter_mut().find(|known| known.id == gap.id && known.treatment == gap.treatment) {
                 Some(known) => {

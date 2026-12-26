@@ -12,6 +12,9 @@
 //! follow-up in `llm-dlc/loops/sound-verdicts.md`).
 //!
 //! The harness runs first, in a fresh JVM, so that it sees the classes uninitialized, as the checker does.
+//!
+//! A run that stops for want of a class says what the class path lacks and nothing of the program ([`unfound`]). A JVM may ask
+//! for a class that no path of the program needs: to verify a method it loads the classes that the method converts between.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -70,15 +73,51 @@ pub struct Run {
 /// `entries` is the class path: the harness's directory and the application's classes, never the tool's JDK
 /// models or extracted JDK classes, which the JVM has of its own.
 pub fn run(dir: &Path, harness_class: &str, types: &[Type], slots: &[u16], arguments: &[Argument], calls: &[DirectCall], entries: &[PathBuf]) -> Result<Run, String> {
-    run_with_charset(dir, harness_class, types, slots, arguments, calls, entries, None)
+    run_under(dir, harness_class, types, slots, arguments, calls, entries, Conditions::default())
 }
 
-pub(crate) fn run_with_charset(dir: &Path, harness_class: &str, types: &[Type], slots: &[u16], arguments: &[Argument],
-    calls: &[DirectCall], entries: &[PathBuf], charset: Option<(crate::observed::CharsetLocale, &str)>) -> Result<Run, String> {
+/// What the statement a witness refutes assumes of the JVM that runs it.
+#[derive(Default, Clone, Copy)]
+pub(crate) struct Conditions<'a> {
+    /// The locale it starts under and the default charset it has there.
+    pub charset: Option<(crate::observed::CharsetLocale, &'a str)>,
+    /// That it has the memory for every array it is asked for ([`crate::bmc::Stats::assumes_memory`]). This JVM's heap
+    /// is small, so a run that needs more ends there and says nothing.
+    pub memory: bool,
+}
+
+pub(crate) fn run_under(dir: &Path, harness_class: &str, types: &[Type], slots: &[u16], arguments: &[Argument],
+    calls: &[DirectCall], entries: &[PathBuf], conditions: Conditions) -> Result<Run, String> {
     crate::phases::timed(crate::phases::Step::Jvm, || {
-        let (jdk, check, calls) = run_untimed(dir, Some(harness_class), types, slots, arguments, calls, entries, charset)?;
-        Ok(Run { jdk, check: check.ok_or("the JVM run printed no outcome of the harness")?, calls })
+        // Without a call of its own to see it by, what the harness's failure came from is in the JVM's log alone.
+        let opts = DirectOptions { memory: conditions.memory, xlog_exceptions: calls.is_empty() && jdk_identity().is_ok_and(|(_, logs)| logs), ..DirectOptions::default() };
+        let run = run_untimed_opts(dir, Some(harness_class), types, slots, arguments, calls, entries, conditions.charset, opts)?;
+        let check = run.check.clone().ok_or("the JVM run printed no outcome of the harness")?;
+        if check != Check::Holds {
+            if let Some(class) = unfound(&run, &dir.join(EXCEPTIONS), entries)? {
+                return Err(format!("that run needs the class {}, which is not on the class path", class.replace('/', ".")));
+            }
+        }
+        Ok(Run { jdk: run.jdk, check, calls: run.calls })
     })
+}
+
+/// Where a JVM logs the exceptions it threw, under the run's directory.
+const EXCEPTIONS: &str = "exceptions.log";
+
+/// The class that a run stopped for want of: one that neither `entries` nor the JDK has, named by the `NoClassDefFoundError` that a
+/// direct call threw, or by one in the JVM's `log`. A class whose initialization failed throws that error too, with a sentence.
+fn unfound(run: &DirectExecution, log: &Path, entries: &[PathBuf]) -> Result<Option<String>, String> {
+    let error = "java/lang/NoClassDefFoundError";
+    let thrown = run.calls.iter().zip(&run.messages).filter(|(call, _)| call.thrown.as_deref() == Some(error)).filter_map(|(_, message)| message.clone());
+    let logged = std::fs::read_to_string(log).unwrap_or_default();
+    let logged = logged.lines().filter_map(|line| line.split_once(error)?.1.split_once("}: ")?.1.split_once('>')).map(|(name, _)| name.to_string());
+    let named: BTreeSet<String> = thrown.chain(logged).filter(|name| !name.contains(' ')).collect();
+    if named.is_empty() {
+        return Ok(None);
+    }
+    let cp = crate::witness::classpath(entries.iter().map(PathBuf::as_path)).map_err(|e| e.to_string())?;
+    Ok(named.into_iter().find(|name| !cp.exists(name)))
 }
 
 /// Run public static calls on the two untouched deployments in fresh JVMs. The caller supplies the
@@ -107,6 +146,8 @@ type Execution = (String, Option<Check>, Vec<Replayed>);
 struct DirectOptions {
     record_origins: bool,
     xlog_class_load: bool,
+    xlog_exceptions: bool,
+    memory: bool,
 }
 
 struct DirectExecution {
@@ -470,8 +511,14 @@ fn run_untimed_opts(dir: &Path, harness_class: Option<&str>, types: &[Type], slo
         command.arg("-Dfile.encoding=COMPAT");
     }
     command.args(["-Xmx256m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:-UsePerfData"]);
+    if opts.memory {
+        command.arg("-XX:+ExitOnOutOfMemoryError");
+    }
     if opts.xlog_class_load {
         command.arg("-Xlog:class+load=info:file=class-loads.log");
+    }
+    if opts.xlog_exceptions {
+        command.arg(format!("-Xlog:exceptions=info:file={EXCEPTIONS}"));
     }
     let mut child = command
         .arg("-cp")
@@ -506,6 +553,9 @@ fn run_untimed_opts(dir: &Path, harness_class: Option<&str>, types: &[Type], slo
         }
     }
     if !text.lines().any(|l| l == "@end") {
+        if opts.memory && std::fs::read_to_string(dir.join("stdout")).is_ok_and(|s| s.contains("Terminating due to java.lang.OutOfMemoryError")) {
+            return Err("it asks for more memory than that run has, 256 MB, which the statement assumes a JVM has".into());
+        }
         let err = std::fs::read_to_string(dir.join("stderr")).unwrap_or_default();
         let tail: Vec<&str> = err.lines().rev().take(3).collect();
         return Err(format!("the JVM run stopped before its end{}", if tail.is_empty() { String::new() } else { format!(": {}", tail.into_iter().rev().collect::<Vec<_>>().join(" / ")) }));
@@ -820,27 +870,27 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
         }
         (Argument::Strings(items), _) => {
             let string = writer.pool.class("java/lang/String");
-            code.iconst(items.len() as i32);
+            push_scalar(Value::Int(items.len() as i32), &Type::Int, code, writer);
             code.op_u16(0xbd, string); // anewarray
             for (k, item) in items.iter().enumerate() {
                 let Some(units) = item else { continue };
                 code.op(0x59); // dup
-                code.iconst(k as i32);
+                push_scalar(Value::Int(k as i32), &Type::Int, code, writer);
                 push(&Argument::String(units.clone()), &Type::Object("java/lang/String".into()), code, writer);
                 code.op(0x53); // aastore
             }
         }
         (Argument::Rows(rows), Type::Array(row_type)) => {
             use crate::jbmc::PrimitiveRow;
-            code.iconst(rows.len() as i32);
+            push_scalar(Value::Int(rows.len() as i32), &Type::Int, code, writer);
             code.op_u16(0xbd, writer.pool.class(&row_type.descriptor()));
             for (index, row) in rows.iter().enumerate() {
                 match row {
                     PrimitiveRow::Null => continue,
-                    PrimitiveRow::Same(first) => push_earlier_cell(code, index, *first),
+                    PrimitiveRow::Same(first) => push_earlier_cell(code, writer, index, *first),
                     PrimitiveRow::Cells(values) => {
                         code.op(0x59);
-                        code.iconst(index as i32);
+                        push_scalar(Value::Int(index as i32), &Type::Int, code, writer);
                         push(&Argument::Array(values.clone()), row_type, code, writer);
                     }
                 }
@@ -851,15 +901,15 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
             let class = crate::bmc::reference_inputs::component(t).expect("checked direct component");
             let component = writer.pool.class(class);
             let init = writer.pool.method_ref(class, "<init>", "()V");
-            code.iconst(items.len() as i32);
+            push_scalar(Value::Int(items.len() as i32), &Type::Int, code, writer);
             code.op_u16(0xbd, component);
             for (i, cell) in items.iter().enumerate() {
                 match cell {
                     ObjectCell::Null => continue,
-                    ObjectCell::Same { index } => push_earlier_cell(code, i, *index),
+                    ObjectCell::Same { index } => push_earlier_cell(code, writer, i, *index),
                     ObjectCell::Object { fields } => {
                         code.op(0x59);
-                        code.iconst(i as i32);
+                        push_scalar(Value::Int(i as i32), &Type::Int, code, writer);
                         code.op_u16(0xbb, component);
                         code.op(0x59);
                         code.op_u16(0xb7, init);
@@ -875,7 +925,7 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
             }
         }
         (Argument::Array(items), Type::Array(element)) => {
-            code.iconst(items.len() as i32);
+            push_scalar(Value::Int(items.len() as i32), &Type::Int, code, writer);
             let (atype, store) = match element.as_ref() {
                 Type::Boolean => (4, 0x54),
                 Type::Char => (5, 0x55),
@@ -885,9 +935,17 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
                 _ => (10, 0x4f),
             };
             code.op_u8(0xbc, atype);
-            for (k, item) in items.iter().enumerate() {
+            // A new array holds zeros: what is written is the others, so that a long one of few numbers fits in a method.
+            let zero = |item: &Value| match item {
+                Value::Int(x) => *x == 0,
+                Value::Long(x) => *x == 0,
+                Value::Float(x) => x.to_bits() == 0,
+                Value::Double(x) => x.to_bits() == 0,
+                _ => false,
+            };
+            for (k, item) in items.iter().enumerate().filter(|(_, item)| !zero(item)) {
                 code.op(0x59);
-                code.iconst(k as i32);
+                push_scalar(Value::Int(k as i32), &Type::Int, code, writer);
                 push_scalar(*item, element, code, writer);
                 code.op(store);
             }
@@ -897,12 +955,12 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
 }
 
 /// Leave the outer array, destination index and the existing reference on the stack.
-fn push_earlier_cell(code: &mut CodeBuilder, dest: usize, source: usize) {
+fn push_earlier_cell(code: &mut CodeBuilder, writer: &mut ClassWriter, dest: usize, source: usize) {
     code.op(0x59); // preserve the outer array
     code.op(0x59);
-    code.iconst(source as i32);
+    push_scalar(Value::Int(source as i32), &Type::Int, code, writer);
     code.op(0x32); // aaload
-    code.iconst(dest as i32);
+    push_scalar(Value::Int(dest as i32), &Type::Int, code, writer);
     code.op(0x5f); // swap
 }
 
@@ -1159,6 +1217,8 @@ pub fn replay_predicate(
     let opts = DirectOptions {
         record_origins: true,
         xlog_class_load: use_xlog,
+        xlog_exceptions: false,
+        memory: false,
     };
 
     let mut calls = Vec::with_capacity(inputs.len());
@@ -1531,6 +1591,72 @@ mod tests {
         assert!(ireplay.interface_method);
         assert_eq!(ireplay.calls[0].returned, Some(true));
         assert_eq!(ireplay.calls[1].returned, Some(false));
+    }
+
+    #[test]
+    fn a_run_that_lacks_a_class_says_nothing_of_the_program() {
+        crate::tool_tier!();
+        let dir = tempfile::tempdir().unwrap();
+        let classes = dir.path().join("classes");
+        std::fs::create_dir_all(classes.join("pkg")).unwrap();
+        // `of` makes a `pkg.Part` and returns 0, and the harness's statement is that it returns.
+        let mut program = ClassWriter::new("Program");
+        let mut of = CodeBuilder::new();
+        of.max_locals = 1;
+        let part = program.pool.class("pkg/Part");
+        of.op_u16(0xbb, part);
+        of.op(0x57);
+        of.iconst(0);
+        of.return_(Some(Kind::Int));
+        program.methods.push(MethodWriter { access: flags::PUBLIC | flags::STATIC, name: "of".into(), descriptor: "(I)I".into(), code: Some(of) });
+        std::fs::write(classes.join("Program.class"), program.to_bytes()).unwrap();
+        let mut harness = ClassWriter::new("Harness");
+        let mut check = CodeBuilder::new();
+        check.max_locals = 1;
+        let (start, end, failed) = (check.label(), check.label(), check.label());
+        check.bind(start);
+        check.load(Kind::Int, 0);
+        let called = harness.pool.method_ref("Program", "of", "(I)I");
+        check.op_u16(0xb8, called);
+        check.op(0x57);
+        check.bind(end);
+        check.return_(None);
+        check.bind(failed);
+        check.op(0x57);
+        let (error, init) = (harness.pool.class("java/lang/AssertionError"), harness.pool.method_ref("java/lang/AssertionError", "<init>", "()V"));
+        check.op_u16(0xbb, error);
+        check.op(0x59);
+        check.op_u16(0xb7, init);
+        check.op(0xbf);
+        check.handler(start, end, failed, None);
+        harness.methods.push(MethodWriter { access: flags::PUBLIC | flags::STATIC, name: crate::harness::METHOD.into(), descriptor: "(I)V".into(), code: Some(check) });
+        std::fs::write(classes.join("Harness.class"), harness.to_bytes()).unwrap();
+
+        let direct = [DirectCall { owner: "Program".into(), name: "of".into(), descriptor: "(I)I".into(), ret: Type::Int }];
+        let ran = |calls: &[DirectCall]| run(&dir.path().join("run"), "Harness", &[Type::Int], &[0], &[Argument::Scalar(Value::Int(3))], calls, &[classes.clone()]);
+        for calls in [&direct[..], &[]] {
+            let said = ran(calls).expect_err("the class path has no pkg.Part");
+            assert!(said.contains("needs the class pkg.Part"), "{said}");
+        }
+
+        // With the class there, a failure is the program's own: its initializer divides by zero, and each later use of it throws a
+        // NoClassDefFoundError as well.
+        let mut part = ClassWriter::new("pkg/Part");
+        let mut initializer = CodeBuilder::new();
+        initializer.iconst(0);
+        initializer.op(0x59);
+        initializer.op(0x6c);
+        initializer.op(0x57);
+        initializer.return_(None);
+        part.methods.push(MethodWriter { access: flags::STATIC, name: "<clinit>".into(), descriptor: "()V".into(), code: Some(initializer) });
+        std::fs::write(classes.join("pkg/Part.class"), part.to_bytes()).unwrap();
+        for calls in [&direct[..], &[]] {
+            assert_eq!(ran(calls).unwrap().check, Check::Refuted);
+        }
+        let later = ran(&direct).unwrap().calls.remove(0);
+        assert_eq!(later.thrown.as_deref(), Some("java/lang/NoClassDefFoundError"), "{later:?}");
+        std::fs::write(classes.join("pkg/Part.class"), ClassWriter::new("pkg/Part").to_bytes()).unwrap();
+        assert_eq!(ran(&direct).unwrap().check, Check::Holds);
     }
 
     #[test]

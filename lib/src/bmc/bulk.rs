@@ -92,6 +92,20 @@ impl Engine<'_> {
                 }
             }
             self.keeps(path, Some(o), "Arrays.fill writes a pre-existing array")?;
+            if path.objects[o].is_large() {
+                path.objects[o].content = None;
+                let fill = match (&path.objects[o].fill, &value) {
+                    (Some(before), Val::I(bits) | Val::J(bits)) if !refs => {
+                        let width = cell_width(&path.objects[o].array.as_ref().expect("an array").element);
+                        Some(fills::filled(before, &from, &to, &self.b.trunc(bits, width)))
+                    }
+                    _ => None,
+                };
+                path.objects[o].fill = fill;
+                path.frames.last_mut().unwrap().stack.truncate(start);
+                self.advance(path);
+                return Ok(None);
+            }
             let obj = &mut path.objects[o];
             if obj.unknown && count != 2 { return unsupported("partial fill of summarized cells"); }
             let a = obj.array.as_mut().unwrap();
@@ -115,7 +129,7 @@ impl Engine<'_> {
                 let bits = self.b.trunc(&bits, width);
                 for (i, cell) in a.cells.iter_mut().enumerate() {
                     let active = within(&mut self.b, i);
-                    *cell = self.b.ite_bits(active, &bits, cell);
+                    *cell = if active == TRUE { bits.clone() } else { self.b.ite_bits(active, &bits, cell) };
                 }
             }
             // Only a whole overwrite can recover the contents of a summarized array.

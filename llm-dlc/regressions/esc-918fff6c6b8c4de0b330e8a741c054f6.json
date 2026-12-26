@@ -1,0 +1,42 @@
+{
+  "id": "esc-918fff6c6b8c4de0b330e8a741c054f6",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "arrays of any length",
+  "paths": [
+    "lib/src/bmc/fills.rs",
+    "lib/src/bmc/loops.rs"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "30374af398da22703f7a5843547807eaa912aeb3",
+  "symptom": "Each copy of an array into itself doubled the work of the search for an invariant, and so did each join of two paths with the same earlier writes.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "The cost of a search grows with the writes to an array, not with the ways through them.",
+  "cause": "Both branches of a history were searched without a shared limit or a memory of what was seen. 1d0bdffbeca0 corrected the samples, and this fix the search for a text.",
+  "miss": "missing scenario",
+  "lesson": "Give a recursion over shared nodes one budget and a cache.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::fills::tests::sampling_a_copy_within_an_array_keeps_one_history",
+      "strategy": "unit",
+      "claim": "The two references of each copy share one evaluated history.",
+      "control": "Every copy has the value of the sample."
+    },
+    {
+      "selector": "lib/src/lib.rs::bmc::fills::tests::searching_for_a_slice_stops_on_repeated_copies_and_joins",
+      "strategy": "unit",
+      "claim": "The search ends at its limit on twelve copies and on twelve joins.",
+      "control": "The array can still be read after it."
+    }
+  ],
+  "next": "Ask both tests again when a new kind of write is added.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The first test fails on 4afa8eb0a445. The second calls a function that came with the fix, so it cannot run there.",
+    "fixed": "Both pass.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

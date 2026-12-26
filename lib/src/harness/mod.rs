@@ -404,7 +404,7 @@ impl FieldEquation {
             Some(c) => c.text_with(&|p| format!("new.{new_root}.{p}"), &|n| format!("new.{n}")),
             None => self.new_side(&format!("new.{new_root}")),
         };
-        format!("old.{old_root}.{} == {new_side}", self.old)
+        same_value(&self.ty, &format!("old.{old_root}.{}", self.old), &new_side)
     }
 
     /// The new side over the object `root`: `root.amount.cents`, or `root.dollars * 100 + root.cents`; a parameter
@@ -960,6 +960,27 @@ pub struct Checked {
     pub class: String,
     /// Whether it is an application class, which the previous version has under `before/` like every other.
     pub application: bool,
+}
+
+/// The checked ones of the exceptions `declared` (a `throws` clause), each with the number of classes above it. An unchecked one
+/// is caught by [`EXCEPTIONS`] already.
+pub(crate) fn checked_among(cp: &crate::classpath::ClassPath, declared: Vec<String>) -> Vec<(usize, String)> {
+    let unchecked = |c: &str| c == "java/lang/RuntimeException" || c == "java/lang/Error";
+    declared.into_iter().filter_map(|name| {
+        let supers = cp.superclasses(&name);
+        (!unchecked(&name) && !supers.iter().any(|s| unchecked(s))).then_some((supers.len(), name))
+    }).collect()
+}
+
+/// The checked exceptions as a harness catches them: most specific first, so that a declared subclass is told from its declared
+/// superclass, with `java/lang/Exception` among them for one that nothing declares. Of none, none: the harness is as it was.
+pub(crate) fn as_caught(cp: &crate::classpath::ClassPath, mut found: Vec<(usize, Checked)>) -> Vec<Checked> {
+    const EXCEPTION: &str = "java/lang/Exception";
+    if !found.is_empty() && !found.iter().any(|(_, c)| c.class == EXCEPTION) {
+        found.push((cp.superclasses(EXCEPTION).len(), Checked { class: EXCEPTION.into(), application: false }));
+    }
+    found.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.class.cmp(&b.1.class)));
+    found.into_iter().map(|(_, c)| c).collect()
 }
 
 /// How an object parameter made by its constructor may be made otherwise (step H2 of
@@ -2800,7 +2821,7 @@ fn generate_in(class_internal: &str, method: &str, layout: &Layout, ret: &Type, 
                 code.load(Kind::Ref, b);
                 code.op(0xbe); // arraylength
                 code.if_icmp(Cond::Ne, fail);
-                compare_arrays(&mut code, a, b, element, None, index, fail);
+                compare_arrays(&mut code, &mut writer.pool, a, b, element, None, index, fail);
             }
             Type::Object(_) if layout.result.0.is_some() && layout.result.1.is_some() => {
                 // Two records agree when both are null or every component agrees, read from the fields.
@@ -2817,7 +2838,7 @@ fn generate_in(class_internal: &str, method: &str, layout: &Layout, ret: &Type, 
                 for ((name, t), (old_name, _)) in record.components.iter().zip(&previous.components) {
                     let old_field = writer.pool.field_ref(&format!("before/{}", previous.class), old_name, &t.descriptor());
                     let new_field = writer.pool.field_ref(&record.class, name, &t.descriptor());
-                    compare_values(&mut code, t, fail, &|code, side| {
+                    compare_values(&mut code, &mut writer.pool, t, fail, &|code, side| {
                         code.load(Kind::Ref, if side == 0 { a } else { b });
                         code.op_u16(0xb4, if side == 0 { old_field } else { new_field }); // getfield
                     });
@@ -2855,12 +2876,12 @@ fn generate_in(class_internal: &str, method: &str, layout: &Layout, ret: &Type, 
                 code.op_u16(0xb8, equals);
                 code.if_zero(Cond::Eq, fail);
             }
-            _ => compare_values(&mut code, ret, fail, &|code, side| code.load(ret_kind, if side == 0 { a } else { b })),
+            _ => compare_values(&mut code, &mut writer.pool, ret, fail, &|code, side| code.load(ret_kind, if side == 0 { a } else { b })),
         }
         code.bind(arrays);
     }
     for (slot, copy, element) in &copies {
-        compare_arrays(&mut code, *slot, *copy, element, Some(bound), index, fail);
+        compare_arrays(&mut code, &mut writer.pool, *slot, *copy, element, Some(bound), index, fail);
     }
     // Each object made by its constructor, as both versions leave it: its fields compared, followed into the
     // objects they refer to, two locals a level for the pair being compared.
@@ -3039,7 +3060,7 @@ fn compare_fields(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::P
             }
         };
         match (kind, old_kind) {
-            (FieldKind::Value(t), _) => compare_values(code, t, fail, &|code, side| {
+            (FieldKind::Value(t), _) => compare_values(code, pool, t, fail, &|code, side| {
                 code.load(Kind::Ref, if side == 0 { old } else { new });
                 read(code, if side == 0 { old_field } else { new_field });
             }),
@@ -3069,7 +3090,7 @@ fn compare_fields(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::P
                 code.load(Kind::Ref, y);
                 code.op(0xbe); // arraylength
                 code.if_icmp(Cond::Ne, fail);
-                compare_arrays(code, x, y, &element, None, index, fail);
+                compare_arrays(code, pool, x, y, &element, None, index, fail);
                 code.bind(done);
                 used = used.max(scratch + 2);
             }
@@ -3198,7 +3219,7 @@ fn compare_corresponding(code: &mut CodeBuilder, pool: &mut crate::classfile::wr
         code.if_icmp(Cond::Ne, fail);
         code.load(Kind::Int, old_present);
         code.if_zero(Cond::Eq, next);
-        compare_values(code, &ty, fail, &|code, side| code.load(kind_of(&ty), if side == 0 { old_value } else { new_value }));
+        compare_values(code, pool, &ty, fail, &|code, side| code.load(kind_of(&ty), if side == 0 { old_value } else { new_value }));
         code.bind(next);
     }
     // Each output relation for a field (H5's rest): its paths read from both objects, failing where one goes
@@ -3304,39 +3325,44 @@ fn emit_construct(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::P
     code.op_u16(0xb7, init); // invokespecial
 }
 
-/// Emits a jump to `fail` unless the two values `push` loads (`push(code, 0)` the first, `push(code, 1)` the
-/// second, of the primitive type `ty`) are equal, where two NaNs count as equal: the versions agree.
-fn compare_values(code: &mut CodeBuilder, ty: &Type, fail: Label, push: &dyn Fn(&mut CodeBuilder, u8)) {
-    push(code, 0);
-    push(code, 1);
+/// Compare observations as Float.equals and Double.equals do. Canonicalization
+/// identifies NaNs but keeps the two observable signs of zero.
+fn compare_values(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::PoolBuilder, ty: &Type, fail: Label, push: &dyn Fn(&mut CodeBuilder, u8)) {
+    let canonical = match ty {
+        Type::Float => Some(pool.method_ref("java/lang/Float", "floatToIntBits", "(F)I")),
+        Type::Double => Some(pool.method_ref("java/lang/Double", "doubleToLongBits", "(D)J")),
+        _ => None,
+    };
+    for side in [0, 1] {
+        push(code, side);
+        if let Some(method) = canonical {
+            code.op_u16(0xb8, method); // invokestatic
+        }
+    }
     match kind_of(ty) {
-        Kind::Int => code.if_icmp(Cond::Ne, fail),
-        Kind::Long => {
+        Kind::Int | Kind::Float => code.if_icmp(Cond::Ne, fail),
+        Kind::Long | Kind::Double => {
             code.op(0x94); // lcmp
             code.if_zero(Cond::Ne, fail);
-        }
-        Kind::Float | Kind::Double => {
-            let cmp = if kind_of(ty) == Kind::Float { 0x95 } else { 0x97 }; // fcmpl, dcmpl
-            let equal = code.label();
-            code.op(cmp);
-            code.if_zero(Cond::Eq, equal);
-            push(code, 0);
-            push(code, 0);
-            code.op(cmp);
-            code.if_zero(Cond::Eq, fail); // the first is a number, so they differ
-            push(code, 1);
-            push(code, 1);
-            code.op(cmp);
-            code.if_zero(Cond::Eq, fail); // the first is NaN and the second is not
-            code.bind(equal);
         }
         Kind::Ref => unreachable!("compared by Objects.equals"),
     }
 }
 
+/// The Java rendering of the default primitive comparison in compare_values.
+fn same_value(ty: &Type, a: &str, b: &str) -> String {
+    let bits = match ty {
+        Type::Float => "java.lang.Float.floatToIntBits",
+        Type::Double => "java.lang.Double.doubleToLongBits",
+        _ => return format!("{a} == {b}"),
+    };
+    format!("{bits}({a}) == {bits}({b})")
+}
+
 /// Emits a loop over the arrays in `x` and `y` (of `element`s, as long as each other) that jumps to `fail` at the
 /// first index where they differ: up to `bound` indices when given, else up to the length of `x`.
-fn compare_arrays(code: &mut CodeBuilder, x: u16, y: u16, element: &Type, bound: Option<i32>, index: u16, fail: Label) {
+#[allow(clippy::too_many_arguments)]
+fn compare_arrays(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::PoolBuilder, x: u16, y: u16, element: &Type, bound: Option<i32>, index: u16, fail: Label) {
     let loop_ = code.label();
     let done = code.label();
     code.iconst(0);
@@ -3351,7 +3377,7 @@ fn compare_arrays(code: &mut CodeBuilder, x: u16, y: u16, element: &Type, bound:
     code.load(Kind::Ref, x);
     code.op(0xbe); // arraylength
     code.if_icmp(Cond::Ge, done);
-    compare_values(code, element, fail, &|code, side| {
+    compare_values(code, pool, element, fail, &|code, side| {
         code.load(Kind::Ref, if side == 0 { x } else { y });
         code.load(Kind::Int, index);
         code.op(array_load(element));
@@ -3598,12 +3624,11 @@ pub fn source(class_internal: &str, method: &str, layout: &Layout, ret: &Type, u
         s.push_str("        assert ea == eb");
         if !is_void {
             let equal = match ret {
-                Type::Float | Type::Double => "a == b || (a != a && b != b)".to_string(),
                 Type::Array(_) => "java.util.Arrays.equals(a, b)".to_string(),
-                t if t.is_primitive() => "a == b".to_string(),
+                t if t.is_primitive() => same_value(t, "a", "b"),
                 Type::Object(_) if layout.result.0.is_some() && layout.result.1.is_some() => {
                     let (Some(record), Some(previous)) = (&layout.result.0, &layout.result.1) else { unreachable!("checked") };
-                    let components = record.components.iter().zip(&previous.components).map(|((n, _), (o, _))| format!("a.{o} == b.{n}")).collect::<Vec<_>>().join(" && ");
+                    let components = record.components.iter().zip(&previous.components).map(|((n, t), (o, _))| same_value(t, &format!("a.{o}"), &format!("b.{n}"))).collect::<Vec<_>>().join(" && ");
                     format!("(a == null ? b == null : b != null && {components})")
                 }
                 Type::Object(_) if layout.result_equations.is_some() => format!("(a == null ? b == null : b != null && {})", equations_source("a", "b", layout.result_equations.as_deref().unwrap_or_default())),
@@ -3705,7 +3730,7 @@ fn construction_source_of(record: &RecordType, prefix: &str, leaves: &mut dyn It
 /// The Java for two objects satisfying a correspondence's equations, as [`compare_corresponding`] compares them
 /// (a path through null reading as absent is left out, for brevity): `(q_before.cents == q_after.amount.cents)`.
 fn equations_source(old: &str, new: &str, equations: &[FieldEquation]) -> String {
-    let parts: Vec<String> = equations.iter().map(|e| format!("{old}.{} == {}", e.old, e.computed.as_ref().map(|_| format!("({})", e.new_side(new).trim())).unwrap_or_else(|| e.new_side(new)))).collect();
+    let parts: Vec<String> = equations.iter().map(|e| same_value(&e.ty, &format!("{old}.{}", e.old), &e.computed.as_ref().map(|_| format!("({})", e.new_side(new).trim())).unwrap_or_else(|| e.new_side(new)))).collect();
     format!("({})", if parts.is_empty() { "true".to_string() } else { parts.join(" && ") })
 }
 
@@ -3718,8 +3743,7 @@ fn fields_source(old: &str, new: &str, old_fields: &Fields, fields: &Fields) -> 
         .map(|((name, kind), (old_name, old_kind))| {
             let (x, y) = (format!("{old}.{old_name}"), format!("{new}.{name}"));
             match (kind, old_kind) {
-                (FieldKind::Value(Type::Float | Type::Double), _) => format!("({x} == {y} || ({x} != {x} && {y} != {y}))"),
-                (FieldKind::Value(_), _) => format!("{x} == {y}"),
+                (FieldKind::Value(ty), _) => same_value(ty, &x, &y),
                 (FieldKind::Array(_), _) => format!("java.util.Arrays.equals({x}, {y})"),
                 (FieldKind::Object(inner), FieldKind::Object(old_inner)) => format!("({x} == null ? {y} == null : {y} != null && {})", fields_source(&x, &y, old_inner, inner)),
                 (FieldKind::String, FieldKind::String) => format!("({x} == null ? {y} == null : {x}.equals({y}))"),
@@ -4194,7 +4218,8 @@ fn generate_property_in(class_internal: &str, method: &str, layout: &Layout, ret
         let catch_type = writer.pool.class(&signal.class);
         code.handler(try_start, try_end, handler, Some(catch_type));
     }
-    for (i, exception) in EXCEPTIONS.iter().enumerate() {
+    let exceptions = layout.exceptions(None);
+    for (i, exception) in exceptions.iter().enumerate() {
         let handler = code.label();
         code.bind(handler);
         code.op(0x57); // pop the exception
@@ -4267,7 +4292,7 @@ fn generate_property_in(class_internal: &str, method: &str, layout: &Layout, ret
     code.max_locals = code.max_locals.max(first_free + 1);
 
     writer.methods.push(MethodWriter { access: flags::PUBLIC | flags::STATIC, name: METHOD.into(), descriptor: check_descriptor, code: Some(code) });
-    let mut source = if records.is_empty() { property_source(class_internal, method, params, ret, assume, &assertion_text, signals) } else { property_source_over(class_internal, method, layout, ret, assume, &assertion_text, signals) };
+    let mut source = if records.is_empty() { property_source(class_internal, method, params, ret, assume, &assertion_text, signals, &exceptions) } else { property_source_over(class_internal, method, layout, ret, assume, &assertion_text, signals) };
     if let Some(frame) = exit_frame {
         source = source.replacen("? e == -expected :", &format!("? e == -expected && ({frame}) :"), 1).replacen("the declared exception where its condition holds;", "the declared exception where its condition holds, and the write set's frame after it;", 1);
     }
@@ -4319,6 +4344,8 @@ fn newarray_code(element: &Type) -> u8 {
 fn array_load(element: &Type) -> u8 {
     match element {
         Type::Long => 0x2f,                 // laload
+        Type::Float => 0x30,                // faload
+        Type::Double => 0x31,               // daload
         Type::Byte | Type::Boolean => 0x33, // baload
         Type::Char => 0x34,                 // caload
         Type::Short => 0x35,                // saload
@@ -4329,6 +4356,8 @@ fn array_load(element: &Type) -> u8 {
 fn array_store(element: &Type) -> u8 {
     match element {
         Type::Long => 0x50,                 // lastore
+        Type::Float => 0x51,                // fastore
+        Type::Double => 0x52,               // dastore
         Type::Byte | Type::Boolean => 0x54, // bastore
         Type::Char => 0x55,                 // castore
         Type::Short => 0x56,                // sastore
@@ -4337,7 +4366,8 @@ fn array_store(element: &Type) -> u8 {
 }
 
 /// The property as Java source, for readers.
-pub fn property_source(class_internal: &str, method: &str, params: &[Param], ret: &Type, assume: Option<&str>, assertion: &str, signals: &[Signal]) -> String {
+#[allow(clippy::too_many_arguments)] // the parts of a property, and what its harness catches
+pub fn property_source(class_internal: &str, method: &str, params: &[Param], ret: &Type, assume: Option<&str>, assertion: &str, signals: &[Signal], exceptions: &[String]) -> String {
     let class = class_internal.replace('/', ".");
     let param_list = params.iter().map(|p| format!("{} {}", p.ty.java_name(), p.name)).collect::<Vec<_>>().join(", ");
     let args = params.iter().map(|p| p.name.clone()).collect::<Vec<_>>().join(", ");
@@ -4376,7 +4406,7 @@ pub fn property_source(class_internal: &str, method: &str, params: &[Param], ret
     for (i, signal) in signals.iter().enumerate() {
         s.push_str(&format!(" catch ({} t) {{ e = -{}; }}", signal.java_name(), i + 1));
     }
-    for (i, exception) in EXCEPTIONS.iter().enumerate() {
+    for (i, exception) in exceptions.iter().enumerate() {
         s.push_str(&format!(" catch ({} t) {{ e = {}; }}", exception.replace('/', "."), i + 1));
     }
     s.push('\n');
@@ -4409,7 +4439,7 @@ pub fn property_source_over(class_internal: &str, method: &str, layout: &Layout,
     let own = |text: &str| if on_receiver { replace_word(text, "this", "self") } else { text.to_string() };
     let (assume_shown, assertion_shown) = (assume.map(own), own(assertion));
     let signals_shown: Vec<Signal> = signals.iter().map(|g| Signal { when: own(&g.when), ..g.clone() }).collect();
-    let mut s = property_source(class_internal, method, &plain, ret, assume_shown.as_deref(), &assertion_shown, &signals_shown);
+    let mut s = property_source(class_internal, method, &plain, ret, assume_shown.as_deref(), &assertion_shown, &signals_shown, &layout.exceptions(None));
     if on_receiver {
         let class = class_internal.replace('/', ".");
         s = s.replacen(&format!("{class}.{method}("), &format!("self.{method}("), 1);
@@ -5156,8 +5186,27 @@ mod tests {
         assert!(class.method(METHOD, "([I)V").unwrap().code.as_ref().unwrap().bytes.contains(&0xc6), "ifnull on the results");
         let scalar = super::params(&["x".into()], &[Type::Float]);
         let floating = generate("net/example/Maths", "f", &flat(&scalar), &Type::Float, None, 8, None).unwrap();
-        assert!(floating.source.contains("(ea != 0 || a == b || (a != a && b != b))"), "{}", floating.source);
-        assert_eq!(ClassFile::parse(&floating.bytes).unwrap().method(METHOD, "(F)V").unwrap().code.as_ref().unwrap().bytes.iter().filter(|b| **b == 0x95).count(), 3, "three fcmpl");
+        assert!(floating.source.contains("(ea != 0 || java.lang.Float.floatToIntBits(a) == java.lang.Float.floatToIntBits(b))"), "{}", floating.source);
+        let class = ClassFile::parse(&floating.bytes).unwrap();
+        let insns = class.method(METHOD, "(F)V").unwrap().code.as_ref().unwrap().instructions().unwrap();
+        let conversions = insns.iter().filter(|(_, op)| matches!(op, crate::classfile::Insn::InvokeStatic(i)
+            if class.pool.member(*i).unwrap().name == "floatToIntBits"));
+        assert_eq!(conversions.count(), 2);
+
+        // The copy, argument comparison and result comparison must all use
+        // the array's actual component type, even for a one-element array.
+        for (ty, kind, descriptor) in [
+            (Type::Float, crate::classfile::ArrayKind::Float, "([F)V"),
+            (Type::Double, crate::classfile::ArrayKind::Double, "([D)V"),
+        ] {
+            let array = Type::Array(Box::new(ty));
+            let args = super::params(&["a".into()], std::slice::from_ref(&array));
+            let h = generate("app/P", "copy", &flat(&args), &array, None, 1, None).unwrap();
+            let class = ClassFile::parse(&h.bytes).unwrap();
+            let insns = class.method(METHOD, descriptor).unwrap().code.as_ref().unwrap().instructions().unwrap();
+            assert_eq!(insns.iter().filter(|(_, op)| op == &crate::classfile::Insn::ArrayLoad(kind)).count(), 5);
+            assert_eq!(insns.iter().filter(|(_, op)| op == &crate::classfile::Insn::ArrayStore(kind)).count(), 1);
+        }
         assert!(generate("net/example/Utf8", "encodeInto", &flat(&params), &Type::Int, Some("chars.length"), 6, None).unwrap_err().to_string().contains("boolean"));
     }
 }

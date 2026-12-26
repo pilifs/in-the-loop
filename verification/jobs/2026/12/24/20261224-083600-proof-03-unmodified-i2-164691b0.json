@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-083600-proof-03-unmodified-i2-164691b0",
+  "title": "I2 · character filter: registered questions on both sides, unmodified",
+  "description": "Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "proof-03-unmodified",
+    "row": "I2",
+    "work": "164691b033c76d84fab680cc8a391484970754528ec342e8c371c3d0f71ef7da"
+  },
+  "submitted": {
+    "at": "2026-12-24T08:36:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de"
+    },
+    {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "2m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unmodified --case I2 --workers 4 --seconds 240 --checker ~/code/in-the-loop/verification/.state/tools/jvmcontract/78fdb2b27942d02d392ad46089860f0f530a357d/jvmcontract --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/unmodified/I2"
+  ],
+  "supersedes": "20261224-083600-proof-03-unmodified-i2-175f395e"
+}

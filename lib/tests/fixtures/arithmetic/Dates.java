@@ -71,6 +71,9 @@ public class Dates {
 
     public static boolean today(int a) { return LocalDate.now().getYear() > 2000; }
 
+    /** `ZoneId`'s own table, which its initializer builds. */
+    public static boolean shortNames(int a) { return java.time.ZoneId.SHORT_IDS.containsKey("EST") || a == a; }
+
     static void check(boolean holds, String claim, int at) {
         if (!holds) throw new AssertionError(claim + " at " + at);
     }

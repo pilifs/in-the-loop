@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472",
+  "title": "Recheck both false array claims against the JVM",
+  "description": "Use the same two synthetic Java programs that the earlier checkers wrongly proved. Two versions disagree after writing to a shared table in a second loop. Copies between boolean and byte arrays fail even at length zero. Capture the strict verdicts after both corrections.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "The JVM returns 1 and 2 and rejects all three mixed copies. The checker must leave each false claim open or refute it, with an answer in the documented format.",
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-25T17:44:41+00:00",
+    "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+    "run": "single-proof-03-stateful-io-review",
+    "turn": {
+      "leg": 2,
+      "cycle": 2
+    }
+  },
+  "source": {
+    "revision": "9871ab90a1b8d5ed388ee4cc79a52e4cc2807634"
+  },
+  "requires": [
+    "jvmcontract",
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "2m",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare JVM and checker decisions about a second loop",
+      "run": "PYTHONPATH=lib/python python3 -c 'import json, subprocess as sp, tempfile\nfrom pathlib import Path\nsrc = \"\"\"package app;\npublic final class Twice {\n    static void prepare(int[] a, Object ignored) {\n        for (int i = 0; i < 100; i++) a[i] = i;\n    }\n    public static int digest(int x) {\n        int[] a = new int[256];\n        prepare(a, null);\n        for (int i = 0; i < 100; i++) {\n            if (i == 50) a[0] = VALUE;\n        }\n        return a[0];\n    }\n    public static void main(String[] args) { System.out.println(digest(0)); }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    classes = [root / '\"'\"'old'\"'\"', root / '\"'\"'new'\"'\"']\n    java = root / '\"'\"'Twice.java'\"'\"'\n    results = []\n    for value, folder in enumerate(classes, 1):\n        java.write_text(src.replace('\"'\"'VALUE'\"'\"', str(value)))\n        sp.run(['\"'\"'javac'\"'\"', '\"'\"'-proc:none'\"'\"', '\"'\"'-parameters'\"'\"', '\"'\"'-g'\"'\"', '\"'\"'-d'\"'\"', folder, java], check=True)\n        results.append(int(sp.check_output(['\"'\"'java'\"'\"', '\"'\"'-cp'\"'\"', folder, '\"'\"'app.Twice'\"'\"'])))\n    assert results == [1, 2]\n    print('\"'\"'JVM'\"'\"', results)\n    import jvmcontract_io as wire\n    cmd = ['\"'\"'jvmcontract'\"'\"','\"'\"'equivalence'\"'\"','\"'\"'--engine'\"'\"','\"'\"'native'\"'\"','\"'\"'--before'\"'\"',classes[0],'\"'\"'--after'\"'\"',classes[1],'\"'\"'--target'\"'\"','\"'\"'app.Twice#digest'\"'\"','\"'\"'--assume'\"'\"','\"'\"'x != 12345'\"'\"','\"'\"'--timeout'\"'\"','\"'\"'45'\"'\"','\"'\"'--json'\"'\"']\n    out = sp.run(cmd, stdout=sp.PIPE, text=True)\n    doc, end = wire.read(out.stdout, '\"'\"'equivalence'\"'\"', out.returncode)\n    assert end.ok, end.reason\n    row, = doc.outcomes\n    print('\"'\"'Checker'\"'\"', row['\"'\"'verdict'\"'\"'])\n    dest = Path('\"'\"'verification/experiments/proof-03-stateful-io/review/second-loop-final.json'\"'\"')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=results, checker=row),indent=2)+'\"'\"'\\n'\"'\"')\n    assert row[\"verdict\"] != \"verified\"'",
+      "cwd": ".",
+      "phase": "proof"
+    },
+    {
+      "name": "Check whether boolean and byte arrays can be copied",
+      "run": "PYTHONPATH=lib/python python3 -c 'import json, subprocess as sp, tempfile\nfrom pathlib import Path\nimport jvmcontract_io as wire\nsrc = \"\"\"package app;\npublic final class Types {\n    public static boolean mixed(int n) {\n        if (n < 0 || n > 100000) return true;\n        try {\n            System.arraycopy(new boolean[n], 0, new byte[n], 0, n);\n            return true;\n        } catch (ArrayStoreException e) {\n            return false;\n        }\n    }\n    public static void main(String[] args) {\n        for (int n : new int[] {0, 1, 100000}) {\n            if (mixed(n)) throw new AssertionError();\n            System.out.println(n + \" rejected\");\n        }\n    }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    file = root / '\"'\"'Types.java'\"'\"'\n    file.write_text(src)\n    sp.run(['\"'\"'javac'\"'\"','\"'\"'-proc:none'\"'\"','\"'\"'-parameters'\"'\"','\"'\"'-g'\"'\"','\"'\"'-d'\"'\"',root,file],check=True)\n    jvm = sp.check_output(['\"'\"'java'\"'\"','\"'\"'-cp'\"'\"',root,'\"'\"'app.Types'\"'\"'], text=True).splitlines()\n    assert jvm == ['\"'\"'0 rejected'\"'\"','\"'\"'1 rejected'\"'\"','\"'\"'100000 rejected'\"'\"']\n    cmd = ['\"'\"'jvmcontract'\"'\"','\"'\"'prove'\"'\"','\"'\"'app.Types#mixed'\"'\"','\"'\"'--classes'\"'\"',root,'\"'\"'--engine'\"'\"','\"'\"'native'\"'\"','\"'\"'--gaps'\"'\"','\"'\"'strict'\"'\"','\"'\"'--max-array-length'\"'\"','\"'\"'2147483647'\"'\"','\"'\"'--assert'\"'\"','\"'\"'result'\"'\"','\"'\"'--timeout'\"'\"','\"'\"'45'\"'\"','\"'\"'--json'\"'\"']\n    out = sp.run(cmd,stdout=sp.PIPE,text=True)\n    doc,end = wire.read(out.stdout,'\"'\"'prove'\"'\"',out.returncode,rows=1)\n    assert end.ok,end.reason\n    row, = doc.outcomes\n    print(jvm, row['\"'\"'verdict'\"'\"'])\n    dest = Path('\"'\"'verification/experiments/proof-03-stateful-io/review/boolean-array-after.json'\"'\"')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=jvm, checker=row),indent=2)+'\"'\"'\\n'\"'\"')\n    assert row[\"verdict\"] != \"verified\"'",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/review/second-loop-final.json",
+    "verification/experiments/proof-03-stateful-io/review/boolean-array-after.json"
+  ],
+  "format": 10
+}

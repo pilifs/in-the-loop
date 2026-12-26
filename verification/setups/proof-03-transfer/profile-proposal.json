@@ -1,0 +1,10 @@
+[
+  {
+    "schema": "itl-build-profile/v1",
+    "repository": "apache/commons-csv",
+    "note": "Use the Commons Maven reactor on JDK 21, as the profiles of commons-io, commons-lang and the other Commons projects do. The pom compiles for Java 8 with --release, from which the template would take a JDK 8, and the project's own workflow builds on 8, 11, 17, 21, 25 and 26. Proposed by the proof-03-transfer setup (J1, receipt 1c6227b50d7a: both pins of #613, d8e12423b47109c76196bbae454726a114cf7c07 and 871f7457b9373c8668a2324f4d662b18e74d63d3, built on 21.0.13 and 326 tests ran).",
+    "tool": "maven",
+    "jdk": 21,
+    "settings": []
+  }
+]

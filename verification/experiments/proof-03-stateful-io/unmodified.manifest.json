@@ -1,0 +1,347 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-03-unmodified",
+ "created": "2026-12-24T08:36:00+00:00",
+ "title": "Stateful I/O questions, unmodified",
+ "template": {
+  "title": "{row} \u00b7 {what}: registered questions on both sides, unmodified",
+  "description": "Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "case": "proof-03-stateful-io",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac"
+  ],
+  "resources": {
+   "cpus": 4,
+   "memory": "6G",
+   "duration": "4m",
+   "timeout": "25m",
+   "disk": "2G"
+  },
+  "environment": {
+   "network": "none"
+  },
+  "steps": [
+   {
+    "name": "Every JVM point, then the strict claims and replays",
+    "phase": "proof",
+    "run": "python3 verification/experiments/proof-03-stateful-io/measure.py unmodified --case {row} --workers 4 --seconds 240 --checker ~/code/in-the-loop/verification/.state/tools/jvmcontract/78fdb2b27942d02d392ad46089860f0f530a357d/jvmcontract --held 013c08c9b14c020336079336a43ca3a4b039dbef8029961485a5a33b5eea7bb8 --no-jvm"
+   }
+  ],
+  "outputs": [
+   "verification/experiments/proof-03-stateful-io/runs/unmodified/{row}"
+  ]
+ },
+ "rows": [
+  {
+   "row": "I1",
+   "vars": {
+    "what": "BoundedReader"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "I2",
+   "vars": {
+    "what": "character filter"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "I3",
+   "vars": {
+    "what": "Jimfs empty read"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "I4",
+   "vars": {
+    "what": "CPIO checksum"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606"
+     },
+     {
+      "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "I5",
+   "vars": {
+    "what": "InspectedContent size"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "I6",
+   "vars": {
+    "what": "multipart readers"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "I7",
+   "vars": {
+    "what": "Avro big-decimal view"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "T1",
+   "vars": {
+    "what": "text reader skip"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "T2",
+   "vars": {
+    "what": "hidden mark after a reset"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "T3",
+   "vars": {
+    "what": "read counts told"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "T4",
+   "vars": {
+    "what": "repeated byte"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "T5",
+   "vars": {
+    "what": "overwriting output"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  },
+  {
+   "row": "T6",
+   "vars": {
+    "what": "CSV byte positions"
+   },
+   "override": {
+    "needs": [
+     {
+      "readiness": "1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3"
+     },
+     {
+      "readiness": "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
+     }
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "3G",
+     "duration": "2m",
+     "timeout": "45m",
+     "disk": "2G"
+    }
+   }
+  }
+ ]
+}

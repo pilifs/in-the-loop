@@ -1,0 +1,35 @@
+{
+  "id": "esc-bbb4001bf3cb44518074963ff11af99c",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "exact arithmetic",
+  "paths": [
+    "lib/src/bmc/linear.rs"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "b86070ea4e428f32beae7e13d4cdce9cb2688816",
+  "symptom": "The same bits, read first as a widened word and later as a sum, gave two different alternatives one name. What was learned of the one could be used of the other. No wrong verdict is known.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "A learned fact names the alternative that it was learned of.",
+  "cause": "The names came from the bits alone and not from the fact that introduced the choice.",
+  "miss": "missing scenario",
+  "lesson": "Test names of learned facts with one word that has two readings.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::linear::tests::learning_about_a_zero_extension_does_not_label_a_later_sum",
+      "strategy": "unit",
+      "claim": "The two readings have no name in common.",
+      "control": "Each reading has names of its own."
+    }
+  ],
+  "next": "Keep the kind of fact in the name when a new kind is added.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The test fails on 4afa8eb0a445. Both readings have the same names there.",
+    "fixed": "It passes.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

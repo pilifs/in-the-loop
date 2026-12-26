@@ -1,0 +1,36 @@
+{
+  "id": "esc-e022e45b07c246129d4b955927d3baa2",
+  "date": "2026-12-25",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "comparison of two versions",
+  "paths": [
+    "lib/src/harness/mod.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "45fbc1e9c687e980d4ecc25450c9e0a78cecb99c",
+  "vf": "VF-NEW-proof-03-signed-zero",
+  "symptom": "Two versions that return 0.0 and -0.0 were verified as equal. A caller can tell them apart.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "Two results are equal only if no caller can tell them apart.",
+  "cause": "The generated comparison used the == of floating point. It also read floating arrays with an integer instruction, which 3faa65e6fef1 corrected. The checker of the shared line at 0dad3736c209 gives the same answer.",
+  "miss": "weak assertion",
+  "lesson": "Compare floating results by their canonical bits.",
+  "guards": [
+    {
+      "selector": "lib/tests/pairing.rs::equivalence_distinguishes_signed_zeros_but_canonicalizes_nans",
+      "strategy": "tool",
+      "claim": "Zeros of different sign are different, alone and in an array, in both widths.",
+      "control": "Two encodings of NaN are equal."
+    }
+  ],
+  "next": "Take this side in the merge with proof-01.",
+  "differential": {
+    "kind": "historical",
+    "failure": "4afa8eb0a445 verified the two versions as equal.",
+    "fixed": "d385f49aab85 refutes it at a=0.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

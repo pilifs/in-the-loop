@@ -94,6 +94,9 @@
 use super::*;
 use std::collections::BTreeSet;
 
+/// Why a counterexample hangs on whether a JVM runs with assertions, for a reason ([`Path::unbound_platform_value`]).
+pub(super) const ASSERTIONS: &str = "a JVM-chosen assertion setting";
+
 /// What a run that asked for a class by name, or for a class's loader, took for granted.
 pub const CLASS_PATH_ASSUMPTION: &str = "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)";
 
@@ -218,6 +221,11 @@ pub(crate) fn properties_delegate(name: &str, arity: usize) -> Option<(&'static 
     })
 }
 
+/// Whether the class is one of the JDK's boxes, which keep a primitive in a field `value`.
+pub(super) fn boxes(class: &str) -> bool {
+    matches!(class, "java/lang/Character" | "java/lang/Boolean" | "java/lang/Byte" | "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double")
+}
+
 pub const REENTRANT_LOCK: &str = "java/util/concurrent/locks/ReentrantLock";
 pub(super) const REGISTERED_QUEUE: &str = "<JVM.originalReferenceQueue>";
 pub const HOLD_COUNT: &str = "<JVM.reentrantHoldCount>";
@@ -315,6 +323,71 @@ pub fn capacity_constructor(owner: &str, descriptor: &str) -> bool {
     matches!((owner, descriptor), (CONCURRENT_MAP, "(I)V"))
 }
 
+pub(super) const BIG_INTEGER: &str = "java/math/BigInteger";
+
+/// The largest value, either way from zero, that `BigInteger` keeps one object for.
+pub(super) const SMALL_INTEGERS: i32 = 16;
+
+/// The object a static field of `BigInteger` holds of the ones it keeps for small values, with its class: `valueOf` gives
+/// the same object for the value, so `ONE` is the first of the positive table.
+pub(super) fn integer_constant(owner: &str, name: &str, descriptor: &str) -> Option<(Literal, &'static str)> {
+    if owner != BIG_INTEGER { return None; }
+    match (name, descriptor) {
+        ("ZERO", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(0), BIG_INTEGER)),
+        ("ONE", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(1), BIG_INTEGER)),
+        ("TWO", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(2), BIG_INTEGER)),
+        ("TEN", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(10), BIG_INTEGER)),
+        ("NEGATIVE_ONE", "Ljava/math/BigInteger;") => Some((Literal::SmallInteger(-1), BIG_INTEGER)),
+        ("posConst", "[Ljava/math/BigInteger;") => Some((Literal::SmallIntegers(true), "[Ljava/math/BigInteger;")),
+        ("negConst", "[Ljava/math/BigInteger;") => Some((Literal::SmallIntegers(false), "[Ljava/math/BigInteger;")),
+        _ => None,
+    }
+}
+
+/// Where a path keeps account of the boxes that `valueOf` of a class made of numbers that are no constants
+/// ([`Engine::box_of_any`]). Whether it does is beside them ([`any_value`]).
+fn entries_of(class: &str) -> String {
+    format!("<{class}.valueOf entries>")
+}
+
+/// Leaves out of that account the boxes that nothing else holds. It is there so that two boxes of one number are one object, and
+/// no instruction can compare a box that is gone. A loop that boxes a number for a message it never writes would otherwise
+/// leave another state each time round.
+pub(super) fn forget_boxes(path: &mut Path) {
+    // Of `Integer` alone: the search for a loop's invariant was built on no other class ([`Engine::boxes_before`]).
+    let entries_of = entries_of(INTEGER);
+    let first = (entries_of.clone(), String::new());
+    let entries: Vec<((String, String), Val)> = path.statics.range(first..).take_while(|((owner, _), _)| *owner == entries_of).map(|(key, value)| (key.clone(), value.clone())).collect();
+    if entries.is_empty() {
+        return;
+    }
+    for (key, _) in &entries {
+        path.statics.remove(key);
+    }
+    let held = loops::reachable(path);
+    let kept = entries.into_iter().map(|(_, value)| value).filter(|value| !matches!(value, Val::R(Some(o)) if !held.contains(&path.objects[*o].made)));
+    for (index, value) in kept.collect::<Vec<_>>().into_iter().enumerate() {
+        path.statics.insert((entries_of.clone(), format!("{index:08}")), value);
+    }
+}
+
+pub(super) const RUNTIME: &str = "java/lang/Runtime";
+
+/// The least total and maximum memory that a JVM is taken to report, as a power of two: 64 KiB. HotSpot refuses an initial heap under
+/// 1 MiB and a maximum one under 2 MiB. A collector may leave a part of it out of the figure, such as a survivor space, so neither
+/// limit is a floor. The least figures seen were 1,048,576 in total and 1,507,328 at most, with the smallest heaps that JDK 8, 17, 21
+/// and 25 accept and each of their collectors. A library that compares a length of a few bytes with the figure needs a floor.
+const LEAST_MEMORY: usize = 16;
+
+/// What a use of the JVM's default charset is refused with ([`Engine::default_charset`]).
+const DEFAULT_CHARSET: &str = "Charset.defaultCharset() is what the JVM chose when it started, and this asks which one that is";
+
+/// Whether the call asks for the JVM's memory, which the engine answers itself.
+pub(super) fn asks_for_memory(member: &crate::classfile::MemberRef) -> bool {
+    member.owner == RUNTIME && (member.name == "getRuntime" && member.descriptor == "()Ljava/lang/Runtime;"
+        || member.descriptor == "()J" && matches!(member.name.as_str(), "totalMemory" | "maxMemory" | "freeMemory"))
+}
+
 impl Engine<'_> {
     /// Content comparisons partition a single immutable startup value. Keep an open
     /// remainder for every untested string, including an empty or custom separator.
@@ -358,6 +431,69 @@ impl Engine<'_> {
             }
         }
         Ok(())
+    }
+
+    /// `Instant.now()`: the wall clock may stand anywhere and jump either way.
+    /// Let the image construct the normalized value. At (0, 0) it reuses Instant.EPOCH.
+    pub(super) fn clock_instant(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {
+        const INSTANT: &str = "java/time/Instant";
+        if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) != (INSTANT, "now", "()Ljava/time/Instant;")
+            || !self.contracts.is_empty() { return None; }
+        let class = self.cp.state_image_class(INSTANT)?;
+        let create = class.method("create", "(JI)Ljava/time/Instant;").filter(|m| m.is_static())?.clone();
+        if let Some(step) = self.initialise(path, INSTANT) { return Some(step); }
+        if let Err(stop) = self.reads(path, || "reads the wall clock".into()) { return Some(Err(stop)); }
+        path.unbound_platform_value = Some("a JVM wall-clock reading");
+        // Any value between the two bounds, by construction and not by a condition: one outside them stands for zero.
+        let mut within = |least: i64, most: i64, width: usize| {
+            let (any, least, most, zero) = (self.b.fresh(width), self.b.constant(least, width), self.b.constant(most, width), self.b.constant(0, width));
+            let inside = [self.b.sle(&least, &any), self.b.sle(&any, &most)];
+            let inside = self.b.all(&inside);
+            self.b.ite_bits(inside, &any, &zero)
+        };
+        let (seconds, nanos) = (within(-31_557_014_167_219_200, 31_556_889_864_403_199, 64), within(0, 999_999_999, 32));
+        Some(self.enter_method(path, INSTANT, class, create, vec![Val::J(seconds), Val::I(nanos)]))
+    }
+
+    /// `Charset.defaultCharset()`: a charset that depends on how the JVM was started. A builder that only keeps it, until its caller names
+    /// another, does the same whichever it is. So the reference can be stored and handed to a constructor or a static method of the
+    /// application, and every other use of it is refused ([`Engine::transport_unobserved`]), also a null test or a comparison.
+    pub(super) fn default_charset(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {
+        if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) != (super::bytes::CHARSET, "defaultCharset", "()Ljava/nio/charset/Charset;")
+            || !self.contracts.is_empty() { return None; }
+        if let Err(stop) = self.reads(path, || "reads the JVM's default charset".into()) { return Some(Err(stop)); }
+        // One JVM has one default, so every call gives the same reference.
+        let charset = self.default_charset.get_or_insert_with(|| DEFAULT_CHARSET.into()).clone();
+        self.push(path, Val::Unobserved(charset));
+        self.advance(path);
+        Some(Ok(None))
+    }
+
+    /// The JVM's memory as `Runtime` reports it, which a library compares with what it is about to allocate. Each figure is any number
+    /// at each call. The total and the maximum are at least [`LEAST_MEMORY`], and a result that asked says that it rests on this.
+    pub(super) fn platform_memory(&mut self, path: &mut Path, member: &crate::classfile::MemberRef, object: Option<usize>) -> Option<Step> {
+        if !asks_for_memory(member) || !self.contracts.is_empty() { return None; }
+        if let (None, "getRuntime", "()Ljava/lang/Runtime;") = (object, member.name.as_str(), member.descriptor.as_str()) {
+            let o = self.literal(path, Literal::Runtime, RUNTIME);
+            self.push(path, Val::R(Some(o)));
+            self.advance(path);
+            return Some(Ok(None));
+        }
+        if member.descriptor != "()J" { return None; }
+        if object.is_none() || path.literals.get(&Literal::Runtime).copied() != object { return None; }
+        if let Err(stop) = self.reads(path, || "reads the JVM's memory".into()) { return Some(Err(stop)); }
+        path.unbound_platform_value = Some("the JVM's memory");
+        let mut figure = self.b.fresh(64);
+        figure[63] = FALSE;
+        if member.name != "freeMemory" {
+            self.assumed.insert(format!("the JVM reports at least {} KiB of total and of maximum memory", (1 << LEAST_MEMORY) / 1024));
+            // By construction and not by a condition: the bit of the floor is set where none above it is.
+            let none_above = self.b.is_zero(&figure[LEAST_MEMORY + 1..].to_vec());
+            figure[LEAST_MEMORY] = self.b.or(figure[LEAST_MEMORY], none_above);
+        }
+        self.push(path, Val::J(figure));
+        self.advance(path);
+        Some(Ok(None))
     }
 
     pub(super) fn identity_hash(&mut self, path: &mut Path, object: usize) -> Val {
@@ -665,26 +801,58 @@ impl Engine<'_> {
         known && self.pure.is_none() && self.frame.is_none()
     }
 
+    /// Readies the table of boxes that [`Engine::box_of_any`] keeps for a class, with the ones that constants have already.
+    fn ready_boxes(&mut self, path: &mut Path, class: &str) {
+        if path.statics.insert(any_value(class), Val::I(self.b.constant(1, 32))).is_none() {
+            let made: Vec<usize> = path.literals.iter().filter_map(|(key, &o)| matches!(key, Literal::CachedIntegral(of, _) if *of == class).then_some(o)).collect();
+            for (index, object) in made.into_iter().enumerate() {
+                path.statics.insert((entries_of(class), format!("{index:08}")), Val::R(Some(object)));
+            }
+        }
+    }
+
+    /// Readies that table in `before`, a state at a loop's head, where an iteration from it was the first to use it. A JVM has its
+    /// cache from the start, and no instruction can tell when the checker began to keep account of it. Whether it did so.
+    ///
+    /// For `Integer` alone, the one class whose boxes the search for an invariant was built on (proof-03). A loop that is the
+    /// first to box a number of any value of another class leaves another state at its head, and is not covered. The greatest
+    /// number a JVM keeps a box of is one word for the whole check ([`Engine::past_the_integer_cache`]) and needs no copy.
+    pub(super) fn boxes_before(&mut self, before: &mut Path, after: &Path) -> bool {
+        if after.statics.contains_key(&any_value(INTEGER)) && !before.statics.contains_key(&any_value(INTEGER)) {
+            self.ready_boxes(before, INTEGER);
+            return true;
+        }
+        false
+    }
+
     /// Materialize the cache entries a path asks for, even when the key is an arbitrary
     /// number. For each concrete assignment the oldest candidate with equal value is the
     /// cached object. Outside the single VM-wide cache interval every call allocates.
     /// An entry that merged paths bring along is one object on each of them, and a
     /// candidate only there.
+    ///
+    /// Where a loop is covered by an invariant, or the path is past one, only what that search was built on is done (proof-03):
+    /// one version, and entries that are one object each. Anything else is refused there. It is not left to the JDK's own
+    /// `valueOf`, because one path must keep one account of which box is which.
     fn box_of_any(&mut self, path: &mut Path, class: &'static str, word: &Bits) -> Option<Result<Val, Stop>> {
         let long = class == "java/lang/Long";
         if word.len() != if long { 64 } else { 32 } || !self.boxes_any(class) { return None; }
+        let searching = path.probing.is_some() || path.loose;
+        if searching && self.previous.is_some() {
+            return Some(unsupported(format!("a {} of any value boxed in a pair of versions where a loop is covered by an invariant", class.replace('/', "."))));
+        }
         let wrap = |word: &Bits| if long { Val::J(word.clone()) } else { Val::I(word.clone()) };
-        let owner = format!("<{class}.valueOf entries>");
-        if path.statics.insert(any_value(class), Val::I(self.b.constant(1, 32))).is_none() {
-            let made: Vec<usize> = path.literals.iter().filter_map(|(key, &o)| matches!(key, Literal::CachedIntegral(of, _) if *of == class).then_some(o)).collect();
-            for (index, object) in made.into_iter().enumerate() {
-                path.statics.insert((owner.clone(), format!("{index:08}")), Val::R(Some(object)));
-            }
+        let owner = entries_of(class);
+        if !path.statics.contains_key(&any_value(class)) {
+            self.ready_boxes(path, class);
         }
         let (mut entries, mut count) = (Vec::new(), 0);
         let candidates = path.statics.range((owner.clone(), String::new())..);
         for (_, value) in candidates.take_while(|((of, _), _)| *of == owner) {
             count += 1;
+            if searching && !matches!(value, Val::R(Some(_))) {
+                return Some(unsupported(format!("merged symbolic {} cache entries where a loop is covered by an invariant", class.rsplit('/').next().unwrap_or(class))));
+            }
             for (guard, object) in value.options().unwrap_or_else(|| vec![(TRUE, None)]) {
                 let bits = object.and_then(|object| Some((object, path.objects[object].fields.get("value")?)));
                 let Some((object, Val::I(bits) | Val::J(bits))) = bits else { return Some(unsupported(format!("unbound {class} cache entry"))); };
@@ -818,8 +986,13 @@ impl Engine<'_> {
     /// on the object `o`, and `getClass()` on it: see the module's
     /// notes. `None` where the call stays the JDK's.
     pub(super) fn class_method(&mut self, path: &mut Path, o: usize, owner: &str, name: &str, descriptor: &str) -> Option<Step> {
-        if (owner, name, descriptor) == (super::bytes::CHARSET, "newDecoder", "()Ljava/nio/charset/CharsetDecoder;")
-            && path.literals.get(&Literal::Charset("UTF_8")) == Some(&o) && path.objects[o].class == "sun/nio/cs/UTF_8" {
+        // What UTF-8 decodes and encodes with is made by one constructor each, which the method does nothing beside.
+        let coder = match (owner, name, descriptor) {
+            (super::bytes::CHARSET, "newDecoder", "()Ljava/nio/charset/CharsetDecoder;") => Some("sun/nio/cs/UTF_8$Decoder"),
+            (super::bytes::CHARSET, "newEncoder", "()Ljava/nio/charset/CharsetEncoder;") => Some("sun/nio/cs/UTF_8$Encoder"),
+            _ => None,
+        };
+        if let Some(coder) = coder.filter(|_| path.literals.get(&Literal::Charset("UTF_8")) == Some(&o) && path.objects[o].class == "sun/nio/cs/UTF_8") {
             let loaded = self.cp.load("sun/nio/cs/UTF_8").ok()??;
             if !matches!(loaded.origin, crate::classpath::Origin::Jdk) { return None; }
             let method = loaded.class.method(name, descriptor)?.clone();
@@ -827,8 +1000,8 @@ impl Engine<'_> {
             let insns = body.instructions().ok()?;
             let [(_, Insn::New(c)), (_, Insn::Dup), (_, Insn::Load(Kind::Ref, 0)), (_, Insn::InvokeSpecial(m)), (_, Insn::Return(Some(Kind::Ref)))] = insns.as_slice() else { return None };
             let target = loaded.class.pool.member(*m).ok()?;
-            if !body.exception_table.is_empty() || loaded.class.pool.class_name(*c).ok()? != "sun/nio/cs/UTF_8$Decoder"
-                || (target.owner.as_str(), target.name.as_str(), target.descriptor.as_str()) != ("sun/nio/cs/UTF_8$Decoder", "<init>", "(Ljava/nio/charset/Charset;)V") { return None; }
+            if !body.exception_table.is_empty() || loaded.class.pool.class_name(*c).ok()? != coder
+                || (target.owner.as_str(), target.name.as_str(), target.descriptor.as_str()) != (coder, "<init>", "(Ljava/nio/charset/Charset;)V") { return None; }
             return Some(self.enter_method(path, owner, loaded.class, method, vec![Val::R(Some(o))]));
         }
         if (owner, name, descriptor) == (super::bytes::CHARSET, "name", "()Ljava/lang/String;") {
@@ -866,9 +1039,11 @@ impl Engine<'_> {
                     .and_then(|ops| super::gaps::assertion_prologue(&frame.class, &ops)) == Some(frame.pc());
             if !own_prologue && (self.cp.state_image_class(&frame.class.name).is_none() || !image_host) { return None; }
             let flag = path.statics.entry((class, "<VM.desiredAssertionStatus>".into())).or_insert_with(|| {
-                let bit = self.b.var(); Val::I(self.b.zext(&vec![bit], 32))
+                let bit = self.b.var();
+                self.assertions.push(bit);
+                Val::I(self.b.zext(&vec![bit], 32))
             }).clone();
-            path.unbound_platform_value = Some("a JVM-chosen assertion setting");
+            path.unbound_platform_value = Some(ASSERTIONS);
             self.push(path, flag);
             self.advance(path);
             return Some(Ok(None));

@@ -14,7 +14,7 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 use jvmcontract::property::{self, Outcome};
-use jvmcontract::{Engine, Verdict};
+use jvmcontract::{bmc, Engine, Verdict};
 
 const NO_JBMC: &str = "/nonexistent/jbmc";
 
@@ -45,6 +45,13 @@ fn classes() -> Option<&'static Path> {
         Some(out)
     })
     .as_deref()
+}
+
+/// Whether the JDK at hand is one of the two images used for the platform controls.
+fn known_temurin_image() -> bool {
+    let version = Command::new("java").arg("-version").output().unwrap();
+    let release = String::from_utf8_lossy(&version.stderr);
+    ["Temurin-21.0.13+9", "Temurin-25.0.5+8"].iter().any(|image| release.contains(image))
 }
 
 fn options(classes: &Path, target: &str, bound: u32, work: &str) -> property::Options {
@@ -154,14 +161,15 @@ fn fresh_thread_local_and_declared_member_metadata_match_the_selected_jvm() {
     proved(classes, "claims.SpringStartup#locks", 16);
     let version = Command::new("java").arg("-version").output().unwrap();
     let pinned = String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9");
-    if pinned {
+    let keys = known_temurin_image();
+    if keys {
         proved(classes, "claims.SpringStartup#writer", 32);
         proved(classes, "claims.SpringStartup#membership", 8);
     }
-    for (method, boundary) in [("metadata", "java.lang.Class.getMethod"), ("bindings", "java.lang.ThreadLocal.<init>"),
-                               ("overridingInitialValue", "java.lang.ThreadLocal.<init>")] {
+    for (method, known, boundary) in [("metadata", pinned, "java.lang.Class.getMethod"), ("bindings", keys, "java.lang.ThreadLocal.<init>"),
+                                      ("overridingInitialValue", keys, "java.lang.ThreadLocal.<init>"), ("supplied", keys, "java.lang.ThreadLocal.<init>")] {
         let result = run(&options(classes, &format!("claims.SpringStartup#{method}"), 16, method));
-        if pinned {
+        if known {
             assert_eq!(result.verdict, Verdict::Verified, "{}", result.output);
         } else {
             assert_eq!(result.verdict, Verdict::Unverifiable, "{}", result.output);
@@ -541,6 +549,30 @@ fn utf16_encoding_preserves_code_units_and_rejects_invalid_points_before_writing
     }
 }
 
+/// The interpreter replays witnesses, so it answers for `Character` and for texts compared whatever their case as a JVM
+/// does, or not at all: past U+00FF the answers are in the tables of the JDK's Unicode version.
+#[test]
+fn the_interpreter_says_of_a_character_what_a_jvm_says_or_nothing() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Fault, Machine, Value};
+    let Some(classes) = classes() else { return };
+    let jvm = Command::new("java").arg("-cp").arg(classes).arg("claims.Characters").output().unwrap();
+    let cp = jvmcontract::witness::classpath([classes]).unwrap();
+    let mut interpreter = Machine::new(&cp);
+    let mut wrong = Vec::new();
+    let answers = String::from_utf8(jvm.stdout).unwrap();
+    assert_eq!(answers.lines().count(), 15 * 262);
+    for line in answers.lines() {
+        let [question, unit, said] = line.split(' ').map(|n| n.parse::<i32>().unwrap()).collect::<Vec<_>>()[..] else { panic!("{line}") };
+        match interpreter.call_static("claims/Characters", "answer", "(II)I", vec![Value::Int(question), Value::Int(unit)]) {
+            Ok(Some(Value::Int(n))) if n == said => {}
+            Err(Fault::Unsupported(_)) if unit > 0xFF => {}
+            other => wrong.push(format!("question {question} of U+{unit:04X}: a JVM says {said}, the interpreter {other:?}")),
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 #[test]
 fn enum_order_checks_the_declaring_class_on_the_jvm_in_proof_and_in_replay() {
     jvmcontract::tool_tier!();
@@ -862,6 +894,8 @@ fn a_class_literal_says_whether_it_is_an_array_class_and_another_class_is_the_jd
 /// inside the constructor, is refused by name; a JDK constructor that does more than pass its arguments up
 /// (`UnknownFormatConversionException(null)` throws) is the gap it is, as are `toString()` where the class overrides
 /// the message. Appending an exception with a concrete toString override runs its callback.
+/// An exception made of its cause alone takes the cause's text for its message: of a cause the JVM made, the cause is
+/// kept and the text is a gap, and a cause with a message method of its own is refused by name.
 #[test]
 fn an_exceptions_message_and_cause_are_kept_from_the_jdks_constructor() {
     jvmcontract::tool_tier!();
@@ -869,11 +903,11 @@ fn an_exceptions_message_and_cause_are_kept_from_the_jdks_constructor() {
     let jvm = Command::new("java").arg("-XX:-UsePerfData").arg("-cp").arg(classes).arg("claims.Thrown").output().expect("java runs");
     assert_eq!(
         String::from_utf8_lossy(&jvm.stdout).trim(),
-        "kept=true true shown=true true nested=true appended=true countsNothing=false nullConversion=false shownAppended=false nestedShown=false",
+        "kept=true true shown=true true nested=true appended=true wrapped=true wrapsTheJvms=true wrappedText=false wrapsSilently=false countsNothing=false nullConversion=false shownAppended=false nestedShown=false",
         "{}",
         String::from_utf8_lossy(&jvm.stderr)
     );
-    for method in ["kept", "shown", "nested", "appended", "reentrantAppend"] {
+    for method in ["kept", "shown", "nested", "appended", "reentrantAppend", "wrapped", "wrapsTheJvms"] {
         proved(classes, &format!("claims.Thrown#{method}"), 3);
     }
     let overridden = run(&options(classes, "claims.Thrown#shownAppended", 1, "overridden-append"));
@@ -882,11 +916,47 @@ fn an_exceptions_message_and_cause_are_kept_from_the_jdks_constructor() {
         ("countsNothing", "whose claims.Thrown$Counting.fillInStackTrace() the JVM runs inside the constructor"),
         ("nullConversion", "java.util.UnknownFormatConversionException.<init>"),
         ("nestedShown", "jdk-reference-method:claims.Thrown$Nested.toString()"),
+        ("wrappedText", "java.lang.RuntimeException.getMessage()"),
+        ("wrapsSilently", "a cause of class claims.Thrown$Asked, whose getMessage() the JVM runs inside the constructor"),
     ] {
         let o = run(&options(classes, &format!("claims.Thrown#{method}"), 1, &format!("Thrown-{method}")));
         assert_eq!(o.verdict, Verdict::Unverifiable, "{method}: {}", o.output);
         assert!(o.output.contains(why), "{method}: {}", o.output);
     }
+}
+
+/// Where two paths meet and only one has asked an object for what the JVM or the JDK keeps of it from the first
+/// asking on (`claims.Later`: a `ThreadLocal`'s binding, an exception's suppressed ones, an identity hash), the other
+/// has not asked, which is neither null nor zero. The merge once gave every missing key of an application's object
+/// Java's default for a field, and proved each of the four false statements here. The search for a loop's invariant did
+/// the same with an iteration that sets a binding to null, and took it for one that changes nothing.
+#[test]
+fn what_no_path_asked_for_yet_is_no_default_where_paths_meet() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let jvm = Command::new("java").arg("-XX:-UsePerfData").arg("-cp").arg(classes).arg("claims.Later").output().expect("java runs");
+    assert_eq!(
+        String::from_utf8_lossy(&jvm.stdout).trim(),
+        "keepsSuppressed=true losesSuppressed=false keepsInitial=true losesInitial=false losesSupplied=false hashIsZero=false keepsInitialInLoop=false staysNullInLoop=true",
+        "{}",
+        String::from_utf8_lossy(&jvm.stderr)
+    );
+    for method in ["keepsSuppressed", "keepsInitial", "staysNullInLoop"] {
+        proved(classes, &format!("claims.Later#{method}"), 1);
+    }
+    // Past one iteration the loop is an invariant's to cover. A binding set to null is another structure, and not what it was.
+    let mut past = options(classes, "claims.Later#keepsInitialInLoop", 1, "Later-keepsInitialInLoop");
+    past.unwind = 1;
+    let o = run(&past);
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+    assert_eq!(o.counterexample.map(|w| w.input).as_deref(), Some("keepsInitialInLoop(n=6)"));
+    for method in ["losesSuppressed", "losesInitial", "losesSupplied", "keepsInitialInLoop"] {
+        let o = run(&options(classes, &format!("claims.Later#{method}"), 1, &format!("Later-{method}")));
+        assert_eq!(o.verdict, Verdict::Violation, "{method}: {}", o.output);
+    }
+    let o = run(&options(classes, "claims.Later#hashIsZero", 1, "Later-hashIsZero"));
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    assert!(o.output.contains("a path with a JVM-chosen identity hash"), "{}", o.output);
 }
 
 /// Under `--gaps assume` a JDK call that returns an object returns one of its declared class or of any below it
@@ -1653,7 +1723,7 @@ fn jdk_readers_and_listener_lists_execute_their_shared_state() {
     assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.ReaderAndListeners").status().unwrap().success());
     let cp = jvmcontract::witness::classpath([classes]).unwrap();
     let mut machine = Machine::new(&cp);
-    for name in ["chars", "listeners", "outputSlices"] {
+    for name in ["chars", "listeners", "outputSlices", "pushedBack"] {
         proved(classes, &format!("claims.ReaderAndListeners#{name}"), 4);
         for flag in [0, 1] {
             assert_eq!(machine.call_static("claims/ReaderAndListeners", name, "(Z)Z", vec![Value::Int(flag)]).unwrap(), Some(Value::Int(1)));
@@ -1754,6 +1824,18 @@ fn byte_decimals_keep_the_signed_magnitude_and_scale_of_the_selected_window() {
     for name in ["exact", "empty"] {
         proved(classes, &format!("claims.DecimalBytes#{name}"), 4);
     }
+    let version = Command::new("java").arg("-version").output().unwrap();
+    for name in ["small", "digits"] {
+        let mut o = options(classes, &format!("claims.DecimalBytes#{name}"), 4, name);
+        o.assume = Some("n >= -128 && n < 128".into());
+        let o = run(&o);
+        // The objects a class keeps for small values are known of the images whose initializer was read.
+        if String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
+            assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        } else {
+            assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        }
+    }
     let wrong = run(&options(classes, "claims.DecimalBytes#wrongSign", 4, "signed-decimal"));
     assert_eq!(wrong.verdict, Verdict::Violation, "{}", wrong.output);
 }
@@ -1790,4 +1872,440 @@ fn array_list_subclasses_canonical_names_and_duration_execute_their_selected_jdk
     assert_eq!(wrong_list.verdict, Verdict::Violation, "{}", wrong_list.output);
     let wrong_duration = run(&options(classes, "claims.QuickWins#wrongDuration", 4, "wrong-duration"));
     assert_eq!(wrong_duration.verdict, Verdict::Violation, "{}", wrong_duration.output);
+}
+
+/// An array whose size an input gives is followed past the bound by its length and what was done to it: what is inside it and what
+/// is not is known, and what its cells hold is as long as there were not too many writes.
+#[test]
+fn an_array_as_large_as_the_input_says_has_its_length_and_what_was_written() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Allocated").status().unwrap().success());
+    for name in ["decoded", "ranges", "copied", "fixed", "zero", "kept", "vast"] {
+        let o = run(&options(classes, &format!("claims.Allocated#{name}"), 4, &format!("allocated-{name}")));
+        assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        assert!(o.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("the JVM has the memory for every array"))), "{:?}", o.stated);
+        assert!(o.search.as_ref().and_then(|s| s.native.as_ref()).is_some_and(|n| n.large_arrays.iter().any(|at| at.starts_with("claims.Allocated."))), "{}", o.output);
+    }
+    let o = run(&property::Options { unwind: 80, ..options(classes, "claims.Allocated#rewritten", 4, "allocated-rewritten") });
+    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+    assert!(o.output.contains("larger than the tool's own checker holds cells for (in claims.Allocated.rewritten)"), "{}", o.output);
+    let small = run(&options(classes, "claims.Allocated#small", 4, "allocated-small"));
+    assert_eq!(small.verdict, Verdict::Violation, "{}", small.output);
+    // A witness larger than the interpreter holds is a JVM's to run, and none where that JVM has too little memory,
+    // which the claim assumes.
+    let heavy = run(&options(classes, "claims.Allocated#heavy", 4, "allocated-heavy"));
+    assert_eq!(heavy.verdict, Verdict::Violation, "{}", heavy.output);
+    assert!(heavy.replay.as_ref().is_some_and(|r| r.by == "jvm" && r.reproduced), "{}", heavy.output);
+    let lacking = run(&options(classes, "claims.Allocated#lacking", 4, "allocated-lacking"));
+    assert_eq!(lacking.verdict, Verdict::Unverifiable, "{}", lacking.output);
+    assert!(lacking.output.contains("more than the interpreter holds") && lacking.output.contains("more memory than that run has"), "{}", lacking.output);
+    // What no JVM grants is no matter of its memory.
+    let granted = run(&options(classes, "claims.Allocated#granted", 4, "allocated-granted"));
+    assert_eq!(granted.verdict, Verdict::Violation, "{}", granted.output);
+    assert!(granted.counterexample.as_ref().is_some_and(|w| w.input.contains("214748364")), "{}", granted.output);
+}
+
+/// The bound that is none: a JVM gives no array more elements.
+const ANY_LENGTH: u32 = i32::MAX as u32;
+
+/// Of a caller's array of any length, what a read, a write and a copy do is what the language and the JDK's documentation say, at
+/// whatever place. The bound is above the one that a JVM has, so that a proof says it of every array.
+#[test]
+fn what_an_array_of_any_length_holds_is_known_wherever_it_is_read() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).arg("claims.Lengths").output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
+    for name in ["oneValue", "written", "shifted", "resized", "made", "cut", "piece", "copied", "flags", "cloned", "filled", "taken", "given", "outside", "unsigned", "wide", "read"] {
+        proved(classes, &format!("claims.Lengths#{name}"), ANY_LENGTH);
+    }
+    // The interpreter, which repeats a witness, throws where no JVM makes the copy, and makes none it is not willing to hold.
+    use jvmcontract::interp::{Fault, Machine, Value};
+    let cp = jvmcontract::witness::classpath([classes]).unwrap();
+    let mut machine = Machine::new(&cp);
+    for n in [0, 1] {
+        let result = machine.call_static("claims/Lengths$Wrong", "mixed", "(I)Z", vec![Value::Int(n)]).unwrap();
+        assert!(matches!(result, Some(Value::Int(0))), "boolean[] to byte[] at length {n}: {result:?}");
+    }
+    let text = machine.new_array(jvmcontract::classfile::Type::Byte, 0).unwrap();
+    let mut copied = |length: i32| machine.call_static("claims/Lengths$Wrong", "resized", "([BI)Z", vec![text, Value::Int(length)]).unwrap_err();
+    let (thrown, held) = (copied(i32::MAX), copied(2_000_000_000));
+    assert!(matches!(&held, Fault::Unsupported(why) if why.contains("more than the interpreter holds")), "{held:?}");
+    let Fault::Throw(error) = thrown else { panic!("{thrown:?}") };
+    assert_eq!(machine.class_of(error), "java/lang/OutOfMemoryError");
+}
+
+/// What does not hold of every array is refuted, by one that is written down with its elements.
+#[test]
+fn a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    for name in ["constant", "kept", "shifted", "shared", "twoTexts", "resized", "read", "mixed"] {
+        let o = run(&options(classes, &format!("claims.Lengths$Wrong#{name}"), ANY_LENGTH, &format!("lengths-wrong-{name}")));
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        assert!(o.replay.as_ref().is_some_and(|r| r.reproduced), "{name}: {}", o.output);
+        assert!(o.counterexample.as_ref().is_some_and(|w| w.input.len() < 200), "{name}: {}", o.output);
+    }
+}
+
+/// Where the first way in which a claim fails takes an array too long to be written down, the others are looked at, and where all of
+/// them do, the reason says so and how long it has to be. An array of 40,000 elements is written down, and made again on a JVM.
+#[test]
+fn a_counterexample_too_long_to_write_down_is_no_reason_to_miss_a_short_one() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let asked = |name: &str| run(&options(classes, &format!("claims.Lengths$Wrong#{name}"), ANY_LENGTH, &format!("lengths-wrong-{name}")));
+    let short = asked("summed");
+    assert_eq!(short.verdict, Verdict::Violation, "{}", short.output);
+    assert!(short.counterexample.as_ref().is_some_and(|w| w.input.contains("n=7")), "{}", short.output);
+    let long = asked("overflows");
+    assert_eq!(long.verdict, Verdict::Unverifiable, "{}", long.output);
+    let problem = long.problem.as_deref().unwrap_or_default();
+    assert!(problem.starts_with(bmc::TOO_LONG), "{problem}");
+    // The shortest that overflows, by the greatest `n` there may be: 100 less than 2^31.
+    assert!(problem.contains("One has arrays of 2147483548 elements"), "{problem}");
+    let late = asked("late");
+    assert_eq!(late.verdict, Verdict::Violation, "{}", late.output);
+    assert!(late.replay.as_ref().is_some_and(|r| r.reproduced), "{}", late.output);
+}
+
+/// What a library's streams keep and tell beside what they read is no obstacle to a claim about them: a limit in a box, which is
+/// another object for each number, a listener told boxed numbers, a buffer of characters called as a sequence, and a pattern
+/// that an initializer compiles.
+#[test]
+fn a_boxed_limit_a_listener_and_a_buffer_called_as_a_sequence_are_followed() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).arg("claims.Limits").output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
+    let asked = |name: &str, assume: Option<&str>| {
+        let mut o = options(classes, &format!("claims.Limits#{name}"), 4, &format!("limits-{name}"));
+        o.assume = assume.map(str::to_string);
+        run(&o)
+    };
+    let ends = Some("end >= 0 && end <= 40");
+    for (name, assume) in [("boxed", ends), ("unboxed", ends), ("told", None), ("heard", None), ("viewed", None), ("aside", None), ("ends", None), ("refusesNone", None)] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's record");
+        assert_eq!(native.loops.is_empty(), !matches!(name, "boxed" | "unboxed"), "{name}: {}", o.output);
+        assert!(name != "told" || native.paths < 40, "a path for each number that is told: {}", native.paths);
+    }
+    for (name, assume) in [("goesOn", ends), ("misheard", None), ("viewedWhole", Some("from >= 0 && from <= text.length"))] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+    }
+}
+
+/// A number boxed in each round of a loop leaves a box that nothing holds, which is no part of the state the next round begins in.
+/// One that is held stays the box it is. Where a claim about a box fails for a caller's text of any length, a short text shows it.
+#[test]
+fn a_box_that_nothing_holds_is_no_part_of_a_loops_state() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let asked = |name: &str, assume: &str| {
+        let mut o = options(classes, &format!("claims.Limits#{name}"), ANY_LENGTH, &format!("boxes-{name}"));
+        (o.unwind, o.assume) = (1, Some(assume.to_string()));
+        run(&o)
+    };
+    for (name, assume) in [("boxes", "times >= 0"), ("sameBox", "first >= -128 && first <= 127"), ("anyBox", "true")] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        assert!(o.search.as_ref().and_then(|s| s.native.as_ref()).is_some_and(|n| !n.loops.is_empty()), "{name}: {}", o.output);
+    }
+    for (name, assume, shown) in [("sameBox", "first < -128", "first=-"), ("oneMore", "text != null && end >= 0", "end=2147483647")] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        assert!(o.counterexample.as_ref().is_some_and(|w| w.input.contains(shown) && w.input.len() < 200), "{name}: {}", o.output);
+    }
+}
+
+/// A message that `String.format` puts together is followed as far as anyone may know it: nobody reads it, and the claim is
+/// decided. What reads its text is refused by name, and an argument whose own text is the application's code is the JDK call it was.
+#[test]
+fn a_formatted_message_that_no_one_reads_is_no_obstacle_and_its_text_is_not_known() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    proved(classes, "claims.Limits#complains", 4);
+    let o = run(&options(classes, "claims.Limits#neverComplains", 4, "limits-never-complains"));
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+    assert!(o.replay.as_ref().is_some_and(|r| r.reproduced) && o.counterexample.as_ref().is_some_and(|w| w.input.contains("-7")), "{}", o.output);
+    for (name, why) in [("readsIt", "whose text depends on the default locale"), ("asksIt", "java.lang.String.format")] {
+        let o = run(&options(classes, &format!("claims.Limits#{name}"), 4, &format!("limits-{name}")));
+        assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
+        assert!(o.output.contains(why), "{name}: {}", o.output);
+    }
+}
+
+/// An exception that a method declares and lets out is no result of it, whichever engine is asked.
+#[test]
+fn a_declared_exception_that_leaves_the_method_fails_the_claim() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = run(&options(classes, "claims.Limits#refuses", 4, "limits-refuses"));
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+    assert!(o.output.contains("IOException(\"40\")") && o.counterexample.as_ref().is_some_and(|w| w.input.contains("40")), "{}", o.output);
+}
+
+/// The wrappers of `java.io` run as the JDK's own bytecode over the stream they wrap: a buffer that is refilled and
+/// marked, numbers put together from bytes, a byte put back, a decoder of UTF-8.
+#[test]
+fn a_wrapped_stream_gives_the_bytes_in_order_and_takes_back_what_was_marked() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Wrappers").status().unwrap().success());
+    for name in ["buffered", "marked", "drained", "longs", "ints", "pushedBack", "decoded"] {
+        proved(classes, &format!("claims.Wrappers#{name}"), if matches!(name, "longs" | "ints") { 8 } else { 5 });
+    }
+    let forever = run(&options(classes, "claims.Wrappers#marksForever", 5, "wrappers-forever"));
+    assert_eq!(forever.verdict, Verdict::Violation, "{}", forever.output);
+}
+
+/// The encoder of UTF-8 runs as the JDK's own bytecode: for every character, every two and every room of up to four bytes it
+/// writes what the encoding says, and takes nothing of what it does not write. Of a String it writes what it does of an array.
+#[test]
+fn an_encoder_writes_the_bytes_of_every_character_and_pair_or_none_of_them() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Encoders").status().unwrap().success());
+    for name in ["unit", "two", "room", "overText"] {
+        proved(classes, &format!("claims.Encoders#{name}"), 8);
+    }
+    for name in ["unitIsByte", "takesAnyway"] {
+        let o = run(&options(classes, &format!("claims.Encoders#{name}"), 8, name));
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+    }
+}
+
+/// Both ends of a deque that grows from room for one, as Spring keeps the buffers of a stream, and a map whose keys are
+/// compared without their case, as Commons IO keeps its charsets by name, run as the JDK's own bytecode. A stream compared with
+/// `System.in`, as in fastutil, is another one. A false claim beside each is refuted.
+#[test]
+fn a_deque_and_a_map_without_case_do_what_their_definitions_say() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).args(["claims.Sorted", "2000"]).output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
+    proved(classes, "claims.Deques#ended", 3);
+    for (name, bound) in [("caseless", 2), ("named", 3), ("listed", 3), ("viewed", 3), ("notTheInput", 2)] {
+        proved(classes, &format!("claims.Sorted#{name}"), bound);
+    }
+    for target in ["claims.Deques#oldestFirst", "claims.Sorted#apart"] {
+        let o = run(&options(classes, target, 3, &target.replace(['.', '#'], "-")));
+        assert_eq!(o.verdict, Verdict::Violation, "{target}: {}", o.output);
+    }
+}
+
+// guards: esc-2a534052918b4c659351a90467391415 esc-0a12b62e0ea6407d9fffe19ad1234068
+/// What a library asks of the JVM it runs on is any answer the JVM may give, and one that code only stores (the byte order
+/// every buffer keeps, the assertion setting every class keeps) does not split the path. Characters in a buffer, and two
+/// texts compared whatever their case, are what the JVM makes of them.
+#[test]
+fn what_a_library_asks_of_the_jvm_is_any_answer_it_may_give() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Platform").status().unwrap().success());
+    for name in ["figures", "modest", "either", "asserted", "chars", "ignoresCase"] {
+        proved(classes, &format!("claims.Platform#{name}"), 8);
+    }
+    let modest = run(&options(classes, "claims.Platform#modest", 8, "platform-modest"));
+    assert!(modest.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("at least 64 KiB of total"))), "{:?}", modest.stated);
+    let kept = run(&options(classes, "claims.Platform#kept", 8, "platform-kept"));
+    assert_eq!(kept.verdict, Verdict::Verified, "{}", kept.output);
+    assert_eq!(kept.search.as_ref().and_then(|s| s.native.as_ref()).map(|n| n.paths), Some(1), "{}", kept.output);
+    if known_temurin_image() {
+        let small = Command::new("java").args(["-Xmx2m", "-XX:+UseSerialGC", "-cp"]).arg(classes)
+            .args(["claims.Platform", "mem"]).output().unwrap();
+        assert!(small.status.success(), "{}", String::from_utf8_lossy(&small.stderr));
+        assert_eq!(String::from_utf8_lossy(&small.stdout).trim(), "0");
+    }
+    let mut mem = options(classes, "claims.Platform#mem", 8, "platform-mem");
+    mem.assert = Some("result == 1".into());
+    assert_eq!(run(&mem).verdict, Verdict::Unverifiable);
+    // What only some JVMs or machines break is no violation of the method, and no proof of it either.
+    for name in ["granted", "more", "most", "free", "small", "settled", "little", "unnoticed"] {
+        let o = run(&options(classes, &format!("claims.Platform#{name}"), 8, &format!("platform-{name}")));
+        assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
+    }
+    // A unit past the first 256 may have a case among them.
+    let kelvin = run(&options(classes, "claims.Platform#ascii", 8, "platform-ascii"));
+    assert_eq!(kelvin.verdict, Verdict::Unverifiable, "{}", kelvin.output);
+    assert!(kelvin.output.contains("equalsIgnoreCase"), "{}", kelvin.output);
+}
+
+// guards: esc-b732fc3dd50948328176ecf50914c6d4
+/// The atomic numbers, the read-write lock and a concurrent set run as the JDK's own bytecode, whose raw operations on
+/// a field have one meaning where one thread executes. The wall clock may also read the epoch.
+#[test]
+fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.OneThread").status().unwrap().success());
+    for name in ["ints", "longs", "flags", "clock"] {
+        proved(classes, &format!("claims.OneThread#{name}"), 8);
+    }
+    // The lock counts its holds in a thread local, which is known of the images whose class was read. The two locks
+    // keep their state differently: in an int, and in a long through another synchronizer.
+    let locks = known_temurin_image();
+    for (name, known) in [("counted", true), ("taken", locks)] {
+        let mut o = options(classes, &format!("claims.OneThread#{name}"), 8, &format!("one-thread-{name}"));
+        o.unwind = 1;
+        let o = run(&o);
+        if known {
+            assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+            assert!(o.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("the one executing thread"))), "{:?}", o.stated);
+        } else {
+            assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        }
+    }
+    let wraps = run(&options(classes, "claims.OneThread#grows", 8, "one-thread-grows"));
+    assert_eq!(wraps.verdict, Verdict::Violation, "{}", wraps.output);
+    assert!(wraps.counterexample.as_ref().is_some_and(|w| w.input.contains("2147483647")), "{}", wraps.output);
+    // What only some readings of the clock break is no violation of the method, and no proof of it either.
+    for name in ["stands", "alwaysFresh"] {
+        let o = run(&options(classes, &format!("claims.OneThread#{name}"), 8, &format!("one-thread-{name}")));
+        assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
+    }
+    for name in ["guarded", "unbalanced", "registered"] {
+        let o = run(&options(classes, &format!("claims.OneThread#{name}"), 8, name));
+        if locks {
+            assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        } else {
+            assert_ne!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        }
+    }
+}
+
+// guards: esc-cd6d2fba527749288b475963e64c0da1
+/// An earlier allocation or a summarized loop can leave stale bytes in the backing vector.
+#[test]
+fn base64_needs_the_current_bytes_even_after_an_unrelated_allocation() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.Encoded").status().unwrap().success());
+    for (name, guard, unwind) in [
+        ("b64loop", "n >= 30 && n <= 60", 16),
+        ("b64loop", "n >= 30 && n <= 60", 64),
+        ("b64", "n >= 100 && n <= 1000000 && i >= 0 && i < 6", 16),
+    ] {
+        let mut o = options(c, &format!("claims.Encoded#{name}"), 8, &format!("{name}-{unwind}"));
+        o.assume = Some(guard.into());
+        o.assert = Some("result == 1".into());
+        o.unwind = unwind;
+        let answer = run(&o);
+        assert_ne!(answer.verdict, Verdict::Verified, "{name}: {}", answer.output);
+        if unwind == 64 {
+            assert_eq!(answer.verdict, Verdict::Violation, "{}", answer.output);
+        }
+    }
+}
+
+// guards: esc-06ee01ca1161432097de61a078f90a30
+#[test]
+fn boolean_allocations_keep_their_class_through_casts_and_slices() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.Flags").status().unwrap().success());
+    for (method, want) in [
+        ("boolIsByte", Verdict::Violation), ("castOk", Verdict::Violation),
+        ("boolIsBool", Verdict::Verified), ("byteIsBool", Verdict::Violation),
+    ] {
+        let answer = run(&options(c, &format!("claims.Flags#{method}"), 8, method));
+        assert_eq!(answer.verdict, want, "{method}: {}", answer.output);
+    }
+    let answer = run(&options(c, "claims.Flags#slice", 100000, "boolean-slice"));
+    assert_eq!(answer.verdict, Verdict::Verified, "{}", answer.output);
+}
+
+// guards: esc-7a426ce48c144b6a9a6186f69632d55a esc-0a12b62e0ea6407d9fffe19ad1234068
+/// The default charset is the JVM's choice at its start. What only keeps it is decided, and nothing that depends on the choice is.
+#[test]
+fn the_default_charset_is_not_a_constant() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    for method in ["charsetUtf8", "isrDefault", "same", "equal", "fromField", "fromArray", "chosen", "missing", "encoded", "printed", "captured"] {
+        let answer = run(&options(c, &format!("claims.Defaults#{method}"), 8, method));
+        assert_eq!(answer.verdict, Verdict::Unverifiable, "{method}: {}", answer.output);
+    }
+    for method in ["kept", "named", "given"] {
+        proved(c, &format!("claims.Defaults#{method}"), 8);
+    }
+    let whole = run(&options(c, "claims.Defaults#whole", 8, "default-whole"));
+    assert_eq!(whole.verdict, Verdict::Violation, "{}", whole.output);
+    assert!(whole.replay.as_ref().is_some_and(|r| r.reproduced), "{}", whole.output);
+    if cfg!(target_os = "linux") {
+        for (encoding, want) in [("UTF-8", "true"), ("COMPAT", "false")] {
+            let jvm = Command::new("java").env("LC_ALL", "C").arg(format!("-Dfile.encoding={encoding}"))
+                .arg("-cp").arg(c).arg("claims.Defaults").output().unwrap();
+            assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+            let said = String::from_utf8_lossy(&jvm.stdout);
+            assert_eq!(said.split_whitespace().collect::<Vec<_>>(), [want; 11], "{encoding}: {jvm:?}");
+        }
+    }
+}
+
+// guards: esc-fbcb488d15674bc0ae3b57da6f94a620
+/// Exercise the process boundary. A read from a SAT solver without a current
+/// model used to abort the whole process, losing every outcome in the batch.
+#[test]
+fn oversized_witnesses_are_reported_without_reading_an_unset_model() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.LongWitness").status().unwrap().success());
+    for bound in ["100000", "2147483647"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_jvmcontract"))
+            .args(["prove", "claims.LongWitness#a1", "--engine", "native", "--json", "--assert", "result == 0",
+                   "--timeout", "20", "--max-array-length", bound, "--classes"])
+            .arg(c).output().unwrap();
+        assert_eq!(out.status.code(), Some(1), "{}", String::from_utf8_lossy(&out.stderr));
+        let rows: Vec<serde_json::Value> = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["verdict"], "unverifiable");
+        let reason = rows[0]["problem"].as_str().unwrap();
+        assert!(reason.starts_with(bmc::TOO_LONG) && reason.contains("One has arrays of 70001 elements"), "{reason}");
+    }
+}
+
+// guards: esc-fca929818b71473e9aaf6be26e1e42eb
+#[test]
+fn replay_refuses_overloads_that_change_the_array_operation() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Fault, Machine};
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.ReplayChecks").status().unwrap().success());
+    let cp = jvmcontract::witness::classpath([c]).unwrap();
+    for method in ["range", "comparator", "copiedClass", "slicedClass"] {
+        let result = Machine::new(&cp).call_static("claims/ReplayChecks", method, "()Z", vec![]);
+        assert!(matches!(&result, Err(Fault::Unsupported(reason)) if reason.contains("Arrays.")), "{method}: {result:?}");
+    }
+}
+
+// guards: esc-fca929818b71473e9aaf6be26e1e42eb
+#[test]
+fn replay_preserves_the_values_observed_by_java() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Machine, Value};
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.ReplayChecks").status().unwrap().success());
+    let cp = jvmcontract::witness::classpath([c]).unwrap();
+    for method in ["signedZeros", "nanPayloads", "flagHashes", "boxed"] {
+        let result = Machine::new(&cp).call_static("claims/ReplayChecks", method, "()Z", vec![]);
+        assert_eq!(result, Ok(Some(Value::Int(1))), "{method}");
+    }
+}
+
+// guards: esc-fca929818b71473e9aaf6be26e1e42eb
+#[test]
+fn list_search_replays_the_queries_in_jvm_order() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Fault, Machine, Value};
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.ListSearch").status().unwrap().success());
+    let cp = jvmcontract::witness::classpath([c]).unwrap();
+    let interpret = |method| Machine::new(&cp).call_static("claims/ListSearch", method, "()Z", vec![]);
+    for method in ["search", "changed"] {
+        assert_eq!(interpret(method), Ok(Some(Value::Int(1))), "{method}");
+    }
+    assert!(matches!(interpret("structural"), Err(Fault::Unsupported(why)) if why.contains("structural change")));
 }

@@ -157,7 +157,7 @@ impl Engine<'_> {
 
     /// Does the loop that the path is at the head of, if it is one of these.
     pub(super) fn common_divisor(&mut self, path: &mut Path) -> Option<Step> {
-        if !self.invariants || path.probing.is_some() || path.loose || self.pure.is_some() || self.frame.is_some() || self.b.takes_terms() {
+        if !self.loops_at_once || path.probing.is_some() || path.loose || self.pure.is_some() || self.frame.is_some() || self.b.takes_terms() {
             return None;
         }
         let frame = path.frames.last()?;

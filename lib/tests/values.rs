@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 use jvmcontract::bmc::{self, Options, Outcome, Parameters};
 use jvmcontract::classfile::{MethodDescriptor, Type};
 use jvmcontract::classpath::ClassPath;
-use jvmcontract::interp::{Fault, Machine, Value};
+use jvmcontract::interp::{render, Fault, Machine, Value};
 use jvmcontract::spec::plans::{ValueDomain, ValueKind, WitnessValue};
 use jvmcontract::values::{self, ListAdapter, Nodes, StringAdapter, ValueAdapter, Witnessed};
 use jvmcontract::Verdict;
@@ -223,6 +223,53 @@ fn the_interpreters_strings_keep_every_code_unit() {
         // Case conversion over an isolated surrogate is the Unicode tables' business: refused, never guessed.
         refusable(S, "upper", &[HIGH]),
     ]);
+}
+
+const LISTED: &str = "values.Listed";
+
+/// A `HashSet` lists by its elements' hashes, `Set.of` by the JVM's start, a `TreeSet` and a `TreeMap` by their order. The
+/// interpreter lists as a JVM does, or refuses. Before, it listed all of them in the order in which the elements came, and so
+/// confirmed a counterexample that no JVM repeats.
+#[test]
+fn a_collection_is_listed_as_a_jvm_lists_it_or_not_at_all() {
+    jvmcontract::tool_tier!();
+    conforms(&[
+        case(LISTED, "linked", &[2, 1]),
+        case(LISTED, "sorted", &[2, 1]),
+        case(LISTED, "sorted", &[-1, 1]),
+        case(LISTED, "falling", &[1, 2]),
+        case(LISTED, "linkedMap", &[2, 1]),
+        case(LISTED, "sortedMap", &[2, 1]),
+        case(LISTED, "hashedMap", &[2, 1]),
+        case(LISTED, "hashedMap", &[17, 1]),
+        case(LISTED, "takenOver", &[2, 1]),
+        case(LISTED, "single", &[5]),
+        // A HashSet runs as the JDK's code since the merge, and that lists what `Set.of` made to see whether it holds all of it.
+        refusable(LISTED, "unordered", &[2, 1]),
+        refusable(LISTED, "hashed", &[2, 1]),
+        refusable(LISTED, "hashed", &[17, 1]),
+        refusable(LISTED, "copied", &[2, 1]),
+        refusable(LISTED, "text", &[2, 1]),
+        refusable(LISTED, "visited", &[2, 1]),
+        refusable(LISTED, "made", &[2, 1]),
+        refusable(LISTED, "madeMap", &[2, 1]),
+    ]);
+    // A replay compares the results of two versions as text. Equal sets have one text there, in whatever order they were filled.
+    let Some(classes) = compiled() else { return };
+    let mut cp = ClassPath::new();
+    cp.add(classes).unwrap();
+    let cp = cp.with_default_jdk();
+    let set = Type::object("java/util/Set");
+    let texts = |method: &str, args: [i32; 2]| {
+        let mut m = Machine::new(&cp);
+        let made = m.call_static("values/Listed", method, "(II)Ljava/util/Set;", args.iter().map(|&a| Value::Int(a)).collect()).unwrap().unwrap();
+        (render::value(&mut m, made, &set).unwrap(), render::compared(&mut m, made, &set).unwrap())
+    };
+    let text = |t: &str| t.to_string();
+    // A HashSet runs as the JDK's code since the merge, so its own text is in the order of a JVM, not in the order it was filled.
+    assert_eq!(texts("hashedSet", [2, 1]), (text("[1, 2]"), text("[1, 2]")));
+    assert_eq!(texts("hashedSet", [1, 2]), (text("[1, 2]"), text("[1, 2]")));
+    assert_eq!(texts("sortedSet", [2, 1]), (text("[1, 2]"), text("[1, 2]")));
 }
 
 // The own checker's bounded Strings (V1 step 2): harness-shaped methods of `values.Checks`, each throwing an
@@ -875,6 +922,11 @@ const OPERATION_CASES: &[Case] = &[
     case(OPS, "copiedUnits", &[0, 0, 3]),
     case(OPS, "copiedUnits", &[1, LOW, -1]),
     case(OPS, "copiedUnits", &[-1, 0, 0]),
+    case(OPS, "unitsInLongBuffer", &[3, HIGH, 0]),
+    case(OPS, "unitsInLongBuffer", &[3, HIGH, 1]),
+    case(OPS, "unitsInLongBuffer", &[3, HIGH, 3]),
+    case(OPS, "unitsInLongBuffer", &[2, LOW, 2]),
+    case(OPS, "unitsInLongBuffer", &[1, LOW, 0]),
     case(OPS, "separateUnits", &[0, 0]),
     case(OPS, "separateUnits", &[1, LOW]),
     case(OPS, "separateUnits", &[-1, 0]),
@@ -1061,6 +1113,36 @@ const OPERATION_CASES: &[Case] = &[
     case(OPS, "ofWithNull", &[3, 2]),
     case(OPS, "ofWithNull", &[2, 2]),
     case(OPS, "ofKeepsDuplicates", &[7]),
+    // The bit of a letter's case tells `[` from `{`, `@` from its neighbour above z, the two signs and ß from ÿ.
+    case(OPS, "sameButForCase", &[3, 0x41, 0x7A, 0x39, 3, 0x61, 0x5A, 0x39]),
+    case(OPS, "sameButForCase", &[1, 0x5B, 0, 0, 1, 0x7B, 0, 0]),
+    case(OPS, "sameButForCase", &[1, 0x40, 0, 0, 1, 0x60, 0, 0]),
+    case(OPS, "sameButForCase", &[2, 0xE0, 0xDE, 0, 2, 0xC0, 0xFE, 0]),
+    case(OPS, "sameButForCase", &[1, 0xD7, 0, 0, 1, 0xF7, 0, 0]),
+    case(OPS, "sameButForCase", &[1, 0xDF, 0, 0, 1, 0xFF, 0, 0]),
+    case(OPS, "sameButForCase", &[2, 0x100, 0x41, 0, 2, 0x100, 0x61, 0]),
+    case(OPS, "sameButForCase", &[2, 0x100, 0x41, 0, 2, 0x101, 0x42, 0]),
+    case(OPS, "sameButForCase", &[2, C, C, 0, 1, C, 0, 0]),
+    case(OPS, "sameButForCase", &[0, 0, 0, 0, 0, 0, 0, 0]),
+    case(OPS, "sameButForCase", &[1, C, 0, 0, -1, 0, 0, 0]),
+    case(OPS, "sameButForCase", &[-1, 0, 0, 0, 1, C, 0, 0]),
+    // `_` stands after `Z` and before `a`, so which form the letters are compared in is seen. The Kelvin sign is a `k` too, and
+    // the checker says nothing of it unless an earlier place decides.
+    case(OPS, "orderedButForCase", &[3, 0x41, 0x7A, 0x39, 3, 0x61, 0x5A, 0x39]),
+    case(OPS, "orderedButForCase", &[1, 0x5F, 0, 0, 1, 0x41, 0, 0]),
+    case(OPS, "orderedButForCase", &[1, 0x5A, 0, 0, 1, 0x5F, 0, 0]),
+    case(OPS, "orderedButForCase", &[1, 0x5B, 0, 0, 1, 0x7B, 0, 0]),
+    case(OPS, "orderedButForCase", &[1, 0x40, 0, 0, 1, 0x60, 0, 0]),
+    case(OPS, "orderedButForCase", &[2, 0x41, 0x212A, 0, 2, 0x62, 0x6B, 0]),
+    case(OPS, "orderedButForCase", &[2, 0x212A, 0x62, 0, 2, 0x212A, 0x43, 0]),
+    case(OPS, "orderedButForCase", &[2, 0x61, 0x62, 0, 3, 0x41, 0x42, 0x43]),
+    case(OPS, "orderedButForCase", &[0, 0, 0, 0, 0, 0, 0, 0]),
+    case(OPS, "orderedButForCase", &[1, 0x61, 0, 0, -1, 0, 0, 0]),
+    case(OPS, "orderedButForCase", &[-1, 0, 0, 0, 1, 0x61, 0, 0]),
+    case(OPS, "orderedByTheComparator", &[2, 0x61, 0x5A, 0, 2, 0x41, 0x79, 0]),
+    case(OPS, "orderedByTheComparator", &[1, 0x5F, 0, 0, 1, 0x41, 0, 0]),
+    case(OPS, "orderedByTheComparator", &[1, 0x61, 0, 0, -1, 0, 0, 0]),
+    case(OPS, "orderedByTheComparator", &[-1, 0, 0, 0, 1, 0x61, 0, 0]),
     case(OPS, "prefixAt", &[3, LOW, HIGH, LOW, 2, HIGH, LOW, 0, 1]),
     case(OPS, "prefixAt", &[3, C, HIGH, LOW, 0, 0, 0, 0, 3]),
     case(OPS, "prefixAt", &[3, C, HIGH, LOW, 1, LOW, 0, 0, i32::MAX]),

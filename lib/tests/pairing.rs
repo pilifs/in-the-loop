@@ -384,6 +384,43 @@ fn no_state_past_a_loop_is_one_of_two_runs_that_may_differ() {
     assert!(proved.is_empty(), "proved to agree, though the versions differ on a JVM: {proved:?}");
 }
 
+// guards: esc-5919f539fcfd43689f3fca28a96a54d8
+/// The shared first loop gives both tables one name. The second loop changes
+/// a cell beyond the unwind bound and has different code on the two sides.
+#[test]
+fn a_second_loop_can_change_a_table_the_two_versions_shared() {
+    jvmcontract::tool_tier!();
+    let source = r#"package app;
+public final class Twice {
+    static void prepare(int[] a, Object ignored) {
+        for (int i = 0; i < 100; i++) a[i] = i;
+    }
+    public static int digest(int x) {
+        int[] a = new int[256];
+        prepare(a, null);
+        for (int i = 0; i < 100; i++) {
+            if (i == 50) a[0] = VALUE;
+        }
+        return a[0];
+    }
+    public static void main(String[] args) { System.out.println(digest(0)); }
+}"#;
+    let [old, new] = ["1", "2"].map(|value| {
+        let classes = compile(&format!("twice-{value}"), &[("app/Twice.java", source.replace("VALUE", value))], &[]);
+        let jvm = Command::new("java").arg("-cp").arg(&classes).arg("app.Twice").output().unwrap();
+        assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+        assert_eq!(String::from_utf8_lossy(&jvm.stdout).trim(), value);
+        classes
+    });
+    let mut o = equivalence::Options::new(&old, &new, "app.Twice#digest");
+    o.engine = Engine::Native;
+    o.jbmc = NO_JBMC.into();
+    o.assume = Some("x != 12345".into());
+    o.work = Some(tmp("twice"));
+    let answer = equivalence::run(&o).unwrap();
+    assert_ne!(answer.verdict, Verdict::Verified, "{}", answer.output);
+}
+
 /// A call taken as one function of both versions (`bmc/ties.rs`): `run`, a static method with a loop that both
 /// versions share, called with an array, is not run; its outcome is a function of its inputs, the same for both
 /// versions' calls where their inputs are equal. Each variant but `same` is a countermodel, a pair of versions that
@@ -910,4 +947,43 @@ fn a_followed_jdk_method_given_an_application_object_leaves_the_code_compared_op
     o.work = Some(tmp("digits"));
     let o = equivalence::run(&o).unwrap();
     assert!(o.verdict != Verdict::Verified && !o.output.contains("nothing to prove"), "{}", o.output);
+}
+
+// guards: esc-e022e45b07c246129d4b955927d3baa2
+/// A caller can observe the sign of zero in a scalar or an array.
+#[test]
+fn equivalence_distinguishes_signed_zeros_but_canonicalizes_nans() {
+    jvmcontract::tool_tier!();
+    let source = r#"package app;
+public class P {
+    public static double zero(int a) { return SIGN0.0; }
+    public static float small(int a) { return SIGN0.0f; }
+    public static double[] array(int a) { return new double[] {SIGN0.0}; }
+    public static float[] floats(int a) { return new float[] {SIGN0.0f}; }
+    public static float nan(int a) { return Float.intBitsToFloat(PAYLOAD); }
+    public static void main(String[] args) {
+        if (Double.doubleToLongBits(array(0)[0]) != Double.doubleToLongBits(zero(0))) throw new AssertionError();
+        if (Float.floatToIntBits(floats(0)[0]) != Float.floatToIntBits(small(0))) throw new AssertionError();
+        if (!Float.isNaN(nan(0))) throw new AssertionError();
+        System.out.println(Double.doubleToRawLongBits(zero(0)) + " " + Float.floatToRawIntBits(small(0)));
+    }
+}"#;
+    let [old, new] = [("plus", "", "0x7fc00000", "0 0"), ("minus", "-", "0x7fc00001", "-9223372036854775808 -2147483648")]
+        .map(|(dir, sign, nan, want)| {
+            let text = source.replace("SIGN", sign).replace("PAYLOAD", nan);
+            let classes = compile(dir, &[("app/P.java", text)], &[]);
+            let jvm = Command::new("java").arg("-cp").arg(&classes).arg("app.P").output().unwrap();
+            assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+            assert_eq!(String::from_utf8_lossy(&jvm.stdout).trim(), want);
+            classes
+        });
+    for method in ["zero", "small", "array", "floats", "nan"] {
+        let mut o = equivalence::Options::new(&old, &new, &format!("app.P#{method}"));
+        o.engine = Engine::Native;
+        o.jbmc = NO_JBMC.into();
+        o.work = Some(tmp(&format!("zero-{method}")));
+        let answer = equivalence::run(&o).unwrap();
+        let expected = if method == "nan" { Verdict::Verified } else { Verdict::Violation };
+        assert_eq!(answer.verdict, expected, "{method}: {}", answer.output);
+    }
 }
