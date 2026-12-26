@@ -394,9 +394,9 @@ This is an open direction within the admitted run limits. A cycle advances it th
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `a9502fa5cfe72169edaa4bdd3bcceb716e726f99`
 
-Not yet executed.
+Domain run proof-03-stateful-io landed at a9502fa5cfe72169edaa4bdd3bcceb716e726f99.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
@@ -404,7 +404,9 @@ Not yet executed.
 | setup | 3 | original | established | ? / ? (?) | `—` | $6.02 | `0248f17af32e` |
 | domain | 1 | original | running | claude / claude-opus-5-6 (max) | `25d88f00-6f3` | unknown | `nvumpwqqoqws` |
 | review | 1 | original | running | codex / gpt-6.3-astra (max) | `f6435dc2-55f` | unknown | `wmwtlnzurlzp` |
-| final | 1 | original | running | claude / claude-opus-5-6 (max) | `25d88f00-6f3` | unknown | `ktsrnpusrrur` |
+| final | 1 | original | established | claude / claude-opus-5-6 (max) | `25d88f00-6f3` | $26.62 | `a9502fa5cfe7` |
+| domain | 2 | original | established | ? / ? (?) | `—` | $17.44 | `a9502fa5cfe7` |
+| review | 4 | original | established | ? / ? (?) | `—` | $258.72 | `a9502fa5cfe7` |
 
 ### Runtime Bindings
 
@@ -414,8 +416,10 @@ Not yet executed.
 | setup | running | new | phase-start | `057268f4-7677-4f97-b174-33ce7a01df80` | — |
 | setup | completed | — | — | `—` | — |
 | domain | running | new | phase-start | `25d88f00-6f35-47d4-b509-99811b8a4ca5` | — |
+| domain | completed | — | — | `—` | — |
 | review | running | previous | phase-start | `f6435dc2-55f8-49e8-8bc5-2530c232d64c` | — |
-| final | running | fixed | phase-start | `25d88f00-6f35-47d4-b509-99811b8a4ca5` | — |
+| review | completed | — | — | `—` | — |
+| final | completed | fixed | phase-start | `25d88f00-6f35-47d4-b509-99811b8a4ca5` | — |
 
 ### Durable Changelog
 
@@ -428,6 +432,7 @@ Not yet executed.
 | 2026-12-25T17:55:46Z | 1 → 1 | review-notes | proof-03-stateful-io-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-03-stateful-io-review |
 | 2026-12-25T19:07:44Z | 1 → 1 | review-notes | proof-03-stateful-io-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-03-stateful-io-review |
 | 2026-12-25T20:00:17Z | 1 → 1 | review-notes | proof-03-stateful-io-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-03-stateful-io-review |
+| 2026-12-26T15:37:57Z | 1 → 1 | result-recorded | brief_queue.py | result-recorded | Landed proof-03-stateful-io at a9502fa5cfe72169edaa4bdd3bcceb716e726f99 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -513,6 +518,15 @@ Not yet executed.
       "at": "2026-12-23T22:33:31Z",
       "kind": "created"
     },
+    "land-bind-322736ec2bb39e": {
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "322736ec2bb39e"
+      ],
+      "kind": "runtime-binding"
+    },
     "land-bind-8738a780025366": {
       "at": "2026-12-24T02:23:16Z",
       "causalOrder": [
@@ -522,12 +536,65 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "land-bind-b474127179e63e": {
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "b474127179e63e"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-cc8547744b3606": {
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "cc8547744b3606"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-b474127179e63e": {
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-322736ec2bb39e": {
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "322736ec2bb39e"
+      ],
+      "kind": "run-recorded"
+    },
     "land-run-8738a780025366": {
       "at": "2026-12-24T02:23:16Z",
       "causalOrder": [
         "2026-12-24T02:23:16Z",
         "1-land",
         "8738a780025366"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-b474127179e63e": {
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "b474127179e63e"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-cc8547744b3606": {
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "cc8547744b3606"
       ],
       "kind": "run-recorded"
     },
@@ -790,21 +857,67 @@ Not yet executed.
       "priorDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
       "priorRevision": 1,
       "reason": "Recorded pre-landing review & fixer notes from proof-03-stateful-io-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-26T15:37:57Z",
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ],
+      "changes": [],
+      "eventId": "land-res-b474127179e63e",
+      "eventRef": "land-res-b474127179e63e",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "newRevision": 1,
+      "priorDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "priorRevision": 1,
+      "reason": "Landed proof-03-stateful-io at a9502fa5cfe72169edaa4bdd3bcceb716e726f99"
     }
   ],
   "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ],
+      "consumedRevision": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ],
+      "publicationState": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ],
+      "resultRevision": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ],
+      "status": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ],
+      "summary": [
+        "2026-12-26T15:37:57Z",
+        "land-res-b474127179e63e"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+    "consumedRevision": 1,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run proof-03-stateful-io landed at a9502fa5cfe72169edaa4bdd3bcceb716e726f99."
   },
   "runs": [
     {
@@ -899,27 +1012,78 @@ Not yet executed.
       "workspace": "stream-3"
     },
     {
-      "at": "2026-12-25T23:23:30Z",
+      "at": "2026-12-26T15:37:57Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "ktsrnpusrrurwlrknoxrymzoltrkwzpz",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-25T23:23:30Z",
-        "0-launch",
-        "048002ebc61d05"
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "cc8547744b3606"
       ],
       "client": "claude",
       "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
       "effort": "max",
-      "eventId": "launch-run-048002ebc61d05",
+      "endedAt": "2026-12-26T00:29:01Z",
+      "eventId": "land-run-cc8547744b3606",
+      "landedRevision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
       "model": "claude-opus-5-6",
       "phase": "final",
       "runId": "proof-03-stateful-io-final",
       "session": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "startedAt": "2026-12-25T23:23:30Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-03-stateful-io-final/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 26.6235
+      },
       "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-26T15:37:57Z",
+      "attempt": 2,
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "b474127179e63e"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "endedAt": "2026-12-25T15:33:11Z",
+      "eventId": "land-run-b474127179e63e",
+      "landedRevision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+      "phase": "domain",
+      "runId": "proof-03-stateful-io",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-03-stateful-io/turns.jsonl",
+        "unknownTurns": 1,
+        "usd": 17.4409
+      }
+    },
+    {
+      "at": "2026-12-26T15:37:57Z",
+      "attempt": 4,
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "322736ec2bb39e"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "endedAt": "2026-12-25T20:05:49Z",
+      "eventId": "land-run-322736ec2bb39e",
+      "landedRevision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+      "phase": "review",
+      "runId": "proof-03-stateful-io-review",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-03-stateful-io-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 258.7193
+      }
     }
   ],
   "runtimeBindings": [
@@ -1024,6 +1188,22 @@ Not yet executed.
       "workspace": "stream-3"
     },
     {
+      "at": "2026-12-26T15:37:57Z",
+      "attempt": 2,
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "b474127179e63e"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "eventId": "land-bind-b474127179e63e",
+      "landedRevision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+      "phase": "domain",
+      "revision": 1,
+      "run": "proof-03-stateful-io",
+      "state": "completed"
+    },
+    {
       "at": "2026-12-25T16:08:49Z",
       "attempt": 1,
       "baseRevision": "wmwtlnzurlzplwwozotrmvuntyunxwkl",
@@ -1063,19 +1243,35 @@ Not yet executed.
       "workspace": "stream-3"
     },
     {
-      "at": "2026-12-25T23:23:30Z",
+      "at": "2026-12-26T15:37:57Z",
+      "attempt": 4,
+      "causalOrder": [
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "322736ec2bb39e"
+      ],
+      "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
+      "eventId": "land-bind-322736ec2bb39e",
+      "landedRevision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
+      "phase": "review",
+      "revision": 1,
+      "run": "proof-03-stateful-io-review",
+      "state": "completed"
+    },
+    {
+      "at": "2026-12-26T15:37:57Z",
       "attempt": 1,
       "baseRevision": "ktsrnpusrrurwlrknoxrymzoltrkwzpz",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-25T23:23:30Z",
-        "0-launch",
-        "048002ebc61d05"
+        "2026-12-26T15:37:57Z",
+        "1-land",
+        "cc8547744b3606"
       ],
       "client": "claude",
       "definitionSha256": "c300bfc361f8665cd3cfbe34e667f9705015a944b369cd17d28d21690f1198f0",
       "effort": "max",
-      "eventId": "launch-bind-048002ebc61d05",
+      "eventId": "land-bind-cc8547744b3606",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -1087,6 +1283,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "a9502fa5cfe72169edaa4bdd3bcceb716e726f99",
       "model": "claude-opus-5-6",
       "phase": "final",
       "resolvedSession": {
@@ -1097,7 +1294,7 @@ Not yet executed.
       "revision": 1,
       "run": "proof-03-stateful-io-final",
       "selectionRule": "fixed",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-3"
     }
   ],

@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-26T00:12:16Z",
-  "duration_seconds": 84641,
+  "ended": "2026-12-26T15:32:42Z",
+  "duration_seconds": 139867,
   "stats": {
-    "turns": 18,
-    "api_calls": 746,
-    "tool_calls": 1070,
-    "tool_errors": 51,
-    "compactions": 6,
+    "turns": 22,
+    "api_calls": 838,
+    "tool_calls": 1212,
+    "tool_errors": 61,
+    "compactions": 7,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 6846121,
-      "output_tokens": 898327,
-      "cache_read_input_tokens": 201923592,
+      "input_tokens": 7627591,
+      "output_tokens": 1036627,
+      "cache_read_input_tokens": 228360893,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 562,
-    "Read": 389,
-    "Write": 54,
-    "Edit": 37,
-    "manage_task": 19,
-    "update_steps": 6,
+    "Bash": 645,
+    "Read": 414,
+    "Write": 62,
+    "Edit": 42,
+    "update_steps": 25,
+    "manage_task": 21,
     "schedule": 3
   },
   "files_touched": [
@@ -42,6 +42,9 @@
     "~/.cache/in-the-loop/sh-r/adopt-sha-2-phase-one.txt",
     "~/.cache/in-the-loop/sh-r/decide-findings-merge.txt",
     "~/.cache/in-the-loop/sh-r/decide-pass-two.txt",
+    "~/.cache/in-the-loop/sh-r/disprove_guard2.py",
+    "~/.cache/in-the-loop/sh-r/disprove_sha10.py",
+    "~/.cache/in-the-loop/sh-r/disprove_sha11.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha2.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha2_p2.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha3.py",
@@ -50,6 +53,8 @@
     "~/.cache/in-the-loop/sh-r/disprove_sha6.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha7.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha8.py",
+    "~/.cache/in-the-loop/sh-r/disprove_sha9.py",
+    "~/.cache/in-the-loop/sh-r/guard-2-report.md",
     "~/.cache/in-the-loop/sh-r/note-across-ambiguity.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-external-cwd.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-subagent.txt",
@@ -63,6 +68,8 @@
     "~/.cache/in-the-loop/sh-r/probe3_memory.py",
     "~/.cache/in-the-loop/sh-r/repro.py",
     "~/.cache/in-the-loop/sh-r/sha-1-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-10-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-11-report.md",
     "~/.cache/in-the-loop/sh-r/sha-2-report.md",
     "~/.cache/in-the-loop/sh-r/sha-3-report.md",
     "~/.cache/in-the-loop/sh-r/sha-4-report.md",
@@ -70,6 +77,7 @@
     "~/.cache/in-the-loop/sh-r/sha-6-report.md",
     "~/.cache/in-the-loop/sh-r/sha-7-report.md",
     "~/.cache/in-the-loop/sh-r/sha-8-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-9-report.md",
     "~/.cache/in-the-loop/sh-r/sha3-note-minor-polish.txt",
     "~/.cache/in-the-loop/sh-r/sha3-note-relay-mixed-input-order.txt",
     "~/.cache/in-the-loop/sh-r/sha3-note-session-index-detail-coupling.txt",
@@ -172,24 +180,38 @@
     {
       "index": 6,
       "started": "2026-12-25T23:37:02Z",
-      "ended": "2026-12-26T00:12:16Z",
-      "turns": 2,
-      "api_calls": 66,
+      "ended": "2026-12-26T15:23:40Z",
+      "turns": 5,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 327031,
-        "output_tokens": 46591,
-        "cache_read_input_tokens": 11139673,
+        "input_tokens": 982729,
+        "output_tokens": 148003,
+        "cache_read_input_tokens": 36068856,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 260152
+      "peak_context_tokens": 476023
+    },
+    {
+      "index": 7,
+      "started": "2026-12-26T15:23:40Z",
+      "ended": "2026-12-26T15:32:42Z",
+      "turns": 1,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 125772,
+        "output_tokens": 36888,
+        "cache_read_input_tokens": 1508118,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 103899
     }
   ],
   "log": {
-    "sha256": "3c83136de6eb6b951f5de04443328fd575dcf299085a21b17678365ef8210ee0",
-    "bytes": 7880543,
-    "lines": 2024,
+    "sha256": "9acbb4515b82e10b0c6a36de536fd53a11c9267815d83bca2b8e78784046d9d1",
+    "bytes": 8650088,
+    "lines": 2282,
     "gzip_bytes": null,
-    "cutId": "a8ae495e4d32da74f808f4d046392dc1e421e671774ba58984513bd9fdacd389",
+    "cutId": "7f2df575f8abc53fdbe8ec3e896c6b10f91f3cc5eeac207399142e2d28258dac",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -554,6 +576,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "3c83136de6eb6b951f5de04443328fd575dcf299085a21b17678365ef8210ee0"
+    },
+    {
+      "change_id": "oklnzpyklomlyukvustpwntyslkxvwox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "9acbb4515b82e10b0c6a36de536fd53a11c9267815d83bca2b8e78784046d9d1"
     }
   ],
   "logs": {
@@ -842,6 +872,15 @@
       "lines": 2024,
       "gzip_bytes": null,
       "cutId": "a8ae495e4d32da74f808f4d046392dc1e421e671774ba58984513bd9fdacd389",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "9acbb4515b82e10b0c6a36de536fd53a11c9267815d83bca2b8e78784046d9d1": {
+      "url": null,
+      "bytes": 8650088,
+      "lines": 2282,
+      "gzip_bytes": null,
+      "cutId": "7f2df575f8abc53fdbe8ec3e896c6b10f91f3cc5eeac207399142e2d28258dac",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }

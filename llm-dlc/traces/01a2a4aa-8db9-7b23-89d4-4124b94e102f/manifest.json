@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T04:11:05.759Z",
-  "duration_seconds": 199209,
+  "ended": "2026-12-26T15:32:17.981Z",
+  "duration_seconds": 240081,
   "stats": {
-    "turns": 44,
-    "api_calls": 2781,
-    "tool_calls": 4801,
-    "tool_errors": 76,
+    "turns": 45,
+    "api_calls": 2964,
+    "tool_calls": 5129,
+    "tool_errors": 79,
     "compactions": 8,
     "peak_context_tokens": 550114,
     "usage": {
-      "input_tokens": 4151245,
-      "output_tokens": 864738,
-      "cache_read_input_tokens": 703939994,
+      "input_tokens": 4640692,
+      "output_tokens": 924338,
+      "cache_read_input_tokens": 774769621,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2410,
-    "Bash": 2044,
-    "apply_patch": 165,
-    "followup_task": 71,
-    "send_message": 68,
-    "spawn_agent": 27,
+    "exec": 2569,
+    "Bash": 2195,
+    "apply_patch": 175,
+    "followup_task": 75,
+    "send_message": 69,
+    "spawn_agent": 30,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
@@ -75,6 +75,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/pairs.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_board.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_capture.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_checkpoint.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_compare.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_policy.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_read.py",
@@ -114,9 +115,11 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-7f15a4231695048b8cb01b44e0560e0f.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-restart.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/loop-common.sh",
@@ -286,24 +289,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:18:55.409Z",
-      "ended": "2026-12-26T04:11:05.759Z",
-      "turns": 3,
-      "api_calls": 243,
+      "ended": "2026-12-26T15:32:17.981Z",
+      "turns": 4,
+      "api_calls": 426,
       "usage": {
-        "input_tokens": 310079,
-        "output_tokens": 67083,
-        "cache_read_input_tokens": 41940409,
+        "input_tokens": 799526,
+        "output_tokens": 126683,
+        "cache_read_input_tokens": 112770036,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307369
+      "peak_context_tokens": 458474
     }
   ],
   "log": {
-    "sha256": "51340049ce4644c50927fceb78f60d3e096d6705f9a1789b3b5917b96207aa75",
-    "bytes": 29165679,
-    "lines": 22119,
+    "sha256": "8946f867004b1038c0717569099257878589082527df0425f6b5e053274607e8",
+    "bytes": 30498033,
+    "lines": 23630,
     "gzip_bytes": null,
-    "cutId": "36f910feec56d955bdfb3f3a0f4d9a04d7ea11a5cd93e9f2f33431f17e69566a",
+    "cutId": "cf929b04b49271a02503ecc3d819af083ea54f09b12677f760aa8ce7ed26ed18",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -900,6 +903,14 @@
       "summary": "Merge the pairs comparison and bounded retries for moving sources",
       "body": "Keep the publication deadline fixed while allowing a short burst of journal or writer changes. Give the operator a read-only comparison at matching pins and separate any terminal warning from differences. The two changed test files passed all 26 selected quick cases. The retry guard matched, and the guide and test inventory checks passed. No grant, live service, or broader test run.",
       "log_sha256": "51340049ce4644c50927fceb78f60d3e096d6705f9a1789b3b5917b96207aa75"
+    },
+    {
+      "change_id": "oklnzpyklomlyukvustpwntyslkxvwox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "8946f867004b1038c0717569099257878589082527df0425f6b5e053274607e8"
     }
   ],
   "logs": {
@@ -1458,6 +1469,15 @@
       "lines": 22119,
       "gzip_bytes": null,
       "cutId": "36f910feec56d955bdfb3f3a0f4d9a04d7ea11a5cd93e9f2f33431f17e69566a",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "8946f867004b1038c0717569099257878589082527df0425f6b5e053274607e8": {
+      "url": null,
+      "bytes": 30498033,
+      "lines": 23630,
+      "gzip_bytes": null,
+      "cutId": "cf929b04b49271a02503ecc3d819af083ea54f09b12677f760aa8ce7ed26ed18",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
