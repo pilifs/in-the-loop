@@ -1,0 +1,211 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Months#fullFromAny(long, long)",
+    "domain": "a: long × b: long",
+    "assume": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780440L",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "fullFromAny(a=-140784076159, b=-126773713992)",
+      "outcome": "false",
+      "values": [
+        "-140784076159",
+        "-126773713992"
+      ],
+      "shrink_runs": 0,
+      "inputs": [
+        {
+          "name": "a",
+          "type": "long",
+          "value": "-140784076159"
+        },
+        {
+          "name": "b",
+          "type": "long",
+          "value": "-126773713992"
+        }
+      ],
+      "call": {
+        "class": "Months",
+        "class_file": "Months.class",
+        "classes": "after",
+        "method": "fullFromAny",
+        "descriptor": "(JJ)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "a",
+            "type": "long",
+            "value": "-140784076159",
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "long",
+            "value": "-126773713992",
+            "from": "b"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 120.0 s, run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain a: long × b: long",
+    "problem": null,
+    "statement": "/tmp/proof-01-kchw6ir_/parent/tmp/jvmcontract-property-170-1798310250160317920-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Months#fullFromAny(long, long) violated: `result` where a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780440L:\n  fullFromAny(a=-140784076159, b=-126773713992)\n    outcome: false",
+        "uri": null,
+        "line": 30
+      }
+    ],
+    "output": "✗ Property of Months#fullFromAny(long, long) violated: `result` where a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780440L:\n  fullFromAny(a=-140784076159, b=-126773713992)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 120.0 s, run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain a: long × b: long)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-kchw6ir_/parent/tmp/jvmcontract-property-170-1798310250160317920-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 120.035009707,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 69,
+        "merges": 60,
+        "solver_calls": 53,
+        "conflicts": 909003,
+        "calls_drawn": 22,
+        "cycles": [
+          146097,
+          146097
+        ],
+        "solving_seconds": 119.67843076599999,
+        "gates_evaluated": 143982,
+        "evaluating_seconds": 0.179182629,
+        "divisions": 22,
+        "divisions_built": 11,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 59,
+        "variables": 50814,
+        "clauses": 173304,
+        "seconds": 120.01734824200001,
+        "loading_seconds": 0.002348602,
+        "decoding_seconds": 0.0015485450000000001,
+        "encoding_seconds": 0.050124112,
+        "witness_seconds": 0.002083455
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 120.017,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.002,
+            "lowering": 0.002,
+            "symbolic": 0.283,
+            "encoding": 0.05,
+            "solving": 119.678,
+            "trace": 0.002,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 50814,
+            "clauses": 173304
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 120.095,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 120.017,
+        "replay": 0.005,
+        "jvm": 0.044,
+        "other": 0.028
+      }
+    },
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "a: long × b: long"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780440L",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]
