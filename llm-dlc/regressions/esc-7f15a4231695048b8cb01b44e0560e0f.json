@@ -1,0 +1,41 @@
+{
+  "id": "esc-7f15a4231695048b8cb01b44e0560e0f",
+  "strategy": "pairs-moving-journal",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory pairs provider",
+  "paths": [
+    "factory/operational/pairs_capture.py"
+  ],
+  "symbols": [
+    "factory/operational/pairs_capture.py::capture"
+  ],
+  "head": "12533a800e6c224c6b652213a3170f0256940794",
+  "originalRun": "mat-2",
+  "detectingRun": "mat-5",
+  "expected": "While many sessions append to the journal, the board stays available on its schedule.",
+  "symptom": "With the real arrival times of one day, 33 to 72 of 5,760 readings would have found the journal moved in both attempts. Each hides a board that is still valid.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-5-results.md#a-busy-journal",
+  "invariant": "An ordinary append during a reading does not hide a published board.",
+  "cause": "A reading started over only once. Appends come in bursts, so the second attempt often meets the next one.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests used one invented change between two attempts. No trial used the arrival times of a real day.",
+  "lesson": "Lay recorded arrival times over a reader's critical span before choosing its number of attempts.",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_board.py::Mapping.test_a_reading_starts_over_while_the_journal_or_the_line_moves_but_not_forever",
+      "strategy": "unit",
+      "claim": "A reading starts over up to four times when the journal or the line moves, then fails or publishes a partial board.",
+      "control": "A still journal is read once.",
+      "reason": "The invented journal moves in chosen attempts, so each limit is met exactly.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-provider-mat-5-results.md#the-test-against-the-old-code"
+      }
+    }
+  ],
+  "owner": "Factory pairs provider",
+  "next": "Measure a busy day with the follower itself once the operator has started it.",
+  "settledBy": "A day of the running follower shows no more than a few failed readings from a moving journal."
+}
