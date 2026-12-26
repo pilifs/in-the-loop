@@ -1,0 +1,30 @@
+[Unit]
+Description=ITL private Pairs %i
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+WorkingDirectory=%h/code/in-the-loop
+RuntimeDirectory=itl-pairs-%i
+RuntimeDirectoryMode=0700
+Environment=PATH=%h/.local/bin:/usr/bin:/bin
+Environment=PYTHONNOUSERSITE=1
+Environment=GIT_NO_REPLACE_OBJECTS=1
+Environment=GIT_NO_LAZY_FETCH=1
+UnsetEnvironment=PYTHONPATH PYTHONHOME GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+ExecStart=/usr/bin/python3 -IB %h/.local/lib/itl/pairs_unit.py %i
+UMask=0077
+StandardOutput=null
+StandardError=null
+LimitCORE=0
+MemoryMax=256M
+MemorySwapMax=0
+NoNewPrivileges=yes
+KillSignal=SIGINT
+KillMode=mixed
+TimeoutStopSec=15s
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

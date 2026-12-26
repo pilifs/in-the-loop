@@ -92,6 +92,17 @@ continues to read its live providers and does not depend on the store.
 The [optional pairs observation](operational/README.md#observe-pairs) has a separate access policy.
 `python3 factory store pairs` checks a published version without running the desk.
 
+After [operator approval](operational/pairs.md#before-any-live-use), the optional
+[user service template](services/itl-pairs@.service) can supervise the sole follower and
+the listener separately. Install the template and its [launcher](services/pairs_unit.py)
+from one landed revision. The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
+code from the writer line and leaves data and permission checks with the integrated checkout.
+Use `systemctl --user status itl-pairs@follower.service itl-pairs@listener.service` to check
+both processes. Substitute `start` or `stop` for `status` to control them. Stop any previous
+ingester first and preserve its declared sources. A code change can cause a restart while
+the checkout catches up. A restart grants no access. Only a new observation refreshes the board.
+See [refusal and recovery](operational/pairs.md#check-refuse-and-recover) for a board check.
+
 Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
 
 Use [`python3 factory pairs updates`](pairs.md#check-the-current-work-update) for one message per open editor round. Add an exact seat name to check that assignment and optionally wait for a change.

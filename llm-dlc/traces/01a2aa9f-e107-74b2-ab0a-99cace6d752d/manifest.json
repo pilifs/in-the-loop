@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-26T00:50:26.426Z",
-  "duration_seconds": 86951,
+  "ended": "2026-12-26T04:08:11.957Z",
+  "duration_seconds": 98816,
   "stats": {
-    "turns": 16,
-    "api_calls": 1466,
-    "tool_calls": 2426,
+    "turns": 17,
+    "api_calls": 1623,
+    "tool_calls": 2698,
     "tool_errors": 39,
     "compactions": 3,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 1972653,
-      "output_tokens": 448792,
-      "cache_read_input_tokens": 433609380,
+      "input_tokens": 2111511,
+      "output_tokens": 498510,
+      "cache_read_input_tokens": 483325625,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1141,
-    "Bash": 1060,
+    "exec": 1288,
+    "Bash": 1182,
     "wait": 99,
     "send_message": 63,
-    "followup_task": 48,
+    "followup_task": 51,
     "send_message_to_user_async": 5,
     "sleep": 4,
     "list_agents": 3,
@@ -86,24 +86,24 @@
     {
       "index": 3,
       "started": "2026-12-25T23:09:36.532Z",
-      "ended": "2026-12-26T00:50:26.426Z",
-      "turns": 3,
-      "api_calls": 215,
+      "ended": "2026-12-26T04:08:11.957Z",
+      "turns": 4,
+      "api_calls": 372,
       "usage": {
-        "input_tokens": 272446,
-        "output_tokens": 61632,
-        "cache_read_input_tokens": 33320094,
+        "input_tokens": 411304,
+        "output_tokens": 111350,
+        "cache_read_input_tokens": 83036339,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 270687
+      "peak_context_tokens": 396763
     }
   ],
   "log": {
-    "sha256": "c4d5b2ea646873d2aac1c3b5ef737ddaacd0fbb8dca9adbb35cc0537d4ce4642",
-    "bytes": 16207619,
-    "lines": 11461,
+    "sha256": "4e63b0b72b5fbe041c729a41e5e65e9f924f3e467f33493549158c9270799b43",
+    "bytes": 17412994,
+    "lines": 12672,
     "gzip_bytes": null,
-    "cutId": "31688e16481e17d3145a91d2bf9231668f3cbb2babd60ec55da30b5a263b2bf1",
+    "cutId": "e226e7538fe8e15df0ebd66f862eec330f310be7abad2c0af08966417acf502a",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -404,6 +404,14 @@
       "summary": "Record private Pairs trial steps across restarts and rebuilds",
       "body": "Keep the disposable scope and store while stopping and starting the listener. Add a rebuild and a read-only check. Record each compared CLI reply as the step, version, state and a short digest of canonical JSON. A stopped listener has no reply or digest. Leave the provider and contract unchanged.\n\nA standalone 14-step fixture exercised denial, regrant, restart, rebuild and recovery. A focused test checks the digest and exact log fields. All 30 quick cases and 209 saved replays passed.",
       "log_sha256": "c4d5b2ea646873d2aac1c3b5ef737ddaacd0fbb8dca9adbb35cc0537d4ce4642"
+    },
+    {
+      "change_id": "rnlvsytwktvuoqnoqxumkxyxusrvuuot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Supervise the Pairs follower and listener on landed code",
+      "body": "Provide an opt-in systemd user template and an isolated launcher. Load Python and schemas from the writer line before any checkout import. Keep the integrated checkout for the existing store, scope, hold checks and single-writer lock. On a watched change the service retires and systemd retries, without issuing a grant.\n\nFive file-only quick tests passed with an invented Git repository and stand-in endpoints. Offline unit verification and a separate module import check passed. The broader suite was held back while proof-03 was pending. No services were installed or started.",
+      "log_sha256": "4e63b0b72b5fbe041c729a41e5e65e9f924f3e467f33493549158c9270799b43"
     }
   ],
   "logs": {
@@ -701,6 +709,15 @@
       "lines": 11461,
       "gzip_bytes": null,
       "cutId": "31688e16481e17d3145a91d2bf9231668f3cbb2babd60ec55da30b5a263b2bf1",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "4e63b0b72b5fbe041c729a41e5e65e9f924f3e467f33493549158c9270799b43": {
+      "url": null,
+      "bytes": 17412994,
+      "lines": 12672,
+      "gzip_bytes": null,
+      "cutId": "e226e7538fe8e15df0ebd66f862eec330f310be7abad2c0af08966417acf502a",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
