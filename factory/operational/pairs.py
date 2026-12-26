@@ -54,19 +54,9 @@ def witness(cfg):
 
 
 def _replace_witness(cfg, raw):
-    """Only the holder of the store writer lock can stage a witness."""
+    """Only the holder of the store's writer lock gets here. What lies at the second name is never read or promoted."""
     path = witness(cfg)
-    staging = path.with_suffix(".next")
-    try:
-        # A kill may leave any prefix, even an empty file. Never promote it
-        # or sweep unnamed temporary files belonging to unrelated writers.
-        prior = policy.read(staging, 72, private=True)
-    except FileNotFoundError:
-        pass
-    else:
-        require(RETIRED.startswith(prior) or re.fullmatch(rb"(?:retired:)?[0-9a-f]{0,64}", prior))
-        staging.unlink()
-    policy.replace_file(path, raw, staging=staging)
+    policy.replace_file(path, raw, staging=path.with_suffix(".next"))
 
 
 def _manifest(db, cfg):

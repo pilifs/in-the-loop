@@ -129,21 +129,19 @@ class Publication(unittest.TestCase):
             self.assertRaises(ValueError, self.read)
             self.assertFalse(pending.exists())
             self.publish(new)
-        pending.symlink_to(unrelated)
-        self.assertRaises(OSError, self.publish, new)
-        self.assertTrue(pending.is_symlink())
-        self.assertEqual(unrelated.read_bytes(), b"other writer")
-        pending.unlink()
-        pending.touch(mode=0o600)
-        pending.write_bytes(b"unexpected contents")
-        self.assertRaises(ValueError, self.publish, new)
-        self.assertEqual(pending.read_bytes(), b"unexpected contents")
-        pending.write_bytes(b"abc")
-        linked = self.base / "also-owned"
-        os.link(pending, linked)
-        self.assertRaises(policy.Denied, self.publish, new)
-        self.assertTrue(pending.samefile(linked))
-        self.assertEqual(self.read(), new)
+        # Zeros after a power cut, a copy with another mode or a link must not keep the board away.
+        def copied():
+            pending.write_bytes(b"0"*64)
+            pending.chmod(0o644)
+
+        for leave in (lambda: pending.write_bytes(bytes(64)), copied, lambda: pending.symlink_to(unrelated),
+                      lambda: os.link(unrelated, pending)):
+            leave()
+            self.publish(new)
+            self.assertEqual(self.read(), new)
+            self.assertEqual(set(self.base.iterdir()), original)
+            self.assertEqual(unrelated.read_bytes(), b"other writer")
+            self.assertEqual(pairs.witness(self.cfg).stat().st_mode & 0o777, 0o600)
 
     def test_missing_extra_and_corrupt_fragments_and_older_tool_rebuild(self):
         for sql in ("DELETE FROM pair_fragment",

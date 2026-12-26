@@ -41,27 +41,30 @@ def read(path, limit=8192, *, private=False):
 
 
 def replace_file(path, raw, *, staging=None):
-    """Private from creation, including while replacing a permit or publication witness."""
-    if staging is None:
-        # A permit may change concurrently with ingestion or another permit update.
-        stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    """Private from creation, including while replacing a permit or publication witness.
+
+    Commands can change a permit at the same time, so each writes a file of its own. A caller that
+    is the only writer names its file and so discards whatever a sudden stop left there.
+    """
+    if staging:
+        staging.unlink(missing_ok=True)
+        file = open(staging, "xb", opener=lambda name, flags: os.open(name, flags, 0o600))
     else:
-        stream = open(staging, "xb", opener=lambda name, flags: os.open(name, flags | os.O_NOFOLLOW, 0o600))
-    with stream as file:
+        file = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    with file:
         tmp = Path(file.name)
         try:
             file.write(raw)
             file.flush()
             os.fsync(file.fileno())
             os.replace(tmp, path)
-        except BaseException:
-            tmp.unlink(missing_ok=True)
-            raise
-        fd = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
-        try:
-            os.fsync(fd)
+            fd = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
         finally:
-            os.close(fd)
+            tmp.unlink(missing_ok=True)
 
 
 @lru_cache(maxsize=8)

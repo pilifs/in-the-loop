@@ -49,6 +49,11 @@ All three remained after publishing version 2.
 
 On `e1c4b24e78b9cb6163c5a1a0dd3ddb72aa5504b5` the same stops each left just one file. The next successful publication
 left none. The old witness bytes survived each stop. Only the exclusive store writer
-uses the reserved name. The guard also covers partial retirement, unrelated files,
-symlinks, hard links and unexpected contents. Generic temporary files from earlier versions
+uses the reserved name. Generic temporary files from earlier versions
 cannot be safely attributed and are left alone.
+
+That revision checked mode, links and contents of the leftover before it discarded it. In
+review a leftover with mode 644, as after a plain copy, or with 64 zero bytes, as a power
+cut can leave, refused every later publication, and the page stayed unavailable. The
+writer now discards whatever lies at the reserved name without reading it. The guard covers
+both cases, partial retirement, links and an unrelated file, which stays untouched.
