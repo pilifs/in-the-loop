@@ -1045,6 +1045,7 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
   - **What they share:** both run a JBMC stand-in script through `stand_in` (`lib/src/jbmc.rs`, near lines 1348 and 1372). Both runs were made while an agent's run worked in another workspace and the runner had jobs, so the machine was loaded.
   - **What isn't known:** neither failure's message was kept, only the retry's pass. So it's not known whether the cause is timing (a stand-in killed or slow under load), the memory limit the test reads (`ulimit -v`, `oom_score_adj`), or two tests sharing something in one temp folder.
 - **2026-12-08 controlled repair**: Both original tests failed with the same inherited 1 MiB setting. The repaired fixtures specify their child configuration and retain the real killed-child and Linux resource checks. Both passed the identical input, in isolation and during a live JBMC array regression. The first-attempt journal retains the failures, subsequent results, and original diagnostics. This demonstrates an ambient-configuration defect. The two November failures remain unattributed and the historical finding stays open under its closure rule. [Measurements](../lib/tests/feedback-study.md)
+- **2026-12-26, a failing attempt's output**: the first of the two tests failed again in a quick run, on a loaded machine. I repeated the 16 tests of `jbmc::tests` with 16 threads. Four of 25 runs failed, each in one test: both of these and `without_a_proof_from_the_lemmas_the_run_goes_on_from_where_it_was`. Where a test kept the result, its problem was "jbmc is not installed (… not found)", and no log was written. So the stand-in could not be started at all, right after the test had written it. That fits a script that a process started by another thread still holds open for writing (`ETXTBSY`). I haven't proved this.
 - **Needs**:
   - The next default run that flakes on either test: keep the failing attempt's output, as `default_run.py` keeps a failure's.
   - Then decide whether the test needs a wider margin, its own temp folder, or to run alone.
@@ -2946,8 +2947,9 @@ that did not execute can also cause refusal.
 
 - **Status** closed by `89bae68e7385`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
-- **Found** With a 2 MiB maximum heap and Serial GC, the JVM reported 1,966,080 bytes. The checker proved a 2 MiB lower bound under an assumption that excluded this working configuration. It now allows any nonnegative reading of all three Runtime memory figures.
+- **Found** With a 2 MiB maximum heap and Serial GC, the JVM reported 1,966,080 bytes. The checker proved a 2 MiB lower bound under an assumption that excluded this working configuration. The fix allowed any nonnegative reading of all three Runtime memory figures.
 - **Scope** The [platform control](../lib/tests/fixtures/claims/claims/Platform.java) checks the small heap. In the [CPIO diagnostic](jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json), five proofs reopened and five refutations repeated.
+- **Final pass** The total and the maximum are taken to be at least 64 KiB, and a result that asked for them states this. JDK 8, 17, 21 and 25 reported no less than 1,048,576 bytes in total and 1,507,328 at most, with the smallest heap that each of their collectors accepts. The five proofs hold again in tries, and the claim about 2 MiB stays open.
 
 ### VF-NEW-proof-03-default-charset: an unnamed UTF-8 default could determine a proof
 
@@ -2955,6 +2957,7 @@ that did not execute can also cause refusal.
 - **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
 - **Found** Both a direct lookup and a reader using its default charset appeared to require UTF-8. Both answers changed on the JVM under LC_ALL=C with -Dfile.encoding=COMPAT. The embedded model leaves the default unspecified.
 - **Scope** Recheck callers relying on an implicit encoding. The [controls](../lib/tests/fixtures/claims/claims/Defaults.java) cover both paths.
+- **Final pass** The fix also refused code that only keeps the default until its caller names a charset, as the stream builders of Commons IO do. Beside ten CPIO sides this lost 20 recorded answers. The checker now carries the default as a reference that it knows nothing of, and refuses whatever depends on which charset it is. The controls hold eleven such ways and four that do not depend on it. All 30 answers came back in tries.
 
 ### VF-NEW-proof-03-signed-zero: equivalence could hide the sign of a floating zero
 
@@ -2975,7 +2978,7 @@ that did not execute can also cause refusal.
 - **Status** closed by `c7c38a930f11`. The paired checker now records a write when a named array’s contents change or lose their name.
 - **Raised** on 2026-12-25 on vm-1. [The first comparison](jobs/2026/12/25/20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4.json) used `6c7153f3e345`. [The repeat](jobs/2026/12/25/20261225-173212-compare-the-corrected-array-summaries-wi-19d40416eaec.json) used `30374af398da`.
 - **Found** in a synthetic pair. Both versions fill a table of 256 integers in the same loop. In a second loop at index 50, one stores 1 and the other stores 2 into cell zero. The JVM returned those different values for x = 0. The first checker verified equality in strict mode. It reused the name for the contents of the first loop because the individual cells were already unknown. The corrected checker refuted equality at x = 0.
-- **Scope** covers paired comparisons past the unwind bound. The 2,267 stateful I/O measurements are single-side properties. None used the paired rule. Recheck an older paired proof if a later loop can change an array whose contents were shared after an earlier summary. The regression is in [pairing.rs](../lib/tests/pairing.rs).
+- **Scope** covers paired comparisons past the unwind bound. The 2,267 stateful I/O measurements are single-side properties. None used the paired rule. Recheck an older paired proof if a later loop can change an array whose contents were shared after an earlier summary. The checker from before the brief, `0dad3736c209`, has the same error, and so has proof-01's at `33ad3c1a1011`. The regression is in [pairing.rs](../lib/tests/pairing.rs).
 
 ### VF-NEW-proof-03-boolean-arrays: a boolean array could pass for a byte array
 

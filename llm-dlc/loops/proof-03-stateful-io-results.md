@@ -10,7 +10,7 @@ To inspect the evidence in a checkout with collected job outputs, run `python3 v
 
 | Set | Questions with a side | Unmodified checker | Now | What it is |
 |---|---|---|---|---|
-| [The seven named changes](#i1--how-far-did-the-underlying-reader-move) | 115 | 13 decided | 68 | I1 to I7, both sides. Ten CPIO answers reopened in review |
+| [The seven named changes](#i1--how-far-did-the-underlying-reader-move) | 115 | 13 decided | 68 | I1 to I7, both sides. Ten CPIO answers reopened in review. The corrected checker gives them again [in tries](#final-pass) |
 | [The held-back changes](#the-held-back-set) | 50 | 30 | 49 | Frozen before the checker saw them. 31 were decided at first |
 | [One law, first set](#one-law-many-classes) | 67 | 41 | 67 | 15 classes of Commons IO, fastutil, Avro and Spring |
 | [One law, unseen set](#one-law-many-classes) | 110 | 54 | 105 | 18 classes that no work on the checker had looked at. 76 were decided at first |
@@ -20,7 +20,7 @@ To inspect the evidence in a checkout with collected job outputs, run `python3 v
 **How to read the results.** The tables report the named builds. No JVM point contradicted a proof in the records checked at review. The [review](#review-of-the-checker) found false proofs on separate Java programs, including loops that lost an exit and array reads that used stale data. Treat the earlier proofs as historical until repeated. The JVM counterexamples can be checked independently.
 
 - **A bounded reader and its source stay in step through the scripted histories** ([Commons IO #860](#i1--how-far-did-the-underlying-reader-move)). I1.11 uses a stand-in source with a fixed positive cap on each skip. For every nonnegative `int` window and source length, the latest recorded checker proved the landing in 17 s and refuted the parent in 0.067 s.
-- **The CPIO checksum failed on the parent in 47,208 of 65,280 JVM trials** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)). All these trials passed on the landing. The universal claim reopened when the checker stopped assuming a default charset.
+- **The CPIO checksum failed on the parent in 47,208 of 65,280 JVM trials** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)). All these trials passed on the landing. The universal claim reopened when the checker stopped assuming a default charset. The [corrected checker](#final-pass) proves it on the landing again and refutes it on the parent.
 - **Avro #2282 still decodes the whole array behind a buffer** ([I7](#i7--equal-remaining-bytes-at-different-backing-offsets)). Position, limit and slice are ignored, each with a counterexample. The newest revision here, of May 2026, has the same code.
 
 ## Defects found in other projects
@@ -438,6 +438,8 @@ Both sides use the same reconstructed Commons IO snapshot from `e19519ad1a61`. I
 
 **Why the ten strict answers reopened.** The [repeat](../../verification/jobs/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4.json) on `4af140cf348a` reproduced all 157,764 JVM points across both sides. Each strict attempt on I4.6–I4.10 stopped at `AbstractStreamBuilder.<init>:71`. The builder reads `Charset.defaultCharset()` before the caller supplies UTF-8. The observed initializer of `Charsets` cannot establish this separate runtime call. The five earlier proofs and five earlier refutations remain historical. The independent JVM observations still stand.
 
+**All ten have their verdicts again.** The builder only keeps the default until the caller names UTF-8, so the answer is the same whichever charset the JVM chose. The [final pass](#final-pass) lets the checker carry such a default and refuse whatever depends on it. These are tries. The table keeps the last recorded batch until the merged checker is asked.
+
 To compare sides, run `python3 verification/experiments/proof-03-stateful-io/report.py --case I4 --labels buffers heap-only review-heap --open` with `--runs DIR` pointing to the collected runs.
 
 <!-- results:I4 -->
@@ -632,7 +634,7 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 |---|---|---|
 | I3.1, I3.3 to I3.5 | `Arrays.sort(char[])` in the startup of Jimfs's `PathType` | Answered without the file system in front by I3.2 and I3.6 to I3.8 |
 | I4.1 to I4.5 | `Charset.aliases()` in the startup of `Charsets` | I4.6 to I4.10 observe that startup on a JVM |
-| I4.6 to I4.10 | `Charset.defaultCharset()` in `AbstractStreamBuilder` | Both sides open. The JVM points repeated |
+| I4.6 to I4.10 | `Charset.defaultCharset()` in `AbstractStreamBuilder` | Both sides open in the last batch. The JVM points repeated. Decided again [in tries](#final-pass) |
 | I6.1 to I6.4 | Startup of `HttpLogging` and `HttpHeaders` | I6.5 decides the in-memory part. The converter has JVM answers only |
 | I7.1 to I7.7, I7.12 | Startup of `SystemLimitException`, then the text of a number | Followed by I7.8 to I7.11 and I7.13 to I7.17. All decided |
 | I1.8 | Time. The script's multiplications hide the claim | Followed by I1.10 and I1.11, both decided |
@@ -729,6 +731,36 @@ The [new comparison](../../verification/jobs/2026/12/25/20261225-194503-repeat-t
 
 Including the two CPIO checks, 142 receipts now match both their result files and their raw archives. All 2,287 checker answers used strict gap handling. The comparison found no conflict with a registered JVM point or an independently repeated counterexample. The heap-only comparison remains diagnostic. The tables still describe the named builds.
 
+### Final pass
+
+I read the review's changes to the checker against my own code and kept all of them. One had a cost that the review did not see. After `c12fd6ed837f` every call of `Charset.defaultCharset()` was a gap. Every stream that Commons IO's `AbstractStreamBuilder` makes reads the default, also where the caller names a charset afterwards. So 20 more decided answers were open: 18 of L1 about `BoundedInputStream` and `UnsynchronizedBufferedInputStream`, and two of B1.
+
+- **The default charset is carried.** A field, a local, an application constructor or a static application method can take it. Whatever depends on which charset it is stays open: a null test, a comparison, a return, an array store, an encoder or a text of it. The [control](../../lib/tests/fixtures/claims/claims/Defaults.java) has eleven such ways, and a JVM answers each differently under UTF-8 and under COMPAT in the C locale.
+- **A JVM has at least 64 KiB** of total and of maximum memory. A result that asked for them states this. I measured 77 combinations of JDK 8, 17, 21 and 25, their collectors and the smallest heaps that they accept. The least figures were 1,048,576 bytes in total and 1,507,328 at most. Any claim about more memory stays open, and free memory may be zero.
+- **All 30 answers came back,** the ten about CPIO and the 20 others. I asked each question alone on a build of these changes. I4.6 took 162 s on the landing, and no other took more than 5 s. I submitted no job, because the registered questions are to be asked once, on the checker that joins proof-01 and proof-03.
+- **Other answers.** I asked a sample of 82 of the 457 decided questions, and no other answer was lost. The 457 answers use 23 covered loops, and the stricter rules of the review refuse none of them.
+- **Tests.** On these sources 497 tests of the checker passed: all of `claims` and `observed_countermodels`, the unit tests, and the guards of the review's fixes in `loop_countermodels` and `pairing`. The quick checks passed too, with [one flaky test](../../verification/findings.md#vf-085) that has nothing to do with this work. The quick selection leaves out 1,636 slower tests. Except for those named here they were not run and wait for the merged checker.
+
+The 19 faults that the review and this pass found are kept as [records](../regressions/) with the tests that guard them. Eleven were mine, and the loss above came with the review. Seven were in the checker already at `0dad3736c209`, from which this brief started.
+
+To tell them apart I asked the review's small Java cases on each build. None of these claims holds. A JVM breaks each, and for the charset, the memory and the clock it depends on how or when the JVM runs.
+
+| Claim | Unmodified, `0dad3736c209` | Mine, `4afa8eb0a445` | After the review and now |
+|---|---|---|---|
+| Base64 of an array that a covered loop filled | false proof | false proof | refuted |
+| Base64 of an array beside a very large one | open | false proof | open |
+| The default charset is UTF-8 | proved | proved | open |
+| The JVM has 2 MiB of memory | open | proved | open |
+| `Instant.now()` is never `Instant.EPOCH` | open | false proof | open |
+| A new `boolean[]` is a `byte[]` | false proof | false proof | refuted |
+| No array has more than 70,000 elements | killed at 4 GB | aborted | open, naming 70,001 |
+| `lo.L.outer` and `lo.L.thrown`, a labelled continue | false proofs | false proofs | open |
+| `lo.L.retry`, a scan that starts again | open | false proof | refuted |
+| `lo.L.f2`, a weaker entry condition | open | false proof | refuted |
+| `lo.L.g36`, a loop with no body | refuted | false proof | refuted |
+| Two versions are equal that differ after a second loop | false proof | false proof | refuted |
+| 0.0 and -0.0 are equal results | false proof | false proof | refuted |
+
 ## Left out of this commit
 
 These parts of the work on the checker are not in the checkout, because they are not finished or no test of the checker notices them. They lie on this machine in `~/.cache/in-the-loop/agent-tmp/proof-03/left-out/`. The patches were prepared against `4afa8eb0a445`, one after the other.
@@ -744,5 +776,7 @@ One answer that an earlier draft gave did not come back. B4.handed-slices-far st
 Also not done: the 101 questions for the new checker, a question about `BufferedReader` with a small mark limit in place of B1.lines-history-far, and plain calls for the [four breaks](#buffers-of-any-size) of protobuf, Avro and ANTLR.
 
 ## Next
+
+The checker of proof-01 at `33ad3c1a1011` still verifies [two versions that differ after a second loop](../../verification/findings.md#vf-new-proof-03-second-loop) as equal. The correction is in this brief alone.
 
 After proof-01 lands, combine both checkers, keep both sets of refusals and repeat the registered questions and both random comparisons through the queue. Compare by frozen question and side, including the 101 buffer questions. Further work on the relation between a buffer and its text remains separate.

@@ -18,6 +18,25 @@ public final class Platform {
         return Runtime.getRuntime().maxMemory() >= 2097152L ? 1 : 0;
     }
 
+    /** A library's guard before it allocates: every JVM that starts grants a small request. */
+    public static boolean modest(int bytes) {
+        long asked = Math.min(Math.max(bytes, 0), 1 << 16);
+        return asked <= Runtime.getRuntime().totalMemory() && asked <= Runtime.getRuntime().maxMemory();
+    }
+
+    /** One byte more is not taken for granted, in total or at most, and none may be free. */
+    public static boolean more() {
+        return Runtime.getRuntime().totalMemory() > 1 << 16;
+    }
+
+    public static boolean most() {
+        return Runtime.getRuntime().maxMemory() > 1 << 16;
+    }
+
+    public static boolean free() {
+        return Runtime.getRuntime().freeMemory() > 0;
+    }
+
     /** A collector need not make all the configured memory available. */
     public static boolean granted(int bytes) {
         Runtime jvm = Runtime.getRuntime();
@@ -94,6 +113,7 @@ public final class Platform {
     }
 
     public static void main(String[] args) {
+        if (!modest(Integer.MAX_VALUE) || !modest(-1)) throw new AssertionError();
         if (args.length != 0) {
             System.out.println(mem(0));
             return;

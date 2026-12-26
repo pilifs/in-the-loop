@@ -450,6 +450,7 @@ fn cond6(i: u8) -> Cond {
 mod tests {
     use super::*;
 
+    // guards: esc-06ee01ca1161432097de61a078f90a30
     #[test]
     fn boolean_and_byte_array_allocations_are_distinct() {
         let code = decode(&[0xbc, 4, 0xbc, 8, 0x33, 0x54]).unwrap();

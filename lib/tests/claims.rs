@@ -2097,6 +2097,7 @@ fn a_deque_and_a_map_without_case_do_what_their_definitions_say() {
     }
 }
 
+// guards: esc-2a534052918b4c659351a90467391415 esc-0a12b62e0ea6407d9fffe19ad1234068
 /// What a library asks of the JVM it runs on is any answer the JVM may give, and one that code only stores (the byte order
 /// every buffer keeps, the assertion setting every class keeps) does not split the path. Characters in a buffer, and two
 /// texts compared whatever their case, are what the JVM makes of them.
@@ -2105,9 +2106,11 @@ fn what_a_library_asks_of_the_jvm_is_any_answer_it_may_give() {
     jvmcontract::tool_tier!();
     let Some(classes) = classes() else { return };
     assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Platform").status().unwrap().success());
-    for name in ["figures", "either", "asserted", "chars", "ignoresCase"] {
+    for name in ["figures", "modest", "either", "asserted", "chars", "ignoresCase"] {
         proved(classes, &format!("claims.Platform#{name}"), 8);
     }
+    let modest = run(&options(classes, "claims.Platform#modest", 8, "platform-modest"));
+    assert!(modest.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("at least 64 KiB of total"))), "{:?}", modest.stated);
     let kept = run(&options(classes, "claims.Platform#kept", 8, "platform-kept"));
     assert_eq!(kept.verdict, Verdict::Verified, "{}", kept.output);
     assert_eq!(kept.search.as_ref().and_then(|s| s.native.as_ref()).map(|n| n.paths), Some(1), "{}", kept.output);
@@ -2121,7 +2124,7 @@ fn what_a_library_asks_of_the_jvm_is_any_answer_it_may_give() {
     mem.assert = Some("result == 1".into());
     assert_eq!(run(&mem).verdict, Verdict::Unverifiable);
     // What only some JVMs or machines break is no violation of the method, and no proof of it either.
-    for name in ["granted", "small", "settled", "little", "unnoticed"] {
+    for name in ["granted", "more", "most", "free", "small", "settled", "little", "unnoticed"] {
         let o = run(&options(classes, &format!("claims.Platform#{name}"), 8, &format!("platform-{name}")));
         assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
     }
@@ -2131,6 +2134,7 @@ fn what_a_library_asks_of_the_jvm_is_any_answer_it_may_give() {
     assert!(kelvin.output.contains("equalsIgnoreCase"), "{}", kelvin.output);
 }
 
+// guards: esc-b732fc3dd50948328176ecf50914c6d4
 /// The atomic numbers, the read-write lock and a concurrent set run as the JDK's own bytecode, whose raw operations on
 /// a field have one meaning where one thread executes. The wall clock may also read the epoch.
 #[test]
@@ -2173,6 +2177,7 @@ fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
     }
 }
 
+// guards: esc-cd6d2fba527749288b475963e64c0da1
 /// An earlier allocation or a summarized loop can leave stale bytes in the backing vector.
 #[test]
 fn base64_needs_the_current_bytes_even_after_an_unrelated_allocation() {
@@ -2196,6 +2201,7 @@ fn base64_needs_the_current_bytes_even_after_an_unrelated_allocation() {
     }
 }
 
+// guards: esc-06ee01ca1161432097de61a078f90a30
 #[test]
 fn boolean_allocations_keep_their_class_through_casts_and_slices() {
     jvmcontract::tool_tier!();
@@ -2212,24 +2218,34 @@ fn boolean_allocations_keep_their_class_through_casts_and_slices() {
     assert_eq!(answer.verdict, Verdict::Verified, "{}", answer.output);
 }
 
+// guards: esc-7a426ce48c144b6a9a6186f69632d55a esc-0a12b62e0ea6407d9fffe19ad1234068
+/// The default charset is the JVM's choice at its start. What only keeps it is decided, and nothing that depends on the choice is.
 #[test]
 fn the_default_charset_is_not_a_constant() {
     jvmcontract::tool_tier!();
     let Some(c) = classes() else { return };
-    for method in ["charsetUtf8", "isrDefault"] {
+    for method in ["charsetUtf8", "isrDefault", "same", "equal", "fromField", "fromArray", "chosen", "missing", "encoded", "printed", "captured"] {
         let answer = run(&options(c, &format!("claims.Defaults#{method}"), 8, method));
         assert_eq!(answer.verdict, Verdict::Unverifiable, "{method}: {}", answer.output);
     }
+    for method in ["kept", "named", "given"] {
+        proved(c, &format!("claims.Defaults#{method}"), 8);
+    }
+    let whole = run(&options(c, "claims.Defaults#whole", 8, "default-whole"));
+    assert_eq!(whole.verdict, Verdict::Violation, "{}", whole.output);
+    assert!(whole.replay.as_ref().is_some_and(|r| r.reproduced), "{}", whole.output);
     if cfg!(target_os = "linux") {
-        for (encoding, want) in [("UTF-8", "true true"), ("COMPAT", "false false")] {
+        for (encoding, want) in [("UTF-8", "true"), ("COMPAT", "false")] {
             let jvm = Command::new("java").env("LC_ALL", "C").arg(format!("-Dfile.encoding={encoding}"))
                 .arg("-cp").arg(c).arg("claims.Defaults").output().unwrap();
             assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
-            assert!(String::from_utf8_lossy(&jvm.stdout).trim().ends_with(want), "{jvm:?}");
+            let said = String::from_utf8_lossy(&jvm.stdout);
+            assert_eq!(said.split_whitespace().collect::<Vec<_>>(), [want; 11], "{encoding}: {jvm:?}");
         }
     }
 }
 
+// guards: esc-fbcb488d15674bc0ae3b57da6f94a620
 /// Exercise the process boundary. A read from a SAT solver without a current
 /// model used to abort the whole process, losing every outcome in the batch.
 #[test]
@@ -2251,6 +2267,7 @@ fn oversized_witnesses_are_reported_without_reading_an_unset_model() {
     }
 }
 
+// guards: esc-fca929818b71473e9aaf6be26e1e42eb
 #[test]
 fn replay_refuses_overloads_that_change_the_array_operation() {
     jvmcontract::tool_tier!();
@@ -2264,6 +2281,7 @@ fn replay_refuses_overloads_that_change_the_array_operation() {
     }
 }
 
+// guards: esc-fca929818b71473e9aaf6be26e1e42eb
 #[test]
 fn replay_preserves_the_values_observed_by_java() {
     jvmcontract::tool_tier!();
@@ -2277,6 +2295,7 @@ fn replay_preserves_the_values_observed_by_java() {
     }
 }
 
+// guards: esc-fca929818b71473e9aaf6be26e1e42eb
 #[test]
 fn list_search_replays_the_queries_in_jvm_order() {
     jvmcontract::tool_tier!();

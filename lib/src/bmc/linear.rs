@@ -1553,6 +1553,7 @@ mod tests {
     use super::super::bits::{Blaster, ByNumbers};
     use super::*;
 
+    // guards: esc-bbb4001bf3cb44518074963ff11af99c
     #[test]
     fn learning_about_a_zero_extension_does_not_label_a_later_sum() {
         let mut made = Made::of_width(1);
@@ -1576,6 +1577,7 @@ mod tests {
         assert!(extension.is_disjoint(&names(&second)));
     }
 
+    // guards: esc-4db83d282e144d26bf6393c020adcd9b
     #[test]
     fn a_wide_intermediate_is_left_to_the_bit_solver() {
         let mut made = Made::of_width(1);
@@ -1725,6 +1727,7 @@ mod tests {
         count
     }
 
+    // guards: esc-3c94be2992a14085a1b72607be5cfdff
     /// `RANDOM_NUMBERS=FROM..TO` asks of other systems, and of as many as wanted.
     #[test]
     fn what_the_numbers_say_is_what_the_solver_says() {

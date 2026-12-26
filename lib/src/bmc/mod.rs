@@ -766,7 +766,8 @@ enum Val {
     J(Bits),
     R(Option<usize>),
     C(Rc<Choice>),
-    /// A reference from a qualified JVM snapshot whose referent is unavailable. Only transport is executable.
+    /// A reference whose referent is unavailable: one that a qualified JVM snapshot left out, or the JVM's default charset. Only
+    /// transport is executable.
     Unobserved(Rc<str>),
     /// A bound factory product. Only its admitted access modes can observe it.
     Handle(ArrayHandle),
@@ -1740,6 +1741,8 @@ struct Engine<'a> {
     runs: HashMap<String, bool>,
     /// The observed initializers ([`Options::observed`]).
     observed: std::sync::Arc<crate::observed::Observations>,
+    /// What stands for the JVM's default charset once the code asked for it ([`Engine::default_charset`]).
+    default_charset: Option<Rc<str>>,
     previous: Option<std::sync::Arc<crate::relocate::Previous>>,
     /// [`Options::calls_as_one_function`].
     calls_as_one_function: bool,
@@ -1899,6 +1902,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         supers: HashMap::new(),
         runs: HashMap::new(),
         observed: options.observed.clone(),
+        default_charset: None,
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
         decoding: Duration::ZERO,
@@ -4688,7 +4692,7 @@ impl<'a> Engine<'a> {
             return self.invoke_static(path, &class.name, &factory);
         }
         let insn = frame.code.insns[frame.at].clone();
-        if !self.observed.is_empty() {
+        if !self.observed.is_empty() || self.default_charset.is_some() {
             if let Some(reason) = frame.stack.iter().find_map(|v| match v { Val::Unobserved(s) => Some(s.clone()), _ => None }) {
                 if let Some(step) = self.transport_unobserved(path, &class, &insn, &reason) { return step; }
             }
@@ -6252,6 +6256,7 @@ impl<'a> Engine<'a> {
         if let Some(step) = self.field_handle_factory(path, caller, member) { return step; }
         if let Some(step) = self.clock_instant(path, member) { return step; }
         if let Some(step) = self.platform_memory(path, member, None) { return step; }
+        if let Some(step) = self.default_charset(path, member) { return step; }
         if caller == crate::harness::expr::CLAIM_CLASS && member.owner == crate::gap_contracts::INTRINSICS
             && matches!(member.name.as_str(), "anyInt" | "anyLong" | "anyBoolean") {
             self.record_integral_summary(path);
@@ -7944,6 +7949,7 @@ pub(crate) mod tests {
     use crate::classfile::flags;
     use crate::classfile::writer::{ClassWriter, CodeBuilder, MethodWriter};
 
+    // guards: esc-a609bd0c7ff8400290fd221788e8a302
     #[test]
     fn a_join_cannot_give_two_live_objects_one_loop_allocation_number() {
         let key = Obj::new("java/lang/ThreadLocal");
@@ -9009,6 +9015,7 @@ pub(crate) mod tests {
     }
 
 
+    // guards: esc-71fe72b58b9b40f79df987f325ab2ac2
     #[test]
     fn a_covered_jump_cannot_end_its_sibling_branch() {
         for switch in [false, true] {

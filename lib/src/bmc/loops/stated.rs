@@ -637,6 +637,7 @@ mod tests {
         (Scalar::Local(0), Form::Either(Box::new(form), Scalar::Local(slot), Box::new(excuse)))
     }
 
+    // guards: esc-0ef814666069452580c8f0ec23d2b16f
     #[test]
     fn weakening_one_entry_condition_requires_another_iteration() {
         let claim = Candidate { of: Scalar::Local(0), form: apart(1), shown: false };

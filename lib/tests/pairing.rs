@@ -352,6 +352,7 @@ fn no_state_past_a_loop_is_one_of_two_runs_that_may_differ() {
     assert!(proved.is_empty(), "proved to agree, though the versions differ on a JVM: {proved:?}");
 }
 
+// guards: esc-5919f539fcfd43689f3fca28a96a54d8
 /// The shared first loop gives both tables one name. The second loop changes
 /// a cell beyond the unwind bound and has different code on the two sides.
 #[test]
@@ -853,6 +854,7 @@ fn a_followed_jdk_method_given_an_application_object_leaves_the_code_compared_op
     assert!(o.verdict != Verdict::Verified && !o.output.contains("nothing to prove"), "{}", o.output);
 }
 
+// guards: esc-e022e45b07c246129d4b955927d3baa2
 /// A caller can observe the sign of zero in a scalar or an array.
 #[test]
 fn equivalence_distinguishes_signed_zeros_but_canonicalizes_nans() {

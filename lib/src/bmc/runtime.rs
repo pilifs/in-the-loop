@@ -366,6 +366,15 @@ pub(super) fn forget_boxes(path: &mut Path) {
 
 pub(super) const RUNTIME: &str = "java/lang/Runtime";
 
+/// The least total and maximum memory that a JVM is taken to report, as a power of two: 64 KiB. HotSpot refuses an initial heap under
+/// 1 MiB and a maximum one under 2 MiB. A collector may leave a part of it out of the figure, such as a survivor space, so neither
+/// limit is a floor. The least figures seen were 1,048,576 in total and 1,507,328 at most, with the smallest heaps that JDK 8, 17, 21
+/// and 25 accept and each of their collectors. A library that compares a length of a few bytes with the figure needs a floor.
+const LEAST_MEMORY: usize = 16;
+
+/// What a use of the JVM's default charset is refused with ([`Engine::default_charset`]).
+const DEFAULT_CHARSET: &str = "Charset.defaultCharset() is what the JVM chose when it started, and this asks which one that is";
+
 /// Whether the call asks for the JVM's memory, which the engine answers itself.
 pub(super) fn asks_for_memory(member: &crate::classfile::MemberRef) -> bool {
     member.owner == RUNTIME && (member.name == "getRuntime" && member.descriptor == "()Ljava/lang/Runtime;"
@@ -439,8 +448,22 @@ impl Engine<'_> {
         Some(self.enter_method(path, INSTANT, class, create, vec![Val::J(seconds), Val::I(nanos)]))
     }
 
-    /// Heap flags bound reservations. A collector may report less usable memory.
-    /// Allow any nonnegative figure on each call, including on a small heap.
+    /// `Charset.defaultCharset()`: a charset that depends on how the JVM was started. A builder that only keeps it, until its caller names
+    /// another, does the same whichever it is. So the reference can be stored and handed to a constructor or a static method of the
+    /// application, and every other use of it is refused ([`Engine::transport_unobserved`]), also a null test or a comparison.
+    pub(super) fn default_charset(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {
+        if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) != (super::bytes::CHARSET, "defaultCharset", "()Ljava/nio/charset/Charset;")
+            || !self.contracts.is_empty() { return None; }
+        if let Err(stop) = self.reads(path, || "reads the JVM's default charset".into()) { return Some(Err(stop)); }
+        // One JVM has one default, so every call gives the same reference.
+        let charset = self.default_charset.get_or_insert_with(|| DEFAULT_CHARSET.into()).clone();
+        self.push(path, Val::Unobserved(charset));
+        self.advance(path);
+        Some(Ok(None))
+    }
+
+    /// The JVM's memory as `Runtime` reports it, which a library compares with what it is about to allocate. Each figure is any number
+    /// at each call. The total and the maximum are at least [`LEAST_MEMORY`], and a result that asked says that it rests on this.
     pub(super) fn platform_memory(&mut self, path: &mut Path, member: &crate::classfile::MemberRef, object: Option<usize>) -> Option<Step> {
         if !asks_for_memory(member) || !self.contracts.is_empty() { return None; }
         if let (None, "getRuntime", "()Ljava/lang/Runtime;") = (object, member.name.as_str(), member.descriptor.as_str()) {
@@ -455,6 +478,12 @@ impl Engine<'_> {
         path.unbound_platform_value = Some("the JVM's memory");
         let mut figure = self.b.fresh(64);
         figure[63] = FALSE;
+        if member.name != "freeMemory" {
+            self.assumed.insert(format!("the JVM reports at least {} KiB of total and of maximum memory", (1 << LEAST_MEMORY) / 1024));
+            // By construction and not by a condition: the bit of the floor is set where none above it is.
+            let none_above = self.b.is_zero(&figure[LEAST_MEMORY + 1..].to_vec());
+            figure[LEAST_MEMORY] = self.b.or(figure[LEAST_MEMORY], none_above);
+        }
         self.push(path, Val::J(figure));
         self.advance(path);
         Some(Ok(None))

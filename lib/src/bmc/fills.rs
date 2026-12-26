@@ -801,6 +801,7 @@ mod tests {
         assert!(value(&mut b, &fill, &at, 8).1);
     }
 
+    // guards: esc-918fff6c6b8c4de0b330e8a741c054f6
     #[test]
     fn searching_for_a_slice_stops_on_repeated_copies_and_joins() {
         let mut b = Blaster::new();
@@ -836,6 +837,7 @@ mod tests {
         assert!(value(&mut b, &joined, &zero, 8).1);
     }
 
+    // guards: esc-918fff6c6b8c4de0b330e8a741c054f6
     #[test]
     fn sampling_a_copy_within_an_array_keeps_one_history() {
         let mut b = Blaster::new();

@@ -16,6 +16,7 @@ from sweep_results import repeats
 
 
 class Evidence(unittest.TestCase):
+    # guards: esc-8f53dd76302047e0ae0a33d5483ffbd5
     def test_an_inverted_control_needs_a_true_result_at_one_point(self):
         for attempt in (None, {"problem": "JVM failed"}, {"points": 0}, {"points": 1},
                         {"points": 2, "false": 0, "threw": 0}, {"points": 1, "false": 0, "threw": 1}):
@@ -25,12 +26,14 @@ class Evidence(unittest.TestCase):
             self.assertEqual(repeats(replay, opposite=True), value)
             self.assertEqual(repeats(replay, opposite=False), not value)
 
+    # guards: esc-8f53dd76302047e0ae0a33d5483ffbd5
     def test_an_unavailable_class_cannot_refute_a_claim(self):
         replay = dict(points=1, false=0, threw=1, first=["0 -> throws java.lang.NoClassDefFoundError"])
         self.assertFalse(repeats(replay, opposite=False))
         replay["first"] = ["0 -> throws java.io.IOException"]
         self.assertTrue(repeats(replay, opposite=False))
 
+    # guards: esc-3c94be2992a14085a1b72607be5cfdff
     def test_only_the_registered_strict_statement_counts(self):
         row = dict(id="control", cls="Study", method="check", params=[["int", "n"]], guard="n == 1", post={"fix": "!result"})
         proof = {"target": "Study#check(int)", "assume": "n == 1", "assert": "!result", "output": "", "proof": "complete",
@@ -58,6 +61,7 @@ class Evidence(unittest.TestCase):
         self.assertIn("open: unbound encoding", rendered)
         self.assertNotIn("proved", rendered)
 
+    # guards: esc-8f53dd76302047e0ae0a33d5483ffbd5
     def test_a_proof_is_checked_against_points_measured_in_another_batch(self):
         row = dict(id="example", points=2, post={"fix": "result"})
         answers = {"unmodified": {"strict": {"verdict": "established"}},

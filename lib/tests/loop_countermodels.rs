@@ -218,6 +218,7 @@ fn a_loop_that_turns_back_is_not_shown_to_end() {
     }
 }
 
+// guards: esc-6228ec7a85fd43439fe9947c0d26fe1e
 /// javac can put the continuation of an inner scan past the last jump to the outer head.
 #[test]
 fn a_continue_to_an_outer_loop_cannot_hide_a_write_or_a_throw() {
@@ -234,6 +235,7 @@ fn a_continue_to_an_outer_loop_cannot_hide_a_write_or_a_throw() {
     }
 }
 
+// guards: esc-0ef814666069452580c8f0ec23d2b16f esc-71fe72b58b9b40f79df987f325ab2ac2
 #[test]
 fn loop_exits_survive_a_weaker_entry_and_a_backwards_test() {
     jvmcontract::tool_tier!();

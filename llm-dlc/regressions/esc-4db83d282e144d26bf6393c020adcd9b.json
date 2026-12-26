@@ -1,0 +1,35 @@
+{
+  "id": "esc-4db83d282e144d26bf6393c020adcd9b",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "exact arithmetic",
+  "paths": [
+    "lib/src/bmc/linear.rs"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "f5d809809a49dc6545c3966303146a007fba6a56",
+  "symptom": "Words of more than 64 bits could enter the exact arithmetic, whose powers of two are signed 128-bit numbers. No wrong verdict is known.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "The exact arithmetic takes only words for which its own numbers cannot overflow.",
+  "cause": "The width of a word was never asked. The checker makes wider ones for products.",
+  "miss": "missing scenario",
+  "lesson": "State the range for which a calculation is exact and refuse the rest at its door.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::linear::tests::a_wide_intermediate_is_left_to_the_bit_solver",
+      "strategy": "unit",
+      "claim": "A word of 128 bits is not taken.",
+      "control": "A word of 64 bits is."
+    }
+  ],
+  "next": "Ask the test again if the arithmetic gets wider numbers.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The test fails on 4afa8eb0a445, which takes the word of 128 bits.",
+    "fixed": "It passes.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}
