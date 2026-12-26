@@ -80,7 +80,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Importance**: 2
 - **Status**: open
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
-- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The earlier proof took 8.30 s. The new run reached 300 s. All 131,248 JVM points passed.
+- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The earlier proof took 8.30 s. The new run reached 300 s. All 131,248 JVM points passed. The [earlier trial](../llm-dlc/loops/proof-03-stateful-io-results.md#final-pass) reported at most 5 s on `5482ea1a9ffc` for this group, with no job receipt for the individual timing.
 - **Needs**: The checker team should compare this side on `5482ea1a9ffc` and the merged source under the same limits. The earlier informal trial cannot isolate the cause.
 - **Closes when**: The unchanged side has a measured disposition within the budget, or the remaining cost has a reviewed explanation.
 

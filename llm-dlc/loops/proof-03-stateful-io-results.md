@@ -3,7 +3,7 @@
 **On 26 December the merged checker proved 319 sides, refuted 158 and left 95 open.**
 Two further sides were for the JVM alone. A JVM reproduced all 158 refutations.
 No proof contradicted a JVM refutation. The [comparison](merged-proof-answers.md#what-changed)
-covers all 501 registered questions. The tables retain their published selection.
+covers all 501 registered questions.
 
 The [new jobs](#measurements-on-the-merged-checker) used `a9502fa5cfe7`,
 binary `13c2c588cc0e`. Their `merged` answers replace the earlier batches and
@@ -13,7 +13,7 @@ and the two new U4 proofs warrant a second look.
 
 **What the JDK promises of a stream was asked of 33 classes from 13 libraries, and six of them break it in ways their maintainers will want to know.** One is a regression in Commons IO that no release has yet. The others are in released versions of Commons IO, fastutil, Commons Text and Groovy. Each repeats in [plain calls on the released jars](#defects-found-in-other-projects), with no checker involved.
 
-Thirteen classes in the published table keep the law through the registered histories [on a text of any length](#a-text-of-any-length). Each history uses a seed to generate operations. The proofs cover every seed and step count in the guard. The generator can restrict which sequences occur, as [T5](#t5) illustrates.
+Thirteen classes keep the law through the registered histories [on a text of any length](#a-text-of-any-length). Each history uses a seed to generate operations. The proofs cover every seed and step count in the guard. The generator can restrict which sequences occur, as [T5](#t5) illustrates.
 
 The stream laws use one thread and nonnegative requests. I1.6 and I1.9 separately test stepping backwards. The first buffered stream checks used a buffer of two units and a short text. [With buffers of 1–8,192 units](#buffers-of-any-size) 67 of 101 questions are decided. No class was changed for this, and nothing was reported to any project.
 
@@ -170,7 +170,7 @@ The table has the newest answers and marks those that were open at first. What s
 With the bounds on text and caller array length removed, the first checker
 decided 97 of 129 questions. The earlier full pass decided 110. The merged
 checker decides 114, with 85 proofs and 29 JVM-replayed refutations.
-The published table now shows thirteen classes with an any-history proof.
+The table below has thirteen classes with a proof for every registered history.
 The JDK's `ByteArrayInputStream` and `CharArrayReader` serve as controls.
 
 I had tried most of these questions on a build of the checker before I registered them. They show what it can do and are no independent test.
@@ -766,7 +766,7 @@ I read the review's changes to the checker against my own code and kept all of t
 
 - **The default charset is carried** (`5482ea1a9ffc`). A field, a local, an application constructor or a static application method can take it. Whatever depends on which charset it is stays open: a null test, a comparison, a return, an array store, an encoder or a text of it. The [control](../../lib/tests/fixtures/claims/claims/Defaults.java) has eleven such ways, and a JVM answers each differently under UTF-8 and under COMPAT in the C locale.
 - **A JVM has at least 64 KiB** of total and of maximum memory. A result that asked for them states this. I measured 77 combinations of JDK 8, 17, 21 and 25, their collectors and the smallest heaps that they accept. The least figures were 1,048,576 bytes in total and 1,507,328 at most. Any claim about more memory stays open, and free memory may be zero.
-- **The separate trials recovered the 30 answers they checked.** These were the ten CPIO sides and the 20 named above, tried individually on `5482ea1a9ffc`. The trials were outside the queue. They missed four more L1 answers about `CharSequenceInputStream`. The merged job leaves those four open because the return depends on the JVM default charset. One earlier refutation still has 146 failures in 188 JVM points.
+- **The separate trials recovered the 30 answers they checked.** These were the ten CPIO sides and the 20 named above, tried individually on `5482ea1a9ffc`. Apart from the I4.6 landing, the trial reported at most 5 s per side. The trials were outside the queue. They missed four more L1 answers about `CharSequenceInputStream`. The merged job leaves those four open because the return depends on the JVM default charset. One earlier refutation still has 146 failures in 188 JVM points.
 - **The merged L1 job also lost a history proof on time.** The earlier jobs and the individual trial used different builds. The measurements do not isolate the cause. Comparing the same side and limits on `5482ea1a9ffc` and the merged source would test whether the merge introduced the cost.
 - **Other answers.** I asked a sample of 82 of the 457 decided questions, and no other answer was lost. The 457 answers use 23 covered loops, and the stricter rules of the review refuse none of them.
 - **Tests.** On these sources 497 tests of the checker passed: all of `claims` and `observed_countermodels`, the unit tests, and the guards of the review's fixes in `loop_countermodels` and `pairing`. The quick checks passed too, with [one flaky test](../../verification/findings.md#vf-085) that has nothing to do with this work. The quick selection leaves out 1,636 slower tests. Except for those named here they were not run and wait for the merged checker.
