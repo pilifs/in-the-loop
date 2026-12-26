@@ -321,6 +321,13 @@ class Submission(unittest.TestCase):
                     pipeline.main([*args, "--run", "true"])
                 self.assertIn(f"{pipeline.readiness.FOLDER}/{key}.json holds {why}", str(refused.exception))
                 self.assertEqual(files(), before)
+        for target in (self.op, self.root / "nowhere"):      # Git would commit the link, even to the right operation
+            there.unlink()
+            there.symlink_to(target)
+            before = files()
+            with self.assertRaisesRegex(SystemExit, f"{key}.json is a link"):
+                pipeline.main([*self.args, "--run", "true"])
+            self.assertEqual((files(), there.readlink()), (before, target))
         there.unlink()
         self.assertEqual(pipeline.main([*self.args, "--run", "true"]), 0)
         self.assertEqual(json.loads(there.read_text()), self.request)

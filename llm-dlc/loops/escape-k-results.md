@@ -245,7 +245,7 @@ anything. `submit` does so for each request of a job, also if a manifest or a jo
 
 | In the file with the request's name | Before | Now |
 |---|---|---|
-| Another operation, a damaged file or no operation, before `submit` | The job was written | Refused with the file's name, and nothing is written |
+| Another operation, a damaged file, a link or no operation, before `submit` | The job was written | Refused with the file's name, and nothing is written |
 | The same, before `setup.py tasks` | The manifest was written | Refused with the file's name, and nothing is written |
 | An object that is no operation, before `resolve` | An error, and nobody got an answer | The committed request is resolved, like for any damaged file. The others get their answer |
 
@@ -260,7 +260,8 @@ These tests hold it, and each fails on `35a039f0d151`:
 
 None of them starts a process. `jobs/test_delayed_setup.py::RequestFiles.test_a_request_is_read_only_where_the_file_fits_its_name`
 does the same for the [repair before](#the-repair-only-the-operation-that-the-key-names), because the quick run leaves out
-the test with real commits on a busy machine. It fails on `665fa90888f3`. Thirty planted faults were all noticed.
+the test with real commits on a busy machine. It fails on `665fa90888f3`. Thirty-two planted faults were
+all noticed.
 
 `resubmit` still writes its job without a look at the request's file.
 
