@@ -87,7 +87,7 @@ class RequestFiles(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(mock.patch.object(pipeline, "ROOT", self.root))
         self.enterContext(mock.patch.object(pipeline, "show", lambda commit, path: self.commits.get((commit, path))))
-        self.enterContext(mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": ""}, clear=True))
+        self.enterContext(mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": "", "VERIFY_READINESS_DIR": str(self.root / "store")}, clear=True))
 
     def request(self, name):
         """The operation NAME, the key that names its file, and that file here."""
