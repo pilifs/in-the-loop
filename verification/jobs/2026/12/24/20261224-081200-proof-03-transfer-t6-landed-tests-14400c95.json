@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-081200-proof-03-transfer-t6-landed-tests-14400c95",
+  "title": "T6: landed-tests on the prepared inputs",
+  "description": "A task of the setup proof-03-transfer (request verification/setups/proof-03-transfer/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "proof-03-transfer"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "T6",
+  "batch": {
+    "id": "proof-03-transfer",
+    "row": "T6-landed-tests",
+    "work": "14400c953fbed673e681d7c583f38016bdeaa4db8e382b013746ab219eb6497c"
+  },
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+    "at": "2026-12-24T08:12:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T6.json fix verification/setups/proof-03-transfer/out/T6/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/proof-03-transfer/out/T6/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T6.json parent verification/setups/proof-03-transfer/out/T6/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T6.json transplant verification/setups/proof-03-transfer/out/T6/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/proof-03-transfer/out/T6/landed-tests/tests-fix.json",
+    "verification/setups/proof-03-transfer/out/T6/landed-tests/artifacts-fix.json",
+    "verification/setups/proof-03-transfer/out/T6/landed-tests/tests-parent.json",
+    "verification/setups/proof-03-transfer/out/T6/landed-tests/artifacts-parent.json",
+    "verification/setups/proof-03-transfer/out/T6/landed-tests/tests-transplant.json"
+  ]
+}

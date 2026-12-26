@@ -25,27 +25,30 @@ pub struct Shrunk {
 pub fn shrink(types: &[Type], arguments: Vec<Argument>, budget: u32, mut fails: impl FnMut(&[Argument]) -> Option<bool>) -> Shrunk {
     let mut current = arguments;
     let mut runs = 0;
-    'outer: loop {
-        for candidate in candidates(types, &current) {
+    loop {
+        let mut next = None;
+        candidates(types, &current, |candidate| {
             if runs >= budget {
-                break 'outer;
+                return true;
             }
             runs += 1;
-            if fails(&candidate) == Some(true) {
-                current = candidate;
-                continue 'outer;
+            let smaller = fails(&candidate) == Some(true);
+            if smaller {
+                next = Some(candidate);
             }
-        }
-        break;
+            smaller
+        });
+        let Some(smaller) = next else { break };
+        current = smaller;
     }
     Shrunk { arguments: current, runs }
 }
 
-/// The inputs one step smaller than `current`: shorter arrays first (one array at a time), then shorter or plainer
-/// Strings, then the same index dropped from every array (for parallel arrays whose lengths an assumption ties
-/// together), then smaller scalars, then smaller elements.
-fn candidates(types: &[Type], current: &[Argument]) -> Vec<Vec<Argument>> {
-    let mut out = Vec::new();
+/// Offers `done` the inputs one step smaller than `current`, until it says that it is: shorter arrays first (one array at a time),
+/// then shorter or plainer Strings, then the same index dropped from every array (for parallel arrays whose lengths an assumption
+/// ties together), then smaller scalars, then smaller elements. Each is made when its turn comes. A long array has one for each of
+/// its elements, and all of them at once are its length squared.
+fn candidates(types: &[Type], current: &[Argument], mut done: impl FnMut(Vec<Argument>) -> bool) {
     let with = |i: usize, a: Argument| {
         let mut c = current.to_vec();
         c[i] = a;
@@ -58,7 +61,9 @@ fn candidates(types: &[Type], current: &[Argument]) -> Vec<Vec<Argument>> {
             for j in 0..data.len() {
                 let mut shorter = data.clone();
                 shorter.remove(j);
-                out.push(with(i, Argument::Array(shorter)));
+                if done(with(i, Argument::Array(shorter))) {
+                    return;
+                }
             }
         }
     }
@@ -69,23 +74,31 @@ fn candidates(types: &[Type], current: &[Argument]) -> Vec<Vec<Argument>> {
             for j in 0..items.len() {
                 let mut shorter = items.clone();
                 shorter.remove(j);
-                out.push(with(i, Argument::Strings(shorter)));
+                if done(with(i, Argument::Strings(shorter))) {
+                    return;
+                }
             }
             for (j, item) in items.iter().enumerate() {
                 let Some(units) = item else { continue };
                 let mut nulled = items.clone();
                 nulled[j] = None;
-                out.push(with(i, Argument::Strings(nulled)));
+                if done(with(i, Argument::Strings(nulled))) {
+                    return;
+                }
                 for k in 0..units.len() {
                     let mut shorter = items.clone();
                     shorter[j].as_mut().expect("a String").remove(k);
-                    out.push(with(i, Argument::Strings(shorter)));
+                    if done(with(i, Argument::Strings(shorter))) {
+                        return;
+                    }
                 }
                 for (k, u) in units.iter().enumerate() {
                     if !(0x20..=0x7e).contains(u) {
                         let mut plain = items.clone();
                         plain[j].as_mut().expect("a String")[k] = u16::from(b'a');
-                        out.push(with(i, Argument::Strings(plain)));
+                        if done(with(i, Argument::Strings(plain))) {
+                            return;
+                        }
                     }
                 }
             }
@@ -98,13 +111,17 @@ fn candidates(types: &[Type], current: &[Argument]) -> Vec<Vec<Argument>> {
             for j in 0..units.len() {
                 let mut shorter = units.clone();
                 shorter.remove(j);
-                out.push(with(i, Argument::String(shorter)));
+                if done(with(i, Argument::String(shorter))) {
+                    return;
+                }
             }
             for (j, u) in units.iter().enumerate() {
                 if !(0x20..=0x7e).contains(u) {
                     let mut plain = units.clone();
                     plain[j] = u16::from(b'a');
-                    out.push(with(i, Argument::String(plain)));
+                    if done(with(i, Argument::String(plain))) {
+                        return;
+                    }
                 }
             }
         }
@@ -120,13 +137,17 @@ fn candidates(types: &[Type], current: &[Argument]) -> Vec<Vec<Argument>> {
                     }
                 }
             }
-            out.push(c);
+            if done(c) {
+                return;
+            }
         }
     }
     for (i, (argument, t)) in current.iter().zip(types).enumerate() {
         if let Argument::Scalar(v) = argument {
             for smaller in smaller(*v, t) {
-                out.push(with(i, Argument::Scalar(smaller)));
+                if done(with(i, Argument::Scalar(smaller))) {
+                    return;
+                }
             }
         }
     }
@@ -160,7 +181,9 @@ fn candidates(types: &[Type], current: &[Argument]) -> Vec<Vec<Argument>> {
                     _ => {}
                 }
             }
-            out.push(c);
+            if done(c) {
+                return;
+            }
         }
     }
     for (i, (argument, t)) in current.iter().zip(types).enumerate() {
@@ -169,12 +192,13 @@ fn candidates(types: &[Type], current: &[Argument]) -> Vec<Vec<Argument>> {
                 for smaller in smaller(*v, element) {
                     let mut d = data.clone();
                     d[j] = smaller;
-                    out.push(with(i, Argument::Array(d)));
+                    if done(with(i, Argument::Array(d))) {
+                        return;
+                    }
                 }
             }
         }
     }
-    out
 }
 
 /// An integral value as a number, for the values that move together; a boolean is not one.

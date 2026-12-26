@@ -87,7 +87,9 @@ Verified. That fix drops them from the list and says why in the test.
 - A scope that writes a cell: [fresh pair](../fresh-pair-countermodels/README.md)'s `first` is a violation at
   `wokytpkz`. The scope now gets `clone()`s, and the pair takes only integral, boolean and String arrays, whose
   cells are values or immutable, so a shallow copy is a whole copy.
-- The cause of an exception: refused as a gap (`wrapped`, above).
+- The cause of an exception: refused as a gap (`wrapped`, above). Since 2026-12-24 the checker follows
+  `RuntimeException(Throwable)`, so the pair proves `wrapped` as it does `messaged` and `coded`, and its note says that
+  an exception's message, cause and own fields are not compared.
 
 ## Audit
 

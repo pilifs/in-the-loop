@@ -92,6 +92,7 @@ impl Blaster {
             let real = assumptions.iter().all(|&l| self.holds(&mut model, l));
             if real {
                 self.point = Some(std::cell::RefCell::new(model));
+                (self.at_hand, self.together) = (None, None);
                 self.mended += 1;
             }
             real

@@ -28,6 +28,10 @@
 //!   ([`LOCALE_ASSUMPTION`]). A String with a unit outside ASCII is lowered by Unicode's tables, its context (a
 //!   final sigma) and the locale's rules, which the engine has not: there the call is the gap it was, as it is
 //!   under a Locale the engine knows nothing of.
+//! - `compareToIgnoreCase(String)`, on a String or through `String.CASE_INSENSITIVE_ORDER`: the first pair of units that
+//!   differ in more than the case of A to Z, each as a small letter, else the lengths. A unit from U+0080 on may be another
+//!   case of a unit below it (the Kelvin sign), so where two units differ, one of them is that wide and no earlier pair
+//!   decides, the call stays the JDK's.
 //!
 //! For ASCII units, `Character.isLetter(char)` recognizes the 52 letters and `isLetterOrDigit(char)` also recognizes
 //! the ten decimal digits. Other units need the JDK's Unicode tables.
@@ -64,10 +68,14 @@ pub(crate) const TRIM_IDENTITY: &str = "the identity of a changed String.trim re
 /// that set the default itself before it lowered anything assumes nothing ([`super::locale`]).
 pub const LOCALE_ASSUMPTION: &str = "the default locale's language is not Turkish, Azeri or Lithuanian (tr, az, lt): String.toLowerCase() reads Locale.getDefault(), and only those three change how an ASCII letter is lowered";
 
+/// The class of `String.CASE_INSENSITIVE_ORDER`.
+pub const IGNORING_CASE: &str = "java/lang/String$CaseInsensitiveComparator";
+
 /// Whether the engine models `String.name(descriptor)` here.
 pub fn models(name: &str, descriptor: &str) -> bool {
+    if (name, descriptor) == ("compareToIgnoreCase", "(Ljava/lang/String;)I") { return true; }
     if name == "compareTo" && matches!(descriptor, "(Ljava/lang/String;)I" | "(Ljava/lang/Object;)I") { return true; }
-    if (name, descriptor) == ("startsWith", "(Ljava/lang/String;I)Z") { return true; }
+    if matches!((name, descriptor), ("startsWith", "(Ljava/lang/String;I)Z") | ("equalsIgnoreCase", "(Ljava/lang/String;)Z")) { return true; }
     matches!(
         (name, descriptor),
         ("intern" | "trim", "()Ljava/lang/String;") | ("isBlank", "()Z") | ("toCharArray", "()[C") | ("codePointAt", "(I)I") | ("getChars", "(II[CI)V") | ("concat", "(Ljava/lang/String;)Ljava/lang/String;") | ("substring", "(I)Ljava/lang/String;" | "(II)Ljava/lang/String;") | ("indexOf", "(I)I" | "(II)I" | "(Ljava/lang/String;)I" | "(Ljava/lang/String;I)I") | ("lastIndexOf", "(I)I" | "(II)I") | ("endsWith", "(Ljava/lang/String;)Z") | ("toLowerCase", "()Ljava/lang/String;")
@@ -443,6 +451,27 @@ impl Engine<'_> {
         self.b.or(controls, separators)
     }
 
+    /// Whether two units below 256 are one letter in two cases, or in one: the same but for bit 5, which is the case of
+    /// A to Z and of the accented letters from 0xC0 to 0xDE, the multiplication sign apart.
+    fn latin1_letters_agree(&mut self, left: &Bits, right: &Bits) -> Lit {
+        let upper = |unit: &Bits| {
+            let mut unit = unit.clone();
+            unit[5] = FALSE;
+            unit
+        };
+        let (left, right) = (upper(left), upper(right));
+        let mut within = |low: i64, high: i64| {
+            let below = self.b.ult(&left, &self.b.constant(low, 16));
+            let above = self.b.ult(&self.b.constant(high, 16), &left);
+            self.b.and(-below, -above)
+        };
+        let (ascii, accented, sign) = (within(0x41, 0x5A), within(0xC0, 0xDE), within(0xD7, 0xD7));
+        let accented = self.b.and(accented, -sign);
+        let letter = self.b.or(ascii, accented);
+        let same = self.b.eq(&left, &right);
+        self.b.and(letter, same)
+    }
+
     pub(super) fn ascii_character_class(&mut self, path: &mut Path, name: &str, args: &[Val]) -> Step {
         let [Val::I(c)] = args else { return unsupported(format!("Character.{name} with arguments {args:?}")) };
         let unit = self.b.trunc(c, 16);
@@ -595,6 +624,53 @@ impl Engine<'_> {
         Some(Ok(None))
     }
 
+    /// `one.compareToIgnoreCase(two)`: the first pair of units that differ in more than case says by how much, each as a
+    /// small letter, and where none does the lengths. That is the JDK's rule for units below 128. A wider unit may have a
+    /// case among the others, and stays the JDK's to say where no pair before it tells the two apart.
+    pub(super) fn compare_ignoring_case(&mut self, path: &mut Path, one: Option<usize>, two: Option<usize>) -> Step {
+        const GAP: (&str, &str, &str) = (STRING, "compareToIgnoreCase", "(Ljava/lang/String;)I");
+        for of in [one, two].into_iter().flatten().filter(|of| path.objects[*of].class != STRING).collect::<Vec<_>>() {
+            if path.objects[of].assumed { return self.of_unknown_class(path, of, "a String comparison bridge cast"); }
+            return self.raise(path, "java/lang/ClassCastException");
+        }
+        let left = match self.string_argument(path, one, GAP) { Ok(content) => content, Err(step) => return step };
+        let right = match self.string_argument(path, two, GAP) { Ok(content) => content, Err(step) => return step };
+        let mut result = self.b.sub(&left.length, &right.length);
+        let mut unknown = FALSE;
+        for (i, (x, y)) in left.cells.iter().zip(&right.cells).enumerate().rev() {
+            let index = self.b.constant(i as i64, 32);
+            let within = [&left.length, &right.length].map(|length| self.b.ult(&index, length));
+            let live = self.b.and(within[0], within[1]);
+            let narrow = [x, y].map(|unit| self.b.ult(unit, &self.b.constant(128, 16)));
+            let narrow = self.b.and(narrow[0], narrow[1]);
+            let small = [x, y].map(|unit| self.small_letter(unit));
+            let same = self.b.eq(&small[0], &small[1]);
+            let told = self.b.and(narrow, -same);
+            let told = self.b.and(live, told);
+            let by = self.b.sub(&self.b.zext(&small[0], 32), &self.b.zext(&small[1], 32));
+            result = self.b.ite_bits(told, &by, &result);
+            let equal = self.b.eq(x, y);
+            let wide = self.b.and(-narrow, -equal);
+            let wide = self.b.and(live, wide);
+            let open = self.b.or(wide, unknown);
+            unknown = self.b.and(-told, open);
+        }
+        self.branch_gap_or(path, unknown, (GapKind::JdkPrimitiveMethod, GAP.0, GAP.1, GAP.2), move |engine, path| {
+            engine.push(path, Val::I(result));
+            engine.advance(path);
+        })
+    }
+
+    /// A unit with a capital letter of A to Z made the small one.
+    fn small_letter(&mut self, unit: &Bits) -> Bits {
+        let below = self.b.ult(unit, &self.b.constant(0x41, 16));
+        let above = self.b.ult(&self.b.constant(0x5A, 16), unit);
+        let mut small = unit.clone();
+        let capital = self.b.and(-below, -above);
+        small[5] = self.b.or(capital, unit[5]);
+        small
+    }
+
     /// The String methods of this module on the String `o` of content `s`: see the module's notes.
     pub(super) fn string_method_on_content(&mut self, path: &mut Path, o: usize, s: &Array, name: &str, descriptor: &str, args: &[Val]) -> Step {
         match (name, descriptor, args) {
@@ -623,6 +699,38 @@ impl Engine<'_> {
                 self.push(path, Val::I(result));
                 self.advance(path);
                 Ok(None)
+            }
+            ("compareToIgnoreCase", "(Ljava/lang/String;)I", [Val::R(other)]) => self.compare_ignoring_case(path, Some(o), *other),
+            ("equalsIgnoreCase", "(Ljava/lang/String;)Z", [Val::R(None)]) => {
+                self.push_truth(path, FALSE);
+                Ok(None)
+            }
+            // Of two units below 256 the JDK's own rule: they are the same, or the same letter but for the bit of its
+            // case. A wider unit may have a case among the others (the Kelvin sign and k), and stays the JDK's to say,
+            // where no pair before or after it already tells the two apart.
+            ("equalsIgnoreCase", "(Ljava/lang/String;)Z", [Val::R(other)]) => {
+                let rhs = match self.string_argument(path, *other, (STRING, name, descriptor)) {
+                    Ok(content) => content, Err(step) => return step,
+                };
+                let mut agree = self.b.eq(&s.length, &rhs.length);
+                let mut wide = FALSE;
+                for (i, (left, right)) in s.cells.iter().zip(&rhs.cells).enumerate() {
+                    let live = self.b.ult(&self.b.constant(i as i64, 32), &s.length);
+                    let same = self.b.eq(left, right);
+                    let narrow = [left, right].map(|unit| self.b.ult(unit, &self.b.constant(256, 16)));
+                    let narrow = self.b.and(narrow[0], narrow[1]);
+                    let folded = self.latin1_letters_agree(left, right);
+                    let pair = self.b.or(same, folded);
+                    let told = self.b.and(narrow, -pair);
+                    let differs = self.b.and(live, told);
+                    agree = self.b.and(agree, -differs);
+                    let unknown = self.b.and(-narrow, -same);
+                    let unknown = self.b.and(live, unknown);
+                    wide = self.b.or(wide, unknown);
+                }
+                let unknown = self.b.and(agree, wide);
+                self.branch_gap_or(path, unknown, (GapKind::JdkPrimitiveMethod, STRING, name, descriptor),
+                                   move |engine, path| engine.push_truth(path, agree))
             }
             ("isBlank", "()Z", []) => {
                 let mut non_ascii = FALSE;
@@ -707,7 +815,10 @@ impl Engine<'_> {
                         let (start, n, at) = (start as usize, n as usize, at as usize);
                         dest.cells[at..at + n].clone_from_slice(&s.cells[start..start + n]);
                     } else {
-                        for (i, cell) in dest.cells.iter_mut().enumerate() {
+                        // From a known offset the text reaches as many cells as it has units, however long the array is
+                        // (a reader's buffer of thousands of chars that a short text is read into).
+                        let reach = self.b.constant_value(offset).and_then(|at| usize::try_from(at).ok()).map_or(0..usize::MAX, |at| at..at.saturating_add(s.cells.len()));
+                        for (i, cell) in dest.cells.iter_mut().enumerate().take(reach.end).skip(reach.start) {
                             let relative = self.b.sub(&self.b.constant(i as i64, 32), offset);
                             let inside = self.b.ult(&relative, &count);
                             let index = self.b.add(begin, &relative);

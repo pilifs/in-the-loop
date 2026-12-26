@@ -158,6 +158,20 @@ public final class ReaderAndListeners {
         return System.getProperty(key) == selected && System.clearProperty(key) == selected
                 && System.getProperty(key) == null;
     }
+    /** A reader over a reader, both the JDK's own bytecode: what is pushed back is read again before the source goes on. */
+    public static boolean pushedBack(boolean twice) throws java.io.IOException {
+        var in = new java.io.PushbackReader(new java.io.StringReader("abc"), 2);
+        int first = in.read();
+        in.unread(first);
+        if (twice) in.unread('z');
+        char[] to = {'-', '-', '-', '-', '-'};
+        int n = in.read(to, 1, 3);
+        int k = twice ? 1 : 0;
+        if (first != 'a' || n != 3 || to[0] != '-' || to[4] != '-' || twice && to[1] != 'z') return false;
+        if (to[1 + k] != 'a' || to[2 + k] != 'b' || !twice && to[3] != 'c') return false;
+        return in.read() == (twice ? 'c' : -1);
+    }
+
     public static boolean nestedLock() {
         var lock = new java.util.concurrent.locks.ReentrantLock();
         lock.lock();
@@ -190,6 +204,6 @@ public final class ReaderAndListeners {
         if (!dataInput()) throw new AssertionError();
         if (!queueConstruction(false) || !queueConstruction(true) || !propertyEquality()) throw new AssertionError();
         if (!outputSlices(false) || !outputSlices(true) || wrongSnapshot()) throw new AssertionError();
-        if (!chars(true) || !chars(false) || !buffered() || !listeners(true) || !listeners(false) || !mirrors() || !beans() || !cursor() || !propertyChanges(true) || !propertyChanges(false) || !nestedLock() || wrong()) throw new AssertionError();
+        if (!chars(true) || !chars(false) || !buffered() || !listeners(true) || !listeners(false) || !mirrors() || !beans() || !cursor() || !propertyChanges(true) || !propertyChanges(false) || !nestedLock() || !pushedBack(true) || !pushedBack(false) || wrong()) throw new AssertionError();
     }
 }

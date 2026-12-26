@@ -126,17 +126,38 @@ pub(crate) fn quote_units(s: &super::JStr) -> String {
 /// quoted, a boxed primitive as a number, a record as `Name[component=value, ...]`, a collection as `[...]`,
 /// anything else as `<class name>`.
 pub fn value(m: &mut Machine, v: Value, static_type: &Type) -> Exec<String> {
+    shown(m, v, static_type, false)
+}
+
+/// The same, for a value that is compared with another version's. Two sets are equal whatever order they were filled in
+/// (`Set.equals`), so the elements of one are in the order of their texts.
+pub fn compared(m: &mut Machine, v: Value, static_type: &Type) -> Exec<String> {
+    shown(m, v, static_type, true)
+}
+
+fn shown(m: &mut Machine, v: Value, static_type: &Type, sorted: bool) -> Exec<String> {
     if static_type.is_primitive() {
         return Ok(primitive(v, static_type));
     }
     match v {
         Value::Null => Ok("null".into()),
-        Value::Ref(r) => reference(m, r),
+        Value::Ref(r) => reference(m, r, sorted),
         other => Ok(primitive(other, static_type)),
     }
 }
 
-fn reference(m: &mut Machine, r: Ref) -> Exec<String> {
+fn collection(m: &mut Machine, elements: Vec<Value>, sorted: bool, set: bool) -> Exec<String> {
+    let mut parts = Vec::new();
+    for e in elements {
+        parts.push(shown(m, e, &Type::object("java/lang/Object"), sorted)?);
+    }
+    if sorted && set {
+        parts.sort();
+    }
+    Ok(format!("[{}]", parts.join(", ")))
+}
+
+fn reference(m: &mut Machine, r: Ref, sorted: bool) -> Exec<String> {
     match m.heap.get(r).clone() {
         Object::Instance { class, base: super::Base::Enum { name, .. }, .. } => {
             let _ = class;
@@ -152,9 +173,15 @@ fn reference(m: &mut Machine, r: Ref) -> Exec<String> {
                         let t = Type::parse(&c.descriptor).map_err(|e| Fault::Unsupported(e.to_string()))?;
                         let accessor = format!("(){}", c.descriptor);
                         let got = m.call_virtual(Value::Ref(r), &class, &c.name, &accessor, Vec::new())?.unwrap_or(Value::Null);
-                        parts.push(format!("{}={}", c.name, value(m, got, &t)?));
+                        parts.push(format!("{}={}", c.name, shown(m, got, &t, sorted)?));
                     }
                     Ok(format!("{}[{}]", cf.simple_name(), parts.join(", ")))
+                }
+                // A set that runs as the JDK's code: its elements, as its own iterator gives them. A hashed set is one of these too
+                // since proof-01's route (`ClassPath::collection_code`). As `<java.util.HashSet>` two unequal sets had one text.
+                _ if matches!(class.as_str(), "java/util/TreeSet" | "java/util/HashSet" | "java/util/LinkedHashSet") => {
+                    let elements = super::natives::collection_elements(m, Value::Ref(r))?;
+                    collection(m, elements, sorted, true)
                 }
                 _ => Ok(format!("<{}>", class.replace('/', "."))),
             }
@@ -173,13 +200,8 @@ fn reference(m: &mut Machine, r: Ref) -> Exec<String> {
                 };
                 Ok(primitive(boxed, &t))
             }
-            Native::List { elements, .. } | Native::Set { elements, .. } => {
-                let mut parts = Vec::new();
-                for e in elements {
-                    parts.push(value(m, e, &Type::object("java/lang/Object"))?);
-                }
-                Ok(format!("[{}]", parts.join(", ")))
-            }
+            Native::List { elements, .. } => collection(m, elements, sorted, false),
+            Native::Set { elements, .. } => collection(m, elements, sorted, true),
             other => Ok(format!("<{}>", other.class_name().replace('/', "."))),
         },
     }

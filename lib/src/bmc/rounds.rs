@@ -463,7 +463,7 @@ impl Engine<'_> {
 
     /// Whether loops are done at once here at all.
     fn at_once(&self, path: &Path) -> bool {
-        self.invariants && path.probing.is_none() && !path.loose && self.pure.is_none() && self.frame.is_none() && !self.b.takes_terms()
+        self.loops_at_once && path.probing.is_none() && !path.loose && self.pure.is_none() && self.frame.is_none() && !self.b.takes_terms()
     }
 
     /// Takes the twos out of a number at once, where the path is at the head of a loop that does it.

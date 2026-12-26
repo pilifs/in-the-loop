@@ -79,6 +79,11 @@ pub trait Sat {
     fn value(&self, lit: Lit) -> Option<bool>;
     /// The largest variable used so far.
     fn variables(&self) -> i32;
+    /// A new, empty solver like this one, where the engine may go on with one that holds only what it still asks about
+    /// ([`super::bits::Blaster::renew`]). `None` keeps one for the whole run.
+    fn fresh(&self) -> Option<Box<dyn Sat>> {
+        None
+    }
     /// The solver's terms, when it takes the formula as terms rather than as clauses: the encoding then defines
     /// every gate and word-level operation to it ([`Terms`]), and adds clauses only for what is asserted outright.
     /// `None` for a SAT solver, which is given clauses alone.
@@ -307,7 +312,7 @@ impl Sat for Cadical {
         };
         let configuration = [
             "CaDiCaL's default options",
-            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
             "the run's deadline through CaDiCaL's terminate callback",
             "native per-call conflict limits, with deterministic termination polls for scheduling",
         ];
@@ -350,6 +355,10 @@ impl Sat for Cadical {
 
     fn variables(&self) -> i32 {
         self.solver.max_variable()
+    }
+
+    fn fresh(&self) -> Option<Box<dyn Sat>> {
+        Some(cadical())
     }
 }
 
@@ -481,6 +490,65 @@ impl Sat for Slow {
     fn solve(&mut self, assumptions: &[Lit]) -> Option<bool> {
         std::thread::sleep(Self::DELAY);
         self.inner.solve(assumptions)
+    }
+
+    fn value(&self, lit: Lit) -> Option<bool> {
+        self.inner.value(lit)
+    }
+
+    fn variables(&self) -> i32 {
+        self.inner.variables()
+    }
+}
+
+/// A solver for tests: CaDiCaL that gives no answer to a call limited to little work, as if every such question were hard.
+#[cfg(test)]
+pub struct Brief {
+    threshold: u64,
+    inner: Cadical,
+    work: Option<u64>,
+}
+
+#[cfg(test)]
+impl Brief {
+    pub fn boxed() -> Box<dyn Sat> {
+        Box::new(Brief { inner: Cadical::new(), work: None, threshold: 1_000 })
+    }
+
+    pub fn no_probes() -> Box<dyn Sat> {
+        Box::new(Brief { inner: Cadical::new(), work: None, threshold: u64::MAX })
+    }
+}
+
+#[cfg(test)]
+impl Sat for Brief {
+    fn signature(&self) -> String {
+        format!("brief {}", self.inner.signature())
+    }
+
+    fn record(&self) -> crate::statement::Sat {
+        self.inner.record()
+    }
+
+    fn add_clause(&mut self, lits: &[Lit]) {
+        self.inner.add_clause(lits);
+    }
+
+    fn set_limit(&mut self, seconds: Option<f32>) {
+        self.inner.set_limit(seconds);
+    }
+
+    fn set_work_limit(&mut self, conflicts: Option<u64>) -> bool {
+        self.work = conflicts;
+        self.inner.set_work_limit(conflicts)
+    }
+
+    fn work(&self) -> u64 {
+        self.inner.work()
+    }
+
+    fn solve(&mut self, assumptions: &[Lit]) -> Option<bool> {
+        if self.work.is_some_and(|work| work < self.threshold) { None } else { self.inner.solve(assumptions) }
     }
 
     fn value(&self, lit: Lit) -> Option<bool> {

@@ -1,0 +1,42 @@
+{
+  "id": "esc-0ef814666069452580c8f0ec23d2b16f",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "loop invariants",
+  "paths": [
+    "lib/src/bmc/loops.rs",
+    "lib/src/bmc/loops/stated.rs"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "f5d809809a49dc6545c3966303146a007fba6a56",
+  "symptom": "The claim that lo.L.f2 returns 0 was verified with --unwind 2. A JVM returns 1 for q=65536 and n=5001.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "What holds after a loop rests on an iteration that ran under exactly the conditions stated of its entry.",
+  "cause": "The search for an invariant asked again only when the number of statements fell. A condition that gave way to a weaker one left the number as it was.",
+  "miss": "missing scenario",
+  "lesson": "Compare the statements themselves, not their number, before an iteration is taken over.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::loops::stated::tests::weakening_one_entry_condition_requires_another_iteration",
+      "strategy": "unit",
+      "claim": "A weaker statement in the same place counts as another set.",
+      "control": "The same statements count as the same set."
+    },
+    {
+      "selector": "lib/tests/loop_countermodels.rs::loop_exits_survive_a_weaker_entry_and_a_backwards_test",
+      "strategy": "tool",
+      "claim": "The false claims about f2 and g6 are refuted.",
+      "control": "A JVM runs the inputs of both and of g36, whose product is dearer."
+    }
+  ],
+  "next": "Add a case with a weaker entry condition when a new form of statement can replace another.",
+  "differential": {
+    "kind": "historical",
+    "failure": "4afa8eb0a445 verified the claim.",
+    "fixed": "d385f49aab85 refutes it at q=65536 and n=5001.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

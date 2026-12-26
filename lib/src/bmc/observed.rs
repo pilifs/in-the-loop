@@ -92,7 +92,8 @@ impl Engine<'_> {
 
     /// Java locals and application fields can carry an unavailable reference without examining it.
     /// All other uses stop before dispatch, even a null test or an identity comparison. In particular
-    /// a constructor receiving the value runs its selected application bytecode, including exceptions.
+    /// a constructor receiving the value runs its selected application bytecode, including exceptions,
+    /// and so does a static method of the application.
     pub(super) fn transport_unobserved(&mut self, path: &mut Path, class: &ClassFile, insn: &Insn, reason: &str) -> Option<Step> {
         let stack = &path.frames.last()?.stack;
         match insn {
@@ -107,9 +108,21 @@ impl Engine<'_> {
                     if let Some(step) = self.unobserved_constructor(path, &m) { return Some(step); }
                 }
             }
+            Insn::InvokeStatic(i) if class.pool.member(*i).is_ok_and(|m| self.runs_with_unobserved(stack, &m)) => return None,
             _ => {}
         }
         Some(unsupported(format!("{reason} ({insn:?} in {}.{})", class.name.replace('/', "."), path.frames.last()?.method)))
+    }
+
+    /// Whether the call runs the bytecode of a static application method, which takes each such reference for a reference. It is a
+    /// local there, and what the body does with it is checked like anything else.
+    fn runs_with_unobserved(&self, stack: &[Val], member: &crate::classfile::MemberRef) -> bool {
+        let Ok(desc) = MethodDescriptor::parse(&member.descriptor) else { return false };
+        let Some(start) = stack.len().checked_sub(desc.params.len()) else { return false };
+        self.cp.is_application(&member.owner)
+            && member.owner != crate::gap_contracts::INTRINSICS
+            && self.cp.bytecode_method(&member.owner, &member.name, &member.descriptor).is_some_and(|(_, m)| m.is_static() && m.code.is_some())
+            && desc.params.iter().zip(&stack[start..]).all(|(ty, v)| ty.is_reference() || !matches!(v, Val::Unobserved(_)))
     }
 
     fn unobserved_constructor(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {

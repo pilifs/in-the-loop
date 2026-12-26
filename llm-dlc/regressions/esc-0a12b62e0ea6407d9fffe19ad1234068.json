@@ -1,0 +1,49 @@
+{
+  "id": "esc-0a12b62e0ea6407d9fffe19ad1234068",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "final pass",
+  "component": "the machine and the JVM",
+  "paths": [
+    "lib/src/bmc/runtime.rs",
+    "lib/src/bmc/observed.rs",
+    "lib/src/bmc/mod.rs",
+    "lib/models/java/nio/charset/Charset.java"
+  ],
+  "originalRun": "proof-03-stateful-io-review",
+  "detectingRun": "final pass of proof-03-stateful-io",
+  "head": "d385f49aab85bbee90162ca39bc875d1827f400b",
+  "fix": "5482ea1a9ffc2928d23ba91e44cbc0fc155ee1de",
+  "vf": "VF-NEW-proof-03-default-charset",
+  "symptom": "Every stream built by Commons IO's AbstractStreamBuilder was refused at Charset.defaultCharset(), although the builder only stores the charset. Twenty decided answers about BoundedInputStream and UnsynchronizedBufferedInputStream were gone beside the ten about CPIO.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass",
+  "invariant": "What a JVM chooses at its start is refused where something depends on it, and not where it is only kept.",
+  "cause": "c12fd6ed837f took the charset out of the model, which made every call of the method a gap. 89bae68e7385 took away each floor under the memory of the JVM, which left five of the CPIO answers open.",
+  "miss": "a test left out",
+  "whyMissed": "Only the ten questions about CPIO were asked again. Their loss was recorded, and no other batch was compared.",
+  "lesson": "After a rule is narrowed, find in the records which decided answers used it and ask one of each kind again.",
+  "guards": [
+    {
+      "selector": "lib/tests/claims.rs::the_default_charset_is_not_a_constant",
+      "strategy": "tool",
+      "claim": "What only keeps the default is decided: two proofs through fields, one through a helper and one refutation.",
+      "control": "Eleven ways to ask which charset it is stay open."
+    },
+    {
+      "selector": "lib/tests/claims.rs::what_a_library_asks_of_the_jvm_is_any_answer_it_may_give",
+      "strategy": "tool",
+      "claim": "A claim that 64 KiB are there is proved and says what it takes for granted.",
+      "control": "Claims about more than that, or about free memory, stay open."
+    }
+  ],
+  "next": "Ask the 501 registered questions on the joined checker and compare each with its recorded answer.",
+  "differential": {
+    "kind": "historical",
+    "failure": "d385f49aab85 left claims.Defaults#kept and the 30 questions open at once.",
+    "fixed": "claims.Defaults#kept is verified, and tries give all 30 their recorded verdicts.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  },
+  "gap": "The 30 answers were tried one at a time and are not recorded by a job. The registered questions are asked once more on the checker that joins proof-01 and proof-03.",
+  "owner": "proof-03 maintainers",
+  "settledBy": "The batch on the joined checker gives the 30 questions the verdicts recorded for buffers and buffers-laws."
+}

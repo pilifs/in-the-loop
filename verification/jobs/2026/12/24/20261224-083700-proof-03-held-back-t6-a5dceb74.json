@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-083700-proof-03-held-back-t6-a5dceb74",
+  "title": "T6 · CSV byte positions: registered questions on both sides, held-back",
+  "description": "Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "proof-03-held-back",
+    "row": "T6",
+    "work": "a5dceb74bd14f1ddc7df88d4d581a1ee563490b7ec9acab35d21b86df713562e"
+  },
+  "submitted": {
+    "at": "2026-12-24T08:37:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "4m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py held-back --case T6 --workers 4 --seconds 240"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/held-back/T6"
+  ]
+}

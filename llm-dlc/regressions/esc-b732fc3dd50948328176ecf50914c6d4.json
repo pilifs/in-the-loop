@@ -1,0 +1,35 @@
+{
+  "id": "esc-b732fc3dd50948328176ecf50914c6d4",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "the machine and the JVM",
+  "paths": [
+    "lib/src/bmc/runtime.rs"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "6c7153f3e345fb8821b4085b77a1405df5167cd5",
+  "symptom": "The claim that Instant.now() is never the object Instant.EPOCH was verified. The JDK gives that object for a reading of zero.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "An object that the JDK may share can be the shared one.",
+  "cause": "The answer of the clock was made as a new object and not by Instant.create.",
+  "miss": "missing scenario",
+  "lesson": "Make a JDK value by the JDK's own factory where its identity can be seen.",
+  "guards": [
+    {
+      "selector": "lib/tests/claims.rs::atomics_locks_and_the_clock_are_what_one_thread_sees_of_them",
+      "strategy": "tool",
+      "claim": "The claim that a reading is always a new object stays open.",
+      "control": "The claims about order and fields of a reading are proved."
+    }
+  ],
+  "next": "Do the same for the next JDK value that the checker makes up.",
+  "differential": {
+    "kind": "historical",
+    "failure": "4afa8eb0a445 verified the claim.",
+    "fixed": "d385f49aab85 leaves it open.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

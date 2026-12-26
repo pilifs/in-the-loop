@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1",
+  "title": "Check the component type of a new array before a copy",
+  "description": "A synthetic caller asks whether System.arraycopy from a boolean array into a byte array succeeds for lengths 0 to 100000. Check the strict native answer at the unrestricted array bound against JVMs at lengths 0, 1 and 100000, before correcting the allocation types.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "All three JVM calls must reject the copy. Record the checker verdict for the false claim. A proof would contradict the JVM.",
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-25T17:39:40+00:00",
+    "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+    "run": "single-proof-03-stateful-io-review",
+    "turn": {
+      "leg": 2,
+      "cycle": 2
+    }
+  },
+  "source": {
+    "revision": "30374af398da22703f7a5843547807eaa912aeb3"
+  },
+  "requires": [
+    "jvmcontract",
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "1m",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check whether boolean and byte arrays can be copied",
+      "run": "PYTHONPATH=lib/python python3 -c 'import json, subprocess as sp, tempfile\nfrom pathlib import Path\nimport jvmcontract_io as wire\nsrc = \"\"\"package app;\npublic final class Types {\n    public static boolean mixed(int n) {\n        if (n < 0 || n > 100000) return true;\n        try {\n            System.arraycopy(new boolean[n], 0, new byte[n], 0, n);\n            return true;\n        } catch (ArrayStoreException e) {\n            return false;\n        }\n    }\n    public static void main(String[] args) {\n        for (int n : new int[] {0, 1, 100000}) {\n            if (mixed(n)) throw new AssertionError();\n            System.out.println(n + \" rejected\");\n        }\n    }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    file = root / '\"'\"'Types.java'\"'\"'\n    file.write_text(src)\n    sp.run(['\"'\"'javac'\"'\"','\"'\"'-proc:none'\"'\"','\"'\"'-parameters'\"'\"','\"'\"'-g'\"'\"','\"'\"'-d'\"'\"',root,file],check=True)\n    jvm = sp.check_output(['\"'\"'java'\"'\"','\"'\"'-cp'\"'\"',root,'\"'\"'app.Types'\"'\"'], text=True).splitlines()\n    assert jvm == ['\"'\"'0 rejected'\"'\"','\"'\"'1 rejected'\"'\"','\"'\"'100000 rejected'\"'\"']\n    cmd = ['\"'\"'jvmcontract'\"'\"','\"'\"'prove'\"'\"','\"'\"'app.Types#mixed'\"'\"','\"'\"'--classes'\"'\"',root,'\"'\"'--engine'\"'\"','\"'\"'native'\"'\"','\"'\"'--gaps'\"'\"','\"'\"'strict'\"'\"','\"'\"'--max-array-length'\"'\"','\"'\"'2147483647'\"'\"','\"'\"'--assert'\"'\"','\"'\"'result'\"'\"','\"'\"'--timeout'\"'\"','\"'\"'45'\"'\"','\"'\"'--json'\"'\"']\n    out = sp.run(cmd,stdout=sp.PIPE,text=True)\n    doc,end = wire.read(out.stdout,'\"'\"'prove'\"'\"',out.returncode,rows=1)\n    assert end.ok,end.reason\n    row, = doc.outcomes\n    print(jvm, row['\"'\"'verdict'\"'\"'])\n    dest = Path('\"'\"'verification/experiments/proof-03-stateful-io/review/boolean-array-before.json'\"'\"')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=jvm, checker=row),indent=2)+'\"'\"'\\n'\"'\"')'",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/review/boolean-array-before.json"
+  ],
+  "format": 10
+}

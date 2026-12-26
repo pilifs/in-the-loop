@@ -1384,9 +1384,9 @@ impl ClassPath {
             && get.descriptor == "()Ljdk/internal/access/JavaLangAccess;").then(|| provider.to_owned())
     }
 
-    /// The Java 25 DataInputStream initializer caches the VM's existing provider for readUTF.
-    pub(crate) fn data_input_access(&self, caller: &str, method: &str, member: &crate::classfile::MemberRef) -> Option<String> {
-        if caller != "java/io/DataInputStream" || method != "<clinit>" || member.owner != "jdk/internal/access/SharedSecrets"
+    /// The Java 25 initializers of DataInputStream and DataOutputStream cache the VM's existing provider for a text's bytes.
+    pub(crate) fn data_stream_access(&self, caller: &str, method: &str, member: &crate::classfile::MemberRef) -> Option<String> {
+        if !matches!(caller, "java/io/DataInputStream" | "java/io/DataOutputStream") || method != "<clinit>" || member.owner != "jdk/internal/access/SharedSecrets"
             || member.name != "getJavaLangAccess" || member.descriptor != "()Ljdk/internal/access/JavaLangAccess;" { return None; }
         self.language_access_provider(caller)
     }
@@ -1399,6 +1399,8 @@ impl ClassPath {
                 | "([Ljava/lang/Object;Ljava/lang/Object;)V" | "([Ljava/lang/Object;IILjava/lang/Object;)V")
             | ("java/util/Arrays", "binarySearch", "([II)I")
             | ("java/util/Arrays", "binarySearch0", "([IIII)I")
+            | ("java/lang/ThreadLocal", "withInitial", "(Ljava/util/function/Supplier;)Ljava/lang/ThreadLocal;")
+            | ("java/util/concurrent/ConcurrentHashMap", "newKeySet", "()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;")
             | ("java/lang/Boolean", "toString", "(Z)Ljava/lang/String;")
             | ("java/util/Objects", "checkIndex", "(II)I" | "(JJ)J")
             | ("java/lang/StringUTF16", "newBytesFor", "(I)[B")
@@ -1411,18 +1413,26 @@ impl ClassPath {
             | ("java/util/Arrays", "rangeCheck", "(III)V")
             | ("jdk/internal/util/ArraysSupport", "newLength", "(III)I")
             | ("jdk/internal/util/ArraysSupport", "hugeLength", "(II)I")
-            | ("java/util/Arrays", "copyOfRange" | "copyOfRangeByte", "([BII)[B")
+            | ("java/util/Arrays", "copyOfRange", "([BII)[B" | "([CII)[C" | "([SII)[S" | "([III)[I" | "([JII)[J" | "([ZII)[Z" | "([FII)[F" | "([DII)[D")
+            | ("java/util/Arrays", "copyOfRangeByte", "([BII)[B") | ("java/util/Arrays", "copyOfRangeChar", "([CII)[C")
+            | ("java/util/Arrays", "copyOfRangeShort", "([SII)[S") | ("java/util/Arrays", "copyOfRangeInt", "([III)[I")
+            | ("java/util/Arrays", "copyOfRangeLong", "([JII)[J") | ("java/util/Arrays", "copyOfRangeBoolean", "([ZII)[Z")
+            | ("java/util/Arrays", "copyOfRangeFloat", "([FII)[F") | ("java/util/Arrays", "copyOfRangeDouble", "([DII)[D")
             | ("java/util/Arrays", "checkLength", "(II)V")
             | ("java/util/ArrayDeque", "inc" | "dec", "(II)I")
             | ("java/util/ArrayDeque", "sub", "(III)I")
             | ("java/util/ArrayDeque", "elementAt" | "nonNullElementAt", "([Ljava/lang/Object;I)Ljava/lang/Object;")
+            | ("java/util/ArrayDeque", "circularClear", "([Ljava/lang/Object;II)V")
             | ("java/nio/ByteBuffer", "allocate", "(I)Ljava/nio/ByteBuffer;")
             | ("java/nio/ByteBuffer", "wrap", "([B)Ljava/nio/ByteBuffer;" | "([BII)Ljava/nio/ByteBuffer;")
             | ("java/nio/channels/Channels", "newChannel", "(Ljava/io/OutputStream;)Ljava/nio/channels/WritableByteChannel;")
+            | ("java/nio/CharBuffer", "allocate", "(I)Ljava/nio/CharBuffer;")
             | ("java/nio/CharBuffer", "wrap", "([CII)Ljava/nio/CharBuffer;" | "([C)Ljava/nio/CharBuffer;")
+            | ("java/nio/CharBuffer", "wrap", "(Ljava/lang/CharSequence;II)Ljava/nio/CharBuffer;" | "(Ljava/lang/CharSequence;)Ljava/nio/CharBuffer;")
             | ("java/lang/String", "decodeASCII", "([BI[CII)I")
             | ("java/lang/String", "rangeCheck", "([CII)Ljava/lang/Void;")
             | ("java/lang/StringCoding", "countPositives", "([BII)I")
+            | ("java/lang/StringCoding", "implEncodeAsciiArray", "([CI[BII)I")
             | ("java/lang/StringLatin1", "inflate", "([BI[CII)V")
             | ("sun/nio/cs/UTF_8", "updatePositions", "(Ljava/nio/Buffer;ILjava/nio/Buffer;I)V")
             | ("java/util/Arrays", "sort" | "legacyMergeSort", "([Ljava/lang/Object;Ljava/util/Comparator;)V" | "([Ljava/lang/Object;)V")
@@ -1435,6 +1445,7 @@ impl ClassPath {
             | ("java/util/Arrays", "spliterator", "([Ljava/lang/Object;II)Ljava/util/Spliterator;")
             | ("java/util/Collections", "unmodifiableSet", "(Ljava/util/Set;)Ljava/util/Set;")
             | ("java/util/Collections", "unmodifiableMap", "(Ljava/util/Map;)Ljava/util/Map;")
+            | ("java/util/Collections", "unmodifiableSortedMap", "(Ljava/util/SortedMap;)Ljava/util/SortedMap;")
             | ("java/util/Collections", "synchronizedMap", "(Ljava/util/Map;)Ljava/util/Map;")
             | ("java/util/Collections", "newSetFromMap", "(Ljava/util/Map;)Ljava/util/Set;")
             | ("java/util/Collections", "synchronizedSet", "(Ljava/util/Set;Ljava/lang/Object;)Ljava/util/Set;")
@@ -1491,6 +1502,16 @@ impl ClassPath {
         digests.contains(&crate::digest::sha256_hex(&bytes).as_str())
     }
 
+    /// The images whose `BigInteger` keeps one object for each value from -16 to 16, zero apart from the two tables,
+    /// and hands it out from `valueOf` and as `ZERO`, `ONE`, `TWO`, `TEN` and `NEGATIVE_ONE`.
+    pub(crate) fn small_integers(&self) -> bool {
+        *self.decimal_tables_image.get_or_init(|| self.decimal_tables())
+    }
+
+    fn decimal_tables(&self) -> bool {
+        self.matches_jdk_classes(&["java/math/BigInteger", "java/math/BigDecimal"], &["174944a78445d7e38620917a7b3e4567b5b080f32dc10518d7550cd8ac5b4658"])
+    }
+
     /// The five arithmetic tables are read-only after initialization on this image. Decode
     /// their literal array initializers from the selected class, including every cell.
     pub(crate) fn decimal_table(&self, owner: &str, field: &str) -> Option<(crate::classfile::Type, Vec<i64>)> {
@@ -1501,8 +1522,7 @@ impl ClassPath {
                 (ArrayKind::Long, Type::Long, "[J"),
             _ => return None,
         };
-        if !*self.decimal_tables_image.get_or_init(|| self.matches_jdk_classes(&["java/math/BigInteger", "java/math/BigDecimal"],
-                    &["174944a78445d7e38620917a7b3e4567b5b080f32dc10518d7550cd8ac5b4658"])) { return None; }
+        if !*self.decimal_tables_image.get_or_init(|| self.decimal_tables()) { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let code = class.method("<clinit>", "()V")?.code.as_ref()?.instructions().ok()?;
         let end = code.iter().position(|(_, op)| matches!(op, Insn::PutStatic(i) if class.pool.member(*i).is_ok_and(|m|
@@ -1529,12 +1549,15 @@ impl ClassPath {
     }
 
     /// Fresh keys on one platform thread. Bind the key constructor, identity-based map, get/set/remove
-    /// and default initialValue to the selected implementation. Internal hash and table reads stay opaque.
+    /// and default initialValue to the selected implementation. Internal hash and table reads stay opaque. The map
+    /// and its entries are the same code in both images. The later one keeps the JDK's own terminating keys, which no
+    /// admitted class is, in a second map.
     pub(crate) fn thread_local_keys(&self) -> bool {
         *self.thread_local_keys.get_or_init(|| self.matches_jdk_classes(
             &["java/lang/ThreadLocal", "java/lang/InheritableThreadLocal", "java/lang/ThreadLocal$ThreadLocalMap",
               "java/lang/ThreadLocal$ThreadLocalMap$Entry", "java/lang/Thread", "java/util/concurrent/atomic/AtomicInteger"],
-            &["3c3c4c6a6b22ae5d97b167d5dae2c9a812bd66a6af51b2320c1d51218f490cc8"])) // Temurin 21.0.13
+            &["3c3c4c6a6b22ae5d97b167d5dae2c9a812bd66a6af51b2320c1d51218f490cc8", // Temurin 21.0.13
+              "759c89e72602597b0b5ed9f9698de95ea8c2000c2ccc6a25fdb6ca6362612657"])) // Temurin 25.0.5
     }
 
     /// Selected image for class-mirror identity, map folds and immutable-set construction.
@@ -1561,7 +1584,8 @@ impl ClassPath {
               "java/lang/invoke/VarHandleByteArrayAsDoubles", "java/lang/invoke/VarHandleByteArrayAsDoubles$ArrayHandle",
             ];
         *self.byte_array_view_image.get_or_init(|| names.iter().all(|name| !self.is_application(name))
-            && self.matches_jdk_classes(&names, &["c3e8ff6b32aa29978abfaefd40f227bfbe05c5060014744eed6d7fc1f6482ef9"])) // Temurin 21.0.13
+            && self.matches_jdk_classes(&names, &["c3e8ff6b32aa29978abfaefd40f227bfbe05c5060014744eed6d7fc1f6482ef9", // Temurin 21.0.13
+                "fc6217df9e547b04c474eecb6aaca93e35b9a1989ac0ba99c437cfb104357ec2"])) // Temurin 25.0.5
     }
 
     /// Factory, reference-array accessors, type and bounds checks on the admitted Temurin 21.0.13 image.
@@ -1778,7 +1802,8 @@ impl ClassPath {
     /// The classes above and the ones they extend.
     pub(crate) fn heap_buffer_owner(name: &str) -> bool {
         Self::heap_buffer_class(name) || matches!(name, "java/nio/Buffer" | "java/nio/ByteBuffer" | "java/nio/CharBuffer"
-            | "java/nio/ShortBuffer" | "java/nio/IntBuffer" | "java/nio/LongBuffer" | "java/nio/FloatBuffer" | "java/nio/DoubleBuffer")
+            | "java/nio/ShortBuffer" | "java/nio/IntBuffer" | "java/nio/LongBuffer" | "java/nio/FloatBuffer" | "java/nio/DoubleBuffer"
+            | "java/nio/StringCharBuffer")
     }
 
     pub(crate) fn platform_native(&self, member: &crate::classfile::MemberRef) -> bool {
@@ -1835,7 +1860,8 @@ impl ClassPath {
             &["9195c151584c60db712f4de7684f7d92ec5018e9a94621dd94d9512197172295"])
     }
 
-    /// Methods of an image-backed buffer with an ordinary Java heap array, and of its views as wider words.
+    /// Methods of an image-backed buffer with an ordinary Java heap array, of its views as wider words, and of a char buffer
+    /// over a CharSequence.
     /// Foreign segments and native memory operations keep their separate call boundaries.
     pub(crate) fn heap_buffer_method(&self, owner: &str, name: &str, desc: &str) -> Option<(Rc<ClassFile>, Method)> {
         if !Self::heap_buffer_owner(owner) || !matches!(name, "<init>" | "position" | "limit" | "capacity" | "remaining"
@@ -1845,7 +1871,9 @@ impl ClassPath {
             | "get" | "put" | "checkIndex" | "createLimitException" | "createPositionException" | "mark" | "reset"
             | "order" | "byteOffset" | "asShortBuffer" | "asCharBuffer" | "asIntBuffer" | "asLongBuffer" | "asFloatBuffer" | "asDoubleBuffer"
             | "getShort" | "getChar" | "getInt" | "getLong" | "getFloat" | "getDouble"
-            | "putShort" | "putChar" | "putInt" | "putLong" | "putFloat" | "putDouble") { return None; }
+            | "putShort" | "putChar" | "putInt" | "putLong" | "putFloat" | "putDouble")
+            // A char buffer is a CharSequence: the characters from its position to its limit.
+            && !(matches!(owner, "java/nio/CharBuffer" | "java/nio/HeapCharBuffer" | "java/nio/StringCharBuffer") && matches!(name, "toString" | "length" | "charAt" | "isEmpty")) { return None; }
         let Loaded { class, origin: Origin::Jdk } = self.load(owner).ok()?? else { return None };
         let method = class.method(name, desc)?.clone();
         if method.is_static() || method.code.is_none() { return None; }
@@ -1902,7 +1930,10 @@ impl ClassPath {
                 | ("java/util/ArrayDeque" | "java/util/Deque", "addFirst" | "addLast", "(Ljava/lang/Object;)V")
                 | ("java/util/ArrayDeque" | "java/util/Collection" | "java/util/Deque", "add", "(Ljava/lang/Object;)Z")
                 | ("java/util/ArrayDeque", "delete", "(I)Z")
-                | ("java/util/ArrayDeque" | "java/util/Deque", "pollLast" | "peekFirst" | "peekLast", "()Ljava/lang/Object;")
+                | ("java/util/ArrayDeque", "grow", "(I)V") | ("java/util/ArrayDeque", "newCapacity", "(II)I")
+                | ("java/util/ArrayDeque" | "java/util/Deque", "pollFirst" | "pollLast" | "peekFirst" | "peekLast" | "getFirst" | "getLast"
+                    | "removeFirst" | "removeLast", "()Ljava/lang/Object;")
+                | ("java/util/ArrayDeque" | "java/util/Deque" | "java/util/Collection", "clear", "()V")
                 | ("java/util/ArrayDeque" | "java/util/Deque" | "java/util/Collection" | "java/lang/Iterable", "iterator", "()Ljava/util/Iterator;")),
             "java/util/ArrayDeque$DeqIterator" => matches!((owner, name, desc),
                 ("java/util/ArrayDeque$DeqIterator", "<init>", "(Ljava/util/ArrayDeque;)V")
@@ -2152,7 +2183,8 @@ impl ClassPath {
 
     pub(crate) fn surrogate_arithmetic(owner: &str, name: &str, descriptor: &str) -> bool {
         owner == "java/lang/Character" && matches!((name, descriptor),
-            ("isSurrogate" | "isHighSurrogate" | "isLowSurrogate", "(C)Z") | ("isSupplementaryCodePoint", "(I)Z")
+            ("isSurrogate" | "isHighSurrogate" | "isLowSurrogate", "(C)Z") | ("isSurrogatePair", "(CC)Z")
+            | ("isSupplementaryCodePoint" | "isBmpCodePoint" | "isValidCodePoint", "(I)Z")
             | ("charCount", "(I)I")
             | ("toCodePoint", "(CC)I")
             | ("highSurrogate" | "lowSurrogate", "(I)C"))
@@ -2198,6 +2230,7 @@ impl ClassPath {
             | ("java/lang/Integer", "bitCount" | "lowestOneBit", "(I)I")
             | ("java/lang/Integer", "hashCode", "(I)I")
             | ("java/lang/Integer", "toString", "()Ljava/lang/String;")
+            | ("java/lang/Byte" | "java/lang/Short", "toUnsignedInt", "(B)I" | "(S)I") | ("java/lang/Byte" | "java/lang/Short", "toUnsignedLong", "(B)J" | "(S)J")
             | ("java/lang/Short", "reverseBytes", "(S)S")
             | ("java/lang/Integer", "reverseBytes", "(I)I")
             | ("java/lang/Long", "reverseBytes", "(J)J")
@@ -2213,7 +2246,7 @@ impl ClassPath {
             | ("java/math/BigInteger", "toMagArray", "(J)[I")
             | ("java/math/BigInteger", "makePositive" | "stripLeadingZeroBytes", "(I[BII)[I" | "([BII)[I")
             | ("java/math/BigInteger", "bitLengthForInt" | "getInt", "(I)I")
-            | ("java/math/BigInteger", "bitLength" | "magBitLength" | "intValue" | "intValueExact" | "signInt" | "firstNonzeroIntNum" | "numberOfTrailingZeroInts", "()I")
+            | ("java/math/BigInteger", "signum" | "bitLength" | "magBitLength" | "intValue" | "intValueExact" | "signInt" | "firstNonzeroIntNum" | "numberOfTrailingZeroInts", "()I")
             | ("java/math/BigDecimal", "<init>", "(Ljava/math/BigInteger;I)V")
             | ("java/math/BigDecimal", "<init>", "(Ljava/lang/String;)V" | "([CII)V" | "([CIILjava/math/MathContext;)V")
             | ("java/math/BigDecimal", "valueOf", "(D)Ljava/math/BigDecimal;")
@@ -2221,6 +2254,7 @@ impl ClassPath {
             | ("java/math/BigDecimal", "precision" | "signum", "()I")
             | ("java/math/BigDecimal", "longMultiplyPowerTen", "(JI)J")
             | ("java/math/BigDecimal", "longCompareMagnitude", "(JJ)I")
+            | ("java/math/BigDecimal", "longDigitLength", "(J)I")
             | ("java/math/BigDecimal", "compactValFor", "(Ljava/math/BigInteger;)J")
             | ("java/math/BigDecimal", "toStrictBigInteger", "(Ljava/math/BigInteger;)Ljava/math/BigInteger;")
             | ("java/math/BigDecimal", "scale", "()I")
@@ -2267,7 +2301,7 @@ impl ClassPath {
     /// The compiler-generated assertion switch read by these image methods. Both possible values
     /// can be checked without relying on the JVM launcher having enabled or disabled assertions.
     pub(crate) fn numeric_assertion_flag(&self, owner: &str, name: &str, descriptor: &str) -> bool {
-        if name != "$assertionsDisabled" || descriptor != "Z" || !(Self::heap_buffer_owner(owner) || matches!(owner, "java/lang/Math" | "java/lang/FdLibm$Hypot")) {
+        if name != "$assertionsDisabled" || descriptor != "Z" || !(Self::heap_buffer_owner(owner) || matches!(owner, "java/lang/Math" | "java/lang/FdLibm$Hypot" | "java/math/BigDecimal")) {
             return false;
         }
         let Ok(Some(Loaded { class, origin: Origin::Jdk })) = self.load(owner) else { return false };
@@ -2357,6 +2391,34 @@ impl ClassPath {
             && copy.owner == array && copy.name == "clone" && copy.descriptor == "()Ljava/lang/Object;" && cf.pool.class_name(*c).ok()? == array).then_some(f.name)
     }
 
+    /// A `java.io` reader, writer or stream that is plain bytecode over the class it extends: it has no static
+    /// initializer whose state would have to be known and no native method, and what it extends is run already. The
+    /// checker follows its fields as it follows an application class's, and a call it makes that the checker does not
+    /// implement is that call's own gap. The four roots and the classes with an initializer are named below.
+    fn ordinary_stream(&self, name: &str) -> Option<Rc<ClassFile>> {
+        if !name.starts_with("java/io/") || self.runs_model(name) { return None; }
+        let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
+        let above = class.super_class.as_deref().filter(|above| above.starts_with("java/io/"))?;
+        if class.is_interface() || class.methods.iter().any(|m| m.name == "<clinit>" || m.access & crate::classfile::flags::NATIVE != 0) { return None; }
+        let mut root = above.to_string();
+        while let Some(next) = self.superclass(&root).filter(|next| next.starts_with("java/io/")) { root = next; }
+        if !matches!(root.as_str(), "java/io/Reader" | "java/io/Writer" | "java/io/InputStream" | "java/io/OutputStream") { return None; }
+        self.state_image_class(above).is_some().then_some(class)
+    }
+
+    /// The atomic numbers and the read-write lock of the image, with what the lock is built of, and the buffered input
+    /// stream, which swaps its buffer. Their bytecode is plain but for the raw operations on one of their own fields, which
+    /// have one meaning where one thread executes.
+    pub(crate) fn one_thread_class(&self, name: &str) -> bool {
+        (matches!(name.strip_prefix("java/util/concurrent/"), Some("atomic/AtomicBoolean" | "atomic/AtomicInteger" | "atomic/AtomicLong"
+            | "locks/AbstractOwnableSynchronizer" | "locks/AbstractQueuedSynchronizer" | "locks/AbstractQueuedLongSynchronizer" | "locks/ReentrantReadWriteLock"
+            | "locks/ReentrantReadWriteLock$ReadLock" | "locks/ReentrantReadWriteLock$WriteLock" | "locks/ReentrantReadWriteLock$Sync"
+            | "locks/ReentrantReadWriteLock$NonfairSync" | "locks/ReentrantReadWriteLock$FairSync"
+            | "locks/ReentrantReadWriteLock$Sync$HoldCounter" | "locks/ReentrantReadWriteLock$Sync$ThreadLocalHoldCounter"))
+            || name == "java/io/BufferedInputStream")
+            && !self.runs_model(name) && self.exists("jdk/internal/misc/Unsafe")
+    }
+
     /// Ordinary single-threaded JDK objects whose instance and static fields both engines
     /// execute from the image. Reader$2 is the CharSequence reader used by newer runtimes.
     pub(crate) fn state_image_class(&self, name: &str) -> Option<Rc<ClassFile>> {
@@ -2372,17 +2434,22 @@ impl ClassPath {
             | "java/util/Collections$SetFromMap" | "java/util/concurrent/ConcurrentHashMap$Node" | "java/util/concurrent/ConcurrentHashMap$KeySetView"
             | "java/util/concurrent/ConcurrentHashMap$CollectionView" | "java/util/concurrent/ConcurrentHashMap$EntrySetView"
             | "java/util/concurrent/ConcurrentHashMap$EntryIterator" | "java/util/concurrent/ConcurrentHashMap$BaseIterator"
-            | "java/util/concurrent/ConcurrentHashMap$Traverser" | "java/util/Properties$EntrySet"
+            | "java/util/concurrent/ConcurrentHashMap$Traverser" | "java/util/Properties$EntrySet" | "java/lang/ThreadLocal$SuppliedThreadLocal"
             | "java/util/Collections$SynchronizedMap" | "java/util/Collections$SynchronizedSet" | "java/util/Collections$SynchronizedCollection") {
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
             return class.method("<clinit>", "()V").is_none().then_some(class);
+        }
+        if let Some(class) = self.ordinary_stream(name) { return Some(class); }
+        if self.one_thread_class(name) {
+            let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
+            return Some(class);
         }
         if name == "java/util/EventObject" {
             if self.runs_model(name) { return None; }
             let Loaded { class, origin: Origin::Jdk } = self.load(name).ok()?? else { return None };
             return Some(class);
         }
-        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/time/Duration"
+        if !matches!(name, "java/math/MathContext" | "java/math/RoundingMode" | "java/util/concurrent/TimeUnit" | "java/time/Duration" | "java/nio/file/attribute/FileTime"
             | "java/time/LocalDate" | "java/time/LocalDate$1" | "java/time/LocalTime" | "java/time/LocalTime$1" | "java/time/LocalDateTime" | "java/time/LocalDateTime$1"
             | "java/time/Instant" | "java/time/Instant$1" | "java/time/Month" | "java/time/Month$1" | "java/time/DayOfWeek" | "java/time/Period"
             | "java/time/ZoneId" | "java/time/ZoneOffset" | "java/time/zone/ZoneRules"
@@ -2395,11 +2462,17 @@ impl ClassPath {
             | "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter" | "java/lang/StringBuffer"
             | "java/lang/CharacterData" | "java/lang/CharacterDataLatin1"
             | "java/io/InputStream" | "java/io/ByteArrayInputStream" | "java/io/FilterInputStream" | "java/io/DataInputStream"
-            | "java/io/OutputStream" | "java/io/ByteArrayOutputStream" | "java/io/FilterOutputStream"
+            | "java/io/OutputStream" | "java/io/ByteArrayOutputStream" | "java/io/FilterOutputStream" | "java/io/DataOutputStream"
+            | "jdk/internal/util/ByteArray" | "jdk/internal/util/ByteArrayLittleEndian"
             | "java/io/InputStreamReader" | "sun/nio/cs/StreamDecoder" | "jdk/internal/misc/InternalLock" | "java/nio/charset/CodingErrorAction" | "java/nio/ByteOrder"
             | "java/nio/charset/CharsetDecoder" | "java/nio/charset/CoderResult" | "sun/nio/cs/UTF_8$Decoder"
+            | "java/nio/charset/CharsetEncoder" | "sun/nio/cs/UTF_8$Encoder" | "sun/nio/cs/Surrogate$Parser"
+            | "java/nio/charset/MalformedInputException" | "java/nio/charset/UnmappableCharacterException"
             | "java/util/Comparator" | "java/util/Comparators$NaturalOrderComparator"
             | "java/util/TimSort" | "java/util/ComparableTimSort" | "java/util/BitSet"
+            | "java/util/TreeMap" | "java/util/TreeMap$Entry" | "java/util/TreeMap$EntrySet" | "java/util/TreeMap$KeySet" | "java/util/TreeMap$Values"
+            | "java/util/TreeMap$PrivateEntryIterator" | "java/util/TreeMap$EntryIterator" | "java/util/TreeMap$KeyIterator" | "java/util/TreeMap$ValueIterator"
+            | "java/util/TreeSet" | "java/util/Collections$UnmodifiableSortedMap"
             | "java/util/Stack" | "java/util/Vector" | "java/util/Collections$SingletonList" | "java/util/Collections$SingletonSet" | "java/util/Collections$1"
             | "java/util/Collections$UnmodifiableList" | "java/util/Collections$UnmodifiableRandomAccessList"
             | "java/util/Collections$UnmodifiableCollection$1"
@@ -2917,6 +2990,23 @@ mod jdk_tests {
             assert!(cp.charset_name_literal("UTF_16_missing").is_none());
         }
         assert!(ClassPath::new().charset_name_literal("UTF_16").is_none());
+    }
+
+    /// The readers, writers and streams run as bytecode are the ones whose state is all in their fields: none with a
+    /// native method or an initializer, and none that only shares a package with them.
+    #[test]
+    fn plain_streams_of_the_image_run_as_bytecode_and_no_others() {
+        let cp = ClassPath::new().with_default_jdk();
+        if !cp.has_jdk() {
+            eprintln!("no JDK image; skipping");
+            return;
+        }
+        for name in ["java/io/FilterReader", "java/io/PushbackReader", "java/io/LineNumberReader", "java/io/BufferedWriter", "java/io/FilterWriter", "java/io/SequenceInputStream"] {
+            assert!(cp.ordinary_stream(name).is_some() && cp.state_image_class(name).is_some(), "{name}");
+        }
+        for name in ["java/io/FileInputStream", "java/io/FileOutputStream", "java/io/ObjectInputStream", "java/io/RandomAccessFile", "java/io/File", "java/io/Reader", "java/io/Closeable", "java/util/zip/InflaterInputStream"] {
+            assert!(cp.ordinary_stream(name).is_none(), "{name}");
+        }
     }
 
     #[test]

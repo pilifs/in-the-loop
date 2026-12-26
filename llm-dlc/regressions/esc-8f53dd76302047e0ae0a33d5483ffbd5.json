@@ -1,0 +1,48 @@
+{
+  "id": "esc-8f53dd76302047e0ae0a33d5483ffbd5",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "measurement",
+  "paths": [
+    "verification/experiments/proof-03-stateful-io/measure.py",
+    "verification/experiments/proof-03-stateful-io/report.py"
+  ],
+  "originalRun": "proof-03-stateful-io",
+  "detectingRun": "proof-03-stateful-io-review",
+  "head": "4afa8eb0a445e046598e063ea9ef671a620fa7bb",
+  "fix": "132b0a42cf873658670110c6d8a183de6751f585",
+  "symptom": "A JVM run that failed counted as a repeated counterexample of an inverted control, because it reported no false point. No recorded answer rests on this.",
+  "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#review-of-the-checker",
+  "invariant": "Only a finished JVM run at the one point repeats a counterexample.",
+  "cause": "The absence of a failure was read as a true result. 0081cdde652c corrected that, and this fix compares the answers of different batches too.",
+  "miss": "missing scenario",
+  "lesson": "Count the points that were answered before their results are read.",
+  "guards": [
+    {
+      "selector": "verification/experiments/proof-03-stateful-io/test_stateful_io.py::Evidence.test_an_inverted_control_needs_a_true_result_at_one_point",
+      "strategy": "unit",
+      "claim": "No result, no point or two points repeat nothing.",
+      "control": "One true point repeats an inverted control."
+    },
+    {
+      "selector": "verification/experiments/proof-03-stateful-io/test_stateful_io.py::Evidence.test_an_unavailable_class_cannot_refute_a_claim",
+      "strategy": "unit",
+      "claim": "A missing class is no counterexample.",
+      "control": "An exception of the code is one."
+    },
+    {
+      "selector": "verification/experiments/proof-03-stateful-io/test_stateful_io.py::Evidence.test_a_proof_is_checked_against_points_measured_in_another_batch",
+      "strategy": "unit",
+      "claim": "A proof in one batch conflicts with a counterexample in another.",
+      "control": "Batches that agree raise nothing."
+    }
+  ],
+  "next": "Use the same reader for the measurements on the merged checker.",
+  "differential": {
+    "kind": "historical",
+    "failure": "Two of the checks failed on the reader before 132b0a42cf87, as that commit says.",
+    "fixed": "All five tests of the reader pass.",
+    "evidence": "llm-dlc/loops/proof-03-stateful-io-results.md#final-pass"
+  }
+}

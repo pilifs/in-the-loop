@@ -397,8 +397,8 @@ public class Conformance {
         return (longer[1] ? 1 : 0) + (longer[2] ? 2 : 0) + (o instanceof boolean[] ? 4 : 0) + (o instanceof byte[] ? 8 : 0);
     }
 
-    // A HashSet is read in the order of its hashes. The loop leaves the sum open, so whether a witness counts is up to the run
-    // that confirms it.
+    // A HashSet is read in the order of its hashes. The loop is past the bound, so whether a witness counts is up to the run
+    // that confirms it. That the sum stays below ten is an invariant the checker finds since the two checkers were merged.
 
     public static int afterLoop(int n) {
         int sum = 0, order = 0;

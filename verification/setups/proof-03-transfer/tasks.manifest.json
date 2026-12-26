@@ -1,0 +1,303 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "proof-03-transfer",
+  "title": "Transfer set of proof-03-stateful-io: both pins of Commons IO #932, #879, #905 and #868 and Commons CSV #613, built with runtime closures and landed tests run",
+  "created": "2026-12-24T08:12:00+00:00",
+  "submitted": {
+    "by": "the domain agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "proof-03-transfer"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "T1-landed-tests",
+      "override": {
+        "title": "T1: landed-tests on the prepared inputs",
+        "case": "T1",
+        "description": "A task of the setup proof-03-transfer (request verification/setups/proof-03-transfer/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T1.json fix verification/setups/proof-03-transfer/out/T1/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-transfer/out/T1/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T1.json parent verification/setups/proof-03-transfer/out/T1/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T1.json transplant verification/setups/proof-03-transfer/out/T1/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-transfer/out/T1/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-transfer/out/T1/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-transfer/out/T1/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-transfer/out/T1/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-transfer/out/T1/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "T2-landed-tests",
+      "override": {
+        "title": "T2: landed-tests on the prepared inputs",
+        "case": "T2",
+        "description": "A task of the setup proof-03-transfer (request verification/setups/proof-03-transfer/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "106145bdc823e6c538f4c2e8970b2ebb98de731dd32452d2cdd864d5caa72a32"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T2.json fix verification/setups/proof-03-transfer/out/T2/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-transfer/out/T2/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T2.json parent verification/setups/proof-03-transfer/out/T2/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T2.json transplant verification/setups/proof-03-transfer/out/T2/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-transfer/out/T2/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-transfer/out/T2/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-transfer/out/T2/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-transfer/out/T2/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-transfer/out/T2/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "T3-landed-tests",
+      "override": {
+        "title": "T3: landed-tests on the prepared inputs",
+        "case": "T3",
+        "description": "A task of the setup proof-03-transfer (request verification/setups/proof-03-transfer/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "55b93dc3aae240246c22c89f165c440e5c5d7d8c33cf6daaae32adb9e94db0ed"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T3.json fix verification/setups/proof-03-transfer/out/T3/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-transfer/out/T3/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T3.json parent verification/setups/proof-03-transfer/out/T3/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T3.json transplant verification/setups/proof-03-transfer/out/T3/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-transfer/out/T3/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-transfer/out/T3/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-transfer/out/T3/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-transfer/out/T3/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-transfer/out/T3/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "T4-landed-tests",
+      "override": {
+        "title": "T4: landed-tests on the prepared inputs",
+        "case": "T4",
+        "description": "A task of the setup proof-03-transfer (request verification/setups/proof-03-transfer/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "76931398ce4639e29f435531d659ba7496dc62180f28b67c43e279a50530c3b1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json fix verification/setups/proof-03-transfer/out/T4/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-transfer/out/T4/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json parent verification/setups/proof-03-transfer/out/T4/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T4.json transplant verification/setups/proof-03-transfer/out/T4/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-transfer/out/T4/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-transfer/out/T4/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "T6-landed-tests",
+      "override": {
+        "title": "T6: landed-tests on the prepared inputs",
+        "case": "T6",
+        "description": "A task of the setup proof-03-transfer (request verification/setups/proof-03-transfer/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "1c6227b50d7afc317d97aeaa7d4b8e226ac627117af883710606ad35d38f9eb3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T6.json fix verification/setups/proof-03-transfer/out/T6/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-transfer/out/T6/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T6.json parent verification/setups/proof-03-transfer/out/T6/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-transfer/cases/T6.json transplant verification/setups/proof-03-transfer/out/T6/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-transfer/out/T6/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-transfer/out/T6/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-transfer/out/T6/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-transfer/out/T6/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-transfer/out/T6/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

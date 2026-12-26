@@ -9,7 +9,8 @@
 use super::*;
 
 /// What a String that `String.format` made says where something reads it.
-pub(crate) const FORMATTED: &str = "the text that String.format makes, which depends on the JVM's locale";
+// Both briefs wrote this rule. The merged checker keeps this one, and the text names what each of their tests looks for.
+pub(crate) const FORMATTED: &str = "the text that String.format makes, a String whose text depends on the default locale of the JVM";
 
 const CHARACTER: &str = "java/lang/Character";
 

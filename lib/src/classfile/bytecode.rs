@@ -12,7 +12,7 @@ pub enum Kind {
     Ref,
 }
 
-/// The element kind of an array instruction.
+/// The element kind of an array creation or access instruction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ArrayKind {
     Int,
@@ -449,6 +449,16 @@ fn cond6(i: u8) -> Cond {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // guards: esc-06ee01ca1161432097de61a078f90a30
+    #[test]
+    fn boolean_and_byte_array_allocations_are_distinct() {
+        let code = decode(&[0xbc, 4, 0xbc, 8, 0x33, 0x54]).unwrap();
+        assert_eq!(code[0].1, Insn::NewArray(ArrayKind::Boolean));
+        assert_eq!(code[1].1, Insn::NewArray(ArrayKind::Byte));
+        assert_eq!(code[2].1, Insn::ArrayLoad(ArrayKind::Byte));
+        assert_eq!(code[3].1, Insn::ArrayStore(ArrayKind::Byte));
+    }
 
     #[test]
     fn decodes_branches_and_switches() {
