@@ -1,7 +1,8 @@
 # Quick tests return after a busy hour
 
 Round `lab-11`, 26 December 2026, on `a9502fa5cfe7`. It repairs
-[a defect in the test selection](../regressions/esc-c31b58c80e764430acb5762472fd30e8.json) that round `mat-4` found.
+[a defect in the test selection](../regressions/esc-c31b58c80e764430acb5762472fd30e8.json) that round `mat-4` found, and settles
+the two observations of [VF-138](../../verification/findings.md#vf-138-a-new-plan-attempts-test-fails-under-python-314-when-the-terminal-allows-colour-and-a-stale-jvmcontract-fails-a-proof-output-test-in-the-default-checkout) that [part B](escape-b-results.md) had left.
 
 ## Tests that a busy machine put out
 
@@ -44,3 +45,40 @@ at most a second in all, 95 of 100 at most 1.8 and the longest 5.
 
 **What stays out.** A quick test whose three times are all over a second waits for its next change of text or for `--slow`. The three
 such tests that had once been quick take between 1.5 and 10 seconds in most of their runs.
+
+## A closed output in a colour terminal
+
+[A test](../../llm-dlc/tools/test_plan_attempts.py) of the plan command gave it an output stream that was closed from the start. Where
+colour is allowed, Python 3.14 asks that stream whether it is a terminal while it builds the command's options, so the test failed
+there and never reached the write. Setting `NO_COLOR` had made it pass, but only for a terminal without colour.
+[The record](../regressions/esc-906dee17d6b843dd8630123f69583701.json).
+
+| Stream | Colour allowed | Colour off |
+|---|---|---|
+| closed from the start, as before | `ValueError` in `argparse`, nothing recorded | the write fails, the check is recorded as failed |
+| closes at its first write, as now | the write fails, the check is recorded as failed | the same |
+| never closes, as a control | the test fails | the test fails |
+
+The command itself didn't change.
+
+## An old local checker
+
+Five tests ask the checker in `lib/target/release` if there is one. Until now they couldn't tell an old build from a wrong answer.
+Cargo keeps a list of the files that it built the checker from. `jvmcontract_unfit` in
+[runtime.py](../../examples/tools/targets/runtime.py) compares their dates with the checker's.
+[The record](../regressions/esc-6719eacf17b4409c8a8dc9db93e45f9f.json) stays unclassified, because the binary of 21 December is gone.
+
+| Checker | What the tests do |
+|---|---|
+| missing | skipped, `no built jvmcontract` |
+| a source changed after the build or is gone | skipped, with the number of such sources, one of them and the build command |
+| no source changed since | they run, and a wrong answer fails |
+| nothing says what it was built from | the same |
+| built by a pipeline job from its own commit | the same, whatever the dates |
+
+A date that fits is no proof of a matching build. The check only refuses what is known to be old. A skipped test has checked nothing.
+[The new test](../../examples/tools/targets/test_proof_output.py) puts a made-up checker through all rows. On the old code the
+second row fails like a wrong answer. Seven deliberate faults were each noticed.
+
+The case is real again: on 26 December 49 of the 203 sources had changed since the checker in the default checkout was built on
+the 23rd. The live tests with a real checker didn't run in this round.

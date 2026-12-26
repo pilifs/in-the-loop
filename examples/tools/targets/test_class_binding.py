@@ -131,7 +131,7 @@ class Bound(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.homes = {f: runtime_jdk.home(f) for f in ("8", "21", "25")}
-        cls.exe = runtime.jvmcontract()
+        cls.exe, cls.unfit = runtime.jvmcontract(), runtime.jvmcontract_unfit()
         cls.scratch = tempfile.TemporaryDirectory()
         cls.dir = Path(cls.scratch.name)
         if not cls.homes["21"]:
@@ -234,8 +234,8 @@ class Bound(unittest.TestCase):
 
     @cost("tool")
     def test_the_checkers_binding_is_the_prepared_one_or_a_refusal_with_both_digests(self):
-        if not self.exe:
-            self.skipTest("no built jvmcontract (lib/target/release/jvmcontract)")
+        if self.unfit:
+            self.skipTest(self.unfit)
         one, one_target = self.prepared("guard-one-line", ONE_LINE, ["21"])
         folded, folded_target = self.prepared("guard-folded", FOLDED, ["21"])
         base, versioned = sha(self.base), sha(self.versioned)
@@ -269,8 +269,8 @@ class Bound(unittest.TestCase):
 
     @cost("tool")
     def test_the_first_entry_on_the_class_path_provides_the_class_in_either_order(self):
-        if not self.exe:
-            self.skipTest("no built jvmcontract (lib/target/release/jvmcontract)")
+        if self.unfit:
+            self.skipTest(self.unfit)
         work = self.dir / "order"
         work.mkdir()
         jar(work / "one.jar", HEAD + b"\r\n", self.base)
@@ -297,9 +297,9 @@ class RealTarget(unittest.TestCase):
         name = "com/google/common/primitives/Ints"
         self.assertEqual(class_binding.candidates(self.JAR, name), [{"entry": name + ".class", "sha256": recorded, "release": None}])
         self.assertEqual(sha(class_binding.read(self.JAR, name)), recorded)
-        exe, home = runtime.jvmcontract(), runtime_jdk.home("21")
-        if not exe or not home:
-            self.skipTest("no built jvmcontract, or no JDK 21")
+        exe, home, unfit = runtime.jvmcontract(), runtime_jdk.home("21"), runtime.jvmcontract_unfit()
+        if unfit or not home:
+            self.skipTest(unfit or "no JDK 21")
         for release in ("21", None):
             env = {"PATH": f"{home}/bin:/usr/bin:/bin", "JAVA_HOME": home, **({"JVMCONTRACT_JAR_RELEASE": release} if release else {})}
             sides, _ = class_binding.ask(exe, env, Path.cwd(), {"336": {"classpath": [str(self.JAR)], "classes": [

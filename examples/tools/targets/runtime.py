@@ -1724,6 +1724,27 @@ def jvmcontract():
     return found if Path(found).is_file() and os.access(found, os.X_OK) else None
 
 
+def jvmcontract_unfit():
+    """Why that executable must not speak for today's sources, or None. There is none, or it is stale: a file that Cargo built
+    it from has changed since or is gone, by the list Cargo keeps beside it. A pipeline job builds its own from the job's
+    commit. None is no proof that the two match: where nothing says what it was built from, it is used and its failure counts."""
+    exe = jvmcontract()
+    if not exe:
+        return "no built jvmcontract (lib/target/release/jvmcontract or JVMCONTRACT)"
+    if _verifier_build(exe)["commit"]:
+        return None
+    try:
+        sources = re.split(r"(?<!\\) ", Path(exe + ".d").read_text().partition(": ")[2].strip())
+    except OSError:
+        return None
+    built = os.stat(exe).st_mtime_ns
+    since = [s for s in (s.replace("\\ ", " ") for s in sources if s) if not os.path.exists(s) or os.stat(s).st_mtime_ns > built]
+    if since:
+        return (f"stale jvmcontract: {len(since)} of its {len(sources)} sources changed after {exe} was built, such as {since[0]}. "
+                "cargo build --release --manifest-path lib/Cargo.toml")
+    return None
+
+
 HEX40 = re.compile(r"[0-9a-f]{40}")
 
 

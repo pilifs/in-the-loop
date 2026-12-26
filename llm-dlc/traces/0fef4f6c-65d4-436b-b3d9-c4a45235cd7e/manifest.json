@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-26T15:59:59.301Z",
-  "duration_seconds": 288193,
+  "ended": "2026-12-26T16:03:13.344Z",
+  "duration_seconds": 288387,
   "stats": {
     "turns": 85,
-    "api_calls": 1561,
-    "tool_calls": 2113,
+    "api_calls": 1568,
+    "tool_calls": 2120,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3282,
-      "output_tokens": 2443556,
-      "cache_read_input_tokens": 491308142,
-      "cache_creation_input_tokens": 8543851
+      "input_tokens": 3296,
+      "output_tokens": 2455920,
+      "cache_read_input_tokens": 493188416,
+      "cache_creation_input_tokens": 8564673
     }
   },
   "tools": {
-    "Bash": 2071,
+    "Bash": 2078,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -273,24 +273,24 @@
     {
       "index": 16,
       "started": "2026-12-26T02:47:28.900Z",
-      "ended": "2026-12-26T15:59:59.301Z",
+      "ended": "2026-12-26T16:03:13.344Z",
       "turns": 1,
-      "api_calls": 49,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 77922,
-        "cache_read_input_tokens": 8344549,
-        "cache_creation_input_tokens": 238620
+        "input_tokens": 114,
+        "output_tokens": 90286,
+        "cache_read_input_tokens": 10224823,
+        "cache_creation_input_tokens": 259442
       },
-      "peak_context_tokens": 260499
+      "peak_context_tokens": 281321
     }
   ],
   "log": {
-    "sha256": "195e2fa2c79d89d34f00d9ddfd1289daa705f8d151358da136a3876ef67e7c43",
-    "bytes": 18646129,
-    "lines": 16770,
+    "sha256": "6f318b5d08b3d63b2b481ad8ea9e7c16d8400b944ed38b84eab1dbd13600d7be",
+    "bytes": 18713746,
+    "lines": 16828,
     "gzip_bytes": null,
-    "cutId": "13bb5d41da15e30ad81a9611e9a97ef4df919861f6f1a6e657ff945d8dda9fdd",
+    "cutId": "41aa524ccfa12deba6a5de395169c8a7832957a8053b928cf981de2195834c33",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1583,6 +1583,14 @@
       "summary": "Draw a left-out test only now and then, and none for named files",
       "body": "The first version drew a left-out test whenever there was room. A small change that reaches a single slow test would then have run it every time, as la-r's review showed. Each such test now has a chance of one in ten in a run for a change, and a run of named files draws none.\n\nReplayed on paper over the 1,536 quick runs since 23 December, 418 of the 489 tests that had once been quick would still have been measured again, against 433 before. The test covers both and notices nine deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "195e2fa2c79d89d34f00d9ddfd1289daa705f8d151358da136a3876ef67e7c43"
+    },
+    {
+      "change_id": "qrrropzwluymkmlrwrtrsrqxulxstyrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell an old local checker from a wrong answer, and test both colour settings",
+      "body": "This settles the two observations of VF-138 that part B had left. A test of the plan command gave it a closed output stream. Where colour is allowed, Python 3.14 asks that stream about the terminal before the command starts, so the test never reached the write it is about. NO_COLOR had only hidden that. The stream now closes at its first write, and the test runs with colour allowed and off.\n\nFive tests ask the local jvmcontract. They skipped when there was none, but an old build failed them like a wrong answer. jvmcontract_unfit reads the list of sources that Cargo keeps beside the binary, and a test now skips with the reason when one of them has changed since or is gone. Unknown and job-built binaries are used as before, and a wrong answer still fails.\n\nBoth new tests fail on the old code. The live tests with a real checker didn't run. On 26 December 49 of 203 sources had changed since the checker of the default checkout was built.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6f318b5d08b3d63b2b481ad8ea9e7c16d8400b944ed38b84eab1dbd13600d7be"
     }
   ],
   "logs": {
@@ -2870,6 +2878,15 @@
       "lines": 16770,
       "gzip_bytes": null,
       "cutId": "13bb5d41da15e30ad81a9611e9a97ef4df919861f6f1a6e657ff945d8dda9fdd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6f318b5d08b3d63b2b481ad8ea9e7c16d8400b944ed38b84eab1dbd13600d7be": {
+      "url": null,
+      "bytes": 18713746,
+      "lines": 16828,
+      "gzip_bytes": null,
+      "cutId": "41aa524ccfa12deba6a5de395169c8a7832957a8053b928cf981de2195834c33",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

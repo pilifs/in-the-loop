@@ -53,11 +53,6 @@ def oracle():
     return module
 
 
-def jvmcontract():
-    found = os.environ.get("JVMCONTRACT") or str(build.REPO / "lib/target/release/jvmcontract")
-    return found if Path(found).is_file() and os.access(found, os.X_OK) else None
-
-
 def tree(folder):
     """Every file under `folder` with its size and mtime: what a pure operation must leave as it was."""
     return {p.relative_to(folder).as_posix(): (p.stat().st_size, p.stat().st_mtime_ns)
@@ -339,8 +334,8 @@ class A5FixtureCalibration(Contract):
 
     def setUp(self):
         super().setUp()
-        if jvmcontract() is None:
-            self.skipTest("no built jvmcontract (lib/target/release/jvmcontract or JVMCONTRACT)")
+        if unfit := runtime.jvmcontract_unfit():
+            self.skipTest(unfit)
 
     def attempt(self, task_id):
         value = route.run(self.folder, self.example, self.target, task_id, self.work / task_id)
