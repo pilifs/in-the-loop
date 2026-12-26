@@ -18,6 +18,19 @@ def taken(queue):
     return GRANT + "/entry/" + queue
 
 
+def assignment(d, batch):
+    """Describe a prior claim without exposing its contents or fabricating a confirmation."""
+    from .dispatch_permission import utc
+    row = d.work.show(batch)
+    require(row, "missing assignment record")
+    message = decode(d.vault.read(row["event"]["data"]["manifest"]))
+    seats = message["recipients"]
+    commands = d.work.ask(*({"show": s["delivery"]} for s in seats))["answers"]
+    confirmed = sum(r["command"]["state"] == "completed" for r in commands)
+    return (f"{seats[0]['team']} at {utc(row['recorded']['at']//1000)} · "
+            f"{confirmed}/{len(seats)} acknowledged")
+
+
 def halted(ref):
     return GRANT + "/halt/" + ref
 
@@ -138,8 +151,6 @@ def admission(d, ref, names=(), *, batch=None, schedule=False):
     since = d.clock() - DAY
     recent = [m for m in rows if m["at"] > since or (m["sent"] or 0) > since]
     if schedule:
-        require(not any(member["name"] in names and member["outstanding"]
-                        for row in rows for member in row["members"]), "seat has an unconfirmed message")
         require(len(recent) < LIMITS["messages"], "40 standing messages in 24 hours")
         return [itl.check(name=halted(ref), generation=0), itl.put(SERIAL, generation+1, generation)]
     for m in rows:

@@ -1,6 +1,7 @@
 """Immutable numbered groups and one atomic decision for a frozen subset."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 import re
 import uuid
@@ -59,9 +60,18 @@ def reserved(work, packet):
     return False
 
 
+@dataclass(frozen=True)
+class Fallback:
+    packet: dict
+    pages: list
+    queue: str | None
+    marker: str
+    generation: int
+
+
 def submit(d, actor, file, *, single=False, fallback=None):
     path = Path(file).absolute()
-    data = dict(messages=[fallback[0]], windows={}) if fallback else decode(read_file(path))
+    data = dict(messages=[fallback.packet], windows={}) if fallback else decode(read_file(path))
     require(isinstance(data, dict) and {"messages", "windows"} <= data.keys() <= {"messages", "windows", "yours"},
             "expected messages, windows and optionally yours")
     packets, windows = data["messages"], data["windows"]
@@ -102,17 +112,16 @@ def submit(d, actor, file, *, single=False, fallback=None):
         ref = key(["draft", d.scope, uuid.uuid4().hex])
         doc = rules.freeze(raw, scope=d.scope, occurrence=ref, author=author, seats=[t[0] for t in entries])
         doc.update(origin=origin, group=dict(number=number, index=len(refs)+1, windows=labels,
-                                            pages=freeze_pages(d, packet, path.parent)))
+                                            pages=fallback.pages if fallback else freeze_pages(d, packet, path.parent)))
         facts = dict(scope=d.scope, author=origin["owner"], document=d.vault.save(canonical(doc)))
         changes.extend([event(actor, "DispatchDraft", ref, facts), itl.put(slot(ref), "open", 0)])
         refs.append(ref)
     group = dict(number=number, refs=refs, origin=origin, scope=d.scope, single=single, yours=manual)
     if fallback:
-        _, queue, marker, version = fallback
         require(refs, "use the direct channel for this request")
-        changes.append(itl.put(marker, number, version))
-        if queue:
-            group["queue"] = queue
+        changes.append(itl.put(fallback.marker, number, fallback.generation))
+        if fallback.queue:
+            group["queue"] = fallback.queue
     facts = dict(scope=d.scope, document=d.vault.save(canonical(group)))
     changes.append(event(actor, "DispatchGroup", group_id(number), facts))
     d.work.apply(*changes)
@@ -171,10 +180,10 @@ def listing(d, number):
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
     if "queue" in group:
-        from .dispatch_history import taken
+        from .dispatch_history import taken, assignment
         old = d.work.value(taken(group["queue"]))[0]
         if old:
-            lines.append(f"Check the earlier assignment of {group['queue']} · dispatch status {old}")
+            lines.append(f"Earlier assignment of {group['queue']} · " + assignment(d, old))
     pending = []
     for doc in docs:
         lines.extend(describe(d, doc))

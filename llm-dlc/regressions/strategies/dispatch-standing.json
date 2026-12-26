@@ -131,6 +131,16 @@
         "factory/test_dispatch_standing.py::Decisions.test_no_relay_target_when_recipient_is_absent"
       ],
       "alternative": "replay:standing:made-up/busy"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Ordinary review freezes precisely the replacement page even with spaces in the name.",
+      "reason": "Directory and file operations determine the reviewed bytes. A recorded digest assumes that step succeeded.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Decisions.test_ordinary_review_copies_the_exact_changed_page"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::WorkList.test_page_must_match_and_be_shown_from_its_copy",
+      "shrink": "One temporary page, one later edit and a stand-in for journal submission."
     }
   ]
 }

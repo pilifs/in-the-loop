@@ -171,7 +171,9 @@ class Decisions(unittest.TestCase):
             d.work.ask.return_value = dict(answers=[dict(command=dict(state=s)) for s in ("accepted", state)])
             return reservation(d, "replacement", "queue", "batch2")
         self.assertEqual(attempt("pending")["put"]["value"], "batch2")
-        for state in ("completed", "read", "unknown", "attempting"):
+        for state in ("unknown", "attempting"):
+            self.assertEqual(attempt(state)["put"]["value"], "batch2")
+        for state in ("completed", "read"):
             with self.assertRaises(Problem):
                 attempt(state)
 
@@ -185,3 +187,28 @@ class Decisions(unittest.TestCase):
         self.assertFalse(reachable(desk, actor, dict(delivery=key(2))))
         desk.d.programs.directory.return_value = [dict(sessionId="missing", name="Birch")]
         self.assertTrue(reachable(desk, actor, dict(delivery=key(2))))
+
+    def test_ordinary_review_copies_the_exact_changed_page(self):
+        from factory.services import dispatch_standing as standing, dispatch_groups as groups
+        names = ["Birch-W", "Birch-R"]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            d = Mock(vault=Vault(root / "private"), scope=key(1))
+            d.clock.return_value = 100
+            d.work.value.return_value = (None, 0)
+            path = root / "new page.md"
+            path.write_text("replacement")
+            entry = dict(title="Garden", pages=[dict(path=str(path), digest=key("old"))])
+            seats = dict(worker=dict(name=names[0]), reviewer=dict(name=names[1]))
+            request = dict(kind="start", team="Birch", list="L1", queue="Q7")
+            with (patch.object(lists, "catalog", return_value={"Birch": names}),
+                    patch.object(lists, "pair", return_value=(seats, {})),
+                    patch.object(lists, "frozen", return_value=dict(entries={"Q7": entry})),
+                    patch.object(groups, "submit") as submit):
+                standing.alternative(d, {}, request, "changed")
+                fallback = submit.call_args.kwargs["fallback"]
+                self.assertTrue(submit.call_args.kwargs["single"])
+                path.write_text("later")
+                [copy] = fallback.pages
+                self.assertEqual(copy["members"], names)
+                self.assertEqual(d.vault.read(copy["digest"]), b"replacement")

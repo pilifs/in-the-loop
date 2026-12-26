@@ -28,8 +28,8 @@ The first stop exercise rejected a line of prose as a journal value. The correct
 records a digest and keeps the reason in the private vault. A repeat stopped the other
 notices. A reviewer can collect an offered message while its partner is syncing.
 A competing first read and permission replacement cannot both take effect under
-the old generation. A retired assignment can return to the queue only when nobody
-read it and no attempt is uncertain.
+the old generation. Under a new signature a retired assignment can return to
+the queue only when nobody read it. The old notice can no longer be collected.
 
 ## Time at work
 

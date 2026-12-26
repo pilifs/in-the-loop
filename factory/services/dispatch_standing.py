@@ -68,7 +68,7 @@ def previous(d, req, members, *, expected=None):
 
 
 def reservation(d, ref, name, batch):
-    """A retired selection cannot race a first read. Preserve partial and uncertain results."""
+    """A retired selection cannot race a first read. Never start work twice after collection."""
     old, generation = d.work.value(name)
     if old:
         row = d.work.show(old)
@@ -78,7 +78,10 @@ def reservation(d, ref, name, batch):
             {"show": s["delivery"]} for s in m["recipients"]))["answers"]]
         retired = (ref != m["standing"]["grant"] or m["expires"] <= d.clock()
                    or d.work.value(slot(m["draft"]))[0] != old or all(s == "withdrawn" for s in states))
-        require(retired and all(s in ("pending", "withdrawn", "accepted", "offered") for s in states),
+        unread = all(s in ("pending", "withdrawn", "accepted", "offered", "unknown", "attempting")
+                     for s in states)
+        unoffered = all(s in ("pending", "withdrawn") for s in states)
+        require(retired and unread and (unoffered or ref != m["standing"]["grant"]),
                 "entry, pair or close already assigned")
     return itl.put(name, batch, generation)
 
@@ -103,9 +106,12 @@ def validate(d, grant, book, proposal, m):
             and proposal["source"] == rules.digest(canonical(packet)), "not the signed work")
     req = info["request"]
     team = book["teams"][req["team"]]
+    require(set(info["members"]) == {s["name"] for s in team.values()}, "wrong pair assignments")
     require([x["name"] for x in m["recipients"]] == packet["seats"], "wrong standing audience")
     for seat in m["recipients"]:
         allowed = team.get(seat["role"])
+        if req["kind"] != "start":
+            require(seat["round"] == req["round"], "different running round")
         require(allowed and all(seat[k] == value for k, value in allowed.items()) and
                 info["members"][seat["name"]] == seat["assignment"], "outside the signed pair")
     rules.verify_selection(proposal, m)
@@ -126,6 +132,16 @@ def schedule(d, actor, request):
     who, checks = lists.active(d, ref, grant)
     require(who == actor, "only the signed actions session may schedule work")
     require(isinstance(request, dict) and request.get("list") == book["number"], "request names a different list")
+    if request.get("kind") == "start":
+        policy.shape(request)
+        queue = request["queue"]
+        name = history.taken(queue)
+        old = d.work.value(name)[0]
+        if old:
+            try:
+                reservation(d, ref, name, None)
+            except Problem:
+                raise Problem(f"{queue} already assigned · " + history.assignment(d, old)) from None
     try:
         number = policy.shape(request)
         team = request["team"]
@@ -155,7 +171,7 @@ def schedule(d, actor, request):
     info = dict(request=request, members=members, revision=rev, at=at, grant=ref, until=grant["until"])
     expiry = at + history.DAY
     packet, info["pages"] = policy.packet(book, info, expiry)
-    checks += history.admission(d, ref, packet["seats"], schedule=True)
+    checks += history.admission(d, ref, schedule=True)
     line.finalize(d, packet)
     origin = book["origin"]
     draft = key(["standing-draft", d.scope, uuid.uuid4().hex])
@@ -181,6 +197,13 @@ def progress(d, book, info):
         members = {n: info["members"][n] for n in names}
         _, evidence = previous(d, req, members, expected=info["revision"])
         return evidence
+    # A start without Git evidence requires both exact previous assignments to have closed.
+    for name, member in info["members"].items():
+        assignment = pairing.event(d.work, member, "PairAssigned")
+        close = pairing.event(d.work, key(["closed", member]), "PairHandoff")
+        require(assignment["data"]["seat"] == name and close["data"]["member"] == member
+                and close["data"]["state"] == "closed" and close["inputs"] == [member]
+                and close["actor"] == assignment["actor"], "previous round has not closed")
     return []
 
 
@@ -280,19 +303,18 @@ def alternative(d, actor, request, reason):
     queue = request["queue"]
     book = lists.frozen(d, request["list"])
     entry = book["entries"].get(queue)
-    pages, digests = [], []
+    pages = []
     if entry:
+        from .dispatch_pages import snapshot
+        folder = lists.directory(d)
         for page in entry["pages"]:
             path = page["path"]
-            try:
-                current = read_file(path)
-            except Problem:
-                raise Problem("ordinary draft needs a readable page · " + path) from None
-            pages.append(path)
-            digests.append(rules.digest(current))
+            copy = snapshot(d, path, folder, folder)
+            require(copy["digest"], "ordinary draft needs a readable page · " + path)
+            pages.append(dict(copy, members=names))
         heading = f"Start {queue} · " + entry["title"]
         text = (f"Check and finish your previous round before joining {number}. Sync in your existing workspaces. "
-                "Follow the attached pages. Quick tests only.\n" + "\n".join(pages))
+                "Follow the attached pages. Quick tests only.\n" + "\n".join(copy["path"] for copy in pages))
         if "note" in request:
             text += "\nFile overlap · " + request["note"]
     else:
@@ -303,7 +325,7 @@ def alternative(d, actor, request, reason):
                   sections=[section])
     if "after" in request:
         section["after"] = request["after"]
-    pin = key([d.scope, actor, request, seats, digests])
+    pin = key([d.scope, actor, request, seats, pages])
     marker = lists.GRANT + "/ordinary/" + pin
     old, generation = d.work.value(marker)
     if old:
@@ -318,7 +340,7 @@ def alternative(d, actor, request, reason):
     packet["expires"] = permission.utc(int(d.clock()) + history.DAY).replace(" ", "T", 1).replace(" UTC", "Z")
     claim = queue if entry else None
     return groups.submit(d, actor, lists.directory(d) / "suggestion", single=True,
-                         fallback=(packet, claim, marker, generation))
+                         fallback=groups.Fallback(packet, pages, claim, marker, generation))
 
 
 def send(desk, actor, path):

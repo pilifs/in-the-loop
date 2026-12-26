@@ -159,9 +159,9 @@ def describe(d, book, *, full=True):
             references = sorted(set(PAGE.findall(text)) - {p["path"] for p in entry["pages"]})
             if references:
                 lines.append("Other references, no extra authority · " + ", ".join(references))
-        from .dispatch_history import taken
-        if not full and d.work.value(taken(number))[0]:
-            lines.append("Already reserved or started. Another signature does not repeat completed work.")
+        from .dispatch_history import taken, assignment
+        if not full and (old := d.work.value(taken(number))[0]):
+            lines.append("Previously assigned · " + assignment(d, old))
     return lines
 
 
@@ -209,6 +209,8 @@ def opening(d, book, who, start, end):
         pending = sum(s["state"] == "pending" for s in recipients)
         offered = sum(s["state"] in ("accepted", "offered", "attempting", "unknown") for s in recipients)
         warnings.append(f"Replacing standing permission ends {pending} pending and {offered} unread notices.")
+        warnings.append("A new signature allows scheduling unread entries again, including uncertain offers. "
+                        "Check them first. No automatic retry.")
     return [*describe(d, book, full=False), *warnings, f"Allow {book['origin']['name']} · Claude session {who['id']}",
             f"From {permission.utc(start)} until {permission.utc(end)}",
             "Start listed work once per entry, close a landed round or ask one seat about current work.",
