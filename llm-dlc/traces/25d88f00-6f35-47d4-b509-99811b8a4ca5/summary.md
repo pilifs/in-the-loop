@@ -578,7 +578,21 @@ Checked with the quick tests that the change reaches (1,060 executed, 19 skipped
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
-*This part is not shown.*
+### Ask buffered streams of any buffer size (verification pending)
+
+change `zktyykvrvrtm` · [log `3866f25297d8`](https://terminalvalue.net/raw-traces/25d88f00-6f35-47d4-b509-99811b8a4ca5/3866f25297d8a715d2ec3233420613603f863e76467d654f4f4dcf49aa5acd83.jsonl.gz)
+
+101 new questions, registered with their predictions before a JVM or a checker was asked about any of the new classes. The text may have any length, the buffer holds 1 to 8,192 units, and the source goes as little ahead as the caller likes: the caller says of each call how far it may go at most, and a skip may stay where it is.
+
+31 questions, controls included, ask the buffered streams of the JDK, Commons IO and fastutil that earlier questions gave a buffer of two units. Most of these were tried on the checker before they were frozen. 70 ask classes that no work here had looked at: the JDK's two pushback streams, protobuf's CodedInputStream, Woodstox's ISOLatinReader, Avro's BinaryDecoder with the stream it hands out, and ANTLR's UnbufferedCharStream. Each of these is asked of short texts and of any. From the bytecode four promises are expected to break, one each in protobuf and ANTLR and two in Avro. The results page says why.
+
+The page also takes in the batches buffers and buffers-laws, which asked all 471 earlier questions of the checker of 5f6cad3a0f8d. 15 more are decided, none is lost, no answer changed and none contradicts a JVM. Two proofs that had run out of time are back. Checking took 5,684 s, against 9,957 s before.
+
+Checked: the registry's own check passes with the 400 earlier questions unchanged, all five drivers compile against their class paths, and the report finds no conflict.
+
+Jobs: 20261225-034600-proof-03-paced-laws-b1-dd4ee544, 20261225-034600-proof-03-paced-laws-b2-1d753c1e, 20261225-034600-proof-03-paced-laws-b3-22a52502, 20261225-034600-proof-03-paced-laws-b4-769f8d55, 20261225-034600-proof-03-paced-laws-b5-da46a60f
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
 ### Follow slices a loop lays down and answer numbers as numbers
 
