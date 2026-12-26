@@ -1,0 +1,40 @@
+{
+  "id": "esc-6e50a4c2c2824ec9ba7f263015cef9ae",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "use",
+  "component": "removal of collected results",
+  "paths": [
+    "jobs/held_back.py"
+  ],
+  "head": "cc0baf23dfb3e60ceeb3588083f44d0a196e6739",
+  "originalRun": "unknown",
+  "detectingRun": "main:0, the queue's watcher",
+  "symptom": "No collected result could be taken out of the checkout again: its staged copy isn't complete. The collection stopped.",
+  "expected": "A result comes out if its staged copy has all that the checkout has of it.",
+  "evidence": "llm-dlc/loops/collect-1-stuck-collection-results.md#the-collectors-own-field",
+  "invariant": "What the collector itself writes into a receipt is no difference between the staged copy and the checkout.",
+  "cause": "The comparison of the two receipts left out three of the four fields that the collector writes, and not collected.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests wrote the staged receipts by hand, without the empty field that the runner writes.",
+  "lesson": "Let the code that writes a record in real use write it in the test as well.",
+  "next": "When a collect writes another field into a receipt, name it in _unwritten().",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_held_back.py::RealReceipts.test_a_collected_result_comes_out_of_the_checkout_again",
+      "strategy": "unit",
+      "claim": "A result that the runner staged and the collector wrote into the checkout comes out again, and every file is as before.",
+      "control": "It stays if another field differs, the digest is of another staged receipt or a file is missing in the staged copy.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/collect-1-stuck-collection-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "a result can't be taken out of the checkout: its staged copy isn't complete.",
+    "fixed": "The result comes out, and the checkout is as before the collection.",
+    "evidence": "llm-dlc/loops/collect-1-stuck-collection-results.md#how-it-was-checked"
+  }
+}

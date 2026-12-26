@@ -143,6 +143,11 @@ def generated(p, report, prior, owed):
     return known
 
 
+def _unwritten(receipt: dict) -> dict:
+    """A receipt without the fields that the collector writes. The runner leaves `collected` empty for it."""
+    return {key: value for key, value in receipt.items() if key not in ("$schema", "attention", "changesDiff", "collected")}
+
+
 def _complete(p, staged: Path, folder: Path, job: str, known: dict) -> bool:
     """Whether the staged copy has all that the checkout has of this result, so that nothing is lost with the checkout's."""
     def same(path: Path) -> bool:
@@ -155,7 +160,7 @@ def _complete(p, staged: Path, folder: Path, job: str, known: dict) -> bool:
             if saved and sha256(data) != saved:
                 return False
             # A collect interrupted before its last step has no fingerprint yet.
-            return all(receipt.get(k) == v for k, v in result.items() if k not in ("$schema", "attention", "changesDiff"))
+            return _unwritten(receipt) == _unwritten(result)
         if name == "pipeline-error.json":
             return bool(result.get("pipelineError")) and data == p.json_bytes(result["pipelineError"])
         if name == "changes.stat":
