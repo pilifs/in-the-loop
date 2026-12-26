@@ -2083,7 +2083,7 @@ class Archive:
                 "disk": {"free_bytes": usage.free, "reserve_bytes": int(os.environ.get("ITL_ORIGINALS_RESERVE", RESERVE))},
                 "unverified_runs": [{"run": r["run"], "job": r["job"], "occurrences": r["n"]} for r in unverified],
                 "marks_waiting": self.marks_waiting(),
-                "run_records_owed": {which[0]: run_records_id(Path(which[0])) == which for which in run_records_owed()},
+                "run_records_owed": [(which[0], run_records_id(Path(which[0])) == which) for which in run_records_owed()],
                 # Until an occurrence is remote_verified its only copies are on this machine: the source and the spool.
                 "exposure": f"{local_only:,} original bytes are on this machine only" if local_only else "none: every sealed original is remote_verified",
                 "errors": [dict(r) for r in self.db.execute(
@@ -3282,7 +3282,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  exposure to the loss of this machine: {status['exposure']}")
                 if status["marks_waiting"]:
                     print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
-                for folder, there in status["run_records_owed"].items():
+                for folder, there in status["run_records_owed"]:
                     print(f"  run records not archived yet: {folder}, " + ("the next commit or sync tries again" if there else "gone or replaced since"))
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")

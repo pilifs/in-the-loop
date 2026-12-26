@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-26T15:08:30.241Z",
-  "duration_seconds": 407881,
+  "ended": "2026-12-26T15:09:49.074Z",
+  "duration_seconds": 407960,
   "stats": {
     "turns": 146,
-    "api_calls": 2490,
-    "tool_calls": 3915,
+    "api_calls": 2493,
+    "tool_calls": 3919,
     "tool_errors": 55,
     "compactions": 38,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5256,
-      "output_tokens": 4434320,
-      "cache_read_input_tokens": 732166233,
-      "cache_creation_input_tokens": 18345756
+      "input_tokens": 5262,
+      "output_tokens": 4437798,
+      "cache_read_input_tokens": 733208923,
+      "cache_creation_input_tokens": 18357549
     }
   },
   "tools": {
-    "Bash": 3806,
+    "Bash": 3810,
     "Read": 30,
     "Write": 23,
     "TaskStop": 15,
@@ -602,24 +602,24 @@
     {
       "index": 38,
       "started": "2026-12-26T14:14:19.313Z",
-      "ended": "2026-12-26T15:08:30.241Z",
+      "ended": "2026-12-26T15:09:49.074Z",
       "turns": 0,
-      "api_calls": 51,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 113522,
-        "cache_read_input_tokens": 11864352,
-        "cache_creation_input_tokens": 321977
+        "input_tokens": 108,
+        "output_tokens": 117000,
+        "cache_read_input_tokens": 12907042,
+        "cache_creation_input_tokens": 333770
       },
-      "peak_context_tokens": 343528
+      "peak_context_tokens": 355321
     }
   ],
   "log": {
-    "sha256": "40bd3f9cf30cf977eecc8263f980eb14f4de2c6739a4bc0a3a66bac8b92e947a",
-    "bytes": 39775354,
-    "lines": 30349,
+    "sha256": "929627ec7dd03a7debf6aeeaa08527ad591c1252306a7a0cf1c4e0de6474e758",
+    "bytes": 39811304,
+    "lines": 30380,
     "gzip_bytes": null,
-    "cutId": "b1fcb0d6c66bd640385e6c6607a4e74f9bf89abc533c243f03bcfa67e7a61a93",
+    "cutId": "413ccb03c907fef8e7d6f1f77ae22ac808da4ec332acabdfc2711884a1951a03",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1986,6 +1986,14 @@
       "summary": "Let no commit settle what another one could not archive",
       "body": "Review of the note about owed run records. Two commits at once in one workspace shared a note, so the one that succeeded removed it although the other had failed on a newer file. Each commit now makes its own note, and removes only those that were there before it listed the files.\n\nThe overlap is replayed step by step in a quick test, which fails on the version before. 24 deliberate faults are each noticed. The quick tests and 212 replays pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "40bd3f9cf30cf977eecc8263f980eb14f4de2c6739a4bc0a3a66bac8b92e947a"
+    },
+    {
+      "change_id": "krwzvqqvsxxqowztzzqmrwypwvrtnyzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show a replaced folder beside the one that took its place",
+      "body": "The archive's status collected the owed run records by path, so of a replaced folder and its successor it showed one. It lists both now, and says which can still be caught up.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "929627ec7dd03a7debf6aeeaa08527ad591c1252306a7a0cf1c4e0de6474e758"
     }
   ],
   "logs": {
@@ -3048,6 +3056,15 @@
       "lines": 30349,
       "gzip_bytes": null,
       "cutId": "b1fcb0d6c66bd640385e6c6607a4e74f9bf89abc533c243f03bcfa67e7a61a93",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "929627ec7dd03a7debf6aeeaa08527ad591c1252306a7a0cf1c4e0de6474e758": {
+      "url": null,
+      "bytes": 39811304,
+      "lines": 30380,
+      "gzip_bytes": null,
+      "cutId": "413ccb03c907fef8e7d6f1f77ae22ac808da4ec332acabdfc2711884a1951a03",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

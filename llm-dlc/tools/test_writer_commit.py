@@ -198,6 +198,11 @@ class Archiving(Committed):
     def waiting(self):
         return [Path(folder).parents[1].name for folder, *_ in artifacts.run_records_owed()]
 
+    def shown(self):
+        """What the status says of each folder that is owed: whether it can still be caught up."""
+        with contextlib.closing(artifacts.Archive()) as archive:
+            return [there for _, there in archive.status()["run_records_owed"]]
+
     def plain(self):
         with contextlib.redirect_stderr(io.StringIO()) as self.said:
             writer_commit.after_plain_commit(self.services, self.authority, Path("me.jsonl"), {"commit_id": "disk", "description": "Mine"},
@@ -329,8 +334,10 @@ class Archiving(Committed):
             with self.subTest(name):
                 put()
                 self.assertEqual((self.plain(), self.archived(), self.waiting()), (0, set(), ["own"]))
-                with contextlib.closing(artifacts.Archive()) as archive:
-                    self.assertEqual(list(archive.status()["run_records_owed"].values()), [False])
+                self.assertEqual(self.shown(), [False])
+        self.work_in("own")
+        self.cut_off()
+        self.assertEqual(sorted(self.shown()), [False, True])  # the new folder can be caught up, the first one can't
 
     def test_the_hook_of_a_plain_commit_tells_the_agent_what_is_not_archived(self):
         services = mock.Mock(**{"repo.jj_commits.return_value": [{"immutable": False, "description": "Mine"}], "repo.session_trailers.return_value": []})
