@@ -12,34 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T19:26:34.636Z",
-  "duration_seconds": 254138,
+  "ended": "2026-12-26T19:28:41.393Z",
+  "duration_seconds": 254265,
   "stats": {
     "turns": 48,
-    "api_calls": 3218,
-    "tool_calls": 5568,
+    "api_calls": 3231,
+    "tool_calls": 5593,
     "tool_errors": 82,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 4916389,
-      "output_tokens": 1003705,
-      "cache_read_input_tokens": 848239492,
+      "input_tokens": 4924153,
+      "output_tokens": 1005861,
+      "cache_read_input_tokens": 850311070,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2782,
-    "Bash": 2380,
-    "apply_patch": 196,
-    "followup_task": 86,
+    "exec": 2793,
+    "Bash": 2390,
+    "apply_patch": 198,
+    "followup_task": 87,
     "send_message": 71,
     "spawn_agent": 32,
     "list_agents": 6,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
-    "wait_agent": 1
+    "wait_agent": 2
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
@@ -312,24 +312,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T19:26:34.636Z",
+      "ended": "2026-12-26T19:28:41.393Z",
       "turns": 1,
-      "api_calls": 136,
+      "api_calls": 149,
       "usage": {
-        "input_tokens": 161341,
-        "output_tokens": 31860,
-        "cache_read_input_tokens": 12952238,
+        "input_tokens": 169105,
+        "output_tokens": 34016,
+        "cache_read_input_tokens": 15023816,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 155736
+      "peak_context_tokens": 162903
     }
   ],
   "log": {
-    "sha256": "9bde480710806e19fa1dc5ba2801ac62bead0870d67e10e4beff203710e9cfee",
-    "bytes": 32409987,
-    "lines": 25649,
+    "sha256": "525d1f85a81a4b458bebbe45b0985fad2e02646b30be7faf70a69d7e776c25e0",
+    "bytes": 32480937,
+    "lines": 25756,
     "gzip_bytes": null,
-    "cutId": "21e7f339e739eaf1e9bc0b4f2d79c4527deedc2d1284b054dade080200ebe088",
+    "cutId": "88be65cf9207386444967b4b9082e6703befb2ba09018ebe1050cec7fbbb681e",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1022,6 +1022,14 @@
       "summary": "Recover the pairs publication witness after an interrupted write",
       "body": "The store writer has exclusive ownership of the publication witness. Give it one private staging name and check any unfinished record before discarding it. A new witness is installed atomically as before. Concurrent permit writers still use independent temporary names and older unidentifiable files remain untouched.\n\nThree sudden stops at rename previously left three files after the next successful publication. The same experiment now leaves none after recovery. The new guard checks retirement and publication, including unexpected files and links. The quick checks passed 232 targets and 214 replays.",
       "log_sha256": "9bde480710806e19fa1dc5ba2801ac62bead0870d67e10e4beff203710e9cfee"
+    },
+    {
+      "change_id": "nlqmzrrtllvqyuvnvyumptpyuqytnnmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the witness repair and the one-second report trial",
+      "body": "The final cold read resumed three times during a report every second and returned its first complete answer after 22.805 seconds. No fragments were available during recovery and the final journal pin matched. Link the interrupted witness record to its repair and keep the synthetic measurements with the original comparison.\n\nThe quick series passed 232 targets and 214 replays. The timing filter omitted the prior restart guard. No slow tests ran.",
+      "log_sha256": "525d1f85a81a4b458bebbe45b0985fad2e02646b30be7faf70a69d7e776c25e0"
     }
   ],
   "logs": {
@@ -1670,6 +1678,15 @@
       "lines": 25649,
       "gzip_bytes": null,
       "cutId": "21e7f339e739eaf1e9bc0b4f2d79c4527deedc2d1284b054dade080200ebe088",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "525d1f85a81a4b458bebbe45b0985fad2e02646b30be7faf70a69d7e776c25e0": {
+      "url": null,
+      "bytes": 32480937,
+      "lines": 25756,
+      "gzip_bytes": null,
+      "cutId": "88be65cf9207386444967b4b9082e6703befb2ba09018ebe1050cec7fbbb681e",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

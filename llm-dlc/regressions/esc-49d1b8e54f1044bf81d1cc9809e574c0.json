@@ -6,6 +6,7 @@
   "component": "Factory pairs publication",
   "paths": ["factory/operational/pairs_policy.py", "factory/operational/pairs.py"],
   "head": "62b8d796de6c075d8f160bbfc8ce242b73cd7a24",
+  "fix": "e1c4b24e78b9cb6163c5a1a0dd3ddb72aa5504b5",
   "originalRun": "unknown",
   "detectingRun": "mat-q41",
   "symptom": "One of fourteen abrupt stops during synthetic recovery left a temporary file beside the publication witness.",
@@ -31,5 +32,11 @@
       }
     }
   ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-provider-mat-7-results.md#interrupted-witness",
+    "failure": "The next successful publication left the interrupted file beside the witness.",
+    "fixed": "The next publication reclaims its pending file and leaves other files alone."
+  },
   "next": "Retain the single-writer requirement for the reserved staging name. Never sweep older anonymous leftovers."
 }

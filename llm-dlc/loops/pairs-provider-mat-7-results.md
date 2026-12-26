@@ -31,6 +31,13 @@ report arrived after the selected position. All 116 and 159 earlier requests res
 returned 503. The trials measure lost progress under different timing and load. They do
 not establish a general speedup.
 
+With the witness repair included on `e1c4b24e78b9cb6163c5a1a0dd3ddb72aa5504b5`, a final
+0.55-second start on 102,568 events kept 29,178, 59,831 and 87,511 events. No partial
+position had board fragments or a published version. The first 238 replies returned 503.
+After 22.805 seconds version 1 matched the command and the journal at event 102,590,
+including 22 reports. A 23rd had arrived after the selected position. Peak memory including
+the harness was 381 MiB. The writer left one witness and no staging file.
+
 ## Interrupted witness
 
 The [regression](../regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json) covers an abrupt
@@ -40,7 +47,7 @@ the file survived that publication. In a separate disposable process experiment,
 three SIGKILLs immediately before rename left one, two and three files respectively.
 All three remained after publishing version 2.
 
-With the repair the same stops each left just one file. The next successful publication
+On `e1c4b24e78b9cb6163c5a1a0dd3ddb72aa5504b5` the same stops each left just one file. The next successful publication
 left none. The old witness bytes survived each stop. Only the exclusive store writer
 uses the reserved name. The guard also covers partial retirement, unrelated files,
 symlinks, hard links and unexpected contents. Generic temporary files from earlier versions
