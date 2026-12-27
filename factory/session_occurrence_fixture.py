@@ -149,17 +149,19 @@ class Scene:
 
     def finish(self):
         write(self.main, self.main.read_bytes() + prompt("tail"))
-        write(self.owner.providers.claude / (QUIET + ".jsonl"), prompt("silent"))
+        write(self.owner.providers.claude / (QUIET + ".jsonl"), prompt("silent") + b'{"ty')
         write(self.owner.providers.claude / (BESIDE + ".jsonl"), prompt("held"))
         write(self.owner.providers.claude / ALPHA / "tool-results/one.txt", b"private output")
         for n in (8, 9):
             sid = str(uuid.UUID(int=n))
             meta = dict(type="session_meta", payload=dict(id=sid, cwd=str(self.owner.workspace), source="subagent"))
             write(self.owner.providers.codex / "2026/12/01" / f"rollout-demo-{sid}.jsonl", encode(meta) + b"\n")
+        assert self.select().coverage()["providers"]["unseen"] == 4
         c = self.observe()
         self.tail, self.quiet, self.denied = c[ALPHA, "main"], c[QUIET, "main"], c[BESIDE, "main"]
         self.decisions[self.denied] = dict(authority=capture.opaque(), disposition="held")
         self.decisions[self.quiet] = dict(authority=capture.opaque(), disposition="private")
+        self.decisions[self.second] = dict(authority=capture.opaque(), disposition="pending")
         self.prefix = self.owner.journal.read()
 
     def fact(self, kind, **fields):
@@ -263,13 +265,19 @@ class Scene:
         assert {k: set(v) for k, v in selections.items()} == dict(
             eligible={self.beta}, private={self.first_child, self.second_child, self.quiet},
             pending={self.first, self.second, self.tail}, denied={self.denied})
-        assert len(json.loads(reader.approved_history())["objects"]) == 1
+        assert reader.occurrence(self.quiet)["pendingBytes"] == reader.coverage()["pendingBytes"] == 4
+        assert reader.occurrence(self.second)["releaseDecision"] == "pending"
+        assert reader.occurrence(self.tail)["releaseDecision"] is None
+        portable = json.loads(reader.approved_history())
+        assert portable["supplement"] == reader.pin.supplement
+        assert portable["retained"] == {self.prior: 0, self.revision: 2}
+        assert len(portable["history"]["objects"]) == 1
         return reader.revision(self.revision), reader.coverage(), ordinary, reader.mapping()
 
     def gaps(self, cached):
         # Only change the invented copy. Restore it before each next control.
         db = self.owner.db
-        for mode in ("missing", "substitute", "membership", "parent"):
+        for mode in ("missing", "substitute", "membership", "parent", "outcome"):
             db.execute("SAVEPOINT example")
             try:
                 if mode == "missing":
@@ -277,6 +285,8 @@ class Scene:
                 elif mode == "substitute":
                     db.execute("UPDATE sealed SET seal=(SELECT seal FROM sealed WHERE cut=?) WHERE cut=?",
                                (self.beta, self.first))
+                elif mode == "outcome":
+                    db.execute("UPDATE attempts SET outcome=NULL WHERE id=?", (self.attempt,))
                 else:
                     detail = self.book.details(self.revision)
                     if mode == "membership":
@@ -305,12 +315,34 @@ class Scene:
         assert current.occurrence(corrected)["revises"] == self.beta
         assert current.occurrence(corrected)["visibility"] == "pending"
         assert current.occurrence(corrected)["archive"] == "unauthorized"
-        assert not current.mapping()[corrected] and current.revision(self.revision) == before
-        assert current.occurrence(self.beta)["archive"] == "verified"
+        assert not current.mapping()[corrected]
+        retained = current.revision(self.revision)
+        assert all(retained[k] == before[k] for k in ("members", "accepted", "attempts", "identity"))
+        original = current.occurrence(self.beta)
+        assert original["archive"] == "verified" and original["releaseDecision"] == "eligible"
+        assert original["visibility"] == "held" and original["releaseReason"] == "policy changed"
+        assert not json.loads(current.approved_history())["history"]["objects"]
         assert current.occurrence(self.denied)["visibility"] == "held"
-        return current.coverage()["history"]["occurrences"]
+        return current
 
     def merged_side(self):
+        # The older policy was superseded before a writer request could be made.
+        old = self.observe()[BETA, "main"]
+
+        def stop(where):
+            if where == "after-binding":
+                raise InterruptedError
+
+        with patch.object(self.owner, "fault", stop):
+            try:
+                self.book.prepare(self.shop.snapshot({"early": b"early\n"}), BETA)
+            except InterruptedError:
+                pass
+            else:
+                raise AssertionError("interruption missed")
+        attempt, revision = self.owner.db.execute("SELECT id,revision FROM attempts").fetchone()
+        self.expected.prepare(self.book, dict(candidate=revision, attempt=attempt), [(old, None)])
+        self.state = replace(self.state, policy=replace(self.state.policy, edition=capture.opaque()))
         # An ordinary side request is still open when a merge admits its revision.
         beta = self.observe()[BETA, "main"]
 
@@ -330,6 +362,8 @@ class Scene:
         assert self.book.admit(side["attempt"])[0]["state"] == "stale"
         self.book.recover()
         reader = self.select()
+        obsolete = reader.revision(revision)
+        assert obsolete["attempts"] == {attempt: "superseded"} and obsolete["accepted"] is None
         done = reader.revision(side["candidate"])
         link = done["accepted"]
         assert link["writerAttempt"] == side["attempt"] and link["attempt"] != side["attempt"]
@@ -392,7 +426,8 @@ def exercise():
                 archive.Reader(layout, origin, origin.reader, case.authority).restore(case.archive_request, restored)
                 assert restored.getvalue() == case.owner.verify(case.beta, materialize=True)
             case.book = case.shop.book
-            cached = case.read()
+            counts = expected[1]
+            cached = case.correction(case.read())
             old = case.prefix.view.permissions[case.beta, "public"]
             withdrawal = case.fact("CutWithdrawn", cut=case.beta, access="public", previous=old,
                                    permission=2, authority=capture.opaque())
@@ -402,8 +437,7 @@ def exercise():
             latest = case.select()
             assert latest.occurrence(case.beta)["visibility"] == "withdrawn"
             assert latest.occurrence(case.denied)["visibility"] == "held"
-            counts = latest.coverage()
-            counts["afterCorrection"] = case.correction(latest)
+            counts["afterCorrection"] = latest.coverage()["history"]["occurrences"]
             counts["mergeAttempts"] = merged
             return counts
 

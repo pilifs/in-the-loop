@@ -1,0 +1,44 @@
+{
+  "id": "esc-c93a07691bcb42a491eb86bbe52a9d31",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "submitted": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "firstFailure": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "A portable history reported a complete primary answer without identifying the retained obligations.",
+  "expected": "Bind the exported v1 projection to its separate supplement and count the retained edges for each accepted revision.",
+  "invariant": "Bind the exported v1 projection to its separate supplement and count the retained edges for each accepted revision.",
+  "cause": "The export returned an unqualified primary-only copy.",
+  "miss": "weak assertion",
+  "whyMissed": "Only the number of approved objects was asserted.",
+  "lesson": "Inspect the portable object independently from the full revision lookup.",
+  "next": "Inspect the portable object independently from the full revision lookup.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Occurrences.test_historical_read_checks_the_exact_receipt_and_final_current_pin",
+      "claim": "Bind the exported v1 projection to its separate supplement and count the retained edges for each accepted revision.",
+      "control": "The primary remains readable. The wrapper identifies two retained edges and the digest of the required supplement.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A portable history reported a complete primary answer without identifying the retained obligations.",
+    "fixed": "The primary remains readable. The wrapper identifies two retained edges and the digest of the required supplement.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  }
+}

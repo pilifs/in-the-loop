@@ -1,0 +1,44 @@
+{
+  "id": "esc-4b9478d7136b42adabdac41f0e48b6de",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "submitted": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "firstFailure": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "Changing the policy edition with an eligible earlier cut blocked the complete selection.",
+  "expected": "Keep the exact old approval as evidence while withholding its bytes and checking other cuts independently.",
+  "invariant": "Keep the exact old approval as evidence while withholding its bytes and checking other cuts independently.",
+  "cause": "One failure to reauthorize a prior scanner stopped verification of all history.",
+  "miss": "missing scenario",
+  "whyMissed": "The example withdrew its sole public read before changing the edition.",
+  "lesson": "Cross scanner moves with a still eligible old occurrence.",
+  "next": "Cross scanner moves with a still eligible old occurrence.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Local.test_a_new_policy_edition_holds_only_what_it_changes",
+      "claim": "Keep the exact old approval as evidence while withholding its bytes and checking other cuts independently.",
+      "control": "An independently approved current occurrence remains visible. The older one keeps its decision and exact earlier link.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Changing the policy edition with an eligible earlier cut blocked the complete selection.",
+    "fixed": "An independently approved current occurrence remains visible. The older one keeps its decision and exact earlier link.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  }
+}

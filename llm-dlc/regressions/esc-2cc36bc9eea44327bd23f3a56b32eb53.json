@@ -1,0 +1,44 @@
+{
+  "id": "esc-2cc36bc9eea44327bd23f3a56b32eb53",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "submitted": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "firstFailure": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "An undecided unbound occurrence and an explicit pending disposition were indistinguishable.",
+  "expected": "Preserve the difference between an independent decision and the absence of a decision.",
+  "invariant": "Preserve the difference between an independent decision and the absence of a decision.",
+  "cause": "The visibility projection replaced a missing decision with a pending label.",
+  "miss": "weak assertion",
+  "whyMissed": "The check asserted only the release grouping.",
+  "lesson": "Compare two equally pending cuts with and without independent review.",
+  "next": "Compare two equally pending cuts with and without independent review.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Occurrences.test_nobody_asked_is_not_the_same_as_decided_pending",
+      "claim": "Preserve the difference between an independent decision and the absence of a decision.",
+      "control": "The two occurrences share visibility and differ in their independent dispositions.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "An undecided unbound occurrence and an explicit pending disposition were indistinguishable.",
+    "fixed": "The two occurrences share visibility and differ in their independent dispositions.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  }
+}

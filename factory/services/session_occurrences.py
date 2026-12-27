@@ -47,11 +47,15 @@ class Population:
 
     def observe(self, frozen, client, body, descriptor):
         seal = frozen.seal
-        require(len(body) == seal.boundary and frozen.role in ("main", "child"), "incomplete input")
+        require(0 < seal.boundary <= len(body) and frozen.role in ("main", "child"), "incomplete input")
         self.original(frozen.name, frozen.session, frozen.role, body)
-        item = dict(self.originals[frozen.name], name=frozen.name, client=client, seal=key(vars(seal)),
-                    descriptor=descriptor)
-        require(self.sources.setdefault(seal.cut, item) == item)
+        # An incomplete append can change the original without advancing the seal.
+        # Keep the producing version and pin the complete part independently.
+        item = dict(name=frozen.name, session=frozen.session, role=frozen.role, client=client,
+                    seal=key(vars(seal)), descriptor=descriptor, boundary=seal.boundary,
+                    prefix=digest(body[:seal.boundary]))
+        source = self.sources.setdefault(seal.cut, dict(self.originals[frozen.name], **item))
+        require(all(source[k] == v for k, v in item.items()), "changed complete input")
         self.selected[frozen.name] = seal.cut
 
     def prepare(self, book, request, members):
@@ -63,7 +67,10 @@ class Population:
         require(all(cut in self.sources and (not parent or parent in self.sources) for cut, parent in expected))
         row = dict(identity=key(detail), members=expected)
         require(self.revisions.setdefault(revision, row) == row)
-        claim = dict(revision=revision, request=key(request))
+        # A superseded local preparation never reached the writer. Record the
+        # two identifiers alone and require proof of that absence at freeze.
+        unregistered = request.keys() == {"candidate", "attempt"}
+        claim = dict(revision=revision, request=None if unregistered else key(request))
         require(self.attempts.setdefault(attempt, claim) == claim)
 
 
@@ -108,15 +115,17 @@ def _sources(owner, expected, view):
     inputs = {r["name"]: r for r in db.execute("SELECT * FROM inputs")}
     require(inputs.keys() == expected.originals.keys(), "missing provider evidence")
     require(not db.execute("SELECT 1 FROM owed LIMIT 1").fetchone(), "missing original")
-    originals = {key([r["name"], r["digest"]]) for r in db.execute("SELECT name,digest FROM originals")}
-    require(originals == expected.custody.keys(), "missing original evidence")
-    for item in expected.custody.values():
-        require(owner._covered(item["name"], item["digest"]), "missing original")
+    originals = {tuple(r) for r in db.execute("SELECT name,digest,size FROM originals")}
+    require(len(originals) == len(expected.custody), "missing original evidence")
+    for name, sha, size in originals:
+        item = expected.custody[key([name, sha])]
+        require((item["name"], item["digest"], item["size"]) == (name, sha, size)
+                and owner._covered(name, sha), "missing original")
     for name, original in expected.originals.items():
         require(all(inputs[name][k] == v for k, v in original.items()), "changed provider input")
-        require(owner._covered(name, original["digest"]), "missing original")
-        if original["role"] in ("helper", "tool-output"):
-            require(inputs[name]["cut"] is None)
+        require((name, original["digest"], original["size"]) in originals, "missing original")
+        if original["role"] in ("helper", "tool-output") or name not in expected.selected:
+            require(inputs[name]["cut"] is None and name not in expected.selected)
         else:
             require(inputs[name]["cut"] == expected.selected[name] and
                     expected.sources[inputs[name]["cut"]]["name"] == name, "incomplete observation")
@@ -132,7 +141,7 @@ def _sources(owner, expected, view):
         require(row["name"] == name and row["session"] == observation["session"]
                 and row["descriptor"] == observation["descriptor"]
                 and inputs[name]["role"] == observation["role"] and key(vars(seal)) == observation["seal"])
-        require(owner._covered(name, observation["digest"]), "missing original")
+        require((name, observation["digest"], observation["size"]) in originals, "missing original")
         occurrence = view.cut(cut)
         require(all(occurrence.get(k) == v for k, v in vars(seal).items()), "wrong sealed occurrence")
         owner.verify(cut)
@@ -153,16 +162,19 @@ def _writer(book, expected, view):
         rev = row["revision"]
         detail = book.details(rev)
         require(rev == claim["revision"] and key(detail) == expected.revisions[rev]["identity"])
+        book.check(detail, row, view, historical=True)
+        members = _membership(detail)
+        memberships[rev] = dict(identity=key(detail), members=members)
+        if claim["request"] is None:
+            require(row["outcome"] == "superseded" and row["recorded"] is None
+                    and not book._in_git(row) and attempt not in view.git, "unverified supersession")
+            outcomes[attempt] = dict(revision=rev, request=None, preparation=row["event"], status="superseded")
+            continue
         request = git.saved_attempt(attempt)
         require(row["recorded"] == claim["request"] == key(request)
                 and request["candidate"] == rev and request["attempt"] == attempt
                 and request["producer"] == detail["maker"] and request["policy"] == detail["policy"]
                 and request["parents"] == detail["parents"], "changed writer evidence")
-        book.check(detail, row, view, historical=True)
-        members = _membership(detail)
-        require(sorted([m["cut"], m["parent"]] for m in members) == expected.revisions[rev]["members"],
-                "incomplete membership")
-        memberships[rev] = dict(identity=key(detail), members=members)
         intent = json.loads(row["intent"])
         require(intent["submission"] == request["submission"] and intent["expected"] == request["before"])
         outcomes[attempt] = dict(revision=rev, request=row["recorded"], preparation=row["event"],
@@ -174,6 +186,7 @@ def _writer(book, expected, view):
             outcomes[attempt]["status"] = observed["outcome"]
             if observed["outcome"] == "refused":
                 require(git.record.answer_to(attempt), "missing refusal")
+        require(row["outcome"] == (observed and observed["outcome"]), "different local outcome")
         receipt = git.receipt(request["submission"])
         if not receipt or receipt["attempt"] != attempt or receipt["state"] not in ("accepted", "satisfied"):
             continue
@@ -231,7 +244,7 @@ def _basis(book, expected, prefix):
     revisions, attempts = _writer(book, expected, prefix.view)
     return dict(form=FORM, repo=owner.repo, line=book.git.ref(LINE), journal=book.git.ref(JOURNAL),
                 head=prefix.head, seq=prefix.seq, prefix=prefix.digest(), sources=sources,
-                revisions=revisions, attempts=attempts)
+                revisions=revisions, attempts=attempts, providers=dict(owner.coverage()), blocked={})
 
 
 def _policy(owner):
@@ -268,7 +281,16 @@ def freeze(book, expected, decisions):
         _join(document, prefix.view, expected)
         for cut, decision in decisions.items():
             if decision["disposition"] == "eligible" and prefix.view.status(cut, "public", "read") == "verified":
-                book.owner.authorize(cut, session_commits.Scanner(book.owner._state().policy))
+                try:
+                    book.owner.authorize(cut, session_commits.Scanner(book.owner._state().policy))
+                except events.Gap as error:
+                    # Narrow only this read. Never treat missing evidence as a policy change.
+                    reasons = {"policy changed since capture": "policy changed",
+                               "withdrawn capture": "withdrawn", "withdrawn rendition": "withdrawn",
+                               "published correction requires independent qualification": "correction pending"}
+                    if str(error) not in reasons:
+                        raise
+                    document["blocked"][cut] = reasons[str(error)]
         body = encode(document)
         pin = Pin(book.owner.repo, document["line"], prefix.head, prefix.seq, prefix.digest(), document["journal"], policy,
                   key(vars(expected)), key(decisions), digest(body), _custody(book, document["sources"]))
@@ -288,7 +310,9 @@ def _join(doc, view, population):
         require(row["preparation"] == event and row["request"] == population.attempts[attempt]["request"] and
                 row["revision"] == population.attempts[attempt]["revision"] == view.events[event]["data"]["revision"])
         attempts[row["revision"]].append(event)
-        if attempt in view.git:
+        if row["request"] is None:
+            require(attempt not in view.git and row["status"] == "superseded")
+        elif attempt in view.git:
             require(row["status"] == view.events[view.git[attempt]]["data"]["outcome"])
         else:
             require(row["status"] in ("open", "private"))
@@ -364,8 +388,13 @@ def _materials(doc, view, expected, decisions, primary, memberships):
         seal = dict(previous=None, revises=None)
         seal.update(fact)
         require(doc["sources"][cut] == key(source) and source["seal"] == key(seal)
-                and source["size"] == fact["boundary"], "changed source")
-        visibility, grant, page = _review(view, cut, source, decisions.get(cut))
+                and source["size"] >= source["boundary"] == fact["boundary"], "changed source")
+        decision = decisions.get(cut)
+        visibility, grant, page = _review(view, cut, source, decision)
+        reason = doc.get("blocked", {}).get(cut)
+        if reason:
+            require(visibility == "public")
+            visibility = "held"
         if visibility == "public":
             grants[cut], pages[cut] = grant, page
         if source["role"] == "child":
@@ -387,7 +416,12 @@ def _materials(doc, view, expected, decisions, primary, memberships):
         archive = view.status(cut, "ordinary")
         permission = view.permissions.get((cut, "ordinary"))
         receipt = view.verification(view.events[permission]["data"]["target"]) if archive == "verified" else None
+        pending = (expected.originals[source["name"]]["size"] - fact["boundary"]
+                   if expected.selected[source["name"]] == cut else 0)
+        require(pending >= 0, "truncated input")
         statuses[cut] = dict(kind=kind, custody="verified", archive=archive, visibility=visibility,
+                             releaseDecision=decision and decision["disposition"], releaseReason=reason,
+                             pendingBytes=pending,
                              archivePermission=permission, archiveReceipt=receipt,
                              revisionLinks=sorted({rev for rev, _ in memberships[cut]}),
                              previous=fact.get("previous"), revises=fact.get("revises"))
@@ -432,6 +466,9 @@ class Reader:
             self._originals = Counter(entry["role"] for entry in expected.originals.values())
             self._custody = Counter(entry["role"] for entry in expected.custody.values())
             self._excluded = len(expected.excluded)
+            incomplete = sum(v["size"] for name, v in expected.originals.items()
+                             if name not in expected.selected and v["role"] in ("main", "child"))
+            self._pending = incomplete + sum(s["pendingBytes"] for s in statuses.values())
         self.check()
 
     def check(self):
@@ -440,7 +477,7 @@ class Reader:
     def coverage(self):
         self.check()
         result = dict(history=self._history.coverage(), inputs=dict(self._originals), originals=dict(self._custody),
-                      excluded=self._excluded,
+                      excluded=self._excluded, pendingBytes=self._pending, providers=dict(self._doc.get("providers", {})),
                       custody=dict(Counter(v["archive"] for v in self._statuses.values())),
                       release=dict(Counter(v["visibility"] for v in self._statuses.values())),
                       attempts=dict(Counter(a["status"] for a in self._doc["attempts"].values())))
@@ -490,9 +527,12 @@ class Reader:
         return dict(providers=providers, commits=commits)
 
     def approved_history(self):
-        """An actual Q104 portable read of the separately approved objects, under this selection."""
+        """Mark the extent of the Q104 projection even when it travels separately."""
         self.check()
-        copy = self._history.export()
+        retained = {r: sum(m["role"] == "retained" for m in row["members"])
+                    for r, row in self._doc["revisions"].items() if "accepted" in row}
+        copy = encode(dict(form=FORM, supplement=self.pin.supplement, retained=retained,
+                           history=json.loads(self._history.export())))
         self.check()
         return copy
 

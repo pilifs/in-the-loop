@@ -16,7 +16,9 @@ parents in different preparations. Keep the parent on the membership edge.
    role, client, original byte count and digest, native descriptor and exact seal.
    Retain earlier original versions, current input positions, raw-only helpers, separate
    outputs and explicit exclusions. Take the file inventory before reconciliation.
-   Partial records are outside this complete-input example.
+   Keep the complete-record boundary separate from the original byte count. The
+   current occurrence reports any unsealed suffix in `pendingBytes`. An incomplete
+   append alone can leave the same occurrence current.
 2. Before writer settlement record the expected cut and parent pairs for each candidate
    from the intended activity and carry set. Bind them to the protected preparation
    identity and the exact request for each attempt. Reconstructing expectations from
@@ -27,6 +29,11 @@ parents in different preparations. Keep the parent on the membership edge.
    revision even when its own writer attempt is later refused. Preserve the receipt's
    chosen writer attempt, its source preparation, the journal attempt, its preparation
    and the accepted join separately. Open and private attempts confer no membership.
+   For an interrupted preparation superseded before registration, pass only
+   `candidate` and `attempt` to `Population.prepare` in place of the request.
+   The comparison requires a superseded row, no recorded or retired writer
+   request and no Git outcome. It checks other local outcomes against ITL, including
+   the absence of an outcome.
 4. Keep the form 1 `Pin` outside the copy. It binds the two Git positions, repository,
    journal head, sequence and ordered prefix digest, custody, scanner and disposition
    state, population, independent decisions and supplement. Keep the supplement and
@@ -42,15 +49,30 @@ parents in different preparations. Keep the parent on the membership edge.
 all members. Its `trace` is the existing v1 answer for primary pins. `mapping` gives
 all accepted edges by cut, including repeated links to the same revision through
 different parents. `occurrence` distinguishes private custody verification from an
-ordinary archive permission and receipt, and from public visibility. A successor has
-its own cut. The earlier revision keeps its exact links.
+ordinary archive permission and receipt, and from public visibility. `releaseDecision`
+keeps the independent decision, including explicit pending. A null records its absence.
+When the current scanner refuses an old approval, `visibility` is held and
+`releaseReason` reports why. A successor has its own cut. The earlier revision keeps
+its exact links.
+
+`coverage` includes a separate provider census as of the freeze. Compare its unseen,
+missing, truncated, changed, incomplete and owed counts with the verified custody
+inventory. Zero counts are omitted. A later scan requires a fresh selection. Missing
+required originals still block verification.
+
+This example pays the full cost of checking the journal, sealed segments and original
+chains on every authority check. A coverage call includes three checks with the history
+reader. Cost grows with the sum of all saved prefix lengths, potentially quadratically
+in the number of equal-size appends. In a review example with 25 cuts of a 470 KiB log,
+one coverage lookup verified about 17 MiB of rendered data. This is a correctness
+comparison for small histories.
 
 ## Compare consumers
 
 | Consumer | Exercise and limit |
 |---|---|
 | [Inventory](session-parity.md) | `inventory` projects providers and unique commit links for the real inventory comparison. The fixture rereads each pinned occurrence. Use `mapping` as the independent expectation for switchover, retaining the parent on each edge. This is a comparison only. |
-| [History](session-readers.md) | The existing reader validates all ITL cuts and primary pins and checks the exact approved public receipt. `approved_history` reads the approved objects through that reader. Only the protected supplement supplies retained links. |
+| [History](session-readers.md) | The existing reader validates all ITL cuts and primary pins and checks the exact approved public receipt. `approved_history` wraps its portable copy in a form 1 envelope with the supplement digest and retained counts per accepted revision. Keep the envelope. The inner `history` object alone cannot answer complete membership questions. |
 | [Archive](session-archive.md) | One separately permitted primary uses the actual request, source, lease, transfer, verification, journal receipt and restore against disposable storage. Repeating a verified request sends nothing. The fixture supplies the decision and destination. |
 | [Release](session-release.md) | `release_inputs` separates eligible, private, pending and denied occurrences. `release_census` needs separately supplied aliases, approvals and range evidence. `freeze_release` checks the caller's independent digest and calls the existing selector. A read-only adapter enumerates fixture Git history and trailers. There are no jobs or manifests. A simulated public read receipt allows one selected primary in the earlier range. The mixed range blocks. No delivery, route change or promotion runs. |
 
@@ -101,10 +123,30 @@ removes or replaces an old cut, its membership and its parent in separate dispos
 transactions. Reopening the SQLite connection and rebuilding the readers must preserve
 the exact revision, grants, mapping and restored bytes. Withdrawal invalidates cached
 answers and preserves the separate denial. A new scanner edition yields five successor
-cuts and moves no binding. A separate merge checks two accepted attempts and one
-refused side request.
+cuts and moves no binding. A separate merge checks two accepted attempts, a refused
+side request and a superseded preparation.
 
-The [quick tests](test_session_occurrences.py) use hand-counted in-memory evidence.
+The [quick tests](test_session_occurrences.py) use hand-counted evidence, an in-memory
+journal and writer, and the real capture and recovery code in disposable storage.
+The local test doubles omit disk synchronization, Git operations and post-commit work.
 The example checks a local restart under the same disposable owner. Process takeover,
 a restored host, the large journal format, live source completeness, a whole switchover
 and a positive release of retained or unbound occurrences remain outside this check.
+
+## Review checks
+
+Independent review of the first handoff, `4fc84a5214b9`, found these failures before
+landing. The disposable comparison exercises each case with invented inputs.
+For each row, the linked quick test also ran with the original reader module from
+that handoff in a separate interpreter. Each caught its original failure. The same
+checks pass with the revised module.
+
+| First observation | Control in the revised comparison |
+|---|---|
+| A policy change after interruption left a preparation without a request. It blocked every later selection. | Keep the superseded preparation alongside a later accepted merge. |
+| A scanner change while one primary was public blocked the selection. | Keep the earlier approval and withhold its objects. Preserve the neighboring denial, ordinary receipt and original membership. Then withdraw the old public grant. |
+| A partial last line made the complete observation unreadable. | Verify the complete part and keep four pending bytes in the original. |
+| A newly arrived file was absent from the coverage report. | Count four unseen inputs before reconciliation and seven covered afterwards. |
+| A portable copy silently omitted the retained links. | Check the supplement digest, zero and two retained edges respectively, and the sole approved object. |
+| A replaced local outcome survived a new freeze. | Clearing an accepted outcome stops fresh and cached reads. |
+| Undecided and explicitly pending occurrences looked identical. | Inspect both decisions even though both release groups say pending. |

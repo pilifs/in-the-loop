@@ -1,0 +1,44 @@
+{
+  "id": "esc-7e7846029d7c469190987ff7fab6feb9",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "submitted": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "firstFailure": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "A silent end with an incomplete final line could not be recorded after its last complete cut.",
+  "expected": "Preserve the full original and report the unsealed suffix separately from the complete cut.",
+  "invariant": "Preserve the full original and report the unsealed suffix separately from the complete cut.",
+  "cause": "The population required the original size to equal the sealed boundary.",
+  "miss": "missing scenario",
+  "whyMissed": "Every input ended at a complete record.",
+  "lesson": "Exercise a partial append both with and without a new complete line.",
+  "next": "Exercise a partial append both with and without a new complete line.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Local.test_a_killed_session_with_an_incomplete_last_record_is_accounted_for",
+      "claim": "Preserve the full original and report the unsealed suffix separately from the complete cut.",
+      "control": "The complete neighboring file has no pending bytes. Completing the last record clears the pending count.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A silent end with an incomplete final line could not be recorded after its last complete cut.",
+    "fixed": "The complete neighboring file has no pending bytes. Completing the last record clears the pending count.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "esc-3d18dd834a10469ebac308e44a0d3b46",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "submitted": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "firstFailure": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "A new unobserved session disappeared from the coverage answer.",
+  "expected": "Report current provider coverage alongside the sealed inventory.",
+  "invariant": "Report current provider coverage alongside the sealed inventory.",
+  "cause": "Only input rows in local custody contributed to coverage.",
+  "miss": "missing scenario",
+  "whyMissed": "All files had been reconciled just before the check.",
+  "lesson": "Create a new silent session between reconciliation and the coverage read.",
+  "next": "Create a new silent session between reconciliation and the coverage read.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Local.test_a_file_that_nobody_captured_is_reported",
+      "claim": "Report current provider coverage alongside the sealed inventory.",
+      "control": "A later census includes the previously unseen file and detects a different source changing.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A new unobserved session disappeared from the coverage answer.",
+    "fixed": "A later census includes the previously unseen file and detects a different source changing.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  }
+}
