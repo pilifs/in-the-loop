@@ -27,4 +27,12 @@ The worker judges the combined result. The reviewer verifies inclusion or the eq
 
 If the user says "quick tests only", start no slower test, not even a single one by its name. Run the quick tests of a file with `test run FILE`. Starting the file itself runs its slow ones too.
 
-Record `pairs status reviewed PHASE --base SHA --rev SHA --report FILE` as reviewer and `pairs status handoff PHASE --base SHA --rev SHA --report FILE` as worker. Use matching phases and full Git IDs. Give the watcher the exact candidate and submission through the authorized handoff. Run a stop check when the task finishes. After integration, verify `change show SHA`, run `pairs sync`, settle remaining advice and `pairs close`. Keep the same workspace for the next domain.
+**Worker.** At the end of the phase, run `pairs check handoff --id ID` on its own. Read the result and use `pairs decide` for each released ID before handing off, even when several appear together. Deferring to `stop` with a reason and a trigger counts as a decision. Leave that note until `stop`.
+
+If the check fails or stops early, or a note is unavailable, [inspect the roster and inbox](../../../factory/pairs.md#what-survives-a-retry). Record any remaining gap in the report. Never guess a decision or treat an empty result as approval. If you retry the check, reuse its `--id` to keep the original cutoff. Later arrivals wait for the next eligible break.
+
+If advice changes the candidate, rerun the applicable checks and update the report. Then run `pairs status handoff PHASE --base SHA --rev SHA --report FILE` for the revision you verified. [Watch the reviewer](#work-concurrently) for later advice.
+
+**Reviewer.** Record `pairs status reviewed PHASE --base SHA --rev SHA --report FILE`.
+
+Use matching phases and full Git IDs. Give the watcher the exact candidate and submission through the authorized handoff. Run a stop check when the task finishes. After integration, verify `change show SHA`, run `pairs sync`, settle remaining advice and `pairs close`. Keep the same workspace for the next domain.
