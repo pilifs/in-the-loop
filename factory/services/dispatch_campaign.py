@@ -487,14 +487,14 @@ class CampaignDispatch(Permissions):
             # This cannot authorize a new action. Preserve an earlier read
             # for its exact recipient even if the manager or permission ended.
             self._read_receipt(delivery, data["owner"])
-            if resuming and state == "read":
-                # A first read can be durable even if its reply was lost.
-                # Only advise continuing if the exact instruction still applies.
+            if resuming:
+                # Acknowledgment confirms delivery, not completion of the work.
+                # Recheck before advising either reader to continue.
                 try:
                     g, head = self._recheck(author, data["grant"], doc, data["owner"])
                     require(g["commission"]["campaign"] == data["campaign"], "wrong campaign")
                     current = self.work.ask({"show": delivery})
-                    if current["head"] != head or current["answers"][0]["command"]["state"] != "read":
+                    if current["head"] != head or current["answers"][0]["command"]["state"] != state:
                         raise itl.Refused("stateMoved", "read status changed")
                     self.check_time(g)
                     return doc, state, g, head
@@ -624,6 +624,9 @@ class CampaignDispatch(Permissions):
         if state == "read" and g is not None:
             return ("Earlier read unconfirmed. Check what is already done, then continue only unfinished work.\n"
                     + doc["text"])
+        if state == "completed" and g is not None:
+            return ("Already acknowledged. This is a reread. Check what is already done before continuing. "
+                    "Do not repeat completed work.\n" + doc["text"])
         if state in ("read", "completed"):
             return "Reread only. No new authority. Do not repeat work.\n" + doc["text"]
         require(state in ("attempting", "accepted", "unknown"), "no current offer")

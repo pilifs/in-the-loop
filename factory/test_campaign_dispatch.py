@@ -187,7 +187,7 @@ class Send(unittest.TestCase):
                 if state == "read":
                     self.assertIn("unconfirmed", self.c.read(self.actor, "delivery"))
                 if state == "completed":
-                    self.assertTrue(self.c.read(self.actor, "delivery").startswith("Reread only"))
+                    self.assertIn("Already acknowledged", self.c.read(self.actor, "delivery"))
             self.assertFalse(self.c.ack(self.actor, "delivery"))
             write.assert_not_called()
 
@@ -617,6 +617,26 @@ class Send(unittest.TestCase):
             check.side_effect = Problem("superseded")
             self.assertTrue(self.c.read(reader, "notice").startswith("Reread only"))
             row["command"]["state"] = "completed"
-            check.side_effect = None
+            self.assertTrue(self.c.read(reader, "notice").startswith("Reread only"))
+            write.assert_not_called()
+
+    # guards: esc-e27c2f0ba8144601aa218cb1370b78d5
+    def test_acknowledging_a_start_does_not_finish_the_assignment(self):
+        doc = decode(self.draft())
+        reader = fixture.agent("Ash-W")
+        row = dict(event=dict(data=dict(owner=membership.owner(reader), grant="grant", campaign="atlas"), actor=self.actor),
+                   command=dict(state="completed"))
+        cut = dict(head="cut", answers=[dict(paused=False, command=row["command"]), dict(value=None)])
+        with (patch.object(self.c, "_ticket", return_value=(row, doc)),
+              patch.object(self.c, "_read_receipt"), patch.object(self.d.work, "ask", return_value=cut),
+              patch.object(self.c, "_recheck", return_value=(self.grant, "cut")) as check,
+              patch.object(self.d.work, "apply") as write):
+            self.assertFalse(self.c.ack(reader, "notice"))
+            again = self.c.read(reader, "notice")
+            self.assertIn("acknowledged", again)
+            self.assertIn("before continuing", again)
+            self.assertIn("Do not repeat completed work", again)
+            self.assertTrue(again.endswith(doc["text"]))
+            check.side_effect = Problem("assignment settled")
             self.assertTrue(self.c.read(reader, "notice").startswith("Reread only"))
             write.assert_not_called()

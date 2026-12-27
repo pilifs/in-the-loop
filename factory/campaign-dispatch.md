@@ -92,8 +92,10 @@ A role label, window or arbitrary address cannot select the recipient.
    words from the operator's. An earlier reader can retrieve the same
    text and confirm it after permission ends. After a lost first reply,
    a current unconfirmed read asks the recipient to check what was done
-   and continue unfinished work. A confirmed or inactive instruction
-   is for reference only. A global stop blocks collection. A forgotten
+   and continue unfinished work. Acknowledgment confirms receipt.
+   After compaction, a confirmed reader can also resume unfinished
+   work while the assignment and permission still apply. An inactive
+   instruction is for reference only. A global stop blocks collection. A forgotten
    acknowledgment stays visible and does not block other work after a
    verified read.
 5. For a missing notice, reconcile the original state. The same

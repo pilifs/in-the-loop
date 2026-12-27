@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T10:12:48.952Z",
-  "duration_seconds": 218947,
+  "ended": "2026-12-27T10:20:20.775Z",
+  "duration_seconds": 219399,
   "stats": {
     "turns": 35,
-    "api_calls": 3745,
-    "tool_calls": 6698,
+    "api_calls": 3769,
+    "tool_calls": 6740,
     "tool_errors": 115,
     "compactions": 9,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6215050,
-      "output_tokens": 1523319,
-      "cache_read_input_tokens": 1074658698,
+      "input_tokens": 6232300,
+      "output_tokens": 1529923,
+      "cache_read_input_tokens": 1078779674,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3693,
-    "Bash": 2873,
-    "apply_patch": 121,
+    "exec": 3717,
+    "Bash": 2889,
+    "apply_patch": 123,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -218,24 +218,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:55:14.633Z",
-      "ended": "2026-12-27T10:12:48.952Z",
+      "ended": "2026-12-27T10:20:20.775Z",
       "turns": 0,
-      "api_calls": 131,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 164518,
-        "output_tokens": 33737,
-        "cache_read_input_tokens": 14865232,
+        "input_tokens": 181768,
+        "output_tokens": 40341,
+        "cache_read_input_tokens": 18986208,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 164827
+      "peak_context_tokens": 181823
     }
   ],
   "log": {
-    "sha256": "af4e7fa208bf6f7141d05402eb3a1be9220816efaa0d94bd67b6b2b08909f508",
-    "bytes": 37380152,
-    "lines": 30264,
+    "sha256": "4ce79da3f28e5ac788de4162f99eabb57c6833d07d2ba8c0e76847846c20b0fa",
+    "bytes": 37537887,
+    "lines": 30455,
     "gzip_bytes": null,
-    "cutId": "0b6485b72345732b99cd0844bb421455b62bdc684c49ba98441f98697965a47e",
+    "cutId": "a7967c8dda5d1f12272fbf7f22fbc35e770def64c7838635ab24301af654d250",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1352,6 +1352,14 @@
       "summary": "Link the campaign recovery findings to the corrected revision",
       "body": "Identify cc9545759810 as the correction for independent reports, superseded closes and a lost first read. The register now links each to its own discriminating check. Lint, links, the metadata selection and replays passed. The three campaign checks need the full series selection after this metadata change.",
       "log_sha256": "af4e7fa208bf6f7141d05402eb3a1be9220816efaa0d94bd67b6b2b08909f508"
+    },
+    {
+      "change_id": "uzoqkwpoukvoqxowwxqkvwtsotnptury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a confirmed reader continue unfinished campaign work",
+      "body": "Pairs acknowledge delivery before doing the work. On a reread check the current instruction and distinguish an active confirmed assignment from a settled one. Losing authority still limits the reader to historical text.\n\nThe exact test and a disposable journal failed on the confirmed current start before the change. Both allowed the current task to resume after the correction and left a settled task as history. Quick checks passed with five matched guards and 222 replays.",
+      "log_sha256": "4ce79da3f28e5ac788de4162f99eabb57c6833d07d2ba8c0e76847846c20b0fa"
     }
   ],
   "logs": {
@@ -2531,6 +2539,15 @@
       "lines": 30264,
       "gzip_bytes": null,
       "cutId": "0b6485b72345732b99cd0844bb421455b62bdc684c49ba98441f98697965a47e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "4ce79da3f28e5ac788de4162f99eabb57c6833d07d2ba8c0e76847846c20b0fa": {
+      "url": null,
+      "bytes": 37537887,
+      "lines": 30455,
+      "gzip_bytes": null,
+      "cutId": "a7967c8dda5d1f12272fbf7f22fbc35e770def64c7838635ab24301af654d250",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

@@ -1,0 +1,43 @@
+{
+  "id": "esc-e27c2f0ba8144601aa218cb1370b78d5",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py"
+  ],
+  "date": "2026-12-27",
+  "head": "48e94ae272a43e3545d695e5794e0904e6092648",
+  "symptom": "A confirmed current start was displayed as historical even though the recipient still had work in progress.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#confirmation",
+  "next": "Separate confirmation of delivery from completion of an assignment and check the current authority on reread.",
+  "classification": "escape",
+  "component": "Campaign receipt recovery",
+  "firstFailure": "48e94ae272a43e3545d695e5794e0904e6092648",
+  "submitted": "48e94ae272a43e3545d695e5794e0904e6092648",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 review after first read recovery",
+  "expected": "Guide a confirmed reader to check completed work and continue only a current assignment.",
+  "invariant": "Acknowledged delivery and completion of work are separate.",
+  "cause": "Rebuilding the instruction after delivery was limited to the unconfirmed state.",
+  "miss": "weak assertion",
+  "whyMissed": "The previous test expected the same historical answer for completed delivery as for lost authority.",
+  "lesson": "Acknowledge before work starts and reopen the same message both before and after settling the assignment.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_acknowledging_a_start_does_not_finish_the_assignment",
+      "strategy": "unit",
+      "claim": "Acknowledged delivery and completion of work are separate.",
+      "control": "Reopen a still-current confirmed assignment and compare the guidance after settlement. Neither reread can create another acknowledgment.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#confirmation"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#confirmation",
+    "failure": "Confirmed work in progress was displayed as historical.",
+    "fixed": "Only an inactive instruction is historical. A current confirmed reader can continue unfinished work."
+  }
+}

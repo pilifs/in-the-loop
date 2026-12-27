@@ -83,8 +83,18 @@ The journal recorded the worker's first read and the fixture discarded
 the reply. The next call said the start was for reference only, before
 the worker had seen the text. After correction, the current unconfirmed
 read returned the original text with guidance to continue unfinished
-work. The offer and one read were the only two receipts. Confirmation
-or loss of authority left a historical reread only.
+work. The offer and one read were the only two receipts. Loss of
+authority left a historical reread only.
+
+## Confirmation
+
+At `48e94ae272a4`, both recipients acknowledged a start before
+doing the work. Reopening the dispatcher then produced the same
+guidance as after settlement. The recipient could mistake a completed
+delivery for finished work. The corrected reread distinguishes receipt
+from completion. The original worker could check progress and continue
+the current assignment. A second acknowledgment had no effect. Once
+the dispatcher settled the item, the same ID showed historical text only.
 
 ## Limits
 
