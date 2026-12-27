@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T14:14:41Z",
-  "duration_seconds": 21849,
+  "ended": "2026-12-27T17:38:40Z",
+  "duration_seconds": 34088,
   "stats": {
-    "turns": 1,
-    "api_calls": 349,
-    "tool_calls": 459,
-    "tool_errors": 21,
-    "compactions": 2,
-    "peak_context_tokens": 508818,
+    "turns": 2,
+    "api_calls": 457,
+    "tool_calls": 648,
+    "tool_errors": 24,
+    "compactions": 3,
+    "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 1761169,
-      "output_tokens": 571589,
-      "cache_read_input_tokens": 86661266,
+      "input_tokens": 2740963,
+      "output_tokens": 843806,
+      "cache_read_input_tokens": 120138629,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 206,
-    "Read": 104,
-    "Edit": 81,
-    "Write": 47,
-    "update_steps": 11,
-    "manage_task": 10
+    "Bash": 250,
+    "Read": 202,
+    "Edit": 104,
+    "Write": 61,
+    "update_steps": 18,
+    "manage_task": 13
   },
   "files_touched": [
     "verification/experiments/lean-trial-kani/Cargo.toml",
@@ -45,6 +45,12 @@
     "verification/experiments/lean-trial-kani/src/lib.rs",
     "verification/experiments/lean-trial-kani/tests/trial_checks.rs",
     "verification/experiments/lean-trial-kani/trial-evidence.json",
+    "verification/experiments/probe-admission/GuardOracle.java",
+    "verification/experiments/probe-admission/README.md",
+    "verification/experiments/probe-admission/admission_core.py",
+    "verification/experiments/probe-admission/check_admission.py",
+    "verification/experiments/probe-admission/probe_driver.rs",
+    "verification/experiments/probe-admission/run_admission.py",
     "~/.cache/in-the-loop/lc-2-q115-reasons/binding.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/cap-required.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/exact-repro.txt",
@@ -52,6 +58,7 @@
     "~/.cache/in-the-loop/lc-2-q115-reasons/playback-argv.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/playback.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/repro-followup.txt",
+    "~/.cache/in-the-loop/lc-2-q115-reasons/scoped-review.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/stage-filter.txt",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/decide-95f1ee5a.txt",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-bound-blaster/Cargo.toml",
@@ -68,7 +75,8 @@
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/build.rs",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/src/lib.rs",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/tests/inspect.rs",
-    "~/.cache/in-the-loop/reports/lc-2-q115-L-C-2.md"
+    "~/.cache/in-the-loop/reports/lc-2-q115-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q141-L-C-2.md"
   ],
   "context_windows": [
     {
@@ -102,24 +110,38 @@
     {
       "index": 2,
       "started": "2026-12-27T12:42:18Z",
-      "ended": "2026-12-27T14:14:41Z",
+      "ended": "2026-12-27T14:55:49Z",
       "turns": 0,
-      "api_calls": 76,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 477528,
-        "output_tokens": 133384,
-        "cache_read_input_tokens": 14033646,
+        "input_tokens": 707246,
+        "output_tokens": 160170,
+        "cache_read_input_tokens": 29934067,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 318766
+      "peak_context_tokens": 511239
+    },
+    {
+      "index": 3,
+      "started": "2026-12-27T14:55:50Z",
+      "ended": "2026-12-27T17:38:40Z",
+      "turns": 1,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 750076,
+        "output_tokens": 245431,
+        "cache_read_input_tokens": 17576942,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 455665
     }
   ],
   "log": {
-    "sha256": "92ee4d7cd8dd01c2e280bf28de3bcbed624252bffc5149202c811b9771bbd265",
-    "bytes": 3213984,
-    "lines": 898,
+    "sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359",
+    "bytes": 5084328,
+    "lines": 1214,
     "gzip_bytes": null,
-    "cutId": "f6956dabf067d22a415f4921d29e2343be3179ed52d8e884438c691043928497",
+    "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -180,6 +202,30 @@
       "summary": "Detail Q115 deferred bit-blasted preconditions and unreachable checks",
       "body": "Specify deferred_prove_bitblasted_cycled_width_64 with its complete Rust snippet, build.rs bitblasted_entry.rs cfg guard, RandomState HashMap/HashSet and Instant::now preconditions, and replace speculative unreachable-check examples in README.md with the exact src/lib.rs lines from the scoped verification listing.",
       "log_sha256": "92ee4d7cd8dd01c2e280bf28de3bcbed624252bffc5149202c811b9771bbd265"
+    },
+    {
+      "change_id": "xvrytpotlktwsrlplkwpkpsokouuyxpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add opt-in native non-vacuity probe admission diagnostic (Q141)",
+      "body": "Add an isolated, opt-in diagnostic under verification/experiments/probe-admission/ that checks whether the raw typed non-vacuity witness found by equivalence::vacuity on harness.probe satisfies the preserved deciding-pass input relation of a Verified native property::run proof without mutating the live solver or including the failed-assertion query.\n\nBind the actual deciding pass(es) after cycles::check restarts, one_by_one::in_parts partitions, and calls_as_written retries; validate deciding-pass completeness, path coverage, 64-bit long slot-0 bindings, topological gate-cone integrity, probe linkage, and explicit raw_inputs[0] presence before solver access; label witness overrides and polarity flips CONTROL_QUERY_ONLY; and refuse CONFIRMED_FALSE_PRODUCTION_VERDICT on synthetic or disposable evidence. Verified via check_admission.py (10 quick checks + real-JVM GuardOracle), doc_links.py --changed, test_costs.py run --changed (231 replays agree; nested bwrap limitation on verification/test_workflow_replay.py), and sync.py scan; 4 GiB systemd-scoped live scratch run left open for reviewer environment.",
+      "log_sha256": "9311609efa78f6064a6ad39dbcfa5ff2cab6ecc2e91ba5e4a337284eafbcb53b"
+    },
+    {
+      "change_id": "uumynlnnmottlnqyoosutwzmmyzptvxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check vacuity probe verdict before call paths and scope mutation (Q141)",
+      "body": "Validate vacuity-probe presence, linkage, and Verified/Unverifiable verdicts before requiring non-empty call_entry_paths in both probe_driver.rs and admission_core.py so a contradictory guard whose main pass reaches zero target calls is classified as PROBE_FAILURE_OR_VACUOUS (vacuous_guard) rather than incomplete_call_entry_paths.\n\nScope PROBE_ADMISSION_MUTATION explicitly to main runs (!in_vacuity_probe) via should_apply_main_only_mutation(), assert matching guard, probe harness SHA-256, and raw witness between the positive and main-only negative live runs, and clarify live disjunctive guard path merging at merge_after = 0. Verified via check_admission.py (11 tests), doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
+      "log_sha256": "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8"
+    },
+    {
+      "change_id": "ntloyynzuotnxuxmwkvlxvuzwqpwsmyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withhold false-production-verdict promotion without JVM harness replay",
+      "body": "Record target_class_sha256 and assertion_text in PropertyContextRecord and unconditionally withhold CONFIRMED_FALSE_PRODUCTION_VERDICT inside the input-relation diagnostic (returning UNSUPPORTED_OR_MISMATCHED_EVIDENCE / confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay when an external refutation receipt is supplied), because preserved input-relation analysis proves witness admission versus witness loss (SURPRISING_LOST_INPUT) whereas refuting an arbitrary --assert claim on production requires external real-JVM replay of the exact verified PropertyHarness.class and target .class bytes. Verified via check_admission.py (11 tests), doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
+      "log_sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359"
     }
   ],
   "logs": {
@@ -234,6 +280,33 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84d2fc4dd6fb854f006333cb0bd4aa5e0e8f4cc44d2504afb81c80028cfb4778",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "9311609efa78f6064a6ad39dbcfa5ff2cab6ecc2e91ba5e4a337284eafbcb53b": {
+      "url": null,
+      "bytes": 4943355,
+      "lines": 1166,
+      "gzip_bytes": null,
+      "cutId": "91c4f1d96cdd26bcfb5583d59a61ba127f27160a121af448daaa9f1d942a6539",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8": {
+      "url": null,
+      "bytes": 5037683,
+      "lines": 1195,
+      "gzip_bytes": null,
+      "cutId": "7701309ab46d042f16e4172da6f1b83b80ce544ca7c851ada0e6071da86980e0",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359": {
+      "url": null,
+      "bytes": 5084328,
+      "lines": 1214,
+      "gzip_bytes": null,
+      "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
