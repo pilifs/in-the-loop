@@ -4,7 +4,8 @@
   "paths": [
     "factory/briefs/queue_keeping.py",
     "factory/briefs/single_run.py",
-    "jobs/setup.py"
+    "jobs/setup.py",
+    "factory/briefs/brief_queue.py"
   ],
   "claims": [
     {
@@ -41,6 +42,28 @@
         "llm-dlc/tools/test_queue_keeping.py::KeeperDecisions.test_setup_wait_settles_its_current_batch_and_leg_even_with_unrelated_jobs"
       ],
       "reason": "The single replay sequence omits a superseded row being replaced with a blocked job.",
+      "alternative": "replay:setup-waits:made-up/own-batch"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A failed queue observation cannot register a writer command, start a leg or advance the setup landing.",
+      "tests": [
+        "llm-dlc/tools/test_setup_continuation.py::SetupContinuation.test_local_continuation_needs_a_readable_settled_batch",
+        "llm-dlc/tools/test_setup_continuation.py::SetupContinuation.test_writer_registration_and_setup_landing_use_the_same_stop"
+      ],
+      "reason": "The unread replay checks the count. The controller can still ignore it. Record launches and writer registrations on the actual continuation paths.",
+      "alternative": "replay:setup-waits:made-up/unread",
+      "shrink": "Use one marked job. Return an unreadable queue, a moving retry and finally settlement."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an observation for this setup can distinguish a settled or human wait from an unavailable queue.",
+      "tests": [
+        "llm-dlc/tools/test_setup_continuation.py::SetupContinuation.test_a_bad_reply_is_unknown_even_if_it_looks_empty",
+        "llm-dlc/tools/test_setup_continuation.py::SetupContinuation.test_only_current_waits_hold_and_human_decisions_still_pass",
+        "llm-dlc/tools/test_setup_continuation.py::SetupContinuation.test_a_new_membership_does_not_inherit_an_earlier_queue_read"
+      ],
+      "reason": "Replace the marker during the queue read and inject failed replies without a live watcher or scheduler.",
       "alternative": "replay:setup-waits:made-up/own-batch"
     }
   ]

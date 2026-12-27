@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T21:56:11.902Z",
-  "duration_seconds": 275948,
+  "ended": "2026-12-27T22:15:58.186Z",
+  "duration_seconds": 277134,
   "stats": {
     "turns": 42,
-    "api_calls": 2664,
-    "tool_calls": 5291,
-    "tool_errors": 48,
+    "api_calls": 2730,
+    "tool_calls": 5435,
+    "tool_errors": 51,
     "compactions": 5,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3736038,
-      "output_tokens": 878512,
-      "cache_read_input_tokens": 770854919,
+      "input_tokens": 3798819,
+      "output_tokens": 901403,
+      "cache_read_input_tokens": 785113084,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2665,
-    "exec": 2517,
+    "Bash": 2743,
+    "exec": 2583,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2026-12-27T20:39:13.026Z",
-      "ended": "2026-12-27T21:56:11.902Z",
+      "ended": "2026-12-27T22:15:58.186Z",
       "turns": 0,
-      "api_calls": 184,
+      "api_calls": 250,
       "usage": {
-        "input_tokens": 179956,
-        "output_tokens": 44470,
-        "cache_read_input_tokens": 20140938,
+        "input_tokens": 242737,
+        "output_tokens": 67361,
+        "cache_read_input_tokens": 34399103,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183861
+      "peak_context_tokens": 248947
     }
   ],
   "log": {
-    "sha256": "9ce99f607ef16bfbcd20812636f68b46301dea7310088e316159f1040f262eb1",
-    "bytes": 24854998,
-    "lines": 21827,
+    "sha256": "0ad852de128f2722a2c182520fcc191769b49dc42e00b0e52517f2319793de96",
+    "bytes": 25519826,
+    "lines": 22372,
     "gzip_bytes": null,
-    "cutId": "2f33ac3ab4982f1fb3d58005af4bf30c954412dda67b7cf0ed01b96b92fef742",
+    "cutId": "693c938ec030b1b8a7838b66bbaedd3c5787593874e7e2869776bacbe8bbf4b6",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -633,6 +633,14 @@
       "summary": "Check both job layouts under the direct submission lock",
       "body": "Two writers choosing different layouts could both select a free path before either held the publication lock. Check the whole ID again before writing readiness operations. Reuse equivalent immutable requests and confine a forced explicit replacement to the occupied file. Refuse ambiguous or unreadable destinations. Keep the stored schema and outcome tied to the actual file.\n\nTen ordered two-process races in disposable checkouts left two specifications before and one valid file after. Four new controls cover lock order, retries, forced writes, damaged files, distinct IDs and resubmission. The quick preview exposed slow cases in four files, which stayed out. All 285 remaining quick targets and 239 saved replays passed.",
       "log_sha256": "9ce99f607ef16bfbcd20812636f68b46301dea7310088e316159f1040f262eb1"
+    },
+    {
+      "change_id": "ytrlltvuppupmqwktxvqpysxnvlwotyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep setup waiting when its job queue cannot be read",
+      "body": "A missing queue observation could previously let a marked setup resume. Look for a marker on the current leg and membership independently of queue availability. Recheck the marker and setup after the read. A failed reply or a change while reading now holds both launch routes and queue landing for a fresh observation. Preserve the explicit override and known human waits.\n\nDisposable launch and registration recorders saw zero starts for a failed read or a moving retry and one at settlement. Tests also cover malformed replies, a change of membership, stale markers and held work. All 293 selected quick targets passed and 240 saved replays agreed. Three suites that would run slower cases stayed out.",
+      "log_sha256": "0ad852de128f2722a2c182520fcc191769b49dc42e00b0e52517f2319793de96"
     }
   ],
   "logs": {
@@ -1173,6 +1181,15 @@
       "lines": 21827,
       "gzip_bytes": null,
       "cutId": "2f33ac3ab4982f1fb3d58005af4bf30c954412dda67b7cf0ed01b96b92fef742",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "0ad852de128f2722a2c182520fcc191769b49dc42e00b0e52517f2319793de96": {
+      "url": null,
+      "bytes": 25519826,
+      "lines": 22372,
+      "gzip_bytes": null,
+      "cutId": "693c938ec030b1b8a7838b66bbaedd3c5787593874e7e2869776bacbe8bbf4b6",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
