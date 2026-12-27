@@ -16,6 +16,8 @@ from factory import run as cli
 from factory.commands import tests
 import git_objects
 import guard_evidence
+import failed_again
+import quick_tests
 import run_evidence
 import test_costs
 import unittest_evidence
@@ -56,15 +58,18 @@ class Named(unittest.TestCase):
         self.assertIn(args, [("rev-parse", "--verify", self.rev + end) for end in ("^{commit}", "^{tree}")])
         return SimpleNamespace(stdout=(self.rev if args[-1].endswith("commit}") else self.tree).encode())
 
-    def ran(self, *files, tier="tool"):
+    def ran(self, *files, tier="tool", timings=None):
         """The ID of a run of FILES: for each its path and how its tests end, one word per attempt. A test without a word isn't started."""
         modules = {file: test_costs._module_for(self.root / file) for file, _ in files}
         ends = {file: {f"{modules[file][2]}.Flow.test_{name}": words.split() for name, words in cases.items()} for file, cases in files}
 
         def start(argv, *, env, cwd, stdout, **_):
-            cases = ends[(Path(cwd) / (argv[-1].replace(".", "/") + ".py")).relative_to(self.root).as_posix()]
+            top = Path(cwd) / env["PYTHONPATH"].split(os.pathsep)[0] if timings is not None else Path(cwd)
+            cases = ends[(top / (argv[-1].replace(".", "/") + ".py")).relative_to(self.root).as_posix()]
             only = set(filter(None, env.get("ITL_TESTS_ONLY", "").split("\n")))
-            cases = [dict(name=name, status=words.pop(0)) for name, words in cases.items() if words and (not only or unittest_evidence.name(name) in only)]
+            omitted = set(env.get("ITL_TESTS_LEFT_OUT", "").splitlines())
+            cases = [dict(name=name, status=words.pop(0)) for name, words in cases.items()
+                     if words and unittest_evidence.name(name) not in omitted and (not only or unittest_evidence.name(name) in only)]
             to = Path(argv[2])
             to.with_name("plan.json").write_text(json.dumps([c["name"] for c in cases]))
             to.write_text(json.dumps(dict(cases=cases, fixtureErrors=[], setup={})))
@@ -73,11 +78,27 @@ class Named(unittest.TestCase):
         runs = [(file, [sys.executable, "-m", "unittest", module], dict(TEST_COST=tier, JVMCONTRACT_TEST_TIER=tier), top)
                 for file, (top, _, module) in modules.items()]
         with contextlib.redirect_stdout(io.StringIO()), patch.object(run_evidence.subprocess, "run", start):
+            if timings is not None:
+                return self.quick(modules, timings)
             journal = run_evidence.Run(self.root, "fixture", [file for file, _ in files], self.tree, {})
             failed, flaky, suites = test_costs.python_results(runs, journal, True, 1, self.root, {})
             journal.doc.update(treeVerified=True, endTree=self.tree)
             journal.finish(suites, failed, flaky)
         return journal.id
+
+    def quick(self, files, timings):
+        evidence = {}
+        own = self.root / "scratch"
+        own.mkdir(exist_ok=True)
+        with (patch.dict(os.environ, ITL_TEST_GUARD_ROOT=str(own), ITL_TEST_USES="0"),
+              patch.object(guard_evidence.default_run, "tree_of", return_value=(self.tree, self.rev)),
+              patch.object(test_costs, "changed_selection", return_value=(None, dict.fromkeys(files, "fixture"))),
+              patch.object(quick_tests, "times", return_value=timings) as read,
+              patch.object(quick_tests, "save")):
+            test_costs.run_tier("default", self.root/"lib/tests/costs.json", self.root, only="python",
+                                tests=["fixture"], changed=["part.py"], parents=["base"], evidence=evidence)
+            read.assert_called_once()
+        return evidence["id"]
 
     def ask(self, run, *selectors, rev=None):
         """The evidence for each of SELECTORS. The linked one has to have the verdict that `test guards` gives it."""
@@ -263,6 +284,200 @@ class Named(unittest.TestCase):
         self.assertEqual(cli.run([*words, "--json"], out=said.append), 1)
         row, = json.loads(said[1])["tests"]
         self.assertEqual((row["evidence"], row["execution"], row["name"]), ("passed on retry", "retry-only", "test_flow.Flow.test_baseline"))
+
+    # guards: esc-977eddc307fc4ca4b2ba3c175f9c5894
+    def test_the_filter_cannot_include_a_method_reserved_for_another_tier(self):
+        path = self.root / "lib/tests/costs.json"
+        inventory = json.loads(path.read_bytes())
+        entry = next(r for r in inventory["python"] if r["file"] == FLOW and r["name"] == "Flow.test_baseline")
+        for tier, pending in (("timing", False), ("proof", False), ("proof", True), ("tool", False)):
+            with self.subTest(tier=tier, pending=pending):
+                entry.update(tier=tier, retier="pending" if pending else None)
+                path.write_text(json.dumps(inventory))
+                self.commit()
+                included = pending or tier == "tool"
+                run = self.ran((FLOW, dict(reads="passed", baseline="passed" if included else "skipped")),
+                               timings={FLOW: {"Flow.test_reads": [0.1], "Flow.test_baseline": [0.1]*3}})
+                self.assertEqual(self.ask(run, BASELINE), ["first pass" if included else "skip"])
+                expected = "included" if included else "other tier"
+                self.assertEqual(self.shown.data["tests"][0]["selection"]["state"], expected)
+                self.assertIn("Selection " + expected, cli.render(self.shown))
+
+    # guards: esc-0cee3c29961447d497b095b835ba5653
+    def test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt(self):
+        run = self.ran((FLOW, dict(baseline="passed")), timings={FLOW: {"Flow.test_baseline": [0.05]}})
+        path = self.root / "lib/tests/costs.json"
+        inventory = json.loads(path.read_bytes())
+        inventory["python"].append(dict(name="Other.test_unrelated", tier="unit"))
+        path.write_text(json.dumps(inventory))
+        self.assertEqual(self.ask(run, BASELINE), ["first pass"])
+        self.assertEqual(self.shown.data["tests"][0]["selection"]["state"], "included")
+
+    def test_quick_choices_preserve_the_invocation_and_both_kinds_of_absence(self):
+        slow = [0.4, 0.51, 0.48]
+        times = {FLOW: {"Flow.test_reads": slow, "Flow.test_baseline": [0.3, 0.2, 0.32], "Flow.test_gone": slow},
+                 SAME: {"Flow.test_reads": slow, "Flow.test_baseline": slow}}
+        run = self.ran((FLOW, dict(reads="passed", baseline="passed")), (SAME, dict(reads="passed")), timings=times)
+        with patch.object(quick_tests, "times", side_effect=AssertionError("read current timings")):
+            self.assertEqual(self.ask(run, READS, BASELINE, ALIKE), ["case absent", "first pass", "file absent"])
+        info = self.shown.data["invocation"]
+        self.assertEqual((info["scope"], info["drawCount"], info["testedTree"], info["endTree"]),
+                         ("changed-quick", 0, self.tree, self.tree))
+        self.assertTrue(info["covered"] and info["treeVerified"])
+        a, b, c = (r["selection"] for r in self.shown.data["tests"])
+        self.assertEqual([a["state"], b["state"], c["state"]], ["filtered", "included", "filtered"])
+        self.assertTrue(a["overLimit"])
+        self.assertEqual((b["minimumSeconds"], b["overLimit"]), (0.2, False))
+        self.assertNotEqual(b["roster"], c["roster"])
+        self.assertNotIn("test_gone", (self.root/"runs"/run/"run.json").read_text())
+
+    def test_uncovered_pass_and_missing_slot_survive_without_credit(self):
+        run = self.ran((FLOW, dict(reads="passed")), (SAME, dict(baseline="passed")))
+        receipt = self.root/"runs"/run/"run.json"
+        doc = json.loads(receipt.read_bytes())
+        other = "c" * 40
+        receipt.write_text(json.dumps(dict(doc, tree=other, endTree=other)))
+        with patch.object(guard_evidence.default_run, "_out", return_value="flow.py"):
+            self.assertEqual(self.ask(run, READS), ["unknown"])
+        self.assertEqual(self.seen(), [])
+        self.assertEqual(self.shown.data["invocation"]["testedTree"], other)
+        self.assertFalse(self.shown.data["invocation"]["covered"])
+        first, = self.shown.data["tests"][0]["uncreditedAttempts"]
+        self.assertEqual(first["status"], "passed")
+        self.assertIn("no credit", cli.render(self.shown))
+        receipt.write_text(json.dumps(doc))
+        path = self.change(run, FLOW)
+        path.unlink()
+        self.assertEqual(self.ask(run, READS, ALIKE), ["unknown", "first pass"])
+        missing, = self.shown.data["tests"][0]["attempts"]
+        self.assertEqual((missing["slot"], missing["status"]), (path.parent.name, "unavailable"))
+        self.assertIn(missing["slot"], cli.render(self.shown))
+        self.assertNotIn(str(self.root), json.dumps(self.shown.data))
+        self.assertNotIn("output.log", json.dumps(self.shown.data))
+
+    def test_empty_quick_run_can_show_a_filter_but_cannot_credit_a_pass(self):
+        high = [0.2004, 0.35, 0.4]
+        run = self.ran((FLOW, dict(reads="passed", baseline="passed")),
+                       timings={FLOW: {"Flow.test_reads": high, "Flow.test_baseline": high}})
+        self.assertEqual(self.ask(run, READS, BASELINE), ["unknown", "unknown"])
+        info = self.shown.data["invocation"]
+        self.assertFalse(info["covered"])
+        self.assertIsNone(info["treeVerified"])
+        self.assertEqual(info["drawCount"], 0)
+        row = self.shown.data["tests"][0]
+        self.assertEqual(row["attempts"], [])
+        self.assertEqual(row["selection"]["state"], "filtered")
+        self.assertTrue(row["selection"]["overLimit"])
+        self.assertIn("minimum 0.2004 s", cli.render(self.shown))
+
+    def test_registration_and_attempt_references_stay_local_to_their_own_file(self):
+        samples = {"Flow.test_reads": [0.07], "Flow.test_baseline": [0.08]}
+        run = self.ran((FLOW, dict(reads="passed")), (SAME, dict(baseline="passed")),
+                       timings={FLOW: samples, SAME: samples})
+        receipt = self.root / "runs" / run / "run.json"
+        doc = json.loads(receipt.read_bytes())
+        # The active registration no longer has the same slots in FLOW. The method itself is unchanged.
+        path = self.root / "lib/tests/costs.json"
+        inventory = json.loads(path.read_bytes())
+        inventory["python"] = list(reversed(inventory["python"]))
+        path.write_text(json.dumps(inventory))
+        self.assertEqual(self.ask(run, READS, ALIKE), ["first pass"]*2)
+        self.assertEqual([r["selection"]["state"] for r in self.shown.data["tests"]], ["included"]*2)
+        inventory["python"].append(dict(file=FLOW, name="Flow.test_insert", tier="unit"))
+        path.write_text(json.dumps(inventory))
+        self.assertEqual(self.ask(run, READS, ALIKE), ["first pass"]*2)
+        self.assertEqual([r["selection"]["state"] for r in self.shown.data["tests"]], ["unknown", "included"])
+        next(ref for ref in doc["attempts"] if ref["target"] == FLOW)["log"] = "../outside/output.log"
+        receipt.write_text(json.dumps(doc))
+        self.assertEqual(self.ask(run, READS, ALIKE), ["unknown", "first pass"])
+        self.assertNotIn("slot", self.shown.data["tests"][0]["attempts"][0])
+        self.assertNotIn("outside", cli.render(self.shown, as_json=True))
+
+    def test_missing_short_and_invalid_selection_keep_separate_attempt_facts(self):
+        run = self.ran((FLOW, dict(reads="passed", baseline="passed")),
+                       timings={FLOW: {"Flow.test_reads": [0.5, 0.4]}})
+        receipt = self.root/"runs"/run/"run.json"
+        doc = json.loads(receipt.read_bytes())
+        q = doc["quickSelection"]
+        self.assertEqual(self.ask(run, READS, BASELINE), ["first pass"]*2)
+        a, b = (r["selection"] for r in self.shown.data["tests"])
+        self.assertEqual((a["samples"], b["samples"]), (2, 0))
+        self.assertEqual((a["reason"], b["reason"]), ("short history", "no usable samples"))
+        self.assertIsNone(a["overLimit"])
+        self.assertIsNone(b["overLimit"])
+        for change in (dict(run="d"*32), dict(tree="f"*40), dict(scope="files-quick"), dict(version=True),
+                       dict(drawCount=False), dict(files={}), dict(files=None)):
+            receipt.write_text(json.dumps(dict(doc, quickSelection=dict(q, **change))))
+            with self.subTest(change=change):
+                self.assertEqual(self.ask(run, READS), ["first pass"])
+                self.assertEqual(self.shown.data["tests"][0]["selection"]["state"], "unknown")
+        del doc["quickSelection"]
+        receipt.write_text(json.dumps(doc))
+        self.assertEqual(self.ask(run, READS), ["first pass"])
+        self.assertNotIn("drawCount", self.shown.data["invocation"])
+        self.assertEqual(self.shown.data["tests"][0]["selection"]["reason"], "selection not recorded")
+        self.assertNotIn("0 drawn", cli.render(self.shown))
+        for scope, reason in (("changed", "not a quick selection"), ("elsewhere/private", "selection not recorded")):
+            receipt.write_text(json.dumps(dict(doc, scope=scope)))
+            self.ask(run, READS)
+            self.assertNotIn("drawCount", self.shown.data["invocation"])
+            self.assertEqual(self.shown.data["invocation"]["selectionGap"], reason)
+            self.assertNotIn("elsewhere", cli.render(self.shown, as_json=True))
+
+    def test_inconsistent_selections_never_supply_a_method_decision(self):
+        run = self.ran((FLOW, dict(reads="passed")), timings={FLOW: {"Flow.test_reads": [0.05]*3}})
+        receipt = self.root / "runs" / run / "run.json"
+        doc = json.loads(receipt.read_bytes())
+        q = doc["quickSelection"]
+        key, = q["files"]
+        baseline = q["files"][key][0]
+        for record, extra in ((["filtered", 3, 0.2], {}), (["timing", 3, 0.6], {}),
+                              (["drawn", 3, 0.6], {}), (["timing", 3, 0.2], {"selected":[]}),
+                              (["edited", 3, 0.6], {"scope":"files-quick"}),
+                              (["drawn", 3, 0.6], {"scope":"files-quick", "drawCount":1}),
+                              (["timing", True, 0.1], {}), (["timing", 1, -1], {}), (None, {})):
+            with self.subTest(record=record, extra=extra):
+                scope = extra.get("scope", doc["scope"])
+                choices = [baseline, record] if record else [baseline]
+                saved = dict(q, scope=scope, drawCount=extra.get("drawCount", 0), files={key:choices})
+                receipt.write_text(json.dumps(dict(doc, scope=scope, selected=extra.get("selected", doc["selected"]),
+                                                   quickSelection=saved)))
+                self.ask(run, READS)
+                self.assertEqual(self.shown.data["tests"][0]["selection"]["state"], "unknown")
+        # Same names with new tiers cannot reuse the old slots.
+        inventory = json.loads((self.root/"lib/tests/costs.json").read_bytes())["python"]
+        for item in inventory:
+            if item["file"] == FLOW:
+                item["tier"] = "timing"
+        self.assertNotEqual(key, next(quick_tests.roster(inventory, {FLOW}))[1])
+
+    def test_positive_attempt_evidence_survives_a_conflicting_selection(self):
+        run = self.ran((FLOW, dict(reads="passed")), timings={FLOW: {"Flow.test_reads": [0.05]*3}})
+        receipt = self.root / "runs" / run / "run.json"
+        doc = json.loads(receipt.read_bytes())
+        q = doc["quickSelection"]
+        q["drawCount"] = 1
+        key, = q["files"]
+        q["files"][key] = [["drawn", 3, 0.38], ["filtered", 3, 0.25]]
+        receipt.write_text(json.dumps(doc))
+        self.assertEqual(self.ask(run, READS, BASELINE), ["first pass", "case absent"])
+        passed, absent = (r["selection"] for r in self.shown.data["tests"])
+        self.assertEqual((passed["state"], passed["recordedState"]), ("unknown", "filtered"))
+        self.assertEqual(absent["state"], "drawn")
+        self.assertIn("absent", absent["warning"])
+        self.assertIn(absent["warning"], cli.render(self.shown))
+
+    def test_private_slots_stay_out_of_the_two_comparison_answers(self):
+        first = self.ran((FLOW, dict(reads="failed passed")))
+        second = self.ran((FLOW, dict(reads="passed")))
+        self.ask(first, READS)
+        parts = self.shown.data["tests"][0]["attempts"]
+        self.assertEqual(len({part["slot"] for part in parts}), 2)
+        for compare in (failed_again.added, failed_again.compare):
+            text = json.dumps(compare(first, second))
+            self.assertNotIn('"slot"', text)
+            for part in parts:
+                self.assertNotIn(part["slot"], text)
 
 
 if __name__ == "__main__":

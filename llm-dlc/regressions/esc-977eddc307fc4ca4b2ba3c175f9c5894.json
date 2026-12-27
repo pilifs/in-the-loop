@@ -1,0 +1,44 @@
+{
+  "id": "esc-977eddc307fc4ca4b2ba3c175f9c5894",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "bc59388245ceb7c872cc23c6d318e9cee148a8f9",
+  "submitted": "bc59388245ceb7c872cc23c6d318e9cee148a8f9",
+  "firstFailure": "bc59388245ceb7c872cc23c6d318e9cee148a8f9",
+  "paths": [
+    "lib/tools/named_tests.py"
+  ],
+  "symptom": "The named reader reported an ordinary quick inclusion for a method reserved for the proof or timing tier.",
+  "next": "Separate tier exclusion from the quick filter and preserve any actual draw.",
+  "evidence": "llm-dlc/loops/test-invocation-results.md#tier",
+  "classification": "escape",
+  "component": "Named quick test evidence",
+  "originalRun": "fa2a8edfbc1f4d3d803f5d2e88a5953d",
+  "detectingRun": "Q198 independent review",
+  "expected": "A quick profile accounts for the registered tier separately from the filter.",
+  "invariant": "The named reader distinguishes a quick inclusion from a skip reserved for another tier.",
+  "cause": "Timing inclusion was treated as sufficient across test tiers.",
+  "miss": "missing scenario",
+  "whyMissed": "Both real and simulated collector examples used the default test tiers.",
+  "lesson": "Vary the declared tier while holding the selection times constant.",
+  "strategy": "named-tests",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/test-invocation-results.md#tier",
+    "failure": "The named reader reported an ordinary quick inclusion for a method reserved for the proof or timing tier.",
+    "fixed": "A quick profile accounts for the registered tier separately from the filter."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_named_tests.py::Named.test_the_filter_cannot_include_a_method_reserved_for_another_tier",
+      "strategy": "unit",
+      "claim": "The named reader distinguishes a quick inclusion from a skip reserved for another tier.",
+      "control": "Keep the timing short and compare proof and timing registrations with a tool test and a pending proof test.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/test-invocation-results.md#tier"
+      }
+    }
+  ],
+  "fix": "f754259862ab3ebf170dd3978075d9ec3869a00f"
+}

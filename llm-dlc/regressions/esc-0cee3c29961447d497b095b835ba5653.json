@@ -1,0 +1,44 @@
+{
+  "id": "esc-0cee3c29961447d497b095b835ba5653",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "bc59388245ceb7c872cc23c6d318e9cee148a8f9",
+  "submitted": "bc59388245ceb7c872cc23c6d318e9cee148a8f9",
+  "firstFailure": "bc59388245ceb7c872cc23c6d318e9cee148a8f9",
+  "paths": [
+    "lib/tools/quick_tests.py"
+  ],
+  "symptom": "One unrelated inventory entry without a file raised KeyError while the named reader was building the roster.",
+  "next": "Ignore entries with no file when grouping identities. Keep valid named observations available.",
+  "evidence": "llm-dlc/loops/test-invocation-results.md#roster",
+  "classification": "escape",
+  "component": "Named quick test evidence",
+  "originalRun": "fa2a8edfbc1f4d3d803f5d2e88a5953d",
+  "detectingRun": "Q198 independent review",
+  "expected": "Unrelated entries without a file cannot spoil the answer for this method.",
+  "invariant": "A registration without a file cannot take a valid neighboring method out of the answer.",
+  "cause": "Roster construction indexed every registration by its file before checking relevance.",
+  "miss": "missing scenario",
+  "whyMissed": "The partial registration controls omitted attempts instead of file fields.",
+  "lesson": "Keep a well-formed neighbor beside each kind of partial registration.",
+  "strategy": "named-tests",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/test-invocation-results.md#roster",
+    "failure": "One unrelated inventory entry without a file raised KeyError while the named reader was building the roster.",
+    "fixed": "Unrelated entries without a file cannot spoil the answer for this method."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_named_tests.py::Named.test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt",
+      "strategy": "unit",
+      "claim": "A registration without a file cannot take a valid neighboring method out of the answer.",
+      "control": "Retain a matched attempt and its recorded choice while inserting an unrelated registration with no file.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/test-invocation-results.md#roster"
+      }
+    }
+  ],
+  "fix": "f754259862ab3ebf170dd3978075d9ec3869a00f"
+}

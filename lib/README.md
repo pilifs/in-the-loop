@@ -2058,9 +2058,22 @@ which is needed once for a machine that has run tests before.
 
 The compact `test-evidence/v2` summary carries that invocation's draw in the optional
 `selectedForRemeasurement` list. [Factory](../factory/README.md) shows the same file and method names.
-The list is empty when the quick selector drew nothing, including for named files. An older or missing report
-cannot establish an empty draw. A method included because its own text changed does not count as a draw.
+The list is empty when the quick selector drew nothing, including for named files.
+A method included because its own text changed does not count as a draw.
 Only attempt results establish what ran and passed.
+
+To check a saved invocation use `python3 factory test named FILE.py::Class.test --run RUN_ID --rev COMMIT --json`.
+The [selector](tools/quick_tests.py) records its actual choices once, before it splits files among workers.
+The [private receipt](tools/run_evidence.py) keeps them in `quickSelection` from the first write, even when
+every file was filtered out. A preview writes no receipt. The compact answer remains the place to read the full
+ordered draw. A missing selection in a legacy receipt cannot establish an empty draw.
+
+For each reached Python file the selection stores the sample count, minimum in seconds and decision in
+registered method order sorted by name. The minimum and count suffice for the original strict comparison.
+A file key binds its path, names, tiers and pending markers. The named answer identifies that key as
+`selection.roster` and the zero-based slot as `selection.position`. A changed roster leaves the selection
+unknown. Only named methods with matching registration and source definitions can be looked up. A stale
+timing name or an unnamed discovery entry does not establish membership.
 
 A long test file is divided, so that the others don't wait for it: if it takes more than its fair share of the run (the time of
 all files by the number of processes, and at least 10 seconds), groups of its tests run side by side, each in a process of its

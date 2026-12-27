@@ -15,6 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 import contextlib
 from dataclasses import dataclass, field
 import fcntl
+import hashlib
 import json
 import math
 import multiprocessing
@@ -318,19 +319,60 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
             "Otherwise report the block and ask for direction. Preview a new file alone with python3 lib/tools/test_costs.py run FILE --dry-run.")
 
 
-def only(runs, inventory, changed, parents, root, known, once):
+def roster(rows, files):
+    """Order the registered identities of each reached file. Discovery markers never identify a method."""
+    groups = defaultdict(list)
+    for row in rows:
+        if row.get("file") in files and row.get("name"):
+            groups[row["file"]].append((row["name"], row.get("tier"), row.get("retier") == "pending"))
+    for file, methods in groups.items():
+        # Reordering the register is harmless. A change of identity, tier or membership must not shift a slot.
+        ordered = sorted(methods, key=lambda entry: entry[0])
+        key = hashlib.sha256(json.dumps([file, ordered], separators=(",", ":")).encode()).hexdigest()
+        yield file, key, [name for name, _, _ in ordered]
+
+
+def _selection(rows, out, edited, again, known):
+    """Record only what the filter saw, before the worker divides any file or updates the timings."""
+    drawn = set(again)
+    files = {}
+    for file, key, methods in roster(rows, out):
+        choices = []
+        for method in methods:
+            times = known.get(file, {}).get(method, ())
+            if method in out[file]:
+                why = "filtered"
+            elif f"{file}::{method}" in drawn:
+                why = "drawn"
+            elif file in EVERYWHERE:
+                why = "unconditional"
+            elif method in edited.get(file, ()):
+                why = "edited"
+            elif len(times) == TRIES and min(times) > LIMIT:
+                why = "unknown"  # the source did not parse
+            else:
+                why = "timing"
+            choices.append([why, len(times), min(times, default=None)])
+        files[key] = choices
+    return dict(version=1, limit=LIMIT, tries=TRIES, drawCount=len(again), files=files)
+
+
+def only(runs, inventory, changed, parents, root, known, once, *, record=None):
     """RUNS without the tests over LIMIT, how many those are, and which run all the same for a new time, if they are among
-    those that were quick ONCE and there is a change. A file that has no other test isn't started."""
+    those that were quick ONCE and there is a change. A file that has no other test isn't started.
+    RECORD pairs the inventory size before discovery with the destination for private selection facts."""
     names, other_tiers, kept, out = defaultdict(set), defaultdict(set), [], {}
     for row in inventory["python"]:
         names[row["file"]].add(row["name"])
         if not _default(row):
             other_tiers[row["file"]].add(row["name"])
+    edited = {}
     for label, *_ in runs:
         slow = {test for test, took in known.get(label, {}).items() if len(took) == TRIES and min(took) > LIMIT} if label not in EVERYWHERE else set()
         if slow and label in changed:
             try:
-                slow -= rewritten(root, label, parents, slow - other_tiers[label])
+                edited[label] = rewritten(root, label, parents, slow - other_tiers[label])
+                slow -= edited[label]
             except SyntaxError:  # The current file must still report its own import error.
                 slow = set()
         out[label] = slow
@@ -347,6 +389,9 @@ def only(runs, inventory, changed, parents, root, known, once):
         slow = out[label]
         if label in changed or not names[label] or names[label] - slow:
             kept.append((label, argv, {**env, "ITL_TESTS_LEFT_OUT": "\n".join(sorted(slow))} if slow else env, cwd))
+    if record is not None:
+        registered, destination = record
+        destination.update(_selection(inventory["python"][:registered], out, edited, again, known))
     return kept, sum(map(len, out.values())), again
 
 
