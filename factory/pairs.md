@@ -658,6 +658,23 @@ structured start from the person, a signed list or this window before joining.
 A name in prose, a report from a self-assigned round, an earlier blanket window
 or a newly numbered finding that cannot be traced this way needs personal approval.
 
+For future work, identify the start before asking for a personal approval
+as well. For example, freeze one section naming the two assigned members,
+their exact new round, category, reference and `sensitive` value. The team
+comes from those enrolled seats. A personal approval of that selection can
+establish the start. Have both members read it before joining. Save the
+batch ID and check the two reads with `dispatch status BATCH`.
+
+When Birch's reviewed change introduces a new defect, include
+`"assignment":{"team":"Birch","round":"Birch-q1","revision":"FULL_SHA","reviewer":"Birch-R"}`
+in the new defect section. Substitute the exact recorded review and
+use the full defect ID as `reference`. Keep the new target round separate.
+For a missing assignment, check the source review and submit a new
+selection with those fields. For a missing structured start or read,
+leave the decision with the person. For a differing record, check the
+exact revision and bringing merge. Never reconstruct a past approval
+from a round name or modify historical evidence.
+
 After one unconfirmed message the seat must catch up. An unknown outcome or
 changed owner stops its pair. Three blocked pairs or three consecutive misses
 after 30 idle minutes stop the window. Ending the window stops pending deliveries,

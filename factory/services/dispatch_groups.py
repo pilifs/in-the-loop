@@ -236,6 +236,13 @@ def describe(d, doc, *, personal=None):
               for s in doc["recipients"]]
     lines = [f"{label(doc)} · " + ", ".join(people), "Expires " + packet["expires"],
              quoted(packet["message"]), quoted(packet["everybody"])]
+    from factory.rules import blanket as policy
+    for i, part in enumerate(packet["sections"]):
+        req = info["requests"][i] if "requests" in info else {}
+        if (len(part["members"]) == 2 and req.get("category") not in ("answer", "close")
+                and (req.get("category") not in policy.WORK or not req.get("round"))):
+            lines.append(f"Section {i+1} · no structured start. For later work, freeze both members, "
+                         "category, reference, sensitivity and target round before approval.")
     if "requests" in info:
         for req in info["requests"]:
             lines.append("Declared source · " + quoted(canonical(req).decode()))

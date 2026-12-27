@@ -1166,3 +1166,56 @@ class ShiftSource(unittest.TestCase):
             with self.assertRaises(Problem):
                 sources.wording(text)
         sources.wording("Three checks passed.", source=True)
+
+
+class ShiftOrigin(unittest.TestCase):
+    # guards: esc-89bc2344bdf74bce8e91cbf4732c6273
+    def test_a_present_record_can_be_missing_from_the_named_review_or_can_have_changed(self):
+        d = Mock()
+        grant = dict(line="0"*40)
+        member = dict(team="birch", round="birch-1", revision="2"*40, reviewer="Birch-R")
+        review = dict(event=dict(data=dict(base="1"*40, revision="2"*40)))
+        with (patch.object(sources, "record", return_value=b"older") as record,
+              patch.object(sources, "reviewed", return_value=({}, review)),
+              patch.object(sources.line, "git", return_value=b""),
+              patch.object(sources.line, "bringing_merge", return_value=("3"*40, "1"*40, 5)),
+              patch.object(sources, "started", return_value="batch")):
+            def resolve(**fields):
+                return sources.origin(d, dict(work(), **fields), b"now", grant, "ref", "4"*40)
+            with self.assertRaisesRegex(Problem, "assignment"):
+                resolve()
+            with self.assertRaisesRegex(Problem, "changed.*reviewed revision"):
+                resolve(assignment=member)
+            record.side_effect = [b"old", Problem("missing on the line")]
+            with self.assertRaisesRegex(Problem, "reviewed revision"):
+                resolve(assignment=member)
+            record.side_effect = [b"old", b"now", b"different"]
+            with self.assertRaisesRegex(Problem, "bringing merge"):
+                resolve(assignment=member)
+            record.side_effect = [b"old", b"now", b"now"]
+            self.assertEqual(resolve(assignment=member), "batch")
+
+    def test_prose_and_a_structured_start_without_both_reads_have_distinct_refusals(self):
+        from factory.services.dispatch_delivery import Deliveries
+        from factory.base import pairing
+        from factory.base.refs import key
+        d = Mock()
+        people, members, reads = [], {}, {}
+        for seat in seats():
+            actor = itl.agent("codex", seat["name"])
+            delivery = key(seat["name"])
+            members[seat["role"]] = dict(seq=5, event=dict(actor=actor, data=dict(seat, seat=seat["name"])))
+            people.append(dict(seat, delivery=delivery, owner=pairing.session(actor).split("/")[-1]))
+            reads[key(["receipt", delivery, "read"])] = dict(seq=3, event=dict(
+                actor=actor, inputs=[delivery], data=dict(delivery=delivery, result="read"), kind="DispatchReceipt"))
+        d.work.show.side_effect = reads.get
+        d.work.events.return_value = [dict(seq=1, event=dict(data=dict(batch="personal")))]
+        doc = dict(recipients=people, sections=[dict(members=[s["name"] for s in people], text="Start birch-1.")])
+        with patch.object(Deliveries, "manifest", return_value=doc):
+            with self.assertRaisesRegex(Problem, "structured start"):
+                sources.started(d, members, "window")
+            doc["group"] = dict(requests=[dict(category="defect", round="birch-1")])
+            self.assertEqual(sources.started(d, members, "window"), "personal")
+            reads.popitem()
+            with self.assertRaisesRegex(Problem, "read"):
+                sources.started(d, members, "window")

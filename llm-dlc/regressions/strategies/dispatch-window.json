@@ -2,6 +2,7 @@
   "id": "dispatch-window",
   "behavior": "What can proceed while a signed blanket window has unanswered questions?",
   "paths": [
+    "factory/services/dispatch_groups.py",
     "factory/services/dispatch_sources.py",
     "factory/rules/blanket.py",
     "factory/services/dispatch_decisions.py",
@@ -206,6 +207,24 @@
       "reason": "Exercise separate restricted, split, attributed, direct and protected cases and one unrelated allowed source. Recheck every instruction as ordinary text.",
       "tests": [
         "factory/test_dispatch_blanket.py::ShiftSource.test_instructions_and_claimed_authority_are_still_refused"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftOrigin.test_a_present_record_can_be_missing_from_the_named_review_or_can_have_changed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Evidence about a record present today must identify which earlier revision fails to match.",
+      "reason": "Vary assignment presence, bytes in the review and bytes in the bringing merge, then confirm the identical historical records pass.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftOrigin.test_a_present_record_can_be_missing_from_the_named_review_or_can_have_changed"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftOrigin.test_prose_and_a_structured_start_without_both_reads_have_distinct_refusals"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A name in prose cannot prove a start, and a matching structured start needs both reads.",
+      "reason": "Hold the members constant and add the round fields and reads in steps. A complete start must work before removal of the second receipt fails.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftOrigin.test_prose_and_a_structured_start_without_both_reads_have_distinct_refusals"
       ],
       "alternative": "factory/test_dispatch_blanket.py::ShiftReady.test_proposed_file_collects_independent_reasons_without_freezing_pages"
     }

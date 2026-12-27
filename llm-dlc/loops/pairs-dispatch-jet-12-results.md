@@ -86,3 +86,19 @@ The policy check sees all the original text. The diagnostic runs only
 after refusal. An actual test instruction, a phrase split across lines,
 a claimed decision, protected material and a direct command all remain
 refused. An unrelated statement about a count of passed checks succeeds.
+
+## The source of later work
+
+On `03766c7fc38a` a source present on the writer line and absent from
+the nominated revision was reported missing on the line. A start in
+prose and a missing read got the same answer. The missing assignment
+itself was described as a need for a trace without naming the field.
+
+Six cases used the same invented members and independent journals.
+An ordinary chat approval with structured fields and two reads before
+joining already worked. A later record in the exact reviewed change
+and its bringing merge was traceable to that start. The new diagnostic
+distinguished five refusals. A missing read, no assignment, prose only,
+a later change of the same record and a record from another revision
+each identified the missing evidence. None could be released. A group
+now warns about an unstructured pair start before personal approval.

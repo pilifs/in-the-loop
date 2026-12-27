@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T07:30:30.290Z",
-  "duration_seconds": 209208,
+  "ended": "2026-12-27T07:33:15.510Z",
+  "duration_seconds": 209373,
   "stats": {
     "turns": 34,
-    "api_calls": 3306,
-    "tool_calls": 5899,
+    "api_calls": 3322,
+    "tool_calls": 5926,
     "tool_errors": 97,
     "compactions": 8,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5427807,
-      "output_tokens": 1360127,
-      "cache_read_input_tokens": 934174903,
+      "input_tokens": 5440277,
+      "output_tokens": 1365801,
+      "cache_read_input_tokens": 938671612,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3256,
-    "Bash": 2546,
-    "apply_patch": 86,
+    "exec": 3272,
+    "Bash": 2555,
+    "apply_patch": 88,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -196,24 +196,24 @@
     {
       "index": 8,
       "started": "2026-12-27T06:23:15.142Z",
-      "ended": "2026-12-27T07:30:30.290Z",
+      "ended": "2026-12-27T07:33:15.510Z",
       "turns": 0,
-      "api_calls": 205,
+      "api_calls": 221,
       "usage": {
-        "input_tokens": 272204,
-        "output_tokens": 74365,
-        "cache_read_input_tokens": 34611625,
+        "input_tokens": 284674,
+        "output_tokens": 80039,
+        "cache_read_input_tokens": 39108334,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 275595
+      "peak_context_tokens": 287853
     }
   ],
   "log": {
-    "sha256": "43ae38f91dc25cea13a064e86d4d339154c4744e16804575fa60f8169723d046",
-    "bytes": 33558383,
-    "lines": 26665,
+    "sha256": "928f40d66b3355512d8ca16988612770ea3e03a8a352de742fec1855674e710d",
+    "bytes": 33668020,
+    "lines": 26792,
     "gzip_bytes": null,
-    "cutId": "b8122d505a033546222e782e6c2b267536ddb723da7c6fa65e0127fafef65667",
+    "cutId": "4ef5ea95e2e25b03343a551a96e874c08258e0e144bb0c873adbbc9cccffa153",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1210,6 +1210,14 @@
       "summary": "Locate a refused review passage without reproducing it",
       "body": "Name the source field, line and type of match after rejection. A prose statement about omitted tests is still insufficient to authorize a message. Dropping it could change the meaning of a later sentence. Preserve the original checks over the full text.\n\nThe invented review at line 13 failed the earlier diagnostic check and now passes. Instructions, claimed permission and ambiguous wording remain refused. The quick command passed 2,502 checks and 218 replays. No slow tests ran.",
       "log_sha256": "43ae38f91dc25cea13a064e86d4d339154c4744e16804575fa60f8169723d046"
+    },
+    {
+      "change_id": "zpqtrmrrpsstvppxvzzqsypszksotqsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify the missing link in a dispatcher source review",
+      "body": "An earlier reviewed revision can lack a source that is present on the line. Report where the bytes or approval history stop matching. Warn about an unstructured start while a group is still a draft. Never infer an assignment from prose.\n\nSix invented histories covered ordinary approval before both joins, a missing read, no assignment, prose only, a changed record and an unrelated revision. Quick checks passed 2,507 cases and 218 replays. No slow tests ran.",
+      "log_sha256": "928f40d66b3355512d8ca16988612770ea3e03a8a352de742fec1855674e710d"
     }
   ],
   "logs": {
@@ -2254,6 +2262,15 @@
       "lines": 26665,
       "gzip_bytes": null,
       "cutId": "b8122d505a033546222e782e6c2b267536ddb723da7c6fa65e0127fafef65667",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "928f40d66b3355512d8ca16988612770ea3e03a8a352de742fec1855674e710d": {
+      "url": null,
+      "bytes": 33668020,
+      "lines": 26792,
+      "gzip_bytes": null,
+      "cutId": "4ef5ea95e2e25b03343a551a96e874c08258e0e144bb0c873adbbc9cccffa153",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

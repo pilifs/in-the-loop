@@ -100,6 +100,7 @@ def started(d, members, grant):
     team, number = (worker["data"][k] for k in ("team", "round"))
     by_name = {r["event"]["data"]["seat"]: r for r in members.values()}
     owner = pairing.session(worker["actor"]).split("/")[-1]
+    structured = False
     for row in d.work.events(kind="DispatchDelivery", owner=owner, command_state=["read", "completed"], newest=True):
         if row["seq"] >= min(m["seq"] for m in members.values()):
             continue
@@ -118,6 +119,7 @@ def started(d, members, grant):
                            and set(s["members"]) == set(by_name)
                            for c, s in zip(claims, m["sections"])):
                     continue
+            structured = True
             selected = {s["name"]: s for s in m["recipients"]}
             for name, member in by_name.items():
                 seat = selected[name]
@@ -133,7 +135,17 @@ def started(d, members, grant):
             return batch
         except (Problem, KeyError):
             continue
-    raise Problem(f"no verified start before both members joined {team}/{number}")
+    if structured:
+        raise Problem(f"{team}/{number} · cannot verify both original members' reads before joining")
+    raise Problem(f"{team}/{number} · no structured start with a verified worker read · a name in prose cannot prove a start")
+
+
+def compare_record(d, cat, ident, revision, raw, where):
+    try:
+        prior = record(d, cat, ident, revision)
+    except Problem:
+        raise Problem(f"{ident} · record missing or unavailable in the {where} {revision[:12]}") from None
+    require(prior == raw, f"{ident} · record changed from the {where} {revision[:12]}")
 
 
 def origin(d, req, raw, grant, ref, head):
@@ -146,18 +158,20 @@ def origin(d, req, raw, grant, ref, head):
             return None
     except Problem:
         pass
-    require("assignment" in req, "new or changed source needs a trace to an authorized round")
+    require("assignment" in req, f"{ident} · missing assignment · trace the source with team, round, revision and reviewer")
     source = req["assignment"]
     members, review = reviewed(d, source)
     data = review["event"]["data"]
     require(data.get("base") and data["base"] != data["revision"], "no reviewed range to trace")
     revision, base = data["revision"], data["base"]
     require(line.git(d, "merge-base", "--is-ancestor", revision, head) is not None
-            and line.git(d, "merge-base", "--is-ancestor", base, revision) is not None
-            and record(d, cat, ident, revision) == raw, "source outside the reviewed revision on the line")
+            and line.git(d, "merge-base", "--is-ancestor", base, revision) is not None,
+            "cannot confirm the reviewed revision and base on the writer line")
+    compare_record(d, cat, ident, revision, raw, "reviewed revision")
     merge = line.bringing_merge(d, revision)
-    require(merge and line.git(d, "merge-base", "--is-ancestor", grant["line"], merge[1]) is not None
-            and record(d, cat, ident, merge[0]) == raw, "no later bringing merge for the source")
+    require(merge and line.git(d, "merge-base", "--is-ancestor", grant["line"], merge[1]) is not None,
+            "no later bringing merge for the source")
+    compare_record(d, cat, ident, merge[0], raw, "bringing merge")
     if cat == "defect":
         path = "llm-dlc/regressions/" + ident + ".json"
         previous = line.git(d, "ls-tree", merge[1], "--", path)
