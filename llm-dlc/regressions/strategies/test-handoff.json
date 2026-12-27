@@ -1,0 +1,84 @@
+{
+  "id": "test-handoff",
+  "behavior": "Regenerate a private test handoff for exact saved runs and one revision.",
+  "paths": [
+    "lib/tools/handoff_evidence.py",
+    "factory/commands/tests.py",
+    "factory/commands/changes.py"
+  ],
+  "blocker": "Replaying a displayed handoff would assume the receipt, attempt, tree and guard joins. Real attempts are private. Disposable structured records exercise the existing readers and Factory parser together.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The same saved invocation contributes once and regenerates byte for byte even without a saved selection.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_same_command_and_json_for_repeated_runs_and_legacy_selection"
+      ],
+      "reason": "Use both renderings and run the printed words with the same receipt. A rendered answer alone omits the path through the argument parser.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_an_earlier_retry_and_skip_survive_a_later_clean_run"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A later run cannot erase a failure, retry or skip in the first run.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_an_earlier_retry_and_skip_survive_a_later_clean_run"
+      ],
+      "reason": "Compare the same mixed attempt with both failure and added readers. Keep passes in a failed file out of the clean count.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_wrong_tree_and_missing_receipt_cannot_receive_credit"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Tree credit stays with the run that covers the requested revision.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_wrong_tree_and_missing_receipt_cannot_receive_credit"
+      ],
+      "reason": "Hold the passed attempt fixed and change just the source tree. Check the uncredited observation against the named reader beside a missing run.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_lost_attempt_beside_a_valid_method_and_incomplete_replay"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A missing attempt and incomplete replay remain visible beside independent results.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_lost_attempt_beside_a_valid_method_and_incomplete_replay"
+      ],
+      "reason": "Lose a single file, preserve its slot and toggle the completion of a saved replay. A summary cannot exercise the reference check.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_changed_guard_does_not_inherit_a_recorded_match"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A recorded guard notice is separate from the check of the requested definition.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_changed_guard_does_not_inherit_a_recorded_match"
+      ],
+      "reason": "Change a definition under the same selector and compare the result with the guard reader on that revision.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_reject_bad_words_and_never_copy_diagnostics_or_log_paths"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The reusable command and the report contain only validated identities and structured evidence.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_reject_bad_words_and_never_copy_diagnostics_or_log_paths"
+      ],
+      "reason": "Malformed words must fail before lookup. Watch the files opened while planting other fields in a disposable receipt.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_long_report_expands_without_changing_evidence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The bounded handoff preserves the route to every exception.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_long_report_expands_without_changing_evidence"
+      ],
+      "reason": "A long input exercises the real line limit and the full answer on the same evidence.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_run_id_survives_both_successful_wrappers_without_related_records"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Both successful Factory checks preserve a reusable run ID independently of related records.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_run_id_survives_both_successful_wrappers_without_related_records"
+      ],
+      "reason": "Pass the runner's structured answer through each wrapper in the absence of records. Check that the draw notice remains visible.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_same_command_and_json_for_repeated_runs_and_legacy_selection"
+    }
+  ]
+}

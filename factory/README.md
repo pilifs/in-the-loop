@@ -234,6 +234,27 @@ outside the quick profile. A recorded draw or filter still stands on its own for
 `invocation.drawCount` counts the entire draw. A missing count leaves the draw unknown.
 Selection establishes neither launch nor permission. Use the attempts for execution and the assignment for permission.
 
+For a private handoff, set `run` to the 32 hex digits from a test run or change check and
+`revision` to the Git commit being reviewed. One call reads the saved evidence without launching work.
+
+```sh
+python3 factory test handoff "$run" --rev "$revision" \
+    --test lib/tools/test_named_tests.py::Named.test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt \
+    --escape esc-0cee3c29961447d497b095b835ba5653
+```
+
+Give up to six run IDs before `--rev` in the order you want to see them. Repeats count once.
+Both filters are optional and take lists of exact Python selectors or record IDs, up to 32 in total.
+The first line repeats the request with the resolved commit. Add `--full` for all exceptions and
+attempt slots or `--json` for the structured report. Exit 0 means the reader produced the report.
+
+Keep the numbered runs separate. Counts describe observations on the tested tree. Credit for a named
+test requires the reader's evidence on the requested revision. A later pass leaves the initial failure
+in the report. Several file runs cannot establish a series check. A missing selection stays unknown.
+Recorded guard notices belong to that invocation. Use `--escape` to check current guard definitions
+against the requested revision. Python counts exclude other targets. Replay exceptions identify the
+zero-based entry and digest in the saved receipt. Check incomplete evidence before drawing conclusions.
+
 `python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick
 run ID. Broken [guard references](../llm-dlc/regressions/README.md#link-a-guard) fail the metadata check.
 Ordinary replay differences and slower tests left out of the quick selection remain advisory.

@@ -1,6 +1,7 @@
 """Tests."""
 from collections import Counter
 import json
+import re
 import time
 from pathlib import Path
 
@@ -270,6 +271,111 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     return Answer(lines, data, code=0 if all(r["evidence"] == "first pass" for r in rows) else NO)
 
 
+def _references(parts):
+    """Slot IDs identify structured attempts without carrying log names into the handoff."""
+    return ", ".join(_attempts([p]) + (" " + p["slot"] if "slot" in p else "") for p in parts)
+
+
+def _handoff_lines(data):
+    args = ["python3", "factory", "test", "handoff", *(r["run"] for r in data["runs"]), "--rev", data["revision"]]
+    for flag, key in (("--test", "selectors"), ("--escape", "escapes")):
+        if data[key]:
+            args.extend([flag, *data[key]])
+    data["command"] = " ".join(args)
+    lines = [data["command"], f"Requested tree {data['tree']} · separate runs · counts are observations only"]
+    failures, exceptions, details, totals = [], [], [], []
+    for number, row in enumerate(data["runs"], 1):
+        label = f"[{number}]"
+        run, info = row["run"], row["invocation"]
+        if not info:
+            lines.append(f"{label} {run} · {row['problem']} · scope, tree and selection unknown · no credit")
+            continue
+        draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
+        coverage = "tree covered" if info["covered"] else "no credit"
+        lines.append(f"{label} {run} · {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · "
+                     f"{coverage} · recorded {info['result'] or 'result unknown'} · {draw}")
+        if row["problem"]:
+            exceptions.append(f"{label} {row['problem']} · ending tree {info['endTree'] or '?'}")
+        py = row["python"]
+        if py is None:
+            lines[-1] += " · Python evidence unavailable"
+        else:
+            if py["firstFailures"] or py["retried"] or py["skipped"]:
+                first = "initial failure" if py["firstFailures"] == 1 else "initial failures"
+                lines[-1] += f" · Python {py['firstFailures']} {first}, {py['retried']} retried, {py['skipped']} skipped"
+            if py["issues"]:
+                lines[-1] += f" · Python evidence gaps {len(py['issues'])}"
+            if py["unsupported"]:
+                lines[-1] += " · outside Python counts " + ", ".join(py["unsupported"])
+            for gap in py["gaps"]:
+                exceptions.append(f"{label} {gap['target'] or '?'} #{gap['number']} {gap['problem']} {gap['slot'] or '?'}")
+            for case in py["exceptions"]:
+                reason = "initial failure · " if case["firstFailure"] else ""
+                into = failures if case["firstFailure"] else exceptions
+                into.append(f"{label} {reason}{case['target'] or '?'}::{case['name'] or '?'} · {_references(case['attempts'])}")
+            exceptions.extend(f"{label} {issue}" for issue in py["issues"])
+            if py["passedInCleanAttempts"] or not py["issues"]:
+                totals.append(f"{label} Python passes in clean first attempts  {py['passedInCleanAttempts']}")
+        replay = row["replays"]
+        state = replay.get("problem") or ("complete" if replay["complete"] else "incomplete")
+        counts = ", ".join(f"{count} {key}" for key, count in replay["counts"].items())
+        lines[-1] += f" · saved replays {state}" + (f" ({counts})" if counts else "")
+        if state != "not recorded":
+            lines[-1] += f" · history {replay['history']}"
+        for item in replay["exceptions"]:
+            exceptions.append(f"{label} replay #{item['position']} {item['component'] or '?'} {item['digest'] or '?'} · {item['status']}")
+        saved = row["recordedGuards"]
+        if saved is None:
+            lines[-1] += " · guards not recorded"
+        else:
+            gaps = sum(g["status"] != "matched" for g in saved)
+            lines[-1] += f" · recorded guard gaps {gaps}/{len(saved)}"
+            for g in saved:
+                into = details if g["status"] == "matched" else exceptions
+                into.append(f"{label} recorded guard #{g['position']} {g['escape'] or '?'} {g['selector'] or '?'} · {g['status']}")
+        if row["records"]:
+            gaps = sum(bool(r["problem"]) or any(g["execution"] != "matched" for g in r["guards"]) for r in row["records"])
+            lines[-1] += f" · requested records with gaps {gaps}/{len(row['records'])}"
+        for r in row["records"]:
+            if r["problem"] or r["needs"]:
+                exceptions.append(f"{label} {r['id']} · {r['problem'] or ', '.join(r['needs'])}")
+            for g in r["guards"]:
+                into = details if g["execution"] == "matched" else exceptions
+                into.append(f"{label} checked {r['id']} {g['selector'] or '?'} · {g['execution']}")
+        if row["tests"]:
+            other = sum(test["evidence"] != "first pass" for test in row["tests"])
+            lines[-1] += f" · named without first pass {other}/{len(row['tests'])}"
+        for test in row["tests"]:
+            choice = test["selection"]
+            why = " · " + choice["reason"] if choice["reason"] != choice["state"] else ""
+            heard = _references(test["attempts"])
+            if test.get("uncreditedAttempts"):
+                heard = "run only, no credit · " + _references(test["uncreditedAttempts"])
+            into = details if test["evidence"] == "first pass" else exceptions
+            into.append(f"{label} {test['selector']} · {test['tier'] or 'unknown tier'} · {test['evidence']} · "
+                        f"{heard or 'no attempt evidence'} · selection {choice['state']}{why}")
+            if "warning" in choice:
+                exceptions.append(f"{label} {test['selector']} · {choice['warning']}")
+    return [*lines, *failures, *exceptions, *details, *totals]
+
+
+@command("test handoff")
+def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Class.test" = (), escape: "ID" = ()):
+    """Prepare a private test evidence section from one to six saved runs, without starting work.
+
+    Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
+    Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
+    Each run stands alone. Repeated IDs count once. Use --full for every exception and slot or --json for structured evidence.
+    Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
+    try:
+        data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    except LookupError:
+        raise Refused("requested revision unavailable") from None
+    return Answer(_handoff_lines(data), data)
+
+
 def account(text: str) -> dict:
     """The runner's own account of a run, which it prints as data."""
     rows = text.splitlines()
@@ -289,6 +395,14 @@ def account(text: str) -> dict:
                 or not all(isinstance(name, str) and name.isprintable() and ".py::" in name for name in draw)):
             del data["selectedForRemeasurement"]
     return data
+
+
+def saved_run(output, report):
+    """Only a validated outer invocation ID belongs beside a successful test result."""
+    run = report.get("run")
+    first = next((s.removeprefix("ITL test run ") for s in output.splitlines() if s.startswith("ITL test run ")), run)
+    if isinstance(run, str) and re.fullmatch("[0-9a-f]{32}", run) and run == first:
+        return run
 
 
 def guard_selection(records, reported):
@@ -428,8 +542,11 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False):
     began = time.monotonic()
     which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
     done = tool(RUNNER, "run", *which, slow=True)
-    return Answer(said(done, time.monotonic() - began, failures_first=True),
-                  {"exit": done.code, "log": str(done.log), **account(done.text)}, code=NO if done.code else 0)
+    lines = said(done, time.monotonic() - began, failures_first=True)
+    report = account(done.text)
+    if not done.code and (run := saved_run(done.text, report)):
+        lines[0] += f" · run {run}"
+    return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0)
 
 
 def can_hold_tests(file: str) -> bool:

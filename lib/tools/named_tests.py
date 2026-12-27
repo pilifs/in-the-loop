@@ -85,7 +85,7 @@ def _selection(info, files, group, row, selected):
                 roster=key, position=pos)
 
 
-def read(root, run, rev, selectors):
+def read(root, run, rev, selectors, *, receipt=None):
     """One row for each of SELECTORS, FILE.py::Class.test, with its result in RUN if that run covers the commit REV.
 
     A name that can't be resolved, a test file that isn't the one of REV and an unreadable attempt stay with their own row."""
@@ -101,7 +101,7 @@ def read(root, run, rev, selectors):
             row["problem"] = str(error) if type(error) is ValueError else "the test file or its registration can't be read"
     found = [row for row in rows if "problem" not in row]
     data, receipt = guard_evidence.results_and_receipt(root, run, rev, found,
-                                                       dict(run=run, requestedRevision=rev, tests=rows))
+                                                       dict(run=run, requestedRevision=rev, tests=rows), receipt=receipt)
     for row in rows:
         row["selection"] = _unknown("method identity unavailable" if "problem" in row else "receipt unavailable")
     if not receipt:
