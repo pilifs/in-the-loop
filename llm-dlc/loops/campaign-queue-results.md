@@ -95,3 +95,12 @@ ruling removes it and reopens the consumer with its original acceptance check.
 Splitting an API directory between two files failed. Each half can now name a
 distinct child path. A similar prefix still fails and a task sharing the entire
 folder still waits for both halves.
+
+### Combined check
+
+At `de883de52fe4ea00ec83b8eca5ffe38a7738dd22` the three-pair exercise again
+produced the counts above. A separate disposable journal exercised all four
+repairs together. Recovery restored the marker and left a reissued item with
+its new owner. A negative scope ruling retired a split discovery and reopened
+its consumer at version 3. Two pairs then took distinct paths in one directory.
+Consolidation still required the original check and left no reservation open.
