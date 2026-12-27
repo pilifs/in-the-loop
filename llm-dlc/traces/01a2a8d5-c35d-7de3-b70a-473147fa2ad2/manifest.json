@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T05:42:06.083Z",
-  "duration_seconds": 202704,
+  "ended": "2026-12-27T05:43:05.005Z",
+  "duration_seconds": 202763,
   "stats": {
     "turns": 34,
-    "api_calls": 2986,
-    "tool_calls": 5338,
+    "api_calls": 2992,
+    "tool_calls": 5347,
     "tool_errors": 88,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5079189,
-      "output_tokens": 1242015,
-      "cache_read_input_tokens": 840748319,
+      "input_tokens": 5081997,
+      "output_tokens": 1242821,
+      "cache_read_input_tokens": 843595073,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2937,
-    "Bash": 2327,
+    "exec": 2943,
+    "Bash": 2330,
     "apply_patch": 63,
     "send_message_to_user_async": 4,
     "wait": 4,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T05:42:06.083Z",
+      "ended": "2026-12-27T05:43:05.005Z",
       "turns": 3,
-      "api_calls": 412,
+      "api_calls": 418,
       "usage": {
-        "input_tokens": 751959,
-        "output_tokens": 161337,
-        "cache_read_input_tokens": 114227262,
+        "input_tokens": 754767,
+        "output_tokens": 162143,
+        "cache_read_input_tokens": 117074016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 473154
+      "peak_context_tokens": 475902
     }
   ],
   "log": {
-    "sha256": "dd8b4ad07dcb2e5e72e4750c7910627558710e09d09fd6abb7c56d2db717d8fb",
-    "bytes": 30572839,
-    "lines": 24106,
+    "sha256": "539288c3e749476788fdf948f2e2aea95193e9093116f2af76fe0c5826944751",
+    "bytes": 30598079,
+    "lines": 24152,
     "gzip_bytes": null,
-    "cutId": "839e51a4d6a14fab385661ca0a4be834999f1500b586cb2bd96e41ca85e32f97",
+    "cutId": "490fd3fc562c9ee3712fa6a06cde1594dd86b4f7259d2abfe5e6deb94acb74ab",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1078,6 +1078,14 @@
       "summary": "Record an existing close attempt after a partner finishes",
       "body": "A relay result could be rejected by a second offer check when the recipient had just closed. The same happened to a queue result after both members closed. Limit the recording ticket to the existing attempt. Preserve the slot, sender and destination checks and reject a new delivery or read through that ticket.\n\nHistorical guards for esc-95ace21013604637bee65fa41224eb5a and esc-8f64ad074c9c42baa37b07a4d9c5ddd9 failed on the first handoff. All eight disposable cases and 2,482 quick checks with 218 replays passed in the corrected exercises and run d9a13f1ff0e74ac3b820f79f182e6e79.",
       "log_sha256": "dd8b4ad07dcb2e5e72e4750c7910627558710e09d09fd6abb7c56d2db717d8fb"
+    },
+    {
+      "change_id": "qzvpmnptryvtuqlquqsqzpukvsvowrwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the two late Pairs outcome checks to their repair",
+      "body": "Identify e341eba2a567ee00e778ae6cfc565a25fc80c0f1 as the correction for the recorded relay and queue results. The checks passed in d9a13f1ff0e74ac3b820f79f182e6e79. The record-only quick run a7a4a3e3207d4c57b4a3369d0419b0ea passed 28 checks and 218 replays.",
+      "log_sha256": "539288c3e749476788fdf948f2e2aea95193e9093116f2af76fe0c5826944751"
     }
   ],
   "logs": {
@@ -1996,6 +2004,15 @@
       "lines": 24106,
       "gzip_bytes": null,
       "cutId": "839e51a4d6a14fab385661ca0a4be834999f1500b586cb2bd96e41ca85e32f97",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "539288c3e749476788fdf948f2e2aea95193e9093116f2af76fe0c5826944751": {
+      "url": null,
+      "bytes": 30598079,
+      "lines": 24152,
+      "gzip_bytes": null,
+      "cutId": "490fd3fc562c9ee3712fa6a06cde1594dd86b4f7259d2abfe5e6deb94acb74ab",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
