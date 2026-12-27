@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:12:33Z",
-  "ended": "2026-12-27T08:54:07Z",
-  "duration_seconds": 2494,
+  "ended": "2026-12-27T12:14:45Z",
+  "duration_seconds": 14532,
   "stats": {
     "turns": 1,
-    "api_calls": 57,
-    "tool_calls": 95,
-    "tool_errors": 3,
+    "api_calls": 92,
+    "tool_calls": 139,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 381234,
+    "peak_context_tokens": 467346,
     "usage": {
-      "input_tokens": 424212,
-      "output_tokens": 166806,
-      "cache_read_input_tokens": 13176865,
+      "input_tokens": 959033,
+      "output_tokens": 206373,
+      "cache_read_input_tokens": 27221807,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 36,
-    "Bash": 33,
-    "Edit": 10,
-    "Write": 10,
-    "update_steps": 5,
-    "manage_task": 1
+    "Bash": 56,
+    "Read": 45,
+    "Edit": 15,
+    "Write": 13,
+    "update_steps": 7,
+    "manage_task": 3
   },
   "files_touched": [
     "verification/experiments/lean-trial-certificate/README.md",
@@ -44,30 +44,33 @@
     "verification/experiments/lean-trial-certificate/run_trial.py",
     "verification/experiments/lean-trial-certificate/verify_certificate.py",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-binding.txt",
-    "~/.cache/in-the-loop/lc-4-q117/decide-q117-width.txt"
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-source-pins.txt",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-terminal-shape.txt",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-width.txt",
+    "~/.cache/in-the-loop/reports/lc-4-q117-L-C-4.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-27T08:12:33Z",
-      "ended": "2026-12-27T08:54:07Z",
+      "ended": "2026-12-27T12:14:45Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 424212,
-        "output_tokens": 166806,
-        "cache_read_input_tokens": 13176865,
+        "input_tokens": 959033,
+        "output_tokens": 206373,
+        "cache_read_input_tokens": 27221807,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381234
+      "peak_context_tokens": 467346
     }
   ],
   "log": {
-    "sha256": "a5d920ded9bea5bf36db7fe9ded6101fec9abb3a48fc507f749fcae1bda64703",
-    "bytes": 943205,
-    "lines": 160,
+    "sha256": "f16b5c4b69bca8b47abd68bb3c508e36692628b6460bbe7bae61c4431179e5ef",
+    "bytes": 1154953,
+    "lines": 251,
     "gzip_bytes": null,
-    "cutId": "acd8e074816c6e461c76cf4d417b28e06235d8441acfd25818f6cbdb82edba0b",
+    "cutId": "147d0ac37a4b548b1228edd6c3ad13a9b384d6a16992c872bd74960b5cc6dbe5",
     "generation": 1,
     "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
   },
@@ -80,6 +83,14 @@
       "summary": "Add Q117 independent cycle-coverage certificate and consumer",
       "body": "Add a self-contained demonstration under verification/experiments/lean-trial-certificate/ evaluating whether an independent certificate reader can establish whole-domain coverage and branch attribution for Blaster::cycled on common trial revision 3452baff566016cbe55e4701094d2ba9606e7d02 and reject incomplete or faulty producer evidence.\n\nStage disposable Rust producer variants outside the checkout to check parity between Blaster::new() and Blaster::recorded, verify byte-for-byte circuit and CNF equivalence with 0-byte-modified cycles.rs, and export narrow certificates for offset 0 (direct) and offset i64::MAX (zero-origin fallback), including shared mathCore reuse. Implement a pure-Python OBDD consumer (verify_certificate.py) that derives the 12-obligation inventory and expected branch trace from the caller request alone, verifies free-input bit widths, 72-bit unwrapped reconstruction, the five boundary anchors (MIN, -1, 0, 1, MAX), and universal surjectivity across all 2^64 signed 64-bit inputs.\n\nVerified with run_trial.py --generate and --check (3/3 positive certificates accepted, 19/19 distinguishing, faulty-producer, semantic, malformed, and stale-evidence controls rejected at expected firstFailedCheck), doc_links.py --changed, and test_costs.py run --changed (run 2a2f4c01c79a4880bbb176c9d6e837d3, 13/13 targets passed, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
       "log_sha256": "a5d920ded9bea5bf36db7fe9ded6101fec9abb3a48fc507f749fcae1bda64703"
+    },
+    {
+      "change_id": "nswytptroxutsusrwrmpupouwxlyvrkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tighten Q117 terminal shape and source-pin certificate checks",
+      "body": "Address reviewer findings esc-d59acd157d4a428c901da7865e878ed6 and esc-4d4fef2c0ec7413a80ded0f65d343159 in verification/experiments/lean-trial-certificate/:\n\n- Validate and normalize the complete mathCore.effectiveShape schema (width, least, most, size, offset, units, first, last) and compare every field against the checked terminal branchTrace frame so same-width contradictions (such as size=4 vs 3) and missing domain bounds are rejected.\n- Compare all pinned Git objects in sourceProvenance.workspaceGitObjects, sourceProvenance.trialRevision, both transcriptModeDisablesSelection observations, and both instrumentation CNF and complete-circuit digests against the caller request pins, and derive trackedGitObjectsMatchTrialRevision dynamically from git rev-parse 3452baff566016cbe55e4701094d2ba9606e7d02:PATH.\n- Add six regression controls covering both escapes in run_trial.py without cold Cargo builds, and document standalone saved-evidence replay versus checking later checkout edits in README.md.\n\nVerified with run_trial.py --generate and --check (3/3 positive certificates accepted, 25/25 negative controls rejected), doc_links.py --changed, and test_costs.py run --changed --from ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52 (run 9dd6e61efc204c64956105b37496dae8, 13/13 targets, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
+      "log_sha256": "f16b5c4b69bca8b47abd68bb3c508e36692628b6460bbe7bae61c4431179e5ef"
     }
   ],
   "logs": {
@@ -89,6 +100,15 @@
       "lines": 160,
       "gzip_bytes": null,
       "cutId": "acd8e074816c6e461c76cf4d417b28e06235d8441acfd25818f6cbdb82edba0b",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "f16b5c4b69bca8b47abd68bb3c508e36692628b6460bbe7bae61c4431179e5ef": {
+      "url": null,
+      "bytes": 1154953,
+      "lines": 251,
+      "gzip_bytes": null,
+      "cutId": "147d0ac37a4b548b1228edd6c3ad13a9b384d6a16992c872bd74960b5cc6dbe5",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1
     }

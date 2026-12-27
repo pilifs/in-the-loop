@@ -31,7 +31,12 @@ From the external request alone, `verify_certificate.py` independently computes 
 
 ## Reproduction and Reviewer Challenge (`lc-r-4`)
 
-### 1. Fast zero-Cargo consumer check (replays all positive certificates and negative controls in < 1 s)
+### Standalone Replay of Saved Evidence vs. Checking Later Checkout Edits
+
+- **Standalone replay of saved evidence (`--check` / `verify_certificate.py`)**: Checks the committed narrow certificates and control fixtures against the frozen caller requests (`requests/*.json`). It invokes no Cargo build and does not inspect or execute live edits in a checkout's `lib/` (beyond reading `lib/src/bmc/bits/cycles.rs` when its SHA-256 matches the request's pinned `sourceBinding` to independently derive the permitted trace-only instrumentation digest). If a maintainer later edits `lib/src/bmc/bits/cycles.rs` in the checkout, `run_trial.py --check` still replays the saved trial snapshot unless the caller updates `requests/*.json` with the new source digests (at which point old certificates are immediately rejected at `request-binding` or `source-binding`).
+- **Checking later edits to a checkout (`--generate` / `produce_certificate.py`)**: Stages a fresh disposable copy of the checkout's `lib/` outside the repository, compiles and runs the actual edited Rust `Blaster::cycled` implementation, updates the caller's request pins if authorized, and verifies the newly emitted circuit with `verify_certificate.py`.
+
+### 1. Zero-Cargo consumer replay of saved certificates and controls
 
 ```sh
 python3 -B verification/experiments/lean-trial-certificate/run_trial.py --check
@@ -67,6 +72,18 @@ When crafting a wrong certificate by modifying `cert["mathCore"]` in Python to t
 
 ```python
 import hashlib, json
+circ = cert["mathCore"]["circuit"]
+cert["sourceProvenance"]["instrumentation"]["instrumentedCnfSha256"] = circ["emittedCnfSha256"]
+cert["sourceProvenance"]["instrumentation"]["instrumentedCompleteCircuitSha256"] = hashlib.sha256(
+    json.dumps(circ, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+).hexdigest()
+cert["sourceProvenance"]["instrumentation"]["cnfByteForByteIdentical"] = (
+    cert["sourceProvenance"]["instrumentation"].get("unmodifiedCnfSha256") == circ["emittedCnfSha256"]
+)
+cert["sourceProvenance"]["instrumentation"]["completeCircuitByteForByteIdentical"] = (
+    cert["sourceProvenance"]["instrumentation"].get("unmodifiedCompleteCircuitSha256")
+    == cert["sourceProvenance"]["instrumentation"]["instrumentedCompleteCircuitSha256"]
+)
 cert["mathCoreSha256"] = hashlib.sha256(
     json.dumps(cert["mathCore"], sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
 ).hexdigest()
@@ -75,8 +92,11 @@ cert["mathCoreSha256"] = hashlib.sha256(
 ### 3. Full disposable producer regeneration (stages copies outside checkout under `~/.cache/in-the-loop/lc-4-q117/`)
 
 ```sh
-choom -n 500 -- timeout 300 python3 -B verification/experiments/lean-trial-certificate/run_trial.py --generate
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 \
+  python3 -B verification/experiments/lean-trial-certificate/run_trial.py --generate
 ```
+
+(In restricted container environments without a user D-Bus session for `systemd-run --user`, run under `choom -n 500 -- timeout 300`.)
 
 ## Proved, Tested, and Assumed Boundary
 

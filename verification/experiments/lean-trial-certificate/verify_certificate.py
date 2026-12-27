@@ -526,27 +526,62 @@ def expected_instrumented_cycles_sha256(pinned_cycles_sha: str) -> set[str]:
     return allowed
 
 
-def expected_input_widths_from_shape(eff_shape: dict[str, Any]) -> tuple[int, int, list[int]]:
-    """Derive exact free-input bit widths allocated by `Blaster::cycled` for `eff_shape`."""
+def parse_and_normalize_effective_shape(eff_shape: dict[str, Any]) -> dict[str, Any]:
+    """Validate and normalize every field of `mathCore.effectiveShape` (no missing or extra keys)."""
+    expected_keys = {"width", "least", "most", "size", "offset", "units", "first", "last"}
+    if set(eff_shape.keys()) != expected_keys:
+        raise Rejection(
+            "malformed_evidence",
+            "effective-shape-schema",
+            f"mathCore.effectiveShape must have exact keys {sorted(expected_keys)}, got {sorted(eff_shape.keys())}",
+        )
+    width = parse_int(eff_shape.get("width"), "effectiveShape.width")
+    least = parse_int(eff_shape.get("least"), "effectiveShape.least")
+    most = parse_int(eff_shape.get("most"), "effectiveShape.most")
+    size = parse_int(eff_shape.get("size"), "effectiveShape.size")
+    offset = parse_int(eff_shape.get("offset"), "effectiveShape.offset")
     first = parse_int(eff_shape.get("first"), "effectiveShape.first")
     last = parse_int(eff_shape.get("last"), "effectiveShape.last")
-    size = parse_int(eff_shape.get("size"), "effectiveShape.size")
-    units = eff_shape.get("units")
-    if size < 2 or not isinstance(units, list):
-        raise Rejection("malformed_evidence", "circuit-cnf-integrity", "invalid effectiveShape size or units")
+    units_raw = eff_shape.get("units")
+    if size < 2 or width <= 0 or least > most or not isinstance(units_raw, list) or not units_raw:
+        raise Rejection("malformed_evidence", "effective-shape-schema", "invalid effectiveShape scalar bounds or units")
+    norm_units: list[dict[str, Any]] = []
+    for idx, u in enumerate(units_raw):
+        if not isinstance(u, dict) or set(u.keys()) != {"size", "constant", "wordCount"}:
+            raise Rejection(
+                "malformed_evidence",
+                "effective-shape-schema",
+                f"effectiveShape.units[{idx}] must have exact keys ['constant', 'size', 'wordCount']",
+            )
+        us = parse_int(u.get("size"), f"effectiveShape.units[{idx}].size")
+        uc = parse_int(u.get("constant"), f"effectiveShape.units[{idx}].constant")
+        uw = parse_int(u.get("wordCount"), f"effectiveShape.units[{idx}].wordCount")
+        if us < 2 or uw < 0:
+            raise Rejection("malformed_evidence", "effective-shape-schema", f"effectiveShape.units[{idx}] invalid bounds")
+        norm_units.append({"size": us, "constant": uc, "wordCount": uw})
+    return {
+        "width": width,
+        "least": least,
+        "most": most,
+        "size": size,
+        "offset": offset,
+        "units": norm_units,
+        "first": first,
+        "last": last,
+    }
+
+
+def expected_input_widths_from_shape(norm_eff: dict[str, Any]) -> tuple[int, int, list[int]]:
+    """Derive exact free-input bit widths allocated by `Blaster::cycled` for normalized `effectiveShape`."""
+    first = norm_eff["first"]
+    last = norm_eff["last"]
+    size = norm_eff["size"]
     top_mag = max(last, -first - 1)
     if top_mag < 0:
         raise Rejection("malformed_evidence", "circuit-cnf-integrity", "empty cycle range in effectiveShape")
     c_places = top_mag.bit_length() + 1
     p_places = (size - 1).bit_length()
-    u_places: list[int] = []
-    for idx, u in enumerate(units):
-        if not isinstance(u, dict):
-            raise Rejection("malformed_evidence", "circuit-cnf-integrity", f"effectiveShape.units[{idx}] malformed")
-        us = parse_int(u.get("size"), f"effectiveShape.units[{idx}].size")
-        if us < 2:
-            raise Rejection("malformed_evidence", "circuit-cnf-integrity", "unit size must be >= 2")
-        u_places.append((us - 1).bit_length())
+    u_places = [(u["size"] - 1).bit_length() for u in norm_eff["units"]]
     return c_places, p_places, u_places
 
 
@@ -556,8 +591,15 @@ def parse_and_validate_math_core(math_core: dict[str, Any], width: int, expected
 
     eff_shape = math_core.get("effectiveShape")
     if not isinstance(eff_shape, dict):
-        raise Rejection("malformed_evidence", "circuit-cnf-integrity", "mathCore.effectiveShape missing")
-    exp_c_bits, exp_p_bits, exp_u_bits = expected_input_widths_from_shape(eff_shape)
+        raise Rejection("malformed_evidence", "effective-shape-schema", "mathCore.effectiveShape missing")
+    norm_eff = parse_and_normalize_effective_shape(eff_shape)
+    if norm_eff["width"] != width:
+        raise Rejection(
+            "malformed_evidence",
+            "effective-shape-schema",
+            f"effectiveShape.width={norm_eff['width']} does not match domain width {width}",
+        )
+    exp_c_bits, exp_p_bits, exp_u_bits = expected_input_widths_from_shape(norm_eff)
 
     circuit = math_core.get("circuit")
     if not isinstance(circuit, dict):
@@ -763,6 +805,7 @@ def parse_and_validate_math_core(math_core: dict[str, Any], width: int, expected
         )
 
     return {
+        "normalizedEffectiveShape": norm_eff,
         "maxVar": max_var,
         "cyclesVars": cycles_vars,
         "posVars": pos_vars,
@@ -1181,31 +1224,108 @@ def verify(
         if not isinstance(prov, dict):
             raise Rejection("malformed_evidence", "source-binding", "certificate missing sourceProvenance object")
         unmod_map = prov.get("unmodifiedSourceSha256")
+        ws_git_map = prov.get("workspaceGitObjects")
+        ws_base_rev = prov.get("workspaceBaseRevision")
+        cert_trial_rev = prov.get("trialRevision")
         exec_cycles_sha = prov.get("executedCyclesRsSha256")
-        if not isinstance(unmod_map, dict) or not isinstance(exec_cycles_sha, str):
-            raise Rejection("malformed_evidence", "source-binding", "sourceProvenance missing sha256 fields")
+        instr = prov.get("instrumentation")
+        if (
+            not isinstance(unmod_map, dict)
+            or not isinstance(ws_git_map, dict)
+            or not isinstance(ws_base_rev, str)
+            or len(ws_base_rev) != 40
+            or any(ch not in "0123456789abcdef" for ch in ws_base_rev)
+            or not isinstance(cert_trial_rev, str)
+            or not isinstance(exec_cycles_sha, str)
+            or not isinstance(instr, dict)
+        ):
+            raise Rejection("malformed_evidence", "source-binding", "sourceProvenance missing or malformed provenance fields")
+
+        # Validate transcript-selection observations & internal instrumentation consistency in all modes:
+        tmode = instr.get("transcriptModeDisablesSelection")
+        if (
+            not isinstance(tmode, dict)
+            or set(tmode.keys()) != {"hasRoomForWithoutTranscript", "hasRoomForWithTranscript"}
+            or tmode.get("hasRoomForWithoutTranscript") is not True
+            or tmode.get("hasRoomForWithTranscript") is not False
+        ):
+            raise Rejection(
+                "provenance_or_attribution_failure",
+                "source-binding",
+                "instrumentation.transcriptModeDisablesSelection disagrees with Blaster::has_room_for transcript rule",
+                {"transcriptModeDisablesSelection": tmode},
+            )
+        if (
+            instr.get("ordinaryBlasterMatchesRecorded") is not True
+            or instr.get("instrumentedCnfSha256") != parsed_circuit["emittedCnfSha256"]
+            or instr.get("instrumentedCompleteCircuitSha256") != complete_circuit_sha
+            or instr.get("cnfByteForByteIdentical")
+            != (
+                instr.get("unmodifiedCnfSha256") is not None
+                and instr.get("unmodifiedCnfSha256") == parsed_circuit["emittedCnfSha256"]
+            )
+            or instr.get("completeCircuitByteForByteIdentical")
+            != (
+                instr.get("unmodifiedCompleteCircuitSha256") is not None
+                and instr.get("unmodifiedCompleteCircuitSha256") == complete_circuit_sha
+            )
+        ):
+            raise Rejection(
+                "provenance_or_attribution_failure",
+                "source-binding",
+                "inconsistent instrumentation CNF/circuit digests or missing ordinary Blaster::new() parity",
+            )
 
         pinned_binding = req.get("sourceBinding", {})
         baseline_cap = req.get("baselineCapture")
         if not allow_unpinned_source:
-            if not isinstance(baseline_cap, dict):
-                raise Rejection("malformed_evidence", "request-schema", "request missing caller-owned baselineCapture")
-            for rel_path, spec in pinned_binding.items():
-                if isinstance(spec, dict) and "sha256" in spec:
-                    if unmod_map.get(rel_path) != spec["sha256"]:
-                        raise Rejection(
-                            "provenance_or_attribution_failure",
-                            "source-binding",
-                            f"unmodified source digest mismatch for {rel_path}",
-                            {"expected": spec["sha256"], "actual": unmod_map.get(rel_path)},
-                        )
-            instr = prov.get("instrumentation")
-            if not isinstance(instr, dict) or instr.get("ordinaryBlasterMatchesRecorded") is not True:
+            if not isinstance(baseline_cap, dict) or not isinstance(pinned_binding, dict):
+                raise Rejection("malformed_evidence", "request-schema", "request missing caller-owned sourceBinding or baselineCapture")
+            if cert_trial_rev != req.get("trialRevision"):
                 raise Rejection(
                     "provenance_or_attribution_failure",
                     "source-binding",
-                    "missing instrumentation record or ordinary Blaster::new() parity confirmation",
+                    f"sourceProvenance.trialRevision {cert_trial_rev!r} does not match pinned {req.get('trialRevision')!r}",
                 )
+            expected_sha_map = {
+                rel_path: spec["sha256"]
+                for rel_path, spec in pinned_binding.items()
+                if isinstance(spec, dict) and "sha256" in spec
+            }
+            expected_git_map = {
+                rel_path: spec["gitObject"]
+                for rel_path, spec in pinned_binding.items()
+                if isinstance(spec, dict) and "gitObject" in spec
+            }
+            if set(unmod_map.keys()) != set(expected_sha_map.keys()):
+                raise Rejection(
+                    "provenance_or_attribution_failure",
+                    "source-binding",
+                    "unmodifiedSourceSha256 key set does not match caller request sourceBinding",
+                )
+            for rel_path, want_sha in expected_sha_map.items():
+                if unmod_map.get(rel_path) != want_sha:
+                    raise Rejection(
+                        "provenance_or_attribution_failure",
+                        "source-binding",
+                        f"unmodified source digest mismatch for {rel_path}",
+                        {"expected": want_sha, "actual": unmod_map.get(rel_path)},
+                    )
+            if set(ws_git_map.keys()) != set(expected_git_map.keys()):
+                raise Rejection(
+                    "provenance_or_attribution_failure",
+                    "source-binding",
+                    "workspaceGitObjects key set does not match caller request sourceBinding",
+                )
+            for rel_path, want_oid in expected_git_map.items():
+                if ws_git_map.get(rel_path) != want_oid:
+                    raise Rejection(
+                        "provenance_or_attribution_failure",
+                        "source-binding",
+                        f"pinned Git object mismatch for {rel_path}",
+                        {"expected": want_oid, "actual": ws_git_map.get(rel_path)},
+                    )
+
             pinned_cycles_sha = pinned_binding["lib/src/bmc/bits/cycles.rs"]["sha256"]
             allowed_exec_shas = expected_instrumented_cycles_sha256(pinned_cycles_sha)
             if exec_cycles_sha not in allowed_exec_shas:
@@ -1219,24 +1339,27 @@ def verify(
                         "executedCyclesSha256": exec_cycles_sha,
                     },
                 )
-            # Compare complete circuit digest (including word, partsBits64, inputs, gates, conditions, and CNF)
-            # against the caller-owned baselineCapture in the request — never trusting issuer-supplied baseline digests!
+            # Compare BOTH instrumentation CNF digests and BOTH complete circuit digests against caller-owned baselineCapture
+            want_circ_sha = baseline_cap.get("completeCircuitSha256")
+            want_cnf_sha = baseline_cap.get("emittedCnfSha256")
             if (
-                complete_circuit_sha != baseline_cap.get("completeCircuitSha256")
-                or parsed_circuit["emittedCnfSha256"] != baseline_cap.get("emittedCnfSha256")
+                complete_circuit_sha != want_circ_sha
+                or parsed_circuit["emittedCnfSha256"] != want_cnf_sha
                 or instr.get("cnfByteForByteIdentical") is not True
                 or instr.get("completeCircuitByteForByteIdentical") is not True
-                or instr.get("unmodifiedCompleteCircuitSha256") != baseline_cap.get("completeCircuitSha256")
-                or instr.get("instrumentedCompleteCircuitSha256") != complete_circuit_sha
+                or instr.get("unmodifiedCnfSha256") != want_cnf_sha
+                or instr.get("instrumentedCnfSha256") != want_cnf_sha
+                or instr.get("unmodifiedCompleteCircuitSha256") != want_circ_sha
+                or instr.get("instrumentedCompleteCircuitSha256") != want_circ_sha
             ):
                 raise Rejection(
                     "provenance_or_attribution_failure",
                     "source-binding",
                     "complete circuit or CNF digest differs from caller-owned baseline capture",
                     {
-                        "expectedCompleteCircuitSha256": baseline_cap.get("completeCircuitSha256"),
+                        "expectedCompleteCircuitSha256": want_circ_sha,
                         "actualCompleteCircuitSha256": complete_circuit_sha,
-                        "expectedCnfSha256": baseline_cap.get("emittedCnfSha256"),
+                        "expectedCnfSha256": want_cnf_sha,
                         "actualCnfSha256": parsed_circuit["emittedCnfSha256"],
                     },
                 )
@@ -1350,21 +1473,27 @@ def verify(
                         f"frames[{idx}].{key} mismatch: got {got!r}, expected {want!r}",
                     )
 
-        # Check mathCore effectiveShape matches final executed frame
-        eff_mc = math_core.get("effectiveShape")
+        # Check complete mathCore effectiveShape (including domain, size, units, offset, first, last) matches terminal frame
+        norm_eff = parsed_circuit["normalizedEffectiveShape"]
         eff_exp = derived["effectiveFrame"]
-        if not isinstance(eff_mc, dict):
-            raise Rejection("malformed_evidence", "branch-trace", "mathCore.effectiveShape missing")
-        if (
-            parse_int(eff_mc.get("offset"), "effectiveShape.offset") != eff_exp["offset"]
-            or parse_int(eff_mc.get("first"), "effectiveShape.first") != eff_exp["first"]
-            or parse_int(eff_mc.get("last"), "effectiveShape.last") != eff_exp["last"]
-        ):
-            raise Rejection(
-                "provenance_or_attribution_failure",
-                "branch-trace",
-                "mathCore.effectiveShape does not match terminal frame of branchTrace",
-            )
+        expected_terminal_shape = {
+            "width": eff_exp["width"],
+            "least": eff_exp["least"],
+            "most": eff_exp["most"],
+            "size": eff_exp["size"],
+            "offset": eff_exp["offset"],
+            "units": eff_exp["units"],
+            "first": eff_exp["first"],
+            "last": eff_exp["last"],
+        }
+        for key in ("width", "least", "most", "size", "offset", "units", "first", "last"):
+            if norm_eff[key] != expected_terminal_shape[key]:
+                raise Rejection(
+                    "provenance_or_attribution_failure",
+                    "branch-trace",
+                    f"mathCore.effectiveShape.{key} mismatch against terminal branchTrace frame: "
+                    f"got {norm_eff[key]!r}, expected {expected_terminal_shape[key]!r}",
+                )
 
         # Check 5 & 6: Symbolic OBDD analysis of part-domain-bounds, no-unintended-wrap, and whole-domain-coverage
         sem = analyze_semantics_obdd(parsed_circuit, derived, eff_exp)

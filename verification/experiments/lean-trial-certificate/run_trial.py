@@ -386,10 +386,21 @@ def run_negative_controls(
 
     # 5b. Semantic control: exclude a non-anchor interior input (x = 42) so ALL FIVE anchors pass!
     # Proves whole-domain OBDD coverage catches any single lost interior input among 2^64 values.
+    def sync_instrumentation_to_circuit(c_obj: dict[str, Any]) -> None:
+        circ_obj = c_obj["mathCore"]["circuit"]
+        cnf_sha = circ_obj["emittedCnfSha256"]
+        comp_sha = sha256_bytes(canonical_json_bytes(circ_obj))
+        ins = c_obj["sourceProvenance"]["instrumentation"]
+        ins["instrumentedCnfSha256"] = cnf_sha
+        ins["instrumentedCompleteCircuitSha256"] = comp_sha
+        ins["cnfByteForByteIdentical"] = ins.get("unmodifiedCnfSha256") == cnf_sha
+        ins["completeCircuitByteForByteIdentical"] = ins.get("unmodifiedCompleteCircuitSha256") == comp_sha
+
     mc_no_42 = append_exclude_constant_to_math_core(shared_mc, 42)
     c_no_42 = copy.deepcopy(cert_zero)
     c_no_42["mathCore"] = mc_no_42
     c_no_42["mathCoreSha256"] = sha256_bytes(canonical_json_bytes(mc_no_42))
+    sync_instrumentation_to_circuit(c_no_42)
     record_control(
         "semantic-exclude-interior-point-42",
         "semantic_control",
@@ -501,6 +512,7 @@ def run_negative_controls(
     c_drop_clow = copy.deepcopy(cert_zero)
     c_drop_clow["mathCore"] = mc_drop_clow
     c_drop_clow["mathCoreSha256"] = sha256_bytes(canonical_json_bytes(mc_drop_clow))
+    sync_instrumentation_to_circuit(c_drop_clow)
     record_control(
         "drop-individual-cycle-lower-bound-condition",
         "semantic_control",
@@ -560,6 +572,96 @@ def run_negative_controls(
         allow_unpinned_source=True,
         expected_kind="malformed_evidence",
         expected_first_check="input-bit-widths",
+    )
+
+    # 14. Escape guard for esc-d59acd157d4a428c901da7865e878ed6 (same-width effectiveShape.size=4 contradiction, rehashed):
+    c_size4 = copy.deepcopy(cert_max)
+    c_size4["mathCore"]["effectiveShape"]["size"] = 4
+    c_size4["mathCoreSha256"] = sha256_bytes(canonical_json_bytes(c_size4["mathCore"]))
+    record_control(
+        "effective-shape-same-width-size-4-contradiction",
+        "branch_attribution",
+        REQ_MAX,
+        c_size4,
+        allow_unpinned_source=False,
+        expected_kind="provenance_or_attribution_failure",
+        expected_first_check="branch-trace",
+    )
+
+    # 15. Escape guard for esc-d59acd157d4a428c901da7865e878ed6 (missing effectiveShape.least domain field, rehashed):
+    c_no_least = copy.deepcopy(cert_max)
+    del c_no_least["mathCore"]["effectiveShape"]["least"]
+    c_no_least["mathCoreSha256"] = sha256_bytes(canonical_json_bytes(c_no_least["mathCore"]))
+    record_control(
+        "effective-shape-missing-domain-least",
+        "malformed_evidence",
+        REQ_MAX,
+        c_no_least,
+        allow_unpinned_source=False,
+        expected_kind="malformed_evidence",
+        expected_first_check="effective-shape-schema",
+    )
+
+    # 16. Escape guard for esc-4d4fef2c0ec7413a80ded0f65d343159 (forged workspaceGitObjects["lib/src"] = 40 zeroes):
+    c_bad_git_obj = copy.deepcopy(cert_max)
+    c_bad_git_obj.pop("mathCore", None)
+    c_bad_git_obj["mathCorePath"] = "shared-math-core.json"
+    c_bad_git_obj["sourceProvenance"]["workspaceGitObjects"]["lib/src"] = "0" * 40
+    record_control(
+        "forged-workspace-git-object-lib-src",
+        "provenance_vs_semantic",
+        REQ_MAX,
+        c_bad_git_obj,
+        allow_unpinned_source=False,
+        expected_kind="provenance_or_attribution_failure",
+        expected_first_check="source-binding",
+    )
+
+    # 17. Escape guard for esc-4d4fef2c0ec7413a80ded0f65d343159 (forged sourceProvenance.trialRevision = 40 zeroes):
+    c_bad_trial_rev = copy.deepcopy(cert_max)
+    c_bad_trial_rev.pop("mathCore", None)
+    c_bad_trial_rev["mathCorePath"] = "shared-math-core.json"
+    c_bad_trial_rev["sourceProvenance"]["trialRevision"] = "0" * 40
+    record_control(
+        "forged-source-provenance-trial-revision",
+        "provenance_vs_semantic",
+        REQ_MAX,
+        c_bad_trial_rev,
+        allow_unpinned_source=False,
+        expected_kind="provenance_or_attribution_failure",
+        expected_first_check="source-binding",
+    )
+
+    # 18. Escape guard for esc-4d4fef2c0ec7413a80ded0f65d343159 (inverted hasRoomForWithTranscript observation):
+    c_bad_tmode = copy.deepcopy(cert_max)
+    c_bad_tmode.pop("mathCore", None)
+    c_bad_tmode["mathCorePath"] = "shared-math-core.json"
+    c_bad_tmode["sourceProvenance"]["instrumentation"]["transcriptModeDisablesSelection"][
+        "hasRoomForWithTranscript"
+    ] = True
+    record_control(
+        "inverted-transcript-selection-observation",
+        "provenance_vs_semantic",
+        REQ_MAX,
+        c_bad_tmode,
+        allow_unpinned_source=False,
+        expected_kind="provenance_or_attribution_failure",
+        expected_first_check="source-binding",
+    )
+
+    # 19. Escape guard for esc-4d4fef2c0ec7413a80ded0f65d343159 (conflicting unmodifiedCnfSha256 metadata):
+    c_bad_unmod_cnf = copy.deepcopy(cert_max)
+    c_bad_unmod_cnf.pop("mathCore", None)
+    c_bad_unmod_cnf["mathCorePath"] = "shared-math-core.json"
+    c_bad_unmod_cnf["sourceProvenance"]["instrumentation"]["unmodifiedCnfSha256"] = "0" * 64
+    record_control(
+        "conflicting-unmodified-cnf-digest-metadata",
+        "provenance_vs_semantic",
+        REQ_MAX,
+        c_bad_unmod_cnf,
+        allow_unpinned_source=False,
+        expected_kind="provenance_or_attribution_failure",
+        expected_first_check="source-binding",
     )
 
     return controls
@@ -675,14 +777,39 @@ def generate_all() -> dict[str, Any]:
     rustc_ver = subprocess.check_output(["rustc", "--version"], text=True).strip()
     cargo_ver = subprocess.check_output(["cargo", "--version"], text=True).strip()
 
+    trial_rev = "3452baff566016cbe55e4701094d2ba9606e7d02"
+    trial_git_objects: dict[str, str] = {}
+    for rel in producer.TRACKED_GIT_OBJECTS:
+        trial_git_objects[rel] = subprocess.check_output(
+            ["git", "rev-parse", f"{trial_rev}:{rel}"],
+            cwd=producer.REPO_ROOT,
+            text=True,
+        ).strip()
+    req_zero_git_pins = {
+        rel: spec["gitObject"]
+        for rel, spec in req_zero_obj["sourceBinding"].items()
+        if isinstance(spec, dict) and "gitObject" in spec
+    }
+    req_max_git_pins = {
+        rel: spec["gitObject"]
+        for rel, spec in req_max_obj["sourceBinding"].items()
+        if isinstance(spec, dict) and "gitObject" in spec
+    }
+    git_objects_match = (
+        ws_info["gitObjects"] == trial_git_objects
+        and req_zero_git_pins == trial_git_objects
+        and req_max_git_pins == trial_git_objects
+    )
+
     summary = {
         "schema": "q117-trial-certificate-summary/v1",
         "trial": "Q117 · lean/trial-certificate · Edition 1",
         "pair": {"team": "lc-4", "round": "lc-4-q117", "worker": "L-C-4", "reviewer": "lc-r-4"},
         "revisions": {
-            "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+            "trialRevision": trial_rev,
             "workspaceBaseRevision": ws_info["workspaceBaseRevision"],
-            "trackedGitObjectsMatchTrialRevision": True,
+            "trackedGitObjectsMatchTrialRevision": git_objects_match,
+            "trialRevisionGitObjects": trial_git_objects,
             "trackedGitObjects": ws_info["gitObjects"],
             "trackedSourceSha256": ws_info["sourceSha256"],
         },
