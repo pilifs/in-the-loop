@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T14:21:33.145Z",
-  "duration_seconds": 495710,
+  "ended": "2026-12-27T14:26:57.082Z",
+  "duration_seconds": 496034,
   "stats": {
     "turns": 142,
-    "api_calls": 4351,
-    "tool_calls": 6629,
-    "tool_errors": 81,
+    "api_calls": 4363,
+    "tool_calls": 6642,
+    "tool_errors": 82,
     "compactions": 57,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9004,
-      "output_tokens": 9649188,
-      "cache_read_input_tokens": 1479734819,
-      "cache_creation_input_tokens": 29549564
+      "input_tokens": 9028,
+      "output_tokens": 9665626,
+      "cache_read_input_tokens": 1484435098,
+      "cache_creation_input_tokens": 29969398
     }
   },
   "tools": {
-    "Bash": 6449,
+    "Bash": 6462,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 26,
@@ -894,24 +894,24 @@
     {
       "index": 57,
       "started": "2026-12-27T13:40:57.604Z",
-      "ended": "2026-12-27T14:21:33.145Z",
+      "ended": "2026-12-27T14:26:57.082Z",
       "turns": 0,
-      "api_calls": 68,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 137733,
-        "cache_read_input_tokens": 19684884,
-        "cache_creation_input_tokens": 391136
+        "input_tokens": 160,
+        "output_tokens": 154171,
+        "cache_read_input_tokens": 24385163,
+        "cache_creation_input_tokens": 810970
       },
-      "peak_context_tokens": 412687
+      "peak_context_tokens": 437549
     }
   ],
   "log": {
-    "sha256": "e16a22bd5ac7bb31101dd503ae35fe0190d289766cf9ae0546b2ffcf7c84f08f",
-    "bytes": 61577396,
-    "lines": 51298,
+    "sha256": "cc891c35a814f3ef80a58ed837ad8df720b4c83a92e9cb106157b52a71cdae5c",
+    "bytes": 61664685,
+    "lines": 51400,
     "gzip_bytes": null,
-    "cutId": "2bcc8d140935409fd5f12cd1f294f38c4d6bc93ad4dbd2e64c856ab0bbf44cd5",
+    "cutId": "dd93433c6a4303636ac9e47fd6a5435e7ad810ea2afb85103cedc46a66bcf957",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3638,6 +3638,14 @@
       "summary": "List every outstanding revision of the pairs in one view",
       "body": "A reviewed revision left the usual overview as soon as its worker went on with other work. So a watcher had to look often and remember what was still open. The new command factory pairs collect reads the shared journal of the pairs and the writer's record instead. It keeps one view of every revision that was handed over and isn't on the line, with where it stands and why, and proposes small ordered groups: two minutes after the oldest one was ready, or as soon as there are three.\n\nIt runs in shadow mode only and is switched off. Without a file that nothing here creates it ends with exit 3 and reads nothing. It writes one folder of its own, asks no model, tells nobody and never tries a landing. Landing holds, review verdicts, editions and approvals come from an invented file so far. A missing or broken answer frees nothing.\n\nDecisions stay in the view until the facts settle them and are told once for each change. A lost, repeated or late notification changes nothing, because it only says when to look. A receipt from a line that was replaced closes nothing.\n\nVerified with invented data in an isolated environment: 31 quick tests, 79 faults planted one at a time that were all noticed, 2,500 random histories against separate expectations, and 30 checks on a real journal and a real writer that were made for this and thrown away. The results page compares the settings and names the stand-ins and the open points. The slower tests haven't run, except 13 that were part of the check before this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e16a22bd5ac7bb31101dd503ae35fe0190d289766cf9ae0546b2ffcf7c84f08f"
+    },
+    {
+      "change_id": "pxruwqxuxoprnpospzzysonxstrnwrrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that the collector is off where no shared journal exists",
+      "body": "The collector of outstanding revisions asked for the repository's journal before it looked at its own switch. In a copy of the source without a shared journal it therefore ended with an error. It now reads the switch first and ends with exit 3. If it is switched on and nobody can tell which journal the repository has, the view says that the journal is unavailable, also on a repeated look.\n\nA failed source is now named once in the summary, not three times.\n\nVerified with invented data in an isolated environment: the reviewer's case in an exported copy without a journal, 32 quick tests, 81 planted faults that were all noticed, the rehearsal with 30 checks and the quick tests of the 249 files that the change reaches. Five files with slower tests in them were left out this time.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc891c35a814f3ef80a58ed837ad8df720b4c83a92e9cb106157b52a71cdae5c"
     }
   ],
   "logs": {
@@ -5798,6 +5806,15 @@
       "lines": 51298,
       "gzip_bytes": null,
       "cutId": "2bcc8d140935409fd5f12cd1f294f38c4d6bc93ad4dbd2e64c856ab0bbf44cd5",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "cc891c35a814f3ef80a58ed837ad8df720b4c83a92e9cb106157b52a71cdae5c": {
+      "url": null,
+      "bytes": 61664685,
+      "lines": 51400,
+      "gzip_bytes": null,
+      "cutId": "dd93433c6a4303636ac9e47fd6a5435e7ad810ea2afb85103cedc46a66bcf957",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

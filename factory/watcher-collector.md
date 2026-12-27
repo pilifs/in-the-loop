@@ -89,7 +89,8 @@ have both. For other parts, `watcher_collector_fixture.example()` returns the vi
 
 Only the user decides about it, and a separate review comes first. The switch is a file that nothing here creates. `FOLDER/mode.json` holds
 `{"mode": "shadow", "repository": ID}` with the ID of the shared journal, in a private folder outside every checkout. Without it
-`python3 factory pairs collect FOLDER` ends with exit 3 and reads nothing. Removing the file switches it off again, also a loop that is running.
+`python3 factory pairs collect FOLDER` ends with exit 3 and reads neither the journal nor the writer. Removing the file switches it off again, also a
+loop that is running.
 
 `--follow` keeps looking: after each change of the journal or the writer, at each deadline and at least every 15 seconds. It ends with exit 3 when its own
 code has changed, so whatever starts it has to start it again. These points are open:

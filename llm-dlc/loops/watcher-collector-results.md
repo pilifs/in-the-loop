@@ -17,7 +17,7 @@ this round it also acts on nothing and tells nobody.
 | --- | --- | --- |
 | a real shared journal and a real writer, both made for this and thrown away | `python3 -m factory.services.rehearse_collector` | 30 of 30 |
 | random histories of pairs, landings, holds, lost views and outages, against expectations written separately | 2,500 histories with 13,108 looks | no difference |
-| faults planted one at a time in memory | 79, among them a moved deadline, a freed hold and a trusted old receipt | all noticed by the quick tests |
+| faults planted one at a time in memory | 81, among them a moved deadline, a freed hold and a trusted old receipt | all noticed by the quick tests |
 | 1,000 rounds with 7,976 events and 1,000 replaced handoffs | one look | 1.3 s, 0.3 s for the next one, 1.1 s after a restart |
 
 The rehearsal covers what the assignment names: a worker who goes on, two reviews in one round, a held parent with a child and an independent neighbor,
@@ -57,7 +57,7 @@ saves more and delays every ordinary landing by up to half an hour.
 ## What stands in for the real thing
 
 - `answers.json` for landing holds, review verdicts, editions, approvals and decisions to drop a revision. The verdicts have the form that the parallel round for
-  them has settled on. None of the four parallel rounds has run together with this one yet.
+  them has settled on. None of the other three parallel rounds has run together with this one yet.
 - the checks of the jj workspaces when an invented pair reports, and the writer's integrity check when it lands
 - the landing time in the comparison
 
@@ -72,7 +72,8 @@ The reviewer found these before the first handoff:
 - The reader trusted the part of the journal it knew. After a restore that part can be another one, so it now checks its last event at each look.
 - A missing or broken answer about holds freed what had been held. The last good answer now stays until a valid one replaces it.
 - A second pair that handed over the same revision later on moved the deadline of a group that was already due.
-- A running loop went on after its switch had been removed.
+- A running loop went on after its switch had been removed, and a repository without a shared journal gave an error instead of saying that the
+  collector is off.
 - Another edition of the work left a proposal unchanged, and a review verdict for another assignment counted.
 
 ## Open
@@ -81,4 +82,4 @@ The reviewer found these before the first handoff:
 - The first look at a real journal would list every old round whose reviewed revision never landed, or landed before a part of the line was replaced. No
   real journal was read, so their number is unknown.
 - A refused landing of a revision that no pair had handed over yet isn't remembered.
-- Slower tests haven't run.
+- The slower tests haven't run, apart from 13 that the check before the first commit starts by itself.

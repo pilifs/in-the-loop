@@ -27,6 +27,8 @@ from factory.services.watcher_collector_fixture import MINUTE, SECOND, START, St
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
+find_repository = service.repository  # the tests below put a made-up answer in its place
+
 
 class Shared:
     """What the shared journal answers about invented events. It counts how many of them each reading asks for."""
@@ -655,8 +657,19 @@ class Reading(unittest.TestCase):
         self.assertEqual(reader.requests(old), (None, [], {}))
         reader.authority.ref.assert_called_with(CHAIN)
 
+    def test_a_repository_without_a_journal_is_off_too_and_with_a_switch_unavailable(self):
+        self.assertIsNone(find_repository(self.folder))
+        service.repository.configure_mock(return_value=None)
+        view = service.Collector(ROOT, self.folder, reader=self.reader).look()
+        self.assertEqual(view["sources"]["journal"], "ok", "the reader answers for the journal, whoever can't tell its name")
+        (self.folder / service.MODE).unlink()
+        said = []
+        self.assertEqual(run.run(["pairs", "collect", str(self.folder)], err=said.append), run.LATER)
+        self.assertIn("the collector is off", said[0])
+
     def test_it_is_off_without_a_switch_for_this_repository(self):
-        for text in (None, "{", json.dumps(dict(mode="shadow", repository="e" * 32)), json.dumps(dict(mode="execute", repository="d" * 32))):
+        for text in (None, "{", "[]", json.dumps(dict(mode="shadow")), json.dumps(dict(mode="shadow", repository=None)),
+                     json.dumps(dict(mode="shadow", repository="e" * 32)), json.dumps(dict(mode="execute", repository="d" * 32))):
             (self.folder / service.MODE).unlink() if text is None else (self.folder / service.MODE).write_text(text)
             said = []
             with patch.object(service, "Reader", side_effect=AssertionError("read")):
@@ -754,6 +767,9 @@ class Reading(unittest.TestCase):
         self.assertEqual((len(lines), lines[-2]), (29 + 2, "Settled without anybody"))
         self.assertIn(f"T0/one  {s.names['r0']}  accepted", lines[-1])
         self.assertEqual(text[-1], "Everything: /a/view.json")
+        s.trouble = dict(journal="journal-unavailable")
+        first = s.look()
+        self.assertEqual(service.summary(s.wait(MINUTE).look(first), "/a/view.json")[1:3], ["Unknown.", "Not confirmed just now: journal-unavailable"])
 
 
 if __name__ == "__main__":

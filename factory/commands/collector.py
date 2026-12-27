@@ -14,17 +14,16 @@ def collect(folder, *, follow=False):
     that file goes. Exit 3 means off, unavailable evidence or changed code."""
     from ..services import watcher_collector as service
 
-    try:
-        collector = service.Collector(ROOT, folder)
-    except service.Off as no:
-        raise Refused(str(no), LATER) from None
-
     def said(view):
         calm = all(why in service.rules.CALM for why in view["sources"].values())
         return Answer(service.summary(view, collector.folder / service.VIEW), view, code=0 if calm else LATER, details=tuple(service.details(view)))
 
-    if not follow:
-        return said(collector.look())
+    try:
+        collector = service.Collector(ROOT, folder)
+        if not follow:
+            return said(collector.look())
+    except service.Off as no:
+        raise Refused(str(no), LATER) from None
 
     def answers():
         try:

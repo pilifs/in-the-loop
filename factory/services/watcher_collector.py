@@ -165,10 +165,12 @@ def moment(row):
 
 
 def repository(root):
-    name = (pairing.common_dir(root) / "itl/repository").read_text().strip()
-    if not re.fullmatch("[0-9a-f]{32}", name):
-        raise Problem("this repository has no shared journal")
-    return name
+    """The ID of its shared journal. None if there is none, or if nobody can read it just now."""
+    try:
+        name = (pairing.common_dir(root) / "itl/repository").read_text().strip()
+    except (OSError, ValueError, Problem):
+        return None
+    return name if re.fullmatch("[0-9a-f]{32}", name) else None
 
 
 class Off(Problem):
@@ -183,15 +185,16 @@ class Collector:
         self.reader = reader or Reader(root, self.allowed())
 
     def allowed(self):
-        """The repository that the switch names, which has to be this one. Asked before each look, so that it also stops a loop."""
-        here = repository(self.root)
+        """The journal that the switch names, unless it is another repository's. Read before each look, so that it also stops a loop.
+        If nobody can tell whose it is, the look itself finds the journal unavailable."""
         try:
             mode = read(self.folder / MODE)
         except (OSError, ValueError):
             mode = None
-        if mode != dict(mode="shadow", repository=here):
+        name = mode.get("repository") if type(mode) is dict else None
+        if not re.fullmatch("[0-9a-f]{32}", str(name)) or mode != dict(mode="shadow", repository=name) or repository(self.root) not in (name, None):
             raise Off(f"the collector is off. {self.folder / MODE} doesn't switch on shadow mode for this repository")
-        return here
+        return name
 
     def last(self):
         """The view, or its copy. Without either the next look starts from the journal and the writer alone."""
@@ -261,7 +264,7 @@ def follow(collector, *, arm=hints, sleep=time.sleep, code=lambda: None):
 
 # In words
 
-SAYS = {"land": "Look at these, in this order", "source": "Unavailable", "landing": "A landing without an answer", "held": "On hold, only the user can lift it",
+SAYS = {"land": "Look at these, in this order", "landing": "A landing without an answer", "held": "On hold, only the user can lift it",
         "uncertain": "Reconcile", "moved-on": "Reviewed, then the worker went on", "review-only": "Reviewed without a handoff",
         "blocked": "Blocked", "missing-review": "Confirm the earlier review by hand"}
 
@@ -270,19 +273,19 @@ def summary(view, path):
     """Short enough for one screen. The file has everything."""
     items, cut = {i["id"]: i for i in view["items"]}, view["boundary"]
     count = Counter(i["disposition"] for i in view["items"])
-    trouble = [f"{name} {why}" for name, why in view["sources"].items() if why not in rules.CALM]
+    trouble = [why for why in view["sources"].values() if why not in rules.CALM]
     lines = [f"Outstanding revisions · shadow · journal #{cut['seq']} · line {(cut['line'] or 'unknown')[:12]}",
              ", ".join(f"{n} {word}" for word, n in sorted(count.items())) or ("Unknown." if trouble else "None.")]
     if trouble:
         lines.append("Not confirmed just now: " + ", ".join(trouble))
     decisions = sorted(view["decisions"], key=lambda d: (d["kind"] != "land", not d["new"], d["since"]))
-    kinds = list(dict.fromkeys(d["kind"] for d in decisions))
+    kinds = dict.fromkeys(d["kind"] for d in decisions if d["kind"] in SAYS)  # a failed source is named above
     for kind in kinds:
         rows = [d for d in decisions if d["kind"] == kind]
         named = [f"{items[i]['team']}/{items[i]['round']} {items[i]['revision'][:12]}" for d in rows for i in d["items"] if i in items]
         more = f" and {len(named) - 3} more" if len(named) > 3 else ""
         why = ", ".join(dict.fromkeys(why for d in rows for why in d["says"]))
-        lines.append(f"{SAYS[kind]} ({why}): " + (", ".join(named[:3]) + more if named else why))
+        lines.append(f"{SAYS[kind]} ({why}): {', '.join(named[:3])}{more}")
     if not decisions:
         lines.append("Nothing needs a decision.")
     lines.append(f"Not checked here: {', '.join(view['unchecked'])}. " * bool(view["unchecked"]) + "Nothing in this view permits a landing.")
