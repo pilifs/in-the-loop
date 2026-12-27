@@ -54,12 +54,14 @@ def reports(cut, assignment, revision, moving):
     return worker, review
 
 
-def follow_up(root, commits):
+def follow_up(root, commits, journal):
     """Lookup uses the admitted commit. A direct landing can have the same ID twice."""
     try:
         path = evidence.LocalAuthority(root).directory / "events.sqlite"
         with Ledger(path, readonly=True) as ledger:
             ledger.db.execute("BEGIN")
+            require(ledger.cursor() == journal,
+                    "Follow-up ledger cursor does not match the writer journal. Wait for indexing and check again.")
             return [delivery for commit in commits for delivery in ledger.lookup(commit=commit, deliveries=True)]
     except (sqlite3.Error, OSError, ValueError):
         raise Problem("Follow-up ledger unavailable. Check factory change show for this revision.") from None
@@ -165,7 +167,9 @@ class Finish:
         commits = [self.revision]
         if landing.after and landing.after != self.revision:
             commits.append(landing.after)
-        pending = [d for d in follow_up(room.root, commits) if d["state"] != "done"]
+        self.result.pop("pending", None)
+        self.result.pop("followUpCommits", None)
+        pending = [d for d in follow_up(room.root, commits, writer.journal) if d["state"] != "done"]
         self.result.update(line=writer.line, inclusion=landing.state, pending=len(pending), followUpCommits=commits)
         require(not pending, "Outstanding follow-up work. Check factory change show for " + " and ".join(commits))
         authority = evidence.LocalAuthority(room.root)

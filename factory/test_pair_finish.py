@@ -1,5 +1,6 @@
 """Exercise the actual Pairs operations on a disposable journal model, checkout and writer."""
 from dataclasses import replace
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -73,6 +74,17 @@ class Journal:
         self.version += 1
 
 
+@cache
+def ledger_image(indexed):
+    """Build the schema once. Each test gets a private copy of the closed database."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "events.sqlite"
+        with Ledger(path) as ledger:
+            if indexed:
+                ledger.advance(None, desk.DESCRIPTOR, dict(id="accepted", kind="CommitLanded", after=desk.MERGE), [])
+        return path.read_bytes()
+
+
 class Finish(unittest.TestCase):
     def room(self, name, path):
         return pairs.Pairs(path, work=self.work, actor=itl.agent("codex", name))
@@ -92,8 +104,8 @@ class Finish(unittest.TestCase):
         self.writer = desk.authority()
         self.writer.directory = self.top / "writer"
         self.ledger = self.writer.directory / "events.sqlite"
-        with Ledger(self.ledger):
-            pass
+        self.writer.directory.mkdir()
+        self.ledger.write_bytes(ledger_image(True))
         self.enterContext(patch.object(pair_evidence, "LocalAuthority", return_value=self.writer))
         self.enterContext(patch.object(pair_moves, "available"))
         self.enterContext(patch.object(pair_moves, "verify_scope"))
@@ -201,6 +213,22 @@ class Finish(unittest.TestCase):
         self.assertIn("ledger", self.finish()["message"])
         self.assertFalse(self.ledger.exists())
         self.moves.assert_not_called()
+
+    # guards: esc-c37dfdc42abd4a6b8a13d27f821d8462
+    def test_unindexed_landing_never_reads_as_zero_pending(self):
+        self.ledger.write_bytes(ledger_image(False))
+        for apply in (False, True):
+            answer = self.finish(apply=apply)
+            self.assertEqual(answer["state"], "stopped", answer)
+            self.assertIn("cursor", answer["message"])
+            self.assertNotIn("pending", answer)
+        self.writer.receipt.return_value = None
+        with Ledger(self.ledger) as ledger:
+            ledger.advance(None, desk.BASE, dict(id="old", kind="CommitLanded", after=desk.BASE), [])
+            self.assertIn("cursor", self.finish()["message"])
+            ledger.advance(desk.BASE, desk.DESCRIPTOR, dict(id="new", kind="CommitLanded", after=desk.MERGE), [])
+        self.moves.assert_not_called()
+        self.assertEqual(self.finish(apply=False)["state"], "ready")
 
     # guards: esc-7cac9fcdbbb643f8910cb7856396eca8
     def test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries(self):

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T21:41:07.597Z",
-  "duration_seconds": 274172,
+  "ended": "2026-12-27T21:45:47.877Z",
+  "duration_seconds": 274452,
   "stats": {
     "turns": 38,
-    "api_calls": 3584,
-    "tool_calls": 6744,
+    "api_calls": 3613,
+    "tool_calls": 6796,
     "tool_errors": 69,
     "compactions": 8,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 5847258,
-      "output_tokens": 1180745,
-      "cache_read_input_tokens": 970105833,
+      "input_tokens": 5861308,
+      "output_tokens": 1187765,
+      "cache_read_input_tokens": 984009646,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3494,
-    "Bash": 2985,
-    "apply_patch": 218,
+    "exec": 3523,
+    "Bash": 3005,
+    "apply_patch": 221,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -280,24 +280,24 @@
     {
       "index": 8,
       "started": "2026-12-27T17:43:16.018Z",
-      "ended": "2026-12-27T21:41:07.597Z",
+      "ended": "2026-12-27T21:45:47.877Z",
       "turns": 6,
-      "api_calls": 408,
+      "api_calls": 437,
       "usage": {
-        "input_tokens": 466051,
-        "output_tokens": 137302,
-        "cache_read_input_tokens": 108698772,
+        "input_tokens": 480101,
+        "output_tokens": 144322,
+        "cache_read_input_tokens": 122602585,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 472565
+      "peak_context_tokens": 486383
     }
   ],
   "log": {
-    "sha256": "243cd8868a93a5034d982eab05d2894853ed8e44333e3658d50a7f4cef1322fd",
-    "bytes": 34114382,
-    "lines": 28054,
+    "sha256": "7f975c7cc35e00cc75c35110a5d91045d5006627a797ce297fb9d0b2ba283c77",
+    "bytes": 34254305,
+    "lines": 28287,
     "gzip_bytes": null,
-    "cutId": "fa966a76255142d6a6b29e09669d136b53057946e8dca7dbce0528f137fea344",
+    "cutId": "1f84c3a6a4461df1b8ae34bd7153e59f6a9e51f61b79d12569b88a64a4c444be",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -846,6 +846,14 @@
       "summary": "Link the Pairs merge regression to its verified fix",
       "body": "Record bff561780cbc as the correction for the missing admitted-commit lookup. The metadata-only quick selection passed all 29 automatic checks and 239 saved replays. The preceding focused run verified the linked guard.",
       "log_sha256": "243cd8868a93a5034d982eab05d2894853ed8e44333e3658d50a7f4cef1322fd"
+    },
+    {
+      "change_id": "ktynxxymrwvqwsoowttvspszsqlvllkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wait for indexed writer evidence before finishing a Pairs seat",
+      "body": "A landing can already be on the line while its deliveries are absent from the ledger. Compare the ledger cursor and writer journal inside the read transaction. Withhold a count if the ledger has not caught up. Check the same condition for indirect inclusion.\n\nA new empty ledger reproduced the false ready answer. The new guard and the prior merge guard both matched in a clean run of 91 quick checks. Inventory lint and guide links passed. The series preview still included the 19 slower methods outside the permitted suites, so that selection remains unstarted.",
+      "log_sha256": "7f975c7cc35e00cc75c35110a5d91045d5006627a797ce297fb9d0b2ba283c77"
     }
   ],
   "logs": {
@@ -1404,6 +1412,15 @@
       "lines": 28054,
       "gzip_bytes": null,
       "cutId": "fa966a76255142d6a6b29e09669d136b53057946e8dca7dbce0528f137fea344",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "7f975c7cc35e00cc75c35110a5d91045d5006627a797ce297fb9d0b2ba283c77": {
+      "url": null,
+      "bytes": 34254305,
+      "lines": 28287,
+      "gzip_bytes": null,
+      "cutId": "1f84c3a6a4461df1b8ae34bd7153e59f6a9e51f61b79d12569b88a64a4c444be",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

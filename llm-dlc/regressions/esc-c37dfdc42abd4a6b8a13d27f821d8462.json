@@ -1,0 +1,45 @@
+{
+  "id": "esc-c37dfdc42abd4a6b8a13d27f821d8462",
+  "paths": [
+    "factory/services/pair_finish.py",
+    "factory/test_pair_finish.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "head": "bff561780cbc68572c76bc71b22c94d840febd64",
+  "firstFailure": "bff561780cbc68572c76bc71b22c94d840febd64",
+  "submitted": "2e75f95b61cdd0f4e052570c19074548882d7939",
+  "component": "Pairs finish",
+  "symptom": "Finish said ready with zero pending when the writer had accepted the merge but the follow-up ledger had yet to index it.",
+  "evidence": "llm-dlc/loops/pair-finish-results.md#before-the-ledger-catches-up",
+  "next": "Verify the ledger cursor before interpreting any delivery result.",
+  "strategy": "pair-finish",
+  "originalRun": "set-q245",
+  "detectingRun": "set-q245 review of the merge correction",
+  "expected": "A readable ledger without the current writer cursor cannot establish the absence of pending work.",
+  "invariant": "Index coverage must be established before a missing delivery has meaning.",
+  "cause": "Finish checked receipt and delivery identities but did not compare the ledger cursor with the writer journal.",
+  "miss": "missing scenario",
+  "whyMissed": "The fixtures supplied final ledger contents rather than an interrupted projection.",
+  "lesson": "Test each answer between the source update and the projection that records it.",
+  "guards": [
+    {
+      "selector": "factory/test_pair_finish.py::Finish.test_unindexed_landing_never_reads_as_zero_pending",
+      "strategy": "unit",
+      "claim": "A readable ledger without the current writer cursor cannot establish the absence of pending work.",
+      "control": "Advance the cursor to the checked journal without adding deliveries.",
+      "reason": "Delivery lists are the same before indexing and after a complete landing with no deliveries. Check a real SQLite snapshot with a known descriptor.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-finish-results.md#before-the-ledger-catches-up"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-finish-results.md#before-the-ledger-catches-up",
+    "failure": "An empty ledger returned ready.",
+    "fixed": "No pending count is given until the index catches up."
+  }
+}

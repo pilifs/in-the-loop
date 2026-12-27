@@ -318,7 +318,7 @@ def finish(room, assignment, revision, *, apply=False):
 
     Use the exact assignment ID from pairs NAME and full handed-off Git ID.
     python3 factory pairs finish ASSIGNMENT REVISION
-    checks the round, landing, follow-up, stop, advice and clean workspace.
+    checks the round, landing, indexed follow-up, stop, advice and clean workspace.
     A stopped answer names the first unmet check. For example, unresolved
     advice needs the ordinary check and decisions. Exit 3 leaves work to do.
 

@@ -13,3 +13,15 @@ with two. The fixed run, `094aee80a50f4ab7ba355f35aaa8e0fa`, passed all nine che
 The new guard tries both the explanation and the explicit request. Neither may move the
 workspace. Completing the two deliveries permits the explanation to report ready.
 A direct receipt for the incoming revision counts its single delivery once.
+
+## Before the ledger catches up
+
+On `bff561780cbc68572c76bc71b22c94d840febd64` a disposable landing was visible in Git
+before its ledger had a cursor or an event for the merge. Finish reported ready with zero
+pending. After indexing, three pending deliveries stopped the same operation. A correct
+lookup key alone cannot establish whether the writer has indexed the operation.
+
+The first regression run, `901c8a4431a34af5b07dc362557d4477`, confirmed the false ready
+answer on a new ledger. In `d1025b3402ca460ba3584170e2bfc035`, the read-only and explicit
+requests both stopped on an empty ledger. An older cursor still stopped indirect inclusion.
+After indexing up to the writer journal with no pending deliveries, the control was ready.

@@ -43,6 +43,16 @@
       ],
       "reason": "Inject one change at the exact write and count moves and closed events. A stand-in cannot test native jj crash durability.",
       "alternative": "factory/test_pair_finish.py::Finish.test_preview_both_roles_merge_and_old_close_after_name_reuse"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A readable ledger without the current writer cursor cannot establish the absence of pending work.",
+      "tests": [
+        "factory/test_pair_finish.py::Finish.test_unindexed_landing_never_reads_as_zero_pending"
+      ],
+      "reason": "Delivery lists are the same before indexing and after a complete landing with no deliveries. Check a real SQLite snapshot with a known descriptor.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries",
+      "shrink": "Use an empty database, a previous descriptor and the current descriptor without a running writer."
     }
   ]
 }
