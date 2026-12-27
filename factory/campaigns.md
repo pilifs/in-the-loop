@@ -5,6 +5,9 @@ creates a disposable Git repository, ITL Work journal and invented participants.
 checkout or state directory. Its [event declarations](services/campaign-events.toml) stay
 outside the live registry. There is no operational campaign command.
 
+For decisions inside an admitted campaign see [the isolated task queue](campaign-queue.md).
+It reuses these reservations and keeps each task under the one commissioned parent.
+
 ## Try the shared example
 
 From the repository root with the existing ITL client, this exercises the three-pair case.

@@ -1,0 +1,43 @@
+# CAM-04. Installed only by the disposable CAM-01 journal.
+schema = "itl-events/v1"
+
+[CampaignQueueEntry]
+version = 1
+role = "decision"
+says = "A campaign manager or an isolated evidence fixture advanced the internal task history"
+keys = { campaign = "campaign", membership = "membership" }
+
+[CampaignQueueEntry.facts]
+campaign = "name"
+membership = "event"
+generation = "number"
+reason = "digest"
+action = ["commission", "plan", "discover", "reshape", "priority", "block", "resume", "assign", "reconcile", "accept", "finish", "delivery", "activity", "review", "withdrawn", "input", "branch", "line", "ruling", "retire", "depend", "assembly", "adopt", "restore"]
+
+[CampaignQueueEntry.optional]
+previous = "event"
+required = { map = ["name", "digest"] }
+specs = { list = { facts = { task = "name", check = "digest", content = "digest", priority = "number", shares = { list = "path" }, needs = { list = "name" }, canonical = { list = "git" } } } }
+task = "name"
+source = "name"
+sources = { list = "name" }
+scope = ["within", "uncertain"]
+priority = "number"
+issue = ["delay", "scope", "commitment", "check"]
+decision = "digest"
+team = "name"
+round = "name"
+phase = "name"
+item = "digest"
+status = ["unknown", "sent", "received", "active", "in-review"]
+revision = "git"
+review = "digest"
+checks = "digest"
+criteria = "digest"
+content = "digest"
+tip = "git"
+included = { list = "digest" }
+landed = { list = "git" }
+answer = ["within", "retain", "outside"]
+needs = { list = "name" }
+canonical = { list = "git" }

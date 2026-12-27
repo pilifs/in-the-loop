@@ -1,0 +1,40 @@
+{
+  "id": "esc-27cd4ac5fc0b47a6a1ad8933367d91d6",
+  "paths": [
+    "factory/rules/campaign_queue.py"
+  ],
+  "stage": "review",
+  "symptom": "An unneeded discovery could be retired only until its first split or combination.",
+  "evidence": "llm-dlc/loops/campaign-queue-results.md#retiring-optional-groups",
+  "next": "Exercise the same retirement before and after splitting and combining.",
+  "head": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "submitted": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "firstFailure": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q110",
+  "detectingRun": "mat-q110",
+  "component": "Factory campaign queue",
+  "strategy": "campaign-queue",
+  "expected": "Track the complete replacement family and retire only independent optional outcomes.",
+  "invariant": "Reshaping must preserve both required and optional status.",
+  "cause": "A replacement edge counted as a live prerequisite, so every member of a split or combination blocked its own retirement.",
+  "miss": "missing case",
+  "whyMissed": "Tests covered individual discoveries and reshaped requirements separately.",
+  "lesson": "Exercise the same retirement before and after splitting and combining.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_queue.py::Selection.test_retire_only_entire_unneeded_discovery_groups",
+      "strategy": "unit",
+      "claim": "Reshaping must preserve both required and optional status.",
+      "control": "Require original commitments and refuse retirement while another task depends on the group.",
+      "reason": "Exercise the same retirement before and after splitting and combining.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-queue-results.md#retiring-optional-groups"
+      }
+    }
+  ],
+  "fix": "de883de52fe4ea00ec83b8eca5ffe38a7738dd22"
+}

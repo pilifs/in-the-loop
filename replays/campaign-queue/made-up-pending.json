@@ -1,0 +1,268 @@
+{
+ "id": "made-up/pending",
+ "why": "A pending check on layout leaves the newly discovered swatch selectable. Only Birch owns it after an unknown delivery. Neither a second assignment nor consolidation can skip that uncertainty or the dependent chart.",
+ "input": {
+  "view": {
+   "campaign": "atlas",
+   "parent": "Q801",
+   "base": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "edition": 1,
+   "version": 1,
+   "generation": 1,
+   "manager": "a3020068cd51468c5c5c22023fcfe90db657e4be96a6b3dc1c0a424fea61f9c7",
+   "eligible": true,
+   "state": "active",
+   "retained": [
+    "Ash",
+    "Birch",
+    "Cedar"
+   ],
+   "frozen": "5625c390e72a7a433c68dd83910c5967bd944e13b294d6d5d529980d075850ae"
+  },
+  "steps": [
+   {
+    "membership": "a92ae9615600f7f0bcb0edf9703b379c163bef33ed749ae40c48a0830d4ab6ae",
+    "action": "commission",
+    "reason": "4fd4a2292542219510ef23471dc96652c390e9611fa24dc6cd9f7382cdac7cbc",
+    "fields": {
+     "required": {
+      "atlas/task/layout": "b3a196b8253efd75fbf66b8d65806672a16de4b887f10067ae17a19b53bef5bb",
+      "atlas/task/chart": "3b8b1a3a7353559c9edc2c7cc8f1879bc32e179939c9303bc959366fc14afb22"
+     }
+    }
+   },
+   {
+    "membership": "312f3275017b7214965f46009ae1c993fbff5fa227895329bb08bd3538ae6cb1",
+    "action": "plan",
+    "reason": "266dc524a0fb1091bbe84b234f0108d81aaebdd9b54378844c6f37602c4504c7",
+    "fields": {
+     "specs": [
+      {
+       "task": "atlas/task/layout",
+       "priority": 1,
+       "content": "7af957ccf017ed89eb908a8573838b7aace58630751cdedcaae75cdfbf50ec99",
+       "check": "b3a196b8253efd75fbf66b8d65806672a16de4b887f10067ae17a19b53bef5bb",
+       "needs": [],
+       "shares": [],
+       "canonical": []
+      }
+     ]
+    }
+   },
+   {
+    "membership": "312f3275017b7214965f46009ae1c993fbff5fa227895329bb08bd3538ae6cb1",
+    "action": "block",
+    "reason": "a9bf0a2cdcc3ad9155997791a7a90510ac1f6411e851d3d960d344c69fe4a15c",
+    "fields": {
+     "task": "atlas/task/layout",
+     "issue": "check"
+    }
+   },
+   {
+    "membership": "312f3275017b7214965f46009ae1c993fbff5fa227895329bb08bd3538ae6cb1",
+    "action": "discover",
+    "reason": "af63c2da560fe50ffb225db62eea207aeee16b8b4fa37ade4a6cfa2e5d3dbe6e",
+    "fields": {
+     "source": "atlas/task/layout",
+     "specs": [
+      {
+       "task": "atlas/task/swatch",
+       "priority": 1,
+       "content": "1649be1fd4056fb026c33c1ea4c005df45417e8262fb3365975ab6df99d75d23",
+       "check": "983e941fd39e4d94c265389dfbadd06369c0ad9c189fe56426dad6e67af18442",
+       "needs": [],
+       "shares": [],
+       "canonical": []
+      }
+     ],
+     "scope": "within"
+    }
+   },
+   {
+    "membership": "312f3275017b7214965f46009ae1c993fbff5fa227895329bb08bd3538ae6cb1",
+    "action": "plan",
+    "reason": "da052ee6f745bfdcc4fd101a8e7988840c6c569c0ff7d2667d5bb479ed95fe66",
+    "fields": {
+     "specs": [
+      {
+       "task": "atlas/task/chart",
+       "priority": 1,
+       "content": "0ca41d1793d9328650e362f1326c018cd7ff3cb1ba1490f4dc2af8cfd1f8fdd6",
+       "check": "3b8b1a3a7353559c9edc2c7cc8f1879bc32e179939c9303bc959366fc14afb22",
+       "needs": [
+        "atlas/task/swatch"
+       ],
+       "shares": [],
+       "canonical": []
+      }
+     ]
+    }
+   },
+   {
+    "membership": "312f3275017b7214965f46009ae1c993fbff5fa227895329bb08bd3538ae6cb1",
+    "action": "assign",
+    "reason": "0254562b44331c1f20828ecf121d354f618118383151fde93615b7e67b1b93b9",
+    "fields": {
+     "team": "Birch",
+     "round": "Birch-1",
+     "phase": "work"
+    }
+   },
+   {
+    "membership": "80a4660097dd336406e59959867ede5ad40f6f6068f4b1719f46c1590a4b8a96",
+    "action": "delivery",
+    "reason": "82e78b37e842474a180b38ecfbffc7a7f8170ac4c4261ccf9dd1b9e5cc65095a",
+    "fields": {
+     "task": "atlas/task/swatch",
+     "item": "ec9162706e002708742565b5ffde2fe7bbaa8feb505f9e148fd801473a7d4775",
+     "status": "unknown"
+    }
+   },
+   {
+    "membership": "80a4660097dd336406e59959867ede5ad40f6f6068f4b1719f46c1590a4b8a96",
+    "action": "reconcile",
+    "reason": "7c5d3fdf1ae45c9518dfbfe672a2f5a52168ebd3eb7011bbe0e871becb1cec30",
+    "fields": {
+     "task": "atlas/task/swatch",
+     "item": "ec9162706e002708742565b5ffde2fe7bbaa8feb505f9e148fd801473a7d4775"
+    }
+   },
+   {
+    "membership": "80a4660097dd336406e59959867ede5ad40f6f6068f4b1719f46c1590a4b8a96",
+    "action": "assign",
+    "reason": "64aa3c573894cd62ee017b9dabb1b4a33e487e22be0e5b21a902e09c1f44f817",
+    "fields": {
+     "team": "Cedar",
+     "round": "Cedar-1",
+     "phase": "work"
+    }
+   },
+   {
+    "membership": "80a4660097dd336406e59959867ede5ad40f6f6068f4b1719f46c1590a4b8a96",
+    "action": "finish",
+    "reason": "3ccc75e647728d8a1e12e7201697cf5e47294699ad25cee95de9f858f23499ac",
+    "fields": {}
+   }
+  ]
+ },
+ "answer": [
+  {
+   "effect": {
+    "action": "open",
+    "team": "Ash",
+    "item": "100163e71dfc3f2fcaf2c2b152861bf920fa8a2254322640d22e03923c42c8e1"
+   },
+   "next": null,
+   "open": 2,
+   "available": [
+    "Ash",
+    "Birch",
+    "Cedar"
+   ],
+   "ready": false,
+   "states": {}
+  },
+  {
+   "effect": null,
+   "next": "atlas/task/layout",
+   "open": 2,
+   "available": [
+    "Ash",
+    "Birch",
+    "Cedar"
+   ],
+   "ready": false,
+   "states": {
+    "atlas/task/layout": "selectable"
+   }
+  },
+  {
+   "effect": null,
+   "next": null,
+   "open": 2,
+   "available": [
+    "Ash",
+    "Birch",
+    "Cedar"
+   ],
+   "ready": false,
+   "states": {
+    "atlas/task/layout": "blocked"
+   }
+  },
+  {
+   "effect": null,
+   "next": "atlas/task/swatch",
+   "open": 3,
+   "available": [
+    "Ash",
+    "Birch",
+    "Cedar"
+   ],
+   "ready": false,
+   "states": {
+    "atlas/task/layout": "blocked",
+    "atlas/task/swatch": "selectable"
+   }
+  },
+  {
+   "effect": null,
+   "next": "atlas/task/swatch",
+   "open": 3,
+   "available": [
+    "Ash",
+    "Birch",
+    "Cedar"
+   ],
+   "ready": false,
+   "states": {
+    "atlas/task/chart": "blocked",
+    "atlas/task/layout": "blocked",
+    "atlas/task/swatch": "selectable"
+   }
+  },
+  {
+   "effect": {
+    "action": "open",
+    "team": "Birch",
+    "item": "ec9162706e002708742565b5ffde2fe7bbaa8feb505f9e148fd801473a7d4775"
+   },
+   "next": null,
+   "open": 3,
+   "available": [
+    "Ash",
+    "Cedar"
+   ],
+   "ready": false,
+   "states": {
+    "atlas/task/chart": "blocked",
+    "atlas/task/layout": "blocked",
+    "atlas/task/swatch": "assigned"
+   }
+  },
+  {
+   "effect": null,
+   "next": null,
+   "open": 3,
+   "available": [
+    "Ash",
+    "Cedar"
+   ],
+   "ready": false,
+   "states": {
+    "atlas/task/chart": "blocked",
+    "atlas/task/layout": "blocked",
+    "atlas/task/swatch": "blocked"
+   }
+  },
+  {
+   "refusal": "reconcile delivery and work first"
+  },
+  {
+   "refusal": "no selectable task"
+  },
+  {
+   "refusal": "incomplete campaign"
+  }
+ ]
+}
