@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-27T00:14:17Z",
-  "duration_seconds": 103396,
+  "ended": "2026-12-27T00:21:21Z",
+  "duration_seconds": 103820,
   "stats": {
     "turns": 12,
-    "api_calls": 840,
-    "tool_calls": 1407,
-    "tool_errors": 52,
+    "api_calls": 853,
+    "tool_calls": 1423,
+    "tool_errors": 53,
     "compactions": 7,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 6249148,
-      "output_tokens": 969323,
-      "cache_read_input_tokens": 242251567,
+      "input_tokens": 6293083,
+      "output_tokens": 979707,
+      "cache_read_input_tokens": 244675887,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 775,
-    "Read": 443,
-    "manage_task": 97,
-    "Write": 54,
+    "Bash": 784,
+    "Read": 445,
+    "manage_task": 99,
+    "Write": 56,
+    "Edit": 19,
     "update_steps": 19,
-    "Edit": 18,
     "schedule": 1
   },
   "files_touched": [
@@ -47,6 +47,7 @@
     "~/.cache/in-the-loop/prf-4-pr-r/note-protocol.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-review-1.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-reviewed.md",
+    "~/.cache/in-the-loop/prf-4-pr-r/note-trial-and-mirrors.md",
     "~/.cache/in-the-loop/reports/merge-1/pr-r.md",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/CheckJvm.java",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/Probes.java",
@@ -69,8 +70,10 @@
     "~/.cache/in-the-loop/reports/prf-1-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-2-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-3-pr-r.md",
+    "~/.cache/in-the-loop/reports/prf-4-portions.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-repair.md",
+    "~/.cache/in-the-loop/reports/prf-4/pr-r-trial-197.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/draft-again-bugs.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-bits-review.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-early-hazards.md",
@@ -189,24 +192,24 @@
     {
       "index": 7,
       "started": "2026-12-27T00:06:01Z",
-      "ended": "2026-12-27T00:14:17Z",
+      "ended": "2026-12-27T00:21:21Z",
       "turns": 0,
-      "api_calls": 18,
+      "api_calls": 31,
       "usage": {
-        "input_tokens": 181544,
-        "output_tokens": 24350,
-        "cache_read_input_tokens": 2130745,
+        "input_tokens": 225479,
+        "output_tokens": 34734,
+        "cache_read_input_tokens": 4555065,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 174011
+      "peak_context_tokens": 199714
     }
   ],
   "log": {
-    "sha256": "13476371061f70f881d977122e685a941a0304d69b3c6ff98dd83cf81a8971f7",
-    "bytes": 10146597,
-    "lines": 2429,
+    "sha256": "b27434d33f2f5713e94f5fb4fcf25778043ef35dfd3a08fb6910d2988ce286fc",
+    "bytes": 10203914,
+    "lines": 2460,
     "gzip_bytes": null,
-    "cutId": "8721ccf820fd0b66e4077a2b6d6b0aadac09d773441ee30bb5853b662a98bdfa",
+    "cutId": "a0e14485d2117a6a60e386571e61fb95c227b1adc16b4d798fe864f4885a095f",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -379,6 +382,14 @@
       "summary": "Release portion 0 of the older proofs",
       "body": "VF-055, at the user's word: rows 197 and 312 on 93f934a892f7, after the trial job gave row 197's stored answers. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "13476371061f70f881d977122e685a941a0304d69b3c6ff98dd83cf81a8971f7"
+    },
+    {
+      "change_id": "wvokpzltwqklvurmyzmmoyvvuzyvryov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 2 passed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-225600-older-example-proofs-197-be06b53d: passed: 1 passed step(s) in 9.0s, peak 151.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×3 1 output(s) not applied: changed since the job's commit. 20261223-225600-older-example-proofs-312-294b26d2: passed: 1 passed step(s) in 9.9s, peak 144.1 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "b27434d33f2f5713e94f5fb4fcf25778043ef35dfd3a08fb6910d2988ce286fc"
     }
   ],
   "logs": {
@@ -541,6 +552,15 @@
       "lines": 2429,
       "gzip_bytes": null,
       "cutId": "8721ccf820fd0b66e4077a2b6d6b0aadac09d773441ee30bb5853b662a98bdfa",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "b27434d33f2f5713e94f5fb4fcf25778043ef35dfd3a08fb6910d2988ce286fc": {
+      "url": null,
+      "bytes": 10203914,
+      "lines": 2460,
+      "gzip_bytes": null,
+      "cutId": "a0e14485d2117a6a60e386571e61fb95c227b1adc16b4d798fe864f4885a095f",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }

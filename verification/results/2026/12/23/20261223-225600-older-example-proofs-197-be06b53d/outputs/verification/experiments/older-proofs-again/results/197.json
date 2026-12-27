@@ -1,0 +1,345 @@
+{
+ "example": "197-shared-int-array-poststates",
+ "buildExit": 0,
+ "tasks": {
+  "both-roots": {
+   "before": {
+    "claimKey": "e0e2ae3f2109f3bc",
+    "revisions": {
+     "reference": "1f5b49504123c5d6728e376e9242173595eabc19",
+     "skipped-write": "c9d261dde1ce7d28386e02a064ea4c6157450a97"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261120T215227Z-11803d9d",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "e0e2ae3f2109f3bc",
+    "revisions": {
+     "reference": "1f5b49504123c5d6728e376e9242173595eabc19",
+     "skipped-write": "c9d261dde1ce7d28386e02a064ea4c6157450a97"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261227T001938Z-a35792a2",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 1.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "arrays.Update#apply(int[], int[])",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as agree(len0=2, cell0_0=0, cell0_1=0, len1=2, cell1_0=0, cell1_1=0, flag2=false, flag3=false, flag4=false), shrunk to the input above in 8 interpreter runs, replayed in the interpreter; domain len0: int \u00d7 cell0_0: int \u00d7 cell0_1: int \u00d7 len1: int \u00d7 cell1_0: int \u00d7 cell1_1: int \u00d7 flag2: boolean \u00d7 flag3: boolean \u00d7 flag4: boolean",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.008884871,
+      "properties": 1,
+      "unwind": 8,
+      "max_array_length": 2,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 29,
+       "merges": 0,
+       "solver_calls": 18,
+       "conflicts": 133,
+       "inputs_tried": 44,
+       "calls_tried": 36,
+       "solving_seconds": 0.000147076,
+       "gates_evaluated": 907,
+       "evaluating_seconds": 0.000605969,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 501,
+       "clauses": 937,
+       "seconds": 0.008519465,
+       "loading_seconds": 0.000292378,
+       "decoding_seconds": 0.000118511,
+       "encoding_seconds": 0.000336766,
+       "witness_seconds": 1.849e-05
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.009,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 501,
+         "clauses": 937
+        }
+       }
+      ]
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "return-only": {
+   "before": {
+    "claimKey": "bb7a6542bb91c33a",
+    "revisions": {
+     "reference": "1f5b49504123c5d6728e376e9242173595eabc19",
+     "skipped-write": "c9d261dde1ce7d28386e02a064ea4c6157450a97"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261120T215219Z-6d3e3b40",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "bb7a6542bb91c33a",
+    "revisions": {
+     "reference": "1f5b49504123c5d6728e376e9242173595eabc19",
+     "skipped-write": "c9d261dde1ce7d28386e02a064ea4c6157450a97"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261227T001943Z-ced6bb26",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 1.1
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "arrays.Update#apply(int[], int[])",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over len0: int \u00d7 cell0_0: int \u00d7 cell0_1: int \u00d7 len1: int \u00d7 cell1_0: int \u00d7 cell1_1: int \u00d7 flag2: boolean \u00d7 flag3: boolean \u00d7 flag4: boolean in 0.0 s; loops unwound 8 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.008872549,
+      "properties": 1,
+      "unwind": 8,
+      "max_array_length": 2,
+      "stage": null,
+      "native": {
+       "paths": 86,
+       "merges": 0,
+       "solver_calls": 18,
+       "conflicts": 133,
+       "inputs_tried": 44,
+       "calls_tried": 85,
+       "solving_seconds": 0.000147408,
+       "gates_evaluated": 2363,
+       "evaluating_seconds": 0.001342934,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 501,
+       "clauses": 937,
+       "seconds": 0.008560944,
+       "loading_seconds": 0.000115236,
+       "decoding_seconds": 9.7234e-05,
+       "encoding_seconds": 0.000298772,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.009,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 501,
+         "clauses": 937
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.991,
+        "seconds": 0.004,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.004,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 596,
+         "clauses": 1210
+        }
+       }
+      ]
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "right-root": {
+   "before": {
+    "claimKey": "e67571d87352995c",
+    "revisions": {
+     "reference": "1f5b49504123c5d6728e376e9242173595eabc19",
+     "skipped-write": "c9d261dde1ce7d28386e02a064ea4c6157450a97"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261120T215223Z-e6e3d4fe",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "e67571d87352995c",
+    "revisions": {
+     "reference": "1f5b49504123c5d6728e376e9242173595eabc19",
+     "skipped-write": "c9d261dde1ce7d28386e02a064ea4c6157450a97"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261227T001945Z-20e78553",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 1.2
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "arrays.Update#apply(int[], int[])",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as agree(len0=2, cell0_0=0, cell0_1=1, len1=0, cell1_0=5, cell1_1=15, flag2=false, flag3=false, flag4=true), shrunk to the input above in 10 interpreter runs, replayed in the interpreter; domain len0: int \u00d7 cell0_0: int \u00d7 cell0_1: int \u00d7 len1: int \u00d7 cell1_0: int \u00d7 cell1_1: int \u00d7 flag2: boolean \u00d7 flag3: boolean \u00d7 flag4: boolean",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.011494818,
+      "properties": 1,
+      "unwind": 8,
+      "max_array_length": 2,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 41,
+       "merges": 0,
+       "solver_calls": 22,
+       "conflicts": 179,
+       "inputs_tried": 44,
+       "calls_tried": 46,
+       "solving_seconds": 0.000317839,
+       "gates_evaluated": 1217,
+       "evaluating_seconds": 0.001144555,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 751,
+       "clauses": 1675,
+       "seconds": 0.010988718,
+       "loading_seconds": 0.00028738,
+       "decoding_seconds": 0.000130706,
+       "encoding_seconds": 0.00065891,
+       "witness_seconds": 8.4388e-05
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.011,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.01,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 751,
+         "clauses": 1675
+        }
+       }
+      ]
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

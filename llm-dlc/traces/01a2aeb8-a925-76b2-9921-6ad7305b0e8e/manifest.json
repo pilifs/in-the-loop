@@ -12,28 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T19:42:10.016Z",
-  "ended": "2026-12-26T22:00:48.639Z",
-  "duration_seconds": 94719,
+  "ended": "2026-12-27T00:20:18.398Z",
+  "duration_seconds": 103088,
   "stats": {
-    "turns": 7,
-    "api_calls": 249,
-    "tool_calls": 441,
-    "tool_errors": 3,
+    "turns": 10,
+    "api_calls": 294,
+    "tool_calls": 525,
+    "tool_errors": 5,
     "compactions": 2,
     "peak_context_tokens": 268857,
     "usage": {
-      "input_tokens": 1079552,
-      "output_tokens": 109228,
-      "cache_read_input_tokens": 35784772,
+      "input_tokens": 1169275,
+      "output_tokens": 129389,
+      "cache_read_input_tokens": 41681319,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 239,
-    "Bash": 201,
+    "exec": 280,
+    "Bash": 241,
+    "apply_patch": 2,
+    "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/code/planning/direction/manifest.md",
+    "~/code/planning/direction/planning-itl.md"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -66,24 +71,24 @@
     {
       "index": 2,
       "started": "2026-12-26T20:46:52.117Z",
-      "ended": "2026-12-26T22:00:48.639Z",
-      "turns": 2,
-      "api_calls": 20,
+      "ended": "2026-12-27T00:20:18.398Z",
+      "turns": 5,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 68918,
-        "output_tokens": 6222,
-        "cache_read_input_tokens": 1036769,
+        "input_tokens": 158641,
+        "output_tokens": 26383,
+        "cache_read_input_tokens": 6933316,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 79822
+      "peak_context_tokens": 169591
     }
   ],
   "log": {
-    "sha256": "c4cc974a42c430abc05007e9dea5821ef93227834f10e46a444927e50d65738d",
-    "bytes": 4885030,
-    "lines": 1909,
+    "sha256": "9cecda1b6d06b19ba06b1e013e6489c21f91e31b61ef48b31336ee7f72d9a67f",
+    "bytes": 5742217,
+    "lines": 2251,
     "gzip_bytes": null,
-    "cutId": "fd8cba1a1f6e9200dad4d2944b753c3bca1267e735244ce2991024a4a381c906",
+    "cutId": "56560f36258ca53c67b6559970f45ac089365c6dcf57d1de61e5a25bf60c5bf3",
     "generation": 1,
     "stream": "01a2aeb8-a925-76b2-9921-6ad7305b0e8e"
   },
@@ -96,6 +101,14 @@
       "summary": "Release portion 0 of the older proofs",
       "body": "VF-055, at the user's word: rows 197, 312 and 313 of older-example-proofs. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c4cc974a42c430abc05007e9dea5821ef93227834f10e46a444927e50d65738d"
+    },
+    {
+      "change_id": "wvokpzltwqklvurmyzmmoyvvuzyvryov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 2 passed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-225600-older-example-proofs-197-be06b53d: passed: 1 passed step(s) in 9.0s, peak 151.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×3 1 output(s) not applied: changed since the job's commit. 20261223-225600-older-example-proofs-312-294b26d2: passed: 1 passed step(s) in 9.9s, peak 144.1 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "9cecda1b6d06b19ba06b1e013e6489c21f91e31b61ef48b31336ee7f72d9a67f"
     }
   ],
   "logs": {
@@ -105,6 +118,15 @@
       "lines": 1909,
       "gzip_bytes": null,
       "cutId": "fd8cba1a1f6e9200dad4d2944b753c3bca1267e735244ce2991024a4a381c906",
+      "stream": "01a2aeb8-a925-76b2-9921-6ad7305b0e8e",
+      "generation": 1
+    },
+    "9cecda1b6d06b19ba06b1e013e6489c21f91e31b61ef48b31336ee7f72d9a67f": {
+      "url": null,
+      "bytes": 5742217,
+      "lines": 2251,
+      "gzip_bytes": null,
+      "cutId": "56560f36258ca53c67b6559970f45ac089365c6dcf57d1de61e5a25bf60c5bf3",
       "stream": "01a2aeb8-a925-76b2-9921-6ad7305b0e8e",
       "generation": 1
     }
