@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T06:03:58.957Z",
-  "duration_seconds": 204017,
+  "ended": "2026-12-27T06:04:39.304Z",
+  "duration_seconds": 204057,
   "stats": {
     "turns": 34,
-    "api_calls": 3031,
-    "tool_calls": 5415,
+    "api_calls": 3035,
+    "tool_calls": 5421,
     "tool_errors": 89,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5113171,
-      "output_tokens": 1261214,
-      "cache_read_input_tokens": 862698607,
+      "input_tokens": 5115534,
+      "output_tokens": 1261832,
+      "cache_read_input_tokens": 864728597,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2982,
-    "Bash": 2357,
+    "exec": 2986,
+    "Bash": 2359,
     "apply_patch": 65,
     "send_message_to_user_async": 4,
     "wait": 4,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T06:03:58.957Z",
+      "ended": "2026-12-27T06:04:39.304Z",
       "turns": 3,
-      "api_calls": 457,
+      "api_calls": 461,
       "usage": {
-        "input_tokens": 785941,
-        "output_tokens": 180536,
-        "cache_read_input_tokens": 136177550,
+        "input_tokens": 788304,
+        "output_tokens": 181154,
+        "cache_read_input_tokens": 138207540,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 506644
+      "peak_context_tokens": 508966
     }
   ],
   "log": {
-    "sha256": "d5f06dba8c648f5558ac2e6d4a887141513e63851ee26579eed260d21db19404",
-    "bytes": 30856058,
-    "lines": 24489,
+    "sha256": "2747db52721abd26f6ec3c98dc2c0d6b2a821224c1c207666c31f85fba49f0ce",
+    "bytes": 30875990,
+    "lines": 24522,
     "gzip_bytes": null,
-    "cutId": "5838775f453d576db7064c396f50a47cdcc6f288afc897ef9087ae7bb7031494",
+    "cutId": "be7d0dab578edeab87c3a3acd172dcbd8e92025de5cd29dbe2a121b069c12abc",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1094,6 +1094,14 @@
       "summary": "Keep personal choices and renewed list closes available",
       "body": "Skip completed sections in a personal close. Allow the operator to displace an unoffered automatic close only with atomic checks of every command. Preserve the earlier rule for a known unread notice when the operator signs a new standing list. Record each partial-close reason once and suppress routine moves.\n\nFour guards first failed on 914835eb18c5. The corrected draft passed 2,483 quick checks, 218 replays and 18 linked checks in eb6f6bdb9e97429984176a8a2be73175. Disposable chat and terminal cases, last-moment offers, list renewal and moving an active seat all passed.",
       "log_sha256": "d5f06dba8c648f5558ac2e6d4a887141513e63851ee26579eed260d21db19404"
+    },
+    {
+      "change_id": "qlqzwkpnqrwvzzsuvvxwzvsnpmrpnpux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Connect the close and wait regressions to the corrected revision",
+      "body": "Record 519fb76e77c68bf0ebd2b1882d146178c52dea50 as the repair. The four historical checks passed in eb6f6bdb9e97429984176a8a2be73175. The record-only run 22346ca906c54409b656408986ee2f8d passed 28 checks and 218 replays.",
+      "log_sha256": "2747db52721abd26f6ec3c98dc2c0d6b2a821224c1c207666c31f85fba49f0ce"
     }
   ],
   "logs": {
@@ -2030,6 +2038,15 @@
       "lines": 24489,
       "gzip_bytes": null,
       "cutId": "5838775f453d576db7064c396f50a47cdcc6f288afc897ef9087ae7bb7031494",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "2747db52721abd26f6ec3c98dc2c0d6b2a821224c1c207666c31f85fba49f0ce": {
+      "url": null,
+      "bytes": 30875990,
+      "lines": 24522,
+      "gzip_bytes": null,
+      "cutId": "be7d0dab578edeab87c3a3acd172dcbd8e92025de5cd29dbe2a121b069c12abc",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
