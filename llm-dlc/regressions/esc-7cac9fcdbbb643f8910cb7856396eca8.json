@@ -13,7 +13,7 @@
   "component": "Pairs finish",
   "symptom": "Finish reported ready with zero pending deliveries while four were pending on the admitted merge.",
   "evidence": "llm-dlc/loops/pair-finish-results.md#first-review",
-  "next": "Check the receipt's admitted commit as well as the incoming revision before either effect.",
+  "next": "The disposable merge and direct-landing guards pass. Future release checks should retain both lookup keys.",
   "strategy": "pair-finish",
   "originalRun": "set-q245",
   "detectingRun": "set-q245 review",
@@ -41,5 +41,6 @@
     "evidence": "llm-dlc/loops/pair-finish-results.md#first-review",
     "failure": "Ready with zero pending on the incoming ID.",
     "fixed": "Stops with two pending on the merge and advances only after completion."
-  }
+  },
+  "fix": "bff561780cbc68572c76bc71b22c94d840febd64"
 }
