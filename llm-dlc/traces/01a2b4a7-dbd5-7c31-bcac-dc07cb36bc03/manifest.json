@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T20:11:44.525Z",
-  "duration_seconds": 72865,
+  "ended": "2026-12-27T20:58:07.222Z",
+  "duration_seconds": 75648,
   "stats": {
-    "turns": 19,
-    "api_calls": 868,
-    "tool_calls": 1576,
-    "tool_errors": 21,
+    "turns": 20,
+    "api_calls": 947,
+    "tool_calls": 1730,
+    "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 1532717,
-      "output_tokens": 315670,
-      "cache_read_input_tokens": 225866349,
+      "input_tokens": 1613554,
+      "output_tokens": 343176,
+      "cache_read_input_tokens": 258915291,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 845,
-    "Bash": 655,
-    "apply_patch": 72,
+    "exec": 923,
+    "Bash": 726,
+    "apply_patch": 77,
     "wait": 4
   },
   "files_touched": [
@@ -41,6 +41,7 @@
     "~/code/in-the-loop-eff/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
     "~/code/in-the-loop-eff/jobs/README.md",
+    "~/code/in-the-loop-eff/jobs/test_receipt_evidence.py",
     "~/code/in-the-loop-eff/jobs/test_script_inventory.py",
     "~/code/in-the-loop-eff/lib/README.md",
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
@@ -56,6 +57,7 @@
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/receipt-evidence-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/script-workflow-results.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-2b8ddce4ddb44b7d96808e77552bd22b.json",
@@ -87,24 +89,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:21:28.599Z",
-      "ended": "2026-12-27T20:11:44.525Z",
-      "turns": 6,
-      "api_calls": 378,
+      "ended": "2026-12-27T20:58:07.222Z",
+      "turns": 7,
+      "api_calls": 457,
       "usage": {
-        "input_tokens": 637904,
-        "output_tokens": 129983,
-        "cache_read_input_tokens": 74261234,
+        "input_tokens": 718741,
+        "output_tokens": 157489,
+        "cache_read_input_tokens": 107310176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 378314
+      "peak_context_tokens": 458624
     }
   ],
   "log": {
-    "sha256": "127dcb9ad7329674771be27750d01ff7d0ebcbe59910331bfc8dfb37e06ba5d1",
-    "bytes": 7631892,
-    "lines": 7111,
+    "sha256": "17656e92e820aea42781da4d81d20d50866c9410ad08a732bba2a993246313ce",
+    "bytes": 8370598,
+    "lines": 7752,
     "gzip_bytes": null,
-    "cutId": "004a95122db95a262b7199ab1edaadd637b391e7b9b934cd3356348be29c81f3",
+    "cutId": "c16024c0f715daa7b83d5a685e356c5ccf5736a6a97902d2660af8bf9fb4dac7",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -317,6 +319,14 @@
       "summary": "Exercise script changes between published inventory snapshots",
       "body": "Use disposable worker, review and integrated checkouts to exercise source checks with a stale or absent inventory. Select actual fixture admissions in an isolated ITL journal. Compare the older pair at its declared input with the pinned reader and reject damaged or mixed members. Keep current enforcement and historical merge handling in place.\n\nQuick run 331b9a5a0848401d906b9dc6dde46a75 passed four targets with 238 saved cases. All three new workflow controls passed on their first attempts and six slower inventory tests stayed out. Register lint, 230 guides and the results page passed. The report distinguishes fixture results from repository-wide parity and cutover approval.",
       "log_sha256": "127dcb9ad7329674771be27750d01ff7d0ebcbe59910331bfc8dfb37e06ba5d1"
+    },
+    {
+      "change_id": "qxtytyvvrxvntsposswwynmnzovynuwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the evidence for a receipt that arrives before its job",
+      "body": "Exercise the collector, audit, private result projection and viewer on the same invented histories. Record a separate ITL observation against verified disposable landings. A digest can identify admitted bytes, while rebuilding the saved comparison input from those bytes conceals disagreements. Keep production acceptance and publication unchanged.\n\nAll eight new comparison cases passed on their first attempts in isolated quick run 3782640cbc974afa97ab4c44c6384bd2. Four targets passed, 238 saved cases agreed and the selector omitted no slower cases. The test register, 232 guides and the results page passed their checks.",
+      "log_sha256": "17656e92e820aea42781da4d81d20d50866c9410ad08a732bba2a993246313ce"
     }
   ],
   "logs": {
@@ -506,6 +516,15 @@
       "lines": 7111,
       "gzip_bytes": null,
       "cutId": "004a95122db95a262b7199ab1edaadd637b391e7b9b934cd3356348be29c81f3",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "17656e92e820aea42781da4d81d20d50866c9410ad08a732bba2a993246313ce": {
+      "url": null,
+      "bytes": 8370598,
+      "lines": 7752,
+      "gzip_bytes": null,
+      "cutId": "c16024c0f715daa7b83d5a685e356c5ccf5736a6a97902d2660af8bf9fb4dac7",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
