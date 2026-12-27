@@ -136,7 +136,11 @@ fixture, CAM-02 looks for its stand-in `CampaignEvidence` review and receipt
 after `advance` has recorded `CampaignIntegration` instead. The close is refused
 and a second ordinary task cannot start. The reader must match the original
 delivery and both assigned members to the latest positive verdict, exact item,
-revision, checks and current private acceptance. A second stand-in receipt
+revision, checks and current private acceptance. For a given queue item, find
+the `CampaignIntegration` action `review` with `positive=true` and the exact
+worker and reviewer reports. Follow its ID from `advance.local.review`.
+Require `advance.receipt == key(advance.local)`, the matching queue acceptance
+and inclusion on the current head. A second stand-in receipt
 cannot replace this evidence. Preserve all existing grant and close checks.
 Rehearse closure and a second start together before considering operational use.
 
