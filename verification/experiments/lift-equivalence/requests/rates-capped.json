@@ -1,0 +1,56 @@
+{
+  "schema": "lift-equivalence-request/v1",
+  "requestId": "rates-capped",
+  "description": "Capped variant a.Rates.fee(I)J (i < tiers.length && i < 8) compared to its OWN lift -> (IJ[I)J",
+  "artifactBundle": "../artifacts/rates-capped.artifact.json",
+  "targetMethod": {
+    "owner": "a/Rates",
+    "name": "fee",
+    "descriptor": "(I)J"
+  },
+  "liftedMethod": {
+    "owner": "a/Rates$Footprint$fee",
+    "name": "fee",
+    "descriptor": "(IJ[I)J"
+  },
+  "fieldOrder": [
+    {
+      "declaredBy": "a/Rates",
+      "name": "base",
+      "descriptor": "J"
+    },
+    {
+      "declaredBy": "a/Rates",
+      "name": "tiers",
+      "descriptor": "[I"
+    }
+  ],
+  "pins": {
+    "originalClassSha256ByInternalName": {
+      "a/Rates": "9a2a2a4ab77d7cba2473c71414e69f7b4f31d9d7921b0f6a768a0a415fcf4205"
+    },
+    "liftedClassSha256": "e742a7dd2e575c4dca211079e746a9651b013241e3d17bdaa73537947ef04d03",
+    "javaSourceSha256": {
+      "a/Rates.java": "e833356f50608c8010ca14ebb5d22734a467a23bf3975c6417101ffee217078d"
+    },
+    "producerRustFiles": {
+      "lib/Cargo.toml": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+      "lib/Cargo.lock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+      "lib/src/reuse/footprint.rs": "ee80d53c79a984451497154490e09b39622c4c9d87bf5f31d2a2dd558e249538",
+      "lib/src/reuse.rs": "3091df73367f38152c17ad779c7be5ded967e419107739ea43d118a784f81ea2",
+      "lib/src/classfile/mod.rs": "80f87a91c658336470cc6826e6ef3327401f22041b3d270fd188b8e293d7c155",
+      "lib/src/classfile/bytecode.rs": "4adb7830256075163ba4124ad92a951ea16141c03d3d38fed6d25fa315869092",
+      "lib/src/classfile/writer.rs": "eb10007762867f986a2b51dbf0621f48eaaef906b61c8c91afbf5bb5338c1649",
+      "lib/src/equivalence.rs": "c6cb80df12267ee724d19773e46f9c879604832620ba5b100c1942d30a06d841"
+    },
+    "toolIdentities": {
+      "baseGitCommit": "80ac408df4819dea8a1f0b61a4467a0d070371af",
+      "javac": "javac 25.0.5",
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS | OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS) | OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "python": "3.14.4",
+      "libCrateManifestSha256": "f64b53292ede40ea57e9313c514043fda957c4c02e369659a1153093984a8554"
+    }
+  }
+}

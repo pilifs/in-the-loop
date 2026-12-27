@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T17:28:06Z",
-  "duration_seconds": 33274,
+  "ended": "2026-12-27T18:59:54Z",
+  "duration_seconds": 38782,
   "stats": {
     "turns": 2,
-    "api_calls": 381,
-    "tool_calls": 518,
-    "tool_errors": 20,
-    "compactions": 3,
+    "api_calls": 448,
+    "tool_calls": 620,
+    "tool_errors": 22,
+    "compactions": 4,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 2676271,
-      "output_tokens": 696906,
-      "cache_read_input_tokens": 102447528,
+      "input_tokens": 3149534,
+      "output_tokens": 869620,
+      "cache_read_input_tokens": 117463856,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 242,
-    "Bash": 177,
-    "Edit": 35,
-    "update_steps": 27,
-    "Write": 25,
-    "manage_task": 12
+    "Read": 280,
+    "Bash": 212,
+    "Edit": 47,
+    "update_steps": 35,
+    "Write": 30,
+    "manage_task": 16
   },
   "files_touched": [
     "lib/tests/summary_adapter_routes.rs",
@@ -43,6 +43,10 @@
     "verification/experiments/lean-trial-jvm/check_trial.py",
     "verification/experiments/lean-trial-jvm/probe_driver.rs",
     "verification/experiments/lean-trial-jvm/run_trial.py",
+    "verification/experiments/lift-equivalence/README.md",
+    "verification/experiments/lift-equivalence/check_lift_equivalence.py",
+    "verification/experiments/lift-equivalence/extract_lifts.py",
+    "verification/experiments/lift-equivalence/validate_lift.py",
     "verification/experiments/watcher-topology/README.md",
     "verification/experiments/watcher-topology/check_topology.py",
     "verification/experiments/watcher-topology/run_study.py",
@@ -51,7 +55,8 @@
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason.txt",
     "~/.cache/in-the-loop/reports/lc-5-q118-L-C-5.md",
     "~/.cache/in-the-loop/reports/lc-5-q144-L-C-5.md",
-    "~/.cache/in-the-loop/reports/lc-5-q170-L-C-5.md"
+    "~/.cache/in-the-loop/reports/lc-5-q170-L-C-5.md",
+    "~/.cache/in-the-loop/reports/lc-5-q182-L-C-5.md"
   ],
   "context_windows": [
     {
@@ -99,24 +104,38 @@
     {
       "index": 3,
       "started": "2026-12-27T14:47:42Z",
-      "ended": "2026-12-27T17:28:06Z",
+      "ended": "2026-12-27T18:39:03Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 621545,
-        "output_tokens": 108993,
-        "cache_read_input_tokens": 14310148,
+        "input_tokens": 835636,
+        "output_tokens": 200847,
+        "cache_read_input_tokens": 24238474,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 309408
+      "peak_context_tokens": 502188
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T18:39:03Z",
+      "ended": "2026-12-27T18:59:54Z",
+      "turns": 0,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 259172,
+        "output_tokens": 80860,
+        "cache_read_input_tokens": 5088002,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 218262
     }
   ],
   "log": {
-    "sha256": "6a9ba31fa40d7419660136756a90b17bc59231ce385b8119f7f15370ccb43115",
-    "bytes": 5408753,
-    "lines": 977,
+    "sha256": "bf789d65bf24a7f3726ed11cd0180050b2f9edcf28d9b9664b716ce2f29c1c25",
+    "bytes": 6586960,
+    "lines": 1162,
     "gzip_bytes": null,
-    "cutId": "1fc3ccec31fbb087245202d4c293453e3f55b3227e0c43c0c4fc6974133b9298",
+    "cutId": "10fe21b894e67f614ba68b29566d2e8759373ba283221b3fad74a523a38aec9f",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -209,6 +228,22 @@
       "summary": "Qualify Q170 study verify-only scope and earlier draft timing",
       "body": "Document that run_study.py --verify-only compares scenarios, deterministicOrdering, and secondParentJobGapQ130 without diffing readerAndSubsystemAudit against results.json, and clarify that the 565-610s timings came from earlier uncapped disposable draft exercises while any larger multi-cascade or full-repository benchmark remains open with no job submitted.",
       "log_sha256": "6a9ba31fa40d7419660136756a90b17bc59231ce385b8119f7f15370ccb43115"
+    },
+    {
+      "change_id": "qnmlwsknzwumvuqlmznmumyxrwkqxrrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Q182 translation validator for lifted Java read-only helpers",
+      "body": "Add an isolated independent Python 3 stdlib translation validator (validate_lift.py), genuine reuse::footprint::lift extraction and physical-JVM differential corroborator (extract_lifts.py), fast unit suite (check_lift_equivalence.py), and reproducible artifacts/requests/receipts under verification/experiments/lift-equivalence/.\n\nIndependently decodes JVMS Ch. 4/6 class bytes, derives the read-only fragment and receiver field reads without trusting producer metadata, verifies 2-slot long and per-field tagged primitive array frames, enforces field-parameter slot immutability and provenance pins, and reconciles 100% of instructions across 6 genuine producer lifts (Rates.fee indexed/foreach/capped/superset-field and held-back WindowLedger helpers), 1 harmless-encoding control, 7 JVM-corroborated semantic mismatch mutants (including lc-r-5 pre-worker predictions), 4 invalid-classfile controls, and 6 unsupported-fragment controls.",
+      "log_sha256": "d7e6ecbad465e07013a283e60f12f1dd0ff49a95e51ee64f29d0fe24be12c454"
+    },
+    {
+      "change_id": "owuszzyspntlsnwsspprqrpzztpnosyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden Q182 lift validator pins, callee scope, and saved-case checks",
+      "body": "Incorporate pre-handoff review advice (q182-evidence, q182-scope, q182-cap): derive caller-owned liftedMethod independently of producer output in extract_lifts.py, tie --verify-saved strictly to filename stems, requestIds, and pairwise-distinct per-case SHA-256 artifact identities, separate classBytePinsVerified from provenanceMetadataRecorded, replace owner-only JDK wildcards with an explicit pure total method allowlist, refuse volatile receiver fields, preserve committed checkout evidence by default (--no-write / --output-dir), and remove the unscoped non-systemd regeneration fallback from README.md.",
+      "log_sha256": "bf789d65bf24a7f3726ed11cd0180050b2f9edcf28d9b9664b716ce2f29c1c25"
     }
   ],
   "logs": {
@@ -308,6 +343,24 @@
       "lines": 977,
       "gzip_bytes": null,
       "cutId": "1fc3ccec31fbb087245202d4c293453e3f55b3227e0c43c0c4fc6974133b9298",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "d7e6ecbad465e07013a283e60f12f1dd0ff49a95e51ee64f29d0fe24be12c454": {
+      "url": null,
+      "bytes": 6476304,
+      "lines": 1139,
+      "gzip_bytes": null,
+      "cutId": "6f980d3ec0c92f19e8438df00ec610df0f41569908d8a456fd59cccfeb053da9",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "bf789d65bf24a7f3726ed11cd0180050b2f9edcf28d9b9664b716ce2f29c1c25": {
+      "url": null,
+      "bytes": 6586960,
+      "lines": 1162,
+      "gzip_bytes": null,
+      "cutId": "10fe21b894e67f614ba68b29566d2e8759373ba283221b3fad74a523a38aec9f",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
