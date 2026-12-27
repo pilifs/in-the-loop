@@ -249,7 +249,8 @@ class Dispatch:
         require(type(expires) is int and now < expires, "approval expired")
         require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
 
-    def issuance(self, manifest, proof, *, chat_actor=None, standing_actor=None, blanket_actor=None, standing_doc=None):
+    def issuance(self, manifest, proof, *, chat_actor=None, standing_actor=None, blanket_actor=None, standing_doc=None,
+                 queue_actor=None):
         ref = manifest["draft"]
         actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
         channel = "rehearsal" if self.verifier.rehearsal else "terminal"
@@ -266,6 +267,11 @@ class Dispatch:
             from .dispatch_signing import terminal
             terminal()
         gate = intake(self)
+        if queue_actor is not None:
+            require(gate and gate.queue_enabled and kind == "DispatchApproval" and self.verifier.rehearsal,
+                    "one-time assignments need the enrolled trial")
+            actor, kind = queue_actor, "DispatchQueueApproval"
+        require(("selection" in manifest) == (kind == "DispatchQueueApproval"), "wrong one-time approval route")
         pin = key(manifest) if gate else self.vault.save(canonical(manifest))
         batch = key(["approval", ref, pin])
         scope_checks = []
@@ -276,6 +282,8 @@ class Dispatch:
             scope_checks = gate.issue(doc, manifest, batch)
             self.vault.save(canonical(manifest))
         facts = dict(draft=ref, manifest=pin, proof=proof, channel=channel)
+        if queue_actor is not None:
+            facts["selection"] = manifest["selection"]
         if standing_actor:
             facts["grant"] = manifest["standing"]["grant"]
         if blanket_actor:

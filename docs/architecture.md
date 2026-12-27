@@ -48,11 +48,21 @@ or moving a seat could silently expand the operator's decision.
 In a [blanket window](../factory/pairs.md#use-a-time-limited-blanket-approval),
 the operator authorizes a range of work. The advisor writes the message.
 The recipient must know whose words these are, especially when recovering
-after a context change. The signed snapshot fixes the queue, audience, writer
+after a context change. The signed snapshot fixes the opening list, audience, writer
 line and journal position. New evidence needs a verifiable chain to an
 authorized start. Checking a reference only when drafting could send obsolete
 work when a delayed landing fixes its own defect. A landing hold belongs to
 the particular blanket start and survives the window that created it.
+
+In the [queue rehearsal](../factory/queue-assign.md) the operator can expressly
+allow later selections at opening. Each addition needs its own attended signature
+over the editions and the same window. The desk can choose a pair and time only
+after checking acceptance. A timer can repeat a paste, so a prompt cannot stand
+for the operator. A one-time personal selection requires an unused window slot
+in the activation. Otherwise a refused window could turn into fresh authority.
+All routes share one issue record per Q. A lost reply must recover that record
+before another start is considered. New use checks the current terms even when
+a recipient has already read the message.
 
 The [timing of interactive review](../factory/pairs.md#defer-interactive-decisions-for-one-window)
 belongs to one signed window. The advisor may describe a question without

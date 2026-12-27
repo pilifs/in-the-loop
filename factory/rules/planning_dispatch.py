@@ -34,6 +34,10 @@ def section(unit, handle):
         text = "Confirm the landing and close this round. Start no new work."
     else:
         text = f"Join {unit['round']}. Work only on the verified scope below. Quick tests only."
+        if "selection" in unit.get("spec", {}):
+            text += " References are read only and outside the work scope."
+        if unit.get("finalRequires"):
+            text += " Fixtures only until the exact prerequisites are complete. Final check waits for " + ", ".join(unit["finalRequires"]) + "."
     return dict(members=unit["members"], text=f"{text}\nSource {identity(handle)}")
 
 
@@ -49,6 +53,8 @@ def exact(doc, units, requests):
     need("expires" in doc and len(units) == len(requests) == len(doc["sections"]))
     expected = packet(units, doc["expires"])
     for current, planned, (_, unit), request in zip(doc["sections"], expected["sections"], units, requests):
+        if unit.get("landings"):
+            need(landed(current) == unit["landings"], "preserve the accepted landing condition")
         if landed(current):
             planned["after"] = current["after"]
         need(canonical(request) == canonical(unit.get("request", {})), "different source declaration")

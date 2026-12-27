@@ -18,6 +18,10 @@ MODULES = (
     "factory/services/dispatch_permission", "factory/services/dispatch_prompt",
     "factory/services/dispatch_groups", "factory/services/dispatch_pages", "factory/services/dispatch_approval",
     "factory/services/pair_dispatch", "factory/services/dispatch_clients", "factory/services/dispatch_installation",
+    "factory/rules/planning_selection", "factory/rules/planning_dispatch", "factory/rules/queue_scope",
+    "factory/services/selection_sources", "factory/services/selection_review", "factory/services/selection_ledger",
+    "factory/services/planning_selection", "factory/services/planning_dispatch",
+    "factory/services/queue_installation", "factory/services/queue_authority", "factory/services/dispatch_queue",
 )
 PACKAGES = ("engine", "engine/python", "factory/base", "factory/commands", "factory/rules", "factory/services")
 # A wait can outlive the archive at its path. zipimport would otherwise

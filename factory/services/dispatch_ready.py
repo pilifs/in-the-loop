@@ -242,9 +242,12 @@ def report(desk, actor, *, number="", file="", requested=(), excluded=(), detail
     label = number or ("Proposed list" if file else "No list")
     lines = [f"{label} · {total} remaining queue start{'s' if total != 1 else ''} of {len(book['entries'])} "
              f"· {len(seats)} selected seats"]
-    if intake(d) and not total:
+    gate = intake(d)
+    if gate and not total and getattr(gate, "queue_enabled", False) is not True:
         lines.append("No confirmed entries. Check the listed gaps." if book["entries"] and (alerts or issues) else
                      "Need more agreed work. Only the operator can submit planning editions.")
+    if gate and getattr(gate, "queue_enabled", False) is True and book["entries"]:
+        lines.append("Original entries · " + ", ".join(book["entries"]))
     if book["teams"]:
         full.append("Choices per team · " + ", ".join(f"{t} {counts[t]}" for t in sorted(book["teams"])))
         lines.append(f"{sum(bool(counts[t]) for t in book['teams'])} of {len(book['teams'])} teams have choices "
@@ -256,6 +259,7 @@ def report(desk, actor, *, number="", file="", requested=(), excluded=(), detail
         lines.append(text if len(text) <= 150 else text[:146] + " …")
     lines.append("Read-only preview · no permission or delivery · reader and advisor liveness unknown")
     lines += list(permissions(d))
+    lines.extend(window.queued(d))
     if details is None:
         return lines + full
     details.extend(full)

@@ -9,7 +9,6 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy, planning_dispatch as rule
-from factory.rules.campaigns import owner
 from factory.rules.pair_dispatch import canonical, decode, digest, identity
 from factory.rules.planning_dispatch import IntakeError, need
 from factory.rules.planning_selection import reference
@@ -18,6 +17,10 @@ from .pair_dispatch import CONTROL, guards, roster, slot, still_current
 from .selection_ledger import STREAM
 
 PREFIX = "planning/dispatch/v1/"
+
+
+def owner(actor):
+    return pairing.session(actor).split("/")[-1]
 
 
 def checked(fn):
@@ -36,15 +39,22 @@ def checked(fn):
 
 class Gate:
     """Only the joint rehearsal constructs this object. Q119 and dispatch share an ITL transaction boundary."""
+    queue_enabled = False
+
     def __init__(self, d, verifier, records, charters):
-        from .campaign_fixture import Journal
-        need(type(d.work) is Journal and d.verifier.rehearsal and d.work is verifier.log.work)
+        from .queue_installation import QueueJournal
+        assembled = type(d.work) is QueueJournal
+        if not assembled:
+            from .campaign_fixture import Journal
+            need(type(d.work) is Journal)
+        need(d.verifier.rehearsal and d.work is verifier.log.work)
         self.d, self.work, self.verifier = d, d.work, verifier
         self.context = key([rule.VERSION, d.scope, verifier.log.context])
         # An independent provider stands in for verified direct assignments and the Factory's own agreed work.
         self.records = MappingProxyType({key(row): canonical(row) for row in records})
         self.charters = MappingProxyType({k: canonical(v) for k, v in charters.items()})
-        self.legacy = bool(d.work.value(lists.COUNT)[0] or next(d.work.events(kind="DispatchDraft", limit=1), None))
+        self.legacy = d.work.legacy if assembled else bool(
+            d.work.value(lists.COUNT)[0] or next(d.work.events(kind="DispatchDraft", limit=1), None))
         self.work.enroll(self)
 
     def guards(self):
@@ -69,8 +79,11 @@ class Gate:
         kind = spec["kind"]
         body, request, queue = [], {}, None
         if kind == "planning":
-            need(set(spec) == {"kind", "ref", "part", "list"})
+            need(set(spec) == {"kind", "ref", "part", "list"} or
+                 self.queue_enabled and set(spec) == {"kind", "ref", "part", "list", "selection"})
             result = self.verifier.verify(spec["ref"], use, part=spec["part"])
+            if "finalRequires" in result["member"]:
+                need(spec.get("selection") == result["receipt"], "use the signed selection for this start")
             team, queue = result["assignment"], result["coverage"][spec["part"]]
             number = team + "-" + queue.lower()
             targets = result["targets"]
@@ -80,7 +93,14 @@ class Gate:
                 member = result if ref == spec["ref"] else self.verifier.verify(ref, use, part=part if use == "start" else None)
                 need(member["assignment"] == team and ref["coverage"][part] == queue)
                 body.append(dict(name=ref["id"], part=part, digest=ref["sha256"], ref=ref))
-            if spec["list"]:
+            if "selection" in spec:
+                from . import queue_authority
+                terms = queue_authority.check(self, result, spec["selection"], use)
+                need(spec["list"] is None and len(targets) == 1 and spec["part"] == "whole",
+                     "queue authority is for one whole member")
+                if terms["route"] == "blanket":
+                    request = dict(category="queue", reference=queue, sensitive="no", round=number, list="A" + spec["selection"])
+            elif spec["list"]:
                 request = dict(category="queue", reference=queue, sensitive="no", round=number, list=spec["list"])
             proof = key(targets)
         elif kind in ("direct", "agreed", "factory"):
@@ -122,11 +142,18 @@ class Gate:
                 need(sources.tip(self.d) == head, "record changed during inspection")
             proof = digest(raw)
             body.append(dict(name=kind, digest=proof))
-        return dict(spec=spec, kind=kind, context=self.context, evidence=proof, pages=body, team=team,
+        unit = dict(spec=spec, kind=kind, context=self.context, evidence=proof, pages=body, team=team,
                     round=pairing.word(number), members=members, queue=queue, request=request)
+        if "selection" in spec:
+            unit["finalRequires"] = result["member"]["finalRequires"]
+            unit["landings"] = result.get("after", [])
+        return unit
 
     def plan(self, ref, part="whole", *, book=None):
         return self._save(dict(kind="planning", ref=ref, part=part, list=book))
+
+    def selected(self, ref):
+        return self._save(dict(kind="planning", ref=ref, part="whole", list=None, selection=ref["receipt"]))
 
     def independent(self, kind, proof):
         return self._save(dict(kind=kind, proof=proof))
@@ -205,7 +232,9 @@ class Gate:
         for section, handle in zip(packet["sections"], handles):
             relevant = member is None or member in section["members"]
             unit = self.unit(handle, use if relevant else None)
-            if relevant and unit["request"].get("category") == "queue":
+            if relevant and "selection" in unit["spec"]:
+                need(len(handles) == 1, "each queue assignment needs one exact message")
+            elif relevant and unit["request"].get("category") == "queue":
                 book = lists.frozen(self.d, unit["spec"]["list"])
                 # Remove only the transport fields from the just-verified unit. Its original
                 # handle must match the exact ordered members, coverage, generation and team.
@@ -249,6 +278,7 @@ class Gate:
     @staticmethod
     def delegated(doc):
         return any(req.get("category") in ("defect", "finding", "review")
+                   or req.get("category") == "queue" and req.get("list", "").startswith("A")
                    for req in doc.get("group", {}).get("requests", []))
 
     @checked
@@ -305,6 +335,9 @@ class Gate:
             unit = self.unit(handle)
             if unit["kind"] in rule.INFORMATION:
                 continue
+            if self.queue_enabled and unit.get("queue"):
+                from . import queue_authority
+                checks.extend(queue_authority.issue(self, unit, manifest, batch))
             if unit["kind"] in policy.WORK and unit["kind"] != "queue":
                 need("blanket" in manifest, "recorded follow-up requires its evidence-checked grant")
             for marker in self._markers(unit):
@@ -350,6 +383,9 @@ class Gate:
             unit = self.unit(handle)
             if seat["name"] not in unit["members"] or unit["kind"] in rule.INFORMATION:
                 continue
+            if self.queue_enabled and unit.get("queue"):
+                from . import queue_authority
+                checks.extend(queue_authority.delivery(self, unit, manifest, batch, use))
             for marker in self._markers(unit):
                 value, check = pairing.selected(self.work, marker)
                 need(value == batch, "reservation no longer belongs to this batch")
@@ -439,6 +475,9 @@ class Gate:
                     need(owner(actor) == seat["owner"] and seat["role"] == data["role"], "different assignee")
                 ticket = desk.ticket(seat["delivery"])
                 need(ticket.state in ("read", "completed"), "both participants need their own read")
+            if self.queue_enabled and unit.get("queue"):
+                from . import dispatch_line
+                dispatch_line.gate(self.d, m, people[data["seat"]], pending=False)
             # Both tickets prove their readers. Recheck the shared section once at this join's cut.
             self.delivery(doc, m, batch, people[data["seat"]], "start")
         return cut, itl.put(PREFIX + "joined/" + key([data["seat"], team, number]), batch, 0)

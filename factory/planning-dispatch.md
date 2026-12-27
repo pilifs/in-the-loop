@@ -7,8 +7,9 @@ members, allocates Qs, records dependencies and holds, and makes checked executi
 copies. An execution permission has its own scope, timing and recipients.
 None of those events schedules work automatically.
 
-**Live use is blocked.** Only [the joint fixture](services/planning_dispatch_lab.py)
-enrolls this reader. It has no installed entry point. The installed dispatcher,
+**Live use is blocked.** The [joint fixture](services/planning_dispatch_lab.py)
+tests fixed lists. The [enrolled queue trial](queue-assign.md) also exercises
+the reader in a disposable executable with signed additions. The live dispatcher,
 ordinary membership on the host, external senders and older clients do not enforce
 this contract. A signature from any of them is insufficient evidence of intake.
 Private notes and paraphrases on a shared host cannot be classified by software.

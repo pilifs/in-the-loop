@@ -1,0 +1,52 @@
+{
+  "id": "esc-1e6bf0fb2f8a4930bc59c735555b1ea1",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory queue assignment",
+  "paths": [
+    "factory/rules/queue_scope.py",
+    "factory/services/queue_example.py"
+  ],
+  "head": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "submitted": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "firstFailure": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "originalRun": "mat-q201",
+  "detectingRun": "mat-q201, ma-r second handoff review",
+  "symptom": "An ordinary handoff naming the operator in its Source metadata was held as a possible decision.",
+  "evidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "expected": "Accept verified neutral provenance while still refusing a claimed decision or free-text instruction.",
+  "invariant": "Naming a source does not attribute a decision.",
+  "cause": "The selection check treated provenance as a desk instruction.",
+  "miss": "missing case",
+  "whyMissed": "Synthetic members lacked a Source line.",
+  "lesson": "Use realistic provenance on accepted and refused fixtures.",
+  "strategy": "dispatch-queue",
+  "owner": "Factory dispatch",
+  "next": "Retain this case across changes to selection and dispatch.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "guards": [
+    {
+      "selector": "factory/test_queue_scope.py::QueueScope.test_verified_source_names_are_not_decisions",
+      "strategy": "unit",
+      "claim": "Accept verified neutral provenance while still refusing a claimed decision or free-text instruction.",
+      "control": "Accept operator provenance and refuse attributed permission, a hook request and a review bypass.",
+      "reason": "Synthetic members lacked a Source line.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-queue-results.md#full-page-checks",
+        "reason": "The longer handoff and recovery state distinguish the related cases missed by the original short examples."
+      }
+    }
+  ],
+  "fix": "544f32b576b508c326c8a94c9f5aaa0fc296c306",
+  "sightings": [
+    {
+      "run": "mat-q201, ma-r follow-up review",
+      "stage": "review",
+      "head": "e9a2fd8abf001c83e82480083574d6bb0a3efde8",
+      "evidence": "llm-dlc/loops/dispatch-queue-results.md#full-page-checks"
+    }
+  ]
+}

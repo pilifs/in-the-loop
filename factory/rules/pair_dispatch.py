@@ -225,6 +225,11 @@ def verify_selection(draft, manifest):
         if "blanket" in manifest:
             require("group" in draft and not omitted and "chat" not in manifest)
             expected["blanket"] = manifest["blanket"]
+        if "selection" in manifest:
+            require("intake" in draft and "group" in draft and not omitted and not manifest["edited"]
+                    and {"standing", "blanket", "chat", "renewed", "currentRounds"}.isdisjoint(manifest),
+                    "unexpected approval route on a one-time assignment")
+            expected["selection"] = identity(manifest["selection"])
         if "group" in draft and "chat" in manifest:
             expected["chat"] = manifest["chat"]  # Verified by the signed group and permission.
         require(canonical(expected) == canonical(manifest), "selection no longer matches the draft")

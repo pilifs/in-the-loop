@@ -21,11 +21,14 @@ def main():
     if sys.argv[1:] == ["prompt"]:
         from .dispatch_prompt import hook
         return hook()
-    if len(sys.argv) > 1 and sys.argv[1] in ("open", "close", "approve", "stop", "restart", "cancel", "continue", "lift"):
+    if len(sys.argv) > 1 and sys.argv[1] in ("open", "close", "approve", "stop", "restart", "cancel", "continue", "lift", "queue"):
         from .dispatch_approval import operator
         return operator(sys.argv[1:])
+    if len(sys.argv) > 1 and sys.argv[1] in ("assign", "queue-status"):
+        from .dispatch_queue import desk_command
+        return desk_command(sys.argv[1:])
     if not sys.argv[1:] or sys.argv[1] not in ("ready", "window", "park", "decisions", "resume", "list", "send", "group", "release", "holds", "show", "draft", "withdraw", "overview", "status", "inbox", "wait",
                                                "read", "ack", "relay", "relayed"):
-        print("Use ready, window, park, decisions, resume, open, close, list, send, group, release, show, holds, lift, draft, withdraw, overview, approve, wait, relay, relayed, inbox, read, ack, status, cancel, continue, stop or restart.", file=sys.stderr)
+        print("Use ready, window, park, decisions, resume, open, close, list, send, group, release, show, holds, lift, draft, withdraw, overview, approve, wait, relay, relayed, inbox, read, ack, status, cancel, continue, stop or restart. In the enrolled trial use queue, assign or queue-status.", file=sys.stderr)
         return 1
     return run.run(["dispatch", *sys.argv[1:]])
