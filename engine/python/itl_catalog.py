@@ -1211,7 +1211,48 @@ def focused_upstream(report):
     return dict(scope="upstream of one case", case=report["case"], answers=report["answers"], comparison=summary)
 
 
+CASE_LIMIT = 32
+
+
+def requested_cases(args):
+    ids = args.case_ids
+    if ids is None:
+        return None
+    require(len(ids) <= CASE_LIMIT and all(ids), f"supply 1 to {CASE_LIMIT} nonempty --case-id values")
+    return list(dict.fromkeys(ids))
+
+
+def compare_cases(ids, sides, result, upstream):
+    """Keep the checked identities once, and only the requested rows and citations."""
+    answers = []
+    for _, row, info in sides:
+        answer = dict(info, definition=_case_settings(info["definition"], row["arguments"]))
+        if "view" in row:
+            answer.update(view_sha256=row["view_sha256"], withheld_count=len(row["view"]["without"]))
+        answers.append(answer)
+    (original, left, _), (alternative, right, _) = sides
+    readings = {}
+    for key in ids:
+        if key not in left["cases"] and key not in right["cases"]:
+            readings[key] = None
+            continue
+        item = dict(id=key, before=left["cases"].get(key), after=right["cases"].get(key))
+        item["evidence"] = {}
+        for side, (history, row, _) in zip(("before", "after"), sides):
+            cell = item["evidence"][side] = {}
+            _add_sources(cell, history, row, key)
+        if upstream:
+            item["upstream"] = compare_inputs(original, left, alternative, right, case=key)
+        readings[key] = item
+    summary = {k: result[k] for k in ("same", "sizes", "settings")}
+    return dict(readings=readings, unavailable=[k for k in ids if readings[k] is None],
+                answers=answers, comparison=summary)
+
+
 def comparison(ws, args, modules):
+    ids = requested_cases(args)
+    require(not ids or not (args.cross or args.withdraw_each or args.values_for is not None),
+            "use --case-id for baseline or --upstream readings only · omit --cross, --withdraw-each and --values-for")
     local = [name for name in (args.first, args.second) if name is not None]
     require(len(local) + bool(args.left_file) + bool(args.right_file) == 2,
             "supply two saved names, replacing either with --left-file or --right-file and its pin and inventory")
@@ -1246,9 +1287,9 @@ def comparison(ws, args, modules):
             trials = replayed_impact(history, info, row, observations)
             info.update(impact_sha256=pin(encode(trials)), saved_impact="impact" in row)
             row = dict(row, impact=trials)
-        if not args.cross:
+        if not args.cross and not ids:
             _add_sources(info, history, row, args.case)
-        return row, info, history if args.cross or args.upstream else None
+        return row, info, history if args.cross or args.upstream or ids else None
 
     left, first, original = checked("left")
     right, second, alternative = checked("right")
@@ -1274,6 +1315,8 @@ def comparison(ws, args, modules):
                                           (second["definition"], right["arguments"]))
     result["same"]["implementation"] = first["implementation"] == second["implementation"]
     result["same"]["input"] = first["input"] == second["input"]
+    if ids:
+        return compare_cases(ids, ((original, left, first), (alternative, right, second)), result, args.upstream)
     report = compared(args, left, right, first, second, result)
     if args.upstream:
         for info, row in ((first, left), (second, right)):
@@ -1843,6 +1886,9 @@ def parser(argv=None):
     diff.add_argument("--withdraw-each", action="store_true",
                       help="compare further single withdrawals from both saved support views")
     compare_focus.add_argument("--case", help="inspect a case in either roster, including unchanged cases")
+    compare_focus.add_argument("--case-id", dest="case_ids", action="append", metavar="ID",
+                               help=f"repeat up to {CASE_LIMIT} times in first-request order, including with --upstream. "
+                                    "Replay each answer once. Unknown IDs are marked unavailable")
     diff.add_argument("--upstream", action="store_true",
                       help="find changed inputs and cases reaching gaps or opaque records, or add --case ID for paths and sources")
     diff.add_argument("--values-for", metavar="RECORD",
@@ -1924,6 +1970,9 @@ def parser(argv=None):
     output.add_argument("--export", type=Path, metavar="FILE",
                         help="after replay, copy a named answer to a new owner-only file outside this worktree. "
                              "Includes all cases and private details. Excludes the inventory")
+    output.add_argument("--case-id", dest="case_ids", action="append", metavar="ID",
+                        help=f"repeat up to {CASE_LIMIT} times for cited cases in first-request order after one "
+                             "replay. Unknown IDs are marked unavailable")
     for group in (output, compare_focus, focus):
         group.add_argument("--roster", action="store_true",
                            help="group cases by result or reason after replay. Add --json for every ID")
@@ -1969,23 +2018,29 @@ def parser(argv=None):
 
 
 def verify(ws, args, modules):
-    observations = {} if args.case is not None else None
+    ids = requested_cases(args)
+    observations = {} if args.case is not None or ids else None
     packet, verification, history = replay(ws, args, modules, observations=observations, export=args.export)
     if wants_roster(args):
         return roster_report(args, saved_study(packet, verification, args))
     if not args.json:
         # Tailor text hints without adding display metadata to verification JSON.
         verification["operation"] = packet["report"]["operation"]
-        if verification["operation"] == "support":
+        if verification["operation"] == "support" and not ids:
             row, = packet["report"]["results"]
-            ids = (row["cases"].get(args.case, {}).get("visible", ()) if args.case is not None
-                   else row["citations"])
-            verification["attributed"] = any(origin_label(row["citations"][key]) for key in ids)
-    if args.case is not None:
+            visible = (row["cases"].get(args.case, {}).get("visible", ()) if args.case is not None
+                       else row["citations"])
+            verification["attributed"] = any(origin_label(row["citations"][key]) for key in visible)
+    if ids or args.case is not None:
         row, info = saved_study(packet, verification, args)
-        check_case_id(args.case, "case outside the saved roster · for a record ID try "
-                      + lookup_hint(args, args.case), row)
-        detail = _case_readings(history, info["definition"], row["arguments"], [args.case], row, observations)
+        if not ids:
+            check_case_id(args.case, "case outside the saved roster · for a record ID try "
+                          + lookup_hint(args, args.case), row)
+        known = [key for key in ids if key in row["cases"]] if ids else [args.case]
+        detail = _case_readings(history, info["definition"], row["arguments"], known, row, observations)
+        if ids:
+            detail["unavailable"] = [key for key in ids if key not in row["cases"]]
+            detail["readings"] = {key: detail["readings"].get(key) for key in ids}
         if "journal_head" in info:
             detail["journal_head"] = info["journal_head"]
         return dict(verification=verification, input=info["input"], question_sha256=row["question_sha256"], **detail)

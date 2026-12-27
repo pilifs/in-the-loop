@@ -512,6 +512,68 @@ class Catalog(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "pin mismatch"):
                 self.ask(*received)
 
+    def test_requested_cases_share_verified_answers_and_keep_only_their_own_evidence(self):
+        special = "-a,b / 東京"
+        spec = dict(PAIRS, examples=["unrequested"])
+        self.put("projects/one/questions/review.json", encode(spec))
+        sides = []
+        for label in ("before", "after"):
+            h = Ledger()
+            h.add("cut", "input", "receipt", mode="gap", gaps={"value": "pending"})
+            h.add("mid", "input", "trace", facts={"v": label}, links=[("uses", "cut", "prior")])
+            for key in ("same", "change", special, label, "unrequested"):
+                for arm in ("z", "a"):
+                    if key == special and arm == "a":
+                        continue
+                    source = label if key == "same" else "line " + key
+                    facts = dict(user=key, phase=arm, answer=key, seen=True)
+                    links = [("from", "mid", "basis")] if key == "change" else []
+                    h.add(key + arm, "vote", source, facts=facts, links=links)
+            inventory = self.put(f"projects/one/fixtures/{label}.jsonl", h.export())
+            self.manifest.write_text(self.config.replace("data.jsonl", inventory.name)
+                                     .replace(self.h.revision, h.revision))
+            saved = self.ask("ask", "one/review", "--measure", "seen", "--save", label)
+            sides.append((str(self.ws.answer(label)), saved["saved"]["sha256"], str(inventory)))
+        self.manifest.unlink()
+        (first, digest, original), (last, other, current) = sides
+        verify = ("questions", "verify", "--file", first, "--pin", digest, "--inventory", original)
+        compare = ("questions", "compare", "--left-file", first, "--left-pin", digest, "--left-inventory", original,
+                   "--right-file", last, "--right-pin", other, "--right-inventory", current)
+        ids = [special, "missing", "same", "change", "before", "after"]
+        flags = ["--case-id=" + k for k in ids + ["same"]]
+        for cmd, replays in ((verify, 1), (compare, 2), ((*compare, "--upstream"), 2)):
+            with patch.object(cli, "replay", wraps=cli.replay) as checked:
+                batch = self.ask(*cmd, *flags)
+                self.assertEqual(checked.call_count, replays)
+            self.assertEqual(list(batch["readings"]), ids)
+            self.assertNotIn("unrequested", str(batch))
+            with redirect_stdout(StringIO()) as out:
+                cli.show(batch)
+            self.assertNotIn("unrequested", out.getvalue())
+            self.assertIn("missing · unavailable", out.getvalue())
+            self.assertEqual(batch["unavailable"], ["missing", "after"] if cmd == verify else ["missing"])
+            for key, item in batch["readings"].items():
+                if key in batch["unavailable"]:
+                    self.assertIsNone(item)
+                    continue
+                single = self.ask(*cmd, "--case=" + key)
+                if cmd == verify:
+                    self.assertEqual(item, single["readings"][key])
+                else:
+                    self.assertEqual({k: v for k, v in item.items() if k != "evidence"}, single["case"])
+                    for side, answer in zip(("before", "after"), single["answers"]):
+                        self.assertEqual(item["evidence"][side].get("sources"), answer.get("sources"))
+        self.assertEqual(batch["readings"]["change"]["upstream"]["after"]["stops"], {"cut": "gap"})
+        self.assertEqual(batch["readings"]["same"]["upstream"]["citation_only"], ["samez", "samea"])
+        self.assertIsNone(batch["readings"]["before"]["after"])
+        self.assertIsNone(batch["readings"]["after"]["before"])
+        with self.assertRaisesRegex(ValueError, "pin mismatch"):
+            self.ask(*compare, "--right-pin", digest, *flags)
+        with self.assertRaisesRegex(ValueError, "32"):
+            self.ask(*verify, *(["--case-id=same"] * 33))
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            self.ask(*verify, *flags, "--export", "never")
+
     def test_upstream_uses_only_this_group_and_respects_each_withdrawal(self):
         from itl_support import Projection
         p = Projection()
@@ -533,6 +595,14 @@ class Catalog(unittest.TestCase):
         self.assertEqual(delta["after"]["targets"], ["c"])
         self.assertEqual(delta["after"]["stops"], {"c": "gap"})
         self.assertEqual(delta["left"], {"b": "withheld"})
+        batch = self.ask("questions", "compare", "first", "next", "--case-id", "panel", "--upstream")
+        self.assertEqual(batch["readings"]["panel"]["upstream"], delta)
+        for side, answer in zip(("before", "after"), result["answers"]):
+            evidence = batch["readings"]["panel"]["evidence"][side]
+            self.assertEqual(evidence["citations"], answer["citations"])
+            self.assertEqual(evidence["gap_sources"], answer["gap_sources"])
+        self.assertEqual(self.ask("questions", "verify", "first", "--case-id", "panel")["readings"],
+                         self.ask("questions", "verify", "first", "--case", "panel")["readings"])
         scan = self.ask("questions", "compare", "first", "next", "--upstream")
         self.assertEqual(scan["upstream"]["different_targets"], ["panel"])
         self.assertEqual(scan["upstream"]["stops"],
@@ -557,6 +627,7 @@ class Catalog(unittest.TestCase):
         for phrase in ("unseen citation", "never display", "other group", "hidden link"):
             self.assertNotIn(phrase, str(result))
             self.assertNotIn(phrase, str(scan))
+            self.assertNotIn(phrase, str(batch))
 
     def test_check_proposal_carries_a_pinned_example_without_writing_or_importing_state(self):
         name = "one/review"
@@ -2642,6 +2713,9 @@ class Catalog(unittest.TestCase):
         self.assertEqual(rendered(*compare[:-1]).count(hint), 1)
         self.assertEqual(rendered(*compare, "legacy").count(hint), 1)
         self.assertNotIn(hint, rendered(*compare, "absent"))
+        for cmd in (verify[:-1], compare[:-1]):
+            self.assertEqual(rendered(*cmd, "--case-id", "prefix", "--case-id", "legacy").count(hint), 1)
+            self.assertNotIn(hint, rendered(*cmd, "--case-id", "complete", "--case-id", "absent"))
 
     def test_precedence_and_order_change_identity_without_changing_evidence(self):
         cmd = ("ask", "one/review")

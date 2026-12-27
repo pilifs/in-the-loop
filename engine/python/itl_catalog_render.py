@@ -832,7 +832,7 @@ def show_citations(answer, row):
             print("   ", key, "·", answer["gap_sources"][key])
 
 
-def show_case(report, case):
+def show_case(report, case, *, tips=True):
     print(case["id"])
     for side, answer in zip(("before", "after"), report["answers"]):
         row = case[side]
@@ -842,7 +842,7 @@ def show_case(report, case):
             print(" ", measure_label(answer["definition"]["question"]))
         show_cited(answer, row)
     if "upstream" in case:
-        show_upstream(case["upstream"])
+        show_upstream(case["upstream"], tips=tips)
 
 
 def show_scan(scan):
@@ -885,7 +885,7 @@ def show_scan(scan):
     print("Use --json for every case ID. Omit --upstream for full readings. Dependencies alone cannot establish influence.")
 
 
-def show_upstream(delta):
+def show_upstream(delta, *, tips=True):
     print("Recorded dependencies · paths run from input to reading")
     if "target_changes" in delta:
         diff = delta["target_changes"]
@@ -942,6 +942,8 @@ def show_upstream(delta):
         for key, state in islice(delta[group].items(), 8):
             print(" ", key, "·", reason[state])
             witness(name, key)
+    if not tips:
+        return
     if selected is None:
         example = next((k for k, e in changes.items() if "facts" in e or "gaps" in e), None)
         if example is not None:
@@ -970,17 +972,20 @@ def show_question(label, spec, arguments, *, default_measure=None):
         print("  Grouped by", ", ".join(arguments.get("group_by", spec.get("group_by"))))
 
 
-def show_verified_case(report):
+def show_verified_case(report, *, heading=True, choice_tip=True):
     (key, reading), = report["readings"].items()
     settings = report["settings"]
-    unit = "case" if report["size"] == 1 else "cases"
-    print(key, "·", report["size"], report["population"], unit, "· input", report["input"])
-    show_question("Saved", settings, {}, default_measure=reading.get("default", {}).get("measure"))
-    if report.get("withheld_count"):
-        unit = "record" if report["withheld_count"] == 1 else "records"
-        print("Hypothetical withdrawal ·", report["withheld_count"], unit, "across the inventory")
-    if report.get("sweep"):
-        print("Starting view before the additional single withdrawals.")
+    if heading:
+        unit = "case" if report["size"] == 1 else "cases"
+        print(key, "·", report["size"], report["population"], unit, "· input", report["input"])
+        show_question("Saved", settings, {}, default_measure=reading.get("default", {}).get("measure"))
+        if report.get("withheld_count"):
+            unit = "record" if report["withheld_count"] == 1 else "records"
+            print("Hypothetical withdrawal ·", report["withheld_count"], unit, "across the inventory")
+        if report.get("sweep"):
+            print("Starting view before the additional single withdrawals.")
+    else:
+        print(key)
     answer = dict(reading, definition=settings)
     if "journal_head" in report:
         answer["journal_head"] = report["journal_head"]
@@ -991,8 +996,7 @@ def show_verified_case(report):
             print(" ", pair["left"], "vs", pair["right"], "·", pair["state"])
 
     comparisons(reading)
-    if (settings["operation"] == "patterns" and settings["question"]["measure"] == "choice"
-            and any(p["state"] == "unresolved" and _paired_gap(reading["case"], p) for p in reading["pairs"])):
+    if choice_tip and _choice_slot_gap(settings, reading, reading["case"]):
         print(_CHOICE_HINT)
     if "default" in reading:
         default = reading["default"]
@@ -1256,6 +1260,12 @@ def _paired_gap(slots, pair):
     """Distinguish a missing measured value from a missing or duplicate participant."""
     left, right = slots[pair["left"]], slots[pair["right"]]
     return len(left) == len(right) == 1 and ("gap" in left[0] or "gap" in right[0])
+
+
+def _choice_slot_gap(spec, evidence, slots):
+    return (slots is not None and spec["operation"] == "patterns" and spec["question"]["measure"] == "choice"
+            and evidence.get("eligibility", "eligible") == "eligible"
+            and any(_paired_gap(slots, dict(left=a, right=b)) for a, b in spec["compare"]))
 
 
 def _choice_gap(measure, pairs, cases, side=None):
@@ -1931,7 +1941,43 @@ def here(root, path):
     return os.path.relpath(Path(root) / path) if root else path
 
 
+def show_requested(report, root):
+    """Only print the checked cases. A missing side is different from an unresolved reading."""
+    first = True
+    choice_gap = False
+    if "verification" in report:
+        show(report["verification"], root=root)
+    else:
+        for label, answer in zip(("Before", "After"), report["answers"]):
+            print(label, answer["name"], "·", answer["question"], "·", answer["input"])
+            show(answer["verified"], root=root)
+            show_question(label, answer["definition"], {})
+    for key, item in report["readings"].items():
+        if item is None:
+            print(key, "· unavailable · outside the saved roster" if "verification" in report
+                  else "· unavailable · outside both rosters")
+        elif "verification" in report:
+            show_verified_case(dict(report, readings={key: item}), heading=first, choice_tip=False)
+            first = False
+            choice_gap |= _choice_slot_gap(report["settings"], item, item["case"])
+        else:
+            answers = [dict(answer, **item["evidence"][side])
+                       for side, answer in zip(("before", "after"), report["answers"])]
+            show_case(dict(answers=answers), item, tips=False)
+            choice_gap |= any(_choice_slot_gap(a["definition"], a, item[side])
+                              for a, side in zip(answers, ("before", "after")))
+    if choice_gap:
+        print(_CHOICE_HINT)
+    if any(item and "upstream" in item for item in report["readings"].values()):
+        print("Check the producer's source list and links for omitted inputs.")
+        print("For changed values use --upstream --case ID --values-for RECORD separately.")
+    print("Use --json for the requested cases and pins. Source truth and interpretation unchecked.")
+
+
 def show(report, *, root=None, replayed=False):
+    if "readings" in report and "unavailable" in report:
+        show_requested(report, root)
+        return
     if "roster" in report:
         show_roster(report)
         return
@@ -2328,8 +2374,8 @@ def show(report, *, root=None, replayed=False):
 
 
 def show_replay_options(args, report):
-    if args.export:
-        return  # The export already printed the recipient's replay command.
+    if args.export or args.case_ids:
+        return  # Exports and focused batches already printed their follow-up.
     verification = report.get("verification", report)
     operation = verification["operation"]
     if operation == "support" and "legacy" not in verification:
