@@ -32,6 +32,11 @@ An action changes something: a file, a store, a process or something outside thi
 | Publish a verified observation of the briefing inputs | `factory/operational/briefing.py` `publish` | private database | missing |
 | Publish a private pairs observation | `factory/operational/pairs.py` `publish` | private database | missing |
 | Record invented briefing inputs and project the rehearsal | `factory/services/pair_briefing_store.py` `update` | private fixture database | missing |
+| Serve a disposable board and briefing | `factory/services/pair_briefing_rehearsal.py` `main` | temporary home and two Unix sockets | missing |
+| Pair an invented operator for one briefing | `factory/services/pair_briefing_auth.py` `exchange` | memory only | missing |
+| Reserve a synthetic review | `factory/services/pair_briefing_journal.py` `accept` | temporary Work journal and private manifest | itself |
+| Claim or renew the scripted review | `factory/services/pair_briefing_journal.py` `claim` | temporary Work journal | itself |
+| Settle the scripted review and release its slot | `factory/services/pair_briefing_journal.py` `finish` | temporary Work journal and private receipt | itself |
 | Refuse or permit a private pairs observation | `factory/operational/pairs_policy.py` `configure` | local operator setting | missing |
 | Start or stop the private pairs listener | `factory/services/pairs_provider.py` `serve` | local Unix socket | missing |
 | Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |

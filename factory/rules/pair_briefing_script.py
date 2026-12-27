@@ -15,5 +15,6 @@ def review(packet: bytes) -> bytes:
         else:
             answer.update(outcome="updated", summary="The advisor reviewed the latest sample.")
         rows.append(answer)
-    return json.dumps(dict(cut=evidence["cut"], subjects=rows, items=evidence["items"]),
+    confirmations = [dict(id=item["id"], citation=item["citation"]) for item in evidence["items"]]
+    return json.dumps(dict(cut=evidence["cut"], subjects=rows, items=confirmations),
                       separators=(",", ":")).encode("ascii")

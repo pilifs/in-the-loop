@@ -5,6 +5,7 @@ packet or presents a result. The other end of that interface receives bytes only
 """
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import dataclass
 import fcntl
 import os
@@ -38,7 +39,7 @@ class Policy:
 
     def __post_init__(self):
         if not (self.interpreter and 0 < self.lifetime_ms <= 300_000
-                and 0 < self.starts_per_minute <= self.capacity <= 1024):
+                and 0 < self.starts_per_minute <= self.capacity <= 256):
             raise ValueError("invalid fixture policy")
 
 
@@ -93,11 +94,10 @@ class Broker:
                 self.data = wire.parse(raw)
                 if wire.encode(self.data) != raw:
                     raise ValueError("invalid register")
-                self._restore()
             else:
                 self.data = dict(active=None, rows={}, grant=secrets.token_hex(16), interpreter=policy.interpreter,
                                  mode="ready", access="open", rotating=False, scope=source.read()["scope"])
-                self._save()
+            self._restore()
         except BaseException:
             self.close()
             raise
@@ -124,23 +124,53 @@ class Broker:
             raise
         with self.auth:
             self.unsaved = False
-            self.visible = tuple(dict(r["receipt"]) for r in self.data["rows"].values() if r["stage"] != "admitting")
+            self.visible = tuple(dict(r["receipt"]) for r in self.data["rows"].values()
+                                 if r["stage"] not in ("admitting", "retired"))
 
     def _restore(self):
         self.source.mode = self.data["mode"]
         if self.data["interpreter"] != self.policy.interpreter:
             self.data.update(interpreter=self.policy.interpreter, grant=secrets.token_hex(16), rotating=True)
+        active = self._active()
+        slot = self.journal.outstanding()
+        if slot and slot != self.data["active"]:
+            # A newer Work journal outlived its private request. Persist the
+            # reset first in case this reconciliation is itself interrupted.
+            self.data.update(grant=secrets.token_hex(16), rotating=True)
+            self._save()
+            self.journal.abandon(slot)
+        if active:
+            recorded = self._verify(active)
+            if ((not recorded and active["stage"] != "admitting")
+                    or (recorded and slot != active["uid"] and active["stage"] != "settling")):
+                # Work was restored without this order, or the ledger predates
+                # an answer. Retain an ID tombstone and never replay the call.
+                self.data["rows"][active["uid"]] = dict(stage="retired", intent=active["intent"],
+                                                        receipt=active["receipt"])
+                self.data.update(active=None, grant=secrets.token_hex(16), rotating=True)
+                active = None
+                self._save()
         self.source.recover(self.data["rotating"])
         self.data["rotating"] = False
-        if self.source.read()["scope"] != self.data["scope"]:
+        doc = self.source.read()
+        if doc["scope"] != self.data["scope"]:
             raise ValueError("wrong installation")
-        active = self._active()
         if active:
-            self._verify(active)
-            if active["stage"] == "reviewing":
+            if active["receipt"]["epoch"] != doc["epoch"]:
+                self._retire()
+            elif active["stage"] == "reviewing":
                 # A worker may have spent its one call. Do not dispatch another.
                 active["abort"] = "failed"
         self._save()
+
+    def _retire(self):
+        """Conclude an older epoch before the new one accepts any session."""
+        active = self._active()
+        if active:
+            self.data["grant"] = secrets.token_hex(16)
+            self.tick()
+            if self._active():
+                raise ValueError("previous request still active")
 
     def _verify(self, record):
         if record["manifest"] != _manifest(record):
@@ -149,8 +179,7 @@ class Broker:
 
     def issue(self, read_only=False):
         with self.auth:
-            if self.data["access"] != "open":
-                raise AuthError("withheld")
+            self._allowed()
             return self.gate.issue(self.clock(), read_only)
 
     def _allowed(self):
@@ -192,9 +221,7 @@ class Broker:
         try:
             with self.auth:
                 self._allowed()
-                if method == "GET":
-                    pass
-                elif method == "POST" and path == wire.PATH+"/session":
+                if method == "POST" and path == wire.PATH+"/session":
                     proof = wire.validate("pairing", raw)["proof"]
                     return 200, wire.encode(self.gate.exchange(proof, origin, self.clock()))
                 elif method == "DELETE" and path == wire.PATH+"/session":
@@ -236,7 +263,7 @@ class Broker:
         rows = self.data["rows"]
         if uid in rows:
             old = rows[uid]
-            if old["intent"] != intent:
+            if old["intent"] != intent or old["stage"] == "retired":
                 return refusal("conflict")
             if old["stage"] == "admitting":
                 return refusal("unavailable")
@@ -249,6 +276,8 @@ class Broker:
         if (len(rows) >= self.policy.capacity or
                 sum(now - r["receipt"]["createdAtMs"] < 60_000 for r in rows.values()) >= self.policy.starts_per_minute):
             return refusal("limited")
+        if self.journal.known(uid):
+            return refusal("conflict")
         roster = wire.index(doc["subjects"])
         targets = sorted(roster) if intent["mode"] == "all" else intent["targets"]
         receipt = dict(schema="pairs.refresh-status/1", scope=doc["scope"], epoch=doc["epoch"],
@@ -293,6 +322,11 @@ class Broker:
     def _settle(self, record, outcome, results, *, at=None):
         r = record["receipt"]
         now = self.clock() if at is None else at
+        if at is None:
+            # A terminal answer without a new review also needs a fresh
+            # observation. Never advance a reviewed mark for that purpose.
+            with suppress(*FAULTS):
+                self.source.ingest()
         if now >= r["deadlineMs"]:
             outcome = "expired"
             results = [dict(id=t, outcome=outcome) for t in r["targets"]]
@@ -469,14 +503,20 @@ class Broker:
                     if action == "access":
                         self.data["access"] = value
                     if action != "access" or value == "withheld":
-                        self.gate.reset()
+                        # A projection replay in the same fixture keeps its
+                        # paired tabs. Revocation and withdrawal end them all.
+                        if action != "rebuild":
+                            self.gate.reset()
                         self.data.update(grant=secrets.token_hex(16), rotating=True)
                     if self._active() and self.data["access"] != "open":
                         self._active()["abort"] = "cancelled"
                     self._save()
                 self.source.ingest(rebuild=self.data["rotating"])
-                self.data["rotating"] = False
-                self._save()
+                if self.data["rotating"]:
+                    self._retire()
+                    with self.auth:
+                        self.data["rotating"] = False
+                        self._save()
             else:
                 raise ValueError("invalid fixture control")
             if self._active() and self._fence(self._active()):

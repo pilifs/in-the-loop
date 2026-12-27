@@ -130,6 +130,21 @@ class Journal:
         command, slot, _ = self._read(uid)
         return self._bind(uid, manifest, deadline, command, slot)
 
+    def outstanding(self):
+        return self.work.ask({"value": SLOT})["answers"][0]["value"]
+
+    def known(self, uid):
+        _hex(uid)
+        return self.work.ask({"show": uid})["answers"][0] is not None
+
+    def abandon(self, uid):
+        """A restored ledger cannot authorize an orphan. Only close our own exact reservation."""
+        command, slot, answer = self._read(uid)
+        _require(command and not answer and slot["value"] == uid)
+        data = command["event"]["data"]
+        self._bind(uid, data["manifest"], data["deadline"], command, slot)
+        self.finish(uid, None, "failed", key(["missing-manifest", uid, data["manifest"]]))
+
     def accept(self, uid, manifest, deadline):
         command, slot, _ = self._read(uid)
         if self._bind(uid, manifest, deadline, command, slot):

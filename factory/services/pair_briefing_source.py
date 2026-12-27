@@ -103,15 +103,20 @@ class Source:
         if "code" in doc:
             return doc
         ready = self.mode in ("ready", "failing", "silent")
-        doc.update(interpreter=dict(label="Advisor", state="ready" if ready else "offline"),
+        status = "ready" if ready else ("unknown" if self.mode == "paused" else "offline")
+        doc.update(interpreter=dict(label="Advisor", state=status),
                    canRefresh=bool(ready and doc["subjects"]))
         # This is a display prop, not an identifier of a dispatch group. Only
         # the explicit scene change can replace it. A confirmation cannot.
         for name, item in zip(sorted(state.get("items", {})), doc["items"], strict=True):
-            if name == "meeting" and item["freshness"] == "current":
+            if name == "meeting":
                 revision = state["items"][name]["revision"]
-                item["group"] = dict(number=1000+revision, revision=key([scope, epoch, "prop", revision])[:32],
-                                     state="pending")
+                # Removing the old action and adding a new one retires every
+                # reference to the previous prop. Confirming it retains its ID.
+                item["id"] = key([item["id"], revision])[:32]
+                if item["freshness"] == "current":
+                    item["group"] = dict(number=1000+revision, revision=key([scope, epoch, "prop", revision])[:32],
+                                         state="pending")
         return wire.validate("briefing", wire.encode(doc), status=200, now=at)
 
     def _write(self, batch=None, *, rebuild=False, apply=rules.apply):
@@ -212,6 +217,7 @@ class Source:
         state, doc, _ = self._snapshot()
         targets = record["receipt"]["targets"]
         outlines = wire.index(doc["subjects"])
+        names = _ids(state, doc)
         cuts = _cut(state, doc, targets)
         eligible = {t for t in targets if t in outlines and binding(outlines[t]) == record["owners"][t]}
         # A submitted target can receive only its own descriptive evidence.
@@ -220,11 +226,25 @@ class Source:
         for t in targets:
             if t in eligible:
                 row = outlines[t]
+                name = names[t]
+                previous = state["reviews"].get(name)
+                wording = None
+                if (previous and row["freshness"] != "unknown" and previous["until"] > self.clock()
+                        and previous["revision"] >= state["slots"][name]["revision"]
+                        and previous["revision"] >= state.get("bindings", {}).get(name, {}).get("revision", 0)):
+                    wording = {k: previous[k] for k in ("summary", "state", "waitingFor")}
                 subjects.append(dict(id=t, citation=cuts[t], freshness=row["freshness"],
-                                     summary=row["summary"] or row["earlier"], reasons=row["reasons"],
+                                     previous=wording, reasons=row["reasons"],
                                      linked=[dict(id=d, freshness=outlines[d]["freshness"]) for d in row["dependsOn"]]))
-        items = [dict(id=i["id"], citation=key(i)) for i in doc["items"]
-                 if set(i["dependsOn"]) <= eligible and i["freshness"] != "unknown"]
+        # Send the approved fixture wording of each reviewable item. The
+        # interpreter sees no group number, revision or routing instructions.
+        items = []
+        for name, item in zip(sorted(state["items"]), doc["items"], strict=True):
+            saved = state["items"][name]
+            if (set(item["dependsOn"]) <= eligible and item["freshness"] != "unknown"
+                    and saved["until"] > self.clock() and saved["author"] == "advisor"):
+                items.append(dict(id=item["id"], citation=key(item), title=saved["title"],
+                                  body=saved["body"], gate=saved["gate"], dependsOn=item["dependsOn"]))
         packet = dict(subjects=subjects, items=items)
         packet["cut"] = key([record["uid"], record["attempt"], doc["epoch"], packet])
         if len(wire.encode(packet)) > store.VIEW:
@@ -237,10 +257,23 @@ class Source:
         packet, answer = record["packet"], record["answer"]
         rules.fields(answer, "cut subjects items")
         rules.require(answer["cut"] == packet["cut"] and type(answer["subjects"]) is list)
-        rules.require(answer["items"] == packet["items"])
+        rules.require(type(answer["items"]) is list)
+        possible = {i["id"]: dict(id=i["id"], citation=i["citation"]) for i in packet["items"]}
+        citations = wire.index(answer["items"])
+        rules.require(all(possible.get(k) == v for k, v in citations.items()))
         replies = wire.index(answer["subjects"])
         sent = wire.index(packet["subjects"])
         rules.require(replies.keys() == sent.keys())
+        for token, suggestion in replies.items():
+            outcome = suggestion["outcome"]
+            rules.fields(suggestion, "id citation outcome" + (" summary" if outcome == "updated" else ""))
+            rules.require(suggestion["citation"] == sent[token]["citation"])
+            rules.require(outcome in ("updated", "unchanged", "unavailable", "failed"))
+            if outcome == "updated" and suggestion["summary"] != "The advisor reviewed the latest sample.":
+                # Never retain or reconsider unapproved wording. An invalid
+                # envelope still rejects the entire response.
+                del suggestion["summary"]
+                suggestion["outcome"] = "failed"
         targets = record["receipt"]["targets"]
         outlines = wire.index(doc["subjects"])
         cuts = _cut(state, doc, targets)
@@ -258,26 +291,22 @@ class Source:
             else:
                 suggestion = replies[token]
                 outcome = suggestion["outcome"]
-                rules.fields(suggestion, "id citation outcome" + (" summary" if outcome == "updated" else ""))
-                rules.require(suggestion["citation"] == cuts[token])
                 name = names[token]
                 if outcome == "unchanged":
-                    rules.require(row["freshness"] == "current")
-                    old = state["reviews"][name]
+                    old = state["reviews"].get(name)
+                    if (not old or old["reviewBy"] <= self.clock()
+                            or sent[token]["previous"] != {k: old[k] for k in ("summary", "state", "waitingFor")}):
+                        results.append(dict(id=token, outcome="failed"))
+                        continue
                     # Preserve the actual assertion and its expiry. Never extend the original authority.
                     changes.append(dict(_review(name, old["until"], stamp=stamp, summary=old["summary"],
                                                 state=old["state"]), waitingFor=old["waitingFor"],
                                         descriptive=old["descriptive"], reviewBy=old["reviewBy"]))
                 elif outcome == "updated":
-                    # Only the approved scripted wording is eligible in this rehearsal.
-                    rules.require(suggestion["summary"] == "The advisor reviewed the latest sample.")
                     changes.append(_review(name, self.clock()+TTL, stamp=stamp,
                                            summary=suggestion["summary"], state="other"))
-                else:
-                    rules.require(outcome == "unavailable")
             results.append(dict(id=token, outcome=outcome))
         covered = {r["id"] for r in results if r["outcome"] in ("updated", "unchanged")}
-        citations = wire.index(answer["items"])
         for name, item in zip(sorted(state["items"]), doc["items"], strict=True):
             if (item["id"] in citations and set(item["dependsOn"]) <= covered
                     and key(item) == citations[item["id"]]["citation"]):
@@ -285,7 +314,7 @@ class Source:
         batch = _record(base, changes) if changes else None
         if len(changes) > 128 or len(wire.encode(batch)) > store.BATCH:
             raise ValueError("oversized decision")
-        return dict(batch=batch, results=results, stamp=stamp, epoch=doc["epoch"])
+        return dict(batch=batch, results=results, epoch=doc["epoch"])
 
     def published_at(self, plan):
         """Match the exact registered input, even after a later report or owner replacement."""

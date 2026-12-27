@@ -179,7 +179,9 @@ def _answer(client, handle, stable, lanes, deadline):
         return request
     method, path, raw, origin, authorization, intent = request
     lane = lanes[method == "GET"]
-    if not lane.acquire(blocking=False):
+    # Two tabs can poll together, or repeat one gesture. Give the first
+    # exchange time to finish without letting a stalled peer own the budget.
+    if not lane.acquire(timeout=max(0, min(.25, deadline - time.monotonic()))):
         return _UNAVAILABLE
     try:
         if time.monotonic() >= deadline or not stable():

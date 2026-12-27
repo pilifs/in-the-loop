@@ -44,6 +44,16 @@ class Work:
     def accepted(self, uid, manifest, deadline):
         return self.orders.get(uid) == (manifest, deadline)
 
+    def known(self, uid):
+        return uid in self.orders
+
+    def outstanding(self):
+        return next(iter(self.orders.keys() - self.done.keys()), None)
+
+    def abandon(self, uid):
+        assert uid == self.outstanding()
+        self.done[uid] = "failed", None
+
     def accept(self, uid, manifest, deadline):
         assert not (self.orders.keys() - self.done.keys())
         self.orders[uid] = manifest, deadline
@@ -173,7 +183,11 @@ class Requests(unittest.TestCase):
         self.assertEqual(after["items"], initial["items"])
         self.assertEqual(self.submit(self.intent(2, all_pairs=True))["targets"],
                          sorted(s["id"] for s in initial["subjects"]))
-        self.complete(self.broker.take("first"))
+        task = self.broker.take("first")
+        items = wire.parse(task.packet)["items"]
+        self.assertEqual(len(items), 2)
+        self.assertTrue(all(i["body"] and "group" not in i for i in items))
+        self.complete(task)
         refreshed = self.read()
         self.assertTrue(all(r["freshness"] == "current" for r in [*refreshed["subjects"], *refreshed["items"]]))
         self.assertEqual([i["group"] for i in refreshed["items"]], [i["group"] for i in initial["items"]])
@@ -266,14 +280,14 @@ class Requests(unittest.TestCase):
         answer = wire.parse(review(task.packet))
         answer["subjects"][0]["command"] = "Example"
         self.assertFalse(self.broker.submit(task, wire.encode(answer)))
-        self.assertEqual(self.read(), self.start)
+        self.assertEqual(self.read()["subjects"], self.start["subjects"])
         self.now += 1
         self.submit(self.intent(2))
         task = self.broker.take("first")
         self.work.lease.clear()
         self.assertFalse(self.broker.submit(task, review(task.packet)))
         self.assertEqual(self.receipts()[0]["state"], "failed")
-        self.assertEqual(self.read(), self.start)
+        self.assertEqual(self.read()["subjects"], self.start["subjects"])
 
     def test_double_click_and_distinct_operator_budget_survive_repairing(self):
         self.broker.policy = replace(self.policy, starts_per_minute=1)
@@ -334,7 +348,7 @@ class Requests(unittest.TestCase):
                 self.work.lease.clear()
                 self.now += self.policy.lifetime_ms
                 self.source.ingest()
-            self.broker.control("report", self.subjects[n == 2])
+            self.broker.control("report", self.subjects[1 if n == 2 else 0])
             self.broker.tick()
             self.assertEqual(self.submit(self.intent(n), 200)["state"], outcome)
             self.assertEqual(self.read()["subjects"][0]["freshness"], "current" if n == 2 else "changed")
@@ -360,11 +374,87 @@ class Requests(unittest.TestCase):
         self.submit(self.intent(2))
         self.policy = replace(self.policy, interpreter="replacement")
         self.restart()
-        self.broker.tick()
+        self.assertIsNone(self.broker._active())
         self.assertIsNone(self.broker.take("replacement"))
         self.assertNotEqual(self.read()["selectionRevision"], self.start["selectionRevision"])
         self.assertEqual(self.receipts(), [])
         self.assertEqual(len(self.work.done), 2)
+
+    def test_only_explicit_confirmations_count_and_invalid_words_fail_one_target(self):
+        self.now += 1
+        self.broker.control("report", self.subjects[0])
+        self.submit(self.intent(all_pairs=True))
+        task = self.broker.take("first")
+        response = wire.parse(review(task.packet))
+        first = wire.index(response["subjects"])[self.subjects[0]]
+        first["outcome"] = "unchanged"
+        del first["summary"]
+        response["items"] = []
+        self.assertTrue(self.broker.submit(task, wire.encode(response)))
+        self.broker.tick()
+        after = self.read()
+        self.assertEqual(after["subjects"][0]["summary"], self.start["subjects"][0]["summary"])
+        self.assertEqual(after["items"][0]["freshness"], "changed")
+        self.assertEqual(after["items"][0]["reviewedAtMs"], self.start["items"][0]["reviewedAtMs"])
+        self.now += 1
+        self.broker.control("report", self.subjects[2])
+        self.submit(self.intent(2, all_pairs=True))
+        task = self.broker.take("first")
+        response = wire.parse(review(task.packet))
+        last = wire.index(response["subjects"])[self.subjects[2]]
+        last["summary"] = "Not approved."
+        self.assertTrue(self.broker.submit(task, wire.encode(response)))
+        self.assertNotIn(b"Not approved.", self.broker.path.read_bytes())
+        self.broker.tick()
+        receipt = self.receipts()[0]
+        self.assertEqual(receipt["state"], "partial")
+        self.assertEqual(wire.index(receipt["results"])[self.subjects[2]]["outcome"], "failed")
+        self.assertEqual(self.read()["subjects"][-1]["freshness"], "changed")
+
+    def test_fixture_pause_group_rebuild_and_no_reply(self):
+        self.broker.control("advisor", "paused")
+        paused = self.read()
+        self.assertFalse(paused["canRefresh"])
+        self.assertNotEqual(paused["interpreter"]["state"], "offline")
+        self.broker.control("advisor", "silent")
+        old = self.read()["items"][1]
+        self.broker.control("group")
+        new = self.read()["items"][1]
+        self.assertNotEqual(old["id"], new["id"])
+        self.assertNotEqual(old["group"], new["group"])
+        self.submit(self.intent())
+        task = self.broker.take("first")
+        self.now += 60_001
+        self.broker.tick()
+        self.assertEqual(self.receipts()[0]["state"], "failed")
+        self.assertGreaterEqual(self.read()["checkedAtMs"], self.receipts()[0]["updatedAtMs"])
+        self.assertFalse(self.broker.submit(task, review(task.packet)))
+        self.submit(self.intent(2))
+        self.broker.control("rebuild")
+        self.assertEqual(self.receipts(), [])
+        self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
+        self.assertIsNone(self.work.outstanding())
+        self.assertEqual(len(self.work.done), 2)
+
+    def test_restore_of_either_side_retires_the_old_order(self):
+        for i in (1, 2):
+            self.start = self.read()
+            self.subjects = [s["id"] for s in self.start["subjects"] if s["type"] == "pair"]
+            before = self.broker.path.read_bytes()
+            self.submit(self.intent(i))
+            if i == 1:
+                self.broker.path.write_bytes(before)
+            else:
+                self.work = Work()
+            self.restart()
+            self.assertIsNone(self.work.outstanding())
+            self.assertIsNone(self.broker.take("first"))
+            self.assertEqual(self.receipts(), [])
+            self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
+            self.start = self.read()
+            self.submit(self.intent(i, all_pairs=True), 409)
+            self.submit(self.intent(i + 2, all_pairs=True))
+            self.assertEqual(self.complete(self.broker.take("first"))["state"], "published")
 
     def test_no_worker_or_dispatch_route_is_reachable(self):
         allowed = {"pair_briefing_auth", "pair_briefing_source", "pair_briefing_store", "pair_briefing_journal",
