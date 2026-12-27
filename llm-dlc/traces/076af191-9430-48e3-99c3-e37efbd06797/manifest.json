@@ -1,0 +1,91 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "076af191-9430-48e3-99c3-e37efbd06797",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are ja-r, the reviewer of team jav. JAV (window 50) builds. First read and follow ~/.cache/in-the-loop/reports/domain-pairs-intro-2026-12-26.md and join round jav-1.\nYour first review is Q53, on ~",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-26T23:56:57Z",
+  "ended": "2026-12-27T00:08:31Z",
+  "duration_seconds": 694,
+  "stats": {
+    "turns": 1,
+    "api_calls": 46,
+    "tool_calls": 77,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 228214,
+    "usage": {
+      "input_tokens": 281253,
+      "output_tokens": 40003,
+      "cache_read_input_tokens": 7169135,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 39,
+    "Read": 35,
+    "Write": 2,
+    "manage_task": 1
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/notes/jav-1-ja-r-draft-review.md",
+    "~/.cache/in-the-loop/notes/jav-1-ja-r-plan.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-26T23:56:57Z",
+      "ended": "2026-12-27T00:08:31Z",
+      "turns": 1,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 281253,
+        "output_tokens": 40003,
+        "cache_read_input_tokens": 7169135,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 228214
+    }
+  ],
+  "log": {
+    "sha256": "6f3bd5bb894bda8d2c21eb4e3417981ffcaf1e279868cbb4d452ab05324bc899",
+    "bytes": 666917,
+    "lines": 132,
+    "gzip_bytes": null,
+    "cutId": "ec51ce962d9293eaa8e9dce97e5c55d22402ec454410489ba08b2ee222924050",
+    "generation": 1,
+    "stream": "076af191-9430-48e3-99c3-e37efbd06797"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wluowoxuwvmllmlorrptsruzkktooukt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try the recheck's declared inputs with one job (verification pending)",
+      "body": "VF-055: the trial job that round prf-4 prepared, row 197's step on ffe23750de76185b22dee0ae4c3c1d71dee4c82e with a first step that prints what the job finds. It is no row of a batch. The user released it on 27 December.\n\n20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6f3bd5bb894bda8d2c21eb4e3417981ffcaf1e279868cbb4d452ab05324bc899"
+    }
+  ],
+  "logs": {
+    "6f3bd5bb894bda8d2c21eb4e3417981ffcaf1e279868cbb4d452ab05324bc899": {
+      "url": null,
+      "bytes": 666917,
+      "lines": 132,
+      "gzip_bytes": null,
+      "cutId": "ec51ce962d9293eaa8e9dce97e5c55d22402ec454410489ba08b2ee222924050",
+      "stream": "076af191-9430-48e3-99c3-e37efbd06797",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

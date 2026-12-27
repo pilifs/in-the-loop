@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-26T23:57:31.092Z",
-  "duration_seconds": 103297,
+  "ended": "2026-12-27T00:08:28.259Z",
+  "duration_seconds": 103954,
   "stats": {
-    "turns": 31,
-    "api_calls": 1210,
-    "tool_calls": 1221,
+    "turns": 33,
+    "api_calls": 1232,
+    "tool_calls": 1241,
     "tool_errors": 14,
-    "compactions": 6,
+    "compactions": 7,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2480,
-      "output_tokens": 1283881,
-      "cache_read_input_tokens": 356777853,
-      "cache_creation_input_tokens": 3181721
+      "input_tokens": 2528,
+      "output_tokens": 1306346,
+      "cache_read_input_tokens": 368638091,
+      "cache_creation_input_tokens": 3219176
     }
   },
   "tools": {
-    "Bash": 1184,
+    "Bash": 1204,
     "Read": 23,
     "Write": 13,
     "Edit": 1
@@ -136,24 +136,38 @@
     {
       "index": 6,
       "started": "2026-12-26T20:15:44.065Z",
-      "ended": "2026-12-26T23:57:31.092Z",
-      "turns": 7,
-      "api_calls": 236,
+      "ended": "2026-12-27T00:08:26.408Z",
+      "turns": 9,
+      "api_calls": 258,
       "usage": {
-        "input_tokens": 488,
-        "output_tokens": 219866,
-        "cache_read_input_tokens": 73321010,
-        "cache_creation_input_tokens": 506061
+        "input_tokens": 536,
+        "output_tokens": 242331,
+        "cache_read_input_tokens": 85181248,
+        "cache_creation_input_tokens": 543516
       },
-      "peak_context_tokens": 525797
+      "peak_context_tokens": 563252
+    },
+    {
+      "index": 7,
+      "started": "2026-12-27T00:08:27.064Z",
+      "ended": "2026-12-27T00:08:28.259Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
     }
   ],
   "log": {
-    "sha256": "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f",
-    "bytes": 8492137,
-    "lines": 9035,
+    "sha256": "aa940a6003836627c5dcae85f1522d36666f3ef53c7865f2e375f18f25deb5d2",
+    "bytes": 8630170,
+    "lines": 9223,
     "gzip_bytes": null,
-    "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
+    "cutId": "2a9a1602ea2127f13eb29eb78cce73c1eeeb763a65ca093137453ada6fd758e8",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -318,6 +332,14 @@
       "summary": "Name the final repairing commit in the record of the recheck's jobs",
       "body": "From pr-r's review: the escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4 names 09201450fd3d as its fix, the last commit that changes the repair. A second change note holds the digests of the corrected results page and record, since a note is never rewritten. Quick tests for the change ran clean.",
       "log_sha256": "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f"
+    },
+    {
+      "change_id": "wluowoxuwvmllmlorrptsruzkktooukt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try the recheck's declared inputs with one job (verification pending)",
+      "body": "VF-055: the trial job that round prf-4 prepared, row 197's step on ffe23750de76185b22dee0ae4c3c1d71dee4c82e with a first step that prints what the job finds. It is no row of a batch. The user released it on 27 December.\n\n20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "aa940a6003836627c5dcae85f1522d36666f3ef53c7865f2e375f18f25deb5d2"
     }
   ],
   "logs": {
@@ -498,6 +520,15 @@
       "lines": 9035,
       "gzip_bytes": null,
       "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "aa940a6003836627c5dcae85f1522d36666f3ef53c7865f2e375f18f25deb5d2": {
+      "url": null,
+      "bytes": 8630170,
+      "lines": 9223,
+      "gzip_bytes": null,
+      "cutId": "2a9a1602ea2127f13eb29eb78cce73c1eeeb763a65ca093137453ada6fd758e8",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

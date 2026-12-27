@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566",
+  "title": "Trial of the declared inputs: decide 3 older tasks of example 197 again",
+  "description": "VF-055, round prf-4: the first jobs of the recheck of older proofs stopped before the checker was asked, because a job's step has an empty home and they declared no inputs. This one job runs row 197 as it is written (again.py run, three tasks) and declares the inputs: a readiness that reads JDK 21, JDK 25, Bitwuzla and two folders of JARs. Its first step only prints what the step finds. It shows whether the repair works in the runner. It is no row of the batch.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ],
+    "examples": [
+      "197"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "197",
+  "submitted": {
+    "at": "2026-12-27T00:08:22+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+  },
+  "source": {
+    "revision": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "5m",
+    "timeout": "15m"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "what the step finds",
+      "run": "for tool in java javac jvmcontract git python3 patch; do command -v $tool || echo \"$tool: not on the search path\"; done\necho \"JAVA_HOME=$JAVA_HOME\"; \"$JAVA_HOME/bin/java\" -version 2>&1 | head -1\nls \"$HOME/.sdkman/candidates/java\" \"$HOME/tools/bitwuzla\" \"$HOME/.cache/in-the-loop\" 2>&1\n(javac -version 2>&1 || echo 'javac does not start') | head -1"
+    },
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 197 both-roots,return-only,right-root 600"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/197.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}

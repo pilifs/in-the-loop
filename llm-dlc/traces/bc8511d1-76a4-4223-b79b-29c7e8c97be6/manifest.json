@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "bc8511d1-76a4-4223-b79b-29c7e8c97be6",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are sc-r, the reviewer of team sec. Read and follow ~/.cache/in-the-loop/reports/domain-pairs-intro-2026-12-26.md and join round sec-1. There is no work for you yet, so stop after joining. Work co",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-26T23:57:22Z",
+  "ended": "2026-12-26T23:58:25Z",
+  "duration_seconds": 63,
+  "stats": {
+    "turns": 1,
+    "api_calls": 9,
+    "tool_calls": 12,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 41542,
+    "usage": {
+      "input_tokens": 47696,
+      "output_tokens": 5416,
+      "cache_read_input_tokens": 246343,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 9,
+    "Bash": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-26T23:57:22Z",
+      "ended": "2026-12-26T23:58:25Z",
+      "turns": 1,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 47696,
+        "output_tokens": 5416,
+        "cache_read_input_tokens": 246343,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 41542
+    }
+  ],
+  "log": {
+    "sha256": "c4658d6ffc60d96d39483a38887ac68aa3eaeaea1a29296382483d5b84634ee7",
+    "bytes": 107235,
+    "lines": 22,
+    "gzip_bytes": null,
+    "cutId": "57d0e511e034abcf8a2fd2e373ded94014a0fc9756baacd215e0a9c90c888212",
+    "generation": 1,
+    "stream": "bc8511d1-76a4-4223-b79b-29c7e8c97be6"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wluowoxuwvmllmlorrptsruzkktooukt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try the recheck's declared inputs with one job (verification pending)",
+      "body": "VF-055: the trial job that round prf-4 prepared, row 197's step on ffe23750de76185b22dee0ae4c3c1d71dee4c82e with a first step that prints what the job finds. It is no row of a batch. The user released it on 27 December.\n\n20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c4658d6ffc60d96d39483a38887ac68aa3eaeaea1a29296382483d5b84634ee7"
+    }
+  ],
+  "logs": {
+    "c4658d6ffc60d96d39483a38887ac68aa3eaeaea1a29296382483d5b84634ee7": {
+      "url": null,
+      "bytes": 107235,
+      "lines": 22,
+      "gzip_bytes": null,
+      "cutId": "57d0e511e034abcf8a2fd2e373ded94014a0fc9756baacd215e0a9c90c888212",
+      "stream": "bc8511d1-76a4-4223-b79b-29c7e8c97be6",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

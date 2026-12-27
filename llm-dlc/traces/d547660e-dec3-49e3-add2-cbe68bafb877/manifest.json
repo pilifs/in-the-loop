@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-26T22:06:13Z",
-  "duration_seconds": 95712,
+  "ended": "2026-12-27T00:08:37Z",
+  "duration_seconds": 103056,
   "stats": {
     "turns": 12,
-    "api_calls": 703,
-    "tool_calls": 1209,
-    "tool_errors": 41,
-    "compactions": 6,
+    "api_calls": 828,
+    "tool_calls": 1383,
+    "tool_errors": 47,
+    "compactions": 7,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 5634421,
-      "output_tokens": 851312,
-      "cache_read_input_tokens": 198876101,
+      "input_tokens": 6180967,
+      "output_tokens": 955165,
+      "cache_read_input_tokens": 240430053,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 646,
-    "Read": 388,
-    "manage_task": 90,
-    "Write": 47,
+    "Bash": 756,
+    "Read": 439,
+    "manage_task": 96,
+    "Write": 54,
     "update_steps": 19,
     "Edit": 18,
     "schedule": 1
@@ -40,8 +40,13 @@
   "files_touched": [
     "~/.cache/in-the-loop/merge-q35-pr-r/note-reviewed.md",
     "~/.cache/in-the-loop/merge-q35-pr-r/run_sims.py",
+    "~/.cache/in-the-loop/prf-4-pr-r/audit_all_batches.py",
     "~/.cache/in-the-loop/prf-4-pr-r/check_portion.py",
+    "~/.cache/in-the-loop/prf-4-pr-r/note-portion-0-line.md",
+    "~/.cache/in-the-loop/prf-4-pr-r/note-portion-0.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-protocol.md",
+    "~/.cache/in-the-loop/prf-4-pr-r/note-review-1.md",
+    "~/.cache/in-the-loop/prf-4-pr-r/note-reviewed.md",
     "~/.cache/in-the-loop/reports/merge-1/pr-r.md",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/CheckJvm.java",
     "~/.cache/in-the-loop/reports/merge-1/reviewer/Probes.java",
@@ -64,6 +69,8 @@
     "~/.cache/in-the-loop/reports/prf-1-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-2-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-3-pr-r.md",
+    "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0.md",
+    "~/.cache/in-the-loop/reports/prf-4/pr-r-repair.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/draft-again-bugs.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-bits-review.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-early-hazards.md",
@@ -168,24 +175,38 @@
     {
       "index": 6,
       "started": "2026-12-26T18:45:24Z",
-      "ended": "2026-12-26T22:06:13Z",
+      "ended": "2026-12-27T00:05:52Z",
       "turns": 2,
-      "api_calls": 65,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 931834,
-        "output_tokens": 51362,
-        "cache_read_input_tokens": 7116467,
+        "input_tokens": 1365017,
+        "output_tokens": 145023,
+        "cache_read_input_tokens": 48361188,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 193163
+      "peak_context_tokens": 510502
+    },
+    {
+      "index": 7,
+      "started": "2026-12-27T00:06:01Z",
+      "ended": "2026-12-27T00:08:37Z",
+      "turns": 0,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 113363,
+        "output_tokens": 10192,
+        "cache_read_input_tokens": 309231,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 113356
     }
   ],
   "log": {
-    "sha256": "116d20f752b34efc401ead99653f7901ab5bc840f95d3313be70d0044ad803a6",
-    "bytes": 8864705,
-    "lines": 2049,
+    "sha256": "734cc01e51b95021fc344338f6e77cadb6cc44654389e66dce7f0fe276b451f4",
+    "bytes": 10028200,
+    "lines": 2390,
     "gzip_bytes": null,
-    "cutId": "4b9bd25e44fa2daf80174b17b072947b15b9dfa914070d0d1a9e57dfc9d55e5c",
+    "cutId": "76307d70b651563ebef8369e3ed2417ae394d09c1806fd6503c0405cc05fe3c6",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -302,6 +323,14 @@
       "summary": "older-example-proofs · 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-197-ed3f7f70: failed: 1 failed step(s) in 2.8s, peak 125.8 MiB (estimated 5m00s, 2.0 GiB); 43 output file(s) changed; signals: example:task-unexpected×3 20261223-225600-older-example-proofs-312-b4aa2fec: failed: 1 failed step(s) in 10.7s, peak 128.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 20261223-225600-older-example-proofs-313-b59148fa: failed: 1 failed step(s) in 0.6s, peak 70.4 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 Collected by the shared verification keeper.",
       "log_sha256": "116d20f752b34efc401ead99653f7901ab5bc840f95d3313be70d0044ad803a6"
+    },
+    {
+      "change_id": "wluowoxuwvmllmlorrptsruzkktooukt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try the recheck's declared inputs with one job (verification pending)",
+      "body": "VF-055: the trial job that round prf-4 prepared, row 197's step on ffe23750de76185b22dee0ae4c3c1d71dee4c82e with a first step that prints what the job finds. It is no row of a batch. The user released it on 27 December.\n\n20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "734cc01e51b95021fc344338f6e77cadb6cc44654389e66dce7f0fe276b451f4"
     }
   ],
   "logs": {
@@ -419,6 +448,15 @@
       "lines": 2049,
       "gzip_bytes": null,
       "cutId": "4b9bd25e44fa2daf80174b17b072947b15b9dfa914070d0d1a9e57dfc9d55e5c",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "734cc01e51b95021fc344338f6e77cadb6cc44654389e66dce7f0fe276b451f4": {
+      "url": null,
+      "bytes": 10028200,
+      "lines": 2390,
+      "gzip_bytes": null,
+      "cutId": "76307d70b651563ebef8369e3ed2417ae394d09c1806fd6503c0405cc05fe3c6",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }

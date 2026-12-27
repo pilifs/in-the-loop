@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-26T22:05:52.166Z",
-  "duration_seconds": 3403689,
+  "ended": "2026-12-27T00:05:53.656Z",
+  "duration_seconds": 3410890,
   "stats": {
-    "turns": 1207,
-    "api_calls": 15559,
-    "tool_calls": 14154,
+    "turns": 1209,
+    "api_calls": 15620,
+    "tool_calls": 14221,
     "tool_errors": 132,
-    "compactions": 69,
+    "compactions": 70,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 137223,
-      "output_tokens": 11265404,
-      "cache_read_input_tokens": 4918473167,
-      "cache_creation_input_tokens": 35170092
+      "input_tokens": 137375,
+      "output_tokens": 11330560,
+      "cache_read_input_tokens": 4937696267,
+      "cache_creation_input_tokens": 35483480
     }
   },
   "tools": {
-    "Bash": 13112,
+    "Bash": 13179,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 129,
@@ -1185,24 +1185,38 @@
     {
       "index": 69,
       "started": "2026-12-26T17:14:09.665Z",
-      "ended": "2026-12-26T22:05:52.166Z",
-      "turns": 2,
-      "api_calls": 148,
+      "ended": "2026-12-26T22:45:32.247Z",
+      "turns": 3,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 368,
-        "output_tokens": 118188,
-        "cache_read_input_tokens": 49829699,
-        "cache_creation_input_tokens": 496596
+        "input_tokens": 416,
+        "output_tokens": 131944,
+        "cache_read_input_tokens": 59543348,
+        "cache_creation_input_tokens": 538989
       },
-      "peak_context_tokens": 518595
+      "peak_context_tokens": 561120
+    },
+    {
+      "index": 70,
+      "started": "2026-12-26T22:45:33.421Z",
+      "ended": "2026-12-27T00:05:53.656Z",
+      "turns": 1,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 104,
+        "output_tokens": 51400,
+        "cache_read_input_tokens": 9509451,
+        "cache_creation_input_tokens": 270995
+      },
+      "peak_context_tokens": 293732
     }
   ],
   "log": {
-    "sha256": "43a87496e2b8fbbd33989454092329b17a5d97a4ea595c15d62b21d4bef426c1",
-    "bytes": 87103726,
-    "lines": 88519,
+    "sha256": "e96e8a648f35c8335d7b77fb5aaad925755de0cba0f35747ac67491a73e46f50",
+    "bytes": 87651141,
+    "lines": 89106,
     "gzip_bytes": null,
-    "cutId": "198d7be4077c44270dc2aaa8afe665fff69083fb9aa2f9eaba3fe2fb4da1d035",
+    "cutId": "f19d16be662d775ebd5683fcb500c6bdfbbe6e8217639ce0235fa1416de0b965",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -48936,6 +48950,14 @@
       "summary": "older-example-proofs · 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-197-ed3f7f70: failed: 1 failed step(s) in 2.8s, peak 125.8 MiB (estimated 5m00s, 2.0 GiB); 43 output file(s) changed; signals: example:task-unexpected×3 20261223-225600-older-example-proofs-312-b4aa2fec: failed: 1 failed step(s) in 10.7s, peak 128.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 20261223-225600-older-example-proofs-313-b59148fa: failed: 1 failed step(s) in 0.6s, peak 70.4 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 Collected by the shared verification keeper.",
       "log_sha256": "43a87496e2b8fbbd33989454092329b17a5d97a4ea595c15d62b21d4bef426c1"
+    },
+    {
+      "change_id": "wluowoxuwvmllmlorrptsruzkktooukt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try the recheck's declared inputs with one job (verification pending)",
+      "body": "VF-055: the trial job that round prf-4 prepared, row 197's step on ffe23750de76185b22dee0ae4c3c1d71dee4c82e with a first step that prints what the job finds. It is no row of a batch. The user released it on 27 December.\n\n20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e96e8a648f35c8335d7b77fb5aaad925755de0cba0f35747ac67491a73e46f50"
     }
   ],
   "logs": {
@@ -62442,6 +62464,15 @@
       "lines": 88519,
       "gzip_bytes": null,
       "cutId": "198d7be4077c44270dc2aaa8afe665fff69083fb9aa2f9eaba3fe2fb4da1d035",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "e96e8a648f35c8335d7b77fb5aaad925755de0cba0f35747ac67491a73e46f50": {
+      "url": null,
+      "bytes": 87651141,
+      "lines": 89106,
+      "gzip_bytes": null,
+      "cutId": "f19d16be662d775ebd5683fcb500c6bdfbbe6e8217639ce0235fa1416de0b965",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
