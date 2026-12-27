@@ -1,7 +1,7 @@
 """What a rehearsal has seen, in neutral facts, and what must hold in every run whatever the scenario.
 
-A fact says what somebody outside the campaign could see. It says nothing about how a component keeps it. The words come from
-the pages of Q107 (life of a campaign, seats, manager) and Q110 (states of a task). Once the contract of Q107 is reviewed, a
+A fact says what somebody outside the campaign could see. It says nothing about how a component keeps it. The life of a campaign
+is the one of the reviewed contract, factory/campaigns.md. The states of a task come from the page of Q110. In the rehearsal a
 reader for each component turns its records into these facts, and only `FACTS` and `WORDS` may need another word.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ FACTS = {
     "trouble": ("what", "who"),                                      # what the rehearsal itself put in
 }
 ANY = ("time", "ref")  # of any fact: seconds, and the event or receipt that it was read from
-WORDS = {"campaign": ("admitted", "active", "paused", "consolidating", "integrated", "closed", "abandoned"),
+WORDS = {"campaign": ("admitted", "active", "paused", "consolidating", "closed", "abandoned"),
          "task": ("selectable", "assigned", "active", "blocked", "reviewed", "on branch", "superseded", "dropped"),
          "seats": ("taken", "refused", "freed"), "grant": ("open", "spent", "revoked", "stopped"),
          "message": ("sent", "unknown", "received", "refused", "withdrawn"), "question": ("open", "answered"),
@@ -39,6 +39,8 @@ WORK = ("start", "follow-up", "revision")  # messages that give work. Others ask
 ONCE = ("start", "close")                  # messages that a seat gets once for a task
 EVERYTHING = "everything"                  # the owner of the global stop
 OVER = ("closed", "abandoned")
+NEXT = {"admitted": ("active", "paused", "abandoned"), "active": ("paused", "consolidating", "abandoned"),  # from a pause it goes back or ends
+        "consolidating": ("paused", "closed", "abandoned")}
 PERSON = "Filip"
 
 
@@ -104,10 +106,17 @@ class Seen:
             self.heads[owner], self.on[owner] = new["base"], set()
             self.tip = self.tip or new["base"]
         life = self.life.setdefault(owner, {})
-        if life.get("state") in OVER:
-            return self.wrong(f"{owner} was {life['state']} and is {fact['state']} now")
-        if "manager" in new and life and (new.get("generation") != life["generation"] + 1):
+        was, now = life.get("state"), fact["state"]
+        if was in OVER:
+            return self.wrong(f"{owner} was {was} and is {now} now")
+        if was and now != was and now not in (NEXT[was] if was != "paused" else (life["before"], "abandoned")):
+            self.wrong(f"{owner} goes from {was} to {now}")
+        if now == "paused" != was:
+            life["before"] = was
+        if "manager" in new and was and new.get("generation") != life["generation"] + 1:
             self.wrong(f"{owner} gets the manager {new['manager']} without the next generation")
+        if "manager" in new and was and not was == now == "paused":
+            self.wrong(f"{owner} gets the manager {new['manager']} and isn't paused")
         if changed := [name for name in ("parent", "base", "check", "requires") if name in new and life.get(name, new[name]) != new[name]]:
             self.wrong(f"{owner} changes what it was admitted with: {', '.join(changed)}")
         life.update(new)
@@ -147,7 +156,7 @@ class Seen:
                 self.wrong(f"{seat} is freed while nobody knows what became of {', '.join(waiting)}")
             if left := sorted(task for owner, of, task in self.unclosed if (owner, of) == (fact["owner"], seat)):
                 self.wrong(f"{seat} is freed and hasn't closed {', '.join(left)}")
-            if fact["owner"] in self.life and self.life[fact["owner"]]["state"] not in ("integrated", *OVER):
+            if fact["owner"] in self.life and self.life[fact["owner"]]["state"] not in OVER:
                 self.wrong(f"{seat} is freed while {fact['owner']} is still at work")
             self.owners[seat] = None
 
@@ -177,7 +186,7 @@ class Seen:
         if row.get("generation") != self.life[owner]["generation"]:
             return "it is from a former manager"
         state, task = self.life[owner]["state"], self.tasks.get((owner, row["about"]), {})
-        if state in OVER or row["what"] in WORK and state not in ("active", "consolidating"):
+        if state in OVER or row["what"] in WORK and state != "active" and (state, row["what"]) != ("consolidating", "revision"):
             return f"{owner} is {state}"
         if row["what"] in WORK and (task.get("state") in ("superseded", "dropped") or task.get("pair", self.pair(seat)) != self.pair(seat)):
             return f"{row['about']} isn't with {self.pair(seat)}"

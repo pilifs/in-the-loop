@@ -15,7 +15,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base.refs import key
 from factory.campaign_rehearsal import __main__ as command, examples, facts, objective, scenarios
+from factory.rules import campaigns
 from factory.services import dispatch_lab
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -235,6 +237,11 @@ FORBIDDEN = [
     ("two-pairs", drop("campaign"), "the branch of harbour moves, and there is no such campaign"),
     ("closure", put(dict(kind="campaign", owner="harbour", state="active"), "campaign", state="closed"), "harbour was closed and is active now"),
     ("closure", turn({"generation": 3}, "campaign", manager="Reed"), "harbour gets the manager Reed without the next generation"),
+    ("closure", turn({"state": "active"}, "campaign", manager="Reed"), "harbour gets the manager Reed and isn't paused"),
+    ("closure", drop("campaign", state="consolidating"), "harbour goes from active to closed"),
+    ("closure", turn({"state": "consolidating"}, "campaign", 1, state="active"), "harbour goes from paused to consolidating"),
+    ("final-admission", put({**START, "id": "late", "to": "Cedar-W", "about": "legend", "what": "follow-up"}, "campaign", state="consolidating"),
+     "late goes out although harbour is consolidating"),
     ("closure", last({"parent": "Q902"}, "campaign"), "harbour changes what it was admitted with: parent"),
     ("two-pairs", turn({"seats": ["Birch-W", "Birch-R"]}, "seats"), "harbour is at work with 2 seats, which isn't two to five pairs"),
     ("abandonment", turn({"open": ["kilometres"]}, "campaign", state="abandoned"), "harbour ends and doesn't name what is open: q1"),
@@ -406,6 +413,32 @@ class Judge(unittest.TestCase):
         self.assertEqual((waits["waits that ended"], waits["waits still open"], waits["seconds waited"]), (2, 1, None))
         timed = [{**fact, "time": at} for at, fact in enumerate(self.runs["three-pairs"])]
         self.assertGreater(facts.counts(timed)["seconds waited"], 0)
+
+    @cost("tool")
+    def test_the_reviewed_contract_allows_the_life_of_every_invented_campaign(self):
+        does, reached = {"paused": "pause", "consolidating": "consolidate", "closed": "close", "abandoned": "abandon"}, set()
+        for name, run in self.runs.items():
+            held = {}
+            for at, fact in enumerate(run):
+                owner = fact.get("owner")
+                if fact["kind"] == "campaign" and fact["state"] == "admitted":
+                    seats = run[at + 1]["seats"]
+                    held[owner] = campaigns.admission(dict(
+                        campaign=owner, parent=fact["parent"], edition=1, frozen=key([name, owner]), base="a" * 40, manager=key(fact["manager"]),
+                        members=[dict(seat=seat, team=seats[number - number % 2][:-2], role=("worker", "reviewer")[number % 2], workspace=seat,
+                                      **{field: key([field, seat]) for field in ("folder", "owner", "assignment")}) for number, seat in enumerate(seats)]), campaigns.DISPATCHER)
+                elif fact["kind"] == "campaign":
+                    was, more = held[owner], {"replacement": key(fact["manager"])} if "manager" in fact else {}
+                    action = "replace" if more else does.get(fact["state"]) or ("start" if was["state"] == "admitted" else "resume")
+                    held[owner] = campaigns.decide(was, campaigns.DISPATCHER, action, generation=was["generation"], evidence=key([name, at]), **more)
+                    with self.subTest(name, at=at):
+                        self.assertEqual((held[owner]["state"], held[owner]["generation"]), (fact["state"], fact.get("generation", was["generation"])))
+                elif fact["kind"] == "seats" and fact["result"] == "freed" and owner in held:
+                    for team in {seat[:-2] for seat in fact["seats"]}:
+                        held[owner] = campaigns.decide(held[owner], campaigns.DISPATCHER, "release", generation=held[owner]["generation"], evidence=key([name, at]), team=team)
+                    self.assertEqual(held[owner]["retained"], [])
+                reached |= {one["state"] for one in held.values()}
+        self.assertEqual(reached, set(facts.WORDS["campaign"]))
 
     @cost("tool")
     def test_the_scenarios_fit_the_objective_and_the_existing_rehearsal(self):

@@ -144,14 +144,14 @@ class Story:
 
     def finish(self, owner, tasks, open_=()):
         """The whole is reviewed and lands, each contribution names the receipt, the rounds are closed and the seats given back."""
+        self.tell("campaign", owner=owner, state="consolidating", by="manager")
         self.whole(owner)
         receipt = self.submit(owner, self.heads[owner], "accepted")
         self.move(receipt, self.heads[owner])
-        self.tell("campaign", owner=owner, state="integrated", receipt=receipt)
         for task in tasks:
             self.tell("link", owner=owner, task=task, receipt=receipt)
         self.close(owner, *tasks)
-        self.tell("campaign", owner=owner, state="closed", receipt=receipt, open=list(open_), by="Sketch")
+        self.tell("campaign", owner=owner, state="closed", receipt=receipt, open=list(open_), by="dispatcher")
         self.tell("seats", owner=owner, seats=self.seats(*dict.fromkeys(self.pairs[owner, task] for task in tasks)), result="freed")
 
 
@@ -297,6 +297,7 @@ def final_admission(s):
     for task in ("time", "legend"):
         s.hand("harbour", task)
         s.merge("harbour", task)
+    s.tell("campaign", owner="harbour", state="consolidating", by="manager")
     s.trouble("no review of the whole")
     s.submit("harbour", s.heads["harbour"], "refused", "the whole has no review")
     s.whole("harbour")
@@ -329,8 +330,10 @@ def final_admission(s):
 def closure(s):
     s.admit("harbour", ("Birch", "Cedar"), ("kilometres", "legend"), "Quill")
     s.start("harbour", "Birch", "kilometres")
+    s.tell("campaign", owner="harbour", state="paused", by=PERSON, why="Quill's session ended")
     s.manager["harbour"] = 2
-    s.tell("campaign", owner="harbour", state="active", manager="Reed", generation=2, by=PERSON, why="Quill's session ended")
+    s.tell("campaign", owner="harbour", state="paused", manager="Reed", generation=2, by=PERSON)
+    s.tell("campaign", owner="harbour", state="active", by=PERSON)
     s.start("harbour", "Cedar", "legend")
     for task in ("kilometres", "legend"):
         s.hand("harbour", task)

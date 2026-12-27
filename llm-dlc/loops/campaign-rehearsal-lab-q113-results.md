@@ -36,6 +36,18 @@ a commit's files are read once, and Git no longer waits for the disk in these th
 la-r found a mistake in this while it was being built. The remembered files were handed out as the same object, so somebody who prepared a repair changed the failed
 commit in memory, and its check passed. Everybody gets a copy now, and a test covers both directions.
 
+## With the reviewed contract
+
+`9209f17c4e10` was reviewed and couldn't land. [fac-q107](campaign-membership-results.md) had landed minutes before and added its paragraph at the same place in the guide of
+the factory. Both paragraphs stay. The [contract](../../factory/campaigns.md) was reviewed by then, so the scenarios use its words now.
+
+- The state `integrated` was an invention of these scenarios and is gone. From landing to closure a campaign is `consolidating`.
+- A manager is replaced only during a pause. Seats are given back only after the end.
+- While a campaign consolidates, only a correction may still go out.
+
+Tried with the rules of the contract: a consolidating campaign refuses new work, can't be started again, and a pause brings it back to `consolidating`.
+So the contract doesn't say how a repair is given out when a new base breaks the whole at that point. That is open and wasn't decided here.
+
 ## Not run
 
 No slow test, no proof and no job. The stand-in writer `Outage` and the throwaway journal haven't been tried with these files.

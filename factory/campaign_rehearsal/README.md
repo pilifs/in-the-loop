@@ -1,7 +1,7 @@
 # Campaign rehearsal
 
 A campaign lets two to five pairs work on one objective. Their contributions meet on a private branch and reach the line once, as one
-reviewed return. This folder holds what is needed to rehearse that. **No scenario has run.** Campaigns don't exist in the Factory yet, and
+reviewed return. This folder holds what is needed to rehearse that. **No scenario has run.** Campaigns exist only in isolated tests, and
 nothing here can start one, send a message or move a line.
 
 ```sh
@@ -31,17 +31,24 @@ The invented runs show nothing about the Factory. Their merges, conflicts and ch
 
 ## Before the rehearsal
 
-1. **Take over the words.** The states and names come from the page of Q107, because its contract isn't reviewed yet.
-   Compare `FACTS` and `WORDS` in facts.py with the reviewed contract. The scenarios use the same words.
+1. **Compare the words.** The life of a campaign is the one of the [reviewed contract](../campaigns.md), and a test runs each invented campaign
+   through its rules. The states of a task still come from the page of Q110. Compare them once that contract is reviewed.
 2. **Write one reader for each part.** It turns the events and receipts of Q107 to Q112 into facts and puts the source into `ref`.
    A reader never fills in what it didn't find. `covers` in a check names only contributions whose own check was part of it.
-3. **Use the existing throwaway places.** The scenarios need these three:
+3. **Use the existing throwaway places.** The scenarios need these four:
 
 | Place | For | Not tried yet |
 | --- | --- | --- |
-| `dispatch_lab.rehearsal` in `factory/services` | Journal, seats, grants and messages with a trial key | Anything of a campaign, two campaigns at once |
+| `campaign_fixture.rehearsal` in `factory/services` | Admission, seats, managers and the end of a campaign | These scenarios, and its [stand-ins](../campaigns.md#use-the-contract-in-cam-02-through-cam-07) replaced by the real parts |
+| `dispatch_lab.rehearsal` in `factory/services` | Grants and messages with a trial key | Anything of a campaign, two campaigns at once |
 | `Repository` in objective.py | The private branch, conflicts and checks | jj workspaces, which Q109 uses |
-| `Outage(case, baseline_files=objective.BASE)` in `llm-dlc/tools/test_writer_workflows.py` | The writer and its receipts | This call, and the two others in one run with it. Its tests are slow ones |
+| `Outage(case, baseline_files=objective.BASE)` in `llm-dlc/tools/test_writer_workflows.py` | The writer and its receipts | This call, and the three others in one run with it. Its tests are slow ones |
+
+**Two questions are open.** They belong to the contracts, and the scenarios will meet them.
+
+- In `final-admission` the line moves while the campaign consolidates, and the new base breaks the whole. The contract then allows no new work and has no way
+  back to `active`, so it doesn't say how the repair is given out. The judge lets a correction through at that point and nothing else.
+- May a paused campaign still merge into its private branch? The contract only stops new work. The judge says nothing about it.
 
 Stop and report a gap if a step would need the real roster, a real key, a real approval or a real workspace.
 
