@@ -1,0 +1,617 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-230500-older-experiment-sta-373-fc200d7d",
+  "title": "Ask 2 older statements of example 373's experiments again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2.2s, peak 132.4 MiB (estimated 5m00s, 2.0 GiB); 13 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-230500-older-experiment-sta-373-fc200d7d.json",
+    "sha256": "7539291dbb58171cf70bd6a0a9b7f67413edad673766f02cf7d842e5165c5027",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-230500-older-experiment-sta-373-fc200d7d",
+      "title": "Ask 2 older statements of example 373's experiments again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of 373-commons-lang-nan-search rests on 2 answers that an older checker gave in experiments outside its tasks' receipts (1 of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "373"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+      "case": "373",
+      "batch": {
+        "id": "older-experiment-statements",
+        "row": "373",
+        "work": "fc200d7d1810725404016e16501bf5b0cd8f0e3637979f7481873c87ea8beffb"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T23:05:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract",
+        "maven"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py experiments 373"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/experiments/373.json",
+        "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:25:03+00:00",
+  "finishedAt": "2026-12-27T04:25:18+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 43,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 71970316288
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 138809344,
+    "wallSeconds": 2.2,
+    "cpuSeconds": 3.3,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py experiments 373",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 2.0044268909841776,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 2.205,
+      "cpuSeconds": 3.288,
+      "cpuThrottledSeconds": 0.321,
+      "peakMemoryBytes": 138809344,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 4,
+        "bytes": 399,
+        "sha256": "3cd900564907a8e1cc383997b80bf4a0a841d925141b7f5988c78e50677d11dd",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "parent {'cases': 18900, 'indices': {'-1': 14862, '0': 1980, '1': 2058}, 'controlDifferences': {'excludeLower': 564, 'excludeUpper': 564, 'lastMatch': 582}} verified None",
+        "landed {'cases': 18900, 'indices': {'-1': 14862, '0': 1980, '1': 2058}, 'controlDifferences': {'excludeLower': 564, 'excludeUpper': 564, 'lastMatch': 582}} verified None",
+        "",
+        "373-commons-lang-nan-search: 2 of 2 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373.json",
+      "change": "added",
+      "bytes": 1562,
+      "sha256": "894829df7accfaa11e0ad231a847249b66ea6598ac8f983cfdb361eb1ae5bbe6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/jvm.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/jvm.stdout",
+      "change": "added",
+      "bytes": 212,
+      "sha256": "344d42e5424bf85d58efee24e38cf01133782556832d0bbe6c77a077f017d717",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/measurement.json",
+      "change": "added",
+      "bytes": 3463,
+      "sha256": "1254130bc166a438654fa6b4b2863adcc6b802a15695781ae72ea3254005318d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/observations.bin.gz",
+      "change": "added",
+      "bytes": 15553,
+      "sha256": "e91c6200dd5a1ea336c330d6b15b1d26edd32f6a63f3f96858f7ec150b01ef5b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/ordinary.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/ordinary.stdout",
+      "change": "added",
+      "bytes": 6155,
+      "sha256": "46315f95be8b7d8b03f5be83973544d5bbaf875e7518b640f9fd946f6063e7bc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/jvm.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/jvm.stdout",
+      "change": "added",
+      "bytes": 212,
+      "sha256": "869b5e85729a40d522b847ac9d8c5b175826ef5ed027df2dd57f392069ffa73f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/measurement.json",
+      "change": "added",
+      "bytes": 3463,
+      "sha256": "e3138ad18404a1faf66637abc60f2cc968cbc65d43b4ea7803b014a32fc68071",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/observations.bin.gz",
+      "change": "added",
+      "bytes": 15553,
+      "sha256": "e91c6200dd5a1ea336c330d6b15b1d26edd32f6a63f3f96858f7ec150b01ef5b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/ordinary.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/ordinary.stdout",
+      "change": "added",
+      "bytes": 6157,
+      "sha256": "6d7a0cc0bd26998c4b65cbb1657cac5dea53f5b4fb87b2d6a28a685b1b7b0bd8",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:27:39+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/experiments/373.json",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/jvm.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/jvm.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/measurement.json",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/observations.bin.gz",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/ordinary.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/ordinary.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/jvm.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/jvm.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/measurement.json",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/observations.bin.gz",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/ordinary.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/ordinary.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/experiments/373.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/jvm.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/jvm.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/measurement.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/observations.bin.gz": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/ordinary.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/ordinary.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/jvm.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/jvm.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/measurement.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/observations.bin.gz": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/ordinary.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/ordinary.stdout": null
+    },
+    "why": null,
+    "staged": "74e64141fa0eeb206d7a2d72fc5c340741606c5089eeea37f44ab3ea00c3c220",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 4267089920
+    }
+  },
+  "attempt": {
+    "id": "20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-230500-older-experiment-sta-373-fc200d7d/001-a0d544",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-373-fc200d7d/20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-373-fc200d7d/20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-373-fc200d7d/20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-373-fc200d7d/20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 11.7,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 12
+      },
+      "producer": "20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 105603.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T04:24:21+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:25:03+00:00",
+      "admittedAt": "2026-12-27T04:25:03+00:00",
+      "startedAt": "2026-12-27T04:25:03+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 42.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T042518Z-271616e966694fab",
+      "outputs": "20261227T042518Z-3094440f66f84ff6",
+      "diff": "20261227T042518Z-341468e2a5b251e6"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-230500-older-experiment-sta-373-fc200d7d.001.a0d544",
+    "generation": "a3274587865641c6cae2bf9ac586599a",
+    "access": "ordinary",
+    "review": {
+      "members": 48,
+      "bytes": 67156,
+      "allocation": "e6286c819106d82b980ed7eec8494018",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177640017920,
+    "peakBytes": 4267069440,
+    "endBytes": 4267069440,
+    "retainedBytes": 4267069440,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4267048960,
+        "bytes": 4267048960,
+        "inodes": 158232
+      }
+    }
+  }
+}

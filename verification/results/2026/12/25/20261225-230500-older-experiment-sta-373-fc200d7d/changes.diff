@@ -1,0 +1,711 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/373.json
+@@ -0,0 +1,56 @@
++{
++ "example": "373-commons-lang-nan-search",
++ "buildExit": 0,
++ "tasks": {
++  "positive-tolerance/landed/ordinary.stdout": {
++   "before": [
++    {
++     "target": "datawork.ToleranceSearch#agrees",
++     "domain": "first: long \u00d7 second: long \u00d7 start: int \u00d7 center: int",
++     "assume": "center >= -1 && center <= 1",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "datawork.ToleranceSearch#agrees",
++     "domain": "first: long \u00d7 second: long \u00d7 start: int \u00d7 center: int",
++     "assume": "center >= -1 && center <= 1",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/373-commons-lang-nan-search/positive-tolerance"
++   }
++  },
++  "positive-tolerance/parent/ordinary.stdout": {
++   "before": [
++    {
++     "target": "datawork.ToleranceSearch#agrees",
++     "domain": "first: long \u00d7 second: long \u00d7 start: int \u00d7 center: int",
++     "assume": "center >= -1 && center <= 1",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "datawork.ToleranceSearch#agrees",
++     "domain": "first: long \u00d7 second: long \u00d7 start: int \u00d7 center: int",
++     "assume": "center >= -1 && center <= 1",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/373-commons-lang-nan-search/positive-tolerance"
++   }
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/jvm.stdout
+@@ -0,0 +1,2 @@
++datawork.ToleranceSearch	classes	e242acb42361db9f865cda7fd52a5f5aa29b750fd764340a4d76263021295ca0
++org.apache.commons.lang3.ArrayUtils	original.jar	a421c9e2f6084ed85c4af45721da10be58fd72ab387e8cee941a9fa465fe854e
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/measurement.json
+@@ -0,0 +1,120 @@
++{
++  "commit": "52c06bea2f2b6c277c517dc9f5bb0d62d17e073c",
++  "jdk": "21.0.13+9-LTS",
++  "classpath": [
++    "classes",
++    "original.jar"
++  ],
++  "jarSha256": "c28e470a728a9ccbfa03e474daf20ace98b8a86f38cc3df3fccafa3000abb775",
++  "sources": {
++    "ToleranceSearch.java": "fe37e05b6ee1c4650b7384c5bd739092e1ba74e9d4d2a67fd56f60854785adbe",
++    "ToleranceReplay.java": "bfb6464ec8ddbf675141d99f3de8d5041cc19b8dca7796a48c58981951eb91b8",
++    "LoadedClasses.java": "9aaab92330cd9d82647d6785b54fb571f6d8bcee37cdf7497f62579f8d54bfc0"
++  },
++  "classes": {
++    "datawork.ToleranceSearch": "e242acb42361db9f865cda7fd52a5f5aa29b750fd764340a4d76263021295ca0",
++    "org.apache.commons.lang3.ArrayUtils": "a421c9e2f6084ed85c4af45721da10be58fd72ab387e8cee941a9fa465fe854e"
++  },
++  "jvm": {
++    "exit": 0,
++    "seconds": 0.130504,
++    "peakRssBytes": 47710208,
++    "log": "jvm.stdout",
++    "stdout": "jvm.stdout",
++    "stderr": "jvm.stderr",
++    "stdoutSha256": "344d42e5424bf85d58efee24e38cf01133782556832d0bbe6c77a077f017d717",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "words": [
++    "0000000000000000",
++    "0000000000000001",
++    "000fffffffffffff",
++    "0010000000000000",
++    "3fcfffffffffffff",
++    "3fd0000000000000",
++    "3fd0000000000001",
++    "3fe0000000000000",
++    "3fe7ffffffffffff",
++    "3fe8000000000000",
++    "3fe8000000000001",
++    "7fefffffffffffff",
++    "7ff0000000000000",
++    "7ff0000000000021",
++    "7ff8000000000001",
++    "8000000000000000",
++    "8000000000000001",
++    "800fffffffffffff",
++    "8010000000000000",
++    "bfcfffffffffffff",
++    "bfd0000000000000",
++    "bfd0000000000001",
++    "bfe0000000000000",
++    "bfe7ffffffffffff",
++    "bfe8000000000000",
++    "bfe8000000000001",
++    "ffefffffffffffff",
++    "fff0000000000000",
++    "fff0000000000041",
++    "fff8000000000011"
++  ],
++  "starts": [
++    -2147483648,
++    -1,
++    0,
++    1,
++    2,
++    3,
++    2147483647
++  ],
++  "grid": {
++    "cases": 18900,
++    "indices": {
++      "-1": 14862,
++      "0": 1980,
++      "1": 2058
++    },
++    "controlDifferences": {
++      "excludeLower": 564,
++      "excludeUpper": 564,
++      "lastMatch": 582
++    }
++  },
++  "observationsSha256": "e91c6200dd5a1ea336c330d6b15b1d26edd32f6a63f3f96858f7ec150b01ef5b",
++  "checkerSha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++  "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++  "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
++  "job": "20261225-230500-older-experiment-sta-373-fc200d7d",
++  "native": {
++    "exit": 0,
++    "seconds": 0.114701,
++    "peakRssBytes": 38100992,
++    "log": "ordinary.stdout",
++    "stdout": "ordinary.stdout",
++    "stderr": "ordinary.stderr",
++    "stdoutSha256": "46315f95be8b7d8b03f5be83973544d5bbaf875e7518b640f9fd946f6063e7bc",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "target": "datawork.ToleranceSearch#agrees",
++    "guard": "center >= -1 && center <= 1",
++    "assertion": "result == 1",
++    "observedRoots": [],
++    "bounds": [
++      256,
++      16384
++    ],
++    "verdict": "verified",
++    "blocker": null,
++    "assumptions": [
++      {
++        "kind": "precondition",
++        "text": "center >= -1 && center <= 1",
++        "basis": "stated"
++      },
++      {
++        "kind": "initialization",
++        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++        "basis": "engine"
++      }
++    ],
++    "states": {}
++  }
++}
+Binary file verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/observations.bin.gz changed
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/landed/ordinary.stdout
+@@ -0,0 +1,194 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "datawork.ToleranceSearch#agrees",
++    "domain": "first: long × second: long × start: int × center: int",
++    "assume": "center >= -1 && center <= 1",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over first: long × second: long × start: int × center: int in 0.1 s; loops unwound 256 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/positive-tolerance-2zc93s8s/ordinary/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ datawork.ToleranceSearch#agrees satisfies `result == 1` on every input where center >= -1 && center <= 1 (jvmcontract's own checker (CaDiCaL): 1 properties proved over first: long × second: long × start: int × center: int in 0.1 s; loops unwound 256 times with unwinding assertions)\n  not vacuous: agrees(first=15, second=15, start=15, center=0) reaches the calls\n",
++    "work": "/tmp/positive-tolerance-2zc93s8s/ordinary",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.091194278,
++      "properties": 1,
++      "unwind": 256,
++      "max_array_length": 16384,
++      "stage": null,
++      "native": {
++        "paths": 124,
++        "merges": 0,
++        "solver_calls": 621,
++        "conflicts": 1453,
++        "inputs_tried": 3,
++        "calls_tried": 683,
++        "solving_seconds": 0.015259419,
++        "gates_evaluated": 20138,
++        "evaluating_seconds": 0.052440752,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 2214,
++        "clauses": 6427,
++        "seconds": 0.090217695,
++        "loading_seconds": 0.000986419,
++        "decoding_seconds": 0.000137457,
++        "encoding_seconds": 0.003924263,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.09,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.07,
++            "encoding": 0.004,
++            "solving": 0.015,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 2214,
++            "clauses": 6427
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 59.909,
++          "seconds": 0.005,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 463,
++            "clauses": 811
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.108,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.095,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.012
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "first",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "second",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "start",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "center",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "first: long × second: long × start: int × center: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "center >= -1 && center <= 1",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 256,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found agrees(first=15, second=15, start=15, center=0).",
++        "witness": "agrees(first=15, second=15, start=15, center=0)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/jvm.stdout
+@@ -0,0 +1,2 @@
++datawork.ToleranceSearch	classes	e242acb42361db9f865cda7fd52a5f5aa29b750fd764340a4d76263021295ca0
++org.apache.commons.lang3.ArrayUtils	original.jar	0509c97f1785880b9d0924ec2fd7573c89d4fc864d3bf6d125ca17f1dd075bad
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/measurement.json
+@@ -0,0 +1,120 @@
++{
++  "commit": "9bca5d09c6d16a5524a3cd1d38305687ad7fdca4",
++  "jdk": "21.0.13+9-LTS",
++  "classpath": [
++    "classes",
++    "original.jar"
++  ],
++  "jarSha256": "4487945e5a4bbcfbf0eeae7c9a0b96bb09968d66236657e9523f2c2d9be50425",
++  "sources": {
++    "ToleranceSearch.java": "fe37e05b6ee1c4650b7384c5bd739092e1ba74e9d4d2a67fd56f60854785adbe",
++    "ToleranceReplay.java": "bfb6464ec8ddbf675141d99f3de8d5041cc19b8dca7796a48c58981951eb91b8",
++    "LoadedClasses.java": "9aaab92330cd9d82647d6785b54fb571f6d8bcee37cdf7497f62579f8d54bfc0"
++  },
++  "classes": {
++    "datawork.ToleranceSearch": "e242acb42361db9f865cda7fd52a5f5aa29b750fd764340a4d76263021295ca0",
++    "org.apache.commons.lang3.ArrayUtils": "0509c97f1785880b9d0924ec2fd7573c89d4fc864d3bf6d125ca17f1dd075bad"
++  },
++  "jvm": {
++    "exit": 0,
++    "seconds": 0.083223,
++    "peakRssBytes": 47960064,
++    "log": "jvm.stdout",
++    "stdout": "jvm.stdout",
++    "stderr": "jvm.stderr",
++    "stdoutSha256": "869b5e85729a40d522b847ac9d8c5b175826ef5ed027df2dd57f392069ffa73f",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++  },
++  "words": [
++    "0000000000000000",
++    "0000000000000001",
++    "000fffffffffffff",
++    "0010000000000000",
++    "3fcfffffffffffff",
++    "3fd0000000000000",
++    "3fd0000000000001",
++    "3fe0000000000000",
++    "3fe7ffffffffffff",
++    "3fe8000000000000",
++    "3fe8000000000001",
++    "7fefffffffffffff",
++    "7ff0000000000000",
++    "7ff0000000000021",
++    "7ff8000000000001",
++    "8000000000000000",
++    "8000000000000001",
++    "800fffffffffffff",
++    "8010000000000000",
++    "bfcfffffffffffff",
++    "bfd0000000000000",
++    "bfd0000000000001",
++    "bfe0000000000000",
++    "bfe7ffffffffffff",
++    "bfe8000000000000",
++    "bfe8000000000001",
++    "ffefffffffffffff",
++    "fff0000000000000",
++    "fff0000000000041",
++    "fff8000000000011"
++  ],
++  "starts": [
++    -2147483648,
++    -1,
++    0,
++    1,
++    2,
++    3,
++    2147483647
++  ],
++  "grid": {
++    "cases": 18900,
++    "indices": {
++      "-1": 14862,
++      "0": 1980,
++      "1": 2058
++    },
++    "controlDifferences": {
++      "excludeLower": 564,
++      "excludeUpper": 564,
++      "lastMatch": 582
++    }
++  },
++  "observationsSha256": "e91c6200dd5a1ea336c330d6b15b1d26edd32f6a63f3f96858f7ec150b01ef5b",
++  "checkerSha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++  "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++  "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
++  "job": "20261225-230500-older-experiment-sta-373-fc200d7d",
++  "native": {
++    "exit": 0,
++    "seconds": 0.089103,
++    "peakRssBytes": 38100992,
++    "log": "ordinary.stdout",
++    "stdout": "ordinary.stdout",
++    "stderr": "ordinary.stderr",
++    "stdoutSha256": "6d7a0cc0bd26998c4b65cbb1657cac5dea53f5b4fb87b2d6a28a685b1b7b0bd8",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "target": "datawork.ToleranceSearch#agrees",
++    "guard": "center >= -1 && center <= 1",
++    "assertion": "result == 1",
++    "observedRoots": [],
++    "bounds": [
++      256,
++      16384
++    ],
++    "verdict": "verified",
++    "blocker": null,
++    "assumptions": [
++      {
++        "kind": "precondition",
++        "text": "center >= -1 && center <= 1",
++        "basis": "stated"
++      },
++      {
++        "kind": "initialization",
++        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++        "basis": "engine"
++      }
++    ],
++    "states": {}
++  }
++}
+Binary file verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/observations.bin.gz changed
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search/positive-tolerance/parent/ordinary.stdout
+@@ -0,0 +1,194 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "datawork.ToleranceSearch#agrees",
++    "domain": "first: long × second: long × start: int × center: int",
++    "assume": "center >= -1 && center <= 1",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over first: long × second: long × start: int × center: int in 0.1 s; loops unwound 256 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/positive-tolerance-ie7ahv5t/ordinary/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ datawork.ToleranceSearch#agrees satisfies `result == 1` on every input where center >= -1 && center <= 1 (jvmcontract's own checker (CaDiCaL): 1 properties proved over first: long × second: long × start: int × center: int in 0.1 s; loops unwound 256 times with unwinding assertions)\n  not vacuous: agrees(first=15, second=15, start=15, center=0) reaches the calls\n",
++    "work": "/tmp/positive-tolerance-ie7ahv5t/ordinary",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.074909077,
++      "properties": 1,
++      "unwind": 256,
++      "max_array_length": 16384,
++      "stage": null,
++      "native": {
++        "paths": 124,
++        "merges": 0,
++        "solver_calls": 621,
++        "conflicts": 1453,
++        "inputs_tried": 3,
++        "calls_tried": 683,
++        "solving_seconds": 0.011546037,
++        "gates_evaluated": 20138,
++        "evaluating_seconds": 0.047984034,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 2214,
++        "clauses": 6427,
++        "seconds": 0.074272964,
++        "loading_seconds": 0.000709944,
++        "decoding_seconds": 0.000094787,
++        "encoding_seconds": 0.003288478,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.074,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.059,
++            "encoding": 0.003,
++            "solving": 0.012,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 2214,
++            "clauses": 6427
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 59.925,
++          "seconds": 0.003,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 463,
++            "clauses": 811
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.085,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.077,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.008
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "first",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "second",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "start",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "center",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "first: long × second: long × start: int × center: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "center >= -1 && center <= 1",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 256,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found agrees(first=15, second=15, start=15, center=0).",
++        "witness": "agrees(first=15, second=15, start=15, center=0)"
++      }
++    }
++  }
++]
