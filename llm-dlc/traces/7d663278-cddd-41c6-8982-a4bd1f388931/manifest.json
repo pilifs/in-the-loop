@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T05:57:53.693Z",
-  "duration_seconds": 461244,
+  "ended": "2026-12-27T05:59:38.609Z",
+  "duration_seconds": 461349,
   "stats": {
-    "turns": 156,
-    "api_calls": 2704,
-    "tool_calls": 4187,
+    "turns": 157,
+    "api_calls": 2711,
+    "tool_calls": 4194,
     "tool_errors": 63,
     "compactions": 42,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5718,
-      "output_tokens": 4725182,
-      "cache_read_input_tokens": 784152146,
-      "cache_creation_input_tokens": 19518984
+      "input_tokens": 5734,
+      "output_tokens": 4730657,
+      "cache_read_input_tokens": 785789953,
+      "cache_creation_input_tokens": 19528481
     }
   },
   "tools": {
-    "Bash": 4074,
+    "Bash": 4081,
     "Read": 30,
     "Write": 23,
     "TaskStop": 17,
@@ -658,24 +658,24 @@
     {
       "index": 42,
       "started": "2026-12-27T03:20:38.184Z",
-      "ended": "2026-12-27T05:57:53.693Z",
-      "turns": 1,
-      "api_calls": 39,
+      "ended": "2026-12-27T05:59:38.609Z",
+      "turns": 2,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 80,
-        "output_tokens": 56492,
-        "cache_read_input_tokens": 6631962,
-        "cache_creation_input_tokens": 208764
+        "input_tokens": 96,
+        "output_tokens": 61967,
+        "cache_read_input_tokens": 8269769,
+        "cache_creation_input_tokens": 218261
       },
-      "peak_context_tokens": 230315
+      "peak_context_tokens": 239812
     }
   ],
   "log": {
-    "sha256": "41232eed00010dc769465c2f897c2afaaa1c3cc7e519ea11f9453697cebd8c72",
-    "bytes": 42407769,
-    "lines": 32480,
+    "sha256": "3fc81efb6c805428120163fc00e1d8376d9e9eadb7eb41ad27d51721fd25041a",
+    "bytes": 42445292,
+    "lines": 32533,
     "gzip_bytes": null,
-    "cutId": "0c76a73c0eb81946749943cb6d9eb09ec05cc4aeacff190c1bff2b1709e60971",
+    "cutId": "4fc3d639fbcd3f5d92321edefbc7cf7621e25ca3a5a8b920ef72c030ff2a3728",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2226,6 +2226,14 @@
       "summary": "Ask the queue's log only when another page of a run changed",
       "body": "A change to a template in llm-dlc/loops read the whole log, and a linked log refused it, though templates have their own check. Guides are now left out first.\n\nThe escape record promised a refusal whenever the log can't be used. That holds for links. A log that can't be read makes the check cover more pages, not fewer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "41232eed00010dc769465c2f897c2afaaa1c3cc7e519ea11f9453697cebd8c72"
+    },
+    {
+      "change_id": "nzzwmuvsupkxvqsmpuwlowmuzutolmxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a queue log that can't be read in the link check",
+      "body": "retired.queue_copies takes a log it can't read for one that names no page. The link check then opened a copy of a brief as a page of a run and printed its link. For this caller the reader now passes the error on, and the check stops with one line. Every other caller gets the same answer as before.\n\nReproduced and written by the reviewer. The quick test puts a folder in the place of the log. The escape record holds the case as a sighting and its first wording again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3fc81efb6c805428120163fc00e1d8376d9e9eadb7eb41ad27d51721fd25041a"
     }
   ],
   "logs": {
@@ -3477,6 +3485,15 @@
       "lines": 32480,
       "gzip_bytes": null,
       "cutId": "0c76a73c0eb81946749943cb6d9eb09ec05cc4aeacff190c1bff2b1709e60971",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "3fc81efb6c805428120163fc00e1d8376d9e9eadb7eb41ad27d51721fd25041a": {
+      "url": null,
+      "bytes": 42445292,
+      "lines": 32533,
+      "gzip_bytes": null,
+      "cutId": "4fc3d639fbcd3f5d92321edefbc7cf7621e25ca3a5a8b920ef72c030ff2a3728",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

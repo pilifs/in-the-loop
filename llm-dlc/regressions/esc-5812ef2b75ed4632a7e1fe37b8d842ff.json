@@ -17,15 +17,20 @@
   ],
   "symptom": "With a symbolic link in the place of the queue's log, a file outside the checkout could name a page of a run. Both comparison modes then skipped its new dead link and answered 0 unresolved links.",
   "evidence": "llm-dlc/README.md#reviewing-guidance",
-  "invariant": "The link check decides from files inside the checkout. Nothing outside it can hide a page.",
+  "invariant": "The link check decides from files inside the checkout. It refuses when it can't tell which pages are the queue's copies of briefs.",
   "cause": "The check began to ask a reader of the queue's log that follows links.",
   "miss": "missing scenario",
   "whyMissed": "The first test linked a page, not the log that decides which pages are left out.",
-  "lesson": "When a check starts to ask another file what it may skip, try that file and its folders as links.",
+  "lesson": "When a check starts to ask another file what it may skip, try that file as a link and as one that can't be read.",
   "strategy": "run-page-links",
   "sightings": [
     {
       "run": "Q84 review, second handoff b8cc735db11ce2ee0c79496dcfc0ec857a813735",
+      "stage": "review",
+      "evidence": "llm-dlc/README.md#reviewing-guidance"
+    },
+    {
+      "run": "Q84 review, handoff 0a97ccf30794de2288bdc40dcd5bbde3598f1a5a, a log that can't be read opened a copy of a brief",
       "stage": "review",
       "evidence": "llm-dlc/README.md#reviewing-guidance"
     }
@@ -34,7 +39,7 @@
     {
       "selector": "llm-dlc/tools/test_architecture.py::TheCheck.test_a_changed_page_of_a_run_answers_for_its_new_links_under_any_name",
       "strategy": "unit",
-      "claim": "A linked log ends the check with a refusal.",
+      "claim": "A log that is a link or can't be read ends the check with a refusal.",
       "control": "With the log back in its place the same page is checked.",
       "demonstration": {
         "kind": "reconstruction",

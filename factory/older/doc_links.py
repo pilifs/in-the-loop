@@ -314,7 +314,10 @@ def run_pages(root: Path, changed: set[Path]) -> list[Path]:
         # In this order, and the first link ends it: no folder is listed through a link.
         if any(p.is_symlink() for p in chain((log, days), days.glob("*"), days.glob("*/*"))):
             raise SystemExit("The queue's log is reached through a link, so it can't say which pages are its copies of briefs.")
-        others -= {root / name for name in retired.queue_copies(root)}
+        try:
+            others -= {root / name for name in retired.queue_copies(root, require_read=True)}
+        except OSError:
+            raise SystemExit("The queue's log can't be read, so it can't say which pages are its copies of briefs.") from None
     return sorted(reports | others)
 
 

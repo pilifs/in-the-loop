@@ -538,7 +538,12 @@ class TheCheck(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "through a link"):
                 found()
             self.assertEqual(broken_in_reports(self.root, {self.root / loops / "review-agent-template.md"}, "one"), (0, []))
-            (self.root / "log").replace(log)
+            log.unlink()
+            log.mkdir()
+            with self.assertRaisesRegex(SystemExit, "can't be read"):
+                found()
+            log.rmdir()
+            (self.root / "log").rename(log)
             # A merge answers only for what neither side had.
             line["two"] = before | {loops + "answers.md": "[dead](other.md)"}
             self.put(loops + "answers.md", "[dead](old.md) [dead](other.md) [new](merged.md)")
