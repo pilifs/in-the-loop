@@ -388,6 +388,8 @@ class Guards(unittest.TestCase):
             "another executable": dict(command=[command[0] + "0", *command[1:]]), "another option": dict(command=[command[0], "--ignored", *command[1:]]),
             "another profile": dict(profile={**saved[reads]["profile"], "JVMCONTRACT_TEST_TIER": "tool"}), "another folder": dict(cwd="elsewhere"),
             "another plan": dict(planned=["writes"]), "a case too many": dict(cases=[passed("reads"), passed("closes")], executed=2),
+            "a case too many in its plan as well": dict(cases=[passed("reads"), passed("closes")], executed=2, planned=["reads", "closes"]),
+            "other counts": dict(executed=2), "an end by a signal": dict(termination={"signal": 9}),
             "a third attempt": dict(number=3), "it was killed": dict(complete=False, exit=-9, failureKind="signal"), "it never ended": dict(complete=False, exit=None),
             "it ran out of time": dict(complete=False, exit=124), "it ended with an error": dict(exit=1, failureKind="incomplete"),
         }.items():
@@ -402,10 +404,14 @@ class Guards(unittest.TestCase):
         for what, change in {
             "it passed at first": dict(cases=[passed("reads"), failed("writes")], failed=1), "it wasn't in the first attempt": dict(cases=[failed("writes")], planned=["writes"], failed=1, executed=1),
             "the first attempt ended early": dict(complete=False, unexecuted=["reads"]), "the first attempt has another plan": dict(planned=["writes"]),
-            "the first attempt has no plan": dict(planned=None), "the first attempt ended well": dict(exit=0), "the first attempt was killed": dict(exit=-6),
+            "the first attempt has no plan": dict(planned=None), "the first attempt ended well": dict(exit=0), "the first attempt was killed": dict(exit=-6), "the first attempt ended with another code": dict(exit=1, termination={"exit": 1}),
+            "the first attempt has other counts": dict(failed=0), "the first attempt ended by a signal": dict(termination={"signal": 9}),
+            "the first attempt was for one case": dict(case="reads"), "the first attempt failed in another way": dict(failureKind="signal"),
         }.items():
             with self.subTest(what):
                 self.assertEqual(answers({first: change})[0], "incomplete")
+        nameless = {log: dict(command=["", *saved[log]["command"][1:]]) for log in (first, reads, writes)}
+        self.assertEqual(answers(nameless), ["incomplete"] * 2)
         self.assertEqual(answers(refs=[reads, writes]), ["incomplete"] * 2)
         self.assertEqual(answers(refs=[first, writes]), ["mismatch", "retry-only"])
         # The same retry twice, and once more after one that was killed before it got to the case.
