@@ -7,65 +7,88 @@ does the evidence cover?
 
 ## Check one claim
 
-Use existing records you may read. From the project root, set `run` to
-the saved run ID, `revision` to the requested commit and `selector` to a
-name such as `north/test_bin.py::Bin.test_fit`. For a comparison, supply
-the preceding run ID as `earlier`. Neither command starts tests.
+Use an existing run you may read. From the project root, set `run` to
+its ID, `revision` to the requested Git commit and `selector` to a name
+such as `north/test_bin.py::Bin.test_fit`. The local test definitions
+must match that commit. This [lookup](../../../lib/tools/named_tests.py)
+starts no tests.
 
 ```sh
 python3 factory test named "$selector" --run "$run" --rev "$revision" --json
-python3 factory test added "$earlier" "$run" --json
 ```
 
-1. Start with [the named result](../../../llm-dlc/loops/named-tests-results.md).
-   Check the run ID, receipt scope, revision coverage, registered tier,
-   profile and attempt number. Neither command prints the scope. Read
-   `id`, `scope`, `tree`, `endTree` and `treeVerified` from the permitted
-   [receipt](../../../lib/tools/run_evidence.py) at `<run ID>/run.json` under
-   `$ITL_TEST_RUNS` or, by default, `$XDG_STATE_HOME/in-the-loop/test-runs`
-   (`XDG_STATE_HOME` defaults to `~/.local/state`).
-   The named answer's tree belongs to the requested revision. Use the
-   [reader's coverage check](../../../lib/tools/default_run.py). Differences
-   confined to certain generated records can still qualify. A pass on
-   an uncovered tree cannot settle this claim.
-2. Use [the comparison](../../../llm-dlc/loops/added-tests-results.md) for a
-   claim about a change in coverage. Match the file *and* the full case name.
-   Check the order, trees and gaps. A missing attempt can leave a comparison
-   open. A file total cannot fill the gap.
-3. For a draw claim, ask for the compact answer the worker kept from
-   that invocation. Look for `selectedForRemeasurement` there (under
-   `tests` for `factory change check`). The runner omits it from
-   `run.json`. An empty list records no draw. A missing field leaves it
-   unknown. A preview has its own draw. A drawn method can skip or never
-   start. An attempt's `leftOut` flag names no methods. A saved plan can
-   identify planned tests without results, but cannot tell you why an
-   absent name was filtered or whether a whole target never started.
-   Without positive selection or launch evidence, leave the reason open.
-4. For an assignment question, keep [timing and selection](../../../lib/README.md#how-changed-tests-are-selected)
-   apart from execution. Three readings strictly above 200 ms differ
-   from a short or missing history. An unconditional file, an edit or
-   a remeasurement can put a slow method in the selection. A recorded
-   pass establishes no permission. Refer unresolved assignment questions
-   to the person who gave the instruction.
+The text view shows scope, tested tree and draw count or gap when
+available. JSON also gives the coverage decision and attempt references.
+
+1. **Which code?** Match `run`, `requestedRevision` and the resolved
+   `revision`. The top-level `tree` belongs to that revision.
+   `invocation` gives `scope`, `testedTree`, `endTree` and `treeVerified`.
+   Use [the reader's coverage check](../../../lib/tools/guard_evidence.py).
+   Some changes to generated records still qualify. If `invocation` is
+   missing, check `problem`. The reader lacks a usable receipt for this request.
+2. **What ran?** Match `tests[].selector`. Credit a first pass only with
+   `invocation.covered` true and `evidence` of `first pass`. Check `tier`
+   and each attempt's number, profile and status in `attempts`. Keep
+   failures, retries, skips and `problem` details. `uncreditedAttempts`
+   show what happened on the tested tree only. If this settles the
+   first-pass claim, stop here.
+3. **What was selected?** Read that method's `selection.state` and
+   `selection.reason`. Distinguish `filtered` from `drawn` for remeasurement
+   and `included` for reasons such as an edit or an unconditional file.
+   Check for `other tier`, the reason for `unknown` and any
+   warning. For [timing](../../../lib/README.md#how-changed-tests-are-selected),
+   check `samples` and `minimumSeconds`. Three samples must all exceed
+   200 ms to count as slow. A short or missing history leaves that open.
+   A preview can draw differently. Neither selection nor a pass grants
+   permission. Refer unresolved assignment questions to the person
+   who gave the instruction.
+
+### When to open another record
+
+- **Draw order or missing selection.** `invocation.drawCount` counts
+  methods drawn across the run. Zero means none. A missing count leaves
+  a gap. `invocation.selectionGap` explains why a readable receipt lacks
+  a usable selection. The receipt's `quickSelection` groups choices by
+  file in method-name order. For the full draw in order or a draw claim
+  on an older receipt, check that run's saved [compact answer](../../../factory/README.md).
+  Use `selectedForRemeasurement` for `factory test run` and
+  `tests.selectedForRemeasurement` for `factory change check`. An empty
+  list records no draw. A missing list adds no evidence. Keep valid
+  attempts either way.
+- **Missing or conflicting evidence.** To check the underlying
+  [receipt](../../../lib/tools/run_evidence.py), use `<run ID>/run.json`
+  under `$ITL_TEST_RUNS` or its default
+  `$XDG_STATE_HOME/in-the-loop/test-runs` (`XDG_STATE_HOME` defaults
+  to `~/.local/state`). An attempt's `slot` identifies
+  `<run ID>/<slot>/attempt.json`. A plan alone cannot establish execution.
+  The `leftOut` flag names no methods.
+- **Change in coverage.** Run `python3 factory test added "$earlier" "$run" --json`
+  for two distinct saved IDs, earlier first. Match the named row's
+  `target` and full `name`. Check order, trees, profiles and gaps.
+  The [comparison](../../../llm-dlc/loops/added-tests-results.md)
+  can leave a case open. It supplies neither scope nor selection.
 
 ## Worked example
 
-These are invented observations. The preview named the northern method.
-The actual draw named the southern one.
+These invented observations concern methods named `Bin.test_fit`.
+The preview drew the northern one.
 
-| Observation | What the reviewer can say |
+| Saved evidence | What the reviewer can say |
 |---|---|
-| `north/test_bin.py::Bin.test_fit` failed, then passed | It recovered. Retain the original failure. |
-| `south/test_bin.py::Bin.test_fit` was drawn and skipped | The draw is supported. It was never exercised. |
+| `north/test_bin.py` recorded `passed on retry` | It recovered. Retain the original failure. |
+| `south/test_bin.py` shows `drawn` and `skip` | This invocation drew the southern method. It was never exercised. |
 | A sibling passed in the northern file's failed attempt | A clean first pass is still unproved. |
-| Another file recorded a clean first pass on the covered tree | Keep that result even when a different file lacks an attempt. |
+| A covered first pass has `selection not recorded` | Credit the pass. The draw remains open without more evidence. |
 
 Two claims can both be **unknown** and need different follow-up.
-If the named reader withholds attempts because the tree is stale, check
-coverage and seek the matching run. If the receipt refers to a missing
-attempt, retain the exact reference and ask for that record.
+If `covered` is false and `uncreditedAttempts` shows a pass, cite the
+tested tree and seek a run covering the requested revision. If attempt
+1 is unavailable, keep the run ID and slot and ask for that record.
+Retain a covered first pass in another file of the same run.
 
 ## Why keep the sources
+
+Q184 · 27 December 2026 · Before the Q198 reader update
 
 One reviewer read 36 invented claims using the existing readers and
 a compact index, varying the order across sets. The trial supplied
