@@ -1,13 +1,15 @@
 """Compact unit-tier named regression for Q207 (`java/decoder-slices`).
 
-Runs in-process (< 0.15 s, zero subprocesses) and is selected automatically whenever
-`lib/src/bmc/decode.rs`, `lib/src/bmc/bits.rs`, or `verification/experiments/decoder-slices/`
-changes. Checks live source/crate pins, reviewer boundary predictions across `UTF_8`, `US_ASCII`,
-and `ISO_8859_1`, 4-byte malformed/truncated/supplementary/surrogate cases, `StandardCharsets.UTF_16`
-refusal, both planted-fault counterexamples (`C280/0/1` vs `4180/0/1`, and `0080/0/2`), and
-duplicate-replacing-missing refusal at constant `393,216` domain count.
+Runs in-process (< 0.2 s across all four unit tests, zero subprocesses) and is selected by
+`test_costs.py run --changed` when files under `verification/experiments/decoder-slices/` change
+(run explicitly by name after editing `lib/src/bmc/decode.rs` or `lib/src/bmc/bits.rs`). Checks
+direct core source pins and cross-capture provenance, reviewer boundary predictions across `UTF_8`,
+`US_ASCII`, and `ISO_8859_1`, 4-byte malformed/truncated/supplementary/surrogate cases,
+`StandardCharsets.UTF_16` refusal, both planted-fault counterexamples (`C280/0/1` vs `4180/0/1`,
+and `0080/0/2`), and duplicate-replacing-missing refusal at constant `393,216` domain count.
 
-For the full 1,179,648-comparison exhaustive sweep, run:
+For the full 230-file crate manifest walk, 9.4 MB reference decompression, and 1,179,648-comparison
+exhaustive sweep, run:
   python3 -B verification/experiments/decoder-slices/check_decoder_slices.py --check
 """
 
@@ -56,17 +58,36 @@ class DecoderSlicesRegressionTest(unittest.TestCase):
             cls.cap4["fourByteUtf8Symbolic"], expected_param_names=("b0", "b1", "b2", "b3", "off", "len")
         )
 
-    def test_workspace_pins_and_jvm_oracle_identity_are_fresh(self) -> None:
-        pin_res = vds.verify_provenance_and_pins(self.cap2, repo_root=REPO_ROOT, verify_workspace_pins=True)
-        self.assertTrue(pin_res["workspacePinsVerified"])
+    def test_core_source_pins_and_cross_capture_provenance(self) -> None:
+        vds.verify_provenance_and_pins(self.cap2, repo_root=REPO_ROOT, verify_workspace_pins=False)
+        vds.verify_provenance_and_pins(self.cap4, repo_root=REPO_ROOT, verify_workspace_pins=False)
         self.assertEqual(self.cap2["provenance"], self.cap4["provenance"])
-        jvm_raw = vds.load_and_verify_jvm_2byte_table(self.cap2, repo_root=REPO_ROOT)
-        self.assertEqual(len(jvm_raw), 1179648 * 8)
 
-        # Splicing a different 4-byte oracleClassSha256 is rejected:
-        spliced4 = json.loads(json.dumps(self.cap4))
-        oc = spliced4["provenance"]["pinnedPhysicalJvm"]["oracleClassSha256"]
-        spliced4["provenance"]["pinnedPhysicalJvm"]["oracleClassSha256"] = ("0" if oc[0] != "0" else "1") + oc[1:]
+        core_pins = self.cap2["provenance"]["coreSourcePins"]
+        for rel in vds.REQUIRED_CORE_PINS:
+            self.assertEqual(vds.sha256_file(REPO_ROOT / rel), core_pins[rel]["sha256"], rel)
+
+        ref_meta = self.cap2["jvmReferenceTable"]
+        gz_path = REPO_ROOT / ref_meta["gzipPath"]
+        self.assertTrue(gz_path.is_file())
+        self.assertEqual(gz_path.stat().st_size, ref_meta["gzipBytes"])
+        self.assertEqual(ref_meta["recordStrideBytes"], 8)
+        self.assertEqual(ref_meta["callSiteOrdinalsVerifiedUnique"], 1179648)
+        self.assertEqual(ref_meta["totalRecords"], 1179648)
+
+        # Splicing a different 4-byte oracleClassSha256 is rejected before table decompression:
+        orig_jvm = self.cap4["provenance"]["pinnedPhysicalJvm"]
+        oc = orig_jvm["oracleClassSha256"]
+        spliced4 = {
+            **self.cap4,
+            "provenance": {
+                **self.cap4["provenance"],
+                "pinnedPhysicalJvm": {
+                    **orig_jvm,
+                    "oracleClassSha256": ("0" if oc[0] != "0" else "1") + oc[1:],
+                },
+            },
+        }
         with self.assertRaises(vds.DecoderSliceRejection) as ctx:
             vds.verify_production_captures(
                 self.spec, self.cap2, spliced4, repo_root=REPO_ROOT, verify_workspace_pins=False, spec_file_sha256=self.spec_sha

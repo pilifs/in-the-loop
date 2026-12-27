@@ -28,13 +28,13 @@ Bounded, repeatable differential verification of `jvmcontract`'s symbolic byte-s
 
 ## Repeatable Commands
 
-Run the **compact unit-tier named regression** (`< 0.2 s`, zero subprocesses; also selected automatically by `test_costs.py run --changed` on edits to `decode.rs` or `bits.rs`, following [`lib/README.md`](../../../lib/README.md) and [`lib/tests/random_programs.rs`](../../../lib/tests/random_programs.rs) tier conventions):
+Run the **compact unit-tier named regression** (`< 0.2 s` across all four unit tests, zero subprocesses; selected by `test_costs.py run --changed` on edits under `verification/experiments/decoder-slices/`, and runnable by name after editing `decode.rs` or `bits.rs`, following [`lib/README.md`](../../../lib/README.md) and [`lib/tests/random_programs.rs`](../../../lib/tests/random_programs.rs) tier conventions):
 
 ```sh
 python3 factory test run verification/experiments/decoder-slices/test_decoder_slices.py
 ```
 
-Run the **separate zero-subprocess exhaustive `1,179,648`-comparison and 18-control check** (`~5 s`):
+Run the **separate zero-subprocess exhaustive `1,179,648`-comparison, full 230-file crate manifest, and 18-control check** (`~10 s`):
 
 ```sh
 python3 -B verification/experiments/decoder-slices/check_decoder_slices.py --check
@@ -49,4 +49,4 @@ systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 --
 
 ## Inputs That Reopen This Evidence
 
-[`verify_decoder_slices.py`](verify_decoder_slices.py) and [`test_decoder_slices.py`](test_decoder_slices.py) require cross-capture provenance equality and bind the saved captures ([`captures/production-2byte.capture.json`](captures/production-2byte.capture.json), [`captures/targeted-4byte-and-boundary.capture.json`](captures/targeted-4byte-and-boundary.capture.json), [`specs/decoder-slices-spec.json`](specs/decoder-slices-spec.json)) to [`lib/src/bmc/decode.rs`](../../../lib/src/bmc/decode.rs), [`lib/src/bmc/bits.rs`](../../../lib/src/bmc/bits.rs), [`lib/src/bmc/bytes.rs`](../../../lib/src/bmc/bytes.rs), [`lib/src/bmc/mod.rs`](../../../lib/src/bmc/mod.rs), [`DecoderSliceOracle.java`](DecoderSliceOracle.java), the full 230-file Rust crate and embedded `.class` manifest, `Cargo.lock` (`cadical`), `Cargo.toml` (`profile.test-fast`), and the pinned OpenJDK runtime (`bin/java`, `bin/javac`, `lib/modules`, `lib/server/libjvm.so`, and `release` SHA-256 digests). Offline replay remains self-contained and distinct from live regeneration; any edit to those repository dependencies fails `verify_decoder_slices.py` and `test_decoder_slices.py` with `reopened-by-dependency-change` until regenerated via [`capture_decoder_slices.py`](capture_decoder_slices.py) / `check_decoder_slices.py --generate`.
+[`verify_decoder_slices.py`](verify_decoder_slices.py) and [`test_decoder_slices.py`](test_decoder_slices.py) require cross-capture provenance equality and bind the saved captures ([`captures/production-2byte.capture.json`](captures/production-2byte.capture.json), [`captures/targeted-4byte-and-boundary.capture.json`](captures/targeted-4byte-and-boundary.capture.json), [`specs/decoder-slices-spec.json`](specs/decoder-slices-spec.json)) to [`lib/src/bmc/decode.rs`](../../../lib/src/bmc/decode.rs), [`lib/src/bmc/bits.rs`](../../../lib/src/bmc/bits.rs), [`lib/src/bmc/bytes.rs`](../../../lib/src/bmc/bytes.rs), [`lib/src/bmc/mod.rs`](../../../lib/src/bmc/mod.rs), [`DecoderSliceOracle.java`](DecoderSliceOracle.java), `Cargo.lock` (`cadical`), `Cargo.toml` (`profile.test-fast`), and the pinned OpenJDK runtime (`bin/java`, `bin/javac`, `lib/modules`, `lib/server/libjvm.so`, and `release` SHA-256 digests), while `check_decoder_slices.py --check` / `verify_decoder_slices.py` additionally walk and hash the full 230-file Rust crate and embedded `.class` manifest and decompress [`captures/jvm-reference-2byte.bin.gz`](captures/jvm-reference-2byte.bin.gz). Offline replay remains self-contained and distinct from live regeneration; any edit to those pinned core dependencies fails `test_decoder_slices.py` and `verify_decoder_slices.py` until regenerated via [`capture_decoder_slices.py`](capture_decoder_slices.py) / `check_decoder_slices.py --generate`.
