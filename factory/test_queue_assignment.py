@@ -38,6 +38,19 @@ class Assignment(unittest.TestCase):
             self.assertRaises(Problem, _lines, words)
 
     def test_personal_selection_does_not_survive_a_window_or_restart_of_authority(self):
+        with (patch.object(authority, "enrolled", return_value=self.gate),
+              patch.object(authority.blanket, "targets", return_value=({}, [])),
+              patch.object(authority.blanket, "active"),
+              patch.object(authority.blanket, "verify", return_value={"start": 1, "until": 99, "number": "B1",
+                           "seats": {}, "limits": {"messages": 60}})):
+            self.assertEqual(authority.selection(self.d, 50, 1, None)["route"], "once")
+            with patch.dict(self.slots, {authority.blanket.GRANT: (self.window, 1)}):
+                with self.assertRaisesRegex(Problem, "fixed window"):
+                    authority.selection(self.d, 50, 1, None)
+            with patch.dict(self.slots, {authority.blanket.GRANT: (None, 2)}):
+                with self.assertRaisesRegex(Problem, "earlier window closed"):
+                    authority.selection(self.d, 50, 1, None)
+
         def verify():
             return authority.live(self.gate, self.state, self.rid)
         self.assertEqual(verify(), self.terms)
@@ -79,12 +92,24 @@ class Assignment(unittest.TestCase):
             self.assertRaises(Problem, collect)
 
     def test_selected_identity_and_claimed_team_must_both_match(self):
+        from factory.services import dispatch_installation, dispatch_queue
+        with (patch.object(authority, "enrolled", return_value=self.gate),
+              patch.object(dispatch_installation, "connect", return_value=self.d),
+              patch.object(dispatch_queue, "recipient_actor", return_value={"name": "not-the-desk"}),
+              patch.object(sys, "stderr") as error):
+            with self.assertRaisesRegex(Problem, "actions advisor"):
+                dispatch_queue.assign(self.d, {"name": "not-the-desk"}, self.rid)
+            self.assertEqual(dispatch_queue.desk_command(["assign", "--pause", "Ash"]), 1)
+            self.assertIn("actions advisor", str(error.write.call_args_list))
+            self.work.apply.assert_not_called()
         seats = {role: dict(team="Ash", role=role, owner=key(role)) for role in ("worker", "reviewer")}
         terms = dict(self.terms, seats=seats)
         entries = [(dict(s, name=name), None, {}) for name, s in seats.items()]
         self.d.programs = Mock()
         with patch.object(authority, "roster", return_value=(entries, "snapshot")):
             self.assertEqual(authority.available(self.d, terms, "Ash"), "snapshot")
+            with patch.dict(self.slots, {authority.pause("Ash"): (True, 1)}):
+                self.assertRaisesRegex(Problem, "paused", authority.available, self.d, terms, "Ash")
             self.assertRaises(Problem, authority.available, self.d, terms, "Elm")
             with patch.dict(entries[0][0], owner=key("replacement")):
                 self.assertRaises(Problem, authority.available, self.d, terms, "Ash")

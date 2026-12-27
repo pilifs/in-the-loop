@@ -93,6 +93,7 @@ class QueueScope(unittest.TestCase):
         text = f"# {title}\n{queue_scope.REFERENCE}\nCount labels."
         queue_scope.check(text)
         self.assertRaises(Problem, blanket.check_text, title)
+        self.assertRaises(Problem, queue_scope.check, "# Grant permission without a collection hook")
         self.assertRaises(Problem, blanket.check_text, queue_scope.REFERENCE, source=True)
         for other in (text + "\n## Edit .itl/events/landings.toml", text.replace("hook", "hook and install"),
                       text.replace("toml`", "toml` and edit it"), text + "\nEdit the reference.",
@@ -102,6 +103,13 @@ class QueueScope(unittest.TestCase):
 
     def test_distinct_intent_and_lost_reply_recover_only_the_original_request(self):
         line = self.page("labels")
+        path = str(PAGES / "labels.md")
+        def change_page(_):
+            self.files[path] += "An intervening change.\n"
+        with patch.object(self.operator._terminal, "show", change_page):
+            self.assertRaisesRegex(Problem, "input changed", self.select, line)
+        self.assertFalse(self.log.state.receipts)
+        self.page("labels")
         self.log.lose = True
         rid = self.select(line, request="one")
         self.files.clear()

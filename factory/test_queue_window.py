@@ -155,7 +155,7 @@ class QueueWindow(unittest.TestCase):
         self.d.work.ask.side_effect = [dict(seq=5, answers=[dict(paused=False), {}]),
                                       dict(answers=[dict(paused=False), {}, dict(events=[])])] * 2
         seat = dict(name="Oak", team="oak", role="worker")
-        part = dict(team="oak", round="oak-q70", category="queue")
+        part = dict(team="oak", round="oak-q70", category="queue", selection=key("added"))
         self.desk.manifest = Mock(return_value=dict(recipients=[seat], group=dict(checked=dict(sections=[part]))))
         with (patch.object(window, "verify", return_value=grant) as verify,
               patch.object(audit, "unstarted", return_value=False),
