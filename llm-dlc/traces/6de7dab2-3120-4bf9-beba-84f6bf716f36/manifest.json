@@ -12,38 +12,45 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:09:26Z",
-  "ended": "2026-12-27T14:43:47Z",
-  "duration_seconds": 23661,
+  "ended": "2026-12-27T18:48:17Z",
+  "duration_seconds": 38331,
   "stats": {
     "turns": 1,
-    "api_calls": 299,
-    "tool_calls": 391,
-    "tool_errors": 28,
-    "compactions": 2,
+    "api_calls": 452,
+    "tool_calls": 594,
+    "tool_errors": 34,
+    "compactions": 4,
     "peak_context_tokens": 511385,
     "usage": {
-      "input_tokens": 2233402,
-      "output_tokens": 676664,
-      "cache_read_input_tokens": 82666161,
+      "input_tokens": 3857902,
+      "output_tokens": 1015248,
+      "cache_read_input_tokens": 123315814,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 153,
-    "Read": 136,
-    "Edit": 47,
-    "Write": 28,
-    "update_steps": 17,
-    "manage_task": 10
+    "Read": 237,
+    "Bash": 214,
+    "Edit": 61,
+    "Write": 36,
+    "update_steps": 25,
+    "manage_task": 21
   },
   "files_touched": [
     "verification/experiments/cycle-graph/CycleGraphEquiv.lean",
     "verification/experiments/cycle-graph/README.md",
     "verification/experiments/cycle-graph/check_cycle_graph.py",
+    "verification/experiments/gate-clauses/GateClauseEquiv.lean",
+    "verification/experiments/gate-clauses/README.md",
+    "verification/experiments/gate-clauses/check_gate_clauses.py",
     "verification/experiments/lean-trial-lean/CycleEncoding.lean",
     "verification/experiments/lean-trial-lean/ExportedBridge.lean",
     "verification/experiments/lean-trial-lean/README.md",
     "verification/experiments/lean-trial-lean/check_trial.py",
+    "~/.cache/in-the-loop/gate-clauses-q178/decide-ordered-stream.txt",
+    "~/.cache/in-the-loop/gate-clauses-q178/decide-raw-bytes.txt",
+    "~/.cache/in-the-loop/gate-clauses-q178/decide-saved-scope.txt",
+    "~/.cache/in-the-loop/gate-clauses-q178/verify_warm_decls.py",
     "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/branch-sat-results.txt",
     "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/isolate-scratch.txt",
     "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/registration.txt",
@@ -54,6 +61,7 @@
     "~/.cache/in-the-loop/q140-cycle-graph/bench_cert.py",
     "~/.cache/in-the-loop/q140-cycle-graph/test_rec.py",
     "~/.cache/in-the-loop/reports/lc-1-q114-L-C-1.md",
+    "~/.cache/in-the-loop/reports/lc-1-q140-L-C-1.md",
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-interpretation.txt",
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-trust.txt",
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-disposable-model.txt",
@@ -91,24 +99,52 @@
     {
       "index": 2,
       "started": "2026-12-27T12:44:56Z",
-      "ended": "2026-12-27T14:43:47Z",
+      "ended": "2026-12-27T15:07:10Z",
       "turns": 0,
-      "api_calls": 97,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 953478,
-        "output_tokens": 211284,
-        "cache_read_input_tokens": 28780212,
+        "input_tokens": 1498862,
+        "output_tokens": 224229,
+        "cache_read_input_tokens": 36236291,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 483780
+      "peak_context_tokens": 510537
+    },
+    {
+      "index": 3,
+      "started": "2026-12-27T15:07:10Z",
+      "ended": "2026-12-27T17:54:55Z",
+      "turns": 0,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 598607,
+        "output_tokens": 215488,
+        "cache_read_input_tokens": 9485426,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 493618
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T17:54:55Z",
+      "ended": "2026-12-27T18:48:17Z",
+      "turns": 0,
+      "api_calls": 96,
+      "usage": {
+        "input_tokens": 480509,
+        "output_tokens": 110151,
+        "cache_read_input_tokens": 23708148,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 365330
     }
   ],
   "log": {
-    "sha256": "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96",
-    "bytes": 3802369,
-    "lines": 777,
+    "sha256": "d46f983f6116c89c05ed3594f264b7483b9892c86cddd470c4749fb2e3388016",
+    "bytes": 6077754,
+    "lines": 1168,
     "gzip_bytes": null,
-    "cutId": "3b68448697aca16459f7229b273f24019c2d288dddaaa8e56813d52a5bac1c63",
+    "cutId": "2b8f0dfdbd4f9a4230aa7ba88945a897e92b6f9452f19808ccfb189f929e5e11",
     "generation": 1,
     "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36"
   },
@@ -169,6 +205,14 @@
       "summary": "Connect Q114 saved cycle gate graphs to their universal 2^65 specification",
       "body": "Add an isolated Lean 4.36.0 proof package and independent exhaustive 65-variable ROBDD checker under verification/experiments/cycle-graph/ consuming Q114's landed artifacts read-only. Prove under foundational-v1 (zero bv_decide, native_decide, or sorry) that both 803-entry saved Boolean gate graphs (offset = 0 and offset = i64::MAX zero-origin fallback) pass strict zero-default-repair well-formedness and the 4-condition cycle-interface check, satisfy two-way CircuitConditionsHold agreement and 64-bit CircuitReconstruct64 agreement across every unrestricted (c : BitVec 62, p : BitVec 2, r : BitVec 1) assignment bound to packInputBits (including p = 3 and the eight wrapping edge sums), and accept every x : BitVec 64 uniquely at witness62 x. Exercise interior 42 <-> 43 output-swap, 4-condition 42-rejection and p = 3 wrong-admission, 3-of-4 redundant-condition omission, malformed-graph, and valid commuted/reordered restored-graph controls under fresh disposable identities (verified via Inspect.lean) separately from stale digests. Verified via check_cycle_graph.py (--verify, --disposable-fresh-identities, --measure-repeats, --measure-warm), doc_links.py --changed, factory test escapes, and test_costs.py run --changed (18/18 suites, 226 replays).",
       "log_sha256": "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96"
+    },
+    {
+      "change_id": "lvmuuynrqoqwxrwwzmlszslnunuzwtot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prove universal 2^65 gate-graph semantics of Q117 eager solver clauses",
+      "body": "Add verification/experiments/gate-clauses/ (GateClauseEquiv.lean, ExpectedQ117Clauses.lean, gate-clauses.lean-recipe.json, check_gate_clauses.py, results.json, README.md) extending Q140 (bd3242dbc090) to Q117's 2,515-clause eager Tseitin stream (0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede) while keeping Q114, Q117, and Q140 read-only.\n\nProve inside Lean 4.36.0 under foundational-v1 (14 registered declarations, zero bv_decide, native_decide, or sorry) and verify via an independent 65-variable topological ROBDD clause evaluator with slack choice variables that for both saved Blaster::cycled circuits (offset = 0 direct and offset = i64::MAX zero-origin fallback) and all 2^65 assignments of (c : BitVec 62, p : BitVec 2, r : BitVec 1), a satisfying extension exists, every satisfying extension agrees with evalDag on all 4 signed conditions, all 64 output literals, and 64-bit partsBits64, admitted valuations connect uniquely to witness62, and both reconstructed streams match Q117's ordered 2,515-clause integer table and raw 33,329-byte DIMACS stream, with verified semantic-witness, raw-byte, attribution, and fresh-SHA-256 controls.",
+      "log_sha256": "d46f983f6116c89c05ed3594f264b7483b9892c86cddd470c4749fb2e3388016"
     }
   ],
   "logs": {
@@ -232,6 +276,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8c446821268a3bf6d730881b38efd0a3d67a59641d3cae55cf480040b56c2c6d",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    },
+    "d46f983f6116c89c05ed3594f264b7483b9892c86cddd470c4749fb2e3388016": {
+      "url": null,
+      "bytes": 6077754,
+      "lines": 1168,
+      "gzip_bytes": null,
+      "cutId": "2b8f0dfdbd4f9a4230aa7ba88945a897e92b6f9452f19808ccfb189f929e5e11",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     }
