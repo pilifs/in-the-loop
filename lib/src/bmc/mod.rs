@@ -136,6 +136,7 @@ mod fills;
 mod array_list;
 mod calendar;
 mod class_tables;
+mod default_charset;
 mod jar_resources;
 mod reference_queues;
 pub(crate) mod reference_inputs;
@@ -892,8 +893,8 @@ enum Val {
     J(Bits),
     R(Option<usize>),
     C(Rc<Choice>),
-    /// A reference whose referent is unavailable: one that a qualified JVM snapshot left out, or the JVM's default charset. Only
-    /// transport is executable.
+    /// An opaque reference, such as an omitted startup field. Only the engine's
+    /// own charset and encoder tags qualify for [`default_charset`] operations.
     Unobserved(Rc<str>),
     /// A bound factory product. Only its admitted access modes can observe it.
     Handle(ArrayHandle),
@@ -1906,6 +1907,8 @@ struct Engine<'a> {
     observed: std::sync::Arc<crate::observed::Observations>,
     /// What stands for the JVM's default charset once the code asked for it ([`Engine::default_charset`]).
     default_charset: Option<Rc<str>>,
+    /// Tags opaque encoder results, never used as their Java identity.
+    default_encoder: Option<Rc<str>>,
     previous: Option<std::sync::Arc<crate::relocate::Previous>>,
     /// [`Options::calls_as_one_function`].
     calls_as_one_function: bool,
@@ -2095,6 +2098,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         runs: HashMap::new(),
         observed: options.observed.clone(),
         default_charset: None,
+        default_encoder: None,
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
         cycles: options.cycles.clone(),

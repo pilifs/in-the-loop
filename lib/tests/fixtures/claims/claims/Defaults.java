@@ -3,7 +3,12 @@ package claims;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.Serializable;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.Charset;
+import java.nio.charset.CharsetEncoder;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.function.BooleanSupplier;
 
@@ -62,10 +67,163 @@ public class Defaults {
         return asked.getAsBoolean();
     }
 
+    /** The field initializer runs even when the caller immediately supplies a charset. */
+    static final class Builder {
+        private Charset charset = Charset.defaultCharset();
+        private CharsetEncoder encoder = newEncoder(getCharset());
+
+        Charset getCharset() { return charset; }
+        static Charset toCharset(Charset given) { return given == null ? Charset.defaultCharset() : given; }
+        static CharsetEncoder newEncoder(Charset given) {
+            return toCharset(given).newEncoder().onMalformedInput(CodingErrorAction.REPLACE)
+                .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        }
+
+        Builder setCharset(Charset given) {
+            charset = toCharset(given);
+            encoder = newEncoder(getCharset());
+            return this;
+        }
+    }
+
+    public static boolean replaced() {
+        Builder b = new Builder().setCharset(StandardCharsets.UTF_8);
+        return b.getCharset() == StandardCharsets.UTF_8 && b.encoder.charset() == StandardCharsets.UTF_8;
+    }
+
+    public static boolean different() { return Charset.defaultCharset() != StandardCharsets.UTF_8; }
+    public static boolean passedOn() { return new Keeper(Builder.toCharset(new Builder().getCharset())).first != StandardCharsets.UTF_8; }
+    public static boolean charsetType() { return Charset.defaultCharset() instanceof Serializable; }
+    public static boolean charsetCast() { return (Serializable) Charset.defaultCharset() != null; }
+    public static boolean charsetClass() { return Charset.defaultCharset().getClass() == StandardCharsets.UTF_8.getClass(); }
+    public static boolean encoderType() { return new Builder().encoder instanceof Serializable; }
+    public static boolean encoderCast() { return (Serializable) new Builder().encoder != null; }
+    public static boolean encoderClass() { return new Builder().encoder.getClass() == StandardCharsets.UTF_8.newEncoder().getClass(); }
+
+    // Each observation stands alone: refusing one must not hide acceptance of another.
+    public static boolean maximum() { return new Builder().encoder.maxBytesPerChar() > 1; }
+    public static boolean average() { return new Builder().encoder.averageBytesPerChar() > 1; }
+    public static boolean questionMark() {
+        byte[] bytes = new Builder().encoder.replacement();
+        return bytes.length == 1 && bytes[0] == '?';
+    }
+    public static boolean illegalByte() {
+        byte[] bytes = {(byte) 0x80};
+        return !new Builder().encoder.isLegalReplacement(bytes);
+    }
+    public static boolean canEncode() { return new Builder().encoder.canEncode('\u00e9'); }
+    public static boolean encode() throws IOException {
+        CharBuffer text = CharBuffer.wrap("\u00e9");
+        return new Builder().encoder.encode(text).remaining() == 2;
+    }
+    public static boolean flush() {
+        ByteBuffer out = ByteBuffer.allocate(4);
+        try { new Builder().encoder.flush(out); return false; }
+        catch (IllegalStateException expected) { return true; }
+    }
+    public static boolean reset() { return new Builder().encoder.reset() != null; }
+    public static boolean owner() { return new Builder().encoder.charset() == StandardCharsets.UTF_8; }
+    public static boolean fallback() { return new Builder().setCharset(null).encoder.charset() == StandardCharsets.UTF_8; }
+    public static boolean unnamedRead() throws IOException {
+        return new Builder().encoder.encode(CharBuffer.wrap("\u00e9")).get() == (byte) 0xc3;
+    }
+    public static boolean fallbackRead() throws IOException {
+        return new Builder().setCharset(null).encoder.encode(CharBuffer.wrap("\u00e9")).get() == (byte) 0xc3;
+    }
+    public static boolean encoderString() { return new Builder().encoder.toString() != null; }
+    public static boolean encoderEqual() { CharsetEncoder e = new Builder().encoder; return e.equals(e); }
+    public static boolean encoderHash() { return new Builder().encoder.hashCode() == 0; }
+    public static boolean encoderSame() { CharsetEncoder e = new Builder().encoder; return e == e; }
+
+    // Even after seeing the JVM default, another opaque value is not a known non-null reference.
+    public static boolean unrelated(int seconds) {
+        Charset.defaultCharset();
+        return java.time.ZoneOffset.ofTotalSeconds(seconds & 31).getId() != null;
+    }
+
+    // A setter on the encoder that was already there is not part of a fresh construction.
+    public static final class Existing {
+        private final CharsetEncoder encoder = Builder.newEncoder(Charset.defaultCharset());
+        public int count;
+        public void change() {
+            CodingErrorAction action = CodingErrorAction.REPORT;
+            encoder.onMalformedInput(action);
+            count++;
+        }
+    }
+
+    public static boolean reconfigure() {
+        CodingErrorAction action = CodingErrorAction.REPORT;
+        new Builder().encoder.onUnmappableCharacter(action);
+        return true;
+    }
+
+    public static boolean malformedDuringSetup(boolean valid) {
+        CodingErrorAction action = valid ? CodingErrorAction.REPLACE : null;
+        Charset.defaultCharset().newEncoder().onMalformedInput(action)
+            .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        return valid;
+    }
+
+    public static boolean unmappableDuringSetup(boolean valid) {
+        CodingErrorAction action = valid ? CodingErrorAction.REPLACE : null;
+        Charset.defaultCharset().newEncoder().onMalformedInput(CodingErrorAction.REPLACE)
+            .onUnmappableCharacter(action);
+        return valid;
+    }
+
+    public static boolean malformedNull() { return new Builder().encoder.onMalformedInput(null) != null; }
+    public static boolean unmappableNull() { return new Builder().encoder.onUnmappableCharacter(null) != null; }
+    public static boolean malformedMaybe(boolean valid) {
+        CodingErrorAction action = valid ? CodingErrorAction.REPLACE : null;
+        new Builder().encoder.onMalformedInput(action);
+        return valid;
+    }
+    public static boolean unmappableMaybe(boolean valid) {
+        CodingErrorAction action = valid ? CodingErrorAction.REPLACE : null;
+        new Builder().encoder.onUnmappableCharacter(action);
+        return valid;
+    }
+
+    private static void rejectsNull(BooleanSupplier call) {
+        try { call.getAsBoolean(); throw new AssertionError(); }
+        catch (IllegalArgumentException expected) {}
+    }
+
     public static void main(String[] args) throws IOException {
+        if (args.length != 0 && args[0].equals("all")) {
+            // Launched with java.base alone, the same provider as defaultCharset().
+            int count = 0;
+            for (Charset cs : Charset.availableCharsets().values()) {
+                CharsetEncoder e = cs.newEncoder();
+                if (e == cs.newEncoder() || e.onMalformedInput(CodingErrorAction.REPLACE) != e
+                        || e.onUnmappableCharacter(CodingErrorAction.REPLACE) != e
+                        || e.malformedInputAction() != CodingErrorAction.REPLACE
+                        || e.unmappableCharacterAction() != CodingErrorAction.REPLACE) throw new AssertionError(cs);
+                count++;
+            }
+            System.out.println(count);
+            return;
+        }
         for (int n = -2; n < 5; n++) if (!kept(new byte[3], n) || !named() || !given()) throw new AssertionError(n);
         if (whole(new byte[3], 2) || !whole(new byte[3], 3)) throw new AssertionError();
         System.out.println(charsetUtf8() + " " + isrDefault() + " " + same() + " " + equal() + " " + fromField() + " " + fromArray()
             + " " + chosen(false) + " " + missing() + " " + encoded() + " " + printed() + " " + captured());
+        if (args.length == 0) return;
+        rejectsNull(Defaults::malformedNull);
+        rejectsNull(Defaults::unmappableNull);
+        rejectsNull(() -> malformedMaybe(false));
+        rejectsNull(() -> unmappableMaybe(false));
+        rejectsNull(() -> malformedDuringSetup(false));
+        rejectsNull(() -> unmappableDuringSetup(false));
+        Existing old = new Existing();
+        old.change();
+        if (old.count != 1 || old.encoder.malformedInputAction() != CodingErrorAction.REPORT) throw new AssertionError();
+        if (!malformedDuringSetup(true) || !unmappableDuringSetup(true) || !unrelated(1)) throw new AssertionError();
+        if (!malformedMaybe(true) || !unmappableMaybe(true) || !replaced()) throw new AssertionError();
+        if (different() == same() || passedOn() != different() || owner() != same() || fallback() != same()
+                || charsetClass() != same() || encoderClass() != same()
+                || unnamedRead() != same() || fallbackRead() != same()) throw new AssertionError();
+        System.out.println(Charset.defaultCharset().name() + " " + illegalByte() + " " + questionMark());
     }
 }

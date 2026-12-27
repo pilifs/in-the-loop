@@ -457,7 +457,7 @@ impl Engine<'_> {
 
     /// `Charset.defaultCharset()`: a charset that depends on how the JVM was started. A builder that only keeps it, until its caller names
     /// another, does the same whichever it is. So the reference can be stored and handed to a constructor or a static method of the
-    /// application, and every other use of it is refused ([`Engine::transport_unobserved`]), also a null test or a comparison.
+    /// application. [`Engine::startup_charset_step`] handles the pinned image's non-null default and fresh encoder.
     pub(super) fn default_charset(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {
         if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) != (super::bytes::CHARSET, "defaultCharset", "()Ljava/nio/charset/Charset;")
             || !self.contracts.is_empty() { return None; }
