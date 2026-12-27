@@ -1,0 +1,1196 @@
+{
+ "example": "346-guava-long-array-holdout",
+ "buildExit": 0,
+ "tasks": {
+  "first-64-last": {
+   "before": {
+    "claimKey": "9fd66f937ad92c51",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T222103Z-3330981e",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "9fd66f937ad92c51",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T061607Z-20df52c1",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 50.6
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 50.1 s searching inputs in [0:20] as indexOf(array=[20, 20, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], target=20), shrunk to the input above in 197 interpreter runs, replayed in the interpreter; domain array: long[] of length \u2264 64, not null \u00d7 target: long",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 50.103876667,
+      "properties": 1,
+      "unwind": 66,
+      "max_array_length": 64,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 69,
+       "merges": 0,
+       "solver_calls": 6508,
+       "conflicts": 1459768,
+       "calls_drawn": 1,
+       "solving_seconds": 47.22881076,
+       "gates_evaluated": 386064,
+       "evaluating_seconds": 1.439760592,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 171816,
+       "clauses": 646103,
+       "seconds": 50.056072034,
+       "loading_seconds": 0.000631946,
+       "decoding_seconds": 0.000178704,
+       "encoding_seconds": 0.814651909,
+       "witness_seconds": 0.004563421
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 50.056,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 2.007,
+         "encoding": 0.815,
+         "solving": 47.229,
+         "trace": 0.005,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 171816,
+         "clauses": 646103
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 50.136,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 50.056,
+       "replay": 0.013,
+       "jvm": 0.0,
+       "other": 0.067
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "mutant": {
+     "fetchedFrom": "local-mirror:guava.git",
+     "mirror": {
+      "name": "guava.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
+      "origin": "https://github.com/google/guava.git",
+      "of": "https://github.com/google/guava"
+     }
+    }
+   }
+  },
+  "first-64-release": {
+   "before": {
+    "claimKey": "9fd66f937ad92c51",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T222019Z-b19fbec3",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "9fd66f937ad92c51",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T061710Z-69cc619c",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.6
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over array: long[] of length \u2264 64, not null \u00d7 target: long in 0.1 s; loops unwound 66 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.142463818,
+      "properties": 1,
+      "unwind": 66,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 129,
+       "merges": 0,
+       "solver_calls": 192,
+       "conflicts": 25733,
+       "calls_drawn": 1,
+       "solving_seconds": 0.051454144,
+       "gates_evaluated": 14210,
+       "evaluating_seconds": 0.007779767,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 14247,
+       "clauses": 34259,
+       "seconds": 0.139023772,
+       "loading_seconds": 0.000174406,
+       "decoding_seconds": 0.000169127,
+       "encoding_seconds": 0.042182158,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.139,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.045,
+         "encoding": 0.042,
+         "solving": 0.051,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 14247,
+         "clauses": 34259
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 119.858,
+        "seconds": 0.01,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.006,
+         "encoding": 0.003,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 8645,
+         "clauses": 13357
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.172,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.149,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.023
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ]
+  },
+  "first-8-last": {
+   "before": {
+    "claimKey": "bd424e7093149d5d",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T222021Z-03db1baa",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "bd424e7093149d5d",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T061714Z-b70d057d",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.6
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.2 s searching inputs in [0:20] as indexOf(array=[20, 20, 15, 4, 4, 4, 4, 4], target=20), shrunk to the input above in 29 interpreter runs, replayed in the interpreter; domain array: long[] of length \u2264 8, not null \u00d7 target: long",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.203680512,
+      "properties": 1,
+      "unwind": 10,
+      "max_array_length": 8,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 13,
+       "merges": 0,
+       "solver_calls": 152,
+       "conflicts": 19434,
+       "calls_drawn": 1,
+       "solving_seconds": 0.155479743,
+       "gates_evaluated": 14102,
+       "evaluating_seconds": 0.017366185,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 7520,
+       "clauses": 24303,
+       "seconds": 0.201227316,
+       "loading_seconds": 0.000387407,
+       "decoding_seconds": 0.000185957,
+       "encoding_seconds": 0.01179365,
+       "witness_seconds": 0.000239436
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.201,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.033,
+         "encoding": 0.012,
+         "solving": 0.155,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 7520,
+         "clauses": 24303
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.245,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.201,
+       "replay": 0.022,
+       "jvm": 0.0,
+       "other": 0.022
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "mutant": {
+     "fetchedFrom": "local-mirror:guava.git",
+     "mirror": {
+      "name": "guava.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
+      "origin": "https://github.com/google/guava.git",
+      "of": "https://github.com/google/guava"
+     }
+    }
+   }
+  },
+  "first-8-release": {
+   "before": {
+    "claimKey": "bd424e7093149d5d",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T222019Z-05de849c",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "bd424e7093149d5d",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(result == -1 && (\\forall int i; 0 <= i && i < array.length; array[i] != target)) || (result >= 0 && result < array.length && array[result] == target && (\\forall int i; 0 <= i && i < result; array[i] != target))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T061718Z-328edb01",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over array: long[] of length \u2264 8, not null \u00d7 target: long in 0.0 s; loops unwound 10 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.013924391,
+      "properties": 1,
+      "unwind": 10,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 17,
+       "merges": 0,
+       "solver_calls": 24,
+       "conflicts": 458,
+       "calls_drawn": 1,
+       "solving_seconds": 0.00097425,
+       "gates_evaluated": 1870,
+       "evaluating_seconds": 0.000577271,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1907,
+       "clauses": 4407,
+       "seconds": 0.01191165,
+       "loading_seconds": 0.000151304,
+       "decoding_seconds": 0.000131858,
+       "encoding_seconds": 0.001703752,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 119.999,
+        "seconds": 0.012,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.009,
+         "encoding": 0.002,
+         "solving": 0.001,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1907,
+         "clauses": 4407
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 119.986,
+        "seconds": 0.007,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.006,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1253,
+         "clauses": 1933
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.043,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.019,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.023
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ]
+  },
+  "frame-64-last": {
+   "before": {
+    "claimKey": "b098b9cca2481db0",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T222239Z-af91ad3f",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "b098b9cca2481db0",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T061719Z-01040ed6",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 98.7
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over array: long[] of length \u2264 64, not null \u00d7 target: long in 98.2 s; loops unwound 66 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 98.237383904,
+      "properties": 1,
+      "unwind": 66,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 690,
+       "merges": 177,
+       "solver_calls": 1908,
+       "conflicts": 1456558,
+       "solving_seconds": 95.478990475,
+       "gates_evaluated": 684324,
+       "evaluating_seconds": 0.107676667,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 591000,
+       "clauses": 2237129,
+       "seconds": 98.154017846,
+       "loading_seconds": 0.000209061,
+       "decoding_seconds": 0.000116609,
+       "encoding_seconds": 1.849979,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 98.154,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.825,
+         "encoding": 1.85,
+         "solving": 95.479,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 591000,
+         "clauses": 2237129
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 21.763,
+        "seconds": 0.012,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.004,
+         "solving": 0.001,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 10538,
+         "clauses": 19036
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 98.273,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 98.166,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.106
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "mutant": {
+     "fetchedFrom": "local-mirror:guava.git",
+     "mirror": {
+      "name": "guava.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
+      "origin": "https://github.com/google/guava.git",
+      "of": "https://github.com/google/guava"
+     }
+    }
+   }
+  },
+  "frame-64-release": {
+   "before": {
+    "claimKey": "b098b9cca2481db0",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T222022Z-258fcdb1",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "b098b9cca2481db0",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T061858Z-1dacfaf3",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 25.2
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over array: long[] of length \u2264 64, not null \u00d7 target: long in 24.9 s; loops unwound 66 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 24.895257906,
+      "properties": 1,
+      "unwind": 66,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 690,
+       "merges": 177,
+       "solver_calls": 819,
+       "conflicts": 515581,
+       "solving_seconds": 23.95510895,
+       "gates_evaluated": 269355,
+       "evaluating_seconds": 0.022409649,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 247080,
+       "clauses": 939572,
+       "seconds": 24.839146089,
+       "loading_seconds": 0.000150563,
+       "decoding_seconds": 0.000103714,
+       "encoding_seconds": 0.497713967,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 24.839,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.386,
+         "encoding": 0.498,
+         "solving": 23.955,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 247080,
+         "clauses": 939572
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 95.105,
+        "seconds": 0.015,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.006,
+         "solving": 0.001,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 10538,
+         "clauses": 19036
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 24.935,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 24.854,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.08
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ]
+  },
+  "frame-8-last": {
+   "before": {
+    "claimKey": "8fcfe5ccaf7cfdef",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T222026Z-af75f5a7",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "8fcfe5ccaf7cfdef",
+    "revisions": {
+     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T061923Z-cc6f7bc6",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over array: long[] of length \u2264 8, not null \u00d7 target: long in 0.0 s; loops unwound 10 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.049933209,
+      "properties": 1,
+      "unwind": 10,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 45,
+       "merges": 0,
+       "solver_calls": 133,
+       "conflicts": 2336,
+       "solving_seconds": 0.014343004,
+       "gates_evaluated": 24540,
+       "evaluating_seconds": 0.012912294,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 5732,
+       "clauses": 18427,
+       "seconds": 0.048236088,
+       "loading_seconds": 0.000141996,
+       "decoding_seconds": 0.000121578,
+       "encoding_seconds": 0.008852635,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.048,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.025,
+         "encoding": 0.009,
+         "solving": 0.014,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 5732,
+         "clauses": 18427
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 119.95,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1502,
+         "clauses": 2680
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.083,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.056,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.027
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "mutant": {
+     "fetchedFrom": "local-mirror:guava.git",
+     "mirror": {
+      "name": "guava.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
+      "origin": "https://github.com/google/guava.git",
+      "of": "https://github.com/google/guava"
+     }
+    }
+   }
+  },
+  "frame-8-release": {
+   "before": {
+    "claimKey": "8fcfe5ccaf7cfdef",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T222020Z-75829702",
+    "checker": "5e56d4e1b9b01d3cb310817866b3ed717f03b9a8971851bdc957356578483c18"
+   },
+   "after": {
+    "claimKey": "8fcfe5ccaf7cfdef",
+    "revisions": {
+     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < array.length; array[i] == \\old(array[i]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T061924Z-95c5c54b",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "com.google.common.primitives.Longs#indexOf(long[], long)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over array: long[] of length \u2264 8, not null \u00d7 target: long in 0.0 s; loops unwound 10 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.018981353,
+      "properties": 1,
+      "unwind": 10,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 45,
+       "merges": 0,
+       "solver_calls": 52,
+       "conflicts": 1291,
+       "solving_seconds": 0.003083511,
+       "gates_evaluated": 5578,
+       "evaluating_seconds": 0.002280084,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1907,
+       "clauses": 4407,
+       "seconds": 0.017783618,
+       "loading_seconds": 0.00015475,
+       "decoding_seconds": 0.000126166,
+       "encoding_seconds": 0.002473831,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.018,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.012,
+         "encoding": 0.002,
+         "solving": 0.003,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1907,
+         "clauses": 4407
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 119.981,
+        "seconds": 0.009,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.001,
+         "solving": 0.001,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1502,
+         "clauses": 2680
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.047,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.027,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.02
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}
