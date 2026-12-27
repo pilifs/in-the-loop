@@ -3,6 +3,7 @@
 mod advice;
 pub(crate) mod display;
 mod source;
+pub(super) mod since;
 mod timeline;
 
 use super::{actor, conflicts, index, Kind, Receipt, Record, Report};

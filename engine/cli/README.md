@@ -466,6 +466,31 @@ Use `itl why REV --json=v2` to save the same evidence with the rest of the priva
 To read the earlier answer after work continues, run `itl why FULL_ID --collaboration --as-of REPORT`.
 Snapshots from before collaboration was recorded still replay as JSON.
 
+To resume a review, save the first handoff privately. Name the current commit explicitly,
+even if you are checking for later reports about the same commit.
+
+```sh
+itl why "$first" --json=v2 > "$report"
+itl why "$current" --review-since "$report"
+itl why "$current" --review-since "$report" --pin "$digest" --json
+```
+
+The optional pin is the original report's `digest`, kept separately. Both forms apply
+the [replay checks](#pin-and-replay-a-commit-report) before comparing with a fresh read.
+The short answer shows up to four IDs per category. In `itl-review-since/v1`, follow a
+commit's `scope[].events` to the corresponding `reviews` in `before` or `current`.
+The journal and event identify each report. Each side keeps its own assignments, ranges,
+activity, advice decisions and gaps. The new event lists mean newly visible in the
+selected reading. A different target may surface an older event.
+
+`added` follows the saved commit to the current one. `joined` lists commits brought in
+through other parents. Check each merge and resolution separately. `newly_covered`
+and `newly_uncovered` compare the two selected scopes. Inspect all of `uncovered`
+and check `unverified` where evidence is missing. A scope stops at its named commit,
+even when a report covers later work. For a rewrite, sibling or unverified path
+(`relation: reopen`), reopen the whole current change. Both coverage differences
+are null. Review activity and advice alone establish neither approval nor inclusion.
+
 Read **Contribution links** separately from **Maker**. Each link names a whole session
 or one command (an invocation) in it. If someone withdraws the command link, the whole
 session can still explain why the command appears in history. The session link alone
