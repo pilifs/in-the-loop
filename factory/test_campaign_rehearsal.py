@@ -549,6 +549,10 @@ class Words(unittest.TestCase):
     """What needs no repository."""
 
     def test_a_fact_that_a_reader_got_wrong_is_refused(self):
+        pending = dict(kind="submit", owner="harbour", id="attempt", candidate="first",
+                       base="base", contains=[], result="unknown")
+        self.assertTrue(facts.Seen([pending, dict(pending, result="never-sent")]).broken)
+        self.assertFalse(facts.Seen([pending, dict(pending, result="refused", why="moved")]).broken)
         for fact, why in ((dict(kind="hold", state="on"), "without revision"), (dict(kind="hold", revision="a", state="maybe"), "no word"),
                           (dict(kind="hold", revision="a", state="on", owner="b"), "unknown owner"),
                           (dict(kind="review", owner="a", revision="b", base="c", verdict="reviewed"), "no word"),

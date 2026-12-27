@@ -185,7 +185,7 @@ class Workshop(unittest.TestCase):
         self.assertRaises(Problem, self.i.advance, M, trial)
         self.assertEqual(self.b.head("atlas"), good)
         self.assertIn(key({k: v for k, v in failure.items() if k not in ("action", "campaign", "document", "actor",
-                      "membership", "branch", "id")}), self.q.inspect("atlas")["tasks"][B]["held"]["corrections"])
+                      "membership", "branch", "control", "id")}), self.q.inspect("atlas")["tasks"][B]["held"]["corrections"])
         self.i.advance(M, self.trial(self.review(birch, rate=2)))
         self.assertEqual(self.q.inspect("atlas")["summary"]["onBranch"], 2)
         self.assertEqual(pair_moves.line(self.j.root), self.j.base)

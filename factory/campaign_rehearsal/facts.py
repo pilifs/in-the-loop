@@ -110,6 +110,7 @@ class Seen:
         submission = self.submitted.get(fact.get("submission"), {})
         task, trial = fact.get("repair"), fact.get("trial")
         if (fact.get("by") != "dispatcher" or head != self.heads[owner] or self.tip == base
+                or self.grants.get(EVERYTHING) == "stopped" or self.grants.get(owner) == "revoked"
                 or self.tasks.get((owner, task), {}).get("state") != "on branch"
                 or self.held.intersection(self.on[owner] | {head, self.tip, trial})
                 or submission.get("owner") != owner or submission["candidate"] != head or submission["base"] != base
@@ -417,6 +418,10 @@ class Seen:
 
     def _submit(self, fact):
         was = self.submitted.get(fact["id"], {})
+        if was and was["result"] != fact["result"] and (was["result"] != "unknown"
+                                                       or fact["result"] not in ("accepted", "refused")):
+            self.wrong(f"{fact['id']} changes a settled outcome or claims an uncertain attempt was never sent")
+            return
         if was and any(was[name] != fact[name] for name in ("owner", "candidate", "base")):
             self.wrong(f"{fact['id']} stands for two submissions")
         self.submitted[fact["id"]] = {**was, **fact}

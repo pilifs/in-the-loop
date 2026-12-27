@@ -58,6 +58,7 @@ class Integration:
         return view, history
 
     def _record(self, view, history, actor, action, doc, *, changes=(), accept=None):
+        doc = dict(doc, control=view["control"])
         data = dict(campaign=self.name, membership=view["head"], branch=view["branch"]["decision"],
                     action=action, document=self.vault.save(encoded(doc).encode()))
         inputs = sorted([data["membership"], data["branch"]] + ([history[-1]["id"]] if history else []))
@@ -124,7 +125,7 @@ class Integration:
 
     def _review(self, view, history, ref):
         review = _last(history, "review", id=ref)
-        require(review and review == _last(history, "review", item=review["item"])
+        require(review and review["control"] == view["control"] and review == _last(history, "review", item=review["item"])
                 and review["positive"] is True, "need the current positive verdict")
         task, current = self._task(view, review["item"])
         require(all(review[k] == v for k, v in current.items()), "reviewed inputs changed")
@@ -157,7 +158,8 @@ class Integration:
 
     def _freeze(self, view, history):
         frozen = _last(history, "freeze")
-        require(frozen and frozen["membership"] == view["head"] and frozen["branch"] == view["branch"]["decision"],
+        require(frozen and frozen["control"] == view["control"] and frozen["membership"] == view["head"]
+                and frozen["branch"] == view["branch"]["decision"],
                 "need a current freeze")
         return frozen
 
@@ -227,6 +229,7 @@ class Integration:
         rules.reviewer(view, history[0]["reviewer"], actor)
         entry = next((e for e in history if e["id"] == subject), None)
         require(type(positive) is bool and entry and entry["membership"] == view["head"]
+                and entry["control"] == view["control"] and entry.get("operation") != "child"
                 and entry["branch"] == view["branch"]["decision"] and entry["action"] in ("trial", "freeze")
                 and entry.get("checks", {}).get("result") == "passed", "need exact tested inputs")
         require(self._line() == entry.get("base", entry.get("line")), "line changed")
@@ -250,6 +253,8 @@ class Integration:
         b = view["branch"]
         t = _last(history, "trial", id=trial)
         require(t and t["result"] == "passed" and t["membership"] == view["head"] and t["branch"] == b["decision"]
+                and t["control"] == view["control"]
+                and t == _last(history, "trial", review=t["review"], branch=t["branch"])
                 and t["before"] == b["head"] and t["line"] == self._line(), "stale or unsuccessful trial")
         with trials.lock(self.branch, view):
             changes, local, entries = [], None, []
@@ -299,7 +304,8 @@ class Integration:
                 and not q["summary"]["decisions"], "missing work at consolidation")
         prior = _last(history, "freeze")
         if prior:
-            if prior["membership"] == view["head"] and prior["branch"] == b["decision"]:
+            if (prior["membership"] == view["head"] and prior["branch"] == b["decision"]
+                    and prior["control"] == view["control"]):
                 return prior["id"]
             self._settled(history, prior["id"])
         members, criteria = self._members(history, q)
@@ -325,9 +331,11 @@ class Integration:
         """A synthetic canonical disposition only. This records no landing."""
         require(actor == WRITER, "need an independent writer observation")
         view, history = self._read()
-        require(_last(history, "freeze", id=frozen) == _last(history, "freeze") and
-                _last(history, "freeze") and view["state"] == "consolidating", "different return")
+        latest = _last(history, "freeze")
+        require(latest and latest["id"] == frozen and view["state"] == "consolidating", "different return")
         old = _last(history, "writer", subject=frozen)
+        if old and old["result"] == result and old["evidence"] == evidence:
+            return old["id"]
         rules.answer(old and old["result"], result)
         return self._record(view, history, actor, "writer", dict(subject=frozen, result=result, evidence=digest(evidence)))
 
@@ -346,7 +354,8 @@ class Integration:
         view, history = self._read()
         f = self._freeze(view, history)
         t = _last(history, "trial", id=trial)
-        require(t and t["membership"] == view["head"] and t["branch"] == view["branch"]["decision"]
+        require(t and t["control"] == view["control"] and t["membership"] == view["head"]
+                and t["branch"] == view["branch"]["decision"]
                 and t == _last(history, "trial", freeze=f["id"]), "stale trial")
         reply = self._settled(history, f["id"])
         fields = rules.ticket(actor, view, f, reply["result"], t, self._line())

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T11:44:28.453Z",
-  "duration_seconds": 312812,
+  "ended": "2026-12-27T11:46:27.838Z",
+  "duration_seconds": 312931,
   "stats": {
     "turns": 62,
-    "api_calls": 4393,
-    "tool_calls": 7744,
+    "api_calls": 4406,
+    "tool_calls": 7772,
     "tool_errors": 99,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6655314,
-      "output_tokens": 1407385,
-      "cache_read_input_tokens": 1190357266,
+      "input_tokens": 6666357,
+      "output_tokens": 1410735,
+      "cache_read_input_tokens": 1193623428,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3828,
-    "Bash": 3376,
-    "apply_patch": 270,
+    "exec": 3841,
+    "Bash": 3390,
+    "apply_patch": 271,
     "followup_task": 112,
     "send_message": 86,
     "spawn_agent": 41,
@@ -53,6 +53,7 @@
     "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
     "~/code/in-the-loop-factory-views/factory/calls.py",
     "~/code/in-the-loop-factory-views/factory/campaign-queue.md",
+    "~/code/in-the-loop-factory-views/factory/campaign_rehearsal/facts.py",
     "~/code/in-the-loop-factory-views/factory/campaigns.md",
     "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
@@ -141,6 +142,7 @@
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_queue.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_rehearsal.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
@@ -390,24 +392,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T11:44:28.453Z",
+      "ended": "2026-12-27T11:46:27.838Z",
       "turns": 3,
-      "api_calls": 202,
+      "api_calls": 215,
       "usage": {
-        "input_tokens": 249975,
-        "output_tokens": 59016,
-        "cache_read_input_tokens": 28469806,
+        "input_tokens": 261018,
+        "output_tokens": 62366,
+        "cache_read_input_tokens": 31735968,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 245467
+      "peak_context_tokens": 256365
     }
   ],
   "log": {
-    "sha256": "a1017a761747c1a291fdb3db450aa4c475627d5cf5e6fc2fc41bf97eb7d59ddd",
-    "bytes": 42834248,
-    "lines": 34984,
+    "sha256": "347de36a3894a21f9cbaccd9af97c6c146e09f4a1e9cc53bb922f266279ee1cb",
+    "bytes": 42940726,
+    "lines": 35091,
     "gzip_bytes": null,
-    "cutId": "fb959448256b494cd00f41ffdb13095665013473cbf82638e89300d4eaa16abc",
+    "cutId": "8a54a4f4cbad735b4a9901e94dade0e368fe8be198736807839f46d81edb4f26",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1364,6 +1366,14 @@
       "summary": "Document private acceptance and the dispatcher correction boundary",
       "body": "Give the rehearsal operators a tested receipt and recovery sequence, the exact conditions for a fresh correction and the checks still needed from dispatch and canonical admission. A separate decision is required before real use. The quick series passed 21 targets and 227 saved cases, with 112 time-filtered cases omitted.",
       "log_sha256": "a1017a761747c1a291fdb3db450aa4c475627d5cf5e6fc2fc41bf97eb7d59ddd"
+    },
+    {
+      "change_id": "wrxptplvqmnvyvnvplnktyzvokskmmtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Invalidate private trials when campaign controls change",
+      "body": "Tie reviews, trials and the frozen submission to the observed controls. Require the most recent trial. Preserve a repeated writer observation and reject an uncertain submission presented as never sent in the rehearsal. The quick selector passed 285 tests in 21 targets including all 13 integration checks. All 227 saved cases matched. The disposable exercise recovered three advances and one dispatcher correction.",
+      "log_sha256": "347de36a3894a21f9cbaccd9af97c6c146e09f4a1e9cc53bb922f266279ee1cb"
     }
   ],
   "logs": {
@@ -2309,6 +2319,15 @@
       "lines": 34984,
       "gzip_bytes": null,
       "cutId": "fb959448256b494cd00f41ffdb13095665013473cbf82638e89300d4eaa16abc",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "347de36a3894a21f9cbaccd9af97c6c146e09f4a1e9cc53bb922f266279ee1cb": {
+      "url": null,
+      "bytes": 42940726,
+      "lines": 35091,
+      "gzip_bytes": null,
+      "cutId": "8a54a4f4cbad735b4a9901e94dade0e368fe8be198736807839f46d81edb4f26",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
