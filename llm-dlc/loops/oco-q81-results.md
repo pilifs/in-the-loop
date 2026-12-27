@@ -18,6 +18,7 @@ inputs. Each later review repeats the earlier claim ID on different revisions.
 | matched, matched | null, null | matched, matched |
 | matched, open | null, null | matched, open |
 | matched, fix absent | null, fix absent | matched, fix absent |
+| matched, withheld at routing | null, null | matched, null |
 
 A present `conclusion` wins, even when it is null or disagrees with
 `outcome`. The reader preserves that conflict's canonical value without
@@ -27,15 +28,31 @@ Unknown values, withheld evidence, enclosing verdicts and a status alone
 cannot supply an answer. The canonical sibling, sides, revision pair and
 paths are checked in place. Run-local copies and unreported reviews stay
 out. A simulated withdrawal of the selected tree during a read stops it.
+The [missing answer](../regressions/esc-285cfe8e936846ffb09d7052e969d74d.json) has its own record.
+Its two guards fail on `b179311b833a` and pass on `5d21d30a7f24`.
 
 ## Refresh needed later
 
-An edit to the reader alone selects no affected change ID. An incremental
-cycle with no other trigger leaves the stored nulls in place. With the
-corrected reader, a later authorized **full records reconciliation**
-(`--full-scan`) or a fresh snapshot from approved inputs rereads those
-reviews. The tests used the [incremental reader's](../tools/viewer_export/records_engine.py)
-path selection and stored dates in memory. No edition was rebuilt or published.
+An edit to the reader alone selects no affected change ID. We tried this in
+the real [records engine](../tools/viewer_export/records_engine.py) with a
+throwaway store. The first cut was made with the old reader and an invented
+review that has only `outcome`.
+
+| Next step with the corrected reader | Stored answers |
+|---|---|
+| A cycle with nothing new | null, unchanged |
+| A checkpoint that changes another review | null, unchanged |
+| A full scan (`--full-scan`) | corrected |
+| Protected publication, nothing new | null, unchanged |
+| Protected publication of an unrelated page | corrected |
+
+**The corrected answers can go out without a separate step.** Once an exporter
+runs this reader, `serve` makes a full scan by itself after each
+`--full-scan-interval`, one hour by default. On the protected path, the next
+publication of any file rereads every change. To hold these rows back, keep the
+exporter on the earlier code. We did not check whether one is running.
+Otherwise the refresh is one authorized full scan or a fresh snapshot.
+No edition was rebuilt or published here.
 
 ## Review order
 
@@ -53,3 +70,23 @@ The [ordering difference](../regressions/esc-32b96e4b6b3d4820b95ed5f0f2d0555f.js
 predates the answer repair. When all requested change IDs already have
 dates, the reader skips the lookup that supplies the review sort keys too.
 The repair leaves that behavior alone.
+
+The order matters for the answer. The Viewer lets the last review of a claim ID
+win, so the earlier answer can stand in for a later one, for example a match in
+front of a later difference. In the throwaway store, a full scan put both
+reviews back in date order.
+
+## Another reader of the same field
+
+[`findings`](../tools/review_findings.py) accepts either name in most places.
+For a claim that has only a fix side it looks at `conclusion` alone. We gave it
+the same invented `Remaining defect` claim twice, with `matched` on the fix.
+
+| Name of the field | Findings |
+|---|---|
+| `conclusion` | one, `one-side` |
+| `outcome` | none |
+
+A reassessment could drop such a finding from the list of candidates. This is
+[recorded](../regressions/esc-c312d03379804646bddfa577ac13abc8.json) and not repaired. We did not search the real
+reviews for a case.

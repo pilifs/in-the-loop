@@ -50,6 +50,7 @@ def review(**fields):
 
 
 class Evidence(unittest.TestCase):
+    # guards: esc-285cfe8e936846ffb09d7052e969d74d
     def test_reassessment_answers_stay_with_their_own_review_and_side(self):
         first, later = PR + "first", PR + "again"
         date = "2026-12-01T01:02:03.000Z"
@@ -65,6 +66,9 @@ class Evidence(unittest.TestCase):
             (dict(parent=dict(outcome="matched"), fix=dict(outcome="open")),
              dict(parent=matched, fix=dict(kind=None, conclusion="open"))),
             (dict(parent=dict(outcome="matched")), dict(parent=matched)),
+            # Neither the earlier match nor the parent may fill a fix that was withheld later.
+            (dict(parent=dict(outcome="matched"), fix=dict(outcome="withheld at routing")),
+             dict(parent=matched, fix=dict(kind=None, conclusion=None))),
         ]:
             claim = dict(id="q1", role="Intent", statement="Later", sides=recorded, verdict="established")
             docs = {
@@ -97,6 +101,7 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(row["reviews"], [after, before])
                 wire.validator().validate_element("change", row, forbid_dev_only=True)
 
+    # guards: esc-285cfe8e936846ffb09d7052e969d74d
     def test_only_recognized_side_outcomes_can_supply_an_absent_conclusion(self):
         cases = [
             (dict(conclusion=None, outcome="matched"), None),
@@ -116,7 +121,9 @@ class Evidence(unittest.TestCase):
         claims = [dict(id=str(i), sides=dict(fix=dict(side, receipt="private.json", observed="detail")),
                        outcome="matched", verdict="established") for i, (side, _) in enumerate(cases)]
         pin = Pin({PR + "review.json": review(primaryOutcome="matched", claims=claims)})
-        rows, _, _ = readers.read_changes(pin)
+        rows, coverage, notes = readers.read_changes(pin)
+        # A note about an odd answer would mark the whole snapshot of changes as partial.
+        self.assertEqual((coverage, notes), ("complete", []))
         projected = dict(rows)[KEY]["reviews"][0]
         self.assertNotIn("primaryOutcome", projected)
         self.assertEqual([claim["sides"] for claim in projected["claims"]],

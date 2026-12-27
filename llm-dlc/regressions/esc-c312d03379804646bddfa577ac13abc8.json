@@ -1,0 +1,21 @@
+{
+  "id": "esc-c312d03379804646bddfa577ac13abc8",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "head": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "firstFailure": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "originalRun": "unknown",
+  "detectingRun": "Q81 review, the same invented claim read under both field names",
+  "paths": [
+    "llm-dlc/tools/review_findings.py"
+  ],
+  "component": "Findings of a review",
+  "symptom": "A Remaining defect claim with a matching fix side and no parent side gives a finding under conclusion and none under outcome.",
+  "cause": "The test for a one-sided claim in findings reads conclusion alone, although standing and the listed conclusions accept either name.",
+  "evidence": "llm-dlc/loops/oco-q81-results.md#another-reader-of-the-same-field",
+  "owner": "Factory",
+  "gap": "Shown on invented claims only. Whether a real reassessment has such a claim is unknown.",
+  "next": "Read either name in the one-sided test and compare the candidate list before and after.",
+  "settledBy": "The same one-sided claim gives the same finding under both names, and an open or withheld fix gives none."
+}

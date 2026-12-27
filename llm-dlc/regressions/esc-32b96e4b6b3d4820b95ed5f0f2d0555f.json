@@ -12,11 +12,11 @@
     "llm-dlc/tools/viewer_export/records_engine.py"
   ],
   "component": "Review order on an existing change",
-  "symptom": "An affected change can reverse two assessments and use the earlier summary for its title when path order differs from introduction order.",
+  "symptom": "An affected change can reverse two assessments and use the earlier summary for its title when path order differs from introduction order. A consumer that lets the last review win then shows the earlier answer for a repeated claim ID.",
   "cause": "When every requested change has a stored verification date, read_changes skips the lookup that also supplies each review's sort date.",
   "evidence": "llm-dlc/loops/oco-q81-results.md#review-order",
   "owner": "Factory",
-  "gap": "The answer repair preserves both existing orderings. The effect on any published edition is unknown.",
+  "gap": "The answer repair preserves both existing orderings. A full scan restores the date order until the next update of that change. The effect on any published edition is unknown.",
   "next": "Decide how to preserve review introduction dates when refreshing an existing change.",
   "settledBy": "A snapshot and an update of the same existing change agree on review order and title when filenames sort opposite to dates, with verifiedAt preserved."
 }
