@@ -13,7 +13,7 @@
   "component": "Pairs finish",
   "symptom": "Finish said ready with zero pending when the writer had accepted the merge but the follow-up ledger had yet to index it.",
   "evidence": "llm-dlc/loops/pair-finish-results.md#before-the-ledger-catches-up",
-  "next": "Verify the ledger cursor before interpreting any delivery result.",
+  "next": "Retain the empty and lagging cursor controls alongside the merge delivery check.",
   "strategy": "pair-finish",
   "originalRun": "set-q245",
   "detectingRun": "set-q245 review of the merge correction",
@@ -41,5 +41,6 @@
     "evidence": "llm-dlc/loops/pair-finish-results.md#before-the-ledger-catches-up",
     "failure": "An empty ledger returned ready.",
     "fixed": "No pending count is given until the index catches up."
-  }
+  },
+  "fix": "fcc3f792600db9f13ec5ed921bb2b6e6af7d7035"
 }
