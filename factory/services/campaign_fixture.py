@@ -218,6 +218,35 @@ def workshop(teams=TEAMS[:2], *, checks=None):
         journal._temp.cleanup()
 
 
+def canonical(journal):
+    """A writer for the disposable repository, with the real admission checks and an empty redaction policy. Its line replaces
+    the parent of the default workspace. Returns the authority and what its checks need."""
+    from types import SimpleNamespace
+    from factory.landing.commit_writer import Authority
+    from factory.older import sync
+    from redactor import Redactor
+
+    if not journal.real:
+        raise Problem("this rehearsal has no workspaces")
+    top, root = journal.root.parent, journal.root
+
+    def jj(*args):
+        return subprocess.run(["jj", *args], cwd=root, env=journal.env, capture_output=True, text=True, timeout=5)
+
+    def redactor(at=None):
+        return Redactor(((), ""), {}, ("00", frozenset(), frozenset()))
+
+    authority = Authority(root)
+    authority.initialize(journal.base, "campaign-fixture")
+    with authority.ledger() as ledger:
+        authority.reconcile(ledger)
+    state = SimpleNamespace(STATE=top / "sync-state", REDACTION_POLICY=sync.REDACTION_POLICY, full_audit=sync.full_audit,
+                            finding_id=lambda kind, value: key(["finding", kind, value]), Redactor=redactor)
+    repo = SimpleNamespace(REPO=root, jj=jj, trace_owned=sync.trace_owned, session_trailers=sync.session_trailers)
+    return authority, SimpleNamespace(repo=repo, state=state, traces=SimpleNamespace(seal_run_records=lambda *a, **k: None),
+                                      decisions=SimpleNamespace(decision_problems=lambda revision: []))
+
+
 @contextmanager
 def rehearsal(teams=TEAMS[:3]):
     journal = Journal()

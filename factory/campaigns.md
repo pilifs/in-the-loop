@@ -182,6 +182,7 @@ dispatch, workspace movement, integration or canonical admission.
   candidate, expected canonical base, current included receipt digests, review and
   submission. The canonical writer still checks those facts and records its own
   admission. No example or membership decision establishes ancestry or admission.
+  See [how a finished campaign lands once](campaign-admission.md).
 - **CAM-05.** Use [the tested private head](campaign-integration.md). The underlying CAM-03 fixture checks
   the merge commit and the `local-acceptance`. It checks the receipt's scope, manager
   generation and membership, that the base is a head which the worker's round really had,

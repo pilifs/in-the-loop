@@ -20,6 +20,7 @@ import uuid
 
 import git_objects
 from factory.base.decided import actor
+from factory.base.problem import Problem
 from factory.base.refs import BASE, CONTROL, JOURNAL, LINE, OID, PREFIX, WriterError, encoded, full_sha, identifier, key, path_scope  # noqa: F401
 from factory.landing import landing_relay
 from factory.landing.writer_ledger import Ledger
@@ -142,6 +143,14 @@ def review_aliases(submission, evidence):
                    for name, digest in reviews.items())):
         raise WriterError("a review batch requires its exact per-case attestations")
     return reviews
+
+
+def receipt_aliases(submission, evidence):
+    """The other names of a receipt. Git creates them in the step that moves the line, so a second one can't land."""
+    names = review_aliases(submission, evidence)
+    if returned := evidence.get("campaignReturn"):
+        names = {**names, "campaign-return/" + identifier(returned["parent"]): None}
+    return names
 
 
 class Authority:
@@ -505,6 +514,11 @@ class Authority:
         these have happened. Hold the effects lock alone, so that nobody is in the middle of such work."""
         return self._control(itl=sorted(works))
 
+    def enroll(self, campaigns):
+        """From now on keep the private work of exactly these campaigns off the line (campaign_line.py). Only the disposable
+        campaign workshop does this. A real campaign needs a person's decision first."""
+        return self._control(campaigns=sorted(campaigns))
+
     def _control(self, **change):
         """A new generation of what holds for everybody who works for this writer. Code from before 24 December 2026 drops `itl` when it
         changes the mode. Then the older side does all of the work again, which is always safe."""
@@ -527,7 +541,7 @@ class Authority:
                 "journal": self.ref(JOURNAL),
                 "actor": actor(),
                 "occurred": landing_record.now(),
-                **({"itl": prior["itl"]} if prior.get("itl") else {}),
+                **{name: prior[name] for name in ("itl", "campaigns") if prior.get(name)},
                 **change,
             }
             descriptor = self.descriptor(doc, [prior["ref"]] if prior["ref"] else [])
@@ -745,11 +759,12 @@ class Authority:
         if oid:
             doc = self.read(oid)[0]
             if doc["submission"] != submission:
-                identity = review_aliases(doc["submission"], doc["evidence"]).get(submission)
-                if not identity:
+                names = receipt_aliases(doc["submission"], doc["evidence"])
+                if submission not in names:
                     raise WriterError("receipt does not include this submission")
-                # Expose only this member's manifest to existing single-case readers.
-                doc["evidence"]["preparedManifest"] = identity
+                if identity := names[submission]:
+                    # Expose only this member's manifest to existing single-case readers.
+                    doc["evidence"]["preparedManifest"] = identity
             return {**doc, "descriptor": oid}
         return None
 
@@ -759,12 +774,13 @@ class Authority:
             raise WriterError("could not determine the ancestry of the pinned commits")
         return r.returncode == 0
 
-    def admit(self, attempt, evaluate, *, fence=None):
-        """The evaluator reads immutable objects and acquires custody outside the authority lock."""
+    def admit(self, attempt, evaluate, *, fence=None, returning=None):
+        """The evaluator reads immutable objects and acquires custody outside the authority lock.
+        RETURNING is a campaign's own say about its combined return. Without it nothing private can land."""
         self.settle_before_retry()
         request, retired = self.attempt_data(attempt)
         try:
-            result = self._admit(request, retired, evaluate, fence)
+            result = self._admit(request, retired, evaluate, fence, returning)
         except (Exception, KeyboardInterrupt, SystemExit) as exc:
             self.unanswered(request, exc)
             raise
@@ -778,7 +794,8 @@ class Authority:
             reason, said = (exc.reason, str(exc)) if isinstance(exc, WriterError) else (None, f"{type(exc).__name__}: {exc}")
             self.record.refuse(request, reason or ("trouble" if isinstance(exc, Exception) else "interrupted"), said)
 
-    def _admit(self, request, retired, evaluate, fence):
+    def _admit(self, request, retired, evaluate, fence, returning):
+        from factory.landing.campaign_line import check
         submission, attempt = request["submission"], request["attempt"]
         if accepted := self.accepted(request):
             return accepted
@@ -796,16 +813,22 @@ class Authority:
         if not satisfied and not self.ancestor(old, new):
             return self.pending(request, "blocked", why="parent", reason="candidate lacks the expected parent")
         try:
+            check(self, authorization, old, new, returning and returning.campaign)
+        except WriterError as exc:
+            return self.pending(request, "blocked", why=exc.reason or "trouble", reason=str(exc))
+        try:
             if authorization.get("excluded"):
                 from factory.landing.held_line import refuse
                 refuse(self, authorization, new, old)
             evidence = evaluate(request, satisfied)
-            aliases = review_aliases(submission, evidence)
+            if returning:
+                evidence = {**evidence, "campaignReturn": returning.document}
+            aliases = receipt_aliases(submission, evidence)
         except (OSError, ValueError, RuntimeError) as exc:
             return self.pending(request, "blocked", why="trouble" if isinstance(exc, OSError) else "checks", reason=str(exc))
         accepted_ref, checked = PREFIX + "accepted/" + key(submission), PREFIX + "checked/" + new
         ended = PREFIX + "ended/" + key(attempt)
-        with self.admission_lock():
+        with self.admission_lock(), contextlib.ExitStack() as deciding:
             if accepted := self.accepted(request):
                 return accepted
             records = self.record.step(attempt, also=(LINE, CONTROL, checked))
@@ -826,6 +849,12 @@ class Authority:
             if already := [name for name in sorted(aliases) if self.ref(PREFIX + "accepted/" + key(name))]:
                 return self.pending(request, "blocked", why="published",
                                     reason="stale review batch member already published: " + ", ".join(already))
+            try:  # The last look, with everything held that could still change the answer until the line has moved.
+                check(self, authorization, old, new, returning and returning.campaign)
+                if returning:
+                    deciding.enter_context(returning(request))
+            except Problem as exc:
+                return self.pending(request, "blocked", why=isinstance(exc, WriterError) and exc.reason or "fence", reason=str(exc))
             previous = records.journal
             if records.line != old:
                 raise WriterError("canonical ref and journal disagree; reconcile the authority before admitting work")

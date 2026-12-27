@@ -13,7 +13,7 @@ import time
 import uuid
 
 import artifacts
-from factory.landing.commit_writer import BASE, CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key, review_aliases
+from factory.landing.commit_writer import BASE, CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key, receipt_aliases
 import git_objects
 from factory.landing import landing_record
 from factory.landing.landing_record import CHAIN, ENDED
@@ -53,7 +53,7 @@ def descriptors(authority, refs):
             requests[attempt] = (doc, oid, aliases)
         elif doc.get("kind") in ("CommitLanded", "SubmissionSatisfied"):
             aliases = [ACCEPTED + key(doc["submission"])]
-            aliases.extend(ACCEPTED + key(name) for name in review_aliases(doc["submission"], doc["evidence"]))
+            aliases.extend(ACCEPTED + key(name) for name in receipt_aliases(doc["submission"], doc["evidence"]))
             if not isinstance(doc.get("after"), str) or not isinstance(doc.get("previous"), str):
                 raise WriterError("invalid writer receipt")
             if doc["kind"] == "CommitLanded":

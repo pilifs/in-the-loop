@@ -198,6 +198,9 @@ class Pairs:
                 raise Problem(f"{state} needs the {expected}, exact --base and --rev and a --report")
             from .pair_moves import verify_scope
             verify_scope(self.root, full_sha(base), full_sha(revision))
+        if revision and isinstance(self.work, seats.ReservationJournal):
+            from .pair_moves import home
+            home(self, me.name, me.id).report(full_sha(revision))
         data = dict(member=me.id, state=state, phase=seats.word(phase))
         if revision:
             data["revision"] = full_sha(revision)

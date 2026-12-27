@@ -220,6 +220,10 @@ class Campaigns:
                     if data["action"] == "open":
                         gate.campaign_open(campaign)
                 require(self._ready(after, control), "dispatch, workspace and writer protections required")
+            if data["action"] == "close" and self.work.value(PREFIX + state["campaign"] + "/integration")[0]:
+                from .campaign_integration import Integration, _last
+                reply = _last(Integration(self.work, state["campaign"]).history(), "writer")
+                require(reply and reply["result"] == "accepted", "close follows the accepted combined return")
             if data["action"] == "release":
                 require(not any(m["seat"] in open_ for m in state["members"] if m["team"] == data["team"]),
                         "both partners close their campaign round first")
