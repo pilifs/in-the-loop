@@ -211,28 +211,93 @@ def shown(recorded: list[dict] | None, now: str | None = None) -> dict | None:
     return out
 
 
-def clock(seconds) -> str:
+def _display_seconds(seconds):
+    """The clock rounds to seconds and leaves the seconds off when it shows hours."""
     seconds = int(round(seconds))
+    return seconds - seconds % 60 if seconds >= 3600 else seconds
+
+
+def clock(seconds) -> str:
+    seconds = _display_seconds(seconds)
     hours, rest = divmod(seconds, 3600)
     minutes, secs = divmod(rest, 60)
     return f"{hours}h{minutes:02d}m" if hours else f"{minutes}m{secs:02d}s" if minutes else f"{secs}s"
 
 
+def legacy_pending(times: dict) -> str:
+    """Preserve the strings embedded in the original unscoped status --json format."""
+    announcement = ("" if "announcedAt" not in times else
+                    ", announced to a runner at work" if times.get("runnerAtWorkWhenAnnounced") else ", announced with no runner at work")
+    return f"written {clock(times['waitingSeconds'])} ago{announcement}" + ("" if "seenAt" in times else ", not seen by a runner yet")
+
+
+def _parts(times, whole, written, nudge, seen, admitted, started):
+    """A nudge can follow polling. Keep only ordered, disjoint intervals within the recorded total."""
+    parts = []
+    used = displayed = 0
+    for name, begin, end, later, words in (
+        ("writtenToAnnounced", written, nudge, (seen, admitted), "to the first nudge for this job"),
+        ("announcedToSeen", nudge, seen, (admitted,), "from nudge to first sighting"),
+        ("seenToAdmitted", seen, admitted, (), "from first sighting to admission"),
+    ):
+        part = times.get(name) or {}
+        if begin is None or end is None or not written <= begin <= end <= started:
+            continue
+        if any(at is not None and at < end for at in later):
+            continue
+        seconds = part.get("seconds")
+        if part.get("state") != "measured" or seconds != round((end - begin).total_seconds(), 1) or seconds < 1:
+            continue
+        # Even independent roundings must not show more time than the whole wait.
+        if round(used + seconds, 1) > whole or displayed + _display_seconds(seconds) > _display_seconds(whole):
+            continue
+        used += seconds
+        displayed += _display_seconds(seconds)
+        parts.append(f"{clock(seconds)} {words}")
+    return parts
+
+
 def said(times: dict | None) -> str:
-    """One clause for a job's line in `status` and `report`: from its writing to its start, and where that went."""
+    """Explain the observed wait without inferring that a nudge reached a runner or caused a start."""
     if not times:
         return ""
-    if times.get("startedAt") is None and "waitingSeconds" in times:
-        # Not started: since when it waits, and whether a runner heard of it.
-        heard = ("" if "announcedAt" not in times else
-                 ", announced to a runner at work" if times.get("runnerAtWorkWhenAnnounced") else ", announced with no runner at work")
-        return f"written {clock(times['waitingSeconds'])} ago{heard}" + ("" if "seenAt" in times else ", not seen by a runner yet")
-    whole = times.get("writtenToStart") or {}
-    if whole.get("state") != "measured":
-        return ""
-    parts = [f"{clock(times[name]['seconds'])} {words}" for name, words in
-             (("writtenToAnnounced", "until its commit was announced"), ("announcedToSeen", "until a runner saw it"),
-              ("seenToAdmitted", "until it was admitted"))
-             if (times.get(name) or {}).get("state") == "measured" and times[name]["seconds"] >= 1]
-    alone = "" if times.get("runnerAtWorkWhenAnnounced") is not False else ", announced with no runner at work"
-    return f"started {clock(whole['seconds'])} after it was written" + (f" ({'; '.join(parts)}{alone})" if parts else alone)
+    written, nudge, seen, admitted, started = (when(times.get(name + "At")) for name in (*ONCE, "admitted", "started"))
+    notes = []
+    pending = started is None and times.get("waitingSeconds") is not None
+    if pending:
+        age = clock(times["waitingSeconds"])
+        if written is not None:
+            text = f"written {age} ago"
+        elif nudge is not None:
+            text = f"first nudge for this job {age} ago"
+        else:
+            return ""
+    else:
+        whole = times.get("writtenToStart") or {}
+        seconds = whole.get("seconds")
+        if whole.get("state") != "measured" or seconds is None:
+            return ""
+        if written is None or started is None:
+            return f"recorded wait {clock(seconds)}, {'start' if started is None else 'write'} time unknown"
+        if started < written:
+            return f"recorded wait {clock(seconds)}, start recorded before write"
+        text = f"started {clock(seconds)} after it was written"
+        parts = _parts(times, seconds, written, nudge, seen, admitted, started)
+        if parts:
+            text += " (" + ", ".join(parts) + ")"
+    if nudge is not None:
+        for moment, event in ((started, "start"), (admitted, "admission"), (seen, "first sighting")):
+            if moment is not None and nudge > moment:
+                notes.append(("recorded after " if written is None else "first nudge recorded after ") + event)
+                break
+        active = times.get("runnerAtWorkWhenAnnounced")
+        at_nudge = " then" if notes or written is None else " at the first nudge"
+        if active is True:
+            notes.append("a runner was active" + at_nudge)
+        elif active is False:
+            notes.append("no runner was active" + at_nudge)
+    if pending and written is None:
+        notes.append("write time unknown")
+    if pending and seen is None:
+        notes.append("no runner sighting recorded")
+    return ", ".join([text, *notes])

@@ -5135,7 +5135,7 @@ def unsaid_reason(row: dict) -> str | None:
     return None
 
 
-def legacy_rows(view):
+def legacy_rows(view, *, as_json=False):
     """`status --json` as it was before the view: lines of text by heading. Kept for whoever still reads it; a row
     of a job that will not start as things are carries "; cannot run here:", as an unrunnable one always did."""
     rows = {"pending": [], "running": [], "finished, not collected": [], "recorded on another head": [], "collected": [], "superseded": []}
@@ -5170,10 +5170,10 @@ def legacy_rows(view):
             mark = f"[priority {level}{': ' + why if why else ''}]  " if level else ""
             asked = (f"  ({p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, ~{fmt_seconds(p['durationEstimate'])}"
                      f" at {(job.get('source') or '?')[:12]})") if p else ""
-            # Since when it waits, once that is a minute or more: from the moment it was written, and whether a
-            # runner was at work when its commit was announced (jobs/job_times.py).
+            # The original JSON response embeds these lines as strings. Only human output changes wording.
             times = job.get("times") or {}
-            waited = f"; {job_times.said(times)}" if times.get("waitingSeconds", 0) >= 60 else ""
+            describe = job_times.legacy_pending if as_json else job_times.said
+            waited = f"; {describe(times)}" if times.get("waitingSeconds", 0) >= 60 else ""
             rows["pending"].append(f"{mark}{line}{asked}{fit + job['why'] if fit else ''}{waited}")
     return {**rows, "not committed": [job["id"] for job in view["jobs"] if job["state"] == "uncommitted"]}
 
@@ -5349,7 +5349,7 @@ def cmd_status(args):
                 elif failure := latest.get("pipelineError"):
                     print(f"  {failure['stage']}: {failure['exception']} in attempt {latest['id']} (status --json includes its traceback)")
         return int(any(r["state"] == "unknown" for r in selected))
-    rows = legacy_rows(view)
+    rows = legacy_rows(view, as_json=args.json)
     not_committed = rows.pop("not committed")
     unknown = [f"{name}: {said}" for name, said in view["snapshot"]["views"].items() if said.startswith("unavailable")]
     transfers = transfer_cases()

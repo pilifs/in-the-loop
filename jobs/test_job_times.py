@@ -8,6 +8,9 @@ The first classes give the record its times by hand (a stand-in clock); the last
 repository, from its submission to its collected result.
 """
 
+import contextlib
+import datetime as dt
+import io
 import json
 import os
 import sys
@@ -15,6 +18,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
@@ -91,8 +95,9 @@ class TheRecord(unittest.TestCase):
         self.assertEqual(sum(block[k]["seconds"] for k in ("writtenToAnnounced", "announcedToSeen", "seenToAdmitted", "admittedToStart")),
                          block["writtenToStart"]["seconds"])
         self.assertIs(block["runnerAtWorkWhenAnnounced"], False)
-        self.assertEqual(job_times.said(block), "started 39m54s after it was written (14m45s until its commit was announced; "
-                                                "25m05s until a runner saw it; 4s until it was admitted, announced with no runner at work)")
+        self.assertEqual(job_times.said(block), "started 39m54s after it was written (14m45s to the first nudge for this job, "
+                                                "25m05s from nudge to first sighting, 4s from first sighting to admission), "
+                                                "no runner was active at the first nudge")
 
     def test_what_nobody_recorded_is_unknown_and_never_zero(self):
         self.record("old", "admitted", "10:55:24")                       # a job written by a line that records nothing
@@ -115,22 +120,118 @@ class TheRecord(unittest.TestCase):
         self.assertNotIn("queue", lifecycle.facets(job, result)["timing"])
         self.assertNotIn("queue", lifecycle.facets(job, result, derived=True)["timing"])
 
-    def test_a_job_that_waits_says_since_when_and_whether_a_runner_heard_of_it(self):
+    def test_a_job_that_waits_says_since_when_and_whether_a_runner_was_active(self):
         self.record("w", "written", "10:15:30")
         shown = job_times.shown(job_times.by_job(self.path)["w"], at("10:16:30"))
-        self.assertEqual((shown["waitingSeconds"], job_times.said(shown)), (60.0, "written 1m00s ago, not seen by a runner yet"))
+        self.assertEqual((shown["waitingSeconds"], job_times.said(shown)), (60.0, "written 1m00s ago, no runner sighting recorded"))
         self.record("w", "announced", "10:30:15", root="/somewhere")
         shown = job_times.shown(job_times.by_job(self.path)["w"], at("10:54:30"))
-        self.assertEqual(job_times.said(shown), "written 39m00s ago, announced with no runner at work, not seen by a runner yet")
+        self.assertEqual(job_times.said(shown), "written 39m00s ago, no runner was active at the first nudge, no runner sighting recorded")
         self.record("h", "written", "10:15:30")
         self.record("h", "announced", "10:15:40", runner=4242)
         self.record("h", "seen", "10:15:41")
         self.record("h", "decided", "10:15:41", state="deferred", why="all workers busy")
         shown = job_times.shown(job_times.by_job(self.path)["h"], at("10:20:30"))
-        self.assertEqual(job_times.said(shown), "written 5m00s ago, announced to a runner at work")
+        self.assertEqual(job_times.said(shown), "written 5m00s ago, a runner was active at the first nudge")
         self.assertEqual(shown["decisions"], [{"state": "deferred", "why": "all workers busy", "at": at("10:15:41")}])
         self.record("h", "admitted", "10:21:00")
         self.assertNotIn("waitingSeconds", job_times.shown(job_times.by_job(self.path)["h"], at("10:22:00")))
+
+
+class WaitExplanation(unittest.TestCase):
+    def stamp(self, seconds):
+        return (dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(seconds=seconds)).isoformat()
+
+    def events(self, written, nudge, sight, admission=None):
+        return [dict(event=event, at=self.stamp(seconds), runner=7) for event, seconds in
+                zip(("written", "announced", "seen", "admitted"), (written, nudge, sight, admission)) if seconds is not None]
+
+    def block(self, written, nudge, sight, admission, start):
+        return job_times.block(self.events(written, nudge, sight, admission), self.stamp(start) if start is not None else None)
+
+    def output(self, fn, **kwargs):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(fn(SimpleNamespace(**kwargs)), 0)
+        return out.getvalue()
+
+    def report(self, queue, *, attention=False):
+        import pipeline
+        result = dict(id="example", summary="finished", job=dict(spec={}), sourceCommit="a" * 40, outputs=[],
+                      status="failed" if attention else "passed", timing={"queue": queue}, steps=[], attention=[],
+                      operationalReasons=[{"level": "action", "reason": "job-failed"}] if attention else [],
+                      startedAt=queue["startedAt"], finishedAt=self.stamp(200))
+        original = json.dumps(queue)
+        with mock.patch.object(pipeline, "load_results", return_value=[result]), mock.patch.object(pipeline, "result_rel", return_value="fixture"):
+            human = self.output(pipeline.cmd_report, ids=[], format="md", tail=2)
+            data = json.loads(self.output(pipeline.cmd_report, ids=[], format="json", tail=2))
+        self.assertEqual(json.dumps(data["results"][0]["queue"]), original)
+        return human
+
+    def test_a_late_nudge_is_no_part_of_the_clean_reports_wait(self):
+        queue = self.block(0, 79, 75, 75, 75)
+        self.assertEqual(queue["writtenToAnnounced"]["seconds"], 79)
+        self.assertEqual(queue["announcedToSeen"], {"state": "measured", "seconds": 0})
+        report = self.report(queue)
+        self.assertIn("started 1m15s after it was written, first nudge recorded after start", report)
+        self.assertNotIn("1m19s", report)
+        self.assertNotIn("announced to a runner", report)
+
+    def test_polling_before_a_nudge_leaves_only_the_disjoint_measured_part(self):
+        queue = self.block(0, 20, 10, 30, 30)
+        self.assertEqual([queue[field]["seconds"] for field in ("writtenToAnnounced", "seenToAdmitted")], [20, 20])
+        report = self.report(queue, attention=True)
+        self.assertEqual(report.count("20s"), 1)
+        self.assertIn("started 30s after it was written (20s from first sighting to admission)", report)
+        self.assertIn("first nudge recorded after first sighting", report)
+        self.assertNotIn("after it was written", self.report(queue))
+        self.assertNotIn("after it was written", self.report(self.block(0, 10, 20, 40, 59)))
+        self.assertIn("started 1m00s", self.report(self.block(0, 10, 20, 40, 60)))
+
+    def test_pending_status_names_the_clock_and_keeps_both_json_forms(self):
+        import pipeline
+        pending = job_times.shown(self.events(None, 10, None), self.stamp(85))
+        job = dict(id="example", title="pending job", state="queued", times=pending)
+        view = dict(snapshot=dict(revision="a" * 40, views={}), jobs=[job], priorities=dict(uncommittedChanges=False))
+        with (mock.patch.multiple(pipeline, view_of=lambda *_: view, collection_states=lambda *_: [{}],
+                                  transfer_cases=lambda: [], proposed_sources=lambda: []),
+              mock.patch.object(pipeline.readiness, "oversized", return_value=[])):
+            def status(structured=False, ids=()):
+                return self.output(pipeline.cmd_status, ids=ids, json=structured, all=False)
+
+            row = status()
+            self.assertIn("first nudge for this job 1m15s ago, a runner was active then, write time unknown", row)
+            self.assertIn("no runner sighting recorded", row)
+            self.assertNotIn("written", row)
+            self.assertEqual(json.loads(status(True, ["example"])), {"jobs": [job]})
+            self.assertEqual(json.loads(status(True))["pending"], [
+                "example  pending job; written 1m15s ago, announced to a runner at work, not seen by a runner yet"])
+            for age, expected in ((59, False), (60, True)):
+                job["times"] = job_times.shown(self.events(None, 10, None), self.stamp(10 + age))
+                self.assertEqual("first nudge" in status(), expected)
+            job["times"] = job_times.shown(self.events(0, 20, 10), self.stamp(90))
+            self.assertIn("written 1m30s ago, first nudge recorded after first sighting", status())
+
+    def test_unknown_times_and_runner_presence_are_distinct_from_zero_and_absence(self):
+        self.assertEqual(job_times.said(self.block(0, None, None, None, 0)), "started 0s after it was written")
+        self.assertEqual(job_times.said(self.block(0, 10, 20, 25, None)), "")
+        self.assertEqual(job_times.said(self.block(None, 10, 20, 25, 75)), "")
+        self.assertEqual(job_times.said(self.block(0, None, 10, 70, 75)),
+                         "started 1m15s after it was written (1m00s from first sighting to admission)")
+        self.assertNotIn("1m19s", job_times.said(self.block(0, 79, None, 70, 90)))
+        self.assertIn("start recorded before write", job_times.said(self.block(10, 25, 30, 40, 5)))
+        times = self.block(0, 0, 0, 0, 0)
+        self.assertIn("started 0s", job_times.said(times))
+        times.pop("runnerAtWorkWhenAnnounced")
+        self.assertNotIn("runner", job_times.said(times))
+        times["runnerAtWorkWhenAnnounced"] = False
+        self.assertIn("no runner was active", job_times.said(times))
+
+    def test_the_displayed_parts_fit_even_when_the_clocks_round_independently(self):
+        self.assertEqual(job_times.clock(3601), "1h00m")
+        for times, excess in ((self.block(0, 1.6, 3.2, 3.2, 3.2), "2s from nudge"),
+                              (self.block(0, 3599, 3601, 3601, 3601), "2s from nudge")):
+            self.assertNotIn(excess, job_times.said(times))
+            self.assertIn("to the first nudge", job_times.said(times))
 
 
 class TheQueueOfManyWorkspaces(unittest.TestCase):
