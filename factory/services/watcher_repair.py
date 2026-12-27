@@ -43,8 +43,11 @@ def _unanswered(authority, revision):
     name = "land-candidate/" + revision
     # The best-effort all_unanswered() can forget unreadable history. Require a complete read.
     head = authority.ref(landing_record.CHAIN)
+    if not head:
+        return True
     view = authority.record.read(after=head)
-    return view["head"] != head or any(r["data"]["submission"] == name for r in view["open"])
+    return view["head"] != head or any(r["data"]["submission"] == name or r["data"].get("candidate") == revision
+                                      for r in view["open"])
 
 
 def _location(authority, incoming):
@@ -85,6 +88,9 @@ def _summary(result, previous):
         if name in result:
             details[name] = _paths(result[name])
             details[name + "Count"] = len(result[name])
+        elif name == "pendingGenerated" and "candidate" in result:
+            # The previous working copy is history. A committed conflict is checked separately.
+            details[name], details[name + "Count"] = [], 0
         else:
             details[name] = previous.get(name, [])
             details[name + "Count"] = previous.get(name + "Count", 0)
@@ -118,7 +124,7 @@ def _prior(book, row, authority, folder, candidate):
             return _save(book, row, state, repair=details, proof=key(receipt))
         if _unanswered(authority, revision):
             return _save(book, row, "reconcile")
-    if row["kind"] == "unknown-effect" or row["disposition"] == "reconcile":
+    if row["kind"] == "unknown-effect" or row["disposition"] in ("reconcile", "retained"):
         return _save(book, row, "reconcile")
     return None
 
@@ -186,20 +192,25 @@ def prepare(book, issue, token, authority, refresh):
     if not line:
         return _save(book, row, "blocked")
     try:
+        movement = workspace._movement(authority, line, incoming)
+        if movement == "already":
+            return _save(book, row, "reconcile", line=line)
         reason = _fence(book, row, authority, refresh, line, mode)
         updates = None
         if not folder:
             if row.get("repair"):
                 return _save(book, row, "blocked", line=line)
-            movement = workspace._movement(authority, line, incoming)
-            if movement == "already":
-                return _save(book, row, "reconcile", line=line)
-            if movement == "merge":
-                try:
-                    workspace.merge_candidate(authority.root, line, incoming, ["Check pinned watcher inputs"])
-                except workspace.SourceConflict as conflict:
-                    updates = conflict.updates
-            checked = _fence(book, row, authority, refresh, line, mode)
+            probe = None
+            try:
+                if movement == "merge":
+                    try:
+                        probe = workspace.merge_candidate(authority.root, line, incoming, ["Check pinned watcher inputs"])
+                    except workspace.SourceConflict as conflict:
+                        updates = conflict.updates
+                checked = _fence(book, row, authority, refresh, line, mode)
+            finally:
+                if probe and probe not in (incoming, line):
+                    workspace.abandon_candidate(authority.root, probe)
             if updates is None:
                 return _save(book, row, "recheck", line=line, proof=key([line, incoming, "clean"]))
             if reason != "authored" or checked != reason:
@@ -209,6 +220,8 @@ def prepare(book, issue, token, authority, refresh):
         current = authority.ref(LINE)
         if not current or authority.mode() != mode:
             return _save(book, row, "blocked", line=line, repair=details)
+        if authority.ancestor(incoming, current):
+            return _save(book, row, "reconcile", line=current, repair=details)
         if "candidate" in result:
             folder = _location(authority, incoming)
             candidate = _committed(authority, folder, incoming)
@@ -245,7 +258,8 @@ def for_runner(book, issue, token, authority):
     for revision in (incoming, candidate):
         require(not _receipt(authority, pin, revision) and not _unanswered(authority, revision),
                 "reconciliation required")
-    require(authority.ref(LINE) == pin["expectedLine"], "line moved")
+    require(authority.ref(LINE) == pin["expectedLine"] and not authority.ancestor(incoming, pin["expectedLine"]),
+            "line moved or already includes this revision")
     _selected(book, issue, token)
     return dict(issue=issue, previous=row["member"], parents=detail["parents"], revision=detail["candidate"],
                 expectedLine=row["member"]["expectedLine"], required=["delta", "review", "fresh-gates"],

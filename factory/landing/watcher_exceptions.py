@@ -97,7 +97,8 @@ def deferred(records, repository, parents):
     """Return only exclusions, never a list cleared to land. PARENTS is the runner's verified DAG."""
     blocked = {}
     for row in records:
-        if row["member"]["repository"] == repository and row["disposition"] not in FINAL:
+        # A retained, dirty checkout needs attention even though its receipt is proven.
+        if row["member"]["repository"] == repository and row["disposition"] not in FINAL | {"retained"}:
             for revision in (row["member"]["revision"], row.get("repair", {}).get("candidate")):
                 if revision:
                     blocked.setdefault(revision, set()).add(row["id"])
@@ -120,29 +121,40 @@ def _notice(row):
 class Book:
     """One private directory, one append-only history. Readers must already have watcher access."""
 
-    def __init__(self, directory):
+    def __init__(self, directory, *, create=False):
         home = Path(directory)
         require(home.is_absolute() and home.resolve() == home, "private absolute folder required")
-        home.mkdir(mode=0o700, exist_ok=True)
+        if create:
+            home.mkdir(mode=0o700, exist_ok=True)
         info = home.stat()
         require(info.st_uid == os.getuid() and not info.st_mode & 0o077, "private folder required")
         self.path = home / "exceptions.sqlite"
-        fd = os.open(self.path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        flags = os.O_RDWR | os.O_NOFOLLOW | (os.O_CREAT | os.O_EXCL if create else 0)
+        fd = os.open(self.path, flags, 0o600)
         try:
             info = os.fstat(fd)
             require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_nlink == 1
                     and not info.st_mode & 0o077, "private history required")
+            self._file = info.st_dev, info.st_ino
         finally:
             os.close(fd)
         with closing(self._db()) as db:
-            db.executescript("""
-                CREATE TABLE IF NOT EXISTS history (
-                    seq INTEGER PRIMARY KEY, issue TEXT NOT NULL, body TEXT NOT NULL);
-                CREATE INDEX IF NOT EXISTS latest ON history(issue, seq);
-                CREATE TABLE IF NOT EXISTS seen (notice TEXT PRIMARY KEY);
-            """)
+            if create:
+                db.executescript("""
+                    BEGIN IMMEDIATE;
+                    CREATE TABLE history (seq INTEGER PRIMARY KEY, issue TEXT NOT NULL, body TEXT NOT NULL);
+                    CREATE INDEX latest ON history(issue, seq);
+                    CREATE TABLE seen (notice TEXT PRIMARY KEY);
+                    PRAGMA user_version=1;
+                    COMMIT;
+                """)
+            require(db.execute("PRAGMA user_version").fetchone() == (1,), "unknown history format")
+            db.execute("SELECT seq, issue, body, notice FROM history, seen LIMIT 0")
 
     def _db(self):
+        info = self.path.lstat()
+        require((info.st_dev, info.st_ino) == self._file and info.st_nlink == 1 and not info.st_mode & 0o077,
+                "history changed")
         return sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, isolation_level=None)
 
     def history(self, issue):

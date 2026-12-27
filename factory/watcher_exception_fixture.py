@@ -54,8 +54,12 @@ def run(root):
     later = commit("More independent work", {"other": "later"}, advanced)
     authority = commit_writer.Authority(root)
     authority.initialize(line, "1"*32)
+    with authority.lock():
+        header = authority.record.step()
+        header._begin()
+        authority.transaction(header.lines())
     folder = root.parent / "exceptions"
-    book = cases.Book(folder)
+    book = cases.Book(folder, create=True)
     first = book.report(pin(incoming), "authored", key("source"))
     second = book.report(pin(gone), "authored", key("source"))
     third = book.report(pin(mixed), "authored", key("source"))
@@ -95,7 +99,11 @@ def run(root):
 
         first = repair.prepare(book, first["id"], first["token"], authority, moving)
         assert first["disposition"] == "moved" and untouched()
+        visible = lambda: set(ws.jj(root, "log", "--no-graph", "-r", "visible_heads()",
+                                     "-T", 'commit_id ++ "\n"').split())
+        heads = visible()
         assert prepare(second)["disposition"] == "recheck" and untouched()
+        assert visible() == heads, "the clean preview left a scratch head"
         opened = prepare(first)
         assert opened["disposition"] == "prepared", opened["disposition"]
         detail = opened["repair"]
@@ -132,6 +140,8 @@ def run(root):
         assert (work / page).read_text() == "new edit" and (work / "ignored").read_text() == "keep"
 
         tip = commit("Observed merge", {}, later, candidate)
+        indirect = prepare(dirty)
+        assert indirect["disposition"] == "reconcile" and (work / page).read_text() == "new edit"
         lost = book.report(pin(candidate), "unknown-effect", key("land-candidate/" + candidate))
         book = cases.Book(folder)
         unknown = prepare(lost)
@@ -151,7 +161,7 @@ def run(root):
             pass
         else:
             raise AssertionError("terminal receipt reopened")
-        assert prepare(dirty)["disposition"] == "retained"
+        assert prepare(indirect)["disposition"] == "retained"
         assert (work / page).read_text() == "new edit" and (work / "ignored").read_text() == "keep"
         assert real_ref(LINE) == line
     print("Passed. Two pinned workspaces retained, both edits preserved, prior receipt recognized. Zero admissions.")

@@ -19,7 +19,7 @@ def member(**extra):
 class Exceptions(unittest.TestCase):
     def setUp(self):
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve() / "private"
-        self.book = cases.Book(self.path)
+        self.book = cases.Book(self.path, create=True)
 
     def test_seen_notices_do_not_clear_questions_or_repeat_after_restart(self):
         pin = member()
@@ -149,8 +149,11 @@ class Exceptions(unittest.TestCase):
         authority.receipt.return_value = None
         authority.ref.return_value = "e"*40
         requested = dict(head="e"*40, open=[dict(data=dict(submission="land-candidate/" + pin["revision"]))])
-        authority.record.read.side_effect = [requested, WriterError("private error text")]
-        for n in (1, 2):
+        other = dict(head="e"*40, open=[dict(data=dict(submission="other", candidate=pin["revision"]))])
+        authority.record.read.side_effect = [requested, WriterError("private error text"), other]
+        for n in (1, 2, 3, 4):
+            if n == 4:
+                authority.ref.return_value = None
             first = self.book.report(pin, "authored", key(n))
             with patch.object(watcher_repair.run_common, "workspaces", return_value={}):
                 resumed = watcher_repair.prepare(self.book, first["id"], first["token"], authority,
@@ -180,3 +183,23 @@ class Exceptions(unittest.TestCase):
         self.assertEqual((info["pendingGenerated"], info["pendingGeneratedCount"]), ([], 1))
         self.assertNotIn(private, encoded(info))
         self.assertNotIn("made-up/input", encoded(info))
+        after = watcher_repair._summary(dict(before="a"*40, incoming="b"*40, candidate="c"*40), info)
+        self.assertEqual(after["settledByRule"], ["lib/tests/costs.json"])
+        self.assertEqual((after["pendingGenerated"], after["pendingGeneratedCount"]), ([], 0))
+
+    def test_missing_or_replaced_history_does_not_mean_an_empty_queue(self):
+        item = self.book.report(member(), "hold", key("stop"))
+        with self.assertRaises(FileExistsError):
+            cases.Book(self.path, create=True)
+        held = self.book.path.with_name("kept.sqlite")
+        self.book.path.rename(held)
+        with self.assertRaises(FileNotFoundError):
+            cases.Book(self.path)
+        self.book.path.touch(mode=0o600)
+        with self.assertRaises(ValueError):
+            cases.Book(self.path)
+        with self.assertRaises(ValueError):
+            self.book.outstanding()
+        self.assertTrue(held.exists())
+        held.replace(self.book.path)
+        self.assertEqual(cases.Book(self.path).outstanding(), [item])
