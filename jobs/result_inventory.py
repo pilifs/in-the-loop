@@ -1,11 +1,14 @@
 """Private, offline result indexes for a frozen landing-relay prefix. Never open a live journal."""
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import dataclass
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 from factory.base.refs import BASE, CONTROL, JOURNAL, LINE, PREFIX, encoded, full_sha, key
 from factory.landing import commit_writer, landing_record, landing_relay
@@ -16,7 +19,11 @@ layout = records.layout
 MIB = 1 << 20
 MAX_JOBS = 6000
 MAX_RECEIPT = 4 * MIB
-MAX_INPUT = 64 * MIB
+MAX_INPUT = 128 * MIB
+MAX_RETAINED = 32 * MIB
+PAGE = 512
+MAX_ENTRY = 64 << 10
+MAX_NAMES = 32768
 MAX_OUTPUT = 16 * MIB
 MAX_LIST = 32 * MIB
 MAX_PREFIX = 4 * MIB
@@ -184,22 +191,34 @@ def _select(writer, raw, pin):
                 landing=prior, commit=line, tree=tree, renderer=RENDERER)
 
 
+def _entries(stream):
+    """Cap the whole scan and each unfinished path without holding a copy of the listing."""
+    total, tail = 0, b""
+    while block := stream.read(min(64 << 10, MAX_LIST - total + 1)):
+        total += len(block)
+        require(total <= MAX_LIST, "tree listing exceeds limit")
+        rows = (tail + block).split(b"\0")
+        tail = rows.pop()
+        require(len(tail) <= MAX_ENTRY, "oversized tree entry")
+        for row in rows:
+            require(len(row) <= MAX_ENTRY, "oversized tree entry")
+            meta, path = row.split(b"\t", 1)
+            mode, kind, oid = meta.decode().split()
+            yield path.decode(), mode, kind, full_sha(oid)
+    require(not tail, "incomplete tree listing")
+
+
 def _listing(root, tree):
     """Read only directory metadata. No size or content lookups for kept outputs."""
     args = [*git_objects.git_command(root), "ls-tree", "-r", "-t", "-z", "--full-tree", tree, "--",
             layout.RESULTS, layout.JOBS]
     with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
         try:
-            raw = process.stdout.read(MAX_LIST + 1)
-            require(len(raw) <= MAX_LIST, "tree listing exceeds limit")
-            require(process.wait(timeout=10) == 0 and (not raw or raw.endswith(b"\0")), "incomplete tree listing")
+            yield from _entries(process.stdout)
+            require(process.wait(timeout=10) == 0, "incomplete tree listing")
         finally:
             if process.poll() is None:
                 process.kill()
-    for row in raw.split(b"\0")[:-1]:
-        meta, path = row.split(b"\t", 1)
-        mode, kind, oid = meta.decode().split()
-        yield path.decode(), mode, kind, oid
 
 
 def _paths(root, tree):
@@ -221,6 +240,7 @@ def _paths(root, tree):
         inside = layout.result_id_of(path)
         if inside and path.endswith("/index.json"):
             nested.append(path)
+        require(len(jobs) + len(nested) <= MAX_NAMES, "too many specification or nested index names")
         if not inside or inside[1] != "result.json":
             continue
         require(mode in ("100644", "100755") and kind == "blob", "non-regular receipt")
@@ -275,38 +295,96 @@ def _receipt(raw, job):
         raise Discrepancy("malformed-receipt") from None
 
 
-def _build(writer, scope):
-    folder, jobs, found, nested, notes = _paths(writer.root, scope["tree"])
-    names = "".join(oid + "\n" for _, oid in found.values()).encode()
-    sizes = writer.call("cat-file", "--batch-check", data=names).splitlines() if names else []
-    require(len(sizes) == len(found), "incomplete receipt census")
-    todo, total = [], 0
-    for (_, oid), row in zip(found.values(), sizes, strict=True):
-        fields = row.decode().split()
-        require(len(fields) == 3 and fields[:2] == [oid, "blob"], "missing receipt blob")
-        size = int(fields[2])
-        total += size
-        require(0 < size <= MAX_RECEIPT and total <= MAX_INPUT, "receipt budget exceeded")
-        todo.append((oid, size))
-    receipts = {}
-    if todo:
-        blobs = git_objects.blobs(writer.root, todo)
-        try:
-            for (job, (path, expected)), (oid, size, raw) in zip(found.items(), blobs, strict=True):
+def _census(writer, found):
+    """Check size and total work before reading any receipt bodies."""
+    order = sorted(found)
+    pages, total = [], 0
+    for start in range(0, len(order), PAGE):
+        jobs = order[start:start + PAGE]
+        names = "".join(found[j][1] + "\n" for j in jobs).encode()
+        sizes = writer.call("cat-file", "--batch-check", data=names).splitlines()
+        require(len(sizes) == len(jobs), "incomplete receipt census")
+        todo = []
+        for job, row in zip(jobs, sizes, strict=True):
+            fields = row.decode().split()
+            oid = found[job][1]
+            require(len(fields) == 3 and fields[:2] == [oid, "blob"], "missing receipt blob")
+            size = int(fields[2])
+            total += size
+            require(0 < size <= MAX_RECEIPT and total <= MAX_INPUT, "receipt budget exceeded")
+            todo.append((oid, size))
+        pages.append((jobs, todo))
+    return pages, total
+
+
+def _weight(value):
+    """Charge repeated references too. Only acyclic JSON values enter the row builder."""
+    size = sys.getsizeof(value)
+    if isinstance(value, dict):
+        size += sum(sys.getsizeof(k) + _weight(v) for k, v in value.items())
+    elif isinstance(value, list):
+        size += sum(map(_weight, value))
+    return size
+
+
+def _verified(root, found, pages):
+    for jobs, todo in pages:
+        with closing(git_objects.blobs(root, todo)) as blobs:
+            for job, (_, size), (oid, _, raw) in zip(jobs, todo, blobs, strict=True):
+                path, expected = found[job]
                 require(oid == expected and len(raw) == size and git_objects.git_blob_id(raw, len(oid)) == oid,
                         "receipt differs from its tree")
-                receipts[job] = path, _receipt(raw, job)
-        finally:
-            blobs.close()
-    documents = records.index_documents(receipts) if folder else {}
-    files = {p: (json.dumps(d, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode()
-             for p, d in documents.items()}
-    size = sum(map(len, files.values()))
-    require(size <= MAX_OUTPUT, "index budget exceeded")
+                yield job, path, _receipt(raw, job)
+
+
+class _Receipts:
+    """The canonical builder visits each ID once in sorted order. Decode just that receipt."""
+    def __init__(self, found, rows):
+        self.found, self.rows = found, rows
+        self.retained = 0
+
+    def __iter__(self):
+        return iter(self.found)
+
+    def __getitem__(self, job):
+        identity, path, doc = next(self.rows, (None, None, None))
+        require(identity == job, "incomplete or out-of-order receipt stream")
+        entry = records.index_entry(doc, path[len(layout.RESULTS) + 1:])
+        self.retained += _weight(entry)
+        require(self.retained <= MAX_RETAINED, "retained row budget exceeded")
+        return path, doc
+
+
+def _render(documents):
+    encoder = json.JSONEncoder(indent=2, ensure_ascii=False, allow_nan=False)
+    files, total = {}, 0
+    for path, document in documents.items():
+        out = io.BytesIO()
+        total += 1  # final newline
+        require(total <= MAX_OUTPUT, "index budget exceeded")
+        for part in encoder.iterencode(document):
+            chunk = part.encode()
+            total += len(chunk)
+            require(total <= MAX_OUTPUT, "index budget exceeded")
+            out.write(chunk)
+        out.write(b"\n")
+        files[path] = out.getvalue()
+    return files, total
+
+
+def _build(writer, scope):
+    folder, jobs, found, nested, notes = _paths(writer.root, scope["tree"])
+    pages, total = _census(writer, found)
+    with closing(_verified(writer.root, found, pages)) as rows:
+        receipts = _Receipts(found, rows)
+        documents = records.index_documents(receipts) if folder else {}
+        # The last Git process can fail after yielding its final blob.
+        require(next(rows, None) is None, "unconsumed receipt page")
+    files, size = _render(documents)
     scope = dict(scope, indexDigests={p: sha256(raw).hexdigest() for p, raw in files.items()})
     return dict(state="complete" if folder else "absent", scope=scope, documents=files,
                 receipts=len(found), receiptBytes=total, indexBytes=size, jobsWithoutResult=len(jobs - found.keys()),
-                notes=notes, nestedIndexes=sorted(nested))
+                receiptPages=len(pages), retainedBytes=receipts.retained, notes=notes, nestedIndexes=sorted(nested))
 
 
 def project(root, raw, pin):

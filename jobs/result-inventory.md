@@ -90,6 +90,42 @@ This version accepts one dedicated prefix of at most 64 events, with the
 selected record and landing each within 64 first-parent entries of the
 corresponding ref. Histories with an earlier break, an unsupported transition
 or a writer control barrier need separate verification. The answer and the
-writer descriptor batch each have a 4 MiB limit. Tree listings are limited
-to 32 MiB. The reader allows 6,000 receipts, 4 MiB per receipt and 64 MiB
-of receipt input in total. It returns at most 16 MiB of index bytes.
+writer descriptor batch each have a 4 MiB limit.
+
+## Bound the working set
+
+The [scale example](result_scale_lab.py) builds a disposable repository and
+a separate collector fixture. The first command uses 140 receipts. The second
+uses 4,860 receipts of 103,947,202 bytes in total. Run from the checkout root.
+The example never starts a job.
+
+```sh
+python3 -m jobs.result_scale_lab
+python3 -m jobs.result_scale_lab --target
+```
+
+Both check every output path and byte against the collector and independently
+check the root, shard membership, tie order and selected fields. The examples
+rebuild without saved indexes, repeat with an obsolete shard present, then
+reopen the old pin. The [measurements](../llm-dlc/loops/result-scale-results.md)
+explain the byte and memory counts.
+
+| Stage | Limit |
+| --- | --- |
+| Tree scan | 32 MiB total, 64 KiB per entry, 32,768 specification and nested index names combined |
+| Receipt census | 6,000 distinct results, 4 MiB per blob, 128 MiB total |
+| Reads | Up to 512 IDs per Git request, individual receipt bodies streamed in ID order |
+| Rows kept by the builder | 32 MiB of Python values, counting repeated references each time |
+| Returned documents | 16 MiB in total, including UTF-8 encoding, indentation and newlines |
+
+The census checks every size before the first receipt body. A single pass
+feeds the existing builder. It keeps the index rows while fields such as
+the recorded environment fall out of scope. The row charge includes keys,
+values and their containers. It can vary by Python implementation. It is
+one part of process memory. The reader also needs directory metadata,
+the current decode, the interpreter and the output buffers.
+
+The last Git process must finish successfully even after it supplies the
+last row. Failed reads and exceeded limits return no documents. A new call
+starts from the frozen selection again. Every job still needs its separate
+specification. The example does not qualify the current production data.
