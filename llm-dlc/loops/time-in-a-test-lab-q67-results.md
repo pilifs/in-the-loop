@@ -11,7 +11,8 @@ run's log says after how many seconds. The test
 "after 1 s".
 
 On 27 December at 01:49 UTC the machine was busy, and the run was held after two seconds. The note said "after 2 s", which was
-right, and the test failed. It passed when repeated, but a push had to wait. The log of that failure isn't kept here.
+right, and the test failed. It passed when repeated, but a push had to wait. The log of that failure isn't kept here, and which
+revision was pushed isn't known. The line had `5d9aefbfafe7` then, with the same `jbmc.rs` as the revision used here.
 
 The product rounds the time that has really passed, so any delay of half a second or more was enough.
 
@@ -20,13 +21,14 @@ The product rounds the time that has really passed, so any delay of half a secon
 - The note has to give the seconds that the result itself records for the run, rounded as the product rounds them. Those
   have to be at least one second and at most as long as the whole run.
 - `without_a_proof_from_the_lemmas_the_run_goes_on_from_where_it_was` had the same words and the same fault. There is no such
-  record without a proof, so the note has to give a whole number from one second to the length of the run.
+  record without a proof, so the note has to give a whole number from one second to the length of the run, rounded alike.
 - Everything else that the two tests check is as strict as before. No other test in the file expects an exact time.
 
 ## The tests with a delay and with faults
 
-The old and the new tests ran by name in one scratch copy. A pause just before the run is held stood in for the busy machine,
-so there was no load on it.
+The old and the new tests ran by name in one scratch copy. A pause stood in for the busy machine, so there was no load on it.
+It is in `invoke` of [tla.rs](../../lib/src/tla.rs), after the program has seen that the second is over and before it stops the
+run and measures the time.
 
 | Pause | Old tests | New tests |
 |---|---|---|
@@ -42,14 +44,16 @@ Each of these faults in the product still makes the new tests fail:
 | the note is missing, also with a pause of 3 s | fails | fails |
 | the note gives no seconds | fails | fails |
 | the note says "after 0 s" | fails | fails |
-| the note says ten seconds more than it was | fails | fails |
+| the note says three or ten seconds more than it was | fails | fails |
+| the note says "after 01 s" | fails | fails |
 | the proof isn't taken, also with a pause of 3 s | fails | doesn't apply |
 
 ## What a very busy machine can still do
 
 Two limits belong to what the tests set up and not to the sentence, so they are unchanged. Pauses showed where they are.
 
-- The attempt on Z3 has two seconds, a tenth of the run's limit. With a pause of 3 s inside the attempt the first test fails,
-  with 1 s it passes.
-- In the second test JBMC's stand-in ends after three seconds. If the program looks at it again only after that, the run isn't
-  held at all and the test fails. With a pause of 1 s it passes.
+- The attempt on Z3 has two seconds, a tenth of the run's limit. With a pause of 3 s inside the attempt, between writing the
+  formula and solving it, the first test fails. With 1 s it passes.
+- In the second test JBMC's stand-in ends after three seconds. In the table above the program had already decided to hold the
+  run when the pause came. Here the pause comes earlier, at the end of a round of the same loop, before the program looks
+  whether the run has ended. After 3 s it has, so the run isn't held at all and the test fails. With 1 s it passes.

@@ -1399,9 +1399,8 @@ mod tests {
         assert_eq!(std::fs::read_to_string(dir.path().join("starts")).unwrap(), "started\n", "it was not started again");
         let log = std::fs::read_to_string(&r.log).unwrap();
         // Held after a second, or later where the machine is busy, but not after more than the whole run took.
-        let after = log.strip_prefix("note: no verdict from JBMC's solver after ").and_then(|rest| rest.split_once(" s; its formula with "));
-        let after: Option<u32> = after.and_then(|(seconds, _)| seconds.parse().ok());
-        assert!(after.is_some_and(|after| (1..=r.seconds.ceil() as u32).contains(&after)), "{log}");
+        let held_after = |seconds: u32| log.starts_with(&format!("note: no verdict from JBMC's solver after {seconds} s; its formula with "));
+        assert!((1..=r.seconds.round_ties_even() as u32).any(held_after), "{:.3} s: {log}", r.seconds);
         assert!(log.contains("no proof with 1 lemma(s)") && log.contains("JBMC's solver goes on"), "{log}");
         assert_eq!(sat_of(Some(&r), "jbmc", Some("cadical"), false).solver, "CaDiCaL");
         // A formula with one product has nothing to add: the solver is not even asked.
