@@ -95,8 +95,17 @@ class Plan:
         require(not view.gaps and not list(view.joins()) and
                 view.observed == {stream: view.cut(cut)["observation"] for stream, cut in view.heads.items()})
         commits = set(h.commits)
-        bound = {view.bindings[rev] for rev in commits if rev in view.bindings}
-        obligations = {p["cut"] for rev in commits if rev in view.bindings for p in view.required(rev)["pins"]}
+        # joins() can only see paired attempts. Check both halves before reducing the
+        # binding range to obligations, even if another attempt already bound a revision.
+        for attempt, outcome in view.git.items():
+            if view.events[outcome]["data"]["outcome"] != "refused":
+                require(attempt in view.prepared)
+        for attempt, preparation in view.prepared.items():
+            if view.events[preparation]["data"]["revision"] in commits:
+                require(attempt in view.git)
+        require(commits <= view.bindings.keys())
+        bound = {view.bindings[rev] for rev in commits}
+        obligations = {p["cut"] for rev in commits for p in view.required(rev)["pins"]}
         require(obligations and obligations == {v.cut for v in h.versions})
         self.protection = {p.request: p for p in h.protection}
         require(len(self.protection) == len(h.protection) and self.protection.keys() == {v.request for v in h.versions})

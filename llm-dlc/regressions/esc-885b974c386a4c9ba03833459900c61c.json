@@ -1,0 +1,46 @@
+{
+  "id": "esc-885b974c386a4c9ba03833459900c61c",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session store parity",
+  "head": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "submitted": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "firstFailure": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "originalRun": "sha-q173",
+  "detectingRun": "sha-q173 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-store-parity.md",
+  "paths": [
+    "factory/services/session_store_plan.py"
+  ],
+  "symptom": "An accepted Git observation without its preparation, or an in-range preparation without a Git outcome, could leave a verified inventory.",
+  "evidence": "factory/session-store-parity.md#review-controls",
+  "next": "Reject unresolved binding evidence before computing the required cuts.",
+  "strategy": "session-store-parity",
+  "invariant": "Every selected native revision needs resolved binding evidence.",
+  "cause": "The comparison inspected joins but skipped unpaired attempts while collecting obligations.",
+  "miss": "missing scenario",
+  "whyMissed": "Only the loss of whole cuts or expected populations was covered.",
+  "lesson": "Check each direction of the join and each in-range attempt before calculating coverage.",
+  "expected": "Every selected native revision needs resolved binding evidence.",
+  "guards": [
+    {
+      "selector": "factory/test_session_store_parity.py::Native.test_incomplete_git_evidence_cannot_shrink_the_plan",
+      "strategy": "unit",
+      "claim": "Every selected native revision needs resolved binding evidence.",
+      "control": "An accepted binding for the same revision cannot settle another incomplete attempt.",
+      "reason": "Only the loss of whole cuts or expected populations was covered.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-store-parity.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "An unmatched successful outcome or preparation still produced a verified result.",
+    "fixed": "Both missing halves leave the result incomplete, even beside a separate accepted binding.",
+    "evidence": "factory/session-store-parity.md#review-controls"
+  }
+}

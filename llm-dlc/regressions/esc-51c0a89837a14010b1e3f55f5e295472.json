@@ -1,0 +1,46 @@
+{
+  "id": "esc-51c0a89837a14010b1e3f55f5e295472",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session store parity",
+  "head": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "submitted": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "firstFailure": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "originalRun": "sha-q173",
+  "detectingRun": "sha-q173 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-store-parity.md",
+  "paths": [
+    "factory/services/session_store_parity.py"
+  ],
+  "symptom": "A checkpoint saved before reading the first object could not resume on an empty directory.",
+  "evidence": "factory/session-store-parity.md#review-controls",
+  "next": "Accept an initial empty position and still compare every expected object.",
+  "strategy": "session-store-parity",
+  "invariant": "A checkpoint at offset zero precedes the final listing page even in an empty directory.",
+  "cause": "A strict offset bound excluded the one valid position for an empty directory.",
+  "miss": "missing scenario",
+  "whyMissed": "The checkpoint fixture always contained at least one object.",
+  "lesson": "Exercise an empty first page and distinguish an initial cursor from a finished scan.",
+  "expected": "A checkpoint at offset zero precedes the final listing page even in an empty directory.",
+  "guards": [
+    {
+      "selector": "factory/test_session_store_parity.py::Native.test_empty_directory_resumes_before_the_first_page",
+      "strategy": "unit",
+      "claim": "A checkpoint at offset zero precedes the final listing page even in an empty directory.",
+      "control": "The resumed comparison must still count all four missing physical receipts.",
+      "reason": "The checkpoint fixture always contained at least one object.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-store-parity.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Restoring an initial checkpoint returned unverified-resume.",
+    "fixed": "Resumed and fresh comparisons agree on the missing objects.",
+    "evidence": "factory/session-store-parity.md#review-controls"
+  }
+}

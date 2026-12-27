@@ -26,13 +26,14 @@ session_store_check() {
     ITL_DEFAULT_CHECKOUT="$D/work" ITL_TRANSFERS_HOME="$D/transfers" python3 -B "$@"
 }
 session_store_check llm-dlc/tools/artifacts.py list --offline --json
-session_store_check lib/tools/test_costs.py run factory/test_session_store_parity.py --dry-run
+session_store_check lib/tools/test_costs.py run factory/test_session_store_parity.py factory/test_session_parity.py --dry-run
 ```
 
-Require an empty list and a quick selection. Then use the same shell.
+Require an empty list and a quick selection. The established Q99 suite supplies timing
+coverage when this new file has none yet. Then use the same shell.
 
 ```bash
-session_store_check lib/tools/test_costs.py run factory/test_session_store_parity.py
+session_store_check lib/tools/test_costs.py run factory/test_session_store_parity.py factory/test_session_parity.py
 session_store_check -m factory.session_store_fixture > "$D/result.json"
 ```
 
@@ -64,7 +65,9 @@ Git IDs and the [session event contract](session-events.md) in memory.
 
 - Supply a [History](services/session_store_plan.py) containing the repository alias, range,
   cutoff, event head, canonical prefix, exact sessions location and three independent lists.
-  Keep `history.pin()` outside the candidate. A `Version` supplies the cut, request, expected
+  List only the revisions requiring native bindings in `commits`. Every one must have a
+  complete accepted association. Keep the separate mapping of other revisions to their
+  obligations with the owner. Keep `history.pin()` outside the candidate. A `Version` supplies the cut, request, expected
   ITL receipt, protected new bytes and optional parent request. Order parents before children.
   Use a full independent source for a rewrite. Do not derive the inputs from a store listing,
   current pointer, resolver, descriptor or receipt found in the candidate.
@@ -142,3 +145,17 @@ cursor and conditional version semantics, service identities, network transfer, 
 freshness across machines or cutover. A transport or inventory format without equivalent
 evidence must remain incomplete. No host journal kinds, dark-run comparison or live counters
 change.
+
+## Review controls
+
+At `6a434552d968` three [controls](test_session_store_parity.py) failed on invented inputs.
+
+- A successful Git observation missing its preparation and a selected preparation missing
+  its outcome could both leave a verified result. Check both directions of the join, even
+  when a different attempt already bound the same revision.
+- A checkpoint before an empty directory's first page could not resume. Reading that page
+  must produce the same missing-object counts as a fresh comparison, including four missing
+  receipts in the example.
+- Invalidating an earlier verification gave the same reason as waiting for a first receipt.
+  A corrected proof now yields `stale-receipt`. An unconfirmed transfer still yields
+  `pending-verification`.

@@ -91,6 +91,8 @@ def _access(plan, current):
             reason = "unknown-protection"
         elif view.permissions.get((cut, "ordinary")) != s["decision"]:
             reason = "stale-permission"
+        elif state == "corrected" or version.receipt in view.corrected:
+            reason = "stale-receipt"
         elif state != "verified":
             reason = "pending-verification"
         elif not version.receipt or any(v.verification(target) != version.receipt for v in (view, frozen)):
@@ -175,7 +177,9 @@ class Comparison:
     def _resume(self, saved):
         require(len(saved) <= 1 << 20)
         snapshot, results = json.loads(saved)
-        require(snapshot == self._snapshot and type(results) is list and len(results) < len(self._names))
+        require(snapshot == self._snapshot and type(results) is list)
+        # A fresh cursor can precede the final empty page. Completed scans cannot be saved.
+        require(not results or len(results) < len(self._names))
         for key, state in zip(self._names, results):
             require(state in ("verified", "different", "unreadable", "excluded", "extra"))
             self._checked[key] = state

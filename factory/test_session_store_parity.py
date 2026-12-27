@@ -13,9 +13,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.places import scratch
 from factory.landing import session_stores
-from factory.services import session_archive, session_journal, session_other_stores as other
+from factory.services import session_archive, session_events, session_journal, session_other_stores as other
 from factory.services import session_store_parity as parity
-from factory.services.session_archive_store import digest, encode
+from factory.services.session_archive_store import digest, encode, rehearsal
 from factory.services.session_store_plan import Plan
 from factory.session_store_fixture import A, B, C, CUTOFF, LAYOUT, origins, originals, ref, trial
 from cost_tier import cost
@@ -119,19 +119,57 @@ class Native(unittest.TestCase):
         self.assertEqual(report["logical"]["verified"], 4)
         self.assertEqual(report["status"], "differs")
 
+    # guards: esc-885b974c386a4c9ba03833459900c61c
+    def test_incomplete_git_evidence_cannot_shrink_the_plan(self):
+        t = self.t
+        rows = list(t.view.events.values())
+        extra = "f"*40
+        for revision in (extra, t.history.commits[0]):
+            for kind, data in (
+                ("CutGitObserved", dict(outcome="accepted", landing=revision, line=revision)),
+                ("CutBindingPrepared", dict(change=ref(930), pins=[
+                    dict(cut=t.versions[0].cut, activity=ref(931), authors=[], basis="unknown")])),
+            ):
+                with self.subTest(revision=revision, kind=kind):
+                    t.view = session_events.replay(t.history.repo, rows)
+                    t.emit(950, kind, attempt=ref(951), revision=revision, **data)
+                    prefix = session_journal.Prefix("test", len(t.view.events), t.view)
+                    commits = t.history.commits if revision in t.history.commits else (*t.history.commits, revision)
+                    selected = replace(t.history, commits=commits, event_head=prefix.head, prefix=prefix.export())
+                    result = parity.compare(selected, selected.pin(), t.directory, t.current)
+                    self.assertEqual(result["status"], "incomplete")
+
+    # guards: esc-51c0a89837a14010b1e3f55f5e295472
+    def test_empty_directory_resumes_before_the_first_page(self):
+        t = self.t
+        with rehearsal(LAYOUT) as empty:
+            directory = parity.Directory(empty, empty.reader)
+            saved = parity.Comparison(t.history, t.pin, directory, t.current).checkpoint()
+            resumed = parity.Comparison(t.history, t.pin, directory, t.current,
+                                        resume=saved.document, resume_pin=saved.pin)
+            self.assertEqual(resumed.report()["status"], "progress")
+            result = resumed.advance(1)
+            self.assertEqual(result, parity.compare(t.history, t.pin, directory, t.current))
+            self.assertEqual(result["differences"]["missing-receipts"], 4)
+            self.assertEqual(result["logical"]["verified"], 0)
+            self.assertNotEqual(result["status"], "verified")
+
+    # guards: esc-0548846e9d424327b7cf8720f2e7a8f7
     def test_pending_and_invalidated_events_do_not_grant_readback(self):
         with trial(pending=True) as pending:
             result = pending.compare()
             self.assertEqual(result["gaps"]["pending-verification"], 1)
             self.assertEqual(result["logical"]["verified"], 3)
-        self.t.emit(850, "CutCorrected", receipt=self.t.versions[0].receipt, reason="invalid-proof")
-        self.assertEqual(self.t.compare()["logical"]["verified"], 3)
         modified = self.t.history
         versions = list(modified.versions)
         versions[2] = replace(versions[2], receipt=versions[0].receipt)
         stale = replace(modified, versions=tuple(versions))
         report = parity.compare(stale, stale.pin(), self.t.directory, self.t.current)
         self.assertEqual(report["gaps"]["stale-receipt"], 1)
+        self.t.emit(850, "CutCorrected", receipt=self.t.versions[0].receipt, reason="invalid-proof")
+        report = self.t.compare()
+        self.assertEqual(report["logical"]["verified"], 3)
+        self.assertEqual(report["gaps"], {"stale-receipt": 1})
 
     def test_scope_of_cut_and_digest_denial(self):
         t = self.t
