@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -9,6 +10,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import again
+sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
 
 
 def receipt(status="established", at="2026-11-20", obligation="established", vacuous=False):
@@ -85,6 +89,7 @@ class OlderLayout(unittest.TestCase):
                 return subprocess.CompletedProcess([], 0 if answered else 1, stdout="")
 
             with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
+                  patch.object(again, "declared", lambda batch, row: {}),  # the made-up folder has no inputs.json: they have a test of their own
                   patch.object(again.subprocess, "run", build), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
                 self.assertEqual(list(again.old_layout()), ["122-first-days", "123-sample"])
                 batch, pinned, portion = again.layout("now"), again.layout("now", REVISION), again.layout("now", REVISION, ["123"])
@@ -311,6 +316,7 @@ class Compare(unittest.TestCase):
         document = {"batch": "b", "template": {"links": {"findings": ["VF-055"], "afterBriefs": ["p"]}},
                     "rows": [{"row": "105", "vars": {}, "override": {"resources": {"memory": "3G"}}}, {"row": "197", "vars": {}}]}
         self.assertIs(again.pinned(document, None, None), document)
+        self.enterContext(patch.object(again, "declared", lambda batch, row: {}))  # the inputs have a test of their own
         whole = again.pinned(document, REVISION, None)
         self.assertEqual((whole["template"]["links"], whole["template"]["source"], whole["rows"]),
                          ({"findings": ["VF-055"]}, {"revision": REVISION}, document["rows"]))
@@ -324,6 +330,40 @@ class Compare(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 again.pinned(document, *wrong)
 
+    # guards: esc-9bf6183f0053486bad3b53e1a9b6d3e4
+    def test_a_released_row_declares_what_it_reads_and_a_row_that_must_fetch_stays_as_it_was_written(self):
+        document = {"batch": "b", "template": {"links": {"afterBriefs": ["p"]}, "requires": ["java"]},
+                    "rows": [{"row": "197", "vars": {}}, {"row": "313", "vars": {}}, {"row": "314", "vars": {}}]}
+        made_up = {"operation": {"reads": ["~/made-up"]}, "variables": {"JAVA_HOME": "~/jdk"}, "fetch": {"b": {"313": "fetches its sources"}, "c": {"197": "another batch"}}}
+        says = {"needs": [{"readiness": "k" * 64}], "environment": {"network": "none", "variables": {"JAVA_HOME": str(Path.home() / "jdk")}}}
+        with patch.object(again, "inputs", lambda: made_up), patch.object(again, "inputs_key", lambda operation: "k" * 64):
+            self.assertEqual((again.declared("b", "197"), again.declared("b", "313")), (says, {}))
+            with patch.object(again, "LISTED", ["--listed"]):  # `ready ... --listed` tries a listed row on the inputs all the same
+                self.assertEqual(again.declared("b", "313"), says)
+            part = {r["row"]: r for r in again.pinned(document, REVISION, ["197", "313"])["rows"]}
+            self.assertEqual(part["197"]["override"], {"links": {}, "source": {"revision": REVISION}, **says})
+            # A job that needs a readiness has no network, and this row's preparation fetches: its job says what it said before.
+            self.assertEqual(part["313"]["override"], {"links": {}, "source": {"revision": REVISION}})
+            self.assertEqual(part["314"], {"row": "314", "vars": {}})  # not released: nothing changes its work
+            whole = {r["row"]: r for r in again.pinned(document, REVISION, None)["rows"]}
+            self.assertEqual((whole["197"]["override"], whole["313"], whole["314"]["override"]), (says, {"row": "313", "vars": {}}, says))
+            # The job the queue writes for the row: the template's words, then the row's own.
+            job = again.job_of(again.pinned({**document, "template": {**document["template"], "steps": [{"run": "x {row} {{y}} {batch}"}]}}, REVISION, ["197"]), "197")
+            self.assertEqual((job["steps"], job["needs"], job["requires"]), ([{"run": "x 197 {y} b"}], says["needs"], ["java"]))
+
+    def test_the_request_the_queue_reads_is_the_operation_the_jobs_name_and_every_listed_row_is_one(self):
+        said = again.inputs()
+        request = again.ROOT / "verification/readiness" / f"{again.inputs_key(said['operation'])}.json"
+        self.assertEqual(json.loads(request.read_text()), said["operation"])
+        files = {"older-example-proofs": "batch.json", again.BESIDE: "beside.json", "older-layout-answers": "older-layout.json",
+                 again.OUTSIDE: "outside.json", again.STATEMENTS: "statements.json"}
+        self.assertLessEqual(set(said["fetch"]), set(files))
+        for batch, rows in said["fetch"].items():
+            written = json.loads((again.HERE / files[batch]).read_text())
+            self.assertEqual(written["batch"], batch)
+            self.assertLessEqual(set(rows), {r["row"] for r in written["rows"]}, batch)
+            self.assertTrue(all(why.strip() for why in rows.values()))
+
     def test_a_job_of_its_own_is_asked_again_without_its_condition_in_place_of_the_queued_one(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -333,9 +373,19 @@ class Compare(unittest.TestCase):
             (root / "verification/jobs/2026/12/23/j147.json").write_text(json.dumps(queued))
             (root / "verification/jobs/2026/12/23/row.json").write_text(json.dumps({**queued, "id": "row", "batch": {"id": "b", "row": "1"}}))
             (root / "verification/jobs/2026/12/23/free.json").write_text(json.dumps({**queued, "id": "free", "links": {}}))
-            with patch.object(again, "ROOT", root):
+            says = {"needs": [{"readiness": "k" * 64}], "environment": {"network": "none", "variables": {"JAVA_HOME": "/jdk"}}}
+            with patch.object(again, "ROOT", root), patch.object(again, "declared", lambda batch, name: {}):
                 self.assertEqual(again.single("j147"), {"schema": "verification-job/v1", "title": "t", "priority": -1, "links": {"examples": ["147"]},
                                                         "steps": [{"name": "n", "run": "r"}], "supersedes": "j147"})
+            # Only the second format can name a readiness, so a job of the first is written in its words, with nothing lost.
+            first = {**queued, "kind": "example", "capabilities": ["B11"], "env": {"X": "1"}, "outputs": ["out/a.json"]}
+            (root / "verification/jobs/2026/12/23/j147.json").write_text(json.dumps(first))
+            with patch.object(again, "ROOT", root), patch.object(again, "declared", lambda batch, name: says if (batch, name) == ("single", "j147") else {}):
+                self.assertEqual(again.single("j147"), {"schema": "itl-job/v2", "purpose": "verify", "workload": "verification", "title": "t", "priority": -1,
+                                                        "links": {"examples": ["147"]}, "labels": {"capability": ["B11"]}, "steps": [{"name": "n", "run": "r"}],
+                                                        "outputs": [{"path": "out/a.json", "required": False}], "supersedes": "j147", "needs": says["needs"],
+                                                        "environment": {"network": "none", "variables": {"X": "1", "JAVA_HOME": "/jdk"}}})
+            with patch.object(again, "ROOT", root):
                 for other in ("row", "free", "no-such-job"):
                     with self.assertRaises(SystemExit):
                         again.single(other)
@@ -371,16 +421,57 @@ class Compare(unittest.TestCase):
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text(json.dumps(document))
             work = "verification/.work-123/recorded"
-            put("examples/123-sample/target.json", {"tasks": [{"id": "a", "besideRoute": {"job": "j1"}}, {"id": "b", "besideRoute": {"job": "new"}}, {"id": "c"}]})
+            sample = {"tasks": [{"id": "a", "besideRoute": {"job": "j1"}}, {"id": "b", "besideRoute": {"job": "new"}}, {"id": "c"}]}
+            put("examples/123-sample/target.json", {**sample, "preparation": {"artifacts": [{"revision": "fix", "url": "https://x/a-1.jar", "sha256": "0" * 64}]}})
             put("verification/jobs/j1.json", {"requires": ["java"], "resources": {"memory": "4G", "notes": "n"}, "outputs": [f"{work}/a/o.json", f"{work}/b/o.json"],
                                               "steps": [{"name": x, "run": f"python3 p/prove.py {x} --work {work}"} for x in "ab"]})
             put("verification/results/j1/result.json", {"sourceCommit": "old"})
             put("verification/results/new/result.json", {"sourceCommit": "new"})
+            says = {"needs": [{"readiness": "k" * 64}], "environment": {"network": "none", "variables": {}}}
             with patch.object(again, "ROOT", root), patch.object(again, "fixed", lambda commit: commit == "new"):
                 row, = again.beside("2026-12-23T00:00:00+00:00")["rows"]
+                # A released row has no network. Its scripts would download their JARs, so a first step lays them from the cache.
+                with patch.object(again, "declared", lambda batch, name: says):
+                    released, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
+                with patch.object(again, "declared", lambda batch, name: {}):  # a row that can't run on the inputs keeps its steps
+                    listed, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
+                # An example that pins no JARs has scripts without --jars (307 compiles a slice): its steps stay, with the inputs.
+                put("examples/123-sample/target.json", {**sample, "preparation": {"route": "source-slice"}})
+                with patch.object(again, "declared", lambda batch, name: says):
+                    slice_, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
         fresh = f"verification/.work-123/{again.BESIDE}"
         self.assertEqual(row["override"], {"steps": [{"name": "a", "run": f"python3 p/prove.py a --work {fresh}"}], "outputs": [f"{fresh}/a/o.json"],
                                            "requires": ["java"], "resources": {"memory": "4G"}})
+        self.assertEqual(released["override"]["steps"],
+                         [{"name": "the pinned JARs, from the cache", "run": f"python3 verification/experiments/older-proofs-again/again.py jars 123 {fresh}/jars", "cwd": "."},
+                          {"name": "a", "run": f"python3 p/prove.py a --work {fresh} --jars {fresh}/jars"}])
+        self.assertEqual((released["override"]["needs"], released["override"]["source"]), (says["needs"], {"revision": REVISION}))
+        self.assertEqual((listed["override"]["steps"], "needs" in listed["override"]), (row["override"]["steps"], False))
+        self.assertEqual((slice_["override"]["steps"], slice_["override"]["needs"]), (row["override"]["steps"], says["needs"]))
+
+    # guards: esc-9bf6183f0053486bad3b53e1a9b6d3e4
+    def test_the_pinned_jars_come_from_the_cache_by_name_and_a_missing_one_fails_the_step(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            here = hashlib.sha256(b"a jar").hexdigest()
+            (root / "cache/sha256" / here[:2]).mkdir(parents=True)
+            (root / "cache/sha256" / here[:2] / here).write_bytes(b"a jar")
+            (root / "examples/123-sample").mkdir(parents=True)
+            pins = [{"revision": "fix", "url": "https://repo.maven.apache.org/maven2/g/a/1/a-1.jar", "sha256": here}]
+            (root / "examples/123-sample/target.json").write_text(json.dumps({"preparation": {"artifacts": pins}}))
+            sys.path.insert(0, str(again.HERE.parents[2] / "examples/tools"))
+            from targets import runtime_maven
+            with (patch.object(again, "ROOT", root), patch.object(runtime_maven, "CACHE", root / "cache"), contextlib.redirect_stdout(io.StringIO()) as said,
+                  contextlib.redirect_stderr(io.StringIO()) as errors):
+                self.assertEqual(again.jars("123", root / "out"), 0)
+                self.assertEqual(((root / "out/a-1.jar").read_bytes(), "rechecked" in said.getvalue()), (b"a jar", True))
+                gone = [*pins, {"revision": "fix", "url": "https://repo.maven.apache.org/maven2/g/b/1/b-1.jar", "sha256": "0" * 64}]
+                (root / "examples/123-sample/target.json").write_text(json.dumps({"preparation": {"artifacts": gone}}))
+                self.assertEqual(again.jars("123", root / "out"), 1)  # nothing is fetched in its place
+                self.assertIn("not in the cache", errors.getvalue())
+                self.assertIn("b-1.jar", errors.getvalue())
+                self.assertFalse((root / "out/b-1.jar").exists())
 
     def test_an_answer_kept_outside_the_receipts_is_asked_through_the_same_build_and_compared_with_its_own_file(self):
         def emit(folder, status="established", date="2026-11-22", commit="old"):
@@ -411,6 +502,7 @@ class Compare(unittest.TestCase):
                 return subprocess.CompletedProcess([], 0, stdout="")
 
             with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
+                  patch.object(again, "declared", lambda batch, row: {}),  # the made-up folder has no inputs.json: they have a test of their own
                   patch.object(again.subprocess, "run", build), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
                 self.assertEqual(list(again.stored()["123-sample"]["tasks"]), ["a", "b"])
                 row, = again.outside("now", REVISION, ["123"])["rows"]
@@ -489,6 +581,7 @@ class Compare(unittest.TestCase):
                 return subprocess.CompletedProcess([], 0, stdout="")
 
             with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
+                  patch.object(again, "declared", lambda batch, row: {}),  # the made-up folder has no inputs.json: they have a test of their own
                   patch.object(again.subprocess, "run", build), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
                 self.assertEqual({t: p.parents[2].name[:8] for t, p in again.old_selectors()["123-sample"].items()},
                                  {"a": "20261121", "b": "20261121", "deeper": "20261121"})
@@ -644,6 +737,73 @@ class Compare(unittest.TestCase):
                         again.os.environ.pop("JVMCONTRACT_BITWUZLA", None)
                     env = again.environment(solver)
                 self.assertEqual((env.get("JVMCONTRACT_SOLVER"), env.get("JVMCONTRACT_BITWUZLA")), expected, (ambient, solver))
+
+    # guards: esc-9bf6183f0053486bad3b53e1a9b6d3e4
+    @cost("tool")
+    def test_a_row_is_ready_only_if_its_step_reaches_the_checker_on_what_its_job_declares(self):
+        sys.path.insert(0, str(again.HERE.parents[2] / "jobs"))
+        import sandbox
+        try:  # the real sandbox: every case below starts it once
+            subprocess.run(["bwrap", "--version"], capture_output=True, check=True)
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("bubblewrap (bwrap) is not installed, so the job's sandbox can't be made")
+        if not sandbox.overlays()["can"]:
+            self.skipTest("this machine can't lay a folder of writes over a checkout, so the job's sandbox can't be made")
+        with tempfile.TemporaryDirectory() as directory:
+            root, kept = Path(directory) / "checkout", Path(directory) / "outside"
+            (root / "examples/e/receipts/t1/20261101T000000Z-old").mkdir(parents=True)
+            (kept / "jdk/bin").mkdir(parents=True)
+            (kept / "jdk/bin/java").write_text("")
+            (kept / "solver").mkdir()
+            target = {"claimKey": "q", "revisions": {"parent": "a"}, "dependencies": [{"revision": "parent", "role": "original", "sha256": "1"}]}
+            stored = {"claim": {"target": target}}
+            operation = {"base": {"path": "/usr/share/base-files"}, "reads": [str(kept / "jdk")]}
+            needs = {"needs": [{"readiness": "k" * 64}], "environment": {"network": "none", "variables": {"JAVA_HOME": str(kept / "jdk")}}}
+            # What the route does for a task, made up: a new record under receipts/, then the checker from the task's own folder.
+            route = ("for t in {tasks}; do mkdir -p examples/e/receipts/$t/20261226T000000Z-new .build-py/x/targets/e/$t/a; "
+                     "echo '{record}' > examples/e/receipts/$t/20261226T000000Z-new/result.json; "
+                     "(cd .build-py/x/targets/e/$t/a && \"$JVMCONTRACT\" class-bindings) || echo \"e: task $t: none\"; done")
+            record = lambda t: json.dumps({"claim": {"target": t}, "attempt": {}})
+
+            def ask(run, tasks=None, **more):
+                with (patch.object(again, "ROOT", root), patch.object(again, "inputs", lambda: {"operation": operation, "variables": {}, "fetch": {}}),
+                      patch.object(again, "inputs_key", lambda operation: "k" * 64)):
+                    return again.probe({**needs, **more, "steps": [{"name": "s", "run": run}]}, tasks, "e")
+
+            # A step that needs nothing but the checker reaches the stand-in, which is never the checker: it says so and exits 97.
+            said = ask('"$JVMCONTRACT" prove; echo "exit $?"')
+            self.assertEqual((said["ready"], said["steps"], said["calls"], said["why"]), (True, 1, 1, []))
+            # What the job doesn't declare isn't there, as in the runner: the step stops before the checker, and the row isn't ready.
+            hidden = ask(f'test -d {kept}/solver && "$JVMCONTRACT" prove')
+            self.assertEqual((hidden["ready"], hidden["calls"]), (False, 0))
+            self.assertIn("never called the checker (exit 1)", hidden["why"][0])
+            operation["reads"].append(str(kept / "solver"))
+            self.assertTrue(ask(f'test -d {kept}/solver && "$JVMCONTRACT" prove')["ready"])
+            # Neither is the home folder, nor a network interface besides the loopback.
+            self.assertFalse(ask('(test -e "$HOME/.sdkman" || test -e "$HOME/.profile" || test -e "$HOME/.bashrc") && "$JVMCONTRACT" prove')["ready"])
+            alone = "import socket, sys; sys.exit([name for _, name in socket.if_nameindex()] not in (['lo'], []))"
+            self.assertTrue(ask(f'python3 -c "{alone}" && "$JVMCONTRACT" prove')["ready"])
+            # A call without a JDK at JAVA_HOME, or with Bitwuzla named and no library, is no question the checker could answer.
+            self.assertIn("no JDK at JAVA_HOME", ask('JAVA_HOME=/nowhere "$JVMCONTRACT" prove')["why"][0])
+            self.assertIn("no Bitwuzla library", ask(f'{again.SOLVER}=bitwuzla-finite {again.BITWUZLA}={kept}/solver "$JVMCONTRACT" prove')["why"][0])
+            (kept / "solver/libbitwuzla.so").write_text("")
+            self.assertTrue(ask(f'{again.SOLVER}=bitwuzla-finite {again.BITWUZLA}={kept}/solver "$JVMCONTRACT" prove')["ready"])
+            # A row with tasks is ready when each of them reached the checker with the claim and the bytes of its stored answer.
+            both = ask(route.format(tasks="t1 t2", record=record(target)), {"t1": stored, "t2": stored})
+            self.assertEqual((both["ready"], both["tasks"], both["reached"], both["calls"]), (True, 2, 2, 2))
+            one = ask(route.format(tasks="t1", record=record(target)) + '; echo "e: task t2: not-executed (no JDK 21)"', {"t1": stored, "t2": stored})
+            self.assertEqual((one["ready"], one["reached"]), (False, 1))
+            self.assertEqual(one["why"], ["task t2 never called the checker: e: task t2: not-executed (no JDK 21)"])
+            other = ask(route.format(tasks="t1", record=record({**target, "dependencies": [{"revision": "parent", "role": "original", "sha256": "2"}]})), {"t1": stored})
+            self.assertEqual((other["ready"], other["reached"]), (False, 1))
+            self.assertIn("not the claim, the revisions or the bytes of the stored answer", other["why"][0])
+            # A job that declares nothing gets an empty home in the runner. It isn't run here: it is not ready.
+            bare = ask('"$JVMCONTRACT" prove', needs=[])
+            self.assertEqual(bare["ready"], False)
+            self.assertIn("declares no inputs", bare["why"][0])
+            # Nothing a step wrote stays in the checkout.
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["examples"])
+            self.assertEqual([p.name for p in (root / "examples/e/receipts/t1").iterdir()], ["20261101T000000Z-old"])
 
     def test_the_newest_decided_receipt_counts(self):
         found = {"a": receipt("refuted", "2026-11-01"), "b": receipt("established", "2026-11-02"), "c": receipt(None, "2026-11-03")}

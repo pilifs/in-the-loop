@@ -1,0 +1,67 @@
+{
+  "id": "esc-9bf6183f0053486bad3b53e1a9b6d3e4",
+  "date": "2026-12-26",
+  "classification": "escape",
+  "stage": "use",
+  "component": "recheck of older proofs",
+  "paths": [
+    "verification/experiments/older-proofs-again/again.py",
+    "verification/experiments/older-proofs-again/inputs.json"
+  ],
+  "originalRun": "prf-1 and prf-3, the batches of the recheck",
+  "detectingRun": "prf-4, portion 0 released by window 0",
+  "head": "89221aca9f039dc1f0f4407aee6d53a188f7d58d",
+  "integrated": "41203c4a15",
+  "vf": "VF-055",
+  "symptom": "The first three jobs of the recheck of older proofs (rows 197, 312 and 313 of older-example-proofs) failed within seconds, and none of their 11 tasks reached the checker: no JDK 21, no Bitwuzla and no prepared versions in the job's empty home.",
+  "evidence": "llm-dlc/loops/recheck-inputs-results.md#the-first-three-jobs",
+  "invariant": "A job that is released can get as far as the question it was written to ask, or it is not released.",
+  "cause": "The batches declare tools only. Since 25 December a job's step starts with an empty home and sees one Java installation, so the JDK that the examples name, Bitwuzla and the cache of JARs were not there.",
+  "miss": "missing integration",
+  "whyMissed": "The batches were tried with dry runs, which check a job's file and start no step. The check for Bitwuzla on the commands page looked in the home of the session that submits, not in the job's.",
+  "lesson": "Before a job is released, run its own step once in the runner's sandbox with a stand-in for the expensive tool, and count the row ready only if the step reaches it.",
+  "strategy": "job-declared-inputs",
+  "guards": [
+    {
+      "selector": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_released_row_declares_what_it_reads_and_a_row_that_must_fetch_stays_as_it_was_written",
+      "strategy": "unit",
+      "claim": "A row that gets a revision names the readiness, no network and JAVA_HOME. A listed row and a row that is not released keep their work.",
+      "control": "With a released row that declares nothing, as before the repair, the test fails.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/recheck-inputs-results.md#each-test-under-a-planted-fault"
+      }
+    },
+    {
+      "selector": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_row_is_ready_only_if_its_step_reaches_the_checker_on_what_its_job_declares",
+      "strategy": "tool",
+      "claim": "A row is ready only when its step, in the runner's sandbox for a job with a readiness, reaches a call of the checker with a JDK, with Bitwuzla where named, and on the claim and bytes of its stored answer.",
+      "control": "With folders of the home shown in the sandbox, and with a row called ready without a call of the checker, the test fails.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/recheck-inputs-results.md#each-test-under-a-planted-fault"
+      }
+    },
+    {
+      "selector": "verification/experiments/older-proofs-again/test_again.py::Compare.test_the_pinned_jars_come_from_the_cache_by_name_and_a_missing_one_fails_the_step",
+      "strategy": "unit",
+      "claim": "The first step of a row beside the route lays the pinned JARs from the cache by name, and a JAR that the cache lacks fails the step with nothing fetched.",
+      "control": "A second pin that the made-up cache lacks gives exit 1 and no file.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/recheck-inputs-results.md#each-test-under-a-planted-fault"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "At 9546c6e1804c the job of row 197 names no readiness. In the runner its three tasks stopped with no JDK 21, and the check of this round says of such a job that it declares no inputs.",
+    "fixed": "With the declared inputs the steps of rows 197 and 312 reach the checker's stand-in for all 7 tasks, on the claim and bytes of the stored answers. Row 313 doesn't: its preparation fetches from github.com.",
+    "evidence": "llm-dlc/loops/recheck-inputs-results.md#the-check-before-a-portion"
+  },
+  "gap": "No real job has run with the declared inputs, so that the runner hands the readiness over is not shown. 24 of 108 rows can't run on them because their preparation downloads.",
+  "owner": "The user, for the one trial job and for the decision on the 24 rows",
+  "next": "Release the one prepared job for row 197 and read its first step's output and its three verdicts.",
+  "settledBy": "A collected job of the recheck that names the readiness and whose tasks got verdicts from the checker.",
+  "fix": "09201450fd3d6ca2eb7d051b8cdb61abdf11af38"
+}

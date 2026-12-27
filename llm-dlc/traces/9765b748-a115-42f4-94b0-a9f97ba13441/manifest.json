@@ -12,35 +12,37 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-26T22:01:26.617Z",
-  "duration_seconds": 96333,
+  "ended": "2026-12-26T23:57:31.092Z",
+  "duration_seconds": 103297,
   "stats": {
-    "turns": 26,
-    "api_calls": 999,
-    "tool_calls": 1011,
-    "tool_errors": 12,
+    "turns": 31,
+    "api_calls": 1210,
+    "tool_calls": 1221,
+    "tool_errors": 14,
     "compactions": 6,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2046,
-      "output_tokens": 1079320,
-      "cache_read_input_tokens": 285757813,
-      "cache_creation_input_tokens": 2769667
+      "input_tokens": 2480,
+      "output_tokens": 1283881,
+      "cache_read_input_tokens": 356777853,
+      "cache_creation_input_tokens": 3181721
     }
   },
   "tools": {
-    "Bash": 978,
-    "Read": 21,
-    "Write": 11,
+    "Bash": 1184,
+    "Read": 23,
+    "Write": 13,
     "Edit": 1
   },
   "files_touched": [
     "llm-dlc/loops/escape-j-results.md",
+    "llm-dlc/regressions/strategies/job-declared-inputs.json",
     "~/.cache/in-the-loop/prf-4-prf/portion.py",
     "~/.cache/in-the-loop/reports/prf-1-commands-for-window-0.md",
     "~/.cache/in-the-loop/reports/prf-1-prf.md",
     "~/.cache/in-the-loop/reports/prf-2-extension-to-the-plan.md",
     "~/.cache/in-the-loop/reports/prf-2-prf.md",
+    "~/.cache/in-the-loop/reports/prf-4-commands-for-window-0.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/MEMORY.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/prf-1-older-proofs.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/prf-2-older-answers-inventory.md",
@@ -134,24 +136,24 @@
     {
       "index": 6,
       "started": "2026-12-26T20:15:44.065Z",
-      "ended": "2026-12-26T22:01:26.617Z",
-      "turns": 2,
-      "api_calls": 25,
+      "ended": "2026-12-26T23:57:31.092Z",
+      "turns": 7,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 15305,
-        "cache_read_input_tokens": 2300970,
-        "cache_creation_input_tokens": 94007
+        "input_tokens": 488,
+        "output_tokens": 219866,
+        "cache_read_input_tokens": 73321010,
+        "cache_creation_input_tokens": 506061
       },
-      "peak_context_tokens": 113743
+      "peak_context_tokens": 525797
     }
   ],
   "log": {
-    "sha256": "a6b94bc5e0f0a5ec7fae17e1edd208e23f809dbb57b45ba80c0cf036147b6e3d",
-    "bytes": 7145182,
-    "lines": 7557,
+    "sha256": "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f",
+    "bytes": 8492137,
+    "lines": 9035,
     "gzip_bytes": null,
-    "cutId": "1257907f101f6029a4207733faf5df27853f69ae48061387230802158db69bf7",
+    "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -276,6 +278,46 @@
       "summary": "older-example-proofs · 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-197-ed3f7f70: failed: 1 failed step(s) in 2.8s, peak 125.8 MiB (estimated 5m00s, 2.0 GiB); 43 output file(s) changed; signals: example:task-unexpected×3 20261223-225600-older-example-proofs-312-b4aa2fec: failed: 1 failed step(s) in 10.7s, peak 128.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 20261223-225600-older-example-proofs-313-b59148fa: failed: 1 failed step(s) in 0.6s, peak 70.4 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:not-executed×4 Collected by the shared verification keeper.",
       "log_sha256": "a6b94bc5e0f0a5ec7fae17e1edd208e23f809dbb57b45ba80c0cf036147b6e3d"
+    },
+    {
+      "change_id": "qppxlommwlyurxnmxskqvzqsoprvvqpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a job of the recheck of older proofs declare what it reads",
+      "body": "VF-055, round prf-4. The first three jobs of the recheck (rows 197, 312 and 313) stopped before the checker was asked: a job's step starts with an empty home since 25 December, and the batches declared tools only. A row that gets a revision now names one readiness operation (inputs.json: JDK 21 and 25, Bitwuzla, two folders of JARs), no network and JAVA_HOME, and a row beside the route lays its pinned JARs from the cache in a first step. again.py ready runs a row's own steps in the runner's sandbox for such a job with a stand-in for the checker, which is never asked. 84 of 108 rows and the two jobs of VF-002 get as far as the checker that way. 24 rows can't, because their preparation downloads: inputs.json lists them with the reason and their jobs stay as written.\n\nChecked with the quick tests the change reaches (run a2dd452376fc458dbe0df2c728784f7a, clean, 215 replays agree), the ready check over all 108 rows, and four planted faults that the new tests notice (llm-dlc/loops/recheck-inputs-results.md). No job was submitted or run, the checker was not asked, and no slow or proof-tier test ran. Escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4.",
+      "log_sha256": "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127"
+    },
+    {
+      "change_id": "xypmuopopyxyyxxkuxmrrxyxnxsqptsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the commit that repaired the recheck's jobs in its record",
+      "body": "The escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4 gets its fix, b7aaf8877835, and the change gets its note. Its one open point stays: no real job has run with the declared inputs yet. Quick tests for the change ran clean.",
+      "log_sha256": "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e"
+    },
+    {
+      "change_id": "mslznmokpmxmlvzykykslwtzrokpyztl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write a single job of the recheck in the second job format",
+      "body": "VF-055, round prf-4. The two jobs of VF-002 (examples 147 and 148) are jobs of the first format, which cannot name a readiness: a dry run of their submission with the declared inputs was refused. again.py single now writes such a job in the words of the second format, with its capabilities as labels and its outputs still not required. Both dry runs are accepted, the ready check reaches the checker's stand-in for 147, and the quick tests for the change ran clean.",
+      "log_sha256": "41c3d2aef4421309bc60b71d707f2a4d89b34a86bba7380e0154c60399e3bc84"
+    },
+    {
+      "change_id": "xrsmrvnmlvsnpyxyxpwnywxlkxyuptos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the JARs step only to rows whose example pins JARs",
+      "body": "VF-055, round prf-4, from pr-r's review. A released row beside the route got the step that lays pinned JARs from the cache, and --jars on its scripts, whatever its example was. Example 307 compiles a slice of a commit: it pins no JARs and its scripts take no such option, so the ready check with --listed stopped at a KeyError and not at 307's real reason. The step is now added only where target.json pins JARs, and the check matches a job's steps to their outcomes by position. The results page says that the quick tests ran, names the branch of the compared commit and says that single writes the two jobs of VF-002 in the second job format.\n\nThe ready check ran again over all 108 rows on this code: 84 ready, 24 not, as inputs.json lists them, and 307 now stops at its fetch from github.com. The tool's 22 tests and the quick tests for the change passed. No job ran and the checker was not asked.",
+      "log_sha256": "8e24cfe7691299ffc230139be012c79d428ecf500cd97eefb524a2e0e120af8a"
+    },
+    {
+      "change_id": "rntswsonopqkvzkwtpvsopqtspxyrxvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final repairing commit in the record of the recheck's jobs",
+      "body": "From pr-r's review: the escape record esc-9bf6183f0053486bad3b53e1a9b6d3e4 names 09201450fd3d as its fix, the last commit that changes the repair. A second change note holds the digests of the corrected results page and record, since a note is never rewritten. Quick tests for the change ran clean.",
+      "log_sha256": "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f"
     }
   ],
   "logs": {
@@ -411,6 +453,51 @@
       "lines": 7557,
       "gzip_bytes": null,
       "cutId": "1257907f101f6029a4207733faf5df27853f69ae48061387230802158db69bf7",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127": {
+      "url": null,
+      "bytes": 8335705,
+      "lines": 8822,
+      "gzip_bytes": null,
+      "cutId": "4b4f3c5265b30af023ffc7f2cf284b43e8366c481c36e816c25d771be8299870",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e": {
+      "url": null,
+      "bytes": 8353641,
+      "lines": 8852,
+      "gzip_bytes": null,
+      "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "41c3d2aef4421309bc60b71d707f2a4d89b34a86bba7380e0154c60399e3bc84": {
+      "url": null,
+      "bytes": 8387374,
+      "lines": 8896,
+      "gzip_bytes": null,
+      "cutId": "23f059a35f61f2b867f1eb7827888a7d1d4c742c809189fe61ccf4fa9af8dc88",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "8e24cfe7691299ffc230139be012c79d428ecf500cd97eefb524a2e0e120af8a": {
+      "url": null,
+      "bytes": 8470247,
+      "lines": 9000,
+      "gzip_bytes": null,
+      "cutId": "369eb4a747948d143fd26d3d48622987dc07dc4aee6519f414387f06c2753a84",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f": {
+      "url": null,
+      "bytes": 8492137,
+      "lines": 9035,
+      "gzip_bytes": null,
+      "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
