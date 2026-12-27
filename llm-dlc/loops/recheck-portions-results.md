@@ -309,6 +309,16 @@ No case is open after the user's two decisions. Each of the two is named by itse
   limit), 339, 345, 347 and 316 (the default charset), 338 (the receipt), 370 (with the repaired tool). The jobs
   of the failed ones left no report in `verification/experiments/older-proofs-again/results/`: a failed job's
   outputs are kept in its result folder and not applied.
+- **A repeat of seven of them is written and not submitted** (27 December): rows 316, 326, 338 and 339 in
+  `batch.json`, 345 and 347 (selector tasks) in `outside.json` and 370 (experiment statements) in `statements.json`,
+  each on `8c98ae9397b0`, the commit with the tool that keeps and compares the full assumptions. Row 326 alone gets
+  120 seconds for the checker where its stored answers had 30, by the user's word as window 0 reported it
+  (`LIMITS` in `again.py`), and its job the time for all six tasks to use that up. No other row changes. Against
+  the checker of the earlier portions (`93f934a892f7`, `ef378de5ff67`) this commit's checker differs in how it
+  treats the JVM's default charset (`efbaa6ecd7`, `19bfd805cf`), which is what four of the rows stopped at, and
+  the example tools keep the checker's whole search in a result (`f5a64b17bc`), which is what refused row 338's
+  receipt. The declared inputs are the same two readiness operations. `again.py ready` has every one of the seven
+  rows reach the checker. Row 287 is not in the repeat.
 - **Only row 287's stored answers are marked** as not confirmed in their example, by the user's decision. The
   stored answers of the other tasks without an answer are unchanged and unmarked.
 - **13 rows have not run at all:** 8 whose commits are in no mirror yet (285, 309, 321, 327, 328, 329, 307-1,

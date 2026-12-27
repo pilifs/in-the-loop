@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T11:43:19.583Z",
-  "duration_seconds": 145645,
+  "ended": "2026-12-27T11:58:29.834Z",
+  "duration_seconds": 146556,
   "stats": {
-    "turns": 53,
-    "api_calls": 1757,
-    "tool_calls": 1751,
+    "turns": 54,
+    "api_calls": 1776,
+    "tool_calls": 1768,
     "tool_errors": 17,
     "compactions": 9,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3684,
-      "output_tokens": 1919359,
-      "cache_read_input_tokens": 545285776,
-      "cache_creation_input_tokens": 4603556
+      "input_tokens": 3726,
+      "output_tokens": 1936491,
+      "cache_read_input_tokens": 551670349,
+      "cache_creation_input_tokens": 4631885
     }
   },
   "tools": {
-    "Bash": 1682,
-    "SendMessage": 27,
+    "Bash": 1697,
+    "SendMessage": 29,
     "Read": 24,
     "Write": 13,
     "ToolSearch": 3,
@@ -181,24 +181,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:14:41.181Z",
-      "ended": "2026-12-27T11:43:19.583Z",
-      "turns": 5,
-      "api_calls": 93,
+      "ended": "2026-12-27T11:58:29.834Z",
+      "turns": 6,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 117395,
-        "cache_read_input_tokens": 21881793,
-        "cache_creation_input_tokens": 299691
+        "input_tokens": 248,
+        "output_tokens": 134527,
+        "cache_read_input_tokens": 28266366,
+        "cache_creation_input_tokens": 328020
       },
-      "peak_context_tokens": 322501
+      "peak_context_tokens": 350830
     }
   ],
   "log": {
-    "sha256": "bdd8d5c2799a03843ea9cdabaf0664142defd526a528c1ec1a0fdac59e500f43",
-    "bytes": 12054109,
-    "lines": 13255,
+    "sha256": "65811b61fe8a96e14d2e8579beee634b6db6f6c99b241bf9108d26764b43d633",
+    "bytes": 12158536,
+    "lines": 13389,
     "gzip_bytes": null,
-    "cutId": "3ea920b2b4e7445d17458178495dc0a01b044fa3cef66fbfaad86feb112a9900",
+    "cutId": "749c6ca7fe03e9762a8055718599a93e7501e5e89f8dbf96ce6fc1013fe9fd6d",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -747,6 +747,14 @@
       "summary": "Note a refutation's differing assumption when a JVM reproduced it",
       "body": "The user decided row 286-2 of the recheck of older proofs (VF-055) on 27 December 2026, as window 0 reported their words: for it and any later refutation, a differing assumption may just be noted if both runs found the same counterexample and a real JVM reproduced it both times; each case is listed by name and anything else still goes to them. again.py checks exactly that in the saved records of both runs (refuted_alike): both are refutations, the counterexample is the same in its input, values, call and outcome, and both say replay by jvm, reproduced true. Only the number of rounds the search took to shrink the counterexample is left out of that comparison. Such a task is listed under refutedUnderOtherAssumptions with the counterexample and both sentences, is never called the same and doesn't fail its job. A proof, another counterexample, a replay in the interpreter, a replay that didn't reproduce and a record without a replay stay a difference.\n\nThe record now names row 286-2 as such a case and no case is open; nothing else in it changes. The page and the note in VF-055 say so.\n\nVerified with one new unit test (the accepted case, 17 refused ones and both outcomes through a task's run), ten planted faults that it catches, and the quick run 8f37868ed84e48b5a5ee6565d857083f (clean, 218 replays matched). No job, no checker run and no slow test has run; one tool-tier guard was left out by the time filter.",
       "log_sha256": "bdd8d5c2799a03843ea9cdabaf0664142defd526a528c1ec1a0fdac59e500f43"
+    },
+    {
+      "change_id": "xukkmknukxvnxquqzmmopvvnuwkruxyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the repeat of seven rows of the recheck, 120 seconds for 326",
+      "body": "Round Q74, part 2 (VF-055). The batches of the recheck of older proofs give rows 316, 326, 338 and 339 (batch.json), 345 and 347 (outside.json, their selector tasks) and 370 (statements.json, its experiment statements) the revision 8c98ae9397b0345b5a5cad0102a477eb71872728, the develop commit whose again.py keeps and compares each new proof's full assumptions. Every other row keeps the revision it was released on, so no other job is written again. Nothing is submitted: window 0 submits and releases after the review.\n\nRow 326 alone gets 120 seconds for the checker where its stored answers had 30 (three of its six tasks didn't end within 30 in portion M2), by the user's word as window 0 reported it. LIMITS in again.py holds it with the reason, and the row's job gets the time for all six tasks to use the limit up (17 minutes expected, 51 minutes timeout). The job takes the limit from its own step, so the commit the jobs run on doesn't need the table.\n\nVerified: against the committed batches exactly these seven rows change, each in its revision only, row 326 also in its limit and resources; again.py ready has every one of the seven rows reach a stand-in for the checker on declared inputs, without network; a unit test for the limit; quick run 80456d3f1ead487d9830a82b8184ebbe clean. No job, no checker run and no slow test has run; one tool-tier guard was left out by the time filter.",
+      "log_sha256": "65811b61fe8a96e14d2e8579beee634b6db6f6c99b241bf9108d26764b43d633"
     }
   ],
   "logs": {
@@ -1251,6 +1259,15 @@
       "lines": 13255,
       "gzip_bytes": null,
       "cutId": "3ea920b2b4e7445d17458178495dc0a01b044fa3cef66fbfaad86feb112a9900",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "65811b61fe8a96e14d2e8579beee634b6db6f6c99b241bf9108d26764b43d633": {
+      "url": null,
+      "bytes": 12158536,
+      "lines": 13389,
+      "gzip_bytes": null,
+      "cutId": "749c6ca7fe03e9762a8055718599a93e7501e5e89f8dbf96ce6fc1013fe9fd6d",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

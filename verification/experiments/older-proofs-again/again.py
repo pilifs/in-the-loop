@@ -1111,8 +1111,23 @@ def pinned(document: dict, revision: str | None, rows: list[str] | dict[str, str
     return {**document, "rows": out}
 
 
+# A row's own limit for the checker, in seconds, where the user set another one than its stored answers had. Row 326:
+# three of its six tasks didn't end within their 30 seconds on today's checker (portion M2; the stored ones took 3 to
+# 5 seconds, the three that ended took up to 8.8). The user gave "326 alone 120 seconds" for the repeat, on 27 December
+# 2026, as window 0 reported their words.
+LIMITS = {"326": 120}
+
+
+def limited(number: str, limits: list[int], tasks: int, spent: float) -> tuple[int | None, int]:
+    """The checker's limit for a row's tasks, and the minutes its job is expected to take: the highest limit its stored
+    answers had and twice their time, or the row's own limit (LIMITS) and room for every task to use it up."""
+    if number in LIMITS:
+        return LIMITS[number], 5 + round(tasks * LIMITS[number] / 60)
+    return (max(limits) if limits else None), 5 + round(2 * spent / 60)
+
+
 def manifest(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
-    """A job an example, with the limits its tasks had when they were decided."""
+    """A job an example, with the limits its tasks had when they were decided, or the row's own (LIMITS)."""
     rows = []
     for example, tasks in old().items():
         jobs = [json.loads(p.read_text()) for r in tasks.values() if (r["attempt"].get("pipeline") or {}).get("jobId")
@@ -1122,9 +1137,9 @@ def manifest(created: str, revision: str | None = None, portion: list[str] | Non
         spent = sum(float(r["attempt"].get("seconds") or 0) for r in tasks.values())
         number = example[:3]
         builds = "upstream-build" in (ROOT / "examples" / example / "target.json").read_text()
-        minutes = 5 + round(2 * spent / 60)
+        limit, minutes = limited(number, limits, len(tasks), spent)
         rows.append({"row": number, "vars": {"example": example, "tasks": ",".join(tasks), "count": str(len(tasks)),
-                                             "limit": f" {max(limits)}" if limits else ""},
+                                             "limit": f" {limit}" if limit else ""},
                      "override": {"resources": {"cpus": 2.0, "memory": f"{memory}G", "duration": f"{minutes}m", "timeout": f"{3 * minutes}m"},
                                   **({"requires": [*REQUIRES, "maven"]} if builds else {})}})
     where = HERE.relative_to(ROOT)

@@ -340,6 +340,12 @@ class Compare(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 again.pinned(document, *wrong)
 
+    def test_a_row_keeps_the_limit_of_its_stored_answers_unless_it_has_one_of_its_own(self):
+        self.assertEqual(again.LIMITS, {"326": 120})  # one row, by the user's word: another one is another decision
+        self.assertEqual(again.limited("326", [30, 30], 6, 22.0), (120, 17))  # room for all six tasks to use it up
+        self.assertEqual(again.limited("316", [60, 30], 6, 22.0), (60, 6))
+        self.assertEqual(again.limited("197", [], 3, 400.0), (None, 18))
+
     # guards: esc-9bf6183f0053486bad3b53e1a9b6d3e4
     def test_a_released_row_declares_what_it_reads_and_a_row_that_must_fetch_stays_as_it_was_written(self):
         document = {"batch": "b", "template": {"links": {"afterBriefs": ["p"]}, "requires": ["java"]},
