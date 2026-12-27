@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T01:24:25.944Z",
-  "duration_seconds": 449082,
+  "ended": "2026-12-27T01:26:59.107Z",
+  "duration_seconds": 449236,
   "stats": {
     "turns": 131,
-    "api_calls": 3800,
-    "tool_calls": 5871,
+    "api_calls": 3806,
+    "tool_calls": 5881,
     "tool_errors": 78,
     "compactions": 51,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7848,
-      "output_tokens": 8335533,
-      "cache_read_input_tokens": 1276919562,
-      "cache_creation_input_tokens": 25461343
+      "input_tokens": 7860,
+      "output_tokens": 8344182,
+      "cache_read_input_tokens": 1278384594,
+      "cache_creation_input_tokens": 25482544
     }
   },
   "tools": {
-    "Bash": 5698,
+    "Bash": 5708,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -808,24 +808,24 @@
     {
       "index": 51,
       "started": "2026-12-26T20:41:48.678Z",
-      "ended": "2026-12-27T01:24:25.944Z",
+      "ended": "2026-12-27T01:26:59.107Z",
       "turns": 0,
-      "api_calls": 31,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 44383,
-        "cache_read_input_tokens": 4577574,
-        "cache_creation_input_tokens": 214705
+        "input_tokens": 76,
+        "output_tokens": 53032,
+        "cache_read_input_tokens": 6042606,
+        "cache_creation_input_tokens": 235906
       },
-      "peak_context_tokens": 236256
+      "peak_context_tokens": 257457
     }
   ],
   "log": {
-    "sha256": "f0a6791aba42a7a925e8287bbdec6fbf608f706d142511a79ce7c9ebcb13d963",
-    "bytes": 54158134,
-    "lines": 45406,
+    "sha256": "5d3e71c45c7e8670008bf8dbd4cf4c1dd7b319d251a262d03645e1a2bfd0fbad",
+    "bytes": 54225697,
+    "lines": 45475,
     "gzip_bytes": null,
-    "cutId": "621ff07154a58520f5c5d087abca6b9b2a9e42070b1b007e22fc9e6bccbf8ab8",
+    "cutId": "0901b349afe70b634b570f1b1c70b692b557ee77be87ed7a2fa3eefbeea2da4e",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3320,6 +3320,14 @@
       "summary": "State the level of a new request in its first job",
       "body": "A job can ask for a setup request that only a newer runner handles. The job then states the format level that it needs, and an older runner leaves it alone. submit read that level from the request's file, but writes the file only together with the job. So the first job for a new request stated no level, and only later ones did. An older runner could have started the first one.\n\nsubmit now also counts the requests that it was given. Of several requests and the job's own words, the highest level counts. A dry run shows it too.\n\nThe new test fails on 889c62c7d877 and passes here. It starts no process and noticed all of thirteen planted faults. This repairs esc-f307f6c4425d433093a700c1067986b3.\n\nOne limit stays. A job that names a request only by its key states no level while the checkout lacks the request's file, because submit isn't given the request there.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f0a6791aba42a7a925e8287bbdec6fbf608f706d142511a79ce7c9ebcb13d963"
+    },
+    {
+      "change_id": "qytqkwmmvrlqvxwynrssvulxylwzmwln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix of the first job's level in its record",
+      "body": "The record of esc-f307f6c4425d433093a700c1067986b3 names its fix now.\n\nThe page and the record also say more exactly what doesn't change. If a job names a request only by its key and the checkout lacks the request's file, that request adds no level. The job can still state one that its own words or its other requests need. The point came from the review.\n\nVerified by the quick run and the link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5d3e71c45c7e8670008bf8dbd4cf4c1dd7b319d251a262d03645e1a2bfd0fbad"
     }
   ],
   "logs": {
@@ -5291,6 +5299,15 @@
       "lines": 45406,
       "gzip_bytes": null,
       "cutId": "621ff07154a58520f5c5d087abca6b9b2a9e42070b1b007e22fc9e6bccbf8ab8",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5d3e71c45c7e8670008bf8dbd4cf4c1dd7b319d251a262d03645e1a2bfd0fbad": {
+      "url": null,
+      "bytes": 54225697,
+      "lines": 45475,
+      "gzip_bytes": null,
+      "cutId": "0901b349afe70b634b570f1b1c70b692b557ee77be87ed7a2fa3eefbeea2da4e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

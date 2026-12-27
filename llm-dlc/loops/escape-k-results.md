@@ -284,8 +284,8 @@ Round spy-12, 27 December, on `889c62c7d877`. `submit` now also counts the opera
 `jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs` holds it, starts
 no process and fails on `889c62c7d877`. Thirteen planted faults were all noticed.
 
-A job or a manifest that names a request only by its key gets the level from the request's file. While this checkout lacks the
-file, the job states no level. That hasn't changed.
+If a job or a manifest names a request only by its key, the level comes from the request's file. While this checkout lacks the
+file, that request adds no level to the job. This hasn't changed.
 
 ## Planted faults
 
