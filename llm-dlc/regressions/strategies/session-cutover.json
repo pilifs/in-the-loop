@@ -11,6 +11,7 @@
       "claim": "Incomplete imports stay unreadable across interrupted batches and a moving final cutoff.",
       "tests": [
         "factory/test_session_cutover.py::ImportChecks.test_unreadable_until_protected_and_at_the_final_cutoff",
+        "factory/test_session_cutover.py::ImportChecks.test_same_head_cannot_grow_and_broken_boundaries_stop_reads",
         "factory/test_session_cutover.py::ImportChecks.test_changed_prefix_bad_copy_and_scratch_exhaustion_are_not_progress"
       ],
       "reason": "The resumed reader must verify stored rows under the keeper’s pin after an interrupted transaction.",
@@ -31,6 +32,7 @@
       "claim": "A switch fences the old owner, survives a lost reply once and refuses incompatible rollback.",
       "tests": [
         "factory/test_session_cutover.py::Owners.test_lost_acknowledgments_racing_owners_and_repeated_switches",
+        "factory/test_session_cutover.py::Owners.test_readers_come_before_new_commits_and_rollback_respects_dependents",
         "factory/test_session_cutover.py::Owners.test_missing_proof_late_drift_and_an_unsupported_reader_remain_paused"
       ],
       "reason": "A planned transition cannot show whether the pause and receipt survived an interrupted update.",

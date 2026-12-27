@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T17:23:47.564Z",
-  "duration_seconds": 259603,
+  "ended": "2026-12-27T17:35:25.104Z",
+  "duration_seconds": 260301,
   "stats": {
     "turns": 37,
-    "api_calls": 2114,
-    "tool_calls": 4205,
-    "tool_errors": 30,
+    "api_calls": 2169,
+    "tool_calls": 4315,
+    "tool_errors": 33,
     "compactions": 4,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3246424,
-      "output_tokens": 700775,
-      "cache_read_input_tokens": 600610418,
+      "input_tokens": 3303681,
+      "output_tokens": 725904,
+      "cache_read_input_tokens": 615745945,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2123,
-    "exec": 1974,
+    "Bash": 2178,
+    "exec": 2029,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -101,24 +101,24 @@
     {
       "index": 4,
       "started": "2026-12-27T13:53:15.102Z",
-      "ended": "2026-12-27T17:23:47.564Z",
+      "ended": "2026-12-27T17:35:25.104Z",
       "turns": 2,
-      "api_calls": 197,
+      "api_calls": 252,
       "usage": {
-        "input_tokens": 246695,
-        "output_tokens": 60249,
-        "cache_read_input_tokens": 27444966,
+        "input_tokens": 303952,
+        "output_tokens": 85378,
+        "cache_read_input_tokens": 42580493,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 244355
+      "peak_context_tokens": 300962
     }
   ],
   "log": {
-    "sha256": "0c8592ab0c75b3f87643701f7e6b6b07f65050948c66c1aa6c655b0321df58ee",
-    "bytes": 20297425,
-    "lines": 17279,
+    "sha256": "83e5c0874189e523046cbf50c643871613f4c742d1a05d79392caf2ad996cca1",
+    "bytes": 20841912,
+    "lines": 17769,
     "gzip_bytes": null,
-    "cutId": "f5714b025d65e6ffa90aaa35366d215446b4b532f9588e88bc874647b726b471",
+    "cutId": "5e162418c63f9cea905161fc5517ce55c723cd74db6754368dddf6e50da33c2e",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -555,6 +555,14 @@
       "summary": "Fence disposable session imports and ownership changes",
       "body": "Stage protected metadata before a bounded journal projection, validate each resumed batch against a keeper pin and require a final frozen cutoff before reads. Persist owner pauses and exact switch receipts independently of the session shadow. Exercise failed batches, stale inputs, races and repeated moves with a compatible reader. All 34 isolated quick checks passed and 234 replays agreed. The rehearsal has no live entry point.",
       "log_sha256": "0c8592ab0c75b3f87643701f7e6b6b07f65050948c66c1aa6c655b0321df58ee"
+    },
+    {
+      "change_id": "xymmyqyqryqynxtpknmmkmtpzntvzvxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse recovery across a killed transfer and a drifted origin",
+      "body": "Exercise a protected source and real local ITL owner with an independent persistent directory service over a Unix socket. Kill the writer before and after its pointer write, restore from the trusted backup and recover one receipt. Compare the import with physical evidence, refuse an incompatible rollback and exercise both serving roles through the isolated Worker bridge. Record the earlier Q172 example mismatch without repairing it. All 36 isolated quick tests passed and 234 replays agreed. Both bounded writer kills recovered the same 139 bytes. No production paths changed.",
+      "log_sha256": "83e5c0874189e523046cbf50c643871613f4c742d1a05d79392caf2ad996cca1"
     }
   ],
   "logs": {
@@ -1023,6 +1031,15 @@
       "lines": 17279,
       "gzip_bytes": null,
       "cutId": "f5714b025d65e6ffa90aaa35366d215446b4b532f9588e88bc874647b726b471",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "83e5c0874189e523046cbf50c643871613f4c742d1a05d79392caf2ad996cca1": {
+      "url": null,
+      "bytes": 20841912,
+      "lines": 17769,
+      "gzip_bytes": null,
+      "cutId": "5e162418c63f9cea905161fc5517ce55c723cd74db6754368dddf6e50da33c2e",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

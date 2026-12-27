@@ -79,6 +79,20 @@ class ImportChecks(unittest.TestCase):
         with self.assertRaises(migration.Stop):
             self.reader.advance(r, r.pin())
 
+    def test_same_head_cannot_grow_and_broken_boundaries_stop_reads(self):
+        short, long = self.first, source(2)
+        self.reader.advance(short, short.pin())
+        long.boundary = replace(long.boundary, event_head=short.boundary.event_head)
+        with self.assertRaises(migration.Stop):
+            self.reader.advance(long, long.pin())
+        self.reader.finish(short, short.pin(), short.pin)
+        _, _, meta = self.reader.read(short.pin, include_metadata=True)
+        self.assertEqual(meta["protection"], [{"withdrawn": True}])
+        with self.db:
+            self.db.execute("UPDATE boundary SET doc='{}'")
+        with self.assertRaises(migration.Stop):
+            self.reader.read(short.pin, include_metadata=True)
+
     def test_shadow_cannot_count_a_partial_duplicate_or_another_rule(self):
         r = self.first
         self.reader.advance(r, r.pin())
@@ -93,6 +107,8 @@ class ImportChecks(unittest.TestCase):
         self.assertEqual(compare("a", items*2)["missing"], 1)
         for _ in range(2):
             self.assertEqual(compare("a", items)["coverage"], {"agy.capture": 1})
+        self.assertEqual(compare("a", items, 1)["fixtureSamples"], 0)
+        self.assertEqual(compare("a", items, 1)["unexplained"], 0)
         self.assertEqual(compare("b", [], 1)["coverage"], {})
         self.assertEqual(compare("b", items)["liveSamples"], 0)
 
@@ -108,28 +124,44 @@ class Owners(unittest.TestCase):
                 owner, epoch, _ = self.book.state(stage)
                 op = f"{i}-{epoch}"
                 tip = self.book.tip()
-                self.book.pause(op, stage, epoch, target, tip, "pin")
+                self.book.pause(op, stage, epoch, target, tip, "pin", obligations={"legacy"})
                 with self.assertRaises(migration.Stop):
                     self.book.guard(stage, owner, epoch)
                 with self.assertRaises(migration.Stop):
-                    self.book.pause(op+"racing", stage, epoch, target, tip, "pin")
+                    self.book.pause(op+"racing", stage, epoch, target, tip, "pin", obligations={"legacy"})
                 def finish(**more):
                     return migration.Switches(self.db).finish(op, lambda: "pin", lambda: True,
-                                                              approved=True, obligations={"legacy"}, **more)
+                                                              approved=True, **more)
                 with self.assertRaises(InterruptedError):
                     finish(before=interrupt)
                 self.assertEqual(finish(), epoch + 1)
-                self.book.pause(op, stage, epoch, target, tip, "pin")
+                self.book.pause(op, stage, epoch, target, tip, "pin", obligations={"legacy"})
                 self.assertEqual(finish(), epoch + 1)
                 self.book.guard(stage, target, epoch + 1)
                 if stage == "commits" and not epoch:
                     self.book.accept(1, None, "f"*40)
         self.assertEqual(self.book.tip(), "f"*40)
 
+    def test_readers_come_before_new_commits_and_rollback_respects_dependents(self):
+        for stage in ("capture", "transfer"):
+            self.book.pause(stage, stage, 0, "compat", None, "pin", obligations={"legacy"})
+            self.book.finish(stage, lambda: "pin", lambda: True, approved=True)
+        self.book.pause("new", "commits", 0, "events", None, "pin", obligations={"legacy"})
+        with self.assertRaises(migration.Stop):
+            self.book.finish("new", lambda: "pin", lambda: True, approved=True)
+        self.book.pause("reader", "readers", 0, "compat", None, "pin", obligations={"legacy", "events"})
+        self.book.finish("reader", lambda: "pin", lambda: True, approved=True)
+        self.book.finish("new", lambda: "pin", lambda: True, approved=True)
+        self.book.pause("back", "readers", 1, "legacy", None, "pin", obligations={"legacy"})
+        with self.assertRaises(migration.Stop):
+            self.book.finish("back", lambda: "pin", lambda: True, approved=True)
+        with self.assertRaises(migration.Stop):
+            self.book.accept(1, None, "1"*40)
+
     def test_missing_proof_late_drift_and_an_unsupported_reader_remain_paused(self):
-        self.book.pause("move", "capture", 0, "events", None, "pin")
+        self.book.pause("move", "capture", 0, "events", None, "pin", obligations={"legacy"})
         def finish(proof=True, approval=True, live=lambda: "pin"):
-            self.book.finish("move", live, lambda: proof, approved=approval, obligations={"legacy"})
+            self.book.finish("move", live, lambda: proof, approved=approval)
         with self.assertRaises(migration.Stop):
             finish(proof=False)
         with self.assertRaises(migration.Stop):
@@ -139,10 +171,16 @@ class Owners(unittest.TestCase):
             finish(live=lambda: next(pins))
         self.assertEqual(self.book.state("capture"), ("legacy", 0, "move"))
         finish()
-        self.book.pause("back", "capture", 1, "legacy", None, "pin")
+        self.book.pause("back", "capture", 1, "legacy", None, "pin", obligations={"events"})
         with self.assertRaises(migration.Stop):
-            self.book.finish("back", lambda: "pin", lambda: True, approved=True, obligations={"events"})
+            self.book.finish("back", lambda: "pin", lambda: True, approved=True)
         self.assertEqual(self.book.state("capture")[2], "back")
+        self.book.pause("reconcile", "capture", 1, "compat", None, "fresh", obligations={"events"},
+                        supersedes="back", authorize=lambda: "fresh")
+        with self.assertRaises(migration.Stop):
+            self.book.finish("back", lambda: "pin", lambda: True, approved=True)
+        self.book.finish("reconcile", lambda: "fresh", lambda: True, approved=True)
+        self.book.guard("capture", "compat", 2)
 
 
 if __name__ == "__main__":

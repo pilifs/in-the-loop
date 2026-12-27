@@ -1,5 +1,6 @@
 """Off-line migration of a bounded, externally pinned rehearsal range. No host or transfer client."""
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
@@ -41,6 +42,7 @@ class Boundary:
     export: str                 # Independent legacy index, including every source and policy position.
     rules: str
     generations: tuple         # Ordered as STORES. A location and a generation for each.
+    journal: str
     event_head: str
     positions: tuple           # Count and ordered digest of each import stream.
 
@@ -54,9 +56,12 @@ class Range:
     def __init__(self, base, revision, export, rules, generations, legacy, prefix):
         need(all(re.fullmatch("[0-9a-f]{40}", x) for x in (base, revision)), "unpinned Git")
         need(all(re.fullmatch("[0-9a-f]{64}", x) for x in (export, rules)), "unpinned input")
-        need(len(generations) == len(STORES) == len({name for name, _ in generations})
-             and all(name and type(n) is int and n > 0 for name, n in generations), "aliased destinations")
-        need(legacy.keys() == {"protection", "catalog", "receipts"} and all(legacy.values()),
+        need(len(generations) == len(STORES)
+             and all(type(name) is str and name and type(n) is int and n > 0 for name, n in generations)
+             and len({name for name, _ in generations}) == len(STORES), "aliased destinations")
+        need(legacy.keys() == {"protection", "catalog", "receipts"} and
+             all(type(rows) in (list, tuple) and 0 < len(rows) <= 8192
+                 and all(type(r) in (dict, list) and r for r in rows) for rows in legacy.values()),
              "missing inventory")
         self.rows = {}
         for name in ("protection", "catalog", "receipts", "events"):
@@ -65,8 +70,9 @@ class Range:
             need(all(len(raw) <= ROW for raw in self.rows[name]), "oversize evidence")
         need(prefix.seq == len(self.rows["events"]) and prefix.head, "incomplete event prefix")
         positions = tuple((name, len(rows), _hash(rows)) for name, rows in self.rows.items())
+        origin = asdict(prefix._origin) if hasattr(prefix, "_origin") else [events.FORM, prefix.view.repo]
         self.boundary = Boundary(base, revision, prefix.view.repo, export, rules, tuple(generations),
-                                 prefix.head, positions)
+                                 digest(encode(origin)), prefix.head, positions)
 
     def pin(self):
         return self.boundary.pin()
@@ -75,6 +81,23 @@ class Range:
         for name, rows in self.rows.items():
             for seq, raw in enumerate(rows):
                 yield name, seq, raw
+
+
+@contextmanager
+def _validated():
+    try:
+        yield
+    except Stop:
+        raise
+    except (sqlite3.Error, TypeError, KeyError, IndexError, ValueError, RecursionError, OverflowError):
+        raise Stop("invalid projection") from None
+
+
+def _boundary(raw):
+    bound = Boundary(**json.loads(raw))
+    need(encode(asdict(bound)) == raw and [row[0] for row in bound.positions] ==
+         ["protection", "catalog", "receipts", "events"], "invalid boundary")
+    return bound
 
 
 class Import:
@@ -94,7 +117,7 @@ class Import:
         boundary = source.boundary
         saved = self.db.execute("SELECT doc,ready FROM boundary").fetchone()
         if saved:
-            old = json.loads(saved[0])
+            old = asdict(_boundary(saved[0]))
             fixed = asdict(boundary)
             for k in ("positions", "event_head"):
                 fixed.pop(k)
@@ -104,8 +127,8 @@ class Import:
                 rows = source.rows[name]
                 need((count == len(rows) or name == "events" and count < len(rows))
                      and _hash(rows[:count]) == mark, "broken input continuity")
-            if old["positions"][-1][1] == len(source.rows["events"]):
-                need(old["event_head"] == boundary.event_head, "different journal head")
+            same_count = old["positions"][-1][1] == len(source.rows["events"])
+            need(same_count == (old["event_head"] == boundary.event_head), "different journal head")
         for name, count, mark in boundary.positions:
             need(len(source.rows[name]) == count and _hash(source.rows[name]) == mark, "input moved")
         stream = source.stream()
@@ -115,6 +138,7 @@ class Import:
             count += 1
         return stream, count, saved
 
+    @_validated()
     def advance(self, source, pin, *, limit=BATCH, budget=ROW*BATCH, interrupt=lambda: None):
         need(type(limit) is int and 0 < limit <= BATCH, "invalid batch")
         with self.db:
@@ -134,6 +158,7 @@ class Import:
             interrupt()
             return dict(rows=count, scratch=used, lag=sum(map(len, source.rows.values())) - count)
 
+    @_validated()
     def finish(self, source, pin, current):
         """The caller holds its input fence through this transaction. Check the cutoff at both ends."""
         with self.db:
@@ -150,13 +175,14 @@ class Import:
         rows = self.db.execute("SELECT body FROM imported WHERE area='events' ORDER BY seq")
         return events.replay(repo, (json.loads(raw) for raw, in rows))
 
-    def read(self, current):
+    @_validated()
+    def read(self, current, *, include_metadata=False):
         """Validate the independent current head and every imported byte, also after a restore."""
         with self.db:
             self.db.execute("BEGIN")
             row = self.db.execute("SELECT doc,ready FROM boundary").fetchone()
             need(row and row[1], "import paused")
-            bound = Boundary(**json.loads(row[0]))
+            bound = _boundary(row[0])
             pin = current()
             need(bound.pin() == pin, "stale projection")
             counts = {}
@@ -172,6 +198,12 @@ class Import:
             need(sum(counts.values()) == self.db.execute("SELECT count(*) FROM imported").fetchone()[0],
                  "unknown rows")
             view = self._view(bound.repository)
+            if include_metadata:
+                metadata = {name: [json.loads(raw) for raw, in self.db.execute(
+                    "SELECT body FROM imported WHERE area=? ORDER BY seq", (name,))]
+                    for name in counts if name != "events"}
+                need(current() == pin, "catch up")
+                return view, counts, metadata
             need(current() == pin, "catch up")
             return view, counts
 
@@ -190,6 +222,18 @@ def decisions(view):
         if event["kind"] in ("CutSealed", "CutRevised"):
             cut = view.cut(key)
             yield Action("capture", key, "sealed", digest(encode(cut)))
+        if event["kind"] == "CutGap":
+            yield Action("gap", key, "reported", digest(encode(event["data"])))
+        if event["kind"] == "CutCorrected":
+            yield Action("correction", key, "corrected", digest(encode(event["data"])))
+        if event["kind"] == "CutEffectAttempted" and event["data"]["result"] != "performed":
+            yield Action("attempt", key, event["data"]["result"], digest(encode(event["data"])))
+    for attempt, key in view.prepared.items():
+        data = view.events[key]["data"]
+        result = view.git.get(attempt)
+        state = view.events[result]["data"]["outcome"] if result else "pending"
+        if state == "refused" or not result or data["revision"] not in view.bindings:
+            yield Action("preparation", attempt, state, digest(encode(data["pins"])))
     for rev in view.bindings:
         yield Action("commit", rev, "accepted", digest(encode(view.required(rev)["pins"])))
     for (cut, access), decision in view.permissions.items():
@@ -208,30 +252,34 @@ class Shadow:
     def __init__(self):
         self.rule = None
         self.seen = {}
-        self.failures = 0
+        self.failures = set()
 
     def compare(self, rule, sample, observed, view, *, complete, lag, coverage):
         if self.rule != rule:
-            self.rule, self.seen, self.failures = rule, {}, 0
+            self.rule, self.seen, self.failures = rule, {}, set()
         actual, proposed = Counter(observed), Counter(decisions(view))
         missing, extra = actual - proposed, proposed - actual
+        complete = complete is True and bool(actual) and not view.gaps
         clean = complete and lag == 0 and not missing and not extra
         fingerprint = digest(encode([sorted((tuple(vars(a).values()), n) for a, n in actual.items()), coverage]))
         if clean and sample in self.seen:
             need(self.seen[sample][0] == fingerprint, "sample changed")
         if clean:
+            self.failures.discard(sample)
             self.seen[sample] = fingerprint, tuple(coverage)
         else:
-            self.failures += 1
+            self.seen.pop(sample, None)
+            if complete and lag == 0:
+                self.failures.add(sample)
         totals = Counter()
         for _, rows in self.seen.values():
             totals.update(rows)
         return dict(form=FORM, rules=rule, complete=complete, lag=lag, missing=missing.total(), extra=extra.total(),
-                    unexplained=self.failures, effects=dict(Counter(a.stream for a in actual.elements())),
+                    unexplained=len(self.failures), effects=dict(Counter(a.stream for a in actual.elements())),
                     coverage=dict(totals), fixtureSamples=len(self.seen), liveSamples=0, status="pending live evidence")
 
 
-STAGES = ("capture", "transfer", "commits", "readers", "release")
+STAGES = ("capture", "transfer", "readers", "commits", "release")
 READERS = {"legacy": {"legacy"}, "compat": {"legacy", "events"}, "events": {"legacy", "events"}}
 
 
@@ -256,6 +304,18 @@ class Switches:
 
     def guard(self, stage, owner, epoch):
         need(self.state(stage) == (owner, epoch, None), "paused or fenced")
+        self._ordered(stage, owner)
+        need(not self.tip() or owner != "legacy", "incompatible reader")
+
+    def _ordered(self, stage, target):
+        if target == "legacy":
+            for later in STAGES[STAGES.index(stage)+1:]:
+                owner, _, pending = self.state(later)
+                need(owner == "legacy" and pending is None, "dependent owner active")
+        else:
+            for earlier in STAGES[:STAGES.index(stage)]:
+                owner, _, pending = self.state(earlier)
+                need(owner != "legacy" and pending is None, "prerequisite paused")
 
     def tip(self):
         row = self.db.execute("SELECT tip FROM accepted ORDER BY position DESC LIMIT 1").fetchone()
@@ -268,10 +328,12 @@ class Switches:
             need(prior == self.tip() and re.fullmatch("[0-9a-f]{40}", revision), "different accepted tip")
             self.db.execute("INSERT INTO accepted(tip) VALUES(?)", (revision,))
 
-    def pause(self, operation, stage, epoch, target, tip, evidence):
+    def pause(self, operation, stage, epoch, target, tip, evidence, *, obligations,
+              supersedes=None, authorize=None):
         """Persist the old-owner fence before attempting to drain anything."""
         need(target in READERS and operation and evidence, "unbound move")
-        intent = encode([stage, epoch, target, tip, evidence])
+        need(obligations and set(obligations) <= READERS["compat"], "unknown obligations")
+        intent = encode([stage, epoch, target, tip, evidence, sorted(obligations), supersedes])
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             old = self.db.execute("SELECT intent FROM moves WHERE id=?", (operation,)).fetchone()
@@ -279,27 +341,32 @@ class Switches:
                 need(old[0] == intent, "reused operation")
                 return
             owner, actual, pending = self.state(stage)
-            need(owner != target and (actual, pending, self.tip()) == (epoch, None, tip), "stale owner")
+            need((actual, pending, self.tip()) == (epoch, supersedes, tip), "stale owner")
+            if supersedes is None:
+                need(owner != target, "unchanged owner")
+            else:
+                # Supersession leaves the old writer fenced, even on a return to the same mode.
+                need(authorize and authorize() == evidence, "unapproved supersession")
+                changed = self.db.execute("UPDATE moves SET done=-1 WHERE id=? AND done=0", (supersedes,))
+                need(changed.rowcount == 1, "different pending move")
             self.db.execute("INSERT INTO moves VALUES(?,?,0)", (operation, intent))
             self.db.execute("UPDATE owners SET pending=? WHERE stage=?", (operation, stage))
 
-    def finish(self, operation, current, reconcile, *, approved, obligations, before=lambda: None):
+    def finish(self, operation, current, reconcile, *, approved, before=lambda: None):
         """Fresh destination checks run under the fixture fence. Lost replies retry this same operation."""
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             row = self.db.execute("SELECT intent,done FROM moves WHERE id=?", (operation,)).fetchone()
             need(row, "unknown move")
-            (stage, epoch, target, tip, evidence), done = json.loads(row[0]), row[1]
+            (stage, epoch, target, tip, evidence, obligations, _), done = json.loads(row[0]), row[1]
+            need(done in (0, 1), "superseded move")
             if done:
                 return epoch + 1
             need(self.state(stage)[1:] == (epoch, operation) and self.tip() == tip, "stale switch")
             need(approved is True and current() == evidence, "no current authorization")
             required = set(obligations) | ({"events"} if tip else set())
             need(required and required <= READERS[target], "incompatible reader")
-            if target == "events":
-                for earlier in STAGES[:STAGES.index(stage)]:
-                    owner, _, pending = self.state(earlier)
-                    need(owner != "legacy" and pending is None, "prerequisite paused")
+            self._ordered(stage, target)
             need(reconcile() is True, "unknown effects")
             before()
             need(current() == evidence and self.tip() == tip, "moved at switch")
