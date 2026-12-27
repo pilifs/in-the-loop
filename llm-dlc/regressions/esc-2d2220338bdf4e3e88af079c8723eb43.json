@@ -1,0 +1,45 @@
+{
+  "id": "esc-2d2220338bdf4e3e88af079c8723eb43",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign membership",
+  "paths": [
+    "factory/services/campaigns.py"
+  ],
+  "head": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "firstFailure": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "submitted": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "originalRun": "fac-q107",
+  "detectingRun": "fac-q107 review",
+  "symptom": "A reviewer moved to a proposed group with different partners despite an existing standing start for the original pair.",
+  "expected": "An existing standing start excludes either participant from a different allocation.",
+  "invariant": "An existing standing start excludes either participant from a different allocation.",
+  "cause": "The lookup formed the start key from the proposed pair only.",
+  "miss": "missing scenario",
+  "whyMissed": "The standing marker and the shared reviewer were exercised in separate cases.",
+  "lesson": "Check a standing selection with a proposal that keeps only one of its members.",
+  "evidence": "llm-dlc/loops/campaign-membership-results.md#prior-round-reservation",
+  "next": "Keep the control with the campaign ownership checks when the other campaign components replace their stand-ins.",
+  "strategy": "campaign-membership",
+  "guards": [
+    {
+      "selector": "factory/test_campaigns.py::Ownership.test_a_regrouped_reviewer_keeps_the_prior_standing_reservation",
+      "strategy": "tool",
+      "claim": "A standing start still covers the reviewer after regrouping.",
+      "control": "Keep the standing marker and submit a disjoint roster.",
+      "reason": "Only competing journal observations distinguish the two cases.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-membership-results.md#prior-round-reservation"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-membership-results.md#prior-round-reservation",
+    "failure": "A reviewer moved to a proposed group with different partners despite an existing standing start for the original pair.",
+    "fixed": "The same standing reservation prevented admission of the regrouped reviewer. A proposal without that reviewer succeeded."
+  },
+  "fix": "c5b65d667399622539fb7094acb5a309a44d688c"
+}

@@ -12,52 +12,59 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T02:17:47.051Z",
-  "duration_seconds": 8433,
+  "ended": "2026-12-27T08:31:38.312Z",
+  "duration_seconds": 30865,
   "stats": {
-    "turns": 3,
-    "api_calls": 75,
-    "tool_calls": 120,
-    "tool_errors": 1,
+    "turns": 5,
+    "api_calls": 201,
+    "tool_calls": 350,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 87687,
+    "peak_context_tokens": 243671,
     "usage": {
-      "input_tokens": 79898,
-      "output_tokens": 15623,
-      "cache_read_input_tokens": 4195219,
+      "input_tokens": 326852,
+      "output_tokens": 69044,
+      "cache_read_input_tokens": 27568756,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 72,
-    "Bash": 44,
-    "apply_patch": 4
+    "exec": 197,
+    "Bash": 137,
+    "apply_patch": 16
   },
   "files_touched": [
-    "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md"
+    "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
+    "~/code/in-the-loop-fac/factory/base/pairing.py",
+    "~/code/in-the-loop-fac/factory/campaigns.md",
+    "~/code/in-the-loop-fac/factory/rules/campaigns.py",
+    "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
+    "~/code/in-the-loop-fac/factory/services/campaigns.py",
+    "~/code/in-the-loop-fac/factory/services/pairs.py",
+    "~/code/in-the-loop-fac/factory/test_campaigns.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T02:17:47.051Z",
-      "turns": 3,
-      "api_calls": 75,
+      "ended": "2026-12-27T08:31:38.312Z",
+      "turns": 5,
+      "api_calls": 201,
       "usage": {
-        "input_tokens": 79898,
-        "output_tokens": 15623,
-        "cache_read_input_tokens": 4195219,
+        "input_tokens": 326852,
+        "output_tokens": 69044,
+        "cache_read_input_tokens": 27568756,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 87687
+      "peak_context_tokens": 243671
     }
   ],
   "log": {
-    "sha256": "e8a9fcdacbec34f7d906bd663f0e61e114eb7ebdefa0eb57b4e2ae4bff47a249",
-    "bytes": 644592,
-    "lines": 589,
+    "sha256": "82027834640da99457f8f9fb2879e628a144c2934e322cb530b572583e05f193",
+    "bytes": 1985185,
+    "lines": 1643,
     "gzip_bytes": null,
-    "cutId": "6af4cfaaafd9c7289bdd4915476b75ad4c741a930479b618e009cbc0f33ec597",
+    "cutId": "89708b1aae6b58faf315d3eadac55820f02d2f751390ac142c7129b02f20451f",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -94,6 +101,38 @@
       "summary": "Job results · 7 passed",
       "body": "Outputs applied for 7 of the 7 job(s). 20261223-225600-older-example-proofs-337-dd8b9ea8: passed: 1 passed step(s) in 54.1s, peak 229.6 MiB (estimated 9m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-231000-older-answers-beside-286-2-18c6c903: passed: 2 passed step(s) in 1m00s, peak 671.0 MiB (estimated 15m00s, 4.0 GiB); 4 output file(s) changed; signals: jvmcontract:fails×1 Applied 4 output(s). 20261223-231000-older-answers-beside-287-2-c946914b: passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2 Applied 4 output(s). 20261223-231000-older-answers-beside-289-2-6f47c072: passed: 2 passed step(s) in 36.5s, peak 145.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261223-231000-older-answers-beside-290-2-963d2fd2: passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44: passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56: passed: 1 passed step(s) in 14.6s, peak 130.7 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). Collected by the shared verification keeper.",
       "log_sha256": "e8a9fcdacbec34f7d906bd663f0e61e114eb7ebdefa0eb57b4e2ae4bff47a249"
+    },
+    {
+      "change_id": "omsmrmtplvrqxkwtpyozlzuktkvzpsmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reserve and recover campaign teams in a disposable Work journal",
+      "body": "Bind a frozen commission and two to five pairs in one conditional transaction. Keep manager generations, participant claims, outstanding work, holds and release evidence across round boundaries. Ordinary joins in the rehearsal use the same reservation keys. The live registry and dispatcher stay unchanged.\n\nDocument the CAM-01 contract and provide the queue, sender and writer example in factory/services/campaign_fixture.py. The isolated checks covered shared-reviewer, ordinary join and pending offer races, lost replies, manager rotation, abandoned work and explicit release.\n\nQuick run af30fc840cf14cc2aff5e26f6f0c2051 passed 242 targets and matched 220 replays after shortening the temporary path for an existing socket test. Inventory lint and the guide check passed. Slower tests, live dispatch and operational activation were excluded.",
+      "log_sha256": "3d77c5333af42f66a6c5d624f5fbcca7832af33fdbb4a19cee449e365d9a8cf2"
+    },
+    {
+      "change_id": "olmsmmnrwpmntqvpnslpzppnzoqwkmwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep campaign reservations on batched rehearsal writes",
+      "body": "The standard batch context creates a plain Work client. An ordinary join using that client could no longer see the fixture's reservation checks. Keep the disposable journal for the whole batch and test that the reserved reviewer cannot take the ordinary assignment. Live clients retain their existing behavior.\n\nInventory lint passed. Quick series run 349789bf7deb423f97cf99d79003134a passed 241 targets and matched all 220 replays. Slower tests were excluded.",
+      "log_sha256": "59d377307515ea649ea942b1bbce857596dac0c9d85b015e9b073f57aab31ba0"
+    },
+    {
+      "change_id": "xmowzvmnstmwypmnxtwlpmzlwtmvmtqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check original campaign reservations and preserve stops",
+      "body": "Regrouping seats must respect a standing start for either original pair. Check the original editor assignments as well as the proposed grouping. Treat an occupied parent or edition as a commission conflict, preserving a conditional refusal for a racing write.\n\nLet a writable journal record a pause, hold or abandonment during a dispatch stop without releasing claims. Tie the rehearsal protections to the journal and dispatch generations so a restart cannot restore earlier authority.\n\nThree new guards reproduced the first handoff failures in 0b51111ade4f4aa3b445845a372eab91. The corrected quick series c75a5d0dc0494efc8422379782fb7df4 matched those guards, 241 targets and 220 replays. Inventory and link checks passed. No slower tests or live activation.",
+      "log_sha256": "fe89e3a9159e17db6c10531624d95d03ca920171c80d8d592f9bf5911fa4afec"
+    },
+    {
+      "change_id": "rozxzmmkrokzxvluoxkullouwzkxnmnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link three campaign review findings to their verified repair",
+      "body": "Record c5b65d667399622539fb7094acb5a309a44d688c as the repair for regrouped standing claims, containment during a dispatch stop and known commission conflicts. All three guards matched in quick series d9797b718c8244f4b178195ef07b0588, with 242 targets passing and 220 replays agreeing. Slower tests stayed out.",
+      "log_sha256": "82027834640da99457f8f9fb2879e628a144c2934e322cb530b572583e05f193"
     }
   ],
   "logs": {
@@ -130,6 +169,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "6af4cfaaafd9c7289bdd4915476b75ad4c741a930479b618e009cbc0f33ec597",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "3d77c5333af42f66a6c5d624f5fbcca7832af33fdbb4a19cee449e365d9a8cf2": {
+      "url": null,
+      "bytes": 1697337,
+      "lines": 1248,
+      "gzip_bytes": null,
+      "cutId": "75bfcaff161688045b0ea81c0587892670148f636486ff7c824f1ba54ac1e954",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "59d377307515ea649ea942b1bbce857596dac0c9d85b015e9b073f57aab31ba0": {
+      "url": null,
+      "bytes": 1760297,
+      "lines": 1356,
+      "gzip_bytes": null,
+      "cutId": "7e99a4c8ae7b34cef3aef6a67a10626508369b2799f69136ecc9a0516b17e133",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "fe89e3a9159e17db6c10531624d95d03ca920171c80d8d592f9bf5911fa4afec": {
+      "url": null,
+      "bytes": 1946487,
+      "lines": 1592,
+      "gzip_bytes": null,
+      "cutId": "90f04a7984fcaa5eb8968600722644729eda896e0b9218d8e5cde87dd84cc21c",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "82027834640da99457f8f9fb2879e628a144c2934e322cb530b572583e05f193": {
+      "url": null,
+      "bytes": 1985185,
+      "lines": 1643,
+      "gzip_bytes": null,
+      "cutId": "89708b1aae6b58faf315d3eadac55820f02d2f751390ac142c7129b02f20451f",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

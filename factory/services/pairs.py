@@ -145,9 +145,13 @@ class Pairs:
             if workspace:
                 wanted.append(name)
             writes = [itl.put(r["name"], value, r["generation"]) for r, value in zip(rows, wanted)]
+            checks = []
+            if isinstance(self.work, seats.ReservationJournal):
+                place = dict(workspace=workspace, folder=data["folder"]) if workspace else {}
+                checks = self.work.ordinary_checks(seat=name, team=team, owner=session.split("/")[-1], **place)
             if role != "watcher":
                 seats.enroll_guard(self.common, self.root, session, workspace)
-            self.work.apply(self.record("PairAssigned", identity, data), *writes)
+            self.work.apply(*checks, self.record("PairAssigned", identity, data), *writes)
             return identity
 
     def progress(self, member):
