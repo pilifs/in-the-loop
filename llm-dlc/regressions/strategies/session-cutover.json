@@ -1,0 +1,58 @@
+{
+  "id": "session-cutover",
+  "behavior": "Resume a protected session import and change simulated ownership at one checked boundary.",
+  "paths": [
+    "factory/services/session_cutover.py",
+    "factory/session_cutover_trial.py",
+    "factory/session_cutover_owner.py",
+    "factory/session_cutover_inventory.py",
+    "factory/session_cutover_release.py",
+    "factory/session_cutover_retirement.py"
+  ],
+  "blocker": "A replay of the release selection cannot establish SQLite batch atomicity, input continuity after interruption or exclusion of a second owner.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Reactivation preserves retained readers. Neither denial nor an unproven backup permits retirement.",
+      "tests": [
+        "factory/test_session_cutover.py::Compatibility.test_unknown_missing_and_late_denial_do_not_fall_back",
+        "factory/test_session_cutover.py::Compatibility.test_retirement_needs_independent_restore_and_separate_approval"
+      ],
+      "reason": "A changed grant must be observed after the reader returns. The switch trial separately exercises the disposable stores.",
+      "alternative": "factory/test_session_cutover.py::Owners.test_missing_proof_late_drift_and_an_unsupported_reader_remain_paused"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Incomplete imports stay unreadable across interrupted batches and a moving final cutoff.",
+      "tests": [
+        "factory/test_session_cutover.py::ImportChecks.test_unreadable_until_protected_and_at_the_final_cutoff",
+        "factory/test_session_cutover.py::ImportChecks.test_same_head_cannot_grow_and_broken_boundaries_stop_reads",
+        "factory/test_session_cutover.py::ImportChecks.test_changed_prefix_bad_copy_and_scratch_exhaustion_are_not_progress"
+      ],
+      "reason": "The resumed reader must verify stored rows under the keeper’s pin after an interrupted transaction.",
+      "alternative": "factory/test_session_cutover.py::ImportChecks.test_shadow_cannot_count_a_partial_duplicate_or_another_rule",
+      "shrink": "Interrupt a two-event import, append two events or drop one receipt and reopen the projection."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A session counter requires independent evidence and starts over when the rule changes.",
+      "tests": [
+        "factory/test_session_cutover.py::ImportChecks.test_shadow_cannot_count_a_partial_duplicate_or_another_rule"
+      ],
+      "reason": "This cross-check counts observations for a single disposable run and has no live sample.",
+      "alternative": "factory/test_session_cutover.py::ImportChecks.test_unreadable_until_protected_and_at_the_final_cutoff"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A switch fences the old owner, survives a lost reply once and refuses incompatible rollback.",
+      "tests": [
+        "factory/test_session_cutover.py::Owners.test_lost_acknowledgments_racing_owners_and_repeated_switches",
+        "factory/test_session_cutover.py::Owners.test_readers_come_before_new_commits_and_rollback_respects_dependents",
+        "factory/test_session_cutover.py::Owners.test_missing_proof_late_drift_and_an_unsupported_reader_remain_paused"
+      ],
+      "reason": "A planned transition cannot show whether the pause and receipt survived an interrupted update.",
+      "alternative": "factory/test_session_cutover.py::ImportChecks.test_unreadable_until_protected_and_at_the_final_cutoff",
+      "shrink": "Retry one operation on both sides of its local transaction with a competing owner."
+    }
+  ]
+}

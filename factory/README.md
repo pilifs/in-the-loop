@@ -40,6 +40,7 @@ The baseline works before the receiving store exists.
 To look up a commit or rebuild approved pages from a private copy, follow
 [Read a pinned session history offline](session-readers.md).
 [Rehearse a session release and withdrawal on disposable stores](session-release.md).
+[Rehearse session migration, recovery and rollback](session-cutover.md) before considering any ownership change.
 
 Use `python3 factory redaction list` for waiting and kept holds, or add `--all` for cleared decisions.
 `python3 factory redaction show H7` explains one number, including sessions another hold still covers.
