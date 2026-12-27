@@ -64,6 +64,12 @@ def reservation(field, value):
 class ReservationJournal(itl.Work):
     """Only an explicitly provisioned rehearsal journal has cross-round reservations."""
 
+    @contextmanager
+    def writer(self):
+        # Work.writer() yields a plain Work. Keep the reservation checks for batches
+        # too, even though the fixture pays for a process per request.
+        yield self
+
     def ordinary_checks(self, **resources):
         names = [reservation(field, value) for field, value in resources.items()]
         rows = values(self, *names)

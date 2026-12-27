@@ -64,8 +64,8 @@ class Ownership(unittest.TestCase):
         self.enterContext(patch.object(pairing, "location", side_effect=lambda path: path.name))
         self.enterContext(patch.object(pair_moves, "ready"))
 
-    def ordinary(self, m, round_="next"):
-        room = pairs.Pairs(self.j.root / m["seat"], work=self.j, actor=lab.agent(m["seat"]))
+    def ordinary(self, m, round_="next", *, work=None):
+        room = pairs.Pairs(self.j.root / m["seat"], work=work or self.j, actor=lab.agent(m["seat"]))
         return room.join(m["seat"], m["role"], m["team"], round_)
 
     def view(self):
@@ -92,6 +92,8 @@ class Ownership(unittest.TestCase):
         for m in self.p["members"]:
             with self.assertRaisesRegex(Problem, "reserved"):
                 self.ordinary(m)
+        with self.j.writer() as batch, self.assertRaisesRegex(Problem, "reserved"):
+            self.ordinary(other["members"][1], work=batch)
         with self.assertRaisesRegex(Problem, "reserved"):
             self.j.offer(other["members"][1])
         with self.assertRaisesRegex(Problem, "reserved"):

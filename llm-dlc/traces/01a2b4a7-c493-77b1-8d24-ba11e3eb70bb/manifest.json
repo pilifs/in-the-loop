@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T08:17:56.631Z",
-  "duration_seconds": 30043,
+  "ended": "2026-12-27T08:20:31.946Z",
+  "duration_seconds": 30198,
   "stats": {
     "turns": 5,
-    "api_calls": 153,
-    "tool_calls": 265,
+    "api_calls": 166,
+    "tool_calls": 289,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 210474,
+    "peak_context_tokens": 217756,
     "usage": {
-      "input_tokens": 293204,
-      "output_tokens": 53638,
-      "cache_read_input_tokens": 16723639,
+      "input_tokens": 300567,
+      "output_tokens": 57116,
+      "cache_read_input_tokens": 19511202,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 149,
-    "Bash": 104,
-    "apply_patch": 12
+    "exec": 162,
+    "Bash": 114,
+    "apply_patch": 13
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
@@ -46,24 +46,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T08:17:56.631Z",
+      "ended": "2026-12-27T08:20:31.946Z",
       "turns": 5,
-      "api_calls": 153,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 293204,
-        "output_tokens": 53638,
-        "cache_read_input_tokens": 16723639,
+        "input_tokens": 300567,
+        "output_tokens": 57116,
+        "cache_read_input_tokens": 19511202,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 210474
+      "peak_context_tokens": 217756
     }
   ],
   "log": {
-    "sha256": "3d77c5333af42f66a6c5d624f5fbcca7832af33fdbb4a19cee449e365d9a8cf2",
-    "bytes": 1697337,
-    "lines": 1248,
+    "sha256": "59d377307515ea649ea942b1bbce857596dac0c9d85b015e9b073f57aab31ba0",
+    "bytes": 1760297,
+    "lines": 1356,
     "gzip_bytes": null,
-    "cutId": "75bfcaff161688045b0ea81c0587892670148f636486ff7c824f1ba54ac1e954",
+    "cutId": "7e99a4c8ae7b34cef3aef6a67a10626508369b2799f69136ecc9a0516b17e133",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -108,6 +108,14 @@
       "summary": "Reserve and recover campaign teams in a disposable Work journal",
       "body": "Bind a frozen commission and two to five pairs in one conditional transaction. Keep manager generations, participant claims, outstanding work, holds and release evidence across round boundaries. Ordinary joins in the rehearsal use the same reservation keys. The live registry and dispatcher stay unchanged.\n\nDocument the CAM-01 contract and provide the queue, sender and writer example in factory/services/campaign_fixture.py. The isolated checks covered shared-reviewer, ordinary join and pending offer races, lost replies, manager rotation, abandoned work and explicit release.\n\nQuick run af30fc840cf14cc2aff5e26f6f0c2051 passed 242 targets and matched 220 replays after shortening the temporary path for an existing socket test. Inventory lint and the guide check passed. Slower tests, live dispatch and operational activation were excluded.",
       "log_sha256": "3d77c5333af42f66a6c5d624f5fbcca7832af33fdbb4a19cee449e365d9a8cf2"
+    },
+    {
+      "change_id": "olmsmmnrwpmntqvpnslpzppnzoqwkmwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep campaign reservations on batched rehearsal writes",
+      "body": "The standard batch context creates a plain Work client. An ordinary join using that client could no longer see the fixture's reservation checks. Keep the disposable journal for the whole batch and test that the reserved reviewer cannot take the ordinary assignment. Live clients retain their existing behavior.\n\nInventory lint passed. Quick series run 349789bf7deb423f97cf99d79003134a passed 241 targets and matched all 220 replays. Slower tests were excluded.",
+      "log_sha256": "59d377307515ea649ea942b1bbce857596dac0c9d85b015e9b073f57aab31ba0"
     }
   ],
   "logs": {
@@ -153,6 +161,15 @@
       "lines": 1248,
       "gzip_bytes": null,
       "cutId": "75bfcaff161688045b0ea81c0587892670148f636486ff7c824f1ba54ac1e954",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "59d377307515ea649ea942b1bbce857596dac0c9d85b015e9b073f57aab31ba0": {
+      "url": null,
+      "bytes": 1760297,
+      "lines": 1356,
+      "gzip_bytes": null,
+      "cutId": "7e99a4c8ae7b34cef3aef6a67a10626508369b2799f69136ecc9a0516b17e133",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
