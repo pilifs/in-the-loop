@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T09:32:11.716Z",
-  "duration_seconds": 346431,
+  "ended": "2026-12-27T09:35:08.316Z",
+  "duration_seconds": 346608,
   "stats": {
     "turns": 43,
-    "api_calls": 6001,
-    "tool_calls": 12315,
+    "api_calls": 6018,
+    "tool_calls": 12344,
     "tool_errors": 153,
     "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7256138,
-      "output_tokens": 1877207,
-      "cache_read_input_tokens": 1697375175,
+      "input_tokens": 7261820,
+      "output_tokens": 1879914,
+      "cache_read_input_tokens": 1699895954,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5940,
-    "exec": 5742,
-    "apply_patch": 425,
+    "Bash": 5951,
+    "exec": 5759,
+    "apply_patch": 426,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -524,24 +524,24 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T09:32:11.716Z",
+      "ended": "2026-12-27T09:35:08.316Z",
       "turns": 2,
-      "api_calls": 140,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 141623,
-        "output_tokens": 29670,
-        "cache_read_input_tokens": 13078002,
+        "input_tokens": 147305,
+        "output_tokens": 32377,
+        "cache_read_input_tokens": 15598781,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 145626
+      "peak_context_tokens": 151199
     }
   ],
   "log": {
-    "sha256": "197c52f742415bf7f1caa6c82177332e6018c99dbcf9a8bd21a1464fe614dce5",
-    "bytes": 56059022,
-    "lines": 48994,
+    "sha256": "34315d843c51aa10e3c5facb957329723452006a7981327bba616d04b8dc6ce8",
+    "bytes": 56130053,
+    "lines": 49127,
     "gzip_bytes": null,
-    "cutId": "ef11093eb793987eca68432d331d5dc6a224d7f0e98d8acafd700d2ad52bfea6",
+    "cutId": "685b2c26483823ab45bbb4372be515d18f1ed181fac8c40938bce0e9b6427847",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1618,6 +1618,14 @@
       "summary": "Check declared follower inputs in store status",
       "body": "Select the same checkout files for the declared sources as the next supervised start. Use the tip already shown in status even when the writer index lags. Keep tool checks on the startup path and preserve the one-invocation flags. In an isolated checkout changing only jobs/pipeline.py with writer and local declared previously left status ready while startup required a restart. All 14 comparisons now agree. Quick run dbea57eb9da54e05a2d7a34806c72250 passed 241 targets and 222 replays. No live store or service was used.",
       "log_sha256": "197c52f742415bf7f1caa6c82177332e6018c99dbcf9a8bd21a1464fe614dce5"
+    },
+    {
+      "change_id": "ssqupzvvvrvqkqtovxsrrpoqmmrzlsyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the follower readiness guard to its verified repair",
+      "body": "Record the fix for the pre-existing disagreement. The status and supervised start guard matched the source revision in run dbea57eb9da54e05a2d7a34806c72250. The combined quick series 0272b02a1f6e4491a85fc401ad46e212 passed 241 targets and 222 saved cases. The slower and timing suites were left out.",
+      "log_sha256": "34315d843c51aa10e3c5facb957329723452006a7981327bba616d04b8dc6ce8"
     }
   ],
   "logs": {
@@ -2725,6 +2733,15 @@
       "lines": 48994,
       "gzip_bytes": null,
       "cutId": "ef11093eb793987eca68432d331d5dc6a224d7f0e98d8acafd700d2ad52bfea6",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "34315d843c51aa10e3c5facb957329723452006a7981327bba616d04b8dc6ce8": {
+      "url": null,
+      "bytes": 56130053,
+      "lines": 49127,
+      "gzip_bytes": null,
+      "cutId": "685b2c26483823ab45bbb4372be515d18f1ed181fac8c40938bce0e9b6427847",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
