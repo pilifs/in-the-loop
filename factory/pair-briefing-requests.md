@@ -1,5 +1,8 @@
 # Rehearse briefing requests
 
+See [going live and going back](pair-briefing-rollout.md) for the separate
+decisions, missing live controls and the order for withdrawing a trial.
+
 This source runs on invented data only. It implements the [five v1 operations](contracts/pairs_briefing_v1/README.md#proposed-operations)
 and uses the [synthetic register](pair-briefing.md). It requires Python 3.11+, jsonschema 4
 and a local `itl` with Work support on PATH. No installation, port, viewer or real grant
@@ -51,6 +54,7 @@ opaque subject ID in the latest document.
 | `pace NUMBER` | Set the scripted delay in seconds up to 10, otherwise in milliseconds. Clamp the delay to 0.05 through 3 seconds. |
 
 SIGINT, SIGTERM, SIGHUP or EOF ends the launcher and removes both sockets and the temporary home.
+SIGKILL skips cleanup. Use a fresh launch after a forced stop.
 Starting the launcher again creates a new installation. A stop during initial
 setup requires a fresh launch. To exercise interrupted
 work, the recovery checks instead reopen the same private home with a new broker.

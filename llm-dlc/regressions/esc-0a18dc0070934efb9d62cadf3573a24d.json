@@ -5,19 +5,22 @@
   ],
   "stage": "review",
   "symptom": "SIGTERM or SIGHUP ended the rehearsal launcher at once and left its temporary home behind.",
-  "evidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#a-client-that-is-ended-itself",
-  "next": "Check every signal that a client sends when it is interrupted itself, not only the agreed one.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#interrupted-client-cleanup",
+  "next": "Check the shutdown signals used by the client when it exits early.",
   "head": "2cfed89bc08bc6f8027562944cfa1cf090779fa0",
   "submitted": "2cfed89bc08bc6f8027562944cfa1cf090779fa0",
   "firstFailure": "2cfed89bc08bc6f8027562944cfa1cf090779fa0",
   "integrated": "7f8a7d6a85e3117c6003cc97c5c2ca2fc12eb3dd",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#interrupted-client-cleanup",
+  "fix": "b817e22342ea7784a92a49e100cbdcdcd62ba33c",
   "date": "2026-12-27",
   "classification": "escape",
   "component": "Factory Pairs briefing requests",
   "originalRun": "mat-10",
   "detectingRun": "mat-11",
   "strategy": "pair-briefing-requests",
-  "expected": "Whatever signal ends the launcher short of SIGKILL, both sockets and the temporary home are gone.",
+  "expected": "The launcher removes its temporary home and both sockets on SIGINT, SIGTERM, SIGHUP or EOF.",
   "invariant": "A stand-in source leaves nothing behind when its client ends it.",
   "cause": "Python raises KeyboardInterrupt only for SIGINT. SIGTERM and SIGHUP kept their default action, which skips every cleanup.",
   "miss": "missing case",
@@ -33,7 +36,7 @@
       "reason": "Only a real process shows which signals skip the cleanup.",
       "demonstration": {
         "kind": "historical",
-        "evidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#a-client-that-is-ended-itself"
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#interrupted-client-cleanup"
       }
     }
   ]

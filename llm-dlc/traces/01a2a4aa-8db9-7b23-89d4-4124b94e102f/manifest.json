@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T05:01:45.021Z",
-  "duration_seconds": 288648,
+  "ended": "2026-12-27T05:18:50.987Z",
+  "duration_seconds": 289674,
   "stats": {
     "turns": 56,
-    "api_calls": 3862,
-    "tool_calls": 6709,
-    "tool_errors": 87,
+    "api_calls": 3944,
+    "tool_calls": 6881,
+    "tool_errors": 88,
     "compactions": 10,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6106062,
-      "output_tokens": 1229501,
-      "cache_read_input_tokens": 1025206046,
+      "input_tokens": 6184040,
+      "output_tokens": 1257048,
+      "cache_read_input_tokens": 1049670155,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3326,
-    "Bash": 2889,
-    "apply_patch": 235,
+    "exec": 3406,
+    "Bash": 2978,
+    "apply_patch": 236,
     "followup_task": 111,
     "send_message": 83,
     "spawn_agent": 36,
     "list_agents": 8,
-    "send_message_to_user_async": 6,
+    "send_message_to_user_async": 8,
     "request_user_input_async": 5,
     "interrupt_agent": 4,
     "wait": 4,
@@ -141,12 +141,14 @@
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-10-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-11-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-8-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-7-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-q41-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-0a18dc0070934efb9d62cadf3573a24d.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-6fda19d16b7d46c79d1c02404924b977.json",
@@ -356,24 +358,24 @@
     {
       "index": 10,
       "started": "2026-12-27T01:14:02.281Z",
-      "ended": "2026-12-27T05:01:45.021Z",
+      "ended": "2026-12-27T05:18:50.987Z",
       "turns": 3,
-      "api_calls": 244,
+      "api_calls": 326,
       "usage": {
-        "input_tokens": 269831,
-        "output_tokens": 56487,
-        "cache_read_input_tokens": 38686875,
+        "input_tokens": 347809,
+        "output_tokens": 84034,
+        "cache_read_input_tokens": 63150984,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 257043
+      "peak_context_tokens": 334332
     }
   ],
   "log": {
-    "sha256": "29e82f65742fda9fb19d1f183645566d7f0e3a557d90dde22a5d4f9d041c6ce4",
-    "bytes": 37961251,
-    "lines": 30736,
+    "sha256": "691315528e86a7591e73439d9a9f192ff5be2f9b19635d57bfa0cdcb5a4fc796",
+    "bytes": 38758218,
+    "lines": 31401,
     "gzip_bytes": null,
-    "cutId": "6d4bf4aca1b48d85cd6cab5d2394f4b7fd58c8c0838653eca3ab80ffb94c7ca8",
+    "cutId": "7bc450e7cd18f6b48e122d430a55886294f4869061f695f48933c0d75eb95658",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1218,6 +1220,14 @@
       "summary": "Check that a briefing restart leaves the same board serving",
       "body": "Exercise two listener lifetimes over one invented installation. Compare the exact publication read for the response, check that a restart forgets the session, and verify that the original board still answers after a pause, a withdrawal and actual removal of the briefing socket. Both focused checks passed. The quick change check passed four targets and 218 saved cases.",
       "log_sha256": "29e82f65742fda9fb19d1f183645566d7f0e3a557d90dde22a5d4f9d041c6ce4"
+    },
+    {
+      "change_id": "lwnqrlmvoroyupkvtxtzyzwvwqwwtwxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document how to check and withdraw a Pairs Briefing trial",
+      "body": "Describe the missing live controls, the separate approvals and the way back at each stage. Record the pinned synthetic source, 27 exact document comparisons and the interrupted client fix. Five quick targets and 218 saved cases passed. Factory confirmed socket behavior independently. A browser verdict belongs to the viewer owner.",
+      "log_sha256": "691315528e86a7591e73439d9a9f192ff5be2f9b19635d57bfa0cdcb5a4fc796"
     }
   ],
   "logs": {
@@ -2037,6 +2047,15 @@
       "lines": 30736,
       "gzip_bytes": null,
       "cutId": "6d4bf4aca1b48d85cd6cab5d2394f4b7fd58c8c0838653eca3ab80ffb94c7ca8",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "691315528e86a7591e73439d9a9f192ff5be2f9b19635d57bfa0cdcb5a4fc796": {
+      "url": null,
+      "bytes": 38758218,
+      "lines": 31401,
+      "gzip_bytes": null,
+      "cutId": "7bc450e7cd18f6b48e122d430a55886294f4869061f695f48933c0d75eb95658",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
