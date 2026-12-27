@@ -5,7 +5,10 @@
     "factory/test_watcher_gates.py",
     "factory/rules/watcher_gate_holds.py",
     "factory/rules/watcher_gates.py",
-    "factory/services/watcher_gate_fixture.py"
+    "factory/services/watcher_gate_fixture.py",
+    "factory/services/watcher_gate_git.py",
+    "factory/services/watcher_gate_lab.py",
+    "factory/services/watcher_gate_paths.py"
   ],
   "blocker": "The pilot has no live reader or grant. A production replay cannot establish present authority, private holds or the current writer lock. Use synthetic observations and a disposable Git repository.",
   "claims": [
@@ -78,6 +81,69 @@
       "reason": "Compare a complete answer with different status, incomplete history, duplicate keys, extra text or another installation.",
       "tests": [
         "factory/test_watcher_gates.py::Holds.test_a_failed_partial_or_ambiguous_hold_answer_blocks_the_group"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_a_reverted_rename_is_present_even_after_the_path_disappears"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A protected rename still counts after reversal.",
+      "reason": "Compare both intermediate edges with the net diff, then remove an edge entirely.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_a_reverted_rename_is_present_even_after_the_path_disappears"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_scan_all_ownership_including_rewritten_ancestors_and_wait_pins"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Eligibility requires ordinary provenance and no personal exclusion at every introduced or rewritten ancestor.",
+      "reason": "Challenge a hidden parent and its predecessor with each separate reservation class, then omit its evidence.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_scan_all_ownership_including_rewritten_ancestors_and_wait_pins"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_trusted_definitions_cover_new_maintenance_sources_and_the_runner"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The maintenance source set and runner are outside the initial pilot.",
+      "reason": "Grow the trusted service definition with a new folder and a required file. A positive trusted scope alone cannot include them.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_trusted_definitions_cover_new_maintenance_sources_and_the_runner"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_modes_controls_jobs_and_uncertain_labels_need_judgment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Mode changes and sensitive or unclassified paths require judgment.",
+      "reason": "Keep the claimed path label ordinary and vary only the mode or spelling. Unclassified paths have no default clearance.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_modes_controls_jobs_and_uncertain_labels_need_judgment"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_only_trusted_generated_resolutions_and_the_cost_inventory_qualify"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Helper power is limited to the generated outputs and cost inventory.",
+      "reason": "Keep the same helper evidence for a journal, a finding, a brief and a mismatched renderer. None qualifies.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_only_trusted_generated_resolutions_and_the_cost_inventory_qualify"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_a_join_includes_the_actual_result_and_has_exactly_two_expected_parents"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The expected line and reviewed head must be the exact parents of a proposed join.",
+      "reason": "Add a result-only service definition and then a third parent. Neither can be hidden by the incoming diff.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_a_join_includes_the_actual_result_and_has_exactly_two_expected_parents"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_real_git_scan_rejects_a_buried_rename_and_observes_executable_bits"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The real Git object reader exposes both sides of a reverted rename and the executable bit.",
+      "reason": "Use a bare disposable repository with three invented commits. Assertions inspect both edge coverage and combined modes.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_real_git_scan_rejects_a_buried_rename_and_observes_executable_bits"
       ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }

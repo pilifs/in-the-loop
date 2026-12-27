@@ -137,3 +137,33 @@ def controls(p, state, order, now):
                 "orders.idle", "wait", "group")
     require(p["edition"] not in order["superseded"], "orders.superseded")
     return order["pushStop"]
+
+
+def provenance(p, added, owners):
+    """Account for all introduced commits and original preparations across rewrites, including nested ones."""
+    require(type(owners) is dict, "owners.missing")
+    pending, visited, assignments = list(added), set(), set()
+    while pending:
+        revision = pending.pop()
+        if revision in visited:
+            continue
+        require(revision in owners, "owners.missing")
+        row = owners[revision]
+        fields(row, "kind assignment scope predecessors", "owners.shape")
+        kind = "join" if revision == p["candidate"] != p["revision"] else "ordinary"
+        require(row["kind"] == kind, "owners.reserved", "review")
+        require(row["assignment"] == p["assignment"] and row["scope"] == p["scope"],
+                "owners.unreviewed", "review")
+        require(sequence(row["predecessors"], lambda r: digest(r, (len(p["revision"]),)))
+                and revision not in row["predecessors"], "owners.predecessors")
+        visited.add(revision)
+        assignments.add(row["assignment"])
+        pending.extend(row["predecessors"])
+    require(visited == owners.keys(), "owners.unrelated")
+    return visited, assignments
+
+
+def exclusions(orders, ancestry):
+    for field in ("never", "replaced", "heldResults", "wait"):
+        require(ancestry.isdisjoint(orders[field]), "orders." + field,
+                "wait" if field in ("wait", "heldResults") else "blocked")

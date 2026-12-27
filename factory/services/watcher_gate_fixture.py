@@ -20,6 +20,7 @@ class Example:
     time: int = 1000
     stable: bool = True
     reads: list = field(default_factory=list)
+    objects: object = None
 
     def now(self):
         return self.time
@@ -27,7 +28,7 @@ class Example:
     def read(self, name, probe):
         self.reads.append((name, probe))
         return dict(version=1, probe=probe, observed=self.time, complete=True,
-                    value=deepcopy(self.facts[name]))
+                    value=deepcopy(self.objects() if name == 'objects' and self.objects else self.facts[name]))
 
     def current(self, probe, evidence):
         return self.stable
@@ -68,8 +69,32 @@ def example():
     holds = dict(argv=["/usr/local/lib/itl-pairs/dispatch", "holds", "--json"], installed=writer["installed"],
                  exit=0, stdout="[]", stderr="")
     history = dict(version=1, repository=p["repository"], head=members["head"], seq=members["seq"], starts=[])
-    return Example(deepcopy(p), request, dict(members=members, verdict=verdict, series=series,
-                                             writer=writer, orders=orders, holds=holds, history=history))
+    x = Example(deepcopy(p), request, dict(members=members, verdict=verdict, series=series,
+                                           writer=writer, orders=orders, holds=holds, history=history))
+    paths = {"docs/trees.md":["000000", "100644"]}
+    pin(x, dict(graph={p["revision"]:[p["base"]], p["base"]:[]}, edges={p["revision"]:{p["base"]:paths}},
+                tree=p["tree"], combined=deepcopy(paths)))
+    return x
+
+
+def pin(x, objects):
+    """Invent matching facts for one immutable test graph, before changing one condition."""
+    from .watcher_gate_git import coverage
+    p, facts = x.proposal, x.facts
+    added, touched = coverage(p, objects)
+    for name in ("members", "verdict"):
+        facts[name].update(deepcopy(identity(p)))
+    facts["series"].update({k:p[k] for k in ("scope", "base", "revision")})
+    facts["verdict"]["series"] = key(facts["series"])
+    facts["writer"]["expectedLine"] = p["expectedLine"]
+    facts["objects"] = objects
+    x.request.update(before=p["expectedLine"], candidate=p["candidate"], tree=p["tree"],
+                     parents=list(objects["graph"][p["candidate"]]), paths=sorted(objects["combined"]))
+    x.request["selection"]["incoming"] = p["revision"]
+    facts["owners"] = {oid:dict(kind="join" if oid == p["candidate"] != p["revision"] else "ordinary",
+                               assignment=p["assignment"], scope=p["scope"], predecessors=[]) for oid in added}
+    facts["paths"] = dict(scope=p["scope"], allowed=["docs"], classification=dict.fromkeys(touched,"ordinary"),
+                          helpers={})
 
 
 def hold(x, *, team="birch", round_name="birch-3", original=None, current=None):

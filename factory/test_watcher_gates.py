@@ -1,5 +1,6 @@
 """Synthetic watcher evidence only. No live repository, reports, grants or dispatcher calls."""
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -8,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.refs import key
 from factory.rules import watcher_gates as rules
 from factory.services.watcher_gate_fixture import example, oid
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class Evidence(unittest.TestCase):
@@ -134,3 +137,117 @@ class Holds(unittest.TestCase):
             with self.subTest(change=change), patch.dict(data, change), self.assertRaises(rules.Refusal) as error:
                 self.history()
             self.assertEqual(error.exception.impact, "group")
+
+
+class History(unittest.TestCase):
+    def setUp(self):
+        self.x = example()
+        self.p, self.f = self.x.proposal, self.x.facts
+
+    def paths(self, path, *, label="ordinary", modes=("100644", "100644"), helper=None):
+        from factory.services import watcher_gate_paths as paths
+        paths.check(self.p, self.f["writer"], dict(scope=self.p["scope"], allowed=[path],
+                    classification={path:label}, helpers={} if helper is None else {path:helper}), {path:{modes}})
+
+    def test_a_reverted_rename_is_present_even_after_the_path_disappears(self):
+        from factory.services import watcher_gate_git as objects
+        before, tip, mid = self.p["base"], self.p["revision"], oid("middle")
+        protected = "nested/CLAUDE.md"
+        data = self.f["objects"]
+        data["graph"].update({mid:[before], tip:[mid]})
+        data["edges"] = {mid:{before:{protected:["000000","100644"]}},
+                         tip:{mid:{protected:["100644","000000"]}}}
+        added, touched = objects.coverage(self.p, data)
+        self.assertEqual(added, {mid,tip})
+        self.assertEqual(touched[protected], {("000000","100644"),("100644","000000")})
+        with self.assertRaisesRegex(rules.Refusal, "protected"):
+            self.paths(protected)
+        del data["edges"][mid]
+        with self.assertRaisesRegex(rules.Refusal, "coverage"):
+            objects.coverage(self.p, data)
+
+    def test_scan_all_ownership_including_rewritten_ancestors_and_wait_pins(self):
+        owners, tip = self.f["owners"], self.p["revision"]
+        mid, prior = oid("second"), oid("earlier")
+        owners[mid] = dict(owners[tip], predecessors=[prior])
+        owners[prior] = dict(owners[tip])
+        added = {tip,mid}
+        all_, people = rules.provenance(self.p, added, owners)
+        self.assertEqual(all_, {tip,mid,prior})
+        self.assertEqual(people, {self.p["assignment"]})
+        for target in (mid, prior):
+            for role in ("proof", "job", "campaign", "setup", "unknown"):
+                with self.subTest(role=role), patch.dict(owners[target], kind=role), self.assertRaisesRegex(rules.Refusal, "reserved"):
+                    rules.provenance(self.p, added, owners)
+            for pin in ("never", "wait", "replaced", "heldResults"):
+                with patch.dict(self.f["orders"], {pin:[target]}), self.assertRaises(rules.Refusal):
+                    rules.exclusions(self.f["orders"], all_)
+        del owners[prior]
+        with self.assertRaisesRegex(rules.Refusal, "missing"):
+            rules.provenance(self.p, added, owners)
+
+    def test_trusted_definitions_cover_new_maintenance_sources_and_the_runner(self):
+        from factory.services import writer_service
+        self.paths("docs/trees.md")
+        for path in ("factory/services/new.py", "llm-dlc/tools/new.sh", "verification/layout.py",
+                     "tools/ordinary-runner.py", "lib/tools/guard_preview.py", "engine/python/itl_work.py"):
+            with self.subTest(path=path), self.assertRaises(rules.Refusal):
+                self.paths(path)
+        with (patch.object(writer_service, "FOLDERS", (*writer_service.FOLDERS, "invented")),
+              patch.object(writer_service, "source", return_value=True), self.assertRaisesRegex(rules.Refusal, "maintenance")):
+            self.paths("invented/new.xyz")
+        with (patch.object(writer_service, "REQUIRED", writer_service.REQUIRED | {"another/required.file"}),
+              self.assertRaisesRegex(rules.Refusal, "maintenance")):
+            self.paths("another/required.file")
+
+    def test_modes_controls_jobs_and_uncertain_labels_need_judgment(self):
+        for path in ("A/.claude/local", ".itl/events/extra.toml", "sub/AGENTS.override.md", "settings.toml",
+                     "approval-list.json", "tools/grants.txt", "llm-dlc/allowlist.json", "ops/test.service",
+                     "verification/jobs/new.json", "verification/readiness/x", "briefs/accepted/a", "hooks/post"):
+            with self.subTest(path=path), self.assertRaises(rules.Refusal):
+                self.paths(path)
+        for mode in ("100755", "120000", "160000"):
+            with self.subTest(mode=mode), self.assertRaisesRegex(rules.Refusal, "mode"):
+                self.paths("docs/trees.md", modes=("100644",mode))
+        with self.assertRaisesRegex(rules.Refusal, "uncertain"):
+            self.paths("unknown", label="unclassified")
+
+    def test_only_trusted_generated_resolutions_and_the_cost_inventory_qualify(self):
+        self.paths("lib/tests/costs.json", label="generated", helper="costs")
+        self.paths("llm-dlc/index.json", label="generated", helper="trace")
+        for path, helper in (("lib/tests/costs.json","journal"), ("verification/findings.md","findings"),
+                             ("llm-dlc/loops/queue.jsonl","journal"), ("briefs/work.md","brief")):
+            with self.subTest(path=path), self.assertRaisesRegex(rules.Refusal, "resolution"):
+                self.paths(path, label="generated", helper=helper)
+
+    def test_a_join_includes_the_actual_result_and_has_exactly_two_expected_parents(self):
+        from factory.services import watcher_gate_git as objects
+        p, data = self.p, self.f["objects"]
+        base, incoming = p["base"], p["revision"]
+        p.update(candidate=oid("join"), expectedLine=oid("new line"))
+        result, line = p["candidate"], p["expectedLine"]
+        data["graph"].update({line:[base], result:[line,incoming]})
+        data["edges"][result] = {line:{}, incoming:{}}
+        data["combined"]["new.service"] = ["000000","100644"]
+        added, touched = objects.coverage(p, data)
+        self.assertEqual(added, {result,incoming})
+        self.assertIn("new.service", touched)
+        with patch.dict(data["graph"], {result:[line,incoming,base]}), self.assertRaises(rules.Refusal):
+            objects.coverage(p, data)
+
+    @cost("tool")
+    def test_real_git_scan_rejects_a_buried_rename_and_observes_executable_bits(self):
+        from factory.services.watcher_gate_lab import Lab
+        from factory.services import watcher_gate_git as objects
+        lab = Lab()
+        base = lab.commit({"docs/leaf":"one"})
+        mid = lab.commit({"docs/AGENTS.md":"one"}, base)
+        tip = lab.commit({"docs/leaf":("100755","one")}, mid)
+        trial = lab.example(base, tip)
+        added, touched = objects.coverage(trial.proposal, trial.facts["objects"])
+        journal = subprocess.check_output(["git", "--no-replace-objects", "rev-list", tip, "--not", base],
+                                          cwd=lab.root, env=lab.env, timeout=4, text=True)
+        self.assertEqual(added, set(journal.split()))
+        self.assertEqual(added, {mid,tip})
+        self.assertIn("docs/AGENTS.md", touched)
+        self.assertIn(("100644","100755"), touched["docs/leaf"])
