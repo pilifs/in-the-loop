@@ -60,6 +60,12 @@ class QuickFixture(unittest.TestCase):
         self.assertEqual(result.code, 0, result.text)
         return result.text
 
+    def commands(self, text):
+        """Retained names now appear in the explanation. Check exclusions in the actual worker commands."""
+        _, marker, commands = text.partition("JVMCONTRACT_TEST_TIER=")
+        self.assertTrue(marker, text)
+        return commands
+
 
 class TimingHistory(QuickFixture):
     def setUp(self):
@@ -88,7 +94,8 @@ class TimingHistory(QuickFixture):
         with patch.object(Path, "read_bytes", observe):
             warm = self.preview(self.file)
             self.assertIn("ITL_TESTS_LEFT_OUT=" + self.slow, warm)
-            self.assertNotIn(self.fast, warm)
+            self.assertNotIn(self.fast, self.commands(warm))
+            self.assertIn(self.file + "::" + self.fast + " · short", warm)
             self.assertEqual(reads.count(self.path), 1)
             self.path.unlink()
             self.assertEqual(self.invoke(self.file).code, 1)  # no failed preview in between
@@ -216,7 +223,8 @@ class TimingHistory(QuickFixture):
                 patch.object(quick.subprocess, "run", return_value=unittest.mock.Mock(returncode=0, stdout=self.source.replace("test_fast", "test_before"))):
             rewritten = self.preview("--changed")
             self.assertIn(self.slow, rewritten)
-            self.assertNotIn(self.fast, rewritten)
+            self.assertNotIn(self.fast, self.commands(rewritten))
+            self.assertIn(self.file + "::" + self.fast + " · high", rewritten)
         (self.root / self.file).write_text(self.source)
         self.path.write_text(json.dumps({self.file: {self.fast: [0.6]*3, self.slow: [5]*3}}))
         self.path.with_name("python-cases-once-quick.json").write_text(json.dumps({self.file: [self.fast, self.slow]}))
@@ -253,6 +261,92 @@ class TimingHistory(QuickFixture):
                 self.assertIn("2 known methods", first)
                 self.assertIn("in-the-loop/python-case-seconds.json", shown[0])
                 self.assertNotIn("change commit", shown[0])
+
+
+class Preview(QuickFixture):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch.multiple(runner, changed_paths=lambda *_: ["helper.py"], parents_of=lambda *_: ["parent"]))
+        self.rows = []
+        self.samples = {}
+
+    def file_with(self, file, names, tag="unit"):
+        path = self.root / file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("import unittest\nclass T(unittest.TestCase):\n" +
+                        "".join(f"    def {name.split('.')[1]}(self): pass\n" for name in names))
+        self.rows.extend(dict(file=file, name=n, tier=tag) for n in names)
+        self.samples[file] = {n: times for n, times in names.items() if times}
+        self.path.write_text(json.dumps(self.samples))
+        return path
+
+    @staticmethod
+    def details(text):
+        return [line for line in text.splitlines() if line.startswith("  Preview ")]
+
+    def test_automatic_named_and_additional_whole_files_are_distinct(self):
+        for file in quick.EVERYWHERE:
+            self.file_with(file, {self.fast:[0.02]*3, self.slow:[0.41]*3})
+        shown = self.preview("--changed")
+        self.assertEqual(len(self.details(shown)), 3)
+        self.assertIn("3 automatic in the three whole suites · 0 other quick inclusions", shown)
+        self.assertIn("A later run can redraw", shown)
+        for file in quick.EVERYWHERE:
+            self.assertIn(f"{file}::{self.slow} · high · minimum 0.41 s in 3 · automatic whole suite", shown)
+        named = self.preview(quick.EVERYWHERE[0])
+        self.assertIn("0 automatic in the three whole suites · 1 other quick", named)
+        self.assertIn("named whole suite", named)
+        self.assertIn("Named files have no draw", named)
+        self.assertNotIn("redraw", named)
+        self.file_with(self.file, {self.slow:[0.6]*3})
+        with patch.object(quick, "EVERYWHERE", (*quick.EVERYWHERE, self.file)):
+            more = self.preview("--changed")
+        self.assertIn("3 automatic in the three whole suites · 1 other quick", more)
+        self.assertIn("other whole suite", more)
+
+    def test_history_boundary_incomplete_discovery_and_a_valid_neighbor(self):
+        whole = quick.EVERYWHERE[0]
+        self.file_with(whole, {"T.test_at":[0.2,0.4,0.6], "T.test_short":[0.8,0.9],
+                               "T.test_unknown":[], "T.test_over":[0.2004,0.4,0.6]})
+        broken = self.file_with("test_bad.py", {self.fast:[0.1]*3})
+        broken.write_text("class Bad(\n")
+        path = self.file_with("test_valid.py", {self.fast:[0.1]*3})
+        path.write_text(path.read_text() + "    def test_new(self): pass\n")
+        self.samples[whole]["T.test_gone"] = [0.8]*3
+        self.path.write_text(json.dumps(self.samples))
+        shown = self.preview("--changed")
+        self.assertIn("1 above 0.2 s in all 3", shown)
+        self.assertIn("T.test_over · high · minimum 0.2004", shown)
+        self.assertIn("T.test_at · boundary", shown)
+        self.assertIn("T.test_short · short · minimum 0.8 s in 2", shown)
+        self.assertIn("T.test_unknown · missing", shown)
+        self.assertNotIn("T.test_gone", shown)
+        self.assertIn("test_bad.py · discovery incomplete", shown)
+        self.assertIn("test_valid.py::T.test_new · missing · no usable samples · unknown · unregistered", shown)
+        self.assertIn("Static discovery · incomplete", shown)
+
+    def test_the_same_draw_exposes_other_tier_skips_and_every_long_list_member(self):
+        whole = quick.EVERYWHERE[1]
+        methods = {f"T.test_slow{i}":[0.5]*3 for i in range(40)}
+        self.file_with(whole, methods)
+        self.file_with(self.file, {self.slow:[0.6]*3}, tag="timing")
+        self.file_with("other/test_first.py", {self.slow:[0.3]*3})
+        self.path.with_name("python-cases-once-quick.json").write_text(json.dumps({self.file:[self.slow]}))
+        with patch.object(quick, "times", wraps=quick.times) as read, patch.object(quick.random, "random", return_value=0) as roll:
+            shown = self.preview("--changed")
+        read.assert_called_once()
+        roll.assert_called_once()
+        details = self.details(shown)
+        self.assertEqual(len(details), 41)
+        self.assertIn("41 numbered details", shown)
+        self.assertIn("truncated", shown)
+        self.assertIn("40 automatic in the three whole suites · 0 other quick inclusions · 1 other-tier skips", shown)
+        self.assertIn("test_first.py::T.test_slow · high · minimum 0.6 s in 3 · drawn · other tier skip", shown)
+        self.assertNotIn("other/test_first.py::", shown)
+        self.assertEqual({line.split(" · ")[1] for line in details},
+                         {self.file+"::"+self.slow} | {whole+"::"+name for name in methods})
+        for index, line in enumerate(details, 1):
+            self.assertTrue(line.startswith(f"  Preview {index}/41 "))
 
 
 class ParentComparison(QuickFixture):
@@ -304,7 +398,8 @@ class ParentComparison(QuickFixture):
         for args, parent in ((["--changed"], "previous"), (["--from", "base"], "base")):
             shown = self.preview(*args)
             self.assertIn("ITL_TESTS_LEFT_OUT=" + self.fast, shown)
-            self.assertNotIn(self.slow, shown)
+            self.assertNotIn(self.slow, self.commands(shown))
+            self.assertIn(self.file + "::" + self.slow + " · high", shown)
             self.assertEqual(self.reads[-1], parent)
             for failure, reason in ((None, "cannot read"), (OSError("private"), "cannot read"),
                                     (UnicodeDecodeError("utf8", b"\xff", 0, 1, "private"), "cannot decode"),
@@ -342,8 +437,9 @@ class ParentComparison(QuickFixture):
         shown = self.preview("--changed")
         self.assertIn("unittest test_first", shown)
         self.assertIn("ITL_TESTS_LEFT_OUT=" + self.fast, shown)
-        self.assertNotIn(self.slow, shown)
-        self.assertNotIn("T.test_new", shown)
+        self.assertNotIn(self.slow, self.commands(shown))
+        self.assertNotIn("T.test_new", self.commands(shown))
+        self.assertIn("test_first.py::T.test_new · missing · no usable samples · unknown · unregistered", shown)
 
     def test_the_current_file_and_unaffected_routes_do_not_need_parent_evidence(self):
         self.sources["previous"] = OSError("private")

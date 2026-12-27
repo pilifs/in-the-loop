@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T20:21:51.095Z",
-  "duration_seconds": 255489,
+  "ended": "2026-12-27T21:06:35.068Z",
+  "duration_seconds": 258173,
   "stats": {
-    "turns": 42,
-    "api_calls": 4499,
-    "tool_calls": 8081,
-    "tool_errors": 131,
+    "turns": 44,
+    "api_calls": 4624,
+    "tool_calls": 8320,
+    "tool_errors": 137,
     "compactions": 10,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 7130956,
-      "output_tokens": 1802028,
-      "cache_read_input_tokens": 1301857694,
+      "input_tokens": 7249905,
+      "output_tokens": 1849583,
+      "cache_read_input_tokens": 1361717750,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4439,
-    "Bash": 3459,
-    "apply_patch": 172,
+    "exec": 4562,
+    "Bash": 3568,
+    "apply_patch": 179,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -105,6 +105,7 @@
     "lib/tools/test_costs.py",
     "lib/tools/test_named_tests.py",
     "lib/tools/test_quick_draw.py",
+    "lib/tools/test_quick_history.py",
     "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
@@ -256,24 +257,24 @@
     {
       "index": 10,
       "started": "2026-12-27T14:22:59.597Z",
-      "ended": "2026-12-27T20:21:51.095Z",
-      "turns": 5,
-      "api_calls": 344,
+      "ended": "2026-12-27T21:06:35.068Z",
+      "turns": 7,
+      "api_calls": 469,
       "usage": {
-        "input_tokens": 527057,
-        "output_tokens": 125792,
-        "cache_read_input_tokens": 81239149,
+        "input_tokens": 646006,
+        "output_tokens": 173347,
+        "cache_read_input_tokens": 141099205,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 418579
+      "peak_context_tokens": 536063
     }
   ],
   "log": {
-    "sha256": "8ad1f749de55bc0d137f0f4fb974543189ac8480341246a2f80152eda05948bf",
-    "bytes": 44268313,
-    "lines": 36305,
+    "sha256": "23423c94e5eee5de38371d7dcb2e19746f50352ce0f3d88701aaaaa968b9d890",
+    "bytes": 45266591,
+    "lines": 37337,
     "gzip_bytes": null,
-    "cutId": "7a9a863dc08d42c2e36f0a5ca1ae639fd5f098469b187b6f4c1e8c093316bf7c",
+    "cutId": "ce8385cf6fc2a8812994cffa01a5c358e55b68485df7118ae1ae57dbd556dabb",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1606,6 +1607,14 @@
       "summary": "Link both named lookup regression checks to their correction",
       "body": "Record the verified fix for tier and registration reporting. The earlier unrelated mixed retry issue remains open. The 236 replays, lint and link checks passed, and the broad selection containing slower cases was left unstarted.",
       "log_sha256": "8ad1f749de55bc0d137f0f4fb974543189ac8480341246a2f80152eda05948bf"
+    },
+    {
+      "change_id": "ounkxtvmlwnlzwpuqyppwppnpnontqul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain retained slower methods in a quick Python preview",
+      "body": "Use the same timing read and the selector's own choices to separate automatic whole suites, named files, edits, draws and tier skips. Keep incomplete discovery and missing histories visible. A five-line summary and numbered rows belong to a single draw. Count further registrations that could enter on a later invocation without drawing again.\n\nCompared ten controlled previews and simulated invocations with the original output and replayed six pinned ITL answers. All 283 selected Python suites and 238 replays passed in isolation, along with lint and guide links. Slower cases outside the automatic suites stayed out. The isolated offline Rust target lacked cadical.",
+      "log_sha256": "23423c94e5eee5de38371d7dcb2e19746f50352ce0f3d88701aaaaa968b9d890"
     }
   ],
   "logs": {
@@ -3028,6 +3037,15 @@
       "lines": 36305,
       "gzip_bytes": null,
       "cutId": "7a9a863dc08d42c2e36f0a5ca1ae639fd5f098469b187b6f4c1e8c093316bf7c",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "23423c94e5eee5de38371d7dcb2e19746f50352ce0f3d88701aaaaa968b9d890": {
+      "url": null,
+      "bytes": 45266591,
+      "lines": 37337,
+      "gzip_bytes": null,
+      "cutId": "ce8385cf6fc2a8812994cffa01a5c358e55b68485df7118ae1ae57dbd556dabb",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

@@ -1727,10 +1727,10 @@ def run_tier(
                                        known, problems, Path(root), files or changed, parents)
         if not stop:
             try:
-                selection = {} if not dry_run else None
+                selection = {}
+                once = quick_tests.quick_once() if here else {}
                 runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
-                                                     quick_tests.quick_once() if here else {},
-                                                     record=(registered, selection) if selection is not None else None)
+                                                     once, record=(registered, selection))
             except quick_tests.ComparisonError as error:
                 stop = (f"Quick tests stopped before launch · {error}\n"
                         "Check the source and comparison revision, then preview the same change again with --dry-run.")
@@ -1746,6 +1746,9 @@ def run_tier(
         known = quick_tests.times() if here else {}
     # The replays run beside the tests, or for a change of theirs alone.
     guards = linked_guards(Path(root).resolve(), changed, doc, reached, runs, replay_selected and bool(runs or replay_only)) if changed else None
+    if dry_run and selection is not None and only != "rust":
+        quick_tests.show_preview(Path(root), reached, runs, doc["python"][:registered], selection, known,
+                                 once if changed else {}, changed_scope)
     if part:
         if not runs and not replay_only:
             if dry_run:
@@ -2088,7 +2091,7 @@ def main(argv=None):
     r.add_argument("--only", choices=("rust", "python"), help="one language")
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
     r.add_argument("--test-threads", type=int, help="Rust tests at once")
-    r.add_argument("--dry-run", action="store_true", help="check quick timings and parent comparisons and print the commands without running them. "
+    r.add_argument("--dry-run", action="store_true", help="check quick timings and parent comparisons, show selected Python exceptions and print commands without running them. "
                    "An execution repeats these checks and makes its own draw for remeasurement")
     r.add_argument("--serial", action="store_true", help="cargo test after the Python files, not beside them")
     r.add_argument("--rust-jobs", type=int, default=RUST_JOBS, metavar="N",

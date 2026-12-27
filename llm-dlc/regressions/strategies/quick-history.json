@@ -32,14 +32,18 @@
     {
       "strategy": "deterministic test",
       "claim": "A completed opt-in suite that still skips every method needs no sample. An enabled suite cannot rely on an empty entry.",
-      "tests": ["lib/tools/test_quick_history.py::TimingHistory.test_the_saved_entry_of_an_opt_in_suite_survives_a_skipped_run"],
+      "tests": [
+        "lib/tools/test_quick_history.py::TimingHistory.test_the_saved_entry_of_an_opt_in_suite_survives_a_skipped_run"
+      ],
       "reason": "Save skipped cases with the real writer, then change the environment and keep the timing entry empty. A replay of an empty object cannot establish why it is empty.",
       "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_only_usable_reached_default_tier_samples_count"
     },
     {
       "strategy": "deterministic test",
       "claim": "A newly committed suite can join a covered selection. A timing from a file added in this edit cannot establish that coverage by itself.",
-      "tests": ["lib/tools/test_quick_history.py::TimingHistory.test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite"],
+      "tests": [
+        "lib/tools/test_quick_history.py::TimingHistory.test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite"
+      ],
       "reason": "Vary the base with a fixed local sample and compare named and mixed requests. One saved selection cannot show which file supplied the coverage.",
       "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_a_newly_registered_file_must_be_absent_from_the_base"
     },
@@ -57,9 +61,38 @@
     {
       "strategy": "deterministic test",
       "claim": "Both short Factory answers expose the stop, counts and recovery and return failure.",
-      "tests": ["lib/tools/test_quick_history.py::TimingHistory.test_both_short_factory_answers_lead_with_the_stop_and_keep_the_failure"],
+      "tests": [
+        "lib/tools/test_quick_history.py::TimingHistory.test_both_short_factory_answers_lead_with_the_stop_and_keep_the_failure"
+      ],
       "reason": "Pass the same real refusal through both command renderers and inspect their first line and exit status. A runner record cannot show either rendering.",
       "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_a_lost_snapshot_stops_named_changed_and_mixed_requests_before_launch"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The three automatic suites remain distinct from a named request or a newly unconditional file.",
+      "tests": [
+        "lib/tools/test_quick_history.py::Preview.test_automatic_named_and_additional_whole_files_are_distinct"
+      ],
+      "reason": "Change only the scope and then grow the unconditional list. The extra high method must stay visible outside the three.",
+      "alternative": "lib/tools/test_quick_history.py::Preview.test_the_same_draw_exposes_other_tier_skips_and_every_long_list_member"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A gap in one source cannot erase a neighbor or turn a timing key into a selected method.",
+      "tests": [
+        "lib/tools/test_quick_history.py::Preview.test_history_boundary_incomplete_discovery_and_a_valid_neighbor"
+      ],
+      "reason": "Keep short, missing, exactly 0.2 and strictly higher samples beside an unreadable source and a new unregistered method.",
+      "alternative": "lib/tools/test_quick_history.py::Preview.test_automatic_named_and_additional_whole_files_are_distinct"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One timing read and draw supply the numbered file-qualified method list, including other tiers.",
+      "tests": [
+        "lib/tools/test_quick_history.py::Preview.test_the_same_draw_exposes_other_tier_skips_and_every_long_list_member"
+      ],
+      "reason": "Count calls and compare the complete set with the fixture, including a namesake in an entirely filtered file.",
+      "alternative": "lib/tools/test_quick_history.py::Preview.test_history_boundary_incomplete_discovery_and_a_valid_neighbor"
     }
   ]
 }
