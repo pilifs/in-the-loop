@@ -285,15 +285,17 @@ class Preview(QuickFixture):
         return [line for line in text.splitlines() if line.startswith("  Preview ")]
 
     def test_automatic_named_and_additional_whole_files_are_distinct(self):
-        for file in quick.EVERYWHERE:
+        original = ("factory/test_borders.py", "llm-dlc/tools/test_architecture.py", "verification/test_workflow_replay.py")
+        self.assertEqual(quick._WHOLE_GROUP, original)
+        for file in original:
             self.file_with(file, {self.fast:[0.02]*3, self.slow:[0.41]*3})
         shown = self.preview("--changed")
         self.assertEqual(len(self.details(shown)), 3)
         self.assertIn("3 automatic in the three whole suites · 0 other quick inclusions", shown)
         self.assertIn("A later run can redraw", shown)
-        for file in quick.EVERYWHERE:
+        for file in original:
             self.assertIn(f"{file}::{self.slow} · high · minimum 0.41 s in 3 · automatic whole suite", shown)
-        named = self.preview(quick.EVERYWHERE[0])
+        named = self.preview(original[0])
         self.assertIn("0 automatic in the three whole suites · 1 other quick", named)
         self.assertIn("named whole suite", named)
         self.assertIn("Named files have no draw", named)
@@ -303,6 +305,56 @@ class Preview(QuickFixture):
             more = self.preview("--changed")
         self.assertIn("3 automatic in the three whole suites · 1 other quick", more)
         self.assertIn("other whole suite", more)
+
+    def test_a_retained_file_does_not_retain_its_filtered_sibling(self):
+        self.file_with(self.file, {self.fast:[0.1], self.slow:[0.4]*3})
+        with patch.object(quick.random, "random", side_effect=AssertionError("no draw candidate")):
+            shown = self.preview("--changed")
+        self.assertIn("ITL_TESTS_LEFT_OUT=" + self.slow, self.commands(shown))
+        self.assertIn("0 filtered registrations could be drawn", shown)
+        self.assertNotIn(self.file + "::" + self.slow, shown)
+        self.assertEqual(len(self.details(shown)), 1)
+        self.assertIn("short · minimum 0.1 s in 1 · not filtered", self.details(shown)[0])
+        self.assertIn("No execution or permission is established", shown)
+        self.assertNotIn("Quick Python preview", self.preview("--changed", "--only", "rust"))
+
+    def test_a_high_but_uncertain_identity_is_separate_from_ordinary_inclusions(self):
+        whole = quick.EVERYWHERE[0]
+        path = self.file_with(whole, {self.slow:[0.31]*3, self.fast:[0.25]*3})
+        source = path.read_text()
+        good = self.rows.copy()
+        for label, body, entries, reason in (
+            ("stale", source.replace("    def test_slow(self): pass\n", ""), good, "membership uncertain"),
+            ("duplicate", source, good + [good[0]], "membership uncertain"),
+            ("tier", source, [dict(good[0], tier="other"), good[1]], "tier unknown"),
+        ):
+            with self.subTest(label=label):
+                path.write_text(body)
+                self.rows = entries
+                shown = self.preview("--changed")
+                self.assertIn("1 automatic in the three whole suites · 0 other quick inclusions · 0 other-tier skips · 1 uncertain", shown)
+                row, = [s for s in self.details(shown) if self.slow in s]
+                self.assertIn(reason, row)
+                self.assertIn("Static discovery · incomplete", shown)
+
+    def test_dynamic_and_unreadable_sources_report_discovery_gaps(self):
+        path = self.file_with(self.file, {self.fast:[0.01]*3})
+        source = path.read_text()
+        for body, gaps in ((source + "def load_tests(loader, tests, pattern): return tests\n", 1), ("class T(:", 2)):
+            with self.subTest(body=body):
+                path.write_text(body)
+                shown = self.preview("--changed")
+                self.assertIn(f"Static discovery · incomplete ({gaps} gaps)", shown)
+                self.assertIn(self.file + " · discovery incomplete", shown)
+
+    def test_an_unconfirmed_method_name_is_escaped_in_preview_text(self):
+        file = quick.EVERYWHERE[0]
+        self.file_with(file, {self.fast:[0.1]*3})
+        self.rows.append(dict(file=file, name="T.test_missing" + chr(27) + "[0m", tier="unit"))
+        shown = self.preview("--changed")
+        self.assertNotIn(chr(27), shown)
+        self.assertIn(r"T.test_missing\x1b[0m", shown)
+        self.assertIn("membership uncertain", shown)
 
     def test_history_boundary_incomplete_discovery_and_a_valid_neighbor(self):
         whole = quick.EVERYWHERE[0]
@@ -318,6 +370,7 @@ class Preview(QuickFixture):
         self.assertIn("1 above 0.2 s in all 3", shown)
         self.assertIn("T.test_over · high · minimum 0.2004", shown)
         self.assertIn("T.test_at · boundary", shown)
+        self.assertLess(shown.index("T.test_over · high"), shown.index("T.test_at · boundary"))
         self.assertIn("T.test_short · short · minimum 0.8 s in 2", shown)
         self.assertIn("T.test_unknown · missing", shown)
         self.assertNotIn("T.test_gone", shown)
