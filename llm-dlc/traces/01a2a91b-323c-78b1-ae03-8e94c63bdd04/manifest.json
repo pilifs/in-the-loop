@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T16:02:17.218Z",
-  "duration_seconds": 253841,
+  "ended": "2026-12-27T17:25:31.788Z",
+  "duration_seconds": 258836,
   "stats": {
     "turns": 32,
-    "api_calls": 3088,
-    "tool_calls": 5840,
+    "api_calls": 3159,
+    "tool_calls": 5983,
     "tool_errors": 66,
     "compactions": 7,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 5338618,
-      "output_tokens": 1025783,
-      "cache_read_input_tokens": 830109276,
+      "input_tokens": 5375214,
+      "output_tokens": 1038603,
+      "cache_read_input_tokens": 855065710,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3005,
-    "Bash": 2585,
-    "apply_patch": 203,
+    "exec": 3076,
+    "Bash": 2653,
+    "apply_patch": 207,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -260,24 +260,24 @@
     {
       "index": 7,
       "started": "2026-12-27T13:59:37.446Z",
-      "ended": "2026-12-27T16:02:17.218Z",
+      "ended": "2026-12-27T17:25:31.788Z",
       "turns": 0,
-      "api_calls": 368,
+      "api_calls": 439,
       "usage": {
-        "input_tokens": 329216,
-        "output_tokens": 96591,
-        "cache_read_input_tokens": 72975911,
+        "input_tokens": 365812,
+        "output_tokens": 109411,
+        "cache_read_input_tokens": 97932345,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 334015
+      "peak_context_tokens": 370224
     }
   ],
   "log": {
-    "sha256": "f58d6032209cd5dea330e9401f8835c4f7b39e6a1926ddb12b142fd49b0c1392",
-    "bytes": 29701772,
-    "lines": 24246,
+    "sha256": "b041c31aca8e31934acd1adb7d06c781cd0d8a300eaeccfc59797c06eedb9534",
+    "bytes": 30076189,
+    "lines": 24784,
     "gzip_bytes": null,
-    "cutId": "c8bcdcfe0274c0625a75deebdc2def5c246f84679552aaff58b21e4c861e51c4",
+    "cutId": "9e4107346fb2ba187dc09d8a0e397422dde30d9fa1fcf16f14f2c21118d7979e",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -770,6 +770,14 @@
       "summary": "Qualify the VF-217 search and link the two corrections",
       "body": "Only records that preserve the actual counterexample let a reader assess a reported difference. Distinguish the reviewer's approximate count of those records from verdict-only records and the separate search of earlier rechecks. Record the exact revision that corrects both failures.\n\nThe series passed 158 quick Python checks, 233 saved replays and the guide and inventory checks. All 165 selected Rust checks passed on the unchanged code. The register shows no pending item for either updated record.",
       "log_sha256": "f58d6032209cd5dea330e9401f8835c4f7b39e6a1926ddb12b142fd49b0c1392"
+    },
+    {
+      "change_id": "mklyrqntwmuwoklnrpmztpxrpnztzuvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate VF-217 search coverage from the recheck totals",
+      "body": "The two independent counts agree on 115 stored and 121 new refutations named in the recheck reports. Reconciling shared packs then adds 6,345 distinct cases. Explain what the search could establish from the 40 comparisons with both outcomes, including the two recovered from stored receipts. Keep the overlapping public search and the remaining gaps separate. VF-217 remains open because the correction has only stand-in coverage.\n\nChecked the receipts for 312 and 314 and the reconciled arithmetic. The changed selection passed 29 quick tests and 235 saved replays. Lint, guide links and retired names passed. No solver or example ran.",
+      "log_sha256": "b041c31aca8e31934acd1adb7d06c781cd0d8a300eaeccfc59797c06eedb9534"
     }
   ],
   "logs": {
@@ -1265,6 +1273,15 @@
       "lines": 24246,
       "gzip_bytes": null,
       "cutId": "c8bcdcfe0274c0625a75deebdc2def5c246f84679552aaff58b21e4c861e51c4",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "b041c31aca8e31934acd1adb7d06c781cd0d8a300eaeccfc59797c06eedb9534": {
+      "url": null,
+      "bytes": 30076189,
+      "lines": 24784,
+      "gzip_bytes": null,
+      "cutId": "9e4107346fb2ba187dc09d8a0e397422dde30d9fa1fcf16f14f2c21118d7979e",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

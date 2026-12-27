@@ -46,14 +46,31 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   Treat a reported difference on these paths as inconclusive until its cause is checked.
 - The search of public results is incomplete. A text search of loose and packed
   files identified about 416 records with readable counterexamples. Only the two
-  synthetic cases above showed this fault. About 265 other records named a
-  comparison but retained only its verdict, so the cause is unknown. A separate
-  review of earlier recheck jobs is in progress. The initial search of those jobs
-  had only verdicts. Private and held results were excluded.
+  synthetic cases above showed this fault. Of about 265 other possible comparisons
+  with only a verdict, the assertion or return type ruled out these failure modes
+  in about 175. About 90 lacked enough information. About 14,500 further records
+  named no comparison. Of 100 sampled at random, the reviewer set one aside and
+  found no confirmed two-version comparison among the other 99.
+- Two independent counts of the [earlier recheck](../llm-dlc/loops/recheck-portions-results.md),
+  including the [repeat](../llm-dlc/loops/recheck-portions-results.md#the-repeat-of-seven-rows),
+  agreed on the 236 refutations named in its reports (115 stored and 121 new).
+  After comparing those counts, the reviewers examined the case packs shared
+  by selector tasks. Counting each member once added 6,345 new refutations.
+  All 6,581 were readable and none showed any of the four symptoms above.
+  This count excludes the separate trial and unrun rows. It overlaps the public
+  search and the totals cannot be added.
+- Most refutations checked one version. All 40 comparisons with two outcomes
+  (20 stored and 20 new) showed a concrete difference. For
+  [312](../examples/312-invoice-ordered-rate-jars/receipts/invoice-values/20261120T030129Z-04200fd6/result.json)
+  and [314](../examples/314-arraycopy-exceptional-prefix/receipts/exceptional-poststate/20261120T034909Z-1c1bc422/result.json),
+  the stored receipt preserved both JVM outcomes even though the verifier record
+  kept only the witness. Both searches excluded private archives and held results.
 - The [quick regression](java-shortcuts/README.md#differences-caused-by-class-copies)
   reproduced the problem on all six unchanged and changed comparisons using a
-  stand-in solver. The correction in `c4c3b7e75e73` refuses those comparisons, checks the generated
-  member descriptors and preserves differences caused by the program itself.
+  stand-in solver. The correction in `c4c3b7e75e73` refuses those comparisons, checks
+  the generated member descriptors and preserves differences caused by the program
+  itself. This tests how the checker judges a supplied counterexample. The finding
+  stays open because no solver has run on the correction.
 - **Closes when**: The three unchanged pairs give no false difference. Their changed
   controls give no false verification or harness error presented as a witness.
   A linkage error thrown by the program itself remains observable.
