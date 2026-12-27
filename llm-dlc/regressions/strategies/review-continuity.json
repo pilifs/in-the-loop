@@ -79,6 +79,26 @@
       ],
       "reason": "Advance the journal on every ask but keep the round fixed. Then substitute an owner and change the observed report. A projection replay cannot exercise the reader.",
       "alternative": "replay:pairs:made-up/review-return"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A declared stop survives a later nonworking report, including a separate blocker.",
+      "tests": [
+        "factory/test_review_continuity.py::Continuity.test_a_later_nonworking_report_preserves_the_current_stop",
+        "factory/test_review_continuity.py::Continuity.test_a_blocker_and_a_watch_boundary_are_both_visible"
+      ],
+      "reason": "Observe both event orders and the next explicit start or working report. A stopped case alone cannot check resumption.",
+      "alternative": "replay:pairs:made-up/review-return"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Partial evidence does not suppress material changes or allow a contradicted range to call for review.",
+      "tests": [
+        "factory/test_review_continuity.py::Continuity.test_partial_roster_and_report_evidence_change_the_desk_version",
+        "factory/test_review_continuity.py::Continuity.test_a_contradicted_base_needs_a_worker_check_before_any_return"
+      ],
+      "reason": "Compare the desk and one-round views while varying one missing binding, attachment or base fact beyond the replay.",
+      "alternative": "replay:pairs:made-up/review-return"
     }
   ]
 }

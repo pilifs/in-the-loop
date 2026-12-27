@@ -33,7 +33,7 @@ def gap(person, target, since, earlier, now_ms):
                 why = "matches an earlier handoff · " + why
         update = f"{name} reported review{age(report, now_ms)} · {why}."
     if state == "blocked":
-        return f"{update} Check the blocker and resume condition in {name}’s report."
+        update += f" Check the blocker and resume condition in {name}’s report."
     if watch.get("point") == "stop":
         return f"{update} {name} declared a stop{age(watch, now_ms)}. Actions should check whether a return is needed."
     if watch.get("point") == "start":

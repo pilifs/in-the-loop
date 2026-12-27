@@ -189,8 +189,10 @@ def observe(events, binding):
               for point in ("checkpoint", "handoff", "stop")} if known else None
     # A predecessor's boundary remains in history. Only this owner's own
     # declaration can describe a stop or return on the current assignment.
-    watch = boundary if (current and seat.role == "reviewer" and boundary and boundary.actor == owner
-                         and boundary.point in ("start", "stop") and (not last or boundary.seq > last.seq)) else None
+    watch = None
+    if current and seat.role == "reviewer" and boundary and boundary.actor == owner:
+        if active_stop or boundary.point == "start" and (not last or boundary.seq > last.seq):
+            watch = boundary
     return dict(assignment=seat.id, seat=seat.seat, role=seat.role, active=active,
                 generation=binding.generation if active else None, availability="unknown",
                 activeGeneration=binding.active_generation if active else None,
@@ -359,9 +361,14 @@ def describe(journal, writer, events, bindings, results, now_ms):
     actions.sort(key=lambda a: list(CHECKS).index(a["reason"]))
     # Only a move needing a check changes the recommendation. The raw intent
     # and its generation are always visible in the seat and history.
-    review_checks = {a["assignment"] for a in actions if a["reason"] == "review"}
+    # An unknown roster can replace the individual actions with a single
+    # assignment check. Observations of its known reviewers still matter.
+    review_checks = set()
+    if incoming and not (included or closed or replaced) and scope(worker, "handoff"):
+        review_checks = {p["assignment"] for p in people if p["role"] == "reviewer" and p["current"]
+                         and p["assignment"] not in review["matches"]}
     handoff_seq = evidence_order(history)[report["id"]] if review_checks else 0
-    material = [(p["assignment"], p["generation"], p["activeGeneration"], p["cleanup"], p["held"], p["inbox"],
+    material = [(p["assignment"], p["generation"], p["activeGeneration"], p["cleanup"], p["held"], p["inbox"], p["report"],
                  ((p["watch"] or {}).get("point"), (p["progress"] or {}).get("seq", 0) > handoff_seq)
                  if p["assignment"] in review_checks else None,
                  [(p["progress"] or {}).get(k) for k in ("state", "phase", "base", "revision")])

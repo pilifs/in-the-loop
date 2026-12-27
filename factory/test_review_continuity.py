@@ -297,9 +297,84 @@ class Continuity(unittest.TestCase):
             self.assertEqual(receipt.data, {"event": key("handoff")})
             self.assertIn("Matching review due from Oak", run.render(receipt))
             self.assertIn("incomplete before handoff", run.render(receipt))
+            older = key(["assignment", "Elm", "wood", "first"])
+            former = itl_work.agent("codex", "invented-Elm")
+            for kind, ident, data in (
+                ("PairAssigned", older, dict(seat="Elm", role="reviewer", team="wood", round="first")),
+                ("PairHandoff", key("closed"), dict(member=older, state="closed", phase="part")),
+            ):
+                rows.append(dict(seq=len(rows)+1, recorded=dict(at=1000),
+                                 event=dict(kind=kind, id=ident, version=1, actor=former, data=data)))
+            values[pairing.active("Elm")] = key("later")
+            values["pairs/moving/Elm"] = key("new move")
+            self.assertIn("Matching review due from Oak.", run.render(status(room)))
             values["pairs/owner/Oak"] = pairing.session(itl_work.agent("codex", "invented-successor"))
             self.assertIn("verify the assignment", run.render(status(room)))
             self.assertNotIn("needs a return", run.render(status(room)))
             work.ask.side_effect = changed
             self.assertIn("Handoff recorded. Check", run.render(status(room)))
         work.apply.assert_not_called()
+
+    # guards: esc-b522e170c6e44dcdac31a63961ce01e4
+    def test_a_later_nonworking_report_preserves_the_current_stop(self):
+        stop = replace(STOP, seq=4, at=NOW)
+        for state in ("waiting", "incomplete", "reviewed"):
+            with self.subTest(state=state):
+                report = replace(REVIEW, seq=5, state=state, at=NOW)
+                later = replace(HANDOFF, id="other", revision=OTHER)
+                writer = replace(OUTSIDE, results=(pairs.Inclusion(OTHER, "outside"),))
+                view = observe(journal(HAND, stop, report, later), writer=writer)
+                for text in render(view):
+                    self.assertIn("Oak declared a stop", text)
+                    self.assertIn("check whether a return is needed", text)
+                if state == "waiting":
+                    same = observe(journal(HAND, stop, report))
+                    self.assertEqual(same[0]["comingUp"]["rows"][0]["priority"], "check")
+        for state in ("working", "testing"):
+            report = replace(REVIEW, seq=5, state=state, at=NOW)
+            self.assertNotIn("declared a stop", render(observe(journal(HAND, stop, report)))[0])
+
+    # guards: esc-363a461ceecf4b1d87e4be2e592dc362
+    def test_a_blocker_and_a_watch_boundary_are_both_visible(self):
+        blocked = replace(INCOMPLETE, state="blocked")
+        for events in [(blocked, STOP, HANDOFF), (HAND, blocked, STOP), (HAND, STOP, replace(blocked, seq=6))]:
+            with self.subTest(order=[e.state or e.point for e in events]):
+                for text in render(observe(journal(*events))):
+                    self.assertIn("resume condition", text)
+                    self.assertIn("Oak declared a stop", text)
+                    self.assertIn("Actions should check", text)
+        for text in render(observe(journal(blocked, STOP, HANDOFF, START))):
+            self.assertIn("resume condition", text)
+            self.assertIn("Oak checked start", text)
+            self.assertNotIn("return is needed", text)
+
+    # guards: esc-01c4f9ef25ea463eb883ffe5e8e9c614
+    def test_partial_roster_and_report_evidence_change_the_desk_version(self):
+        elm = replace(REVIEWER, id="elm", member="elm", seq=3, seat="Elm", actor="three")
+        working = replace(INCOMPLETE, state="working")
+        stopped = replace(STOP, seq=7)
+        missing = replace(REVIEW, revision=OTHER, report=False)
+        later = replace(missing, seq=5, id="again", report=True)
+        for before, after in ((journal(elm, working, HANDOFF), journal(elm, working, HANDOFF, stopped)),
+                              (journal(HAND, missing), journal(HAND, missing, later))):
+            with self.subTest(last=after.events[-1].id):
+                left, right = observe(before), observe(after)
+                self.assertNotEqual(render(left)[0], render(right)[0])
+                self.assertNotEqual(left[1]["updates"][0]["material"], right[1]["updates"][0]["material"])
+                self.assertNotEqual(left[0]["rounds"][0]["material"], right[0]["rounds"][0]["material"])
+                self.assertEqual(right[0]["rounds"][0]["material"],
+                                 observe(after, now=NOW+120000)[0]["rounds"][0]["material"])
+
+    # guards: esc-4029e101ccd3456c9182a0e3ecaef7d8
+    def test_a_contradicted_base_needs_a_worker_check_before_any_return(self):
+        cut = pair_updates.prepare(journal(INCOMPLETE, STOP, HANDOFF))
+        issue = {(BASE, HEAD): "unrelated"}
+        item, = pair_updates.board(cut, OUTSIDE, NOW, issue)["updates"]
+        self.assertEqual(item["kind"], "check")
+        self.assertIn("base does not match", item["message"])
+        self.assertIn("Oak reported incomplete", item["message"])
+        self.assertNotIn("Matching review due", item["message"])
+        self.assertNotIn("return is needed", item["message"])
+        settled, = pair_updates.board(cut, OUTSIDE, NOW)["updates"]
+        self.assertIn("Matching review due", settled["message"])
+        self.assertIn("return is needed", settled["message"])

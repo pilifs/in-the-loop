@@ -74,8 +74,9 @@ def read(room, identity):
         if (who not in names or values[who]["value"] != p.seat
                 or p.workspace and values["pairs/workspace/" + p.workspace]["value"] != p.seat):
             who = ""
-        require(active["generation"] and not values["pairs/moving/" + p.seat]["value"])
-        bindings.append(pairs.Binding(p.id, active["value"] == p.id, owner["generation"], who,
+        current = active["value"] == p.id
+        require(active["generation"] and not (current and values["pairs/moving/" + p.seat]["value"]))
+        bindings.append(pairs.Binding(p.id, current, owner["generation"] if current else 0, who if current else "",
                                       active_generation=active["generation"]))
     facts.sort(key=lambda e: e.seq)
     require(facts[-1].seq <= seq and len({e.seq for e in facts}) == len(facts))

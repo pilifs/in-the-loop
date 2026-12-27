@@ -1,0 +1,44 @@
+{
+  "id": "esc-363a461ceecf4b1d87e4be2e592dc362",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Review continuity",
+  "head": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "firstFailure": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "submitted": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "originalRun": "fac-q157",
+  "detectingRun": "fac-q157 independent review",
+  "paths": [
+    "factory/rules/review_continuity.py"
+  ],
+  "symptom": "A reported blocker hid the separate stop and any later start from the short explanation.",
+  "expected": "Show the blocker, resume condition and current watch evidence independently.",
+  "invariant": "Show the blocker, resume condition and current watch evidence independently.",
+  "cause": "Formatting a blocker returned before the boundary was read.",
+  "miss": "missing scenario",
+  "whyMissed": "A later blocked report and a later stop were exercised separately.",
+  "lesson": "Observe a blocked reviewer before and after a stop, then after an explicit start.",
+  "evidence": "llm-dlc/loops/review-continuity-results.md#blocked-stop",
+  "next": "Retain the paired evidence and ordering controls.",
+  "strategy": "review-continuity",
+  "guards": [
+    {
+      "selector": "factory/test_review_continuity.py::Continuity.test_a_blocker_and_a_watch_boundary_are_both_visible",
+      "strategy": "unit",
+      "claim": "Show the blocker, resume condition and current watch evidence independently.",
+      "control": "Observe a blocked reviewer before and after a stop, then after an explicit start.",
+      "reason": "Ordered journal facts reproduce this observation without any live actions.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-continuity-results.md#blocked-stop"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-continuity-results.md#blocked-stop",
+    "failure": "A reported blocker hid the separate stop and any later start from the short explanation.",
+    "fixed": "Show the blocker, resume condition and current watch evidence independently."
+  }
+}

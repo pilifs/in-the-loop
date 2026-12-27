@@ -126,7 +126,8 @@ def notice(row, cut, writer, owners, last, silent, issues, now_ms=None):
         # Never import a later assignment's generations through a closed seat.
         identities = [(p["assignment"], owners.get(p["assignment"]) if p["active"] is not False else "closed")
                       for p in seats]
-        explain = not cut.paused and kind not in ("included", "reviewed") and integration not in pairs.INCLUDED
+        unrelated = handoff and issues.get((report.base, report.revision)) == "unrelated"
+        explain = not (cut.paused or unrelated or kind in ("included", "reviewed") or integration in pairs.INCLUDED)
         detailed = explain and handoff and worker["active"] and pairs.scope(worker, "handoff") and not row["baseReplaced"]
         blocker = " ".join(f"{p['seat']} reported {p['progress']['state']}." for p in blockers
                            if not detailed or p["role"] != "reviewer")
