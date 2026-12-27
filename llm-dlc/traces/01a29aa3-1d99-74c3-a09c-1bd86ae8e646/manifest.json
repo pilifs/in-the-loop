@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-27T00:56:32.457Z",
-  "duration_seconds": 442219,
+  "ended": "2026-12-27T01:30:38.519Z",
+  "duration_seconds": 444266,
   "stats": {
-    "turns": 35,
-    "api_calls": 4340,
-    "tool_calls": 8817,
-    "tool_errors": 84,
+    "turns": 36,
+    "api_calls": 4379,
+    "tool_calls": 8890,
+    "tool_errors": 85,
     "compactions": 12,
     "peak_context_tokens": 550624,
     "usage": {
-      "input_tokens": 7406100,
-      "output_tokens": 1353444,
-      "cache_read_input_tokens": 1169963565,
+      "input_tokens": 7435164,
+      "output_tokens": 1361745,
+      "cache_read_input_tokens": 1179881719,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4318,
-    "exec": 4257,
+    "Bash": 4353,
+    "exec": 4293,
     "apply_patch": 204,
     "sleep": 16,
     "send_message_to_user_async": 13,
-    "wait": 9
+    "wait": 11
   },
   "files_touched": [
     "engine/local/src/work.rs",
@@ -412,24 +412,24 @@
     {
       "index": 12,
       "started": "2026-12-26T16:42:43.980Z",
-      "ended": "2026-12-27T00:56:32.457Z",
-      "turns": 6,
-      "api_calls": 178,
+      "ended": "2026-12-27T01:30:38.519Z",
+      "turns": 7,
+      "api_calls": 217,
       "usage": {
-        "input_tokens": 234545,
-        "output_tokens": 45276,
-        "cache_read_input_tokens": 26797196,
+        "input_tokens": 263609,
+        "output_tokens": 53577,
+        "cache_read_input_tokens": 36715350,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 238436
+      "peak_context_tokens": 267304
     }
   ],
   "log": {
-    "sha256": "02011add36b01b7c2b2f34bf931f1540fb0afb1cced6c68e6518b565e74e8729",
-    "bytes": 45829199,
-    "lines": 34912,
+    "sha256": "5a7acee3e3f6faaa4c65ea4390d9164a51e6624111aac12717f32bce86ff3665",
+    "bytes": 46099370,
+    "lines": 35196,
     "gzip_bytes": null,
-    "cutId": "3beb3f840f9e8f5bea0948a67b5bc8deff70cd376e9fb40a19f19c4e19453080",
+    "cutId": "b555d3df1907aeeaeffa92f9265b745e212f83867ed43283ec0f2e7d854d18a0",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -1050,6 +1050,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "02011add36b01b7c2b2f34bf931f1540fb0afb1cced6c68e6518b565e74e8729"
+    },
+    {
+      "change_id": "wnupzovozswpuyxukttsyqonsswprvkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take back the release of three jobs of portion 3",
+      "body": "VF-055: rows 338 and 339 failed for another reason than time, so the recheck stops at once, as the user ordered. Rows 371, 373 and 375 had not started.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5a7acee3e3f6faaa4c65ea4390d9164a51e6624111aac12717f32bce86ff3665"
     }
   ],
   "logs": {
@@ -1671,6 +1679,15 @@
       "lines": 34912,
       "gzip_bytes": null,
       "cutId": "3beb3f840f9e8f5bea0948a67b5bc8deff70cd376e9fb40a19f19c4e19453080",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "5a7acee3e3f6faaa4c65ea4390d9164a51e6624111aac12717f32bce86ff3665": {
+      "url": null,
+      "bytes": 46099370,
+      "lines": 35196,
+      "gzip_bytes": null,
+      "cutId": "b555d3df1907aeeaeffa92f9265b745e212f83867ed43283ec0f2e7d854d18a0",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
