@@ -116,6 +116,13 @@ never follows it. The [disposable comparison](test_script_inventory_commit.py)
 uses a read-only writer stand-in. Use the [full caller lookup](#find-a-scripts-callers-at-one-commit)
 for evidence beyond the six-item samples.
 
+Both pinned commands verify and parse every selected `index.json` before deciding
+what it supplies. In a [job result](../verification/layout.py), a file inside
+`outputs/` can be a job's own JSON payload. If it has no top-level `results` field,
+it contributes no status rows. A present `results` field always requires a list of
+valid result rows, including inside an output. Root and daily indexes still require
+that list. A missing blob, malformed JSON or invalid job still stops the read.
+
 ## What the pipeline owns, and what a workload owns
 
 | The pipeline, for every job | A workload, for its kind of work |

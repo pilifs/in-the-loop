@@ -9,6 +9,26 @@
   "claims": [
     {
       "strategy": "real boundary",
+      "claim": "Both pinned routes distinguish an output payload from a required result index without skipping a results field.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::AtCommit.test_both_pinned_views_distinguish_a_job_output_from_a_daily_index"
+      ],
+      "reason": "The committed path and the decoded top-level fields together determine which job rows the two readers see.",
+      "alternative": "jobs/test_script_inventory_commit.py::ResultInputs.test_only_parsed_payloads_under_result_outputs_can_omit_results",
+      "shrink": "Commit one job, one daily index and one nested output. Add a result to the output, then remove the daily list."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only parsed JSON under the exact outputs directory of a recognized result can omit the list.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::ResultInputs.test_only_parsed_payloads_under_result_outputs_can_omit_results",
+        "jobs/test_script_inventory_commit.py::ResultInputs.test_missing_results_elsewhere_and_invalid_jobs_stay_incomplete"
+      ],
+      "reason": "Hand-picked flat, dated, undated and misplaced paths isolate the layout rule. A separate repository fixture exercises actual object reads.",
+      "alternative": "jobs/test_script_inventory_commit.py::AtCommit.test_both_pinned_views_distinguish_a_job_output_from_a_daily_index"
+    },
+    {
+      "strategy": "real boundary",
       "claim": "The complete v1 bytes and their separate evidence follow the selected commit and retain exact caller counts.",
       "tests": [
         "jobs/test_script_inventory_commit.py::AtCommit.test_exact_pair_from_one_tree_beyond_the_sample",

@@ -335,21 +335,37 @@ def _job_input(path):
     return any(path.startswith(prefix) and path.endswith(suffix) for prefix, suffix in _JOB_INPUTS)
 
 
+def _result_output(path):
+    """Use the running collector's layout, including flat, dated and undated results."""
+    if __package__:
+        from .records import layout
+    else:
+        from records import layout
+    result = layout.result_id_of(path)
+    return result is not None and result[1].startswith("outputs/")
+
+
 def _pinned_jobs(read, files, names):
     """Fail the whole lookup if a job or a result index cannot be read."""
-    def documents(prefix, suffix):
+    def invalid_number(_):
+        raise ValueError("invalid JSON number")
+
+    def documents(prefix, suffix, *, indexes=False):
         paths = sorted((p for p in files if p.startswith(prefix) and p.endswith(suffix)), key=Path)
         for path, data in read(paths):
             try:
-                doc = json.loads(data.decode())
+                doc = json.loads(data.decode(), parse_constant=invalid_number)
             except (ValueError, RecursionError):
                 raise ValueError(f"unreadable JSON in {path}") from None
+            # An output may itself be named index.json. Verify and parse it even when it supplies no rows.
+            if indexes and not (isinstance(doc, dict) and "results" in doc) and _result_output(path):
+                continue
             if not isinstance(doc, dict):
                 raise ValueError(f"expected an object in {path}")
             yield path, doc
 
     statuses = {}
-    for path, index in documents(*_JOB_INPUTS[0]):
+    for path, index in documents(*_JOB_INPUTS[0], indexes=True):
         if not isinstance(index.get("results"), list):
             raise ValueError(f"missing results list in {path}")
         for row in index["results"]:
