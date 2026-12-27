@@ -1,0 +1,168 @@
+{
+  "id": "session-pages",
+  "behavior": "Which offline history, approved occurrences and historical links survive a complete bounded verification?",
+  "paths": [
+    "factory/services/session_pages.py",
+    "factory/services/session_page_index.py",
+    "factory/session_pages_fixture.py"
+  ],
+  "blocker": "A v1 export cannot record the physical page breaks, an interruption while rebuilding the index or a changing selection during the permission callback. Deterministic tests supply invented, independently pinned streams, disposable files and a changing authority.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep original revision bindings and distinguish every omission across layout changes.",
+      "reason": "Compare exact historical answers with v1 and independently counted occurrences. The fixtures cannot confirm live inventory completeness.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_first_layout_and_the_original_revision",
+        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_second_layout_and_the_original_revision",
+        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_current_layout_and_the_original_revision",
+        "factory/test_session_pages.py::SessionPages.test_unknown_absent_and_uncommitted_have_distinct_membership"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_equal_releases_keep_distinct_identities_and_denials"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reconcile a complete prefix and an independently pinned census before consulting any object.",
+      "reason": "Each spoiled join fails before a fail-on-read source. A different valid inventory retains the original external pin. Upstream audit is assumed.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_reconcile_all_pages_before_reading_any_object",
+        "factory/test_session_pages.py::SessionPages.test_a_valid_new_census_or_edition_cannot_replace_the_pinned_one"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_first_layout_and_the_original_revision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep same-name denials effective across pages, preserving separately approved names and partial coverage.",
+      "reason": "Hand-counted outcomes cover a late correction, a withdrawal, reused bytes and an unreleased extension. They assume valid attestations.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_a_late_withdrawal_and_correction_preserve_exact_older_links",
+        "factory/test_session_pages.py::SessionPages.test_equal_releases_keep_distinct_identities_and_denials",
+        "factory/test_session_pages.py::SessionPages.test_pending_helper_and_tail_stay_partial_after_restart"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_current_pin_and_whole_session_permission_at_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Require current authority throughout a cold rebuild, including at final use.",
+      "reason": "The test changes the authority inside a lookup, interrupts both sides of the checkpoint and reopens from scratch. It does not model power loss.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_current_pin_and_whole_session_permission_at_delivery",
+        "factory/test_session_pages.py::SessionPages.test_copy_has_no_authority_after_an_interruption_or_a_changed_selection"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_a_valid_new_census_or_edition_cannot_replace_the_pinned_one"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Require complete verified records within fixed limits.",
+      "reason": "Invented objects have a missing terminator, wrong UTF-8, missing bytes, an overlong record or a length-preserving replacement. Transport integrity lies outside this reader.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_replaced_oversized_missing_or_incomplete_release"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_reconcile_all_pages_before_reading_any_object"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reject altered framing and terminal commitments before consulting an approval callback.",
+      "reason": "An independent byte splice changes page order, size and payloads and omits the end. It does not model storage media faults.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_page_gaps_duplication_order_and_substitution_never_reach_permission"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_a_valid_new_census_or_edition_cannot_replace_the_pinned_one"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check each claimed previous rendering and every earlier denied release target.",
+      "reason": "New digest pins describe a non-prefix and a later reappearance of a withdrawn representation. Physical release receipts remain external.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_an_unchanged_release_prefix_requires_the_exact_record_boundary",
+        "factory/test_session_pages.py::SessionPages.test_released_names_are_denied_even_after_different_renderings"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_a_late_withdrawal_and_correction_preserve_exact_older_links"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Consume split records with bounded reads and keep the whole-row permission requirement.",
+      "reason": "A seven-byte source and a deliberately tiny approval budget check both boundaries. The size exercise separately crosses 64 MiB.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_split_utf8_short_reads_and_unsupported_whole_session_approval"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_current_pin_and_whole_session_permission_at_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recheck on the last use and account for repeated reads.",
+      "reason": "A deterministic callback changes on its final call. Actual off-host revocation is outside the rehearsal.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_last_selection_check_and_repeated_cold_work"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_copy_has_no_authority_after_an_interruption_or_a_changed_selection"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reject an orphan or duplicate helper without confusing it with a distinct occurrence.",
+      "reason": "The example has one private helper and one approved stream. The upstream inventory supplies ownership for historical logs.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_a_helper_needs_its_approved_parent_and_one_stream"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_pending_helper_and_tail_stay_partial_after_restart"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use the exact historical receipts without copying superseded versions or authorizing a denied location.",
+      "reason": "The oldest version is unavailable as a separate object. Matching only the immediate predecessor would miss the changed oldest prefix.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_only_selected_bytes_are_needed_for_transitive_historical_prefixes",
+        "factory/test_session_pages.py::SessionPages.test_a_denied_current_page_cannot_replace_an_earlier_verified_link"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_an_unchanged_release_prefix_requires_the_exact_record_boundary"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A failed final selection check removes only the just-created attempt.",
+      "reason": "Selection disappears at installation. A separate pre-existing file must remain readable. A hard kill can leave private scratch behind.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_last_authority_loss_leaves_no_attempt_and_never_overwrites_a_prior_copy"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_last_selection_check_and_repeated_cold_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep a larger release record bound and a separately capped whole-session approval budget.",
+      "reason": "The fixture changes each threshold independently and exercises a release longer than a page. It cannot establish peak memory for arbitrary historical rows.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_release_record_and_approval_budgets_are_separate"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_split_utf8_short_reads_and_unsupported_whole_session_approval"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reject journal, inventory and permission contradictions as the single-copy reader does.",
+      "reason": "Both implementations get the same independently prepared gaps, orphan, pending preparation and denied extension. All input is invented.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_journal_gaps_that_q104_refuses",
+        "factory/test_session_pages.py::SessionPages.test_census_and_grant_conflicts_that_q104_refuses",
+        "factory/test_session_pages.py::SessionPages.test_a_refused_permission_is_no_pending_tail"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_pending_helper_and_tail_stay_partial_after_restart"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep metadata, original revision and predecessor boundaries consistent. Report a pending helper even when the root is ready.",
+      "reason": "Each broken relationship gets matching outer digests. The width limit is scaled down for a two-binding control.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_metadata_tip_and_a_longer_predecessor_must_fit",
+        "factory/test_session_pages.py::SessionPages.test_pending_helper_alone_is_partial_and_wide_revisions_are_refused"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_only_selected_bytes_are_needed_for_transitive_historical_prefixes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Verify private storage and the file identity at delivery.",
+      "reason": "A synthetic mode observation leaves permissions intact and a callback changes only a temporary fixture file. This is not a concurrent writer protocol.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_a_copy_stays_private_and_unchanged_until_the_answer"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_last_authority_loss_leaves_no_attempt_and_never_overwrites_a_prior_copy"
+    }
+  ]
+}

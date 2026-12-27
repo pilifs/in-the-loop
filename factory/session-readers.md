@@ -1,5 +1,8 @@
 # Read a pinned session history offline
 
+For a copy larger than the v1 limits, see the separate
+[paged verification and historical lookup exercise](session-pages.md).
+
 The [reader](services/session_history.py) and [derived views](services/session_views.py) are an opt-in rehearsal.
 A clean checkout has the code. It has no implicit snapshot. Keep today's writer, publication checks and readers in service.
 

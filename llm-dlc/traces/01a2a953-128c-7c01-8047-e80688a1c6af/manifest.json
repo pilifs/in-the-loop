@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T12:36:22.384Z",
-  "duration_seconds": 237747,
+  "ended": "2026-12-27T13:44:53.694Z",
+  "duration_seconds": 241858,
   "stats": {
-    "turns": 43,
-    "api_calls": 2426,
-    "tool_calls": 5062,
-    "tool_errors": 76,
+    "turns": 44,
+    "api_calls": 2573,
+    "tool_calls": 5363,
+    "tool_errors": 82,
     "compactions": 5,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4854550,
-      "output_tokens": 863990,
-      "cache_read_input_tokens": 697432439,
+      "input_tokens": 4971623,
+      "output_tokens": 926038,
+      "cache_read_input_tokens": 757831861,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2468,
-    "exec": 2373,
-    "apply_patch": 216,
+    "Bash": 2610,
+    "exec": 2520,
+    "apply_patch": 228,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -71,9 +71,14 @@
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/factory/rules/landings.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_page_index.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_pages.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_views.py",
+    "~/code/in-the-loop-opencode-pi/factory/session-pages.md",
     "~/code/in-the-loop-opencode-pi/factory/session-readers.md",
+    "~/code/in-the-loop-opencode-pi/factory/session_pages_fixture.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_pages.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_readers.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_views.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
@@ -195,24 +200,24 @@
     {
       "index": 5,
       "started": "2026-12-27T09:01:45.808Z",
-      "ended": "2026-12-27T12:36:22.384Z",
-      "turns": 4,
-      "api_calls": 308,
+      "ended": "2026-12-27T13:44:53.694Z",
+      "turns": 5,
+      "api_calls": 455,
       "usage": {
-        "input_tokens": 336220,
-        "output_tokens": 92284,
-        "cache_read_input_tokens": 65369553,
+        "input_tokens": 453293,
+        "output_tokens": 154332,
+        "cache_read_input_tokens": 125768975,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 339101
+      "peak_context_tokens": 454900
     }
   ],
   "log": {
-    "sha256": "dd2af95025c683e8fe302713f8f2509e4248fdc4ffd5c1b03cf24514d83fbc6b",
-    "bytes": 36135307,
-    "lines": 20073,
+    "sha256": "555e88e268f9efb3cf7baf8f5d703b01cb2fbe2fe81643269455fc0fbbe0452f",
+    "bytes": 37903357,
+    "lines": 21339,
     "gzip_bytes": null,
-    "cutId": "119a77b52bcb951233bf1466a4fad2a5594f53ef6c08e921124d7668e59fc89b",
+    "cutId": "0d94ed5b5122ab8d6c71e79239691516ee250070484c2945d9f8d05b4ec1d4ee",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -881,6 +886,30 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "dd2af95025c683e8fe302713f8f2509e4248fdc4ffd5c1b03cf24514d83fbc6b"
+    },
+    {
+      "change_id": "zsxxnpwrrvsoynwyutmzxmzosxsytqmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify paged session history against an independent offline pin",
+      "body": "Stream a private form 2 copy, rebuild its bounded disk index and require exact censuses, cut bindings, grants, editions and release objects before a historical lookup. Reuse the v1 event transitions and whole-session checks. Refuse unsupported approval sizes and keep both the v1 path and production callers unchanged.\n\nIn isolated disposable state 39 quick tests passed and 228 replays agreed. Invented copies cover the three historical layouts, authority changes, missing evidence, corrections, withdrawal and interruption on either side of the checkpoint.",
+      "log_sha256": "624c21ecaa2e1299359eabbeae87f90b88e21b46b4e0ce3140982d17ffeca534"
+    },
+    {
+      "change_id": "zvtmqvxnkoyktrxuutzlwyqpnwmnxtqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve historical links and measure bounded cold reads",
+      "body": "Store the selected releases and eligible helpers once. Verify unchanged predecessor prefixes during the same pass and resolve earlier independently approved links by receipt. Bound release records and whole-session approvals separately. Fail closed if the final selection changes and leave other copies untouched.\n\nThe isolated changed run passed 48 checks and 228 replays. One slower layout comparison stayed out. Generated workloads covered 1023, 1024 and 1025 events, 5510 distinct historical cuts, a multi-record release over 64 MiB and a 4 MiB record. The guide reports resource use, full replay costs and unsupported approvals.",
+      "log_sha256": "f5858cf21c06e47db7c7c30ca55efa71b61982f02f1dc7488e519fc0c0ab46f9"
+    },
+    {
+      "change_id": "swsqmxmooqoptqnyprvvvvttuwotutux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare paged recovery with the original rejection cases",
+      "body": "Add the reviewer’s negative controls for SQL joins, permission state, helper ownership and a copy that changes during approval. Check one representative binding per historical layout in three cold reads. Explain the independent approval record limit. Production readers are unchanged.\n\nThe isolated changed quick run passed 57 tests and 228 replays. All 28 active page checks ran. The previous nine-read comparison was retired. Storage-mode tests simulate both file and directory observations.",
+      "log_sha256": "555e88e268f9efb3cf7baf8f5d703b01cb2fbe2fe81643269455fc0fbbe0452f"
     }
   ],
   "logs": {
@@ -1565,6 +1594,33 @@
       "lines": 20073,
       "gzip_bytes": null,
       "cutId": "119a77b52bcb951233bf1466a4fad2a5594f53ef6c08e921124d7668e59fc89b",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "624c21ecaa2e1299359eabbeae87f90b88e21b46b4e0ce3140982d17ffeca534": {
+      "url": null,
+      "bytes": 36847568,
+      "lines": 20531,
+      "gzip_bytes": null,
+      "cutId": "802c1ff4ec50d261338af39acfe6f6825d5c8f22eb5eeb610142ba6d31b3f28d",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "f5858cf21c06e47db7c7c30ca55efa71b61982f02f1dc7488e519fc0c0ab46f9": {
+      "url": null,
+      "bytes": 37462350,
+      "lines": 20998,
+      "gzip_bytes": null,
+      "cutId": "218cb2f224032dc587d246e1781a3f62e1a8de268fd26888b29faa17d426b9d3",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "555e88e268f9efb3cf7baf8f5d703b01cb2fbe2fe81643269455fc0fbbe0452f": {
+      "url": null,
+      "bytes": 37903357,
+      "lines": 21339,
+      "gzip_bytes": null,
+      "cutId": "0d94ed5b5122ab8d6c71e79239691516ee250070484c2945d9f8d05b4ec1d4ee",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
