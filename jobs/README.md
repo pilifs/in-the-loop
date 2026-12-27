@@ -242,35 +242,39 @@ records each observation on its own line using the clock of the command that mad
 | Moment | Recorded by |
 |---|---|
 | `written` | the command that wrote the job's file: `submit`, a manifest's row, `resubmit`, `resolve` |
-| `announced` | the first [`nudge`](pipeline.py#L3413-L3430) that recorded this job, including whether it found a runner at work here or in another workspace |
+| `announced` | the first `nudge` that recorded this job, including whether it found a runner at work here or in another workspace |
 | `seen` | a runner's first look at the queue that found the job |
 | `decided` | the first time a runner said each state of it that is not a start (`waiting`, `deferred`, `held`, `blocked`), with the reason |
 | `admitted` | a runner's claim of the job, once for each attempt |
 
 **A job can be committed, seen and admitted without a recorded announcement.**
-On the [direct commit path](../factory/older/sync_commands/commit.py#L83), `sync.py commit`
-[tries to send a nudge](../factory/older/sync.py#L3568-L3585) when job files or priorities change.
-With a [configured writer](../factory/older/sync_commands/commit.py#L27-L37), it returns before that step.
-The [keeper](../factory/briefs/queue_keeping.py#L361-L420) can nudge an active runner for new waiting work
-or start a runner separately. A nudge alone starts nothing.
+On the [direct commit path](../factory/older/sync_commands/commit.py), `sync.py commit` calls
+[`nudge_queue`](../factory/older/sync.py), which tries to send a nudge if job files or priorities changed.
+With a writer configured, the command returns through [`writer_commit.commit`](../factory/landing/writer_commit.py)
+before that step. For new waiting work, the keeper's [`ensure_runner`](../factory/briefs/queue_keeping.py)
+can nudge an active runner or start one separately. A nudge alone starts nothing.
 
-The keeper [passes no job IDs](../llm-dlc/tools/run_common.py#L241-L244) to `nudge`. The command looks for
-[job files added or modified](pipeline.py#L3355-L3362) in the checkout's [latest commit](pipeline.py#L989-L997)
-(normally jj's `@-`, otherwise Git's `HEAD`). Suppose the writer admits a commit adding a job.
-If the latest commit when the keeper nudges changes only documentation, the nudge records no
-announcement for that job. A runner can still
-[find it at startup or on a poll](pipeline.py#L4236-L4255).
+The keeper's [`nudge`](../llm-dlc/tools/run_common.py) passes no job IDs. In [`pipeline.py`](pipeline.py),
+`cmd_nudge` updates the nudge file in the state directory. A runner watching that directory
+rescans the queue when it notices the change. A runner using a different state directory can
+still find the job at startup or on a periodic poll (`cmd_run`).
 
-A result's [`timing.queue`](job_times.py#L166-L193) holds `writtenAt`, `announcedAt`, `seenAt`, `admittedAt`,
+For the per-job record, `announced_jobs` looks for job files added or modified in the checkout's
+latest commit (`default_rev`, normally jj's `@-`, otherwise Git's `HEAD`). Suppose the writer admits
+a commit adding a job. If the latest commit when the keeper nudges changes only documentation,
+the nudge records no announcement for that job. The rescan can still find it.
+
+A result's `timing.queue` holds `writtenAt`, `announcedAt`, `seenAt`, `admittedAt`,
 `startedAt`, any runner `decisions` and the spans `writtenToAnnounced`, `announcedToSeen`, `seenToAdmitted`,
 `admittedToStart` and `writtenToStart`. A span is `measured` when both ends were recorded.
 If either is missing, the span is `unknown`. A measured zero requires both times.
 If nothing was recorded for the job, the result has no `queue` block.
+See `block`, `span` and `shown` in [`job_times.py`](job_times.py).
 
 * With an announcement, `runnerAtWorkWhenAnnounced: false` means the nudge found no active runner.
   A value of `true` alone cannot tell you whether the runner saw the job.
 * Without a recorded announcement, `announcedAt` is null in the block and absent from
-  [the job's `times` in `view`](job_times.py#L196-L205). Both omit `runnerAtWorkWhenAnnounced`.
+  the job's `times` in `view`. Both omit `runnerAtWorkWhenAnnounced`.
   The spans `writtenToAnnounced` and `announcedToSeen` are `unknown`. The other spans can still be measured.
 
 `view` shows the recorded queue events in `times` and can include `waitingSeconds` before admission.
@@ -279,9 +283,10 @@ After a minute, `status` can say "written 24m00s ago, announced with no runner a
 In `report --format json`, look under `queue`.
 
 Different workspaces can write the job, announce it and run it. With the workspace's own state folder,
-jj workspaces [share the record](pipeline.py#L3325-L3334) in `verification-job-times.jsonl` beside the runner's
+jj workspaces share the record in `verification-job-times.jsonl` beside the runner's
 lock in jj's store. In a plain Git checkout or with a separate state folder, the record is `job-times.jsonl`
-in that folder. The file stays uncommitted. A [failed write](pipeline.py#L3345-L3352) changes no job.
+in that folder. The file stays uncommitted. A failed write changes no job.
+See `times_file` and `job_moment` in [`pipeline.py`](pipeline.py).
 
 ### Local capacity at admission
 

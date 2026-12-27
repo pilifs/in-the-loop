@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2026-12-27T12:05:50.801Z",
-  "duration_seconds": 43719,
+  "ended": "2026-12-27T12:18:02.542Z",
+  "duration_seconds": 44451,
   "stats": {
     "turns": 10,
-    "api_calls": 367,
-    "tool_calls": 650,
+    "api_calls": 391,
+    "tool_calls": 690,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 522130,
+    "peak_context_tokens": 535902,
     "usage": {
-      "input_tokens": 515786,
-      "output_tokens": 121636,
-      "cache_read_input_tokens": 112930806,
+      "input_tokens": 529775,
+      "output_tokens": 127470,
+      "cache_read_input_tokens": 125591605,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 358,
-    "Bash": 261,
-    "apply_patch": 31
+    "exec": 382,
+    "Bash": 275,
+    "apply_patch": 33
   },
   "files_touched": [
     "engine/cli/README.md",
@@ -52,24 +52,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:11.558Z",
-      "ended": "2026-12-27T12:05:50.801Z",
+      "ended": "2026-12-27T12:18:02.542Z",
       "turns": 10,
-      "api_calls": 367,
+      "api_calls": 391,
       "usage": {
-        "input_tokens": 515786,
-        "output_tokens": 121636,
-        "cache_read_input_tokens": 112930806,
+        "input_tokens": 529775,
+        "output_tokens": 127470,
+        "cache_read_input_tokens": 125591605,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 522130
+      "peak_context_tokens": 535902
     }
   ],
   "log": {
-    "sha256": "463816d41c18610c4efdfc093b69584f7876c6f1862d8b66fdc0135f644d27b7",
-    "bytes": 4412549,
-    "lines": 2829,
+    "sha256": "85f81c61ce1faa235e8a75eb0c5d4adf9d511d0bdb4699fca2b42d5bb90272f9",
+    "bytes": 4544309,
+    "lines": 3016,
     "gzip_bytes": null,
-    "cutId": "25f563f05a42bfc06bbcff2f8e22146e480aa5addd86a0ccfb3a2c763f4e6f72",
+    "cutId": "40f328411eb3ca2fbf278896028ec35b01a19d890f590c514d444fa2d5cd7bba",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -154,6 +154,14 @@
       "summary": "Explain what a recorded job announcement establishes",
       "body": "Distinguish the direct checkout nudge from the configured writer path and the keeper's separate startup and nudge decisions. Describe the revision that supplies job IDs, discovery on a poll, and why a missing announcement differs from a recorded one with no active runner. Keep the correction in the jobs guide.\n\nChecked source paths, an invented Git history and clock readings, 15 targeted quick tests, 61 tests selected by the guide change and 226 saved replays. The link check found no errors across 207 guides. Slower tests were left out.",
       "log_sha256": "463816d41c18610c4efdfc093b69584f7876c6f1862d8b66fdc0135f644d27b7"
+    },
+    {
+      "change_id": "mrtnuwmvwlrurxkuzymkwpssswymtzvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish the queue rescan from the job timing record",
+      "body": "Name the functions responsible for the writer return, nudge, scan and timing fields so the references stay useful after code moves. Explain how the marker in the runner's state directory can trigger a rescan even if the latest commit names no job.\n\nA disposable Git history with a stand-in runner check confirmed that a documentation-only commit still caused a marker update with no job observation. The full quick series passed 61 tests and matched 226 replays. The changed-link check passed for all 207 guides.",
+      "log_sha256": "85f81c61ce1faa235e8a75eb0c5d4adf9d511d0bdb4699fca2b42d5bb90272f9"
     }
   ],
   "logs": {
@@ -226,6 +234,15 @@
       "lines": 2829,
       "gzip_bytes": null,
       "cutId": "25f563f05a42bfc06bbcff2f8e22146e480aa5addd86a0ccfb3a2c763f4e6f72",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "85f81c61ce1faa235e8a75eb0c5d4adf9d511d0bdb4699fca2b42d5bb90272f9": {
+      "url": null,
+      "bytes": 4544309,
+      "lines": 3016,
+      "gzip_bytes": null,
+      "cutId": "40f328411eb3ca2fbf278896028ec35b01a19d890f590c514d444fa2d5cd7bba",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }
