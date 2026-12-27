@@ -47,7 +47,7 @@ def ingest(root, *, follow=False, local=False, briefing=False, pairs=False):
                         code.verify(force=True)
                     before = db.total_changes
                     try:
-                        check = code.verify if code else lambda: None
+                        check = code.verify if code else lambda **_: None
                         if board:
                             board.tick(db, once=not follow, check=check)
                         # The first catch-up can outlast a board's entire validity window, here and for the briefing's events.

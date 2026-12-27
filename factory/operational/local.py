@@ -110,7 +110,7 @@ class Session:
             return interval
         return max(0, min(interval, self.deadline - time.time()))
 
-    def refresh(self, db, *, check=lambda: None):
+    def refresh(self, db, *, check=lambda **_: None):
         """One observation is atomic. If its inputs moved, leave the prior cut wholly visible."""
         with checked():
             self.withheld = None
@@ -237,7 +237,7 @@ class Session:
                 doc = dict(type="metadata", version=1, instance=anchor[0], discarded=self.discarded)
                 db.execute("INSERT OR REPLACE INTO metadata VALUES (?,?)", ("discards:" + scope, encoded(doc)))
             raise database.Error("inputs-moved")
-        check()
+        check(force=True)  # The stamp can name code that landed after the last look at it. This process still has the old rules.
         instance, line, last = anchor
         header = views.document("workspaces", scope, instance=instance, line=line, observation=last,
                                 full_scan=previous["full_scan"] if selection is not None else at,

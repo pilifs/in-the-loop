@@ -3563,6 +3563,22 @@
       "log_sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba"
     },
     {
+      "change_id": "otumlxvvnpwmtszttymopkvovqoquoon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop a follower before it answers by old recovery rules",
+      "body": "A running follower of the operational store that observes the jobs loads the pipeline anew for each reading, but Python keeps the modules that the pipeline imports. The rules for lost claims and for unreadable staging are two such modules, and the restart list didn't name them. After one of them had landed alone, the follower made a new reading by the old rule. A lost job still looked at work, and a workspace that nobody could read counted as empty. Both files are on the list now, for --local and --briefing. A follower of the writer alone goes on.\n\nThe check before a reading is saved now always looks at the code. Until now it skipped a look within a second of the last one, so a landing just after the look at the start of a pass could be saved once by the old rules. This held for every file on the list.\n\nA real follower in its own copy of the trusted code showed both faults on 036075e72624. With the repair it stops, keeps the last good reading and releases ownership, and a restarted one agrees with a fresh process. sp-r reproduced both independently. Two quick tests fail without their part of the repair. Quick run d633fa71d827416cb263cb5abc54ee07 was clean. The slower tests haven't run. Three more modules with the same gap are recorded and not repaired.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "360d6d6e8ce8f182378bdc992968fe9012f1c383ed8964ce48acfaf78a549464"
+    },
+    {
+      "change_id": "kmuqntouwttwzuovtqlwkypolyzlloun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the follower's repair to its two defect records",
+      "body": "The records of the kept recovery rules and of the skipped last check now name their repair, 1acd90648be5. The second record and the results page say more precisely what was shown on which revision: with only the two files on the restart list, a landing right after the look at the code was still saved once by the old rules.\n\nAll trials ran again on 1acd90648be5, with both helpers, --local, --briefing, a follower of the writer alone and the controls. The outcome is the same. The quick checks of the change passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7cc20a87f393a796bb9f1ddc31769bb5f35f9845c43a4776e6480f087a2c580f"
+    },
+    {
       "change_id": "xnyxstulxurqqwvsqmnvrnqumsznwvsr",
       "commit_id": null,
       "immutable": false,
@@ -3580,6 +3596,15 @@
     }
   ],
   "logs": {
+    "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255": {
+      "bytes": 57819668,
+      "lines": 48232,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8e42e36b79252fe182cf04726e2009f84cd4cac652611d84217e05704aa54ccb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "00ca5b47f5e41d5983f544cee76e497343deb975bb762712410856cebcf60c46": {
       "bytes": 2233992,
       "lines": 856,
@@ -3631,6 +3656,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ef3aff486f87333683e3e8755f18a7c82cf62d7fe4d4e7f34765ee6d8f476cf3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "072e5e8464c5e92c42a37ff95cd27ac2817a575531416e3e4f4a6ec2bf87cc71": {
+      "bytes": 56319485,
+      "lines": 47183,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "62e375eba162f67a22a21f2203c765f653c3313d5cb6b063077b96fd5a7f6d07",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3940,6 +3974,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450": {
+      "bytes": 56377695,
+      "lines": 47267,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "2c3e268f84977f07b33c636b2cbb9c7504a89c413bc9e6355e90df5887304b70": {
       "bytes": 840319,
       "lines": 569,
@@ -3967,12 +4010,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782",
       "generation": 1
     },
+    "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4": {
+      "bytes": 55892568,
+      "lines": 46794,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4a4ad07e97e8fd9bfd77ffe139f8bf30ec01c988761c9cd73dbd87bf14fe1e89",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "3531438580da5f0544c29107d2babee2867c372ea11994c00aafe5d7a2b708c5": {
       "bytes": 45841169,
       "lines": 38133,
       "gzip_bytes": null,
       "url": null,
       "cutId": "7ea7a30332758691e9a7e60570a0fde2f3d9fb7a0094b7600a14a52478e84afe",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "360d6d6e8ce8f182378bdc992968fe9012f1c383ed8964ce48acfaf78a549464": {
+      "bytes": 59657686,
+      "lines": 49909,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f30efb29ded7adc1796f3dd84d64474560e879e707d16b8a9942d9c1f15e76fc",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -4018,6 +4079,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "88926857265a323f356608512556bee4635c9f9ee1a38fd9eedc6e493b76ad55",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "40338378c83d859f720d73315c6c9e3b5ca3b274ca6f0ac7d1285b8a088d1a7f": {
+      "bytes": 54947161,
+      "lines": 46054,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8cf161091fa0f4849a49feb5921374263605dffd0cd77150c28c516b510baca9",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "41acdfed2227e840da43dc4e1c216734f09bdcfbe20c32e5e3d5e321944cfdda": {
+      "bytes": 55953965,
+      "lines": 46850,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3643af69d103cfd81a8db70f7ceccc226ad9b9ce8b7d8eee20e40dd3a1f31168",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -4075,12 +4154,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "4a4db613f94e15ddabc75068597bfb336f97c944e88224b2b30b472398bddece": {
+      "bytes": 59765561,
+      "lines": 50051,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ad42b3598926874023105e24405fbf6373118e5d77b3c4df03cfeda7c0be38d3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "4aa64a027e45857244b3fdf31e5372d4e1674e862e07fc91f7147f76cc9e09bb": {
       "bytes": 42734883,
       "lines": 35350,
       "gzip_bytes": null,
       "url": null,
       "cutId": "eab77f34dde7ddaf1a95f272e99e797f5625ce8e62b1cdfc752aa472c87abcef",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a": {
+      "bytes": 57827690,
+      "lines": 48240,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1e0da9d7a950d62cfa0ff6c5aaf3d6739fdf1be7a6e2730a840a235db2d7b885",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -4135,6 +4232,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "40c3547173b5e7291f9c53d9375205d5f84bb2af39a627155afcde16f4f509bd",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "50d2aa4f252380c2e6291e662861842351fda8944259b7963e9d0abcc0fe4225": {
+      "bytes": 55899196,
+      "lines": 46803,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cbcda10334f5df2c2cc92716d29b02d2e0a12b9ddcefa6a41689c56fcec648b6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -4291,6 +4397,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4": {
+      "bytes": 57257174,
+      "lines": 47757,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "44bbf72b4acfb0a653817e13f0f679d53b53b28c2a583907ce5ca28cf2080494",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "66e2846cb00569b61a8bedad2fa9a99ef3ece6e400e8b4aeecf9d6fdd99c513b": {
       "bytes": 44837413,
       "lines": 37408,
@@ -4345,6 +4460,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba": {
+      "bytes": 57872592,
+      "lines": 48280,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "6a049bea8866d143a0cc07c65377d7e406cfe7b1eef433387c92265250b943f6": {
       "bytes": 44690290,
       "lines": 37240,
@@ -4387,6 +4511,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "dd39bfff137558c0078f20af6045fc6248461456373b1bd0279ec3272c8a817a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "6ce47fc544073538182cc69ff6f6708374471487242b248acdf653457105bcc7": {
+      "bytes": 54954149,
+      "lines": 46063,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8a9ee7a16313d534f81c1d0ad3f88147d8b939539e4ac5f77861d5ad9e79d5d4",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -4471,12 +4604,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "7cc20a87f393a796bb9f1ddc31769bb5f35f9845c43a4776e6480f087a2c580f": {
+      "bytes": 59685529,
+      "lines": 49940,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f1c89798de22cf2fc9d422b62ab56f749f2dae8ccfd6d4c3bc07cc9c9b8fb515",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "7d38f68e5b9de1df26a11cb936ed2696850d04042b927a1ff5db56cba83d5efd": {
       "bytes": 14510487,
       "lines": 10590,
       "gzip_bytes": null,
       "url": null,
       "cutId": "561c9085a58011c7f76046660bcd8e27887f87471571293d936d65b633e7b8ce",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7da485107484ba6de36a064b1b42b64514e9e8771d845d97eea860d0bbfcf73e": {
+      "bytes": 56293035,
+      "lines": 47158,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a340e98ebe30db14b241be4612140b9dc3c7d8051558d31b246b36f33b8fb689",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -5137,6 +5288,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8": {
+      "bytes": 55835450,
+      "lines": 46737,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "48547602c4170a17b19d717374a63870a0b82a589105d76cc712f7b43a8484cf",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "cd09b642c6da8221dd6f0a08b065b34492cb3651ea176be3378d9a92a9896d89": {
       "bytes": 18468067,
       "lines": 13939,
@@ -5362,6 +5522,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c": {
+      "bytes": 57250911,
+      "lines": 47750,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f649f981c0f952689bc2ba37a7379caae7f17aa3856d4f83d2184a4497bef931",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831": {
       "bytes": 44614939,
       "lines": 37164,
@@ -5566,141 +5735,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84ef58a8e0d00a146700957cd63471fa690a4cd8209150328cf03d69f9e85ed2",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "40338378c83d859f720d73315c6c9e3b5ca3b274ca6f0ac7d1285b8a088d1a7f": {
-      "url": null,
-      "bytes": 54947161,
-      "lines": 46054,
-      "gzip_bytes": null,
-      "cutId": "8cf161091fa0f4849a49feb5921374263605dffd0cd77150c28c516b510baca9",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "6ce47fc544073538182cc69ff6f6708374471487242b248acdf653457105bcc7": {
-      "url": null,
-      "bytes": 54954149,
-      "lines": 46063,
-      "gzip_bytes": null,
-      "cutId": "8a9ee7a16313d534f81c1d0ad3f88147d8b939539e4ac5f77861d5ad9e79d5d4",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8": {
-      "url": null,
-      "bytes": 55835450,
-      "lines": 46737,
-      "gzip_bytes": null,
-      "cutId": "48547602c4170a17b19d717374a63870a0b82a589105d76cc712f7b43a8484cf",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4": {
-      "url": null,
-      "bytes": 55892568,
-      "lines": 46794,
-      "gzip_bytes": null,
-      "cutId": "4a4ad07e97e8fd9bfd77ffe139f8bf30ec01c988761c9cd73dbd87bf14fe1e89",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "50d2aa4f252380c2e6291e662861842351fda8944259b7963e9d0abcc0fe4225": {
-      "url": null,
-      "bytes": 55899196,
-      "lines": 46803,
-      "gzip_bytes": null,
-      "cutId": "cbcda10334f5df2c2cc92716d29b02d2e0a12b9ddcefa6a41689c56fcec648b6",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "41acdfed2227e840da43dc4e1c216734f09bdcfbe20c32e5e3d5e321944cfdda": {
-      "url": null,
-      "bytes": 55953965,
-      "lines": 46850,
-      "gzip_bytes": null,
-      "cutId": "3643af69d103cfd81a8db70f7ceccc226ad9b9ce8b7d8eee20e40dd3a1f31168",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "7da485107484ba6de36a064b1b42b64514e9e8771d845d97eea860d0bbfcf73e": {
-      "url": null,
-      "bytes": 56293035,
-      "lines": 47158,
-      "gzip_bytes": null,
-      "cutId": "a340e98ebe30db14b241be4612140b9dc3c7d8051558d31b246b36f33b8fb689",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "072e5e8464c5e92c42a37ff95cd27ac2817a575531416e3e4f4a6ec2bf87cc71": {
-      "url": null,
-      "bytes": 56319485,
-      "lines": 47183,
-      "gzip_bytes": null,
-      "cutId": "62e375eba162f67a22a21f2203c765f653c3313d5cb6b063077b96fd5a7f6d07",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450": {
-      "url": null,
-      "bytes": 56377695,
-      "lines": 47267,
-      "gzip_bytes": null,
-      "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c": {
-      "url": null,
-      "bytes": 57250911,
-      "lines": 47750,
-      "gzip_bytes": null,
-      "cutId": "f649f981c0f952689bc2ba37a7379caae7f17aa3856d4f83d2184a4497bef931",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4": {
-      "url": null,
-      "bytes": 57257174,
-      "lines": 47757,
-      "gzip_bytes": null,
-      "cutId": "44bbf72b4acfb0a653817e13f0f679d53b53b28c2a583907ce5ca28cf2080494",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255": {
-      "url": null,
-      "bytes": 57819668,
-      "lines": 48232,
-      "gzip_bytes": null,
-      "cutId": "8e42e36b79252fe182cf04726e2009f84cd4cac652611d84217e05704aa54ccb",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a": {
-      "url": null,
-      "bytes": 57827690,
-      "lines": 48240,
-      "gzip_bytes": null,
-      "cutId": "1e0da9d7a950d62cfa0ff6c5aaf3d6739fdf1be7a6e2730a840a235db2d7b885",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba": {
-      "url": null,
-      "bytes": 57872592,
-      "lines": 48280,
-      "gzip_bytes": null,
-      "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "4a4db613f94e15ddabc75068597bfb336f97c944e88224b2b30b472398bddece": {
-      "url": null,
-      "bytes": 59765561,
-      "lines": 50051,
-      "gzip_bytes": null,
-      "cutId": "ad42b3598926874023105e24405fbf6373118e5d77b3c4df03cfeda7c0be38d3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

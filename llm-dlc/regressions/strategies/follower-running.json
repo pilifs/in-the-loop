@@ -1,0 +1,31 @@
+{
+  "id": "follower-running",
+  "behavior": "Can a running follower save an answer by rules that have changed since it started?",
+  "paths": [
+    "factory/operational/revision.py",
+    "factory/operational/local.py",
+    "factory/operational/follow.py",
+    "factory/operational/pairs_refresh.py"
+  ],
+  "blocker": "A saved reading names its input files. It can't say which modules the process had in memory.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A reading takes both recovery helpers from its own process, so a change to their files stops a follower that observes the jobs, and no other.",
+      "tests": [
+        "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps"
+      ],
+      "reason": "The import is real and the helpers are stand-ins, so the test needs no second process. It asks only about these two modules.",
+      "alternative": "factory/operational/test_store.py::FollowerStart.test_briefing_checks_both_jobs_and_briefs"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Code that lands right after a look at it stops the reading before it is saved.",
+      "tests": [
+        "factory/operational/test_throttle.py::Pause.test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules"
+      ],
+      "reason": "The check, its waiting time and the reading are real, and the clock, Git and the jobs are stand-ins. The release of ownership stays with the slower test.",
+      "alternative": "factory/operational/test_store.py::Store.test_follower_rechecks_after_lost_wake_and_releases_on_code_change"
+    }
+  ]
+}

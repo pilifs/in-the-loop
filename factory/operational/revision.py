@@ -16,7 +16,8 @@ FILES = (".itl/operational-store.toml", "factory/__init__.py", "factory/__main__
          "factory/base/git_pinned.py", "verification/layout.py")
 LOCAL_FILES = tuple(f"jobs/{name}.py" for name in (
     "pipeline", "readiness", "attempts", "attempt_observer", "batch", "brief_source", "lifecycle",
-    "scheduling", "job_report", "setup_permits", "job_events", "storage", "job_times", "job_attention"
+    "scheduling", "job_report", "setup_permits", "job_events", "storage", "job_times", "job_attention",
+    "claim_owner", "staged_workspaces"
 )) + ("engine/python/itl_events.py",)
 BRIEFING_FILES = tuple(f"factory/briefs/{name}.py" for name in (
     "queue_state", "queue_settings", "brief_queue", "single_run", "run_record",

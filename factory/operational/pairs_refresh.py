@@ -59,9 +59,9 @@ class Refresh:
         """Preserve every code check. Poll the reader at the usual cadence between transactions."""
         next_poll = time.monotonic() + self.wait_time(PERIOD)
 
-        def progress():
+        def progress(**how):
             nonlocal next_poll
-            check()
+            check(**how)
             now = time.monotonic()
             if now >= next_poll and not db.in_transaction:
                 self.tick(db, check=check)

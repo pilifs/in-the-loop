@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from factory.operational import database, observe
+from factory.operational import database, observe, revision
 import job_report
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -230,6 +230,20 @@ class Observer(unittest.TestCase):
             cache.assert_called_once()
             self.assertEqual(candidate, cold)
             self.assertEqual(candidate, reference)
+
+
+class Kept(unittest.TestCase):
+    """Each reading loads the pipeline anew. What the pipeline imports still comes from the running process."""
+
+    # guards: esc-acc2a19b75c7409fa28ee403fd4ba9c6
+    def test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("claim_owner", "staged_workspaces"):
+            path, began_with = f"jobs/{name}.py", Mock()
+            with self.subTest(name), patch.dict(sys.modules, {name: began_with}):
+                self.assertIs(getattr(observe.pipeline(root), name), began_with)
+                for sources, needed in ((dict(local=True), True), (dict(briefing=True), True), (dict(pairs=True), False), ({}, False)):
+                    self.assertEqual(path in revision._paths(**{"local": False, "briefing": False, "pairs": False, **sources}), needed, sources)
 
 
 if __name__ == "__main__":
