@@ -134,6 +134,24 @@
       "tests": [
         "factory/test_dispatch_standing.py::ClosingUpgrade.test_existing_blanket_close_without_a_reservation_excludes_a_second_notice"
       ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingWait.test_a_staggered_join_is_not_a_close_even_after_the_grace_period"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A lone member who has joined the next round is not a one-sided close.",
+      "reason": "Present a newer assignment without the partner's matching closure, even after the grace period. No progress message can be claimed.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingWait.test_a_staggered_join_is_not_a_close_even_after_the_grace_period"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingWait.test_a_stalled_close_warns_once_and_only_suggests_withdrawing_untouched_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed close has one durable warning and the withdrawal hint respects every receipt.",
+      "reason": "Inspect the notice transaction and repeat with a saved marker. Change only the partner's outcome to cover a partial delivery and a workspace move.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingWait.test_a_stalled_close_warns_once_and_only_suggests_withdrawing_untouched_work"
+      ],
       "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
     }
   ]

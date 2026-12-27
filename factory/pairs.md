@@ -603,7 +603,9 @@ you close. Otherwise leave the blocker visible. A closed seat cannot restore
 a missing final report. See [review and handoff](#review-and-handoff).
 
 **Actions advisor.** Read the review and check the exact landing first.
-The wait names the remaining seat, the round and the reason. Check
+The reports show the remaining seat immediately. The wait gives the other
+member two minutes to finish, then names the open seat, round and reason.
+An incomplete join never counts as a close. Check
 `dispatch show today` for standing work or `dispatch show blanket` for the
 window. Both original seats must be in the same permission. A question
 needs two active members. Use a close to finish a reviewed round.
@@ -652,6 +654,8 @@ there is nothing to send. Each member checks the landing, syncs, settles
 advice and closes their own assignment. Every start needs separate authority.
 
 A new report, even with the same revision, invalidates a scheduled close.
+The wait flags a stuck close once and names the withdrawal command when
+the single section is still untouched.
 If the review still matches, inspect the old batch with `dispatch status BATCH`.
 Only if no notice has been attempted can you withdraw the whole untouched
 section and schedule a fresh close. Use `dispatch withdraw BATCH --section 1`

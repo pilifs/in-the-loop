@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T05:28:52.243Z",
-  "duration_seconds": 201910,
+  "ended": "2026-12-27T05:33:51.708Z",
+  "duration_seconds": 202209,
   "stats": {
     "turns": 34,
-    "api_calls": 2940,
-    "tool_calls": 5256,
-    "tool_errors": 87,
+    "api_calls": 2960,
+    "tool_calls": 5293,
+    "tool_errors": 88,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5040343,
-      "output_tokens": 1221350,
-      "cache_read_input_tokens": 819839009,
+      "input_tokens": 5059171,
+      "output_tokens": 1231877,
+      "cache_read_input_tokens": 828747498,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2891,
-    "Bash": 2294,
-    "apply_patch": 60,
+    "exec": 2911,
+    "Bash": 2309,
+    "apply_patch": 62,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T05:28:52.243Z",
+      "ended": "2026-12-27T05:33:51.708Z",
       "turns": 3,
-      "api_calls": 366,
+      "api_calls": 386,
       "usage": {
-        "input_tokens": 713113,
-        "output_tokens": 140672,
-        "cache_read_input_tokens": 93317952,
+        "input_tokens": 731941,
+        "output_tokens": 151199,
+        "cache_read_input_tokens": 102226441,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 434846
+      "peak_context_tokens": 453440
     }
   ],
   "log": {
-    "sha256": "d376d7209a245d6a8dda36a607ead1106ed7d13af243090b8c968fc59edb620a",
-    "bytes": 30242082,
-    "lines": 23708,
+    "sha256": "26eb7ab997260680e33a398e6aa07bcd49f5ab2d29fbbb0faefd57df4224df4b",
+    "bytes": 30397493,
+    "lines": 23885,
     "gzip_bytes": null,
-    "cutId": "be46b6e9236c43ff8d2952801d9f09f459c311f703502486be07118853ed8169",
+    "cutId": "5556e38f5b4477461e1ab77243d703ad203c465a5e3324e407277882dd0272fe",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1062,6 +1062,14 @@
       "summary": "Link the upgrade regression to the shared close check",
       "body": "Record the revision that recognizes an earlier structured approval. The historical test failed before the correction and passed in d86462dfda744662bd7546e10ce003e1. The record-only quick run 124209ce403140ab8e82adb6f3463be2 passed 28 checks and 218 replays.",
       "log_sha256": "d376d7209a245d6a8dda36a607ead1106ed7d13af243090b8c968fc59edb620a"
+    },
+    {
+      "change_id": "mvkkxozlsrkvutppwwwzqtzkpmnzvvzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wake the advisor for a lasting partial close or stalled delivery",
+      "body": "Require the matching closure of the original partner before notifying the advisor. Give the second member two minutes to finish. Expose a changed scheduled close once with the exact command for taking back untouched work.\n\nQuick run fa336438a83340eeadcb69110b4f4692 passed 2,482 checks and 218 replays. The isolated wait stayed quiet through staggered joins and quick closes. It gave one warning after either member repeated a report on both approval paths.",
+      "log_sha256": "26eb7ab997260680e33a398e6aa07bcd49f5ab2d29fbbb0faefd57df4224df4b"
     }
   ],
   "logs": {
@@ -1962,6 +1970,15 @@
       "lines": 23708,
       "gzip_bytes": null,
       "cutId": "be46b6e9236c43ff8d2952801d9f09f459c311f703502486be07118853ed8169",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "26eb7ab997260680e33a398e6aa07bcd49f5ab2d29fbbb0faefd57df4224df4b": {
+      "url": null,
+      "bytes": 30397493,
+      "lines": 23885,
+      "gzip_bytes": null,
+      "cutId": "5556e38f5b4477461e1ab77243d703ad203c465a5e3324e407277882dd0272fe",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

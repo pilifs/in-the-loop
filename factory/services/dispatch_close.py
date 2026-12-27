@@ -12,6 +12,7 @@ from .pair_dispatch import guards, roster, slot, still_current
 OBSOLETE = "already closed"
 COMPLETE = "both seats already closed"
 CHANGED = "close evidence changed"
+GRACE = 120
 
 
 class Finished(Problem):
@@ -251,7 +252,8 @@ def availability(d, m, batch):
         for state in current(d, m, batch, landed="standing" not in m):
             result.update({n: OBSOLETE for n in state.closed})
     except Problem as exc:
-        return {s["name"]: CHANGED + " · " + str(exc) for s in m["recipients"]}
+        reason = "moving" if str(exc).startswith("workspace moving") else CHANGED + " · " + str(exc)
+        return {s["name"]: reason for s in m["recipients"]}
     return result
 
 
@@ -264,7 +266,7 @@ def window_pairs(grant):
             if len(team) == 2 and {s["role"] for s in team} == set(pairing.EDITORS)]
 
 
-def half_closed(d, pairs):
+def half_closed(d, pairs, *, delayed=False):
     """Read-only facts for the wait and both reports, including rounds begun before opening."""
     from .dispatch_blanket_limits import snapshot
     by_pair = {tuple((s["name"], s["owner"]) for s in (pair[k] for k in pairing.EDITORS)): pair
@@ -280,11 +282,18 @@ def half_closed(d, pairs):
         name = opened[0]
         member = pairing.event(d.work, active[name], "PairAssigned")
         team, number = member["data"]["team"], member["data"]["round"]
+        other = next(n for n in names if n != name)
+        partner = key(["assignment", other, team, number])
+        closed = d.work.show(key(["closed", partner]))
+        if not closed or (delayed and d.clock() < closed["recorded"]["at"] / 1000 + GRACE):
+            continue  # The partner may still be joining, or both are finishing together.
         label = f"{team}/{number} · still open {name}"
         recorded = False
         try:
             entries, _ = roster(d.work, names)
             seats = [s for s, _, _ in entries]
+            if any(s["team"] != team or s["round"] != number for s in seats):
+                continue
             require(all(s["role"] == role and s["round"] == number and s["team"] == team
                         and all(s[k] == pair[role][k] for k in ("name", "team", "client", "owner"))
                         for s, role in zip(seats, pairing.EDITORS)), "different assignment or owner")
@@ -307,7 +316,7 @@ def half_closed(d, pairs):
 def notices(d, pairs):
     """The same transition may belong to two grants or two concurrent waits."""
     lines, changes = [], []
-    for member, text, recorded in half_closed(d, pairs):
+    for member, text, recorded in half_closed(d, pairs, delayed=True):
         marker = "dispatch/close/notice/" + key([d.scope, member])
         old, generation = d.work.value(marker)
         if old == key(text) or old and recorded:
@@ -315,3 +324,21 @@ def notices(d, pairs):
         lines.append(text)
         changes.append(itl.put(marker, key(text), generation))
     return lines, changes
+
+
+def stalled(d, m, batch, rows):
+    """A scheduled close can lose its review without a change of writer line."""
+    issues = [r for r in rows if r["state"] == "waiting" and r["availability"].startswith(CHANGED)]
+    if not issues:
+        return None
+    marker = "dispatch/close/stalled/" + batch
+    if d.work.value(marker)[0]:
+        return None
+    line = issues[0]["availability"] + f" · dispatch status {batch}"
+    if len(m["sections"]) == 1 and len(issues) == len(rows):
+        line += (f"\nIf still untouched, dispatch withdraw {batch} --section 1"
+                 "\nCheck the latest handoff, review and landing before a fresh close.")
+    else:
+        line += " · check individual receipts, never repeat an uncertain notice"
+    checks = [itl.check(command=row["delivery"], state=["pending"]) for row in issues]
+    return line, [*checks, itl.put(marker, True, 0)]

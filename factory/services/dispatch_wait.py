@@ -206,7 +206,7 @@ def paste_hint(manifest, name):
     return f"Paste once in window {window} for {name}" if window is not None else f"Paste once for {name}"
 
 
-def drain(desk, actor, pending, *, submit=None):
+def drain(desk, actor, pending, *, submit=None, notifications=None):
     """A missing program or window stays pending instead of waking the advisor in a loop."""
     d = desk.d
     by = advisor(d, actor)
@@ -222,6 +222,13 @@ def drain(desk, actor, pending, *, submit=None):
                     issues.append(f"{row['name']} · {row['availability']} · check dispatch overview")
             if d.proposal(doc["draft"])["origin"] != by:
                 continue
+            if notifications is not None:
+                from .dispatch_close import stalled
+                if change := stalled(d, doc, batch, rows):
+                    note, checks = change
+                    facts, advance = notifications
+                    facts.append(note)
+                    advance.extend(checks)
             more |= any(r["state"] == "waiting" and r["availability"] in ("awaiting landing", "moving")
                         for r in rows)
             ready = [r for r in rows if r["state"] == "waiting" and r["availability"] == "open"]
@@ -277,13 +284,13 @@ def wait(desk, actor, seconds, *, submit=None):
             standing |= bool(window_status)
             seen = (pending, line.tip(desk.d), standing)
             if advance or seen != previous or monotonic() >= min(revisit, end):
-                lines, issues, more = drain(desk, actor, pending, submit=submit)
+                lines, issues, more = drain(desk, actor, pending, submit=submit, notifications=(facts, advance))
                 if advance:
                     try:
                         desk.work.apply(*advance)
                     except itl.Refused:
                         facts = []  # Another wait reported this fact, or the permission ended.
-                lines.extend(facts)
+                lines.extend(dict.fromkeys(facts))
                 more |= standing
                 previous, revisit = seen, monotonic() + 60
                 if lines or not more or monotonic() >= end:

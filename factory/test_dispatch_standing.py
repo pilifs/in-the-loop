@@ -563,7 +563,7 @@ class Closing(unittest.TestCase):
         prev = self.events[ref][0]["event"]
         event = dict(id=key(["closed", ref]), actor=prev["actor"], inputs=[ref], kind="PairHandoff",
                      data=dict(member=ref, state="closed", phase="red"))
-        row = dict(event=event, seq=12)
+        row = dict(event=event, seq=12, recorded=dict(at=0))
         self.events[ref].insert(0, row)
         self.rows[event["id"]] = row
         self.closed.add(name)
@@ -736,6 +736,9 @@ class Closing(unittest.TestCase):
         def poll():
             return closing.notices(self.d, [pair, pair])
         with patch.object(closing.line, "missing", return_value=[self.rev]) as missing:
+            self.d.clock.return_value = 119
+            self.assertEqual(poll(), ([], []))
+            self.d.clock.return_value = 120
             lines, changes = poll()
             self.assertEqual(len(lines), 1)
             self.assertIn("still open R · awaiting landing", lines[0])
@@ -823,3 +826,37 @@ class ClosingUpgrade(unittest.TestCase):
             m["group"]["requests"][0]["category"] = "defect"
             d.vault.read.return_value = canonical(m)
             self.assertTrue(closing.reserve(d, m, "other"))
+
+
+class ClosingWait(unittest.TestCase):
+    def test_a_staggered_join_is_not_a_close_even_after_the_grace_period(self):
+        from factory.services import dispatch_close as closing
+        d = Mock()
+        d.work.ask.return_value = dict(answers=[dict(value=None), dict(value="joined")])
+        origin = dict(event=dict(kind="PairAssigned", data=dict(team="oak", round="new")))
+        d.work.show.side_effect = lambda ref: origin if ref == "joined" else None
+        team = dict(worker=dict(name="W", owner="worker"), reviewer=dict(name="R", owner="reviewer"))
+        with patch.object(closing, "roster") as roster:
+            self.assertEqual(closing.notices(d, [team]), ([], []))
+            self.assertEqual(list(closing.half_closed(d, [team])), [])
+            roster.assert_not_called()
+
+    def test_a_stalled_close_warns_once_and_only_suggests_withdrawing_untouched_work(self):
+        from factory.services import dispatch_close as closing
+        d = Mock()
+        d.work.value.return_value = (None, 0)
+        m = dict(sections=[dict(members=["W", "R"])])
+        rows = [dict(delivery=n, state="waiting", availability=closing.CHANGED + " · review changed") for n in ("W", "R")]
+        text, changes = closing.stalled(d, m, "batch", rows)
+        self.assertIn("dispatch withdraw batch --section 1", text)
+        self.assertEqual([check["check"]["command"] for check in changes[:-1]], ["W", "R"])
+        self.assertEqual(changes[-1]["put"]["expect"], 0)
+        d.work.value.return_value = (True, 1)
+        self.assertIsNone(closing.stalled(d, m, "batch", rows))
+        d.work.value.return_value = (None, 0)
+        for status in ("accepted", "read", "unknown", "acknowledged"):
+            rows[0]["state"] = status
+            text, _ = closing.stalled(d, m, "batch", rows)
+            self.assertNotIn("withdraw", text)
+        rows[1]["availability"] = "moving"
+        self.assertIsNone(closing.stalled(d, m, "batch", rows))

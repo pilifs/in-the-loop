@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from engine.python import itl_work as itl
 from factory.base import pairing
+from factory.base.refs import key
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, decode, require
 from factory.rules.standing import LIMITS, idle_seconds, stop_reason
@@ -315,6 +316,19 @@ def updates(d, actor, *, pairs=None):
         name = member["data"]["seat"]
         if (row["event"]["actor"] == member["actor"] and name in allowed
                 and pairing.session(member["actor"]) == "pairs/session/" + allowed[name]):
+            if data["state"] == "closed" and pairs is not None:
+                # A single close gets a grace period from the common wait.
+                # Report completion only on the second original member's close.
+                team, number = member["data"]["team"], member["data"]["round"]
+                pair = book["teams"].get(team, {})
+                other = next((s for s in pair.values() if s["name"] != name), None)
+                if other:
+                    partner_id = key(["assignment", other["name"], team, number])
+                    partner = d.work.show(key(["closed", partner_id]))
+                    if (partner and partner["seq"] < row["seq"] and partner["event"]["inputs"] == [partner_id]
+                            and pairing.session(partner["event"]["actor"]) == "pairs/session/" + other["owner"]):
+                        lines.append(f"{team}/{number} · both closed · check availability for the next start")
+                    continue
             lines.append(f"{name} · {member['data']['round']} · {data['state']} " + data.get("revision", "")[:12])
     for row in d.work.events(kind="PairAdvice", recipient=grant["origin"]["assignment"], after=cursor):
         if row["seq"] > horizon:
