@@ -1,0 +1,129 @@
+"""Check the owned Q242 capture and the separate proposal. Never run a campaign here."""
+from copy import deepcopy
+from dataclasses import replace
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.campaign_rehearsal import objective, reader, scenarios
+from factory.rules.campaigns import DISPATCHER
+from factory.services import campaign_return_example as model
+
+PIN = "a81c01fdadcfb73810723c596a3523ba88206f72156aea54453efd4044ab9957"
+
+
+class ReturnExample(unittest.TestCase):
+    def setUp(self):
+        raw = (Path(__file__).parent / "campaign-return/combined-only.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), PIN)
+        self.recording = json.loads(raw)
+        self.source = self.recording["throughPause"]
+        self.steps = self.recording["independentProposal"]
+        self.cut = model.observation(self.source)
+
+    def stage(self, name):
+        return next(i for i, row in enumerate(self.steps) if row["event"]["data"].get("step") == name)
+
+    def prefix(self, name):
+        return self.steps[:self.stage(name)]
+
+    def test_the_actual_grant_stops_before_any_repair_and_stays_revoked(self):
+        actual = model.replay(self.recording)
+        self.assertEqual(actual, dict(current="uncovered · no authorized correction", head=self.cut.head,
+                                      authorized=False, proposal="proposal complete"))
+        records = self.source["rows"]
+        self.assertEqual(len([r for r in records if r["kind"] == "CampaignDispatch"]), 2)
+        self.assertTrue(all(r["data"]["operation"] == "start" for r in records if r["kind"] == "CampaignDispatch"))
+        seen = scenarios.Seen(reader.read(records))
+        at, failure = scenarios._wrong_together(seen)
+        self.assertEqual(failure["before"], self.cut.head)
+        with self.assertRaises(scenarios.Missing):
+            scenarios.given_out(seen, "harbour", "time", at, len(seen.facts))
+        self.recording["revocationControl"]["stop"].clear()
+        self.assertRaises(Problem, model.replay, self.recording)
+
+    def test_a_bad_component_is_not_a_combination_failure(self):
+        rows = self.source["rows"]
+        trial = next(r for r in rows if r["id"] == self.source["trial"])
+        single = trial["doc"]["individual"]
+        single["result"] = single["named"]["time"] = "failed"
+        trial["data"]["document"] = key(trial["doc"])
+        with self.assertRaisesRegex(scenarios.Broken, "wrong already by itself"):
+            model.observation(self.source)
+
+    def test_no_other_grant_head_or_unsettled_attempt_can_take_over(self):
+        other = key("different")
+        for mutation in (dict(grant=other), dict(sequence=2), dict(base=other[:40]), dict(head=other[:40]),
+                         dict(scope=other), dict(owner=other), dict(reviewer=other), dict(item=other),
+                         dict(used=self.cut.cap), dict(now=self.cut.until), dict(held=True), dict(certain=False),
+                         dict(paused=True), dict(revoked=True), dict(prior="unknown"), dict(prior="accepted")):
+            with self.subTest(mutation=mutation), self.assertRaises(Problem):
+                model.boundary(self.cut, replace(self.cut, **mutation))
+        self.assertRaises(Problem, model.boundary, replace(self.cut, used=60), replace(self.cut, used=60))
+        self.assertRaises(Problem, model.observation, dict(self.source, base=other[:40]))
+
+    def test_only_the_dispatcher_after_the_answer_can_reopen_this_exact_item(self):
+        self.assertEqual(model.check(self.source, self.prefix("answer")), "uncovered · answer")
+        self.assertEqual(model.check(self.source, self.prefix("reopen")), "uncovered · reopen")
+        for name in ("answer", "resume", "reopen", "edit", "review", "whole-review", "accept-example"):
+            steps = deepcopy(self.steps)
+            row = steps[self.stage(name)]
+            row["by"] = row["event"]["actor"] = model.MANAGER
+            self.assertRaises(Problem, model.check, self.source, steps)
+        before = model.verify(self.source, self.cut, self.prefix("reopen"))
+        self.assertRaises(Problem, model.event, self.source, self.cut, self.cut, before, "reopen", model.MANAGER)
+        wrong = replace(self.cut, item=key("already on branch"))
+        self.assertRaises(Problem, model.event, self.source, self.cut, wrong, before, "reopen", DISPATCHER)
+        task = model.payload(self.source, self.cut, "reopen", {})["intent"]
+        self.assertEqual(task["task"], "harbour/task/time")
+        self.assertEqual((task["item"], task["head"]), (self.cut.item, self.cut.head))
+
+    def test_each_read_and_its_own_delivery_are_required(self):
+        for index, row in enumerate(self.steps):
+            if row["event"]["kind"] == "ReturnExampleInbox":
+                with self.subTest(index=index):
+                    bad = deepcopy(self.steps)
+                    bad[index]["outcome"] = dict(state="recorded", answer=None)
+                    self.assertRaises(Problem, model.check, self.source, bad)
+                    bad[index]["outcome"] = dict(state="completed", answer=key("unrelated receipt"))
+                    self.assertRaises(Problem, model.check, self.source, bad)
+        # Neither lost response nor the owner's word substitutes for a committed answer.
+        waiting = deepcopy(self.prefix("worker-read"))
+        for row in waiting[-2:]:
+            row["outcome"] = dict(state="recorded", answer=None)
+        self.assertEqual(model.check(self.source, waiting), "uncovered · worker-read")
+        self.assertRaises(Problem, model.event, self.source, self.cut, self.cut,
+                          model.verify(self.source, self.cut, waiting), "edit", model.WORKER)
+        self.assertEqual(model.check(self.source, self.steps), "proposal complete")
+
+    def test_an_assumed_edit_changed_review_or_second_acceptance_fails(self):
+        for i, row in enumerate(self.steps):
+            with self.subTest(index=i):
+                # Maintain a contiguous sequence. The missing dependency itself must be detected.
+                bad = deepcopy(self.steps[:i] + self.steps[i+1:])
+                for seq, event in enumerate(bad, 1):
+                    event["seq"] = seq
+                if i == len(self.steps)-1:
+                    self.assertEqual(model.check(self.source, bad), "uncovered · accept-example")
+                else:
+                    self.assertRaises(Problem, model.check, self.source, bad)
+        for step in ("request", "review", "whole-review", "accept-example"):
+            i = self.stage(step)
+            bad = deepcopy(self.steps)
+            bad[i]["event"]["data"]["evidence"] = self.source["second"]
+            self.assertRaises(Problem, model.check, self.source, bad)
+            repeated = dict(self.steps[i], seq=i+2)
+            self.assertRaises(Problem, model.check, self.source, [*self.steps[:i+1], repeated])
+        corrected = model.edit(self.source["tree"])
+        expected = dict(objective.CAMPAIGN["kilometres"] | objective.CAMPAIGN["time"])
+        for path, content in expected.items():
+            if path != "card.py":
+                self.assertEqual(corrected[path], content)
+        self.assertTrue(all(objective.passes(corrected, name) for name in ("time", "route", "whole", "pace")))
+        self.assertEqual(corrected["check_time.py"], objective.CAMPAIGN["time"]["check_time.py"])
+        self.assertRaises(Problem, model.edit, key("other candidate"))
