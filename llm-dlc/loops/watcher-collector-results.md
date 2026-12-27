@@ -82,4 +82,4 @@ The reviewer found these before the first handoff:
 - The first look at a real journal would list every old round whose reviewed revision never landed, or landed before a part of the line was replaced. No
   real journal was read, so their number is unknown.
 - A refused landing of a revision that no pair had handed over yet isn't remembered.
-- The slower tests haven't run, apart from 13 that the check before the first commit starts by itself.
+- The slower tests haven't run, apart from six that the check before the first commit started by itself.

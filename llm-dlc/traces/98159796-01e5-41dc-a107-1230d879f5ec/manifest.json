@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T14:26:57.082Z",
-  "duration_seconds": 496034,
+  "ended": "2026-12-27T14:29:59.129Z",
+  "duration_seconds": 496216,
   "stats": {
     "turns": 142,
-    "api_calls": 4363,
-    "tool_calls": 6642,
+    "api_calls": 4368,
+    "tool_calls": 6647,
     "tool_errors": 82,
     "compactions": 57,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9028,
-      "output_tokens": 9665626,
-      "cache_read_input_tokens": 1484435098,
-      "cache_creation_input_tokens": 29969398
+      "input_tokens": 9038,
+      "output_tokens": 9670865,
+      "cache_read_input_tokens": 1486645140,
+      "cache_creation_input_tokens": 29980374
     }
   },
   "tools": {
-    "Bash": 6462,
+    "Bash": 6467,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 26,
@@ -894,24 +894,24 @@
     {
       "index": 57,
       "started": "2026-12-27T13:40:57.604Z",
-      "ended": "2026-12-27T14:26:57.082Z",
+      "ended": "2026-12-27T14:29:59.129Z",
       "turns": 0,
-      "api_calls": 80,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 154171,
-        "cache_read_input_tokens": 24385163,
-        "cache_creation_input_tokens": 810970
+        "input_tokens": 170,
+        "output_tokens": 159410,
+        "cache_read_input_tokens": 26595205,
+        "cache_creation_input_tokens": 821946
       },
-      "peak_context_tokens": 437549
+      "peak_context_tokens": 448525
     }
   ],
   "log": {
-    "sha256": "cc891c35a814f3ef80a58ed837ad8df720b4c83a92e9cb106157b52a71cdae5c",
-    "bytes": 61664685,
-    "lines": 51400,
+    "sha256": "45e3bc97070de23be6ee4d5eca64dc2c8af121e7532555a0ab7239cc69cdc6b2",
+    "bytes": 61703631,
+    "lines": 51439,
     "gzip_bytes": null,
-    "cutId": "dd93433c6a4303636ac9e47fd6a5435e7ad810ea2afb85103cedc46a66bcf957",
+    "cutId": "28c0c120cb7c4b4aff1590fc80cacf32d557563c0bcad8926ab42a7dac118141",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3646,6 +3646,14 @@
       "summary": "Say that the collector is off where no shared journal exists",
       "body": "The collector of outstanding revisions asked for the repository's journal before it looked at its own switch. In a copy of the source without a shared journal it therefore ended with an error. It now reads the switch first and ends with exit 3. If it is switched on and nobody can tell which journal the repository has, the view says that the journal is unavailable, also on a repeated look.\n\nA failed source is now named once in the summary, not three times.\n\nVerified with invented data in an isolated environment: the reviewer's case in an exported copy without a journal, 32 quick tests, 81 planted faults that were all noticed, the rehearsal with 30 checks and the quick tests of the 249 files that the change reaches. Five files with slower tests in them were left out this time.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cc891c35a814f3ef80a58ed837ad8df720b4c83a92e9cb106157b52a71cdae5c"
+    },
+    {
+      "change_id": "ylttzqyqokssunpmkznxssmmrzuluqsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct how many slower tests ran for the collector",
+      "body": "The message of the first commit and the results page of the collector of outstanding revisions said that 13 slower tests ran in the check before that commit. The receipt of that run shows six. The timing history of the normal environment had left the other seven out. Only this sentence of the page changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "45e3bc97070de23be6ee4d5eca64dc2c8af121e7532555a0ab7239cc69cdc6b2"
     }
   ],
   "logs": {
@@ -5815,6 +5823,15 @@
       "lines": 51400,
       "gzip_bytes": null,
       "cutId": "dd93433c6a4303636ac9e47fd6a5435e7ad810ea2afb85103cedc46a66bcf957",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "45e3bc97070de23be6ee4d5eca64dc2c8af121e7532555a0ab7239cc69cdc6b2": {
+      "url": null,
+      "bytes": 61703631,
+      "lines": 51439,
+      "gzip_bytes": null,
+      "cutId": "28c0c120cb7c4b4aff1590fc80cacf32d557563c0bcad8926ab42a7dac118141",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
