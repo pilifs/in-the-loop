@@ -1,0 +1,11 @@
+{
+  "id": "made-up/deadline",
+  "why": "A late fifth admission and later manual flush cannot postpone the first admission's deadline.",
+  "input": {
+    "policy": "grouped",
+    "now": 970,
+    "admissions": [{"at": 30}, {"at": 250}, {"at": 800}, {"at": 920}, {"at": 950}],
+    "triggers": [{"at": 960, "kind": "manual"}]
+  },
+  "answer": {"pending": 5, "oldestSeconds": 940, "dueAt": 930, "due": true}
+}
