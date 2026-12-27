@@ -46,159 +46,6 @@
  },
  "rows": [
   {
-   "row": "308",
-   "vars": {
-    "example": "308-commons-text-longest-common-subsequence",
-    "count": "1",
-    "scripts": "1"
-   },
-   "override": {
-    "resources": {
-     "cpus": 2.0,
-     "memory": "2G",
-     "memoryLimit": "4G",
-     "duration": "5m",
-     "timeout": "15m"
-    },
-    "outputs": [
-     "verification/experiments/older-proofs-again/results/experiments/308.json",
-     "verification/experiments/older-proofs-again/results/experiments/308-commons-text-longest-common-subsequence"
-    ]
-   }
-  },
-  {
-   "row": "362",
-   "vars": {
-    "example": "362-avro-buffered-encoder-cursor",
-    "count": "8",
-    "scripts": "1"
-   },
-   "override": {
-    "resources": {
-     "cpus": 2.0,
-     "memory": "2G",
-     "duration": "5m",
-     "timeout": "15m"
-    },
-    "requires": [
-     "java",
-     "javac",
-     "git",
-     "python3",
-     "jvmcontract",
-     "maven"
-    ],
-    "outputs": [
-     "verification/experiments/older-proofs-again/results/experiments/362.json",
-     "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor"
-    ]
-   }
-  },
-  {
-   "row": "365",
-   "vars": {
-    "example": "365-jackson-async-token-offsets",
-    "count": "4",
-    "scripts": "1"
-   },
-   "override": {
-    "resources": {
-     "cpus": 2.0,
-     "memory": "4G",
-     "duration": "8m",
-     "timeout": "20m"
-    },
-    "requires": [
-     "java",
-     "javac",
-     "git",
-     "python3",
-     "jvmcontract",
-     "maven"
-    ],
-    "outputs": [
-     "verification/experiments/older-proofs-again/results/experiments/365.json",
-     "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets"
-    ]
-   }
-  },
-  {
-   "row": "366",
-   "vars": {
-    "example": "366-commons-csv-delimiter-lookahead",
-    "count": "14",
-    "scripts": "1"
-   },
-   "override": {
-    "resources": {
-     "cpus": 2.0,
-     "memory": "3G",
-     "duration": "6m",
-     "timeout": "20m"
-    },
-    "requires": [
-     "java",
-     "javac",
-     "git",
-     "python3",
-     "jvmcontract",
-     "maven"
-    ],
-    "outputs": [
-     "verification/experiments/older-proofs-again/results/experiments/366.json",
-     "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead"
-    ]
-   }
-  },
-  {
-   "row": "370",
-   "vars": {
-    "example": "370-spring-role-hierarchy",
-    "count": "38",
-    "scripts": "3"
-   },
-   "override": {
-    "resources": {
-     "cpus": 2.0,
-     "memory": "3G",
-     "duration": "10m",
-     "timeout": "45m"
-    },
-    "outputs": [
-     "verification/experiments/older-proofs-again/results/experiments/370.json",
-     "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy"
-    ]
-   }
-  },
-  {
-   "row": "371",
-   "vars": {
-    "example": "371-javaslang-matrix-transpose",
-    "count": "4",
-    "scripts": "1"
-   },
-   "override": {
-    "resources": {
-     "cpus": 2.0,
-     "memory": "2G",
-     "duration": "5m",
-     "timeout": "15m"
-    },
-    "requires": [
-     "java",
-     "javac",
-     "git",
-     "python3",
-     "jvmcontract",
-     "maven"
-    ],
-    "outputs": [
-     "verification/experiments/older-proofs-again/results/experiments/371.json",
-     "verification/experiments/older-proofs-again/results/experiments/371-javaslang-matrix-transpose"
-    ]
-   }
-  },
-  {
    "row": "373",
    "vars": {
     "example": "373-commons-lang-nan-search",
@@ -223,7 +70,29 @@
     "outputs": [
      "verification/experiments/older-proofs-again/results/experiments/373.json",
      "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search"
-    ]
+    ],
+    "links": {
+     "findings": [
+      "VF-055"
+     ],
+     "examples": [
+      "373"
+     ]
+    },
+    "source": {
+     "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+    },
+    "needs": [
+     {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+     }
+    ],
+    "environment": {
+     "network": "none",
+     "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+     }
+    }
    }
   }
  ]
