@@ -3,9 +3,11 @@
 //!
 //! Default mode (`--structural`, or no probe flag) runs in-process (< 0.1 s, no Lean/Kani/Cargo
 //! subprocesses): it verifies all nine production working-tree file pins and worktree cleanliness,
-//! all three experiment file pins, the complete five-theorem Lean declaration inventory (including
+//! all proof-input pins (including compatibility with the dated snapshot `evidence.json`),
+//! the complete five-theorem Lean declaration inventory (including
 //! `CyclesHybrid.hybrid_target_from_halves`), the mirror gate-model checks, and the four premise-
-//! agreement / mismatch rejection controls.
+//! agreement / mismatch rejection controls. There is intentionally no static `--write-evidence`
+//! generator so constants can never masquerade as fresh probe observations.
 //!
 //! Probe flags run **one bounded single-claim probe at a time** in a fresh, never-deleted
 //! subdirectory under `$TMPDIR` (falling back to `$HOME/.cache/in-the-loop` when `TMPDIR` is unset),
@@ -13,7 +15,7 @@
 //!
 //! ```sh
 //! systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
-//!   choom -n 500 -- timeout 300 "$BIN" --probe-kani kani_fallback_offset_max_contract
+//!   choom -n 500 -- timeout 300 "$WORK/check" --probe-kani kani_fallback_offset_max_contract
 //! ```
 
 #[path = "kani/cycled_harness.rs"]
@@ -84,9 +86,10 @@ const PINNED_PRODUCTION_FILES: &[(&str, &str, &str)] = &[
     ),
 ];
 
-/// Independent reviewed pins for the experiment's own Lean and Kani proof inputs.
+/// Independent reviewed pins for the experiment's own Lean and Kani proof inputs and validated receipt.
 /// Updating any of these pins requires human review of the changed theorem statement,
-/// Kani harness assertions, and premise-agreement mapping, plus re-running the affected probes.
+/// Kani harness assertions, and premise-agreement mapping, plus re-running the affected probes
+/// and manually recording the new dated snapshot in `evidence.json`.
 const PINNED_LEAN_SOURCE_SHA256: &str =
     "994025ea0d53ca58b41d05f8e35d36c8177eaa066e91691ce77fcbbfef3e8133";
 const PINNED_LEAN_RECIPE_SHA256: &str =
@@ -95,6 +98,8 @@ const PINNED_KANI_HARNESS_SHA256: &str =
     "b6e886e4b0e1ac536a7e6421c7f57e72be8ccc922fdb18e4d7a9050d96378828";
 const PINNED_LEAN_VALIDATED_MODEL_ID: &str =
     "5882a840c5653f1d0eb5fac770b94c66522014bd350815a6426f292ece5c4672";
+const PINNED_LEAN_MODEL_RECEIPT_SHA256: &str =
+    "ca0c69ddb656a8ca183e260c31c8aff015aced51acf9f1fbb352f0fef3f8e615";
 
 /// Required closed propositions in `lean/recipe.json` (checked individually by declaration name
 /// and exact closed type string, so deleting `CyclesHybrid.hybrid_target_from_halves` or weakening
@@ -127,7 +132,7 @@ const REQUIRED_LEAN_DECLARATIONS: &[(&str, &str, &str)] = &[
     ),
 ];
 
-/// All Kani harnesses and their exact expected outcome (Either `"pass"` or the exact failed check substring).
+/// All Kani harnesses and their exact expected outcome (`None` = pass, `Some(prop)` = exact failed check).
 const KANI_HARNESS_SPECS: &[(&str, Option<&str>)] = &[
     ("kani_ordinary_offset_zero_contract", None),
     ("kani_fallback_offset_max_contract", None),
@@ -294,8 +299,9 @@ fn sha256_bytes(data: &[u8]) -> String {
 
 // --- Standalone mirror gate model (for structural & boundary comparison with word-level mirror) ---
 // NOTE: This is an isolated gate-level mirror, NOT the production `jvmcontract::bmc::bits::Blaster`
-// itself (production `Blaster` differs in internal `Sums` term IDs and `slt` cycle-sign folding, e.g.
-// retaining 3 vs 4 conditions on the mutant; use `--probe-native` to execute the real production crate).
+// itself (production `Blaster` uses `GateHasher` and records internal `Sums` IDs differently, so equal
+// node counts `803` / `1177` and retained-condition counts `4` / `3` do not prove universal gate
+// equivalence; use `--probe-native` to execute the real production crate).
 
 mod mirror_gate_model {
     use super::cycled_harness::{all, within, wrap, Safeguard};
@@ -929,8 +935,6 @@ fn parse_lean_contract_and_verify_theorems(recipe_text: &str, lean_source: &str)
     verify_required_lean_declarations(recipe_text, lean_source)
         .unwrap_or_else(|e| panic!("Lean declaration inventory check failed: {e}"));
 
-    // Self-test: deleting `CyclesHybrid.hybrid_target_from_halves` from either `recipe.json`
-    // or `CyclesHybrid.lean` must be rejected by `verify_required_lean_declarations`:
     let stripped_recipe = recipe_text.replace("CyclesHybrid.hybrid_target_from_halves", "CyclesHybrid.other");
     assert!(
         verify_required_lean_declarations(&stripped_recipe, lean_source).is_err(),
@@ -985,6 +989,108 @@ fn parse_lean_contract_and_verify_theorems(recipe_text: &str, lean_source: &str)
     }
 }
 
+/// Validates a retained `model.json` receipt semantically against `lean/recipe.json`, the pinned
+/// Lean toolchain lock, `foundational-v1`, all 5 checked declarations, the falsified negative
+/// control, and the sibling diagnostic logs (`lib/python/lean_reuse.py` rules), and then checks
+/// the pinned deterministic receipt SHA-256.
+fn validate_retained_lean_receipt(root: &Path, recipe_path: &Path, model_json: &Path) -> Result<String, String> {
+    let raw_bytes = fs::read(model_json).map_err(|e| format!("read {}: {e}", model_json.display()))?;
+    let actual_sha = sha256_bytes(&raw_bytes);
+
+    let script = r#"
+import json, pathlib, sys
+root, recipe_path, model_path, expected_model_id = (
+    pathlib.Path(sys.argv[1]),
+    pathlib.Path(sys.argv[2]),
+    pathlib.Path(sys.argv[3]),
+    sys.argv[4],
+)
+sys.path.insert(0, str(root / "lib/python"))
+import lean_kernel as kernel
+
+recipe = kernel.load(recipe_path)
+kernel.validate(recipe)
+model = kernel.load(model_path)
+
+if model.get("schema") != "lean-model-attempt/v1":
+    raise SystemExit("unexpected model receipt schema")
+if model.get("run") != "completed" or model.get("firstBlocker") is not None:
+    raise SystemExit("model receipt did not complete cleanly")
+decls = model.get("declarations") or []
+if len(decls) != len(recipe["declarations"]) or not decls:
+    raise SystemExit("declaration count mismatch or empty declarations")
+if model.get("registrationSha256") != kernel.key(recipe):
+    raise SystemExit("model registrationSha256 does not match current recipe")
+
+pin = kernel.load(kernel.PIN)
+lock = kernel.load(kernel.checked(root / pin["lock"], pin["lockSha256"]))
+tool, = [e for e in lock["entries"] if e["id"] == pin["id"]]
+identity = {
+    "id": pin["id"],
+    "version": pin["version"],
+    "executableSha256": pin["executableSha256"],
+    "tree": tool["tree"],
+}
+expected_inputs = kernel.ident_inputs(recipe, identity)
+if model.get("inputs") != expected_inputs or model.get("modelId") != kernel.key(expected_inputs):
+    raise SystemExit("model inputs or modelId differ from current recipe, compiler, inspector, or policy")
+if model["modelId"] != expected_model_id:
+    raise SystemExit("modelId differs from pinned modelId")
+
+ctrl = model.get("control") or {}
+if ctrl.get("status") != "false proposition rejected" or ctrl.get("proposition") != recipe["control"]["proposition"]:
+    raise SystemExit("negative control was not rejected on the current control proposition")
+
+for got, exp in zip(decls, recipe["declarations"]):
+    if (got.get("name") != exp["name"] or got.get("module") != exp["module"]
+            or got.get("type") != exp["type"] or got.get("status") != "checked"):
+        raise SystemExit(f"declaration {exp['name']} not checked with exact registered type")
+    deps = got.get("dependencies")
+    if not isinstance(deps, dict) or (set(deps.values()) - {"foundational"}):
+        raise SystemExit(f"declaration {exp['name']} has non-foundational or missing dependency record")
+
+logs = model.get("logs") or {}
+required_steps = {"inspector", "compile-CyclesHybrid", "inspect-CyclesHybrid", "control"}
+if set(logs) != required_steps:
+    raise SystemExit(f"unexpected log steps: {sorted(logs)}")
+base_dir = model_path.parent
+for step, entry in logs.items():
+    if entry.get("exit") != (1 if step == "control" else 0):
+        raise SystemExit(f"unexpected exit code on log step {step}")
+    for stream in ("stdout", "stderr"):
+        info = entry.get(stream) or {}
+        f = base_dir / info.get("file", "")
+        if not f.is_file() or kernel.sha(f) != info.get("sha256"):
+            raise SystemExit(f"missing or altered diagnostic log {step}.{stream}")
+for mod in recipe["modules"]:
+    mod_copy = base_dir / (mod["name"] + ".lean")
+    if not mod_copy.is_file() or kernel.sha(mod_copy) != mod["sha256"]:
+        raise SystemExit(f"missing or altered retained module source {mod_copy.name}")
+"#;
+    let out = Command::new("python3")
+        .args(["-c", script])
+        .arg(root)
+        .arg(recipe_path)
+        .arg(model_json)
+        .arg(PINNED_LEAN_VALIDATED_MODEL_ID)
+        .output()
+        .map_err(|e| format!("spawn receipt validator: {e}"))?;
+    if !out.status.success() {
+        return Err(format!(
+            "Lean receipt validation failed: {}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ));
+    }
+    if actual_sha != PINNED_LEAN_MODEL_RECEIPT_SHA256 {
+        return Err(format!(
+            "Lean receipt SHA-256 mismatch: {} != pinned {}",
+            actual_sha, PINNED_LEAN_MODEL_RECEIPT_SHA256
+        ));
+    }
+    Ok(actual_sha)
+}
+
 fn verify_structural_checks(root: &Path, exp_dir: &Path) -> PremiseContract {
     println!("[structural 1/3] Checking production working-tree byte pins and git cleanliness...");
     let tree_out = Command::new("git")
@@ -999,7 +1105,6 @@ fn verify_structural_checks(root: &Path, exp_dir: &Path) -> PremiseContract {
         "HEAD:lib/src differs from trial reference {TRIAL_REFERENCE_REV}"
     );
 
-    // Ensure the working copy of `lib/src`, `lib/Cargo.toml`, and `lib/Cargo.lock` has zero local edits:
     let status_out = Command::new("git")
         .args([
             "status",
@@ -1035,7 +1140,6 @@ fn verify_structural_checks(root: &Path, exp_dir: &Path) -> PremiseContract {
         );
     }
 
-    // Stale-pin controls on in-memory edits to `cycles.rs` and `sums.rs` (`TERMS = 1`):
     let cycles_text = fs::read_to_string(root.join("lib/src/bmc/bits/cycles.rs")).unwrap();
     assert_ne!(
         sha256_bytes(cycles_text.replace("|| !within((origin, origin), all(width)) ", "").as_bytes()),
@@ -1059,6 +1163,10 @@ fn verify_structural_checks(root: &Path, exp_dir: &Path) -> PremiseContract {
 
     assert_eq!((g0.fallback_count, gmax.fallback_count, gmut.fallback_count), (0, 1, 0));
     assert_eq!(g0.defs, gmax.defs);
+    assert_eq!((g0.defs.len(), gmax.defs.len(), gmut.defs.len()), (803, 803, 1177));
+    // In the 63-bit mutant, `first = -2^62` is the minimum of a signed 63-bit vector, so
+    // `sle(first, cycles)` folds to `TRUE` alongside `slt(r, 2)`, leaving 3 retained conditions:
+    assert_eq!((g0.conditions.len(), gmax.conditions.len(), gmut.conditions.len()), (4, 4, 3));
     assert_eq!(g0.final_sum.constant, 0);
     assert_eq!(gmut.final_sum.constant, -2);
 
@@ -1092,10 +1200,12 @@ fn verify_structural_checks(root: &Path, exp_dir: &Path) -> PremiseContract {
         }
     }
 
-    println!("[structural 3/3] Checking pinned proof inputs, 5-theorem inventory, and premise agreement...");
+    println!("[structural 3/3] Checking pinned proof inputs, dated snapshot consistency, and premise agreement...");
     let lean_bytes = fs::read(exp_dir.join("lean/CyclesHybrid.lean")).unwrap();
-    let recipe_bytes = fs::read(exp_dir.join("lean/recipe.json")).unwrap();
+    let recipe_path = exp_dir.join("lean/recipe.json");
+    let recipe_bytes = fs::read(&recipe_path).unwrap();
     let kani_bytes = fs::read(exp_dir.join("kani/cycled_harness.rs")).unwrap();
+    let evidence_text = fs::read_to_string(exp_dir.join("evidence.json")).unwrap();
 
     assert_eq!(
         sha256_bytes(&lean_bytes),
@@ -1111,6 +1221,61 @@ fn verify_structural_checks(root: &Path, exp_dir: &Path) -> PremiseContract {
         sha256_bytes(&kani_bytes),
         PINNED_KANI_HARNESS_SHA256,
         "kani/cycled_harness.rs differs from reviewed pin"
+    );
+
+    // Ensure the dated observation report `evidence.json` is synchronized with every active pin:
+    assert!(
+        evidence_text.contains("\"recordKind\": \"dated_observed_snapshot\""),
+        "evidence.json must declare dated_observed_snapshot"
+    );
+    for required_pin in [
+        PINNED_LEAN_SOURCE_SHA256,
+        PINNED_LEAN_RECIPE_SHA256,
+        PINNED_KANI_HARNESS_SHA256,
+        PINNED_LEAN_VALIDATED_MODEL_ID,
+        PINNED_LEAN_MODEL_RECEIPT_SHA256,
+    ] {
+        assert!(
+            evidence_text.contains(required_pin),
+            "dated snapshot evidence.json is stale: missing pin {required_pin}"
+        );
+    }
+    for &(_, blob_sha1, file_sha256) in PINNED_PRODUCTION_FILES {
+        assert!(
+            evidence_text.contains(blob_sha1) && evidence_text.contains(file_sha256),
+            "dated snapshot evidence.json is stale: missing production pin {blob_sha1} / {file_sha256}"
+        );
+    }
+
+    // Self-tests: both a 4-key forged receipt and a schema-tagged empty-declarations receipt must be rejected semantically:
+    let bad_dir = fresh_scratch_dir("receipt-negtest");
+    let bad_four_key = bad_dir.join("no-facts-4key.json");
+    fs::write(
+        &bad_four_key,
+        format!(
+            "{{\"modelId\": \"{PINNED_LEAN_VALIDATED_MODEL_ID}\", \"run\": \"completed\", \"firstBlocker\": null, \"declarations\": []}}\n"
+        ),
+    )
+    .unwrap();
+    assert!(
+        validate_retained_lean_receipt(root, &recipe_path, &bad_four_key)
+            .unwrap_err()
+            .contains("unexpected model receipt schema"),
+        "4-key forged Lean receipt without schema must be rejected"
+    );
+    let bad_empty_decls = bad_dir.join("no-facts-schema.json");
+    fs::write(
+        &bad_empty_decls,
+        format!(
+            "{{\"schema\": \"lean-model-attempt/v1\", \"modelId\": \"{PINNED_LEAN_VALIDATED_MODEL_ID}\", \"run\": \"completed\", \"firstBlocker\": null, \"declarations\": []}}\n"
+        ),
+    )
+    .unwrap();
+    assert!(
+        validate_retained_lean_receipt(root, &recipe_path, &bad_empty_decls)
+            .unwrap_err()
+            .contains("declaration count mismatch or empty declarations"),
+        "forged empty-declarations Lean receipt must be rejected"
     );
 
     let recipe_text = String::from_utf8_lossy(&recipe_bytes);
@@ -1185,6 +1350,10 @@ fn probe_lean(root: &Path, exp_dir: &Path) -> PathBuf {
     let model_id = String::from_utf8_lossy(&py_out.stdout).trim().to_string();
     assert_eq!(model_id, PINNED_LEAN_VALIDATED_MODEL_ID);
 
+    let model_json = work.join("model.json");
+    let model_sha = validate_retained_lean_receipt(root, &recipe_path, &model_json)
+        .expect("freshly generated Lean model.json must pass full receipt validation");
+
     let home = PathBuf::from(env::var("HOME").expect("HOME"));
     let lean_bin = home.join(".elan/toolchains/leanprover--lean4---v4.36.0/bin/lean");
     let olean_out = work.join("CyclesHybrid-standalone.olean");
@@ -1199,8 +1368,6 @@ fn probe_lean(root: &Path, exp_dir: &Path) -> PathBuf {
     let compile_sec = t1.elapsed().as_secs_f64();
     assert!(lc.status.success(), "Lean standalone compile failed");
 
-    let model_json = work.join("model.json");
-    let model_sha = sha256_bytes(&fs::read(&model_json).unwrap());
     println!(
         "Lean probe passed in {}: modelId={model_id} modelSha256={model_sha} (kernel+lock={kernel_sec:.2}s, compile={compile_sec:.2}s)",
         work.display()
@@ -1214,7 +1381,6 @@ fn verify_kani_stdout_quality(stdout: &str, harness: &str, expected_failed_prope
         "Kani harness {harness} hit an unwinding assertion failure"
     );
 
-    // Ensure ZERO user/harness assertions in `cycled_harness.rs` are vacuous / UNREACHABLE:
     for block in stdout.split("\nCheck ").skip(1) {
         if block.contains("- Status: UNREACHABLE") {
             assert!(
@@ -1297,7 +1463,13 @@ fn probe_kani_on_source(source_path: &Path, harness: &str, tag: &str) -> (PathBu
     (work, sec, detail)
 }
 
-fn probe_refactor_reuse(lean_contract: &PremiseContract, exp_dir: &Path, model_json: &Path, harness: &str) {
+fn probe_refactor_reuse(
+    root: &Path,
+    lean_contract: &PremiseContract,
+    exp_dir: &Path,
+    model_json: &Path,
+    harness: &str,
+) {
     assert!(
         matches!(
             harness,
@@ -1305,17 +1477,10 @@ fn probe_refactor_reuse(lean_contract: &PremiseContract, exp_dir: &Path, model_j
         ),
         "refactor reuse probe expects kani_ordinary_offset_zero_contract or kani_fallback_offset_max_contract"
     );
-    let before_bytes = fs::read(model_json).unwrap_or_else(|e| panic!("read {}: {e}", model_json.display()));
-    let before_text = String::from_utf8_lossy(&before_bytes);
-    assert!(
-        before_text.contains(PINNED_LEAN_VALIDATED_MODEL_ID)
-            && before_text.contains("\"run\": \"completed\"")
-            && before_text.contains("\"firstBlocker\": null"),
-        "supplied Lean model receipt is not the validated completed model"
-    );
-    let before_sha = sha256_bytes(&before_bytes);
+    let recipe_path = exp_dir.join("lean/recipe.json");
+    let before_sha = validate_retained_lean_receipt(root, &recipe_path, model_json)
+        .unwrap_or_else(|e| panic!("rejected retained Lean receipt {}: {e}", model_json.display()));
 
-    // Pure replacement of `!origin_fits` with `wrap(origin, width) != origin` (no `|| !origin_fits` fallback):
     let orig_kani = fs::read_to_string(exp_dir.join("kani/cycled_harness.rs")).unwrap();
     let target = "        Safeguard::Intact | Safeguard::DeliberateExcludeMinusOne => !origin_fits,";
     let replacement =
@@ -1334,14 +1499,11 @@ fn probe_refactor_reuse(lean_contract: &PremiseContract, exp_dir: &Path, model_j
     check_premise_agreement(lean_contract, &KANI_CONTRACT, &[0, i64::MAX])
         .expect("reused Lean contract and refactored Kani contract agree");
     println!(
-        "Refactor reuse probe ({harness}) passed with 0 Lean executions (reused modelSha256={after_sha}, Kani {sec:.2}s: {detail})"
+        "Refactor reuse probe ({harness}) passed with 0 Lean executions (reused validated modelSha256={after_sha}, Kani {sec:.2}s: {detail})"
     );
 }
 
 /// Disposable instrumented native `jvmcontract` probe at `TRIAL_REFERENCE_REV`.
-/// Exports `lib/` into a fresh `$TMPDIR` subfolder via `git archive` (leaving the checkout
-/// completely untouched), runs `Blaster::cycled` + bundled C++ CaDiCaL on both the original
-/// source and the isolated deletion of ONLY `|| !within((origin, origin), all(width)) `.
 fn probe_native_production(root: &Path) {
     let work = fresh_scratch_dir("native-blaster");
     let t0 = Instant::now();
@@ -1426,8 +1588,6 @@ mod q116_native_probe {
             } else if mode == "intact" && offset == i64::MAX {
                 assert_eq!((retries, defs_after_cycled, conditions.len(), sum.constant(), any_sat), (1, 803, 4, 0, Some(true)));
             } else if mode == "deleted_origin_guard" && offset == i64::MAX {
-                // Unconstrained `solve_with(&conditions) == Some(false)` proves on the real production
-                // gate clauses that ZERO `(c, p, r)` bit assignments satisfy the emitted conditions!
                 assert_eq!((retries, defs_after_cycled, conditions.len(), sum.constant(), any_sat), (0, 1177, 3, -2, Some(false)));
             }
         }
@@ -1469,22 +1629,6 @@ for mode, code in [("intact", instrumented), ("deleted_origin_guard", instrument
     println!("Native production probe passed in {} ({sec:.2}s):\n{}", work.display(), stdout.trim());
 }
 
-fn write_evidence_file(exp_dir: &Path) {
-    let mut obj_rows = String::new();
-    for (i, &(rel, oid, s256)) in PINNED_PRODUCTION_FILES.iter().enumerate() {
-        let comma = if i + 1 == PINNED_PRODUCTION_FILES.len() { "" } else { "," };
-        obj_rows.push_str(&format!(
-            "    {{\"path\": \"{rel}\", \"gitBlobSha1\": \"{oid}\", \"sha256\": \"{s256}\"}}{comma}\n"
-        ));
-    }
-    let evidence = format!(
-        "{{\n  \"schema\": \"lean-trial-hybrid-evidence/v2\",\n  \"question\": \"Q116\",\n  \"trialReferenceRevision\": \"{TRIAL_REFERENCE_REV}\",\n  \"libSrcTreeSha1\": \"{EXPECTED_LIB_SRC_TREE_SHA1}\",\n  \"boundProductionSources\": [\n{obj_rows}  ],\n  \"pinnedProofInputs\": {{\n    \"leanSourceSha256\": \"{PINNED_LEAN_SOURCE_SHA256}\",\n    \"leanRecipeSha256\": \"{PINNED_LEAN_RECIPE_SHA256}\",\n    \"kaniHarnessSha256\": \"{PINNED_KANI_HARNESS_SHA256}\",\n    \"leanValidatedModelId\": \"{PINNED_LEAN_VALIDATED_MODEL_ID}\",\n    \"requiredLeanDeclarations\": [\n      \"CyclesHybrid.ediv_vs_tdiv_at_minus_one\",\n      \"CyclesHybrid.cycled_zero_origin_complete\",\n      \"CyclesHybrid.boundary_witnesses_64\",\n      \"CyclesHybrid.unfallback_max_offset_empty\",\n      \"CyclesHybrid.hybrid_target_from_halves\"\n    ]\n  }},\n  \"sharedPremiseContract\": {{\n    \"width\": 64,\n    \"signedRange\": [\"-9223372036854775808\", \"9223372036854775807\"],\n    \"divisionConvention\": \"euclidean\",\n    \"cycleSize\": 3,\n    \"unitSize\": 2,\n    \"unitConstant\": 0,\n    \"extraWords\": 0,\n    \"acceptedOffsets\": [0, \"9223372036854775807\"],\n    \"selectedEffectiveOrigin\": 0,\n    \"cycleBounds\": [\"-1537228672809129302\", \"1537228672809129301\"],\n    \"carrierWidths\": {{\"cyclesSignedBits\": 62, \"positionUnsignedBits\": 2, \"unitUnsignedBits\": 1}},\n    \"carrierPreimageSurjectivityAsserted\": true,\n    \"sumConstant\": 0\n  }},\n  \"disposableNativeProductionProbe\": {{\n    \"sourceRevision\": \"{TRIAL_REFERENCE_REV}\",\n    \"transcriptDisablesHasRoomFor\": true,\n    \"intactOffset0\": {{\"retries\": 0, \"cycledLen\": 1, \"defs\": 803, \"retainedConditions\": 4, \"sumConstant\": 0, \"testedUnconstrainedSatInputs\": [\"-9223372036854775808\", -1, 0, 1, 6, \"9223372036854775807\"]}},\n    \"intactOffsetI64Max\": {{\"retries\": 1, \"cycledLen\": 1, \"defs\": 803, \"retainedConditions\": 4, \"sumConstant\": 0, \"testedUnconstrainedSatInputs\": [\"-9223372036854775808\", -1, 0, 1, 6, \"9223372036854775807\"]}},\n    \"deletedOriginGuardOffsetI64Max\": {{\"retries\": 0, \"cycledLen\": 1, \"defs\": 1177, \"retainedConditions\": 3, \"sumConstant\": -2, \"unconstrainedConditionsSat\": false, \"survivingNativeEncodingsOutOf2Pow66\": 0}},\n    \"universalNativeToMirrorEquivalenceStatus\": \"open_trusted_assumption\"\n  }},\n  \"kaniMirrorHarnesses\": [\n    {{\"harness\": \"kani_ordinary_offset_zero_contract\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 481 failed (2 unreachable in core::num::div_euclid)\", \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_fallback_offset_max_contract\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 482 failed (2 unreachable in core::num::div_euclid)\", \"recursionUnwind\": 1, \"loopUnwind\": 5, \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_mutated_missing_origin_guard_loses_all_encodings\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 241 failed (1 unreachable in core::num::div_euclid)\", \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_deliberate_minus_one_has_no_alternative_encoding\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 233 failed (1 unreachable in core::num::div_euclid)\", \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_premise_control_width32_local_pass\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 347 failed (1 unreachable in core::num::div_euclid)\", \"offsetsCovered\": [0, \"9223372036854775807\"], \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_negative_control_mutated_safeguard_rejected\", \"expectedOutcome\": \"failed_property:witness_for_zero_must_survive\"}},\n    {{\"harness\": \"kani_negative_control_deliberate_minus_one_excluded\", \"expectedOutcome\": \"failed_property:witness_for_minus_one_must_survive\"}}\n  ],\n  \"distinguishingChecks\": {{\n    \"primary64BitMirrorAgreement\": \"accepted\",\n    \"width32BothOffsetsMismatchWithBothLocalPasses\": \"rejected\",\n    \"offset0OnlyMismatchWithBothLocalPasses\": \"rejected\",\n    \"truncatingDivisionMismatch\": \"rejected\",\n    \"mutatedSafeguardWithUnchangedLean\": \"rejected_and_refuted_on_both_mirror_and_native_clauses\",\n    \"rustOnlyWrapOriginRefactorReusingLeanZeroExecutions\": \"accepted_across_both_offsets_with_0_lean_runs\",\n    \"worktreeSumsTermsAndBridgeDeletionDetection\": \"verified\"\n  }}\n}}\n"
-    );
-    let ev_path = exp_dir.join("evidence.json");
-    fs::write(&ev_path, evidence).unwrap();
-    println!("Updated {}", ev_path.display());
-}
-
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let root = env::current_dir().expect("cwd");
@@ -1502,10 +1646,6 @@ fn main() {
             "--structural" => {
                 i += 1;
             }
-            "--write-evidence" => {
-                write_evidence_file(&exp_dir);
-                i += 1;
-            }
             "--probe-lean" => {
                 probe_lean(&root, &exp_dir);
                 i += 1;
@@ -1516,9 +1656,10 @@ fn main() {
                 i += 2;
             }
             "--probe-refactor" => {
-                let model_json = PathBuf::from(args.get(i + 1).expect("--probe-refactor requires <MODEL_JSON> <HARNESS>"));
+                let model_json =
+                    PathBuf::from(args.get(i + 1).expect("--probe-refactor requires <MODEL_JSON> <HARNESS>"));
                 let harness = args.get(i + 2).expect("--probe-refactor requires <MODEL_JSON> <HARNESS>");
-                probe_refactor_reuse(&lean_contract, &exp_dir, &model_json, harness);
+                probe_refactor_reuse(&root, &lean_contract, &exp_dir, &model_json, harness);
                 i += 3;
             }
             "--probe-native" => {
@@ -1526,7 +1667,7 @@ fn main() {
                 i += 1;
             }
             other => panic!(
-                "unknown argument `{other}` (supported: --structural, --write-evidence, --probe-lean, --probe-kani <HARNESS>, --probe-refactor <MODEL_JSON> <HARNESS>, --probe-native)"
+                "unknown argument `{other}` (supported: --structural, --probe-lean, --probe-kani <HARNESS>, --probe-refactor <MODEL_JSON> <HARNESS>, --probe-native)"
             ),
         }
     }

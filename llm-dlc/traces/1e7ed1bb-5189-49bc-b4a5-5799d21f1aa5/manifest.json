@@ -12,32 +12,34 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T12:59:15Z",
-  "duration_seconds": 17262,
+  "ended": "2026-12-27T13:16:27Z",
+  "duration_seconds": 18294,
   "stats": {
     "turns": 1,
-    "api_calls": 81,
-    "tool_calls": 108,
+    "api_calls": 103,
+    "tool_calls": 142,
     "tool_errors": 6,
-    "compactions": 0,
-    "peak_context_tokens": 465742,
+    "compactions": 1,
+    "peak_context_tokens": 486431,
     "usage": {
-      "input_tokens": 793843,
-      "output_tokens": 202169,
-      "cache_read_input_tokens": 21275729,
+      "input_tokens": 1134256,
+      "output_tokens": 266422,
+      "cache_read_input_tokens": 25203938,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 46,
-    "Read": 42,
-    "Edit": 7,
-    "Write": 7,
-    "update_steps": 6
+    "Bash": 57,
+    "Read": 53,
+    "Edit": 10,
+    "Write": 10,
+    "update_steps": 9,
+    "manage_task": 3
   },
   "files_touched": [
     "verification/experiments/lean-trial-hybrid/README.md",
     "verification/experiments/lean-trial-hybrid/check.rs",
+    "verification/experiments/lean-trial-hybrid/evidence.json",
     "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
     "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
     "verification/experiments/lean-trial-hybrid/lean/recipe.json"
@@ -46,24 +48,38 @@
     {
       "index": 0,
       "started": "2026-12-27T08:11:33Z",
-      "ended": "2026-12-27T12:59:15Z",
+      "ended": "2026-12-27T13:09:08Z",
       "turns": 1,
-      "api_calls": 81,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 793843,
-        "output_tokens": 202169,
-        "cache_read_input_tokens": 21275729,
+        "input_tokens": 820679,
+        "output_tokens": 251989,
+        "cache_read_input_tokens": 24124823,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 465742
+      "peak_context_tokens": 486431
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T13:09:08Z",
+      "ended": "2026-12-27T13:16:27Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 313577,
+        "output_tokens": 14433,
+        "cache_read_input_tokens": 1079115,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 106343
     }
   ],
   "log": {
-    "sha256": "1642f51d692dc3a2f2b29f234c57adbc3149df747d69ed224f259ecef6a77e92",
-    "bytes": 1188328,
-    "lines": 214,
+    "sha256": "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba",
+    "bytes": 1575447,
+    "lines": 277,
     "gzip_bytes": null,
-    "cutId": "4146f3f96e1c8a19f1b9f47cabc29c431a6ca5e10dee4ddeb132a4ee5c677862",
+    "cutId": "caae4e03cb6967effe641b1bb9218bc35a84d49fb9e47a937727a20a4190b94f",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -92,6 +108,14 @@
       "summary": "Address review advice on TMPDIR probes, pins, and native scope",
       "body": "Adopt reviewer lc-r-3 advice across check.rs, cycled_harness.rs, README.md, and evidence.json: allocate fresh never-deleted TMPDIR subfolders per invocation and expose single-claim probe modes (--probe-lean, --probe-kani, --probe-refactor, --probe-native) beside fast default --structural checks; pin working-tree bytes of nine production files (including sums.rs, bits.rs, sat.rs) plus all five required Lean declarations individually including CyclesHybrid.hybrid_target_from_halves; assert zero unreachable user Kani checks and exact expected failed property names on negative controls; use wrap(origin, width) != origin across both offsets for zero-Lean-execution reuse; and add a disposable native Blaster::cycled + CaDiCaL probe while explicitly keeping universal mirror-to-production gate equivalence open.",
       "log_sha256": "1642f51d692dc3a2f2b29f234c57adbc3149df747d69ed224f259ecef6a77e92"
+    },
+    {
+      "change_id": "tupzrxnmwqknmvxoykwxlnmrqmzskpvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate retained Lean receipts and keep dated evidence snapshot",
+      "body": "Require full recipe, policy, declaration, negative-control, diagnostic-log, and SHA-256 validation before reusing a retained Lean model.json receipt in check.rs --probe-refactor (rejecting forged empty or partial receipts). Remove the static --write-evidence path so evidence.json stands strictly as a dated recorded snapshot with repeat-cost tables, and assert matching (803, 4) intact and (1177, 3) mutated gate/condition counts in MirrorGateModel alongside production Blaster. Verified with check --structural, --probe-lean, negative no-facts.json CLI check, both --probe-refactor offsets, doc_links.py --changed, sync.py scan, and test_costs.py run --changed (run 9d1db0ce58534cda80f1d7d70c361bf4).",
+      "log_sha256": "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba"
     }
   ],
   "logs": {
@@ -119,6 +143,15 @@
       "lines": 214,
       "gzip_bytes": null,
       "cutId": "4146f3f96e1c8a19f1b9f47cabc29c431a6ca5e10dee4ddeb132a4ee5c677862",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba": {
+      "url": null,
+      "bytes": 1575447,
+      "lines": 277,
+      "gzip_bytes": null,
+      "cutId": "caae4e03cb6967effe641b1bb9218bc35a84d49fb9e47a937727a20a4190b94f",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
