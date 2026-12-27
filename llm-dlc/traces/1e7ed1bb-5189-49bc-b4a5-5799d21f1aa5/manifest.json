@@ -12,34 +12,35 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T23:10:10Z",
-  "duration_seconds": 53917,
+  "ended": "2026-12-27T23:18:37Z",
+  "duration_seconds": 54424,
   "stats": {
     "turns": 3,
-    "api_calls": 557,
-    "tool_calls": 794,
-    "tool_errors": 25,
-    "compactions": 4,
+    "api_calls": 573,
+    "tool_calls": 829,
+    "tool_errors": 27,
+    "compactions": 5,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 3460514,
-      "output_tokens": 876321,
-      "cache_read_input_tokens": 158091508,
+      "input_tokens": 3566052,
+      "output_tokens": 910950,
+      "cache_read_input_tokens": 163545227,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 335,
-    "Bash": 269,
-    "Edit": 49,
-    "manage_task": 47,
-    "update_steps": 46,
-    "Write": 39,
+    "Read": 348,
+    "Bash": 278,
+    "Edit": 52,
+    "update_steps": 49,
+    "manage_task": 48,
+    "Write": 45,
     "schedule": 9
   },
   "files_touched": [
     "lib/src/closure.rs",
     "lib/src/spec/cache.rs",
+    "lib/tests/fixtures/prior-projection1-objects-hashcode-entry.json",
     "lib/tests/reuse.rs",
     "lib/tests/reuse_summaries.rs",
     "llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json",
@@ -62,16 +63,20 @@
     "~/.cache/in-the-loop/q210-scratch/classify_originals_only.py",
     "~/.cache/in-the-loop/q210-scratch/classify_public_hits.py",
     "~/.cache/in-the-loop/q210-scratch/classify_state_only.py",
+    "~/.cache/in-the-loop/q210-scratch/export_prebuilt.py",
+    "~/.cache/in-the-loop/q210-scratch/handoff-note.md",
     "~/.cache/in-the-loop/q210-scratch/inspect_public_and_aggregate_private.py",
     "~/.cache/in-the-loop/q210-scratch/measure_reuse_loss.py",
     "~/.cache/in-the-loop/q210-scratch/part1_common.py",
     "~/.cache/in-the-loop/q210-scratch/scan_remaining_public.py",
     "~/.cache/in-the-loop/q210-scratch/survey_aggregate.py",
     "~/.cache/in-the-loop/q210-scratch/verify_edge_counts.py",
+    "~/.cache/in-the-loop/q210-scratch/verify_prior_binary_entry.py",
     "~/.cache/in-the-loop/reports/lc-3-q116-L-C-3.md",
     "~/.cache/in-the-loop/reports/lc-3-q142-L-C-3.md",
     "~/.cache/in-the-loop/reports/lc-3-q180-L-C-3.md",
-    "~/.cache/in-the-loop/reports/lc-3-q180-prebuilt-note.md"
+    "~/.cache/in-the-loop/reports/lc-3-q180-prebuilt-note.md",
+    "~/.cache/in-the-loop/reports/lc-3-q210-L-C-3.md"
   ],
   "context_windows": [
     {
@@ -133,24 +138,38 @@
     {
       "index": 4,
       "started": "2026-12-27T21:32:57Z",
-      "ended": "2026-12-27T23:10:10Z",
+      "ended": "2026-12-27T23:16:08Z",
       "turns": 0,
-      "api_calls": 146,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 631076,
-        "output_tokens": 163074,
-        "cache_read_input_tokens": 40442704,
+        "input_tokens": 680820,
+        "output_tokens": 191139,
+        "cache_read_input_tokens": 45733716,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 467817
+      "peak_context_tokens": 507438
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T23:16:08Z",
+      "ended": "2026-12-27T23:18:37Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 55794,
+        "output_tokens": 6564,
+        "cache_read_input_tokens": 162707,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 55789
     }
   ],
   "log": {
-    "sha256": "71e59ca27523d7c873a53e2102814a8ecf1c77c5154a2c22a33f34e33c5a3031",
-    "bytes": 6812167,
-    "lines": 1495,
+    "sha256": "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f",
+    "bytes": 7019796,
+    "lines": 1550,
     "gzip_bytes": null,
-    "cutId": "ba6c9cc4638b7c5a58204794f5d5d260b0f40326f414e5150e3a1923b0849aec",
+    "cutId": "8897ed5353265dcbac14a972cd5833c190511a07be21036ee5a9a7a5879b5c9d",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -307,6 +326,14 @@
       "summary": "Link fix commit for esc-5d59f6d6b096472383245be44a8b3b6d",
       "body": "Record fix revision 221caf88716e3077f5c51188a822fccda63ffb6b in llm-dlc/regressions/esc-5d59f6d6b096472383245be44a8b3b6d.json.",
       "log_sha256": "71e59ca27523d7c873a53e2102814a8ecf1c77c5154a2c22a33f34e33c5a3031"
+    },
+    {
+      "change_id": "ouwvypqnkmrxpqtvxomrknryrkzwlsml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test prior-binary cache record alongside projection-1 control",
+      "body": "Add tests/fixtures/prior-projection1-objects-hashcode-entry.json, a verbatim on-disk cache record written by the pre-repair jvmcontract 0.1.0 binary (sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686) for cb.HashCaller#m on Build A, and distinguish testing that actual prior-binary record from the generated same-binary projection-1 control in lib/tests/reuse.rs. Verified with test_costs.py lint, sync.py scan, and cargo test --test reuse callback_and_handle.",
+      "log_sha256": "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f"
     }
   ],
   "logs": {
@@ -478,6 +505,15 @@
       "lines": 1495,
       "gzip_bytes": null,
       "cutId": "ba6c9cc4638b7c5a58204794f5d5d260b0f40326f414e5150e3a1923b0849aec",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f": {
+      "url": null,
+      "bytes": 7019796,
+      "lines": 1550,
+      "gzip_bytes": null,
+      "cutId": "8897ed5353265dcbac14a972cd5833c190511a07be21036ee5a9a7a5879b5c9d",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }

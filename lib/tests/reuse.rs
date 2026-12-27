@@ -759,14 +759,51 @@ fn callback_and_handle_changes_invalidate_stored_proofs_and_reject_old_projectio
         assert_eq!(warm_b.verdict, Verdict::Violation, "{label} changed build must refute: {}", warm_b.output);
     }
 
-    // 5. Stored proofs written under pre-repair `projection 1` (both with old callback-omitting closure digest and
-    // with current closure digest) must never be served by the repaired checker.
+    // 5a. Actual cache record written on disk by the prior binary (`jvmcontract 0.1.0`,
+    // `sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686`, saved verbatim in
+    // `tests/fixtures/prior-projection1-objects-hashcode-entry.json`): readable as a valid stored entry under its
+    // pre-repair key, yet never served by the repaired checker on either Build B or unchanged Build A.
+    let prior_binary_cache = fresh("cb-prior-binary-entry-cache");
+    let prior_fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/prior-projection1-objects-hashcode-entry.json");
+    let prior_raw = std::fs::read_to_string(&prior_fixture).unwrap();
+    let prior_json: Value = serde_json::from_str(&prior_raw).unwrap();
+    let prior_key = ClaimKey(prior_json["key"].as_str().unwrap().to_string());
+    let prior_dst = entry(&prior_binary_cache, &prior_key);
+    std::fs::create_dir_all(prior_dst.parent().unwrap()).unwrap();
+    std::fs::write(&prior_dst, &prior_raw).unwrap();
+    let (loaded_prior, loaded_detail) = jvmcontract::spec::cache::lookup_detail(&prior_binary_cache, &prior_key)
+        .unwrap()
+        .expect("the prior binary's entry is structurally valid on disk");
+    assert_eq!(loaded_prior.outcome.verdict, jvmcontract::spec::Verdict::Verified);
+    assert!(loaded_detail.is_some());
+
+    let prior_b_opts = options(&hash_b, "cb.HashCaller#m", "result == n", &prior_binary_cache, "prior-bin-b");
+    let prior_a_opts = options(&base_a, "cb.HashCaller#m", "result == n", &prior_binary_cache, "prior-bin-a");
+    let b_vs_prior = property::run(&prior_b_opts).unwrap();
+    assert!(
+        b_vs_prior.reuse.is_none() && !b_vs_prior.output.contains(REUSED) && b_vs_prior.search.is_some(),
+        "entry written by prior binary is not served on Build B: {}",
+        b_vs_prior.output
+    );
+    assert_eq!(b_vs_prior.verdict, Verdict::Violation, "{}", b_vs_prior.output);
+
+    let a_vs_prior = property::run(&prior_a_opts).unwrap();
+    assert!(
+        a_vs_prior.reuse.is_none() && !a_vs_prior.output.contains(REUSED) && a_vs_prior.search.is_some(),
+        "entry written by prior binary is not served on unchanged Build A: {}",
+        a_vs_prior.output
+    );
+    assert_eq!(a_vs_prior.verdict, Verdict::Verified, "{}", a_vs_prior.output);
+    assert_eq!(entries(&prior_binary_cache), 3, "prior entry untouched beside Build B refutation and Build A projection-2 proof");
+
+    // 5b. Generated same-binary `projection 1` test control: isolates `PROJECTION` alone when `tools.binary` matches
+    // the currently running executable (both with pre-repair callback-omitting closure digest and with current closure
+    // digest), proving that even an entry sharing this binary's digest cannot be served under `projection 2`.
     let legacy_cache = fresh("cb-legacy-projection1-cache");
     let a_opts = options(&base_a, "cb.HashCaller#m", "result == n", &legacy_cache, "legacy-a");
     let b_opts = options(&hash_b, "cb.HashCaller#m", "result == n", &legacy_cache, "legacy-b");
     let a_claim = reuse::property_claim(&a_opts).unwrap().unwrap();
     let mut pre_repair_b_claim = reuse::property_claim(&b_opts).unwrap().unwrap();
-    // Before the repair, Build B had Build A's closure digest and projection 1.
     pre_repair_b_claim.closures.after = a_claim.closures.after.clone();
     for old_claim in [&a_claim, &pre_repair_b_claim] {
         let old_key = legacy_projection_1_key(old_claim);
@@ -781,17 +818,17 @@ fn callback_and_handle_changes_invalidate_stored_proofs_and_reject_old_projectio
                 witness: None,
                 problem: None,
             },
-            provenance: "jvmcontract 0.1.0 (pre-repair projection 1)".into(),
+            provenance: "generated same-binary projection-1 control".into(),
         };
         jvmcontract::spec::cache::store(&legacy_cache, &old_record).unwrap();
-        assert!(entry(&legacy_cache, &old_key).exists(), "pre-repair projection-1 file exists on disk");
+        assert!(entry(&legacy_cache, &old_key).exists(), "generated projection-1 control exists on disk");
     }
     assert_eq!(entries(&legacy_cache), 1, "both pre-repair claims shared one projection-1 entry");
 
     let b_against_old = property::run(&b_opts).unwrap();
     assert!(
         b_against_old.reuse.is_none() && !b_against_old.output.contains(REUSED) && b_against_old.search.is_some(),
-        "pre-repair projection-1 entry is not served on Build B: {}",
+        "generated projection-1 control is not served on Build B: {}",
         b_against_old.output
     );
     assert_eq!(b_against_old.verdict, Verdict::Violation, "{}", b_against_old.output);
@@ -799,7 +836,7 @@ fn callback_and_handle_changes_invalidate_stored_proofs_and_reject_old_projectio
     let a_against_old = property::run(&a_opts).unwrap();
     assert!(
         a_against_old.reuse.is_none() && !a_against_old.output.contains(REUSED) && a_against_old.search.is_some(),
-        "pre-repair projection-1 entry is not served even on unchanged Build A: {}",
+        "generated projection-1 control is not served even on unchanged Build A: {}",
         a_against_old.output
     );
     assert_eq!(a_against_old.verdict, Verdict::Verified, "{}", a_against_old.output);
