@@ -10,7 +10,8 @@ from .campaigns import Campaigns, PREFIX
 QUEUE = "campaign-queue/v1/"
 KIND = "CampaignQueueEntry"
 OBSERVER = itl.service("campaign-queue-fixture")
-HEADER = {"campaign", "membership", "generation", "previous", "reason", "action"}
+RECORDER = itl.service("campaign-receipts")
+HEADER = {"campaign", "membership", "generation", "previous", "reason", "action", "observed", "taskVersion"}
 
 
 def _cuts(view):
@@ -55,7 +56,11 @@ def _changes(view, actor, reason, effect, finish):
 def _apply(state, view, actor, data):
     action = data["action"]
     require(type(data["generation"]) is int and data["generation"] == view["generation"], "stale generation")
-    if action == "reopen":
+    if actor == RECORDER:
+        task = state["tasks"].get(data["task"])
+        require(action in ("delivery", "activity", "withdrawn") and data.get("observed")
+                and task and task["version"] == data.get("taskVersion"), "wrong receipt observation")
+    elif action == "reopen":
         require(actor == membership.DISPATCHER, "only the dispatcher can reopen")
     elif action in queue.FIXTURE:
         require(actor == OBSERVER, "expected a fixture observation")
@@ -72,7 +77,8 @@ def _identity(actor, data):
 
 
 def _inputs(data, linked):
-    return sorted([data["membership"], *([data["previous"]] if "previous" in data else []), *linked])
+    return sorted({data["membership"], *([data["previous"]] if "previous" in data else []), *linked,
+                   *(row["ref"] for row in data.get("observed", []))})
 
 
 class CampaignQueue:
@@ -133,6 +139,12 @@ class CampaignQueue:
         require(view["snapshot"] == cut and view["protected"] and not view["holds"], "campaign changed or held")
         changes, name = [], QUEUE + campaign
         for i, (actor, action, reason, fields) in enumerate(entries):
+            if action == "review":
+                from .campaign_receipts import connected
+                if connected(self.work, campaign):
+                    require(any(e.get("observed") and e.get("item") == fields["item"]
+                                and e.get("status") == "in-review" for e in history),
+                            "a connected review needs recorded activity")
             data = dict(fields, action=action, reason=reason, campaign=campaign, membership=view["head"],
                         generation=view["generation"])
             if head:
@@ -158,6 +170,11 @@ class CampaignQueue:
         require(view["head"] == data["membership"] and seen["head"] == head, "stale selection")
         require(view["eligible"], "campaign inactive")
         cut = view["snapshot"]
+        if action in ("delivery", "activity", "withdrawn", "assign", "finish"):
+            from .campaign_receipts import connected, require_closed
+            if connected(self.work, campaign):
+                require(action in ("assign", "finish"), "use the recorded campaign receipts")
+                require_closed(self.work, view, state, fields.get("team"))
         if action in ("review", "branch", "accept", "adopt", "line"):
             require(not self.work.value(PREFIX + campaign + "/integration")[0],
                     "use the tested campaign head for evidence")

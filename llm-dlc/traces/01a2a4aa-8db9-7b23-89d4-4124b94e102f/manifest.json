@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T12:43:58.741Z",
-  "duration_seconds": 316382,
+  "ended": "2026-12-27T13:17:58.139Z",
+  "duration_seconds": 318422,
   "stats": {
-    "turns": 65,
-    "api_calls": 4566,
-    "tool_calls": 8134,
-    "tool_errors": 103,
+    "turns": 66,
+    "api_calls": 4627,
+    "tool_calls": 8242,
+    "tool_errors": 105,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6777286,
-      "output_tokens": 1448230,
-      "cache_read_input_tokens": 1244089889,
+      "input_tokens": 6856864,
+      "output_tokens": 1471925,
+      "cache_read_input_tokens": 1268994176,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3993,
-    "Bash": 3587,
-    "apply_patch": 281,
+    "exec": 4046,
+    "Bash": 3634,
+    "apply_patch": 287,
     "followup_task": 112,
     "send_message": 88,
-    "spawn_agent": 42,
+    "spawn_agent": 44,
     "list_agents": 8,
     "send_message_to_user_async": 8,
     "request_user_input_async": 5,
@@ -128,9 +128,12 @@
     "~/code/in-the-loop-factory-views/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_queue.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_receipts.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_trials.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_workspaces.py",
     "~/code/in-the-loop-factory-views/factory/services/campaigns.py",
+    "~/code/in-the-loop-factory-views/factory/services/dispatch_campaign.py",
+    "~/code/in-the-loop-factory-views/factory/services/dispatch_campaign_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_auth.py",
@@ -395,24 +398,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T12:43:58.741Z",
-      "turns": 6,
-      "api_calls": 375,
+      "ended": "2026-12-27T13:17:58.139Z",
+      "turns": 7,
+      "api_calls": 436,
       "usage": {
-        "input_tokens": 371947,
-        "output_tokens": 99861,
-        "cache_read_input_tokens": 82202429,
+        "input_tokens": 451525,
+        "output_tokens": 123556,
+        "cache_read_input_tokens": 107106716,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 365068
+      "peak_context_tokens": 440700
     }
   ],
   "log": {
-    "sha256": "73370b1336ac588c12106c222204b16f7389fac6010fcd1770af72114492ca89",
-    "bytes": 44117849,
-    "lines": 36409,
+    "sha256": "ef63a4075f8c4fb057f2fd42feb7a05cbeb0919fbcf601f69f7d49028c7fb471",
+    "bytes": 44808900,
+    "lines": 36892,
     "gzip_bytes": null,
-    "cutId": "dfc52ff556b5fb3d20d1ab98e9e53d0ad8c6606f955ff5d1b4d267de0868b3c7",
+    "cutId": "17826967e318f710bd40b0c3796d15dad2c6e5450957eff8b1226f3e12107809",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1433,6 +1436,14 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "73370b1336ac588c12106c222204b16f7389fac6010fcd1770af72114492ca89"
+    },
+    {
+      "change_id": "wvquvmqusyrssvwzwtkotmtsqlzqzosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Advance isolated campaign work from recorded receipts",
+      "body": "Use the delivery and partner reports to record only the missing queue transitions against the observed journal head. Check current private acceptance from CAM-05 for each close and require both original members to close before another assignment. A disposable run reached a second start and refused a supplied acceptance. Nine quick targets and 228 saved cases passed after the scratch selection excluded 100 slower tests.",
+      "log_sha256": "ef63a4075f8c4fb057f2fd42feb7a05cbeb0919fbcf601f69f7d49028c7fb471"
     }
   ],
   "logs": {
@@ -2450,6 +2461,15 @@
       "lines": 36409,
       "gzip_bytes": null,
       "cutId": "dfc52ff556b5fb3d20d1ab98e9e53d0ad8c6606f955ff5d1b4d267de0868b3c7",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ef63a4075f8c4fb057f2fd42feb7a05cbeb0919fbcf601f69f7d49028c7fb471": {
+      "url": null,
+      "bytes": 44808900,
+      "lines": 36892,
+      "gzip_bytes": null,
+      "cutId": "17826967e318f710bd40b0c3796d15dad2c6e5450957eff8b1226f3e12107809",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
