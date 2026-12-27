@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T05:48:37.837Z",
-  "duration_seconds": 217022,
+  "ended": "2026-12-27T09:29:38.840Z",
+  "duration_seconds": 230283,
   "stats": {
-    "turns": 26,
-    "api_calls": 2058,
-    "tool_calls": 3926,
-    "tool_errors": 40,
-    "compactions": 5,
+    "turns": 28,
+    "api_calls": 2228,
+    "tool_calls": 4231,
+    "tool_errors": 41,
+    "compactions": 6,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 3703947,
-      "output_tokens": 740338,
-      "cache_read_input_tokens": 544196079,
+      "input_tokens": 4441186,
+      "output_tokens": 804025,
+      "cache_read_input_tokens": 578958969,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2004,
-    "Bash": 1743,
-    "apply_patch": 153,
+    "exec": 2171,
+    "Bash": 1871,
+    "apply_patch": 163,
     "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
@@ -53,6 +53,7 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/docs/architecture.md",
+    "~/code/in-the-loop-set/factory/README.md",
     "~/code/in-the-loop-set/factory/actions.md",
     "~/code/in-the-loop-set/factory/briefs/queue_keeping.py",
     "~/code/in-the-loop-set/factory/commands/open_jobs.py",
@@ -63,7 +64,10 @@
     "~/code/in-the-loop-set/factory/operational/test_observe.py",
     "~/code/in-the-loop-set/factory/operational/test_open_jobs.py",
     "~/code/in-the-loop-set/factory/services/dark_jobs.py",
+    "~/code/in-the-loop-set/factory/services/session_records.py",
+    "~/code/in-the-loop-set/factory/services/session_redaction.py",
     "~/code/in-the-loop-set/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-set/factory/test_session_redaction.py",
     "~/code/in-the-loop-set/jobs/README.md",
     "~/code/in-the-loop-set/jobs/admission_look.py",
     "~/code/in-the-loop-set/jobs/attempts.py",
@@ -98,6 +102,7 @@
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-9f726b454c5541f1a2185a20a5ebab44.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-drain-reason.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-recovery.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/strategies/session-redaction.json",
     "~/code/in-the-loop-set/llm-dlc/specification.md",
     "~/code/in-the-loop-set/llm-dlc/tools/delegation.py",
     "~/code/in-the-loop-set/llm-dlc/tools/test_delegation.py",
@@ -203,24 +208,38 @@
     {
       "index": 5,
       "started": "2026-12-26T19:33:04.015Z",
-      "ended": "2026-12-27T05:48:37.837Z",
-      "turns": 8,
-      "api_calls": 442,
+      "ended": "2026-12-27T09:00:33.154Z",
+      "turns": 10,
+      "api_calls": 472,
       "usage": {
-        "input_tokens": 847831,
-        "output_tokens": 142691,
-        "cache_read_input_tokens": 139049332,
+        "input_tokens": 1402029,
+        "output_tokens": 154288,
+        "cache_read_input_tokens": 154599491,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 527351
+      "peak_context_tokens": 547862
+    },
+    {
+      "index": 6,
+      "started": "2026-12-27T09:00:33.162Z",
+      "ended": "2026-12-27T09:29:38.840Z",
+      "turns": 0,
+      "api_calls": 140,
+      "usage": {
+        "input_tokens": 183041,
+        "output_tokens": 52090,
+        "cache_read_input_tokens": 19212731,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 187134
     }
   ],
   "log": {
-    "sha256": "0dbdbc01b798dec96480d1b6d8494e2a0e2bf9310508f1b5080f4c1ff9f16dad",
-    "bytes": 21471043,
-    "lines": 16313,
+    "sha256": "4c5bd138bb1963482cc9e3a031a5a3634bbefed5b85a6fd02e5ae34ef1d19a78",
+    "bytes": 23137954,
+    "lines": 17639,
     "gzip_bytes": null,
-    "cutId": "21c65c99d58e6dc22f25ec0e45993ed583fdeca4c0e0a602cd4c2af7f1cb0198",
+    "cutId": "fcb2fd49d0f5d1e2f87d1195a93f1d8bea2ffb99ba2905b32bd75e941da3499d",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -617,6 +636,14 @@
       "summary": "Check runner stop requests and escalation with simulated polls",
       "body": "Exercise Step.run, its clock policy and Step.stop together with invented process state and samples. Check the order of termination, escalation, reap and cleanup at both the process-group and systemd boundaries. Cover continued CPU or output progress, a normal exit and cancellation.\n\nAll five new tests ran in the quick selection. Dropping SIGTERM in memory left the classifications and timeout flags intact but failed four tests. Dropping SIGKILL failed three despite cleanup still being requested. The simulation cannot establish OS termination or runner recovery.\n\nThe quick run passed 96 tests and matched 218 replays. Only tests and their registration changed.",
       "log_sha256": "0dbdbc01b798dec96480d1b6d8494e2a0e2bf9310508f1b5080f4c1ff9f16dad"
+    },
+    {
+      "change_id": "oosrqtnpyrnqvrxuvlxvkmpylszqrykz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify incremental session redaction and preserve sealed cuts",
+      "body": "Add an inactive in-memory stream for the session event contract. Reuse normalized records only under matching scanner inputs and marking decisions. Check current authority before handing back bytes and keep corrections separate from published occurrences and original pins.\n\nFresh Claude, Codex and agy reads, interrupted updates, detector changes and an independent inventory comparison cover the private path. The quick selection passed 192 tests and 223 replays. An isolated 1,732-cut series rescanned one record for a narrow approval and all 1,732 after literal rotation. Activation, durable recovery and export remain with their owners.",
+      "log_sha256": "4c5bd138bb1963482cc9e3a031a5a3634bbefed5b85a6fd02e5ae34ef1d19a78"
     }
   ],
   "logs": {
@@ -1004,6 +1031,15 @@
       "lines": 16313,
       "gzip_bytes": null,
       "cutId": "21c65c99d58e6dc22f25ec0e45993ed583fdeca4c0e0a602cd4c2af7f1cb0198",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "4c5bd138bb1963482cc9e3a031a5a3634bbefed5b85a6fd02e5ae34ef1d19a78": {
+      "url": null,
+      "bytes": 23137954,
+      "lines": 17639,
+      "gzip_bytes": null,
+      "cutId": "fcb2fd49d0f5d1e2f87d1195a93f1d8bea2ffb99ba2905b32bd75e941da3499d",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
