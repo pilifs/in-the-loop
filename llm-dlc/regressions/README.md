@@ -15,6 +15,27 @@ The JSON `needsWork` list names outstanding IDs. `followUp` explains each decisi
 settled records. Check `changedIds` even when the review note says `- Escapes none`.
 Keep an earlier review comment in the review notes. Count only a confirmed escape after handoff.
 
+After a run, compare the records you care about in one read-only report.
+
+```sh
+python3 factory test compare ID ID --run RUN_ID --rev COMMIT
+```
+
+Give one or more exact `esc-` IDs, the run's 32 hex digits and at least 12 hex digits of the Git commit.
+Each ID appears once, in request order. The first lines count outstanding records and results by
+record and selector. Two records sharing a quick test each get its result. Each slower test still needs
+its own match. Use `--full` for every condition and selector or `--json` for the resolved revision, tree,
+`records`, `needsWork`, `missing` and `withoutGuards`.
+
+Read `followUp` and `demonstrated` as in the current register's `--needs-work` view. Read `execution`
+as in [the exact guard check](#link-a-guard) for that record and selector. A broken link can prevent
+verification of that record. A changed definition affects the selectors that depend on it. A missing
+receipt or uncovered tree gives no guard a match. The summary and JSON `problem` field show a shared
+receipt failure even if none of the records has a guard. Exit 0 means every requested record had guards and
+all matched. Missing records, records without guards and incomplete matches return 1.
+Even a match cannot establish authorization or which branch inside a test ran. The owner still checks
+the recorded condition and supplies confirmation. This command starts no test or replay, including for VF-150.
+
 - A minimal report awaits classification. Leave a dispute as `disputed` or `unknown`. For an
   escape, link a guard or record the `gap`, `owner`, `next` and `settledBy` together. Name one
   owner of the first shared failure. Append later sightings to that ID.

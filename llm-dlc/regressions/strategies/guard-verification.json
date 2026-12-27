@@ -2,16 +2,38 @@
   "id": "guard-verification",
   "behavior": "What proves that a test ran?",
   "paths": [
+    "factory/commands/tests.py",
     "lib/tools/guard_evidence.py",
     "lib/tools/guard_links.py",
     "lib/tools/quick_tests.py",
     "lib/tools/test_costs.py"
   ],
-  "blocker": "Actual attempt receipts are private. Isolate the pure decision from disk lookup before replaying invented receipts.",
+  "blocker": "Actual attempt receipts are private. Replaying a resolved comparison would assume the reader chose the right record, revision files and attempts. Check those reads against invented files and the separate commands.",
   "claims": [
     {
       "strategy": "deterministic test",
-      "claim": "Vary first attempts, receipts, retry results and profiles independently.",
+      "claim": "Swapping slower cases at equal totals moves the match to the correct record. A shared quick pass cannot supply a missing result.",
+      "tests": ["lib/tools/test_guard_evidence.py::Guards.test_every_requested_guard_must_match_and_execution_is_separate_from_demonstration"],
+      "reason": "Compare each selector with its separate guard check in both runs. A single receipt cannot distinguish a correct match from a guess based on counts.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_persistent_failure_is_not_a_successful_retry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep independent results when a definition or tier changes, and withhold matches across an uncovered tree or missing receipt.",
+      "tests": ["lib/tools/test_guard_evidence.py::Guards.test_a_proxy_or_a_different_tree_cannot_clear_the_obligation"],
+      "reason": "The comparison needs a controlled change in one revision file at a time. The test supplies Git object bytes and checks each selector against the separate command.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_tool_and_pending_guards_need_the_profile_that_runs_them"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Show the current confirmation condition even when all named guards match. Account for missing records and broken or absent guards. Report receipt problems even if no guard can run.",
+      "tests": ["lib/tools/test_guard_evidence.py::Guards.test_unrelated_rows_cannot_hide_or_invalidate_the_selected_inventory"],
+      "reason": "Compare with the current follow-up view before and after supplying a proof page. The receipt cannot establish which JDK branch ran.",
+      "alternative": "replay:escape-review:made-up/partial"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Vary first attempts, receipts, retry results and profiles independently. Preserve a first pass, retry-only pass and omission in one comparison.",
       "tests": [
         "lib/tools/test_guard_evidence.py::Guards.test_a_persistent_failure_is_not_a_successful_retry",
         "lib/tools/test_guard_evidence.py::Guards.test_tool_and_pending_guards_need_the_profile_that_runs_them"

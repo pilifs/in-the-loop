@@ -135,20 +135,33 @@ def _in_tier(link, profile):
     return profile.get("TEST_COST" if link["kind"] == "python" else "JVMCONTRACT_TEST_TIER") in (("unit", "tool") if tier == "unit" else (tier,))
 
 
-def assess(folder, doc, link, tree, root):
-    """A summary, a build, a namesake in a different target or a proxy proves nothing here."""
+def _coverage(folder, doc, tree, root):
+    """Return a shared execution status and reason when the receipt cannot cover any selector."""
     try:
         if doc["schema"] != "test-run/v1" or doc["id"] != folder.name:
-            return "unavailable"
+            return "unavailable", "run receipt has the wrong schema or run ID"
         if doc.get("result") not in ("clean-pass", "verified-retry", "failed/incomplete"):
-            return "incomplete"
+            return "incomplete", "run result incomplete"
         if doc.get("treeVerified") is not True or not all(re.fullmatch("[0-9a-f]{40,64}", doc.get(k, "")) for k in ("tree", "endTree")):
-            return "incomplete"
+            return "incomplete", "run tree unverified"
         if not all(default_run.covers(doc["tree"], other, root) for other in (tree, doc["endTree"])):
-            return "stale tree"
+            return "stale tree", "run does not cover the revision and end tree"
+    except (KeyError, TypeError, ValueError, AttributeError, OSError):
+        return "unavailable", "run receipt unavailable"
+    return None, None
+
+
+def _execution(folder, doc, link):
+    try:
         return _case(doc, link) if link["kind"] == "replay" else _attempt(folder, doc, link)
     except (KeyError, TypeError, ValueError, AttributeError, OSError):
         return "unavailable"
+
+
+def assess(folder, doc, link, tree, root):
+    """A summary, a build, a namesake in a different target or a proxy proves nothing here."""
+    status, _ = _coverage(folder, doc, tree, root)
+    return status or _execution(folder, doc, link)
 
 
 def planned(root, changed, inventory, reached, runs, replays):
@@ -198,9 +211,21 @@ def told(rows):
             *(f"  {r['status']}: {r['selector']}  ({r['escape']})" for r in rows if r["status"] not in ("matched", "planned"))]
 
 
-def verify(root, run, *, escape=None, guard=(), rev=None):
+def _check_run(run):
     if not re.fullmatch(r"[0-9a-f]{32}", run):
         raise ValueError("give the 32 hex digits of a test run ID")
+
+
+def _receipt(run):
+    folder = run_evidence.home().resolve() / run
+    try:
+        return folder, _read(folder, "run.json")
+    except (OSError, ValueError):
+        return folder, {}
+
+
+def verify(root, run, *, escape=None, guard=(), rev=None):
+    _check_run(run)
     if escape is not None and not escape.startswith(("VF-", "esc-")):
         raise ValueError("give an escape ID or VF")
     rows = escapes.lookup(root, escape)
@@ -214,13 +239,66 @@ def verify(root, run, *, escape=None, guard=(), rev=None):
         links = [g for g in links if set(guard).intersection((g["selector"], g["identity"]))]
     if not links:
         raise ValueError("no active guards for this request")
-    folder = run_evidence.home().resolve() / run
-    try:
-        doc = _read(folder, "run.json")
-    except (OSError, ValueError):
-        doc = {}
+    folder, doc = _receipt(run)
     commit, tree = revision(root, rev, links)
     for link in links:
         link.update(linked=True, execution=assess(folder, doc, link, tree, root))
     return dict(run=run, revision=commit, tree=tree, guards=links,
                 passed=all(g["execution"] == "matched" for g in links))
+
+
+def compare(root, ids, run, rev, anchors):
+    """Join current follow-up and one receipt. Scope metadata checks to each record as in verify(escape=...)."""
+    register = {r["id"]: r for r in escapes.records(root)}
+    records, links = [], []
+    for key in dict.fromkeys(ids):
+        if key not in register:
+            records.append(dict(id=key, missing=True, guards=[]))
+            continue
+        row = register[key]
+        health = escapes.health(root, [row])
+        follow, = escapes.follow_ups(root, [row], health["guards"], anchors)
+        found = {g["selector"]: dict(g, execution="unavailable") for g in health["guards"]}
+        guards = [found.get(s, dict(selector=s, linked=False, demonstrated=False, execution="unavailable"))
+                  for s in escapes.selectors(row)]
+        if not health["issues"]:
+            links.extend(found.values())
+        fields = {k: row[k] for k in ("id", "owner", "gap", "next", "settledBy") if k in row}
+        records.append(dict(fields, followUp=follow, guards=guards, issues=health["issues"]))
+
+    data = dict(run=run, requestedRevision=rev, records=records)
+    try:
+        _check_run(run)
+        if not rev:
+            raise ValueError("give an explicit Git revision")
+        commit, tree = _definitions(root, rev, links)
+        if not re.fullmatch("[0-9a-f]{40,64}", tree):
+            raise ValueError("revision tree unavailable")
+        data.update(revision=commit, tree=tree)
+        folder, doc = _receipt(run)
+    except (ValueError, OSError) as error:
+        return dict(data, problem=str(error))
+    status, problem = _coverage(folder, doc, tree, root)
+    if problem:
+        data["problem"] = problem
+    for link in links:
+        if "problem" not in link:
+            link["execution"] = status or _execution(folder, doc, link)
+    return data
+
+
+def _definitions(root, rev, links):
+    """On a batch refusal check each selector against the same commit, including its record file."""
+    # The inventory at the named revision can also be missing fields or have an older shape.
+    unreadable = (ValueError, OSError, KeyError, TypeError, AttributeError)
+    try:
+        return revision(root, rev, links)
+    except unreadable:
+        commit, tree = revision(root, rev, [])
+    for link in links:
+        try:
+            if revision(root, commit, [link]) != (commit, tree):
+                raise ValueError("revision tree changed")
+        except unreadable as error:
+            link["problem"] = str(error) if isinstance(error, ValueError) else "guard definition unavailable"
+    return commit, tree

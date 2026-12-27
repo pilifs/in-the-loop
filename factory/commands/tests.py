@@ -1,4 +1,5 @@
 """Tests."""
+from collections import Counter
 import json
 import time
 from pathlib import Path
@@ -66,6 +67,56 @@ def guards(*, run: "RUN_ID", escape: "ID|VF" = None, guard: "SELECTOR" = (), rev
         proof = "demonstrated" if g["demonstrated"] else "not demonstrated"
         lines.append(f"  {g['execution']} · linked · {proof} · {g['escape']}  {g['identity']}")
     return Answer(lines, data, code=0 if data["passed"] else NO)
+
+
+@command("test compare")
+def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
+    """Compare current escape records with exact guard results in one saved run.
+
+    Give one or more esc- IDs and a Git commit. --full shows every condition and selector.
+    This read-only report returns 1 for a missing record, no guards or any missing match.
+    A match alone leaves confirmation to the owner. No tests or replays run."""
+    ids = (record, *others)
+    if not all(map(load("escapes").ID.fullmatch, ids)):
+        raise Refused("give exact esc- record IDs", WRONG)
+    try:
+        data = load("guard_evidence").compare(ROOT, ids, run, rev, load("doc_links").anchors)
+    except (OSError, ValueError) as exc:
+        raise Refused(str(exc)) from None
+    rows = data["records"]
+    missing = [r["id"] for r in rows if r.get("missing")]
+    pending = [r["id"] for r in rows if not r.get("missing") and r["followUp"]["needs"]]
+    without = [r["id"] for r in rows if not r.get("missing") and not any(g["linked"] for g in r["guards"])]
+    counts = Counter(g["execution"] for r in rows for g in r["guards"])
+    matched = not data.get("problem") and not missing and not without and set(counts) == {"matched"}
+    data.update(needsWork=pending, missing=missing, withoutGuards=without, executions=dict(counts), allMatched=matched)
+    results = " · ".join(f"{n} {outcome}" for outcome, n in counts.items())
+    lines = [f"Run {run}  revision {data.get('revision', rev)}",
+             f"Current register  {len(pending)} need work · {len(missing)} missing · {len(without)} without linked guards",
+             f"By record and selector  {results or 'no guards'} · confirmation stays with the owner"]
+    if data.get("problem"):
+        lines.append(f"  {data['problem']}")
+    for row in rows:
+        if row.get("missing"):
+            lines.append(f"{row['id']}  missing record")
+            continue
+        needs = ", ".join(row["followUp"]["needs"]) or "no outstanding needs recorded"
+        lines.append(f"{row['id']}  {needs} · {row.get('owner', 'Unassigned')}")
+        for key, label in (("gap", "Gap"), ("settledBy", "Condition")):
+            if key in row:
+                lines.append(f"  {label}  {row[key]}")
+        lines.extend(f"  {issue}" for issue in row["issues"])
+        if not row["guards"]:
+            lines.append("  No guard recorded")
+        for g in row["guards"]:
+            proof = "demonstrated" if g["demonstrated"] else "not demonstrated" if g["linked"] else "unlinked"
+            selector = g["selector"]
+            if g.get("kind") == "replay":
+                selector += f" ({g['identity']})"
+            problem = f" · {g['problem']}" if g.get("problem") else ""
+            lines.append(f"  {g['execution']} · {proof} · {selector}{problem}")
+        lines.append(f"  Next  {row['next']}")
+    return Answer(lines, data, code=0 if matched else NO)
 
 
 def account(text: str) -> dict:
