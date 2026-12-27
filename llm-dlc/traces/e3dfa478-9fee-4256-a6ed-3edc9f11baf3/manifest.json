@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-27T06:24:36Z",
-  "duration_seconds": 214889,
+  "ended": "2026-12-27T12:13:08Z",
+  "duration_seconds": 235801,
   "stats": {
     "turns": 30,
-    "api_calls": 996,
-    "tool_calls": 1529,
-    "tool_errors": 49,
-    "compactions": 8,
+    "api_calls": 1292,
+    "tool_calls": 1859,
+    "tool_errors": 63,
+    "compactions": 9,
     "peak_context_tokens": 510923,
     "usage": {
-      "input_tokens": 10293510,
-      "output_tokens": 1154446,
-      "cache_read_input_tokens": 266098563,
+      "input_tokens": 12049863,
+      "output_tokens": 1405842,
+      "cache_read_input_tokens": 351611452,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 784,
-    "Read": 462,
-    "update_steps": 94,
+    "Bash": 1001,
+    "Read": 540,
+    "update_steps": 109,
     "Edit": 84,
-    "manage_task": 57,
-    "Write": 42,
+    "manage_task": 66,
+    "Write": 53,
     "schedule": 6
   },
   "files_touched": [
@@ -56,6 +56,17 @@
     "~/.cache/in-the-loop/reports/axe-closeout-review-2026-12-24.md",
     "~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/ax-r-list-verdict-2026-12-25.txt",
     "~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/u33-known-review-2026-12-25.md",
+    "~/.cache/in-the-loop/reports/axe-q100-ax-r-c1.md",
+    "~/.cache/in-the-loop/reports/axe-q100-ax-r-c2.md",
+    "~/.cache/in-the-loop/reports/axe-q100-ax-r-escape-1.md",
+    "~/.cache/in-the-loop/reports/axe-q100-ax-r-note-1.md",
+    "~/.cache/in-the-loop/reports/axe-q100-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q103-ax-r-note-1.md",
+    "~/.cache/in-the-loop/reports/axe-q103-ax-r-s1.md",
+    "~/.cache/in-the-loop/reports/axe-q103-ax-r-s2.md",
+    "~/.cache/in-the-loop/reports/axe-q103-ax-r-s3.md",
+    "~/.cache/in-the-loop/reports/axe-q121-ax-r-note-1.md",
+    "~/.cache/in-the-loop/reports/axe-q121-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-q85-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-q86-ax-r.md",
     "~/.cache/in-the-loop/reports/tests-1-ax-r-ack.txt",
@@ -235,24 +246,38 @@
     {
       "index": 8,
       "started": "2026-12-27T06:15:36Z",
-      "ended": "2026-12-27T06:24:36Z",
+      "ended": "2026-12-27T11:19:27Z",
       "turns": 0,
-      "api_calls": 22,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 160814,
-        "output_tokens": 16244,
-        "cache_read_input_tokens": 1115727,
+        "input_tokens": 1387843,
+        "output_tokens": 147633,
+        "cache_read_input_tokens": 57357898,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 75603
+      "peak_context_tokens": 506545
+    },
+    {
+      "index": 9,
+      "started": "2026-12-27T11:19:28Z",
+      "ended": "2026-12-27T12:13:08Z",
+      "turns": 0,
+      "api_calls": 124,
+      "usage": {
+        "input_tokens": 529324,
+        "output_tokens": 120007,
+        "cache_read_input_tokens": 29270718,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 382407
     }
   ],
   "log": {
-    "sha256": "c4e5c9c527974b6bafe4640bfbd3be45df3c7eeaa2c0c9edaada3a9bfeba0bf0",
-    "bytes": 9365648,
-    "lines": 2799,
+    "sha256": "6463ff0dd9bbaf51749aad095faaae1e63f6b704904e689190b179335a5863f4",
+    "bytes": 11817012,
+    "lines": 3531,
     "gzip_bytes": null,
-    "cutId": "5f7892ca654e9811aa449aa9ef44b276d38c3841eab342069cd73e2445f8ecef",
+    "cutId": "287bd9874092cc8fde0c28fd9672ff09bd07d144ed39ac382c1f0342bbb06244",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -761,6 +786,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "c4e5c9c527974b6bafe4640bfbd3be45df3c7eeaa2c0c9edaada3a9bfeba0bf0"
+    },
+    {
+      "change_id": "qrpnqokxvoqzkulssmttyyzozzqlvzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit the repeat of seven rows of the recheck (verification pending)",
+      "body": "VF-055: rows 316, 326, 338, 339, 345, 347 and the experiment statements of 370 run once more on 8c98ae9397b0, whose reports keep the full assumptions of each proof. Row 326 alone has 120 seconds. The user approved this one repeat. The jobs stay at priority -1 until their release.\n\nNew jobs: 20261223-225600-older-example-proofs-316-e9efb0f5 20261223-225600-older-example-proofs-326-468de7e3 20261223-225600-older-example-proofs-338-3d0ca1b9 20261223-225600-older-example-proofs-339-93bac2a9 20261225-225700-older-answers-outsid-345-93754f40 20261225-225700-older-answers-outsid-347-fc0f7ff8 20261225-230500-older-experiment-sta-370-6556578a\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6463ff0dd9bbaf51749aad095faaae1e63f6b704904e689190b179335a5863f4"
     }
   ],
   "logs": {
@@ -1166,6 +1199,15 @@
       "lines": 2799,
       "gzip_bytes": null,
       "cutId": "5f7892ca654e9811aa449aa9ef44b276d38c3841eab342069cd73e2445f8ecef",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "6463ff0dd9bbaf51749aad095faaae1e63f6b704904e689190b179335a5863f4": {
+      "url": null,
+      "bytes": 11817012,
+      "lines": 3531,
+      "gzip_bytes": null,
+      "cutId": "287bd9874092cc8fde0c28fd9672ff09bd07d144ed39ac382c1f0342bbb06244",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }

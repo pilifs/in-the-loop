@@ -1,0 +1,102 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are L-C-4, the worker of team lc-4. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-4-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-carbon"
+  ],
+  "started": "2026-12-27T08:12:33Z",
+  "ended": "2026-12-27T12:13:45Z",
+  "duration_seconds": 14472,
+  "stats": {
+    "turns": 1,
+    "api_calls": 91,
+    "tool_calls": 139,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 466507,
+    "usage": {
+      "input_tokens": 956147,
+      "output_tokens": 206292,
+      "cache_read_input_tokens": 26757347,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 56,
+    "Read": 45,
+    "Edit": 15,
+    "Write": 13,
+    "update_steps": 7,
+    "manage_task": 3
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-binding.txt",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-source-pins.txt",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-terminal-shape.txt",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-width.txt",
+    "~/.cache/in-the-loop/reports/lc-4-q117-L-C-4.md",
+    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/README.md",
+    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/produce_certificate.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/requests/offset-i64-max.json",
+    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/requests/offset-zero.json",
+    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/run_trial.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/verify_certificate.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:12:33Z",
+      "ended": "2026-12-27T12:13:45Z",
+      "turns": 1,
+      "api_calls": 91,
+      "usage": {
+        "input_tokens": 956147,
+        "output_tokens": 206292,
+        "cache_read_input_tokens": 26757347,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 466507
+    }
+  ],
+  "log": {
+    "sha256": "5c7b39aeb1dbec8c8ae5dd9f7b47b1e95c4eb34f73b19ddd101e5289c3afddbc",
+    "bytes": 1154373,
+    "lines": 249,
+    "gzip_bytes": null,
+    "cutId": "b87c43b36e28607cd415cfb4620bb7b53715e75cd0e6f747ad5a09d1b13650a5",
+    "generation": 1,
+    "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qrpnqokxvoqzkulssmttyyzozzqlvzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit the repeat of seven rows of the recheck (verification pending)",
+      "body": "VF-055: rows 316, 326, 338, 339, 345, 347 and the experiment statements of 370 run once more on 8c98ae9397b0, whose reports keep the full assumptions of each proof. Row 326 alone has 120 seconds. The user approved this one repeat. The jobs stay at priority -1 until their release.\n\nNew jobs: 20261223-225600-older-example-proofs-316-e9efb0f5 20261223-225600-older-example-proofs-326-468de7e3 20261223-225600-older-example-proofs-338-3d0ca1b9 20261223-225600-older-example-proofs-339-93bac2a9 20261225-225700-older-answers-outsid-345-93754f40 20261225-225700-older-answers-outsid-347-fc0f7ff8 20261225-230500-older-experiment-sta-370-6556578a\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5c7b39aeb1dbec8c8ae5dd9f7b47b1e95c4eb34f73b19ddd101e5289c3afddbc"
+    }
+  ],
+  "logs": {
+    "5c7b39aeb1dbec8c8ae5dd9f7b47b1e95c4eb34f73b19ddd101e5289c3afddbc": {
+      "url": null,
+      "bytes": 1154373,
+      "lines": 249,
+      "gzip_bytes": null,
+      "cutId": "b87c43b36e28607cd415cfb4620bb7b53715e75cd0e6f747ad5a09d1b13650a5",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

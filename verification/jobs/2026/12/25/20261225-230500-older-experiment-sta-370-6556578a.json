@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-230500-older-experiment-sta-370-6556578a",
+  "title": "Ask 38 older statements of example 370's experiments again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of 370-spring-role-hierarchy rests on 38 answers that an older checker gave in experiments outside its tasks' receipts (3 of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ],
+    "examples": [
+      "370"
+    ]
+  },
+  "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+  "case": "370",
+  "batch": {
+    "id": "older-experiment-statements",
+    "row": "370",
+    "work": "6556578ad8afc7f8aad9785c46d715c2e59a8d101e75be84aff9c8c6995a33ba"
+  },
+  "submitted": {
+    "by": "the recheck of older proofs",
+    "at": "2026-12-25T23:05:00+00:00"
+  },
+  "source": {
+    "revision": "8c98ae9397b0345b5a5cad0102a477eb71872728"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "10m",
+    "timeout": "45m"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py experiments 370"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/experiments/370.json",
+    "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy"
+  ],
+  "supersedes": "20261225-230500-older-experiment-sta-370-ca526b91"
+}

@@ -1,0 +1,126 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are L-C-2, the worker of team lc-2. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-2-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-carbon"
+  ],
+  "started": "2026-12-27T08:10:32Z",
+  "ended": "2026-12-27T12:07:34Z",
+  "duration_seconds": 14222,
+  "stats": {
+    "turns": 1,
+    "api_calls": 267,
+    "tool_calls": 335,
+    "tool_errors": 20,
+    "compactions": 1,
+    "peak_context_tokens": 508373,
+    "usage": {
+      "input_tokens": 1262354,
+      "output_tokens": 427831,
+      "cache_read_input_tokens": 69633629,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 169,
+    "Edit": 61,
+    "Read": 58,
+    "Write": 35,
+    "manage_task": 6,
+    "update_steps": 6
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/decide-95f1ee5a.txt",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-bound-blaster/Cargo.toml",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-bound-blaster/build.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-bound-blaster/src/kani_compat.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-bound-blaster/src/lib.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-bound-blaster/tests/counts.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-div3/div3.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-full-crate/Cargo.toml",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-full-crate/src/lib.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-reproducers/repro.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-reproducers/repro_btree.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/Cargo.toml",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/build.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/src/lib.rs",
+    "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/tests/inspect.rs",
+    "~/code/in-the-loop-lc-2/verification/experiments/lean-trial-kani/Cargo.toml",
+    "~/code/in-the-loop-lc-2/verification/experiments/lean-trial-kani/build.rs",
+    "~/code/in-the-loop-lc-2/verification/experiments/lean-trial-kani/run_trial.py",
+    "~/code/in-the-loop-lc-2/verification/experiments/lean-trial-kani/src/bitblasted_ref.rs",
+    "~/code/in-the-loop-lc-2/verification/experiments/lean-trial-kani/src/lib.rs",
+    "~/code/in-the-loop-lc-2/verification/experiments/lean-trial-kani/tests/trial_checks.rs"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:10:32Z",
+      "ended": "2026-12-27T09:58:21Z",
+      "turns": 1,
+      "api_calls": 109,
+      "usage": {
+        "input_tokens": 598299,
+        "output_tokens": 179230,
+        "cache_read_input_tokens": 31642806,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 508373
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T09:58:21Z",
+      "ended": "2026-12-27T12:07:34Z",
+      "turns": 0,
+      "api_calls": 158,
+      "usage": {
+        "input_tokens": 664055,
+        "output_tokens": 248601,
+        "cache_read_input_tokens": 37990823,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 491805
+    }
+  ],
+  "log": {
+    "sha256": "fe84f6b79c1572778746aef2e0c7641cf1ee8ba5a0a35c2369140cce4dc27923",
+    "bytes": 2412746,
+    "lines": 669,
+    "gzip_bytes": null,
+    "cutId": "84d2fc4dd6fb854f006333cb0bd4aa5e0e8f4cc44d2504afb81c80028cfb4778",
+    "generation": 1,
+    "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qrpnqokxvoqzkulssmttyyzozzqlvzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit the repeat of seven rows of the recheck (verification pending)",
+      "body": "VF-055: rows 316, 326, 338, 339, 345, 347 and the experiment statements of 370 run once more on 8c98ae9397b0, whose reports keep the full assumptions of each proof. Row 326 alone has 120 seconds. The user approved this one repeat. The jobs stay at priority -1 until their release.\n\nNew jobs: 20261223-225600-older-example-proofs-316-e9efb0f5 20261223-225600-older-example-proofs-326-468de7e3 20261223-225600-older-example-proofs-338-3d0ca1b9 20261223-225600-older-example-proofs-339-93bac2a9 20261225-225700-older-answers-outsid-345-93754f40 20261225-225700-older-answers-outsid-347-fc0f7ff8 20261225-230500-older-experiment-sta-370-6556578a\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fe84f6b79c1572778746aef2e0c7641cf1ee8ba5a0a35c2369140cce4dc27923"
+    }
+  ],
+  "logs": {
+    "fe84f6b79c1572778746aef2e0c7641cf1ee8ba5a0a35c2369140cce4dc27923": {
+      "url": null,
+      "bytes": 2412746,
+      "lines": 669,
+      "gzip_bytes": null,
+      "cutId": "84d2fc4dd6fb854f006333cb0bd4aa5e0e8f4cc44d2504afb81c80028cfb4778",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

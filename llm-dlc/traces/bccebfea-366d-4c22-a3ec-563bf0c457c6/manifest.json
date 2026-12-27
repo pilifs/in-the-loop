@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T02:02:29Z",
-  "ended": "2026-12-27T06:24:30Z",
-  "duration_seconds": 188521,
+  "ended": "2026-12-27T12:11:54Z",
+  "duration_seconds": 209365,
   "stats": {
     "turns": 14,
-    "api_calls": 423,
-    "tool_calls": 673,
-    "tool_errors": 46,
-    "compactions": 3,
-    "peak_context_tokens": 511302,
+    "api_calls": 512,
+    "tool_calls": 797,
+    "tool_errors": 47,
+    "compactions": 4,
+    "peak_context_tokens": 511600,
     "usage": {
-      "input_tokens": 5070777,
-      "output_tokens": 498518,
-      "cache_read_input_tokens": 106757590,
+      "input_tokens": 5783580,
+      "output_tokens": 574831,
+      "cache_read_input_tokens": 136392050,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 328,
-    "Read": 227,
-    "manage_task": 52,
+    "Bash": 394,
+    "Read": 263,
+    "manage_task": 71,
     "update_steps": 31,
-    "Write": 22,
+    "Write": 25,
     "Edit": 9,
     "schedule": 4
   },
@@ -54,6 +54,9 @@
     "~/.cache/in-the-loop/reports/age-5-ad-r.md",
     "~/.cache/in-the-loop/reports/age-6-ad-r.md",
     "~/.cache/in-the-loop/reports/age-7-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q101-ad-r-step1.md",
+    "~/.cache/in-the-loop/reports/age-q101-ad-r-step2.md",
+    "~/.cache/in-the-loop/reports/age-q101-ad-r.md",
     "~/.cache/in-the-loop/reports/age-q88-ad-r.md",
     "~/code/in-the-loop-ad-r/factory/commands/pairs.py",
     "~/code/in-the-loop-ad-r/factory/rules/pairs.py",
@@ -105,24 +108,38 @@
     {
       "index": 3,
       "started": "2026-12-25T22:59:46Z",
-      "ended": "2026-12-27T06:24:30Z",
+      "ended": "2026-12-27T09:39:42Z",
       "turns": 3,
-      "api_calls": 102,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 1759268,
-        "output_tokens": 88691,
-        "cache_read_input_tokens": 17042027,
+        "input_tokens": 2339814,
+        "output_tokens": 149809,
+        "cache_read_input_tokens": 45878420,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 313243
+      "peak_context_tokens": 511600
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T09:39:42Z",
+      "ended": "2026-12-27T12:11:54Z",
+      "turns": 0,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 132257,
+        "output_tokens": 15195,
+        "cache_read_input_tokens": 798067,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 74767
     }
   ],
   "log": {
-    "sha256": "fdfd4ee33698d9d620e1adabfa035ae7eeb64fddd5fd2f3e5eec9c8bedc8c37e",
-    "bytes": 4426998,
-    "lines": 1199,
+    "sha256": "7066c7b1178db2d44d8d06eda46eafe8e8e220080082b99b43b206b9426ba16e",
+    "bytes": 5103040,
+    "lines": 1442,
     "gzip_bytes": null,
-    "cutId": "68033708ec087019d6162126eca5bb1fa4c520e7396eeb25ae6e9580639d4429",
+    "cutId": "2b29623932d9f1b6db1aea4ece511b99f68aef2d174b74949ce4d9cd7809952a",
     "generation": 1,
     "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6"
   },
@@ -287,6 +304,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "fdfd4ee33698d9d620e1adabfa035ae7eeb64fddd5fd2f3e5eec9c8bedc8c37e"
+    },
+    {
+      "change_id": "qrpnqokxvoqzkulssmttyyzozzqlvzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit the repeat of seven rows of the recheck (verification pending)",
+      "body": "VF-055: rows 316, 326, 338, 339, 345, 347 and the experiment statements of 370 run once more on 8c98ae9397b0, whose reports keep the full assumptions of each proof. Row 326 alone has 120 seconds. The user approved this one repeat. The jobs stay at priority -1 until their release.\n\nNew jobs: 20261223-225600-older-example-proofs-316-e9efb0f5 20261223-225600-older-example-proofs-326-468de7e3 20261223-225600-older-example-proofs-338-3d0ca1b9 20261223-225600-older-example-proofs-339-93bac2a9 20261225-225700-older-answers-outsid-345-93754f40 20261225-225700-older-answers-outsid-347-fc0f7ff8 20261225-230500-older-experiment-sta-370-6556578a\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7066c7b1178db2d44d8d06eda46eafe8e8e220080082b99b43b206b9426ba16e"
     }
   ],
   "logs": {
@@ -440,6 +465,15 @@
       "lines": 1199,
       "gzip_bytes": null,
       "cutId": "68033708ec087019d6162126eca5bb1fa4c520e7396eeb25ae6e9580639d4429",
+      "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
+      "generation": 1
+    },
+    "7066c7b1178db2d44d8d06eda46eafe8e8e220080082b99b43b206b9426ba16e": {
+      "url": null,
+      "bytes": 5103040,
+      "lines": 1442,
+      "gzip_bytes": null,
+      "cutId": "2b29623932d9f1b6db1aea4ece511b99f68aef2d174b74949ce4d9cd7809952a",
       "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
       "generation": 1
     }
