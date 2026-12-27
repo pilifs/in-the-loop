@@ -2270,8 +2270,10 @@
     "verification/experiments/event-driven-commits-hardening/case-receipts.json"
    ],
    "pagesCount": 2,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/script-workflow-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/event-driven-commits-hardening/staging.py",
@@ -4582,9 +4584,10 @@
     "verification/experiments/lift-equivalence/extract_lifts.py"
    ],
    "pages": [
-    "verification/experiments/lift-equivalence/README.md"
+    "verification/experiments/lift-equivalence/README.md",
+    "verification/experiments/relocation-check/README.md"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [],
    "recordsCount": 0
   },
@@ -6923,6 +6926,77 @@
     "llm-dlc/loops/registered-schedule-checks-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/relocation-check/check_relocation.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/relocation-check/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/relocation-check/extract_relocations.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/relocation-check/check_relocation.py"
+   ],
+   "pages": [
+    "verification/experiments/relocation-check/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/relocation-check/validate_relocation.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/relocation-check/check_relocation.py",
+    "verification/experiments/relocation-check/extract_relocations.py"
+   ],
+   "pages": [
+    "verification/experiments/relocation-check/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/review-defect-register/replay.py",
@@ -13382,12 +13456,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 494,
+  "of": 497,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 21,
-   "supported campaign replay": 336,
+   "supported campaign replay": 339,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
