@@ -1,0 +1,43 @@
+{
+  "id": "script-inventory-at-commit",
+  "behavior": "Read one verified script inventory pair at a local commit.",
+  "paths": [
+    "jobs/script_inventory.py",
+    "jobs/test_script_inventory_commit.py"
+  ],
+  "blocker": "Replaying the classifier on preselected text cannot show whether a missing blob, interrupted batch or changed checkout supplied that text or whether the two files match the writer.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The complete v1 bytes and their separate evidence follow the selected commit and retain exact caller counts.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::AtCommit.test_exact_pair_from_one_tree_beyond_the_sample",
+        "jobs/test_script_inventory_commit.py::AtCommit.test_pair_cli_does_not_write_or_include_generated_files"
+      ],
+      "reason": "Compare both files with the actual writer renderer and check independent expectations on a dirty sparse checkout.",
+      "alternative": "jobs/test_script_inventory_commit.py::CandidateNames.test_overlaps_and_unusual_executables_keep_the_same_matches",
+      "shrink": "Use an inert verifier, one job, an indirect caller and identical small pages beyond the sample."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A nonregular script, incomplete listing or failed read never supplies a partial pair.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::AtCommit.test_nonregular_script_is_a_writer_parity_gap",
+        "jobs/test_script_inventory_commit.py::AtCommit.test_truncated_listing_or_failed_last_read_never_returns_a_pair",
+        "jobs/test_script_inventory_commit.py::AtCommit.test_missing_blob_and_bad_job_refuse_both_outputs"
+      ],
+      "reason": "The Git object and mode checks precede the classification and protect even a page with no matching caller.",
+      "alternative": "jobs/test_script_inventory_commit.py::AtCommit.test_exact_pair_from_one_tree_beyond_the_sample",
+      "shrink": "Remove one listing row or substitute one blob in a disposable repository, then try the intact pin again."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Narrowing the candidate file names preserves the classifier's literal match order.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::CandidateNames.test_overlaps_and_unusual_executables_keep_the_same_matches"
+      ],
+      "reason": "Hand-counted matches include overlaps, a short executable and non-ASCII text. The writer comparison checks the Git selection separately.",
+      "alternative": "jobs/test_script_inventory_commit.py::AtCommit.test_exact_pair_from_one_tree_beyond_the_sample"
+    }
+  ]
+}
