@@ -378,8 +378,10 @@ def show_draw(lines, data):
 
 def diagnostic(run: Said) -> Said:
     """Keep console announcements and partial evidence out of a missing report's diagnostics."""
+    notices = ("usually left out, now measured again:", "ITL test evidence ", "Selected for remeasurement ",
+               "Quick filter · ", "Quick filter detail · ", "Filtered Python guards · ")
     text = "\n".join(row for row in run.text.splitlines()
-                     if not row.lstrip().startswith(("usually left out, now measured again:", "ITL test evidence ", "Selected for remeasurement ")))
+                     if not row.lstrip().startswith(notices))
     return Said(run.code, text, run.log)
 
 
@@ -393,7 +395,13 @@ def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> 
     lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)" if total else unfinished]
     if total and "incomplete" in rows[-1]:
         lines.append(f"  {rows[-1]}")
-    lines.extend(row for row in messages if " tests that take over " in row)
+    # A failing test can print a nested invocation. Only the outer report follows its final evidence.
+    if "selectedForRemeasurement" in data:
+        end = run.text.rpartition("\nITL test evidence ")[2].splitlines()[1:]
+        lines.extend(row for row in end if row.startswith(("  Quick filter · ", "  Filtered Python guards · ")))
+    # Earlier runners printed a single raw count before launch. Keep its original wording.
+    before = run.text.partition("ITL test run ")[0].splitlines()
+    lines.extend(row for row in before if row.strip()[:1].isdigit() and " tests that take over " in row)
     if saved := data.get("replaySummary"):
         counts = saved["counts"]
         detail = ", ".join(f"{n} {name}" for name, n in sorted(counts.items()))

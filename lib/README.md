@@ -2019,6 +2019,23 @@ on unchanged inputs. Each would fit the full remeasurement budget individually.
 An invocation makes a new draw. This preview starts no test, writes no receipt
 and cannot grant permission to run anything.
 
+The `Quick filter` line counts distinct file and method names left in the
+timing filter **after that draw**, including files with no remaining tests.
+When every name matches one default-tier registration, it gives that count.
+Otherwise it separates default and other tiers, ambiguous registrations,
+names seen only during selection and unmatched timing names. The runner
+lists the uncertain names under `Quick filter detail`. An unmatched name
+can be stale, inherited or unregistered. A registration alone does not
+establish what a worker would discover.
+
+`Filtered Python guards` uses only the [guard comparison](tools/guard_evidence.py)
+for this change. It counts each selector with `time filter` once, even if
+several records share it. The hypothetical one-second ceiling lists test
+files with at least one such guard whose least recorded time exceeds one
+second. A missing comparison leaves the count unknown. No test is added
+and no execution time is predicted. The [worked example](../llm-dlc/loops/quick-omissions-results.md)
+includes an inherited method and an unregistered method that actually ran.
+
 | Change | Cargo selection |
 |---|---|
 | Only integration tests in `lib/tests/*.rs` | The affected test binaries |

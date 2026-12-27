@@ -510,7 +510,8 @@ class Guards(unittest.TestCase):
     def test_the_quick_run_names_the_guards_it_left_out_and_never_fails_for_it(self):
         import test_costs as tc
         self.enterContext(patch.multiple(tc, ROOT=self.root, changed_selection=lambda *_: (None, {self.path: "it changed"})))
-        self.enterContext(patch.object(tc.quick_tests, "times", return_value={self.path: dict.fromkeys((self.name, "Example.other"), [3.0] * 3)}))
+        times = {self.path: dict.fromkeys((self.name, "Example.other"), [3.0] * 3)}
+        self.enterContext(patch.object(tc.quick_tests, "times", return_value=times))
         self.enterContext(patch.object(tc.subprocess, "Popen", side_effect=AssertionError("asked the saved cases")))
         inventory = self.root / "lib/tests/costs.json"
 
@@ -528,11 +529,25 @@ class Guards(unittest.TestCase):
         self.assertEqual(json.loads((self.folder.parent / doc["id"] / "run.json").read_text())["guardSelection"], rows)
         self.assertIn(f"  time filter: {self.selector}  ({self.key})\n", said)
         self.assertTrue(said.endswith("nothing to run for what changed\n"), said)
-        self.assertIn(f"  time filter: {self.selector}  ({self.key})\n", quick(dry_run=True)[0])
+        for output in (said, quick(dry_run=True)[0]):
+            self.assertIn(f"  time filter: {self.selector}  ({self.key})\n", output)
+            self.assertIn("1 default-tier registrations", output)
+            self.assertIn("1 unmatched (possibly stale)", output)
+            self.assertIn("Filtered Python guards · 1 distinct", output)
+            self.assertIn("recorded minimum · 'test_example.py'", output)
+        # One guard can protect two records. Its minimum is exactly at the hypothetical ceiling.
+        times[self.path][self.name] = [2, 1, 3]
+        shared = [*rows, dict(rows[0], escape="esc-" + "b"*32)]
+        with patch.object(evidence, "selection", return_value=shared):
+            said, doc = quick()
+        self.assertEqual(doc["guardSelection"], shared)
+        self.assertIn("Filtered Python guards · 1 distinct", said)
+        self.assertIn("recorded minimum · none", said)
         for part, name in ((evidence.escapes, "lookup"), (evidence, "selection")):  # before the run, and when its results are read
             with self.subTest(name), patch.object(part, name, side_effect=ValueError("a damaged record")):
                 said, doc = quick()
                 self.assertIn("not compared, ValueError: a damaged record", said)
+                self.assertIn("Filtered Python guards · unknown", said)
                 self.assertEqual((doc["result"], "guardSelection" in doc), ("clean-pass", False))
         with patch.object(evidence.escapes, "lookup", return_value=[]):
             self.assertEqual(quick()[1]["guardSelection"], [])  # nothing is linked. A guard that can't be found is something else

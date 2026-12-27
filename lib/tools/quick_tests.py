@@ -357,10 +357,10 @@ def _selection(rows, out, edited, again, known):
     return dict(version=1, limit=LIMIT, tries=TRIES, drawCount=len(again), files=files)
 
 
-def only(runs, inventory, changed, parents, root, known, once, *, record=None):
-    """RUNS without the tests over LIMIT, how many those are, and which run all the same for a new time, if they are among
-    those that were quick ONCE and there is a change. A file that has no other test isn't started.
-    RECORD pairs the inventory size before discovery with the destination for private selection facts."""
+def only(runs, inventory, changed, parents, root, known, once, *, record=None, filtered=None):
+    """Return the retained runs, the number of filtered timing names and the actual draw.
+    RECORD pairs the inventory size before discovery with the destination for private selection facts.
+    FILTERED receives the final names and timing minima for display, including files with no remaining tests."""
     names, other_tiers, kept, out = defaultdict(set), defaultdict(set), [], {}
     for row in inventory["python"]:
         names[row["file"]].add(row["name"])
@@ -392,7 +392,64 @@ def only(runs, inventory, changed, parents, root, known, once, *, record=None):
     if record is not None:
         registered, destination = record
         destination.update(_selection(inventory["python"][:registered], out, edited, again, known))
+    if filtered is not None:
+        filtered.update({(file, method): min(known[file][method]) for file, methods in out.items() for method in methods})
     return kept, sum(map(len, out.values())), again
+
+
+def omissions(filtered, registered, discovered, guards, named):
+    """Explain one draw using only the names the selector saw and any existing guard comparison."""
+    matches = defaultdict(list)
+    for row in registered:
+        key = row.get("file"), row.get("name")
+        if key in filtered and key[1]:
+            matches[key].append(row)
+    extra = {(r["file"], r["name"]) for r in discovered if r["name"]}
+    groups = Counter()
+    uncertain = defaultdict(list)
+    for key in sorted(filtered):
+        entries = matches.get(key, ())
+        if not entries:
+            group = "discovered only" if key in extra else "unmatched"
+        elif len(entries) != 1 or entries[0].get("tier") not in ("unit", "tool", "proof", "timing"):
+            group = "ambiguous"
+        else:
+            group = "default tier" if _default(entries[0]) else "other tier"
+        groups[group] += 1
+        if group not in ("default tier", "other tier"):
+            uncertain[group, key[0]].append(key[1])
+
+    total = len(filtered)
+    if groups["default tier"] == total:
+        # Keep the familiar line for a clean register, qualifying exactly what matched.
+        where = "out" if named else "for --slow"
+        summary = f"by default-tier registration, {total} tests that take over {LIMIT} s are left {where}"
+    else:
+        summary = (f"{total} timing names above {LIMIT} s · {groups['default tier']} default-tier registrations"
+                   f" · {groups['other tier']} other tier · {groups['ambiguous']} ambiguous"
+                   f" · {groups['discovered only']} discovered only · {groups['unmatched']} unmatched (possibly stale)")
+    yield f"  Quick filter · {summary} · runtime membership unverified"
+    for (reason, file), names in sorted(uncertain.items()):
+        yield f"  Quick filter detail · {reason} · {ascii(file)} · " + ", ".join(map(ascii, names))
+
+    # One guard can cover several records. A missing comparison cannot establish zero omissions.
+    if guards is None:
+        yield "  Filtered Python guards · unknown (no comparison)"
+        return
+    guards_out = set()
+    for guard in guards:
+        file, _, method = guard["selector"].partition("::")
+        if file.endswith(".py") and guard["status"] == "time filter":
+            guards_out.add((file, method))
+    if not guards_out:
+        yield "  Filtered Python guards · none in the comparison"
+        return
+    above = sorted({key[0] for key in guards_out & filtered.keys() if filtered[key] > 1})
+    missing = len(guards_out - filtered.keys())
+    files = ", ".join(map(ascii, above)) or ("unknown" if missing else "none")
+    gap = f" · {missing} without timing evidence" if missing else ""
+    yield (f"  Filtered Python guards · {len(guards_out)} distinct selectors"
+           f" · at a hypothetical 1 s, files still missing a guard by recorded minimum · {files}{gap}")
 
 
 def expected(run, known):
