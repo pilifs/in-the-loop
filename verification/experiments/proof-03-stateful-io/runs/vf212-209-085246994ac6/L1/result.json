@@ -1,0 +1,171 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "vf212-209-085246994ac6",
+ "case": "L1",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "0bb4a716514e37669f851ec797f4867b4d8283939d9153259c536f231f4fc9d1",
+ "leastSeconds": 240,
+ "job": "20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72",
+ "source": "085246994ac6ce0c99f7a4b23470b98abb6341d3",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "L1.encoded-skips": {
+   "fix": {
+    "jvm": {
+     "points": 1323,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.758,
+     "output": "L1.encoded-skips.fix.json",
+     "sha256": "be3b02f0158c8353b53c4a8d4755a55e775055adaea00d9c773e4d07ce63a478",
+     "paths": 96,
+     "solver_calls": 693,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L1.encoded-empties": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.63,
+     "output": "L1.encoded-empties.fix.json",
+     "sha256": "e28a6bcb00ab01a4b635942a99c8a38850fa452808e2d986b03e61112baf433a",
+     "paths": 43,
+     "solver_calls": 72,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length + 1",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L1.encoded-resets": {
+   "fix": {
+    "jvm": {
+     "points": 12400,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.91,
+     "output": "L1.encoded-resets.fix.json",
+     "sha256": "9044791aac07bb166c235ceebf3f56725d89498ecf99daca22e8c7944b28c868",
+     "paths": 247,
+     "solver_calls": 706,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "L1.encoded-unmarked": {
+   "fix": {
+    "jvm": {
+     "points": 188,
+     "false": 146,
+     "threw": 0,
+     "first": [
+      "\"\u0000\" 1 -> false",
+      "\"\u0000\" 2 -> false",
+      "\"a\" 1 -> false",
+      "\"a\" 2 -> false",
+      "\"\u007f\" 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.589,
+     "output": "L1.encoded-unmarked.fix.json",
+     "sha256": "63aa96177d1e3dbdcee5f5e5270efe66fe4a3c7c9ce399f3230c8f6f6653f3e6",
+     "paths": 9,
+     "solver_calls": 33,
+     "verdict": "refuted",
+     "witness": "20,1",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "\"\u0014\" 1 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
