@@ -33,7 +33,7 @@ def stamp(path):
 class Providers:
     """Only a new producer directory created by the caller's disposable rehearsal."""
 
-    def __init__(self, root, workspace, *, excluded=()):
+    def __init__(self, root, workspace, *, excluded=(), existing=False):
         self.root, self.workspace = root, workspace.resolve()
         self.excluded = frozenset(excluded)
         self.claude = root / "claude/projects" / re.sub("[^A-Za-z0-9]", "-", str(workspace))
@@ -41,7 +41,9 @@ class Providers:
         self.agy = root / "agy"
         self.offline = root / "offline"
         for folder in (self.claude, self.codex, self.agy, self.offline):
-            folder.mkdir(parents=True)
+            # A reopening owner looks at the places it was given. A producer that is gone stays gone.
+            if not existing:
+                folder.mkdir(parents=True)
 
     def _ours(self, path):
         if not path or not Path(path).is_absolute():
