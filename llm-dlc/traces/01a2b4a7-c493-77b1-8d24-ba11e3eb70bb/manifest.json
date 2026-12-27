@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T19:57:56.291Z",
-  "duration_seconds": 72043,
+  "ended": "2026-12-27T20:44:27.987Z",
+  "duration_seconds": 74834,
   "stats": {
-    "turns": 19,
-    "api_calls": 1449,
-    "tool_calls": 2859,
-    "tool_errors": 40,
-    "compactions": 2,
-    "peak_context_tokens": 550074,
+    "turns": 21,
+    "api_calls": 1575,
+    "tool_calls": 3142,
+    "tool_errors": 41,
+    "compactions": 3,
+    "peak_context_tokens": 550189,
     "usage": {
-      "input_tokens": 1619914,
-      "output_tokens": 544379,
-      "cache_read_input_tokens": 398000282,
+      "input_tokens": 1756160,
+      "output_tokens": 606796,
+      "cache_read_input_tokens": 458542493,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1427,
-    "Bash": 1314,
-    "apply_patch": 116,
+    "exec": 1550,
+    "Bash": 1457,
+    "apply_patch": 133,
     "wait": 2
   },
   "files_touched": [
@@ -49,10 +49,13 @@
     "~/code/in-the-loop-fac/factory/commands/pairs.py",
     "~/code/in-the-loop-fac/factory/contracts/pairs_mailbox_v1/README.md",
     "~/code/in-the-loop-fac/factory/contracts/pairs_mailbox_v1/examples.json",
+    "~/code/in-the-loop-fac/factory/pair-receive.md",
+    "~/code/in-the-loop-fac/factory/pairs.md",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
     "~/code/in-the-loop-fac/factory/rules/pair_mailbox.py",
+    "~/code/in-the-loop-fac/factory/rules/pair_receive.py",
     "~/code/in-the-loop-fac/factory/rules/pair_updates.py",
     "~/code/in-the-loop-fac/factory/rules/pairs.py",
     "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
@@ -75,6 +78,7 @@
     "~/code/in-the-loop-fac/factory/services/dispatch_wait.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_window.py",
     "~/code/in-the-loop-fac/factory/services/pair_dispatch.py",
+    "~/code/in-the-loop-fac/factory/services/pair_receive.py",
     "~/code/in-the-loop-fac/factory/services/pair_review.py",
     "~/code/in-the-loop-fac/factory/services/pairs.py",
     "~/code/in-the-loop-fac/factory/services/planning_dispatch.py",
@@ -89,16 +93,21 @@
     "~/code/in-the-loop-fac/factory/test_campaign_rehearsal.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_pair_mailbox.py",
+    "~/code/in-the-loop-fac/factory/test_pair_receive.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
     "~/code/in-the-loop-fac/factory/test_review_continuity.py",
+    "~/code/in-the-loop-fac/factory/test_run.py",
     "~/code/in-the-loop-fac/llm-dlc/loops/campaign-evidence-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/campaign-rehearsal-revocation.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/pair-mailbox-results.md",
+    "~/code/in-the-loop-fac/llm-dlc/loops/pair-receive-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
     "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/campaign-rehearsal.json",
     "~/code/in-the-loop-fac/replays/pair-mailbox/component.py",
     "~/code/in-the-loop-fac/replays/pair-mailbox/made-up-interleaved.json",
+    "~/code/in-the-loop-fac/replays/pair-receive/component.py",
+    "~/code/in-the-loop-fac/replays/pair-receive/made-up-new-range.json",
     "~/code/in-the-loop-fac/replays/pairs/component.py"
   ],
   "context_windows": [
@@ -133,24 +142,38 @@
     {
       "index": 2,
       "started": "2026-12-27T14:40:45.840Z",
-      "ended": "2026-12-27T19:57:56.291Z",
-      "turns": 4,
-      "api_calls": 530,
+      "ended": "2026-12-27T20:44:05.649Z",
+      "turns": 6,
+      "api_calls": 651,
       "usage": {
-        "input_tokens": 440571,
-        "output_tokens": 138314,
-        "cache_read_input_tokens": 124510896,
+        "input_tokens": 551930,
+        "output_tokens": 200291,
+        "cache_read_input_tokens": 184948389,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 439583
+      "peak_context_tokens": 550189
+    },
+    {
+      "index": 3,
+      "started": "2026-12-27T20:44:05.660Z",
+      "ended": "2026-12-27T20:44:27.987Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 24887,
+        "output_tokens": 440,
+        "cache_read_input_tokens": 104718,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 29274
     }
   ],
   "log": {
-    "sha256": "30a427053e993a51b95e9cd5f34e59e7f98f3a86c952655d3be241d874a6893a",
-    "bytes": 13532942,
-    "lines": 11766,
+    "sha256": "1172de9365bb2761cb8ee5a1e0fbc09eae7e30dfd4ec5aa5b4d13a5d50880de5",
+    "bytes": 14553001,
+    "lines": 12863,
     "gzip_bytes": null,
-    "cutId": "32c3a223b722be91f34cf9a8fe3962f4b74bfa0677d1cdea3a1b2dc5b13febe4",
+    "cutId": "ce9ee04b2b5d2f548c9c89c47a9824c9012d4844a63b45c2be14ce2304f33be4",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -443,6 +466,30 @@
       "summary": "Link both mailbox review observations to the verified fix",
       "body": "Preserve the original submission and link each failed comparison to 3f7d51fbf53176fe83f51b4f7abddae29dda6074. Both guards matched that revision.\n\nRun 448386f265cd41bb8573108a6a0a4384 passed all 208 quick tests in the 18 affected files by name. All 237 replay cases agreed and 78 slower methods stayed out.",
       "log_sha256": "30a427053e993a51b95e9cd5f34e59e7f98f3a86c952655d3be241d874a6893a"
+    },
+    {
+      "change_id": "ntwvpvmvuwmvzkzloozymtzoxxxyytko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Receive peer progress and eligible advice without naming a seat",
+      "body": "Resolve the current editor and relevant round, then compare exact review coverage and advice metadata. Reuse the native release and inbox checks. Retry a partial release with its original cutoff. A single deadline covers the watch and optional dispatch availability probe. The protected reader remains separate.\n\nQuick run 94eef89a8142456dbf0b846ca78fa5f6 passed 84 checks across six files, including all nine new receive tests on disposable stores. Run a8357cb255fd494f8fff6c91a13a917b selected the affected files by name, ran 2947 tests across 280 targets, skipped 15 and left out 2297 slower methods. All 239 replays matched.",
+      "log_sha256": "e0e9cd8fafbdbb3a566f374c1996d46bd7cf4caad52a3f4be2d3a5494f06699d"
+    },
+    {
+      "change_id": "lwykpplvqvqqyoyoxnxmmyylssmpmwpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep peer status across replacements and check the final watch interval",
+      "body": "Resolve the selected owner's reverse binding even if the current report belongs to a predecessor. Show the verified handoff during a partner move without suggesting a next actor. Distinguish an unavailable assignment from a mid-watch reassignment, reserve time for a last probe and retain quiet baselines between watches.\n\nFive post-handoff checks failed on b2dca422f249 and passed after the correction. Quick series b8d588de36eb4a99ab9746242e9e05a7 ran 2949 tests across 280 targets with 15 skips and 2300 slower methods excluded. All 239 replays agreed.",
+      "log_sha256": "02c18a96e679ee2530313e746735443519a1d71c87db6fc62c7842c3262707f7"
+    },
+    {
+      "change_id": "sktukwtkqunynvpxvnrztypvynykppys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the peer receive review failures to the verified correction",
+      "body": "Preserve the first handoff and record c55a99032509b99fb429faa2075971016f3cdc19 as the correction for all five findings. The guards matched that revision.\n\nFinal quick run f0ebcb85ebfe4f37ac7519890717f933 passed 2936 tests across 280 targets with 15 skips and 2313 slower tests left out. All 239 replay cases agreed.",
+      "log_sha256": "1172de9365bb2761cb8ee5a1e0fbc09eae7e30dfd4ec5aa5b4d13a5d50880de5"
     }
   ],
   "logs": {
@@ -767,6 +814,33 @@
       "lines": 11766,
       "gzip_bytes": null,
       "cutId": "32c3a223b722be91f34cf9a8fe3962f4b74bfa0677d1cdea3a1b2dc5b13febe4",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "e0e9cd8fafbdbb3a566f374c1996d46bd7cf4caad52a3f4be2d3a5494f06699d": {
+      "url": null,
+      "bytes": 14222713,
+      "lines": 12513,
+      "gzip_bytes": null,
+      "cutId": "13a3ba099dd4d455c17a94bb2faa51a9d6894dac9647e46e499d34af5abcb64d",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "02c18a96e679ee2530313e746735443519a1d71c87db6fc62c7842c3262707f7": {
+      "url": null,
+      "bytes": 14432579,
+      "lines": 12755,
+      "gzip_bytes": null,
+      "cutId": "80391e74f28323db9ef6e000d00ee28506cdbb6accc06584b98ccc9bd678adc9",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "1172de9365bb2761cb8ee5a1e0fbc09eae7e30dfd4ec5aa5b4d13a5d50880de5": {
+      "url": null,
+      "bytes": 14553001,
+      "lines": 12863,
+      "gzip_bytes": null,
+      "cutId": "ce9ee04b2b5d2f548c9c89c47a9824c9012d4844a63b45c2be14ce2304f33be4",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

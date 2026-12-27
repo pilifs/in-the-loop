@@ -291,12 +291,36 @@ class Pairs:
 
     def check(self, point, request=None):
         me, guards = self.current()
+        boundary, cutoff = self.boundary(me, guards, point, request)
+        self.release(me, guards, point, boundary, cutoff)
+        return self.inbox()
+
+    def boundary(self, me, guards, point, request, *, returning=False):
+        """The same retry ID denotes one immutable break in either interface."""
         if point not in POINTS:
             raise Problem("choose checkpoint, handoff, stop or start")
         boundary = key(["boundary", me.id, seats.word(request) if request else uuid.uuid4().hex])
         facts = dict(member=me.id, point=point)
-        self.work.apply(*guards, self.record("PairBoundary", boundary, facts, [me.id]), id=boundary)
-        cutoff = self.work.show(boundary)["seq"]
+        if prior := self.work.show(boundary):
+            event = prior["event"]
+            if (event["kind"], event["actor"], event["data"], event["inputs"]) != ("PairBoundary", self.actor, facts, [me.id]):
+                raise Problem("That break ID belongs to another declaration. Check the original point and owner.")
+            return boundary, prior["seq"]
+        checks = []
+        if returning:
+            since = self.work.ask({"status": {}})["seq"]
+            previous = next(self.work.events(kind="PairBoundary", member=me.id, newest=True, limit=1), None)
+            if (not previous or previous["event"]["actor"] != self.actor or previous["event"]["data"]["point"] != "stop"
+                    or self.stopped(me.id) is None):
+                raise Problem("Start needs this owner's outstanding stop and an authorized return.")
+            for kind in ("PairHandoff", "PairBoundary"):
+                checks.append(itl.check(keys=dict(kind=kind, member=me.id), after=since))
+        self.work.apply(*guards, *checks, self.record("PairBoundary", boundary, facts, [me.id]), id=boundary)
+        return boundary, self.work.show(boundary)["seq"]
+
+    def release(self, me, guards, point, boundary, cutoff, limit=None):
+        """Offer only the selected, earlier notes. A bounded caller can repeat the same boundary."""
+        offered = 0
         for row in self.work.events(consumer=address("held", me.id), open=True):
             if row["seq"] >= cutoff:
                 break
@@ -307,13 +331,16 @@ class Pairs:
             current, guard = seats.selected(self.work, slot(data))
             if current != identity or data["recipient"] != me.id:
                 continue
+            if limit is not None and offered >= limit:
+                return False
             offer = "offer-" + identity
             details = dict(member=me.id, advice=identity, boundary=boundary)
             request_id = key(["release", boundary, identity])
             self.work.apply(*guards, guard, self.record("PairOffer", offer, details, [identity, boundary],
                             address("inbox", me.id)), *self.finish(identity, "held", request_id, offer, me.id),
                             id=request_id)
-        return self.inbox()
+            offered += 1
+        return True
 
     def waiting(self):
         """How many notes the caller's own next checkpoint would release. None without an assignment."""
@@ -324,8 +351,12 @@ class Pairs:
 
     def inbox(self):
         me, guards = self.current()
+        return self.offers(me, guards, self.work.events(consumer=address("inbox", me.id), open=True))
+
+    def offers(self, me, guards, rows, *, partial=False):
+        """Read a selected page or the full inbox under the original owner and topic guards."""
         groups = defaultdict(list)
-        for row in self.work.events(consumer=address("inbox", me.id), open=True):
+        for row in rows:
             info = row["event"]["data"]
             identity = info["advice"]
             data = seats.event(self.work, identity, "PairAdvice")["data"]
@@ -338,8 +369,14 @@ class Pairs:
         batch = []
         for (topic, _, rev), items in groups.items():
             names = [seats.event(self.work, data["sender"], "PairAssigned")["data"]["seat"] for _, data in items]
+            try:
+                text = self.notes.read(items[0][1], "note")
+            except (Problem, UnicodeError, OSError):
+                if not partial:
+                    raise
+                text = None
             batch.append(dict(ids=[id_ for id_, _ in items], senders=names, topic=topic, revision=rev,
-                              text=self.notes.read(items[0][1], "note")))
+                              text=text))
         # No write. A replacement or reassignment during a read must not disclose stale text.
         if batch:
             fresh = seats.values(self.work, *(g["check"]["name"] for g in guards))

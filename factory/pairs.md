@@ -12,6 +12,10 @@ The user chooses the participants. Give each editor an existing private jj works
 
 ## Check the current work update
 
+For an ordinary worker or reviewer, [pairs receive](pair-receive.md)
+selects the current peer reports and open advice without a seat name.
+It covers peer sources only. Signed delivery stays with the trusted reader.
+
 ```sh
 python3 factory pairs updates
 python3 factory pairs updates Cedar

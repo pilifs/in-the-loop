@@ -129,7 +129,9 @@ def round_state(recipient, journal, writer):
     row, = rows
     people = [p for p in row["seats"] if p["role"] in ("worker", "reviewer")]
     me = next((p for p in people if p["assignment"] == recipient.assignment), None)
-    if not me or not me["active"] or not me["current"]:
+    # The binding above identifies the caller. "current" says whose
+    # progress was reported. A verified successor may have no report yet.
+    if not me or not me["active"]:
         return unavailable
     watches = _watches(prepared)
     items = []
