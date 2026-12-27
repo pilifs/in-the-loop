@@ -80,7 +80,7 @@ def reports(d, seats):
             yield seat, event
 
 
-def progress(d, seats):
+def progress(d, seats, *, pending_ids=None):
     rounds, questions, pending, landed = defaultdict(dict), [], [], []
     for seat in seats.values():
         if seat["active"]:
@@ -91,6 +91,8 @@ def progress(d, seats):
         rounds[label][seat["role"]] = data
         if data["state"] in ("waiting", "blocked"):
             questions.append(seat["name"] + " " + event["id"])
+            if pending_ids is not None:
+                pending_ids.add(event["id"])
     for name, pair in rounds.items():
         worker, reviewer = (pair.get(k, {}) for k in pairing.EDITORS)
         rev = worker.get("revision")
@@ -102,6 +104,24 @@ def progress(d, seats):
     return [brief(title, rows, 2) for title, rows in (
         ("Active rounds", rounds), ("Matching reviews awaiting landing", pending),
         ("Reviewed on the line", landed), ("Waiting or blocked reports", questions)) if rows]
+
+
+def outside(d, grant, pending_ids):
+    """Only current editor status and the report ID. No text or recipient rights."""
+    names = sorted({n for team in lists.catalog(d).values() for n in team} - grant["seats"].keys())
+    active = limits.snapshot(d.work, [{"value": pairing.active(n)} for n in names])
+    entries = [(n, r["value"]) for n, r in zip(names, active, strict=True) if r["value"]]
+    assigned = limits.snapshot(d.work, [{"show": ref} for _, ref in entries])
+    seats = {}
+    for (name, ref), row in zip(entries, assigned, strict=True):
+        event = row["event"]
+        if event["data"]["role"] in pairing.EDITORS and event["data"]["seat"] == name:
+            seats[name] = dict(name=name, active=True, assignment=ref,
+                               owner=pairing.session(event["actor"]).split("/")[-1])
+    for seat, event in reports(d, seats):
+        if event["data"]["state"] in ("waiting", "blocked"):
+            pending_ids.add(event["id"])
+            yield seat["name"] + " " + event["id"]
 
 
 @dataclass
@@ -190,7 +210,7 @@ def drafts(d, view, number=0):
     for index in retained(d, view.grant, view.ref, number):
         group, docs = groups.frozen(d, index)
         for i, _ in enumerate(group["yours"], 1):
-            yield f"{index} direct {i}", "direct channel only"
+            yield f"{index}-direct-{i}", "direct channel only"
         states = limits.snapshot(d.work, [{"value": slot(doc["draft"])} for doc in docs])
         for doc, row in zip(docs, states, strict=True):
             if row["value"] == "open":
@@ -229,7 +249,7 @@ def deliveries(desk, view):
 
 
 def summary(desk, actor, number="", *, group=0, returning=False):
-    from .dispatch_decisions import mode
+    from . import dispatch_decisions as decisions
     d = desk.d
     audit.access(d, actor)
     grant, ref = lookup(d, number)
@@ -248,7 +268,7 @@ def summary(desk, actor, number="", *, group=0, returning=False):
                 f"Inspect text and sources with dispatch show {group}"]
     cap = grant["limits"]
     left = view.rounds()
-    lines = [title, *mode(d, grant, ref, view.active)]
+    lines = [title, *decisions.mode(d, grant, ref, view.active)]
     if view.active:
         lines.append(f"Messages remaining {view.remaining}/{cap['messages']} · "
                      f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {cap['perSource']} per source")
@@ -264,7 +284,12 @@ def summary(desk, actor, number="", *, group=0, returning=False):
         lines.append("No new offers from this window. Check independent permissions separately.")
     if not line.tip(d):
         lines.append("Writer line unavailable · landing status unknown")
-    lines.extend(progress(d, seats))
+    pending_ids = set()
+    lines.extend(progress(d, seats, pending_ids=pending_ids))
+    if view.active:
+        others = list(outside(d, grant, pending_ids))
+        if others:
+            lines.append(brief("Waiting outside this window", others, 2))
     if blocked:
         lines.append(brief("Blocked pairs", (f"{t} {why}" for t, why in sorted(blocked.items()))))
     if errors:
@@ -276,6 +301,16 @@ def summary(desk, actor, number="", *, group=0, returning=False):
         lines.append(brief("Check for release", available))
     if waiting:
         lines.append(brief("Unsigned items for review", waiting, 2))
+    if decisions.collecting(d, grant, ref, view.active):
+        pending_ids.update(n for n, why in items if why != "candidate" and
+                           not why.startswith("waiting for the landing") and not why.endswith(closing.COMPLETE))
+        try:
+            pending_ids.difference_update(decisions.latest(d, grant, ref))
+        except (Problem, OSError, KeyError, ValueError):
+            pass  # The mode line already reports missing history.
+        else:
+            if pending_ids:
+                lines.append(f"{len(pending_ids)} not recorded yet · check decisions · dispatch park {grant['number']} FILE")
     lines.append("Details · dispatch window " + grant["number"] + " --group N · dispatch show " + grant["number"])
     if not returning:
         lock = recipient.collection(d, grant["origin"]["owner"], landings=True)

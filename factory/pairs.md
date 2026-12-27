@@ -512,6 +512,18 @@ a hold or affect release. Do not release a question awaiting a decision.
 Check `dispatch show B1` for the original frozen selection. Other queues
 keep their own procedure.
 
+The overview distinguishes recorded and open questions. A new window
+names earlier unresolved questions separately. A waiting editor outside
+the selected seats can be noted by report ID. That editor stays outside
+the permission. If a report has no text, ask for it through the normal
+review procedure. Do not infer an answer from missing evidence.
+
+For a direct item only, the same advisor can note where the discussion
+took place, even after the deadline. Use `dispatch park B1 FILE` with
+`{"source":"12-direct-1","followup":"Discussed in the morning review"}`.
+This removes it from the open count. A note about a discussion cannot
+substitute for the person's decision or act on it.
+
 On request the person or advisor can run `dispatch resume B1` to restore
 interactive review early. This leaves permissions unchanged. Check older
 questions by their original window number. A replacement starts in

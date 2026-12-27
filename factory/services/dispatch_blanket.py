@@ -106,6 +106,8 @@ def opening(d, grant, book, waiting, previous=None):
     if previous:
         from .dispatch_blanket_audit import state
         from .dispatch_blanket_limits import approvals
+        from .dispatch_decisions import previous as questions
+        lines.extend(questions(d, grant["number"]))
         old = verify(d, previous, historical=True)
         _, why = state(d, old, previous)
         count = 0

@@ -1096,3 +1096,45 @@ class ShiftCutoff(unittest.TestCase):
             lines = window.deliveries(desk, view)
         self.assertEqual(lines, ["Unconfirmed deliveries 1 · A", "Not offered yet 1 · B"])
         self.assertEqual(view.busy, {"A":"standing-batch", "B":"standing-batch"})
+
+
+class ShiftFollowup(unittest.TestCase):
+    def test_a_replacement_shows_open_questions_but_does_not_carry_collection_forward(self):
+        from factory.services import dispatch_decisions as notes
+        d = Mock()
+        g = dict(number="B2")
+        with (patch.object(notes.limits, "snapshot", side_effect=[iter([dict(value="ref")]), iter([dict(value="tip")])]),
+              patch.object(notes.window, "verify", return_value=dict(number="B1")),
+              patch.object(notes, "counts", return_value=(2, 1))):
+            text = " ".join(notes.mode(d, g, "new", True))
+        self.assertIn("Interactive review", text)
+        self.assertIn("1 still open", text)
+        self.assertIn("dispatch decisions B1", text)
+        self.assertNotIn("Collect decisions", text)
+
+    def test_a_missing_report_or_note_does_not_conceal_the_question_or_clock(self):
+        from factory.services import dispatch_decisions as notes
+        d = Mock()
+        d.work.value.return_value = ("member", 1)
+        record = dict(event=dict(id="report", data=dict(state="blocked")))
+        with (patch.object(sources, "latest", return_value=record),
+              patch.object(sources, "report", side_effect=Problem("missing"))):
+            self.assertEqual(list(notes.audit.questions(d, dict(seats=["W"]))),
+                             ["W · report · blocked · no report text"])
+        with patch.object(notes, "latest", side_effect=Problem("missing")):
+            text = " ".join(notes.mode(d, dict(number="B1", collectDecisions=True), "ref", False))
+        self.assertIn("notes unavailable", text)
+        self.assertIn("Interactive review", text)
+
+    def test_direct_followup_is_only_an_advisor_annotation(self):
+        from factory.services import dispatch_decisions as notes
+        from factory.rules.pair_dispatch import canonical
+        note = notes.parse(canonical(dict(source="1-direct-2", followup="Discussed this morning")))
+        self.assertIn("no authority", notes.current(None, None, None, dict(note, evidence="ref"))["status"])
+        d = Mock(scope="scope")
+        d.work.value.return_value = ("tip", 1)
+        with (patch.object(notes.permission, "origin", return_value=("owner", "actor", {})),
+              patch.object(notes, "latest", return_value={"1-direct-2":dict(status="open")}),
+              self.assertRaisesRegex(Problem, "direct item")):
+            notes.followup(d, "actor", dict(scope="scope", origin="owner"), "ref", note)
+        d.work.apply.assert_not_called()

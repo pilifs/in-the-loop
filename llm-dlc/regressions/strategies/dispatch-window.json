@@ -160,6 +160,33 @@
       "tests": [
         "factory/test_dispatch_blanket.py::ShiftCutoff.test_the_view_includes_unread_list_offers_and_distinguishes_a_pending_notice"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftFollowup.test_a_replacement_shows_open_questions_but_does_not_carry_collection_forward"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A replacement names earlier open decisions without adopting their conversational preference.",
+      "reason": "Read a previous signed window with two notes and one unresolved question. Verify separate window IDs and interactive review by default.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftFollowup.test_a_replacement_shows_open_questions_but_does_not_carry_collection_forward"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftFollowup.test_a_missing_report_or_note_does_not_conceal_the_question_or_clock"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Missing note bytes or a missing report body do not erase a waiting report or indicate an active deferral.",
+      "reason": "Remove one evidence source at a time. Keep a distinct blocked ID and an ended preference to check the return text.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftFollowup.test_a_missing_report_or_note_does_not_conceal_the_question_or_clock"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftFollowup.test_direct_followup_is_only_an_advisor_annotation"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A follow-up to a direct question is attributed only to its advisor.",
+      "reason": "Use an ordinary unsigned selection as the negative control. Inspect the status text for the direct item and require no journal change for the other.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftFollowup.test_direct_followup_is_only_an_advisor_annotation"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::ShiftReady.test_proposed_file_collects_independent_reasons_without_freezing_pages"
     }
   ]

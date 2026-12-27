@@ -58,3 +58,14 @@ An ended view used to show remaining capacity even though no new blanket
 decision could use it. The replacement shows the decisions and command
 outcomes, including recipients never offered anything. The detailed
 report names the original decision, delivery and receipt IDs.
+
+## Return to earlier questions
+
+On `762d9aacf418`, replacing a collecting window hid its unresolved
+questions at the next opening. After the repair, the opening, status,
+wait and full review name the earlier window. A direct discussion note
+changed only the open count. Withdrawing the other message left both
+histories intact. The terminal's return to interactive review woke the
+advisor once. An outside editor's report could be recorded without
+adding the editor to a grant. A missing body was visible as such, and
+an unavailable note did not disturb the rest of the window.

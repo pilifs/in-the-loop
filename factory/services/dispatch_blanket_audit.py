@@ -242,7 +242,11 @@ def questions(d, grant):
             row = sources.latest(d, d.work.show(assignment))
             event = row["event"]
             if event["data"]["state"] in ("waiting", "blocked"):
-                text = sources.report(d, row).decode().expandtabs()
+                try:
+                    text = sources.report(d, row).decode().expandtabs()
+                except (Problem, KeyError, OSError, ValueError):
+                    yield f"{name} · {event['id']} · {event['data']['state']} · no report text"
+                    continue
                 safe = "".join(c if c.isprintable() or c == "\n" else " " for c in text)
                 yield f"{name} · {event['id']}\n" + quoted(safe)
         except (Problem, KeyError, OSError, ValueError):
