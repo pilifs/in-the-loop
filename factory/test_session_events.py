@@ -1,12 +1,17 @@
 """Invented session events. No service, production journal, identity or log input."""
 from copy import deepcopy
 import hashlib
+import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.services import session_events as cuts
+from factory.services import session_events as cuts, session_journal
+from cost_tier import cost
 
 
 def ref(n):
@@ -38,6 +43,44 @@ def association():
             say(6, "CutGitObserved", revision=REVISION, attempt=ref(31), landing="c"*40, line="b"*40, outcome="accepted")]
 
 
+def binding():
+    rows = association()
+    return [*rows, *cuts.replay(REPO, rows).joins()]
+
+
+def target(n, permission, **fields):
+    return dict({"cut": ref(2), "access": "ordinary", "purpose": "archive", "permission": permission,
+                 "descriptor": ref(300+n), "representation": ref(5000), "encoding": "rendered",
+                 "length": len(VISIBLE), "digest": DIGEST, "destination": ref(71), "environment": ref(81),
+                 "storeGeneration": 1, "receiptFormat": "v1"}, **fields)
+
+
+def request(n, accepted, where, **prior):
+    return [say(n, "CutPermission", binding=accepted, target=where, allow=True, **prior),
+            say(n+1, "CutEffectRequested", decision=ref(n), descriptor=where["descriptor"])]
+
+
+def attempt(n, req, where, result="performed", **prior):
+    return say(n, "CutEffectAttempted", request=ref(req), descriptor=where["descriptor"], result=result, **prior)
+
+
+def receipt(n, req, tried, where, observed="verified"):
+    return say(n, "CutReceipt", request=ref(req), attempt=ref(tried), target=where, observed=observed)
+
+
+def relocated():
+    """A legacy transfer, a held-back fixture receipt and a reused alias with a new store generation."""
+    start = binding()
+    accepted = start[-1]["id"]
+    old = target(20, 1, receiptFormat="legacy-v1", destination=ref(70))
+    fixture = target(25, 2)
+    private = target(28, 3, storeGeneration=2)
+    return [*start, *request(20, accepted, old), attempt(22, 21, old, "refused"),
+            attempt(23, 21, old, previous=ref(22)), receipt(24, 21, 23, old),
+            *request(25, accepted, fixture, previous=ref(20)), attempt(27, 26, fixture),
+            *request(28, accepted, private, previous=ref(25)), receipt(30, 26, 27, fixture)]
+
+
 class SessionEvents(unittest.TestCase):
     def test_git_outcomes_in_either_order_recover_exact_pins_and_keep_ambiguity(self):
         rows = association()
@@ -55,13 +98,35 @@ class SessionEvents(unittest.TestCase):
         self.assertEqual((a["basis"], a["authors"], b["authors"]), ("ambiguous", [ref(61), ref(62)], []))
         self.assertEqual(view.cut(a["cut"])["digest"], view.cut(b["cut"])["digest"])
         self.assertNotEqual(view.cut(a["cut"])["source"], view.cut(b["cut"])["source"])
-        rows[-2]["data"]["outcome"] = "refused"
+        rows[-2] = say(6, "CutGitObserved", revision=REVISION, attempt=ref(31), outcome="refused")
         self.assertFalse(list(cuts.replay(REPO, rows).joins()))
         with self.assertRaises(cuts.Invalid):
             cuts.replay(REPO, [*rows, join])
         rows[-2]["data"]["revision"] = "d"*40
         with self.assertRaises(cuts.Conflict):
             cuts.replay(REPO, rows)
+
+    def test_recovery_joins_a_revision_once_and_does_not_choose_between_different_pins(self):
+        rows = association()
+        prep, git = deepcopy(rows[-2:])
+        prep["id"], git["id"] = ref(7), ref(8)
+        prep["data"]["attempt"] = git["data"]["attempt"] = ref(32)
+        git["data"]["outcome"] = "satisfied"
+        for order in ([*rows, prep, git], [*rows[:4], git, prep, *rows[-2:]]):
+            joins = list(cuts.replay(REPO, order).joins())
+            self.assertEqual(len(joins), 1)
+            bound = cuts.replay(REPO, [*order, *joins]).required(REVISION)
+            self.assertEqual((bound["outcome"], bound["line"]), ("accepted", "b"*40))
+        prep["data"]["pins"][0]["activity"] = ref(81)
+        with self.assertRaises(cuts.Conflict):
+            list(cuts.replay(REPO, [*rows, prep, git]).joins())
+
+    def test_a_gap_accounts_for_a_missing_generation(self):
+        gap = say(9, "CutGap", stream=ref(11), generation=1, reason="missing")
+        view = cuts.replay(REPO, [gap, *turn(1, 11, generation=2)])
+        self.assertEqual(view.heads, {ref(11): ref(2)})
+        later = say(10, "CutGap", stream=ref(11), generation=2, previous=ref(2), reason="unreadable")
+        self.assertFalse(cuts.replay(REPO, [*turn(1, 11), later, *turn(3, 11, generation=3, previous=ref(2))]).gaps)
 
     def test_gaps_stop_a_seal_and_stale_writers_cannot_move_the_head(self):
         old = turn(1, 11)
@@ -97,3 +162,82 @@ class SessionEvents(unittest.TestCase):
         view = cuts.replay(REPO, [*rows[:2], *many])
         self.assertEqual(view.heads[ref(11)], ref(259))
         self.assertLess(len(cuts._encode(many[-2:])) - len(cuts._encode(many[:2])), 4)
+
+    def test_an_old_or_wrong_target_cannot_verify_a_new_operation(self):
+        rows = relocated()
+        view = cuts.replay(REPO, rows)
+        effect, = view.effects()
+        where = effect["target"]
+        self.assertEqual(view.stale, {ref(30)})
+        self.assertEqual((effect["request"], where["storeGeneration"], effect["state"]), (ref(29), 2, "requested"))
+        rows.append(attempt(31, 29, where))
+        for field, wrong in dict(cut=ref(4), access="raw", purpose="read", permission=2, descriptor=ref(325),
+                                 representation=ref(90), length=1, digest="2"*64, destination=ref(70),
+                                 environment=ref(82), storeGeneration=1, receiptFormat="legacy-v1").items():
+            with self.subTest(field=field), self.assertRaises(cuts.Conflict):
+                cuts.replay(REPO, [*rows, receipt(32, 29, 31, {**where, field: wrong})])
+        rows.append(receipt(32, 29, 31, where))
+        confirmed = cuts.replay(REPO, rows)
+        self.assertEqual(list(confirmed.effects()), [])
+        self.assertEqual(confirmed.verification(where), ref(32))
+        self.assertIsNone(confirmed.verification(dict(where, environment=ref(82))))
+        self.assertIsNone(confirmed.verification(target(25, 2)))
+        rows.append(say(33, "CutCorrected", receipt=ref(32), reason="wrong-object"))
+        self.assertEqual(cuts.replay(REPO, rows).status(ref(2), "ordinary"), "corrected")
+        rows.extend([attempt(34, 29, where, previous=ref(31)), receipt(35, 29, 34, where)])
+        self.assertFalse(list(cuts.replay(REPO, rows).effects()))
+        with self.assertRaises(cuts.Conflict):
+            cuts.replay(REPO, [*rows, receipt(35, 29, 34, where, "absent")])
+
+    def test_a_candidate_does_not_authorize_a_public_read_or_a_raw_copy(self):
+        start = binding()
+        accepted = start[-1]["id"]
+        stage = target(50, 1, access="public", purpose="candidate", encoding="release", representation=ref(91))
+        rows = [*start, *request(50, accepted, stage), attempt(52, 51, stage)]
+        self.assertEqual(cuts.replay(REPO, rows).status(ref(2), "public", "candidate"), "performed")
+        rows.append(receipt(53, 51, 52, stage))
+        staged = cuts.replay(REPO, rows)
+        self.assertEqual(staged.status(ref(2), "public", "candidate"), "verified")
+        self.assertEqual(staged.status(ref(2), "public", "read"), "unauthorized")
+        read = dict(stage, permission=2, purpose="read", descriptor=ref(92))
+        rows.extend(request(54, accepted, read, previous=ref(50)))
+        view = cuts.replay(REPO, rows)
+        self.assertEqual(view.status(ref(2), "raw"), "unauthorized")
+        self.assertEqual(view.status(ref(2), "ordinary"), "unauthorized")
+        self.assertEqual(view.status(ref(2), "public", "read"), "requested")
+        self.assertEqual(list(view.effects())[0]["target"]["purpose"], "read")
+        with self.assertRaises(cuts.Invalid):
+            cuts.replay(REPO, [*rows, *request(56, accepted, dict(read, access="raw", permission=1, descriptor=ref(93)))])
+        self.assertEqual(cuts.replay(REPO, [*rows, attempt(56, 55, read), receipt(57, 55, 56, read)]).status(
+            ref(2), "public", "read"), "verified")
+
+    @cost("tool")
+    @unittest.skipUnless(os.environ.get("ITL") or shutil.which("itl"), "needs itl work")
+    def test_exact_receipts_survive_journal_replay_without_a_second_send(self):
+        with session_journal.rehearsal(REPO) as journal:
+            folder = journal._work._directory
+            actual = subprocess.check_output([journal._work._program, "work", "kinds"], cwd=folder,
+                                             env=session_journal._environment(folder.parent), timeout=5)
+            self.assertEqual({entry["kind"] for entry in json.loads(actual)["kinds"]}, set(cuts.DECLARATIONS))
+            rows = relocated()
+            prefix = journal.append(*rows)
+            self.assertEqual(journal.append(*rows).head, prefix.head)
+            self.assertEqual(prefix.view.stale, {ref(30)})
+            target_now = next(prefix.view.effects())["target"]
+            tried = attempt(31, 29, target_now)
+            done = receipt(32, 29, 31, target_now)
+            verified = journal.append(tried, done, expect=prefix.head)
+            self.assertFalse(list(verified.view.effects()))
+            with self.assertRaises(cuts.Conflict):
+                journal.append(receipt(32, 29, 31, target_now, "mismatch"))
+            self.assertEqual(verified.head, journal.read().head)
+            withdrawn = say(33, "CutWithdrawn", cut=ref(2), access="ordinary", permission=4, previous=ref(28))
+            closed = journal.append(withdrawn, done)
+            self.assertEqual(closed.view.status(ref(2), "ordinary"), "withdrawn")
+            with session_journal.rehearsal(REPO) as restored:
+                copied = restored.restore(prefix.export(), prefix.digest())
+                self.assertEqual(copied.digest(), prefix.digest())
+                again = restored.append(tried, done)
+                self.assertEqual(again.digest(), verified.digest())
+                self.assertFalse(list(again.view.effects()))
+                self.assertEqual(restored.append(withdrawn, done).digest(), closed.digest())

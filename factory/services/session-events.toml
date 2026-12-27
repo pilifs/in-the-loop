@@ -38,10 +38,58 @@ optional = { childOf = "event" }
 version = 1
 role = "input"
 says = "A reader observed an immutable Git outcome independently of the preparation"
-facts = { repo = "name", attempt = "name", revision = "git", landing = "git", line = "git", outcome = ["accepted", "satisfied", "refused"] }
+facts = { repo = "name", attempt = "name", revision = "git", outcome = ["accepted", "satisfied", "refused"] }
+optional = { landing = "git", line = "git" }
 
 [CutBindingAccepted]
 version = 1
 role = "outcome"
 says = "The Git outcome and preparation agree on the attempt and revision"
 facts = { repo = "name", preparation = "event", outcome = "event" }
+
+[CutPermission]
+version = 1
+role = "decision"
+says = "A disposition names one immutable representation, purpose and destination"
+optional = { previous = "event" }
+[CutPermission.facts]
+repo = "name"
+binding = "event"
+allow = "flag"
+target = { facts = { cut = "event", access = ["raw", "ordinary", "public"], purpose = ["archive", "candidate", "read"], permission = "number", descriptor = "name", representation = "name", encoding = ["protected", "rendered", "release"], length = "number", digest = "digest", destination = "name", environment = "name", storeGeneration = "number", receiptFormat = ["legacy-v1", "v1"] } }
+
+[CutEffectRequested]
+version = 1
+role = "decision"
+says = "One idempotent operation requests the effect specified by a permission"
+facts = { repo = "name", decision = "event", descriptor = "name" }
+
+[CutEffectAttempted]
+version = 1
+role = "outcome"
+says = "One attempt was refused, failed or completed without proof"
+facts = { repo = "name", request = "event", descriptor = "name", result = ["refused", "failed", "performed"] }
+optional = { previous = "event" }
+
+[CutReceipt]
+version = 1
+role = "outcome"
+says = "Readback reports a result for the original operation, attempt and frozen target"
+[CutReceipt.facts]
+repo = "name"
+request = "event"
+attempt = "event"
+observed = ["verified", "absent", "mismatch"]
+target = { facts = { cut = "event", access = ["raw", "ordinary", "public"], purpose = ["archive", "candidate", "read"], permission = "number", descriptor = "name", representation = "name", encoding = ["protected", "rendered", "release"], length = "number", digest = "digest", destination = "name", environment = "name", storeGeneration = "number", receiptFormat = ["legacy-v1", "v1"] } }
+
+[CutCorrected]
+version = 1
+role = "decision"
+says = "An earlier readback no longer establishes a result"
+facts = { repo = "name", receipt = "event", reason = ["wrong-object", "wrong-destination", "invalid-proof"] }
+
+[CutWithdrawn]
+version = 1
+role = "decision"
+says = "Access to an occurrence is closed across destinations for this class"
+facts = { repo = "name", cut = "event", access = ["raw", "ordinary", "public"], permission = "number", previous = "event" }

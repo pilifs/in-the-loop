@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T07:58:29.613Z",
-  "duration_seconds": 340809,
+  "ended": "2026-12-27T08:07:01.782Z",
+  "duration_seconds": 341321,
   "stats": {
     "turns": 41,
-    "api_calls": 5725,
-    "tool_calls": 11814,
-    "tool_errors": 143,
+    "api_calls": 5760,
+    "tool_calls": 11884,
+    "tool_errors": 146,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7024133,
-      "output_tokens": 1791259,
-      "cache_read_input_tokens": 1614956488,
+      "input_tokens": 7051438,
+      "output_tokens": 1808921,
+      "cache_read_input_tokens": 1631632940,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5738,
-    "exec": 5469,
-    "apply_patch": 399,
+    "Bash": 5765,
+    "exec": 5504,
+    "apply_patch": 407,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -269,6 +269,7 @@
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session-events.toml",
     "~/code/in-the-loop-u33-keeper/factory/services/session_events.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_journal.py",
     "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py",
@@ -499,24 +500,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-27T07:58:29.613Z",
+      "ended": "2026-12-27T08:07:01.782Z",
       "turns": 10,
-      "api_calls": 547,
+      "api_calls": 582,
       "usage": {
-        "input_tokens": 1070247,
-        "output_tokens": 159073,
-        "cache_read_input_tokens": 136121164,
+        "input_tokens": 1097552,
+        "output_tokens": 176735,
+        "cache_read_input_tokens": 152797616,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 460621
+      "peak_context_tokens": 487631
     }
   ],
   "log": {
-    "sha256": "84d20a45819a83c474696f03b5758cea10c25819b79735378510eacf1ef93d75",
-    "bytes": 54045439,
-    "lines": 46863,
+    "sha256": "70ff7d0fe12d956a5fd746d54108f9fec64df31efa2a4faace437d3b6f288dbd",
+    "bytes": 54264062,
+    "lines": 47166,
     "gzip_bytes": null,
-    "cutId": "bed86a67c4ad32f6b60bf7effe479dc4b654c217ef776b7305028e977a4b667f",
+    "cutId": "9d39d2d63d1ed85cbe10479a118d05a8676936126b64dc71d80dc187c6a3146b",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1553,6 +1554,14 @@
       "summary": "Define session cut identities and replay exact Git bindings",
       "body": "Introduce an isolated v1 vocabulary outside the registered ITL kinds. Reconstruct heads and accepted pins from observations, gaps, sealed cuts, preparations and observed Git outcomes. Keep ambiguous authors and child streams explicit. A disposable ITL journal accepted the schema and returned the same event envelopes. Run e88aae551a90480aa4698028c249589e passed 32 quick tests and 218 saved cases. No production hookup, slow suite or live trial.",
       "log_sha256": "84d20a45819a83c474696f03b5758cea10c25819b79735378510eacf1ef93d75"
+    },
+    {
+      "change_id": "lxpmwskkwovxlwnnyqwqtnqsmprwnwzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fence session receipts by destination and permission generation",
+      "body": "Pin every operation to an immutable descriptor and separate requested, attempted, corrected, withdrawn and verified facts. Add a disposable ITL adapter with one-head reads and portable prefix restore. Reconcile accepted and satisfied attempts once per revision, support refusal without a landing and account for missing generations. Isolated ITL readback exposed canonical input ordering and now round-trips. Quick run 61108c608a3040bbb27fb8c2e44a9ab4 passed 37 tests and 218 saved cases. No live service or slow suite ran.",
+      "log_sha256": "70ff7d0fe12d956a5fd746d54108f9fec64df31efa2a4faace437d3b6f288dbd"
     }
   ],
   "logs": {
@@ -2615,6 +2624,15 @@
       "lines": 46863,
       "gzip_bytes": null,
       "cutId": "bed86a67c4ad32f6b60bf7effe479dc4b654c217ef776b7305028e977a4b667f",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "70ff7d0fe12d956a5fd746d54108f9fec64df31efa2a4faace437d3b6f288dbd": {
+      "url": null,
+      "bytes": 54264062,
+      "lines": 47166,
+      "gzip_bytes": null,
+      "cutId": "9d39d2d63d1ed85cbe10479a118d05a8676936126b64dc71d80dc187c6a3146b",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
