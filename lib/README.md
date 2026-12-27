@@ -1969,6 +1969,17 @@ The checks for area imports, queue and credential ownership, and workflow replay
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. The import doesn't count. A test that hasn't run three times yet also runs, and so does one whose own text changed.
 
+The selector compares each slow method in a changed file with the parents of the working copy, or with
+the revision given by `--from`. Comments and layout alone do not count as edits. A matching method in any
+parent keeps the ordinary time filter in place. A new or changed method qualifies when each comparison
+shows different text or confirms absence. After a failed file read, only a successful listing that omits
+the path can establish that the file was absent.
+
+If an unreadable or invalid parent leaves an edit undecided, both preview and execution stop before any
+test, build or replay starts. Check the file and revision named in the answer and repeat the same preview
+with `--dry-run`. A syntax error in the current file still reaches the test loader. Naming a file directly
+uses its timings without the changed-method exception.
+
 For a quick run of changed or named files, the preview and execution each read the timing file once for selection.
 The cache is `XDG_CACHE_HOME` when set, otherwise `~/.cache`. The selection needs a usable timing for at least
 one reached, established default-tier method subject to filtering. One to three finite, nonnegative durations count.

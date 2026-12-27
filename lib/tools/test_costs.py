@@ -1723,11 +1723,16 @@ def run_tier(
         known = quick_tests.times(problems=problems)
         stop = quick_tests.timing_stop(runs, doc["python"][:registered], doc["python"][registered:],
                                        known, problems, Path(root), files or changed, parents)
+        if not stop:
+            try:
+                runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known, quick_tests.quick_once() if here else {})
+            except quick_tests.ComparisonError as error:
+                stop = (f"Quick tests stopped before launch · {error}\n"
+                        "Check the source and comparison revision, then preview the same change again with --dry-run.")
         if stop:
             sys.stdout.flush()  # Factory combines both streams and keeps the final diagnostic.
             print(stop, file=sys.stderr)
             return 1
-        runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known, quick_tests.quick_once() if here else {})
         if left:
             print(f"  {left} tests that take over {quick_tests.LIMIT} s are left {'out' if files else 'for --slow'}")
         if again:
@@ -2076,8 +2081,8 @@ def main(argv=None):
     r.add_argument("--only", choices=("rust", "python"), help="one language")
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
     r.add_argument("--test-threads", type=int, help="Rust tests at once")
-    r.add_argument("--dry-run", action="store_true", help="check quick timing coverage and print the commands without running them. "
-                   "An execution checks its own timing file again")
+    r.add_argument("--dry-run", action="store_true", help="check quick timings and parent comparisons and print the commands without running them. "
+                   "An execution repeats these checks")
     r.add_argument("--serial", action="store_true", help="cargo test after the Python files, not beside them")
     r.add_argument("--rust-jobs", type=int, default=RUST_JOBS, metavar="N",
                    help=f"Rust test binaries at a time (default {RUST_JOBS}: half of $VERIFY_CPUS or of the "

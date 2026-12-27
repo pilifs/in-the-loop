@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T14:03:31.927Z",
-  "duration_seconds": 50772,
+  "ended": "2026-12-27T14:45:37.553Z",
+  "duration_seconds": 53298,
   "stats": {
-    "turns": 13,
-    "api_calls": 626,
-    "tool_calls": 1103,
-    "tool_errors": 14,
+    "turns": 15,
+    "api_calls": 690,
+    "tool_calls": 1217,
+    "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 1034277,
-      "output_tokens": 217644,
-      "cache_read_input_tokens": 165366196,
+      "input_tokens": 1081650,
+      "output_tokens": 237764,
+      "cache_read_input_tokens": 175871662,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 613,
-    "Bash": 437,
-    "apply_patch": 53
+    "exec": 675,
+    "Bash": 485,
+    "apply_patch": 57
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
@@ -58,6 +58,7 @@
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-history.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-parents.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/workspace-recovery.json",
     "~/code/in-the-loop-eff/llm-dlc/tools/test_prune_workspaces.py",
     "~/code/in-the-loop-eff/verification/experiments/checker-builds/compare.py"
@@ -80,24 +81,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:21:28.599Z",
-      "ended": "2026-12-27T14:03:31.927Z",
-      "turns": 0,
-      "api_calls": 136,
+      "ended": "2026-12-27T14:45:37.553Z",
+      "turns": 2,
+      "api_calls": 200,
       "usage": {
-        "input_tokens": 139464,
-        "output_tokens": 31957,
-        "cache_read_input_tokens": 13761081,
+        "input_tokens": 186837,
+        "output_tokens": 52077,
+        "cache_read_input_tokens": 24266547,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 140871
+      "peak_context_tokens": 187661
     }
   ],
   "log": {
-    "sha256": "6924eb8d636331f40340d594f6ed362abb91b75553522d258a0ea158849d3983",
-    "bytes": 5613509,
-    "lines": 5045,
+    "sha256": "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a",
+    "bytes": 6006229,
+    "lines": 5567,
     "gzip_bytes": null,
-    "cutId": "5e7b203ecf7d7ec31449f38e2a36df3231dc924f8964e935fb667cea265b2c7e",
+    "cutId": "c2ccc818161ffc491e765c1527f168dc52b8d14292186ada75d4ba6e55f0fbc0",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -286,6 +287,14 @@
       "summary": "Link both timing coverage regressions to the verified fix",
       "body": "Record the prepared correction for skipped and newly committed suites, retaining the first faulty handoff. The six related records now have no outstanding entries. Quick series 22d8c0d90f33471bbb655e9036f5b572 passed 255 targets and 228 replay cases. Both new guards matched. The runner omitted 2,164 slower selections.",
       "log_sha256": "6924eb8d636331f40340d594f6ed362abb91b75553522d258a0ea158849d3983"
+    },
+    {
+      "change_id": "olvztolopwmyqknlptxnzmnnvstmrott",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop quick tests when a parent cannot settle a slow edit",
+      "body": "Keep a method excluded when any parent matches it. Require a successful listing to establish absence after a failed read. Stop before launch when unavailable, undecodable or invalid parent source leaves a slow edit undecided. Both Factory commands name the affected file and comparison without exposing source.\n\nLaunch-trapped fixtures reproduced the old expansion and covered both parent orders, series, new methods and files, current errors, unrestricted previews and sampling. Quick run d83fdf9fdd014f4e9990a5e42f75cfcd passed 263 targets with 231 matching saved cases. The preview and run left out 2,262 slower selections. Register lint and 216 guide checks passed.",
+      "log_sha256": "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a"
     }
   ],
   "logs": {
@@ -448,6 +457,15 @@
       "lines": 5045,
       "gzip_bytes": null,
       "cutId": "5e7b203ecf7d7ec31449f38e2a36df3231dc924f8964e935fb667cea265b2c7e",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a": {
+      "url": null,
+      "bytes": 6006229,
+      "lines": 5567,
+      "gzip_bytes": null,
+      "cutId": "c2ccc818161ffc491e765c1527f168dc52b8d14292186ada75d4ba6e55f0fbc0",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

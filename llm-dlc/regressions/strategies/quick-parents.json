@@ -1,0 +1,47 @@
+{
+  "id": "quick-parents",
+  "behavior": "Check each slow method against the available parents before launching a quick run",
+  "paths": [
+    "lib/tools/quick_tests.py",
+    "lib/tools/test_costs.py",
+    "factory/commands/tests.py",
+    "factory/commands/changes.py"
+  ],
+  "blocker": "A completed selection omits the failed revision reads and cannot show whether anything launched before a refusal. No live incident supplied these inputs. The controls hold the successful diff fixed and substitute revision answers with launch traps in place.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "An unavailable source cannot establish a change. A listing can independently establish absence.",
+      "tests": [
+        "lib/tools/test_quick_history.py::ParentComparison.test_a_successful_diff_cannot_replace_the_parent_read",
+        "lib/tools/test_quick_history.py::ParentComparison.test_absence_needs_a_successful_listing_and_new_methods_stay_visible"
+      ],
+      "reason": "Two five-second methods differ by a comment and a body edit. A recorded successful diff cannot distinguish read, decoding, syntax and listing failures.",
+      "alternative": "lib/tools/test_quick_tests.py::QuickTests.test_a_test_whose_own_text_changed_runs_however_slow_and_comments_do_not_count"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Any one matching parent settles a method. Unresolved edits stop before the draw, while resolved exclusions retain their sampling budget.",
+      "tests": [
+        "lib/tools/test_quick_history.py::ParentComparison.test_each_match_survives_an_unavailable_parent_in_either_order",
+        "lib/tools/test_quick_history.py::ParentComparison.test_a_match_allows_the_same_bounded_draw_even_after_a_failed_read"
+      ],
+      "reason": "Swap the parent order, then vary one method and hold the draw fixed. A single merge receipt cannot show that order is immaterial or that no draw occurred on refusal.",
+      "alternative": "lib/tools/test_quick_history.py::ParentComparison.test_a_successful_diff_cannot_replace_the_parent_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preserve errors in current source and avoid parent reads when the edited-method exception cannot apply.",
+      "tests": ["lib/tools/test_quick_history.py::ParentComparison.test_the_current_file_and_unaffected_routes_do_not_need_parent_evidence"],
+      "reason": "Count revision reads while changing only the current file or request. The planned commands alone do not show an unnecessary read.",
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_unaffected_scopes_and_whole_run_authority"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Both Factory summaries identify the comparison and fail without exposing source or subprocess diagnostics.",
+      "tests": ["lib/tools/test_quick_history.py::ParentComparison.test_both_factory_answers_name_the_failed_comparison"],
+      "reason": "Check both command renderers against the same refusal and distinct invented source and diagnostic text. A test record cannot capture the short answers.",
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_both_short_factory_answers_lead_with_the_stop_and_keep_the_failure"
+    }
+  ]
+}

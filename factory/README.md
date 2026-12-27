@@ -166,6 +166,9 @@ timings could expand the selection. The answer estimates how many known methods 
 Python files. Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
 with an already permitted timing file. If none is available, report the block and ask for direction.
 
+An unresolved comparison of a slow method also stops the quick run. Check the file and parent or `--from`
+revision named in the answer, then repeat the [same preview](../lib/README.md#how-changed-tests-are-selected).
+
 Use `python3 factory test` to list the test commands. To [follow first-attempt Python failures](../lib/README.md#recover-from-a-failed-check)
 across two saved runs, use `python3 factory test failures ORIGINAL LATER`. It reads the exact cases and
 retries, including failures that a passing file summary can hide. It never starts work or clears an investigation.
