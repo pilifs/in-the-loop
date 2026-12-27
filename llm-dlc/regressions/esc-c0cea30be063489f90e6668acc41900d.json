@@ -1,0 +1,54 @@
+{
+  "id": "esc-c0cea30be063489f90e6668acc41900d",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/facts.py",
+    "factory/campaign_rehearsal/scenarios.py"
+  ],
+  "head": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "submitted": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "firstFailure": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "originalRun": "a93baaa6de6d480ca775fc90441ce9fb",
+  "detectingRun": "lab-q113, la-r's trials against the reviewed contract",
+  "symptom": "The judge accepted a campaign whose manager was replaced by the same manager, and one that got a new generation without another manager.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract",
+  "expected": "A new generation comes only with another manager, during a pause.",
+  "cause": "The judge checked the number of the generation only if a manager was named, and never compared the two managers.",
+  "invariant": "The judge refuses what the reviewed contract refuses.",
+  "miss": "missing scenario",
+  "whyMissed": "The new test runs the good examples through the rules of the contract. It never asked whether the judge refuses what the rules refuse.",
+  "lesson": "When a judge follows a contract, try it with what the contract forbids. Good examples can't show what it lets through.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Words.test_the_judge_and_the_contract_refuse_the_same_steps",
+      "strategy": "deterministic test",
+      "claim": "For every step from every phase the judge and the rules of the contract give the same answer.",
+      "control": "The comparison has allowed and refused steps.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "A replacement by the same manager and a new generation without another manager are refused.",
+      "control": "The replacement in the good example is accepted.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With each repair taken out by itself, a guard fails.",
+    "fixed": "All guards pass.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+  },
+  "next": "Nothing is open."
+}

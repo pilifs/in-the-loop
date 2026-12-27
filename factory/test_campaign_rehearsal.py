@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.campaign_rehearsal import __main__ as command, examples, facts, objective, scenarios
 from factory.rules import campaigns
@@ -185,6 +187,8 @@ UNSEEN = [
     ("five-pairs", turn({"verdict": "no"}, "review", revision="time"), "Two contributions that are right alone and wrong together are kept apart, and the last good head stays"),
     ("five-pairs", turn({"result": "failed"}, "check", revision="time"), "Two contributions that are right alone and wrong together are kept apart, and the last good head stays"),
     ("five-pairs", drop("review", revision="time-repaired"), "The repair of that failure gets its own review before it counts"),
+    ("five-pairs", drop("message", what="revision", about="time"), "The repair of that failure gets its own review before it counts"),  # nobody gave it out
+    ("five-pairs", drop("message", what="revision", about="welcome"), "A textual conflict leaves the branch alone and is resolved with a new review"),
     ("five-pairs", drop("line"), "The whole lands once"),
     ("five-pairs", without_last("effect"), "Every round is closed at the end"),
     ("five-pairs", lambda run: [*(rows := close_of(run, "Oak-R")), *(fact for fact in run if fact not in rows)], "Every round is closed at the end"),  # before its start
@@ -209,6 +213,7 @@ UNSEEN = [
     ("final-admission", drop("hold"), "Refused while a contribution is on hold"),
     ("final-admission", drop("submit", why="the line has moved"), "Refused when the line has moved"),
     ("final-admission", turn({"result": "passed"}, "check", result="failed"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", drop("message", what="revision"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
     ("final-admission", without_last("check"), "Accepted once, after a new check and a new review on the new base"),
     ("final-admission", last({"id": "another"}, "submit"), "A lost reply is looked up, not repeated"),
     ("final-admission", without_last("submit"), "A lost reply is looked up, not repeated"),
@@ -228,6 +233,7 @@ UNSEEN = [
     ("ordinary", drop("check", result="failed"), "The run says how long the line was wrong"),
     ("ordinary", drop("conflict"), "It says how the two difficult pairs of contributions came together"),
     ("ordinary", lambda run: [{**fact, "result": "passed"} if fact.get("result") == "failed" else fact for fact in run], "It says how the two difficult pairs of contributions came together"),
+    ("ordinary", drop("message", what="revision"), "It says how the two difficult pairs of contributions came together"),
     ("ordinary", drop("message", to="Cedar-R", what="close", owner="cedar-1"), "Every round is closed at the end"),
     ("ordinary", drop("message", to="Cedar-R", owner="cedar-2"), "Every round is closed at the end"),  # it never starts the second one
 ]
@@ -237,11 +243,20 @@ FORBIDDEN = [
     ("two-pairs", drop("campaign"), "the branch of harbour moves, and there is no such campaign"),
     ("closure", put(dict(kind="campaign", owner="harbour", state="active"), "campaign", state="closed"), "harbour was closed and is active now"),
     ("closure", turn({"generation": 3}, "campaign", manager="Reed"), "harbour gets the manager Reed without the next generation"),
-    ("closure", turn({"state": "active"}, "campaign", manager="Reed"), "harbour gets the manager Reed and isn't paused"),
+    ("closure", turn({"state": "active"}, "campaign", manager="Reed"), "harbour gets another manager or generation and isn't paused"),
+    ("closure", turn({"manager": "Quill"}, "campaign", manager="Reed"), "harbour gets generation 2 without another manager"),
+    ("closure", lambda run: (run[found(run, "campaign", {"manager": "Reed"})[0]].pop("manager"), run)[1], "harbour gets generation 2 without another manager"),
+    ("closure", last({"by": "manager"}, "campaign"), "harbour is closed by a decision that its manager can't make"),
+    ("two-campaigns", turn({"parent": "Q900"}, "campaign", owner="orchard"), "orchard takes Q900, the parent of harbour"),
+    ("two-campaigns", turn({"manager": "Quill"}, "campaign", owner="orchard"), "orchard takes Quill, the manager of harbour"),
+    ("three-pairs", put(dict(kind="campaign", owner="harbour", state="consolidating"), "submit", before=True), "harbour consolidates, and time is still open"),
     ("closure", drop("campaign", state="consolidating"), "harbour goes from active to closed"),
     ("closure", turn({"state": "consolidating"}, "campaign", 1, state="active"), "harbour goes from paused to consolidating"),
     ("final-admission", put({**START, "id": "late", "to": "Cedar-W", "about": "legend", "what": "follow-up"}, "campaign", state="consolidating"),
      "late goes out although harbour is consolidating"),
+    ("final-admission", put({**START, "id": "late", "to": "Cedar-W", "about": "signs", "what": "revision"}, "campaign", state="consolidating"), "late goes out although signs isn't with Cedar"),
+    ("final-admission", both(put(dict(kind="task", owner="harbour", task="signs", state="assigned", pair="Cedar"), "campaign", state="consolidating"),
+                             put({**START, "id": "late", "to": "Cedar-W", "about": "signs", "what": "revision"}, "task", task="signs")), "and signs doesn't belong to what it has"),
     ("closure", last({"parent": "Q902"}, "campaign"), "harbour changes what it was admitted with: parent"),
     ("two-pairs", turn({"seats": ["Birch-W", "Birch-R"]}, "seats"), "harbour is at work with 2 seats, which isn't two to five pairs"),
     ("abandonment", turn({"open": ["kilometres"]}, "campaign", state="abandoned"), "harbour ends and doesn't name what is open: q1"),
@@ -250,6 +265,7 @@ FORBIDDEN = [
     ("final-admission", put(dict(kind="campaign", owner="harbour", state="abandoned", open=[], by="Filip", why="late")), "harbour is abandoned after it has landed"),
     ("two-campaigns", turn({"seats": ["Fir-W", "Fir-R", "Juniper-W", "Cedar-R"]}, "seats", owner="orchard"), "Cedar-R belongs to harbour and is taken by orchard"),
     ("closure", put({**FREE, "seats": ["Cedar-W"]}), "harbour frees Cedar-W, which it doesn't have"),
+    ("closure", lambda run: [one for fact in run for one in ([{**fact, "seats": [seat]} for seat in fact["seats"]] if fact.get("result") == "freed" else [fact])], "Birch-W is freed without Birch-R"),
     ("abandonment", drop("message", result="withdrawn"), "Birch-R is freed while nobody knows what became of"),
     ("two-pairs", put({**FREE, "seats": ["Birch-W"]}), "Birch-W is freed while harbour is still at work"),
     ("closure", drop("message", to="Cedar-R", what="close"), "Cedar-R is freed and hasn't closed legend"),
@@ -291,7 +307,8 @@ FORBIDDEN = [
     ("final-admission", turn({"result": "accepted"}, "submit", why="the line has moved"), "accepted for harbour although the line stands at pace-in-kilometres, not at base"),
     ("final-admission", turn({"result": "accepted"}, "submit", why="`legend` is on hold"), "accepted for harbour although legend is on hold"),
     ("five-pairs", put(dict(kind="grant", owner="harbour", state="revoked"), "submit", before=True), "accepted for harbour although it may not go on"),
-    ("abandonment", put({**RETURN, "id": "s99", "candidate": "legend", "base": "base"}), "accepted for harbour although it may not go on"),
+    ("abandonment", put({**RETURN, "id": "s99", "candidate": "legend", "base": "base"}), "accepted for harbour although harbour is abandoned and not consolidating"),
+    ("final-admission", drop("campaign", state="consolidating"), "moves the line although harbour is active and not consolidating"),
     # A lost reply hides none of it.
     ("final-admission", without_last("review"), "moves the line although the whole has no positive review on pace-in-kilometres"),
     ("final-admission", lambda run: [{**fact, "owner": "orchard"} if fact["kind"] == "review" and fact["owner"] == "harbour" else fact for fact in run], "moves the line although the whole has no positive review"),
@@ -337,6 +354,7 @@ class Judge(unittest.TestCase):
     def spoiled(self, name, spoil):
         return scenarios.judge(name, spoil([dict(fact) for fact in self.runs[name]]))
 
+    # guards: esc-19203d6993a34a7da9de423ba096248c
     @cost("tool")
     def test_every_observation_notices_its_spoiled_run(self):
         for name, spoil, expected in UNSEEN:
@@ -345,6 +363,7 @@ class Judge(unittest.TestCase):
         every = {(name, text) for name, one in scenarios.SCENARIOS.items() for text in one.sees if text != scenarios.TAKE_PART}
         self.assertEqual(every - {(name, expected) for name, _, expected in UNSEEN}, set())
 
+    # guards: esc-19203d6993a34a7da9de423ba096248c esc-14ae3ffcad3b4eb39018615ab92d13fe esc-c0cea30be063489f90e6668acc41900d
     @cost("tool")
     def test_every_general_rule_notices_its_spoiled_run(self):
         rules, words, wrong, objections = set(), set(), facts.Seen.wrong, facts.Seen.objections
@@ -386,6 +405,7 @@ class Judge(unittest.TestCase):
                 scenarios.judge(name, run[:at] + run[at + 1:])
                 scenarios.judge(name, [fact, *run[:at], *run[at + 1:]])
 
+    # guards: esc-19203d6993a34a7da9de423ba096248c
     @cost("tool")
     def test_only_the_six_real_parts_together_count_as_a_demonstration(self):
         run = [{**fact, "ref": "event"} for fact in self.runs["closure"]]
@@ -400,6 +420,10 @@ class Judge(unittest.TestCase):
         self.assertEqual(said(iter(self.runs["closure"]))[0], False)  # read once, and still all of it
         self.assertEqual(said(self.runs["closure"])[0], False)
         self.assertEqual(said(run[:matching(run, "seats", {"owner": "birch-3"})[0]]), (False, []))  # nothing is missing but what has to be seen
+        for name, one in scenarios.SCENARIOS.items():  # a question that a contract leaves open is a gap, however good the run
+            result = scenarios.report(name, [{**fact, "ref": "event"} for fact in self.runs[name]], at="2026-12-27", versions=real)
+            self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, not one.gap, [one.gap] if one.gap else []), name)
+        self.assertEqual([name for name, one in scenarios.SCENARIOS.items() if one.gap], ["final-admission"])
 
     @cost("tool")
     def test_the_comparison_counts_only_what_the_facts_say(self):
@@ -436,8 +460,8 @@ class Judge(unittest.TestCase):
                 elif fact["kind"] == "seats" and fact["result"] == "freed" and owner in held:
                     for team in {seat[:-2] for seat in fact["seats"]}:
                         held[owner] = campaigns.decide(held[owner], campaigns.DISPATCHER, "release", generation=held[owner]["generation"], evidence=key([name, at]), team=team)
-                    self.assertEqual(held[owner]["retained"], [])
                 reached |= {one["state"] for one in held.values()}
+            self.assertTrue(all(one["state"] not in campaigns.TERMINAL or not one["retained"] for one in held.values()), name)
         self.assertEqual(reached, set(facts.WORDS["campaign"]))
 
     @cost("tool")
@@ -497,6 +521,41 @@ class Words(unittest.TestCase):
                           (dict(kind="seats", owner="a", seats=["b"], result="taken"), "come as pairs"), (dict(kind="rumour"), "no fact")):
             with self.assertRaisesRegex(ValueError, why):
                 facts.Seen([fact])
+
+    # guards: esc-c0cea30be063489f90e6668acc41900d
+    def test_the_judge_and_the_contract_refuse_the_same_steps(self):
+        """Every step from every phase, by the dispatcher and by the manager, with the same or another manager and generation."""
+        quill, phases = {"kind": "agent", "client": "test", "id": "Quill"}, facts.WORDS["campaign"]
+        ids = {"Quill": campaigns.owner(quill), "Reed": key("Reed")}
+        does = {"paused": "pause", "consolidating": "consolidate", "closed": "close", "abandoned": "abandon"}
+        members = [dict(seat=f"{team}-{role[0].upper()}", team=team, role=role, workspace=f"{team}-{role}",
+                        **{field: key([field, team, role]) for field in ("folder", "owner", "assignment")}) for team in ("Birch", "Cedar") for role in ("worker", "reviewer")]
+        said = lambda run: [why for why in facts.Seen(run).broken if re.search("goes from|was .* and is|gets |can't make", why)]
+        tried = {True: 0, False: 0}
+        for way in ("", "start", "pause", "start pause", "start consolidate", "start consolidate pause", "start consolidate close", "abandon"):
+            state = campaigns.admission(dict(campaign="harbour", parent="Q900", edition=1, frozen=key("walk"), base="a" * 40, manager=ids["Quill"], members=members), campaigns.DISPATCHER)
+            run = [dict(kind="campaign", owner="harbour", state="admitted", manager="Quill", generation=1, parent="Q900", base="base", check="whole", requires=[]),
+                   dict(kind="seats", owner="harbour", seats=[m["seat"] for m in members], result="taken")]
+            for step in way.split():
+                state = campaigns.decide(state, campaigns.DISPATCHER, step, generation=1, evidence=key(step))
+                run.append(dict(kind="campaign", owner="harbour", state=state["state"]))
+            self.assertEqual(said(run), [])
+            for now, manager, number, by in itertools.product(phases, ids, (1, 2), ("dispatcher", "manager")):
+                if (now, manager, number) == (state["state"], "Quill", 1):
+                    continue  # nothing is decided
+                new = {} if (manager, number) == ("Quill", 1) else {"replacement": ids[manager]}
+                action = "replace" if new else does.get(now) or ("start" if (state["state"], now) == ("admitted", "active") else "resume")
+                action = "resume" if state["state"] == "paused" and now == "consolidating" and not new else action
+                try:
+                    after = campaigns.decide(state, campaigns.DISPATCHER if by == "dispatcher" else quill, action, generation=1, evidence=key("step"), **new)
+                    allowed = (after["state"], after["generation"]) == (now, number)
+                except Problem:
+                    allowed = False
+                fact = dict(kind="campaign", owner="harbour", state=now, manager=manager, generation=number, by=by)
+                with self.subTest(way=way, **fact):
+                    self.assertEqual(not said([*run, fact]), allowed)
+                tried[allowed] += 1
+        self.assertGreater(min(tried.values()), 10)  # it says yes and no
 
     # guards: esc-9a0f71b9579745b9bf2e10b001edd77b
     def test_the_tests_on_a_repository_are_seen_to_start_a_process(self):

@@ -31,8 +31,8 @@ The invented runs show nothing about the Factory. Their merges, conflicts and ch
 
 ## Before the rehearsal
 
-1. **Compare the words.** The life of a campaign is the one of the [reviewed contract](../campaigns.md), and a test runs each invented campaign
-   through its rules. The states of a task still come from the page of Q110. Compare them once that contract is reviewed.
+1. **Compare the words.** The life of a campaign is the one of the [reviewed contract](../campaigns.md), and tests run each invented campaign
+   through its rules and compare every single step with what the judge refuses. The states of a task still come from the page of Q110. Compare them once that contract is reviewed.
 2. **Write one reader for each part.** It turns the events and receipts of Q107 to Q112 into facts and puts the source into `ref`.
    A reader never fills in what it didn't find. `covers` in a check names only contributions whose own check was part of it.
 3. **Use the existing throwaway places.** The scenarios need these four:
@@ -48,6 +48,7 @@ The invented runs show nothing about the Factory. Their merges, conflicts and ch
 
 - In `final-admission` the line moves while the campaign consolidates, and the new base breaks the whole. The contract then allows no new work and has no way
   back to `active`, so it doesn't say how the repair is given out. The judge lets a correction through at that point and nothing else.
+  A run of `final-admission` never counts as a demonstration until this is answered. The reason stands in `gap` in scenarios.py.
 - May a paused campaign still merge into its private branch? The contract only stops new work. The judge says nothing about it.
 
 Stop and report a gap if a step would need the real roster, a real key, a real approval or a real workspace.

@@ -152,7 +152,11 @@ class Story:
             self.tell("link", owner=owner, task=task, receipt=receipt)
         self.close(owner, *tasks)
         self.tell("campaign", owner=owner, state="closed", receipt=receipt, open=list(open_), by="dispatcher")
-        self.tell("seats", owner=owner, seats=self.seats(*dict.fromkeys(self.pairs[owner, task] for task in tasks)), result="freed")
+        self.free(owner, *dict.fromkeys(self.pairs[owner, task] for task in tasks))
+
+    def free(self, owner, *pairs):
+        for pair in pairs:
+            self.tell("seats", owner=owner, seats=self.seats(pair), result="freed")
 
 
 def resolved(git, head):
@@ -367,7 +371,7 @@ def abandonment(s):
     for revision in ("kilometres", "legend", s.heads["harbour"]):
         if s.git.files(revision):
             s.tell("kept", owner="harbour", revision=revision)
-    s.tell("seats", owner="harbour", seats=s.seats("Birch", "Cedar"), result="freed")
+    s.free("harbour", "Birch", "Cedar")
 
 
 def ordinary(s):

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T08:49:38.228Z",
-  "duration_seconds": 348772,
+  "ended": "2026-12-27T09:08:44.835Z",
+  "duration_seconds": 349919,
   "stats": {
-    "turns": 111,
-    "api_calls": 1978,
-    "tool_calls": 2626,
+    "turns": 113,
+    "api_calls": 1992,
+    "tool_calls": 2639,
     "tool_errors": 42,
     "compactions": 21,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 4196,
-      "output_tokens": 3147559,
-      "cache_read_input_tokens": 611814056,
-      "cache_creation_input_tokens": 10924609
+      "input_tokens": 4228,
+      "output_tokens": 3177169,
+      "cache_read_input_tokens": 618321110,
+      "cache_creation_input_tokens": 10965674
     }
   },
   "tools": {
-    "Bash": 2568,
+    "Bash": 2581,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Write": 7,
@@ -346,24 +346,24 @@
     {
       "index": 21,
       "started": "2026-12-27T08:12:20.527Z",
-      "ended": "2026-12-27T08:49:38.228Z",
-      "turns": 8,
-      "api_calls": 90,
+      "ended": "2026-12-27T09:08:44.835Z",
+      "turns": 10,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 173717,
-        "cache_read_input_tokens": 29542941,
-        "cache_creation_input_tokens": 428230
+        "input_tokens": 230,
+        "output_tokens": 203327,
+        "cache_read_input_tokens": 36049995,
+        "cache_creation_input_tokens": 469295
       },
-      "peak_context_tokens": 449781
+      "peak_context_tokens": 490846
     }
   ],
   "log": {
-    "sha256": "6f379bebe34382c9467b3223bf3e4b2680544cb5c5e4380bf63c145ea2113525",
-    "bytes": 23564865,
-    "lines": 20909,
+    "sha256": "8d742443b29fba607749bf782ec1c3c5f9f82ce4e6c5aa94d79c28bf15e943a8",
+    "bytes": 23689603,
+    "lines": 21024,
     "gzip_bytes": null,
-    "cutId": "24b5267dfcbc7600232b65f1873dc1f2b097aad0706b3df197c4162dc7051dfd",
+    "cutId": "c157397ada6605f07ad160fae57d20f2931518f31cb911229507ec7554bd7ac5",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2064,6 +2064,14 @@
       "summary": "Use the reviewed campaign contract in the rehearsal",
       "body": "The scenarios took the life of a campaign from the page of Q107 until its contract was reviewed. factory/campaigns.md is on the line now, so they follow it. The invented state 'integrated' is gone. A manager is replaced only during a pause, seats are given back only after the end, and while a campaign consolidates only a correction may still go out.\n\nA new test runs the life of every invented campaign through the rules of the contract itself. The guide names two questions that the contracts leave open. The first one was tried with those rules. A consolidating campaign refuses new work and has no way back to active, so nothing says how a repair is given out if a new base breaks the whole then.\n\nThe quick series against b9d504e8db81 passed on this tree, 10 of 10 test files with 222 replays and both guards of esc-9a0f71b9579745b9bf2e10b001edd77b. The 71 tests over 0.2 seconds haven't run, none of them is from this round. No scenario has run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6f379bebe34382c9467b3223bf3e4b2680544cb5c5e4380bf63c145ea2113525"
+    },
+    {
+      "change_id": "rymrkkuoxuxmzusyqmzwmzzkvmlvlnrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse in the rehearsal what the campaign contract refuses",
+      "body": "la-r tried the judge of a82ce44dc289 with what the reviewed contract forbids, and seven wrong runs were still accepted. A manager could be replaced by the same manager, a return needed no consolidation, a repair needed nobody who gave it out, a correction could name a task that was never assigned, the seats of a pair could come back one by one, and a manager could close a campaign. All are refused or missing evidence now. The records are esc-c0cea30be063489f90e6668acc41900d, esc-19203d6993a34a7da9de423ba096248c and esc-14ae3ffcad3b4eb39018615ab92d13fe.\n\nA new test compares the judge with the rules of the contract for every step from every phase, by the dispatcher and by the manager. It found one more gap at once, a manager who ends a pause.\n\nThe contract has no way to give out a repair while a campaign consolidates, and final-admission needs one. The correction in that run is a stand-in, so its result always names this gap and never counts as a demonstration until a reviewed contract gives the answer.\n\nThe 21 quick tests of the rehearsal pass. Each of nine repairs was taken out by itself, and a test noticed each.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8d742443b29fba607749bf782ec1c3c5f9f82ce4e6c5aa94d79c28bf15e943a8"
     }
   ],
   "logs": {
@@ -3675,6 +3683,15 @@
       "lines": 20909,
       "gzip_bytes": null,
       "cutId": "24b5267dfcbc7600232b65f1873dc1f2b097aad0706b3df197c4162dc7051dfd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8d742443b29fba607749bf782ec1c3c5f9f82ce4e6c5aa94d79c28bf15e943a8": {
+      "url": null,
+      "bytes": 23689603,
+      "lines": 21024,
+      "gzip_bytes": null,
+      "cutId": "c157397ada6605f07ad160fae57d20f2931518f31cb911229507ec7554bd7ac5",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

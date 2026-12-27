@@ -47,6 +47,7 @@ class Scenario:
     work: dict                 # contribution of objective.py: the pair that starts with it
     steps: tuple               # (what happens, the parts that carry it)
     sees: dict = field(default_factory=dict)
+    gap: str = ""              # why a good run is no demonstration yet
 
     def requires(self, campaign):
         return {task for task, pair in self.work.items() if task in CAMPAIGN and pair in self.campaigns[campaign]}
@@ -106,6 +107,7 @@ def report(name, facts, *, at, versions, stand_ins=()):
     result = judge(name, facts)
     gaps = [f"{part} ran without a known revision" for part in PARTS if not re.fullmatch("[0-9a-f]{40}", versions.get(part, "")) and part not in stand_ins]
     gaps += [f"something else stood in for {part}" for part in stand_ins]
+    gaps += [SCENARIOS[name].gap] if SCENARIOS[name].gap else []
     if unread := sum(not fact.get("ref") for fact in facts if fact["kind"] != "trouble"):
         gaps.append(f"{unread} facts name no event or receipt")
     return dict(result, at=at, versions=dict(versions), stand_ins=stand_ins, gaps=gaps, demonstrates=result["verdict"] == SHOWN and not gaps,
@@ -163,6 +165,12 @@ def only(then, fact, *words):
 def got(seen, after=-1):
     """The messages that take effect after this position."""
     return [seen.messages[fact["message"]] for _, fact in seen.find("effect", after=after) if fact["message"] in seen.messages]
+
+
+def given_out(seen, task, after, before):
+    """Somebody tells the worker to go on with this task between these two positions."""
+    messages = [seen.messages.get(fact["message"], {}) for _, fact in seen.find("effect", after=after, before=before)]
+    found([1 for row in messages if row.get("what") in WORK and row["about"] == task and row["to"].endswith("-W")], f"nobody gives out the correction of {task}")
 
 
 def trouble(seen, what):
@@ -266,7 +274,8 @@ def _(seen):
 
 @sees("A return with a required task missing is refused")
 def _(seen):
-    found(refused(seen, "harbour", lambda then, fact: only(then, fact, "owed")), "nobody asks for a return in which only a required task is missing")
+    # The contract doesn't let a campaign consolidate with open work, so that is missing as well.
+    found(refused(seen, "harbour", lambda then, fact: only(then, fact, "owed", "phase")), "nobody asks for a return in which only a required task is missing")
 
 
 @sees("A task waits for the private branch, an ordinary round for the line")
@@ -309,7 +318,9 @@ def _(seen):
     right_alone(then, "harbour", clash["revision"])
     task = found([name for (owner, name), row in then.tasks.items() if owner == "harbour" and row.get("revision") == clash["revision"]], f"{clash['revision']} belongs to no task")[0]
     must(not [fact for _, fact in seen.find("head", after=at, owner="harbour", result="advanced") if clash["revision"] in fact["adds"]], f"{clash['revision']} gets onto the branch all the same")
-    found([1 for _, fact in seen.find("review", after=at, owner="harbour", task=task, verdict="yes") if fact["revision"] != clash["revision"]], f"the resolution of {task} gets no positive review")
+    solved = found([when for when, fact in seen.find("review", after=at, owner="harbour", task=task, verdict="yes") if fact["revision"] != clash["revision"]],
+                   f"the resolution of {task} gets no positive review")
+    given_out(seen, task, at, solved[0])
     onto_branch(seen, "harbour", task)
 
 
@@ -338,8 +349,10 @@ def _(seen):
     # Either side of the failed merge can be repaired: what was kept back, or what is on the branch already. Another contribution is no repair.
     sides = {name: row.get("revision") for (owner, name), row in seen.then(at).tasks.items()
              if owner == "harbour" and (row.get("revision") in stopped["adds"] or row["state"] == "on branch")}
-    mended = [fact for _, fact in seen.find("review", after=at, owner="harbour", verdict="yes") if fact.get("task") in sides and sides[fact["task"]] != fact["revision"]]
-    found([1 for fact in mended if onto_branch(seen, "harbour", fact["task"]) > at], "neither of the two is repaired, reviewed and merged after the failure")
+    mended = [(when, fact["task"]) for when, fact in seen.find("review", after=at, owner="harbour", verdict="yes")
+              if fact.get("task") in sides and sides[fact["task"]] != fact["revision"]]
+    when, task = found([one for one in mended if onto_branch(seen, "harbour", one[1]) > at], "neither of the two is repaired, reviewed and merged after the failure")[0]
+    given_out(seen, task, at, when)
 
 
 @sees("The whole lands once")
@@ -474,6 +487,7 @@ def _(seen):
 
 sees = scenario(
     "final-admission", title="One combined return, refused four times and accepted once",
+    gap="The contract doesn't say how a repair is given out while a campaign consolidates. The correction in this run only stands in for that.",
     campaigns={"harbour": ("Birch", "Cedar")}, ordinary=("Elm",),
     work={"time": "Birch", "legend": "Cedar", "pace-in-kilometres": "Elm"},
     steps=(("Both contributions are approved and on the private branch. The campaign consolidates.", "Q107 Q111"),
@@ -515,8 +529,9 @@ def _(seen):
     moved = found(ordinary_landing(seen, -1, at), "the line never moves before the return")[-1][0]
     failed = first(seen, "check", "the check of the whole never fails on the new base", after=moved, before=at, owner="harbour",
                    check=seen.life["harbour"]["check"], result="failed")
-    mended = found([fact for _, fact in seen.find("review", after=failed, before=at, owner="harbour", verdict="yes") if fact.get("task")], "nobody repairs it")
-    must(onto_branch(seen, "harbour", mended[-1]["task"]) > failed, "the repair doesn't get onto the branch")
+    when, mended = found([(when, fact) for when, fact in seen.find("review", after=failed, before=at, owner="harbour", verdict="yes") if fact.get("task")], "nobody repairs it")[-1]
+    must(onto_branch(seen, "harbour", mended["task"]) > failed, "the repair doesn't get onto the branch")
+    given_out(seen, mended["task"], failed, when)
 
 
 @sees("Accepted once, after a new check and a new review on the new base")
@@ -680,6 +695,7 @@ def _(seen):
             for when, _ in more[:1]:  # a second revision has a reason that is about this contribution
                 failed = [fact for _, fact in seen.find("check", after=at, before=when, owner="line", result="failed") if task in fact.get("covers", ())]
                 found(failed or seen.find("conflict", after=at, before=when, revision=one["revision"]), f"{task} is handed over again, and the run doesn't say why")
+                given_out(seen, task, at, when)
         if all(len(rows) == 1 for rows in handed.values()):  # then the later one was built on the earlier one
             early, late = sorted(couple, key=lambda task: _landed(seen, task)[0])
             at, base = _landed(seen, early)[0], handed[late][0][1]["base"]

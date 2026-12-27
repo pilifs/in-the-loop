@@ -44,6 +44,8 @@ def show(name):
     print()
     for number, (step, parts) in enumerate(one.steps, 1):
         print(f"  {number}. {step} ({parts})")
+    if one.gap:
+        print(f"\nOpen: {one.gap}")
     print("\nHas to be seen")
     for text in one.sees:
         print(f"  - {text}")

@@ -29,6 +29,8 @@ FACTS = {
     "trouble": ("what", "who"),                                      # what the rehearsal itself put in
 }
 ANY = ("time", "ref")  # of any fact: seconds, and the event or receipt that it was read from
+# `by` is who decided: `manager`, `dispatcher` or a person by name. A person's decision reaches the contract through the dispatcher,
+# so a reader writes `manager` for everything that the manager's own session called, whoever is said to have wanted it.
 WORDS = {"campaign": ("admitted", "active", "paused", "consolidating", "closed", "abandoned"),
          "task": ("selectable", "assigned", "active", "blocked", "reviewed", "on branch", "superseded", "dropped"),
          "seats": ("taken", "refused", "freed"), "grant": ("open", "spent", "revoked", "stopped"),
@@ -71,6 +73,7 @@ class Seen:
         self.broken = []
         self.tip = None                                                           # of the line
         self.life, self.owners, self.pairs, self.sessions = {}, {}, {}, {}        # by campaign, and by seat
+        self.partner = {}
         self.grants, self.messages, self.used, self.questions = {}, {}, set(), {}
         self.unclosed = set()                                                     # (owner, seat, task) with work and no close since
         self.tasks, self.verdicts, self.checks, self.held = {}, {}, {}, set()     # by owner and task, by owner and revision
@@ -103,6 +106,11 @@ class Seen:
         if owner not in self.life:
             if fact["state"] != "admitted" or not {"manager", "generation", "parent", "base", "check", "requires"} <= set(new):
                 return self.wrong(f"{owner} begins without its admission")
+            for other, life in self.life.items():
+                if life["parent"] == new["parent"]:
+                    self.wrong(f"{owner} takes {new['parent']}, the parent of {other}")
+                if life["manager"] == new["manager"] and other in self.owners.values():
+                    self.wrong(f"{owner} takes {new['manager']}, the manager of {other}")
             self.heads[owner], self.on[owner] = new["base"], set()
             self.tip = self.tip or new["base"]
         life = self.life.setdefault(owner, {})
@@ -113,10 +121,19 @@ class Seen:
             self.wrong(f"{owner} goes from {was} to {now}")
         if now == "paused" != was:
             life["before"] = was
-        if "manager" in new and was and new.get("generation") != life["generation"] + 1:
-            self.wrong(f"{owner} gets the manager {new['manager']} without the next generation")
-        if "manager" in new and was and not was == now == "paused":
-            self.wrong(f"{owner} gets the manager {new['manager']} and isn't paused")
+        manager, number = new.get("manager", life.get("manager")), new.get("generation", life.get("generation"))
+        if replaced := was and (manager, number) != (life["manager"], life["generation"]):
+            if manager == life["manager"]:
+                self.wrong(f"{owner} gets generation {number} without another manager")
+            elif number != life["generation"] + 1:
+                self.wrong(f"{owner} gets the manager {manager} without the next generation")
+            if not was == now == "paused":
+                self.wrong(f"{owner} gets another manager or generation and isn't paused")
+        # A manager may pause and consolidate. Everything else is decided above them, also the end of a pause.
+        if fact.get("by") == "manager" and (replaced or now != was and now != "paused" and (was, now) != ("active", "consolidating")):
+            self.wrong(f"{owner} is {now} by a decision that its manager can't make")
+        if was != now == "consolidating" and (left := sorted(task for (of, task), row in self.tasks.items() if of == owner and row["state"] in ("assigned", "active", "blocked"))):
+            self.wrong(f"{owner} consolidates, and {', '.join(left)} is still open")
         if changed := [name for name in ("parent", "base", "check", "requires") if name in new and life.get(name, new[name]) != new[name]]:
             self.wrong(f"{owner} changes what it was admitted with: {', '.join(changed)}")
         life.update(new)
@@ -144,6 +161,7 @@ class Seen:
         seats = fact["seats"]
         for worker, reviewer in zip(seats[::2], seats[1::2]) if fact["result"] == "taken" else ():
             self.pairs[worker] = self.pairs[reviewer] = worker.rpartition("-")[0]
+            self.partner[worker], self.partner[reviewer] = reviewer, worker
         for seat in seats if fact["result"] == "taken" else ():
             if self.owners.get(seat):
                 self.wrong(f"{seat} belongs to {self.owners[seat]} and is taken by {fact['owner']}")
@@ -152,6 +170,8 @@ class Seen:
             if self.owners.get(seat) != fact["owner"]:
                 self.wrong(f"{fact['owner']} frees {seat}, which it doesn't have")
                 continue
+            if self.partner.get(seat, seat) not in seats:
+                self.wrong(f"{seat} is freed without {self.partner[seat]}")
             if waiting := [row["id"] for row in self.messages.values() if row["to"] == seat and row["result"] in ("sent", "unknown")]:
                 self.wrong(f"{seat} is freed while nobody knows what became of {', '.join(waiting)}")
             if left := sorted(task for owner, of, task in self.unclosed if (owner, of) == (fact["owner"], seat)):
@@ -188,8 +208,10 @@ class Seen:
         state, task = self.life[owner]["state"], self.tasks.get((owner, row["about"]), {})
         if state in OVER or row["what"] in WORK and state != "active" and (state, row["what"]) != ("consolidating", "revision"):
             return f"{owner} is {state}"
-        if row["what"] in WORK and (task.get("state") in ("superseded", "dropped") or task.get("pair", self.pair(seat)) != self.pair(seat)):
+        if row["what"] in WORK and (task.get("state") in ("superseded", "dropped") or task.get("pair") != self.pair(seat)):
             return f"{row['about']} isn't with {self.pair(seat)}"
+        if row["what"] in WORK and state == "consolidating" and task["state"] not in ("on branch", "reviewed"):
+            return f"{owner} is {state}, and {row['about']} doesn't belong to what it has"
         return None
 
     def _message(self, fact):
@@ -332,7 +354,9 @@ class Seen:
         if why := self.unchecked(owner, candidate, set(self.life[owner]["requires"]) - {task for (of, task), one in self.tasks.items()
                                                                                        if of == owner and one["state"] == "dropped"} - set(owed)):
             out["check"] = why
-        if self.grants.get(EVERYTHING) == "stopped" or self.grants.get(owner) == "revoked" or self.life[owner]["state"] in ("paused", *OVER):
+        if self.life[owner]["state"] != "consolidating":
+            out["phase"] = f"{owner} is {self.life[owner]['state']} and not consolidating"
+        if self.grants.get(EVERYTHING) == "stopped" or self.grants.get(owner) == "revoked":
             out["authority"] = "it may not go on"
         return out
 
