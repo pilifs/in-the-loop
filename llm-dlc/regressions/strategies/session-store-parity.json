@@ -1,0 +1,73 @@
+{
+  "id": "session-store-parity",
+  "behavior": "Which historical session versions can be recovered from each frozen destination?",
+  "paths": [
+    "factory/landing/session_stores.py",
+    "factory/services/session_other_stores.py",
+    "factory/services/session_store_parity.py",
+    "factory/services/session_store_plan.py",
+    "factory/session_store_fixture.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Proof of a prefix does not transfer another capture's permission.",
+      "rule": "factory/services/session_store_parity.py::logical_result",
+      "origin": "synthetic",
+      "tests": [
+        "replay:session-store-parity:made-up/prefix"
+      ],
+      "expected": "Every link and part is needed. An independent denial or pending verification stands even for identical bytes."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Reconcile native Q101 bytes, descriptors, pointers and receipts independently of the writer.",
+      "tests": [
+        "factory/test_session_store_parity.py::Native.test_read_actual_parts_once_and_resume_after_lost_reply",
+        "factory/test_session_store_parity.py::Native.test_missing_shared_part_affects_only_versions_using_it",
+        "factory/test_session_store_parity.py::Native.test_overlapping_offset_wrong_generation_and_wrong_parent",
+        "factory/test_session_store_parity.py::Native.test_swapped_receipt_and_pointer_without_receipt",
+        "factory/test_session_store_parity.py::Native.test_stale_pointer_even_with_a_consistent_version_token"
+      ],
+      "reason": "A replay assumes the observer actually read each referenced object and all its ancestors.",
+      "shrink": "Use four tiny calls to the directory writer and alter one physical fact at a time.",
+      "alternative": "replay:session-store-parity:made-up/prefix"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Stop on decisions, pages or resume evidence that are no longer current.",
+      "tests": [
+        "factory/test_session_store_parity.py::Native.test_pending_and_invalidated_events_do_not_grant_readback",
+        "factory/test_session_store_parity.py::Native.test_scope_of_cut_and_digest_denial",
+        "factory/test_session_store_parity.py::Native.test_late_denial_and_missing_classification",
+        "factory/test_session_store_parity.py::Native.test_changed_or_incomplete_inventory_cannot_assert_absence",
+        "factory/test_session_store_parity.py::Native.test_untrusted_checkpoint_or_incomplete_history",
+        "factory/test_session_store_parity.py::Native.test_incomplete_git_evidence_cannot_shrink_the_plan",
+        "factory/test_session_store_parity.py::Native.test_empty_directory_resumes_before_the_first_page"
+      ],
+      "reason": "A static decision cannot reproduce a lost pointer reply or a denial between listing pages.",
+      "shrink": "Resume a four-version cursor, then change only one piece of the pinned evidence.",
+      "alternative": "replay:session-store-parity:made-up/prefix"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "In a Q99 plan, share the encoded part across independently verified lengths.",
+      "tests": [
+        "factory/test_session_store_parity.py::Compatibility.test_q99_part_identity_excludes_whole_digest_but_preserves_physical_scope"
+      ],
+      "alternative": "replay:session-store-parity:made-up/prefix",
+      "reason": "A hand-built two-part inventory distinguishes conflicting encodings from ordered reuse. It assumes local receipt delivery."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Report each original and public destination independently with explicit scope.",
+      "tests": [
+        "factory/test_session_store_parity.py::Compatibility.test_scope_must_account_for_mixed_originals",
+        "factory/test_session_store_parity.py::Compatibility.test_public_dissemination_and_private_readback_are_independent"
+      ],
+      "reason": "An abstract chain omits the mixed-job namespace and the actual staged and served records.",
+      "shrink": "Use one unrelated job and a two-address Q105 delivery with separate origin bindings.",
+      "alternative": "replay:session-store-parity:made-up/prefix"
+    }
+  ]
+}

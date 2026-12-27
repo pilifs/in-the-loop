@@ -1,0 +1,47 @@
+{
+  "id": "esc-0548846e9d424327b7cf8720f2e7a8f7",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session store parity",
+  "head": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "submitted": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "firstFailure": "6a434552d96864438e1ad4a90491605316f8ce9d",
+  "originalRun": "sha-q173",
+  "detectingRun": "sha-q173 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-store-parity.md",
+  "paths": [
+    "factory/services/session_store_parity.py"
+  ],
+  "symptom": "A corrected receipt appeared to be awaiting its first verification.",
+  "evidence": "factory/session-store-parity.md#review-controls",
+  "next": "Report invalidated receipts as stale and keep pending transfers distinct.",
+  "strategy": "session-store-parity",
+  "invariant": "A receipt explicitly corrected by the journal stays invalid until a new proof exists.",
+  "cause": "The general pending condition ran before the check for an invalidated proof.",
+  "miss": "weak assertion",
+  "whyMissed": "The earlier test counted lost verifications without checking the reported cause.",
+  "lesson": "Check both the affected count and the exact reason for lost coverage.",
+  "expected": "A receipt explicitly corrected by the journal stays invalid until a new proof exists.",
+  "guards": [
+    {
+      "selector": "factory/test_session_store_parity.py::Native.test_pending_and_invalidated_events_do_not_grant_readback",
+      "strategy": "unit",
+      "claim": "A receipt explicitly corrected by the journal stays invalid until a new proof exists.",
+      "control": "A performed transfer awaiting its first receipt remains pending.",
+      "reason": "The earlier test counted lost verifications without checking the reported cause.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-store-parity.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The corrected receipt was counted as pending-verification.",
+    "fixed": "The correction is stale-receipt. The unconfirmed transfer remains pending.",
+    "evidence": "factory/session-store-parity.md#review-controls"
+  },
+  "fix": "73fc72cee9543b716180b8e7aa0ddb932783fcd4"
+}

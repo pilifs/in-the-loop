@@ -99,6 +99,12 @@ def _verify(identity, parts, read):
 
 def check_store(store, cutoff, allowed, plan, inventory, read, issue):
     """Report only fixed reasons and counts. Only the caller's store-local reader opens data."""
+    return check_occurrences(store, cutoff, allowed, plan, inventory, read, issue, set())
+
+
+def check_occurrences(store, cutoff, allowed, plan, inventory, read, issue, verified):
+    """Optionally retain exact matches in caller-owned protected state, including a partial match."""
+    verified.clear()
     counts = dict(expected=len(allowed), parts=0, objects=0, bytes=0, receipts=0, verified=0)
     _require(store in ("archive", "private", "legacy", "replacement") and type(cutoff) is int and cutoff > 0)
     pin = dict(store=store, cutoff=cutoff)
@@ -109,7 +115,7 @@ def check_store(store, cutoff, allowed, plan, inventory, read, issue):
         return counts
     _require(isinstance(plan["items"], list))
     seen = Counter(item["occurrence"] for item in plan["items"])
-    expected, groups, ambiguous = {}, Counter(), set()
+    expected, groups, ambiguous = {}, {}, set()
     for item in plan["items"]:
         occurrence = item["occurrence"]
         if seen[occurrence] > 1:
@@ -133,10 +139,12 @@ def check_store(store, cutoff, allowed, plan, inventory, read, issue):
         parts = tuple(_part(p) for p in item["parts"])
         identity = tuple(item[k] for k in ("sha256", "bytes", "generation", "access", "encoding"))
         for key, size, digest in parts:
-            spec = (size, digest, identity)
+            # A and A+B can legitimately use the same encoded part. Only its physical
+            # scope and encoding belong here. Verify each ordered whole below.
+            spec = (size, digest, item["generation"], item["access"], item["encoding"])
             if expected.setdefault(key, spec) != spec:
                 ambiguous.add(key)
-        groups[identity, parts] += 1
+        groups.setdefault((identity, parts), []).append(occurrence)
 
     for _ in allowed.keys() - seen.keys():
         issue("missing-plan")
@@ -155,7 +163,7 @@ def check_store(store, cutoff, allowed, plan, inventory, read, issue):
     for key, row in objects.items():
         if key not in expected or key in ambiguous:
             continue
-        size, digest, (_, _, generation, access, encoding) = expected[key]
+        size, digest, generation, access, encoding = expected[key]
         part = dict(key=key, bytes=size, sha256=digest)
         receipt = dict(part, store=store, source="origin", generation=generation, access=access, encoding=encoding)
         if not _matches(row, part):
@@ -175,5 +183,6 @@ def check_store(store, cutoff, allowed, plan, inventory, read, issue):
             except (OSError, ValueError, zlib.error):
                 issue("unverified-bytes")
             else:
-                counts["verified"] += occurrences
+                verified.update(occurrences)
+                counts["verified"] += len(occurrences)
     return counts
