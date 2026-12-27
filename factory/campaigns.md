@@ -157,6 +157,9 @@ with lab.workshop() as journal:
     assert branches.head("atlas") == journal.base
 ```
 
+See [what survives a cold restore](campaign-restore.md) for an isolated example
+that keeps the private head, discarded work and review evidence after the source disappears.
+
 The journal decides where the head is. Each `CampaignBranch` event names the one before it.
 In Git `refs/itl/campaign/v1/KEY/head` pins the head and `KEY/pins/REVISION` everything that was accepted or kept.
 `KEY` is the digest of the campaign's ID, `campaign_workspaces.ref` gives the whole name.
