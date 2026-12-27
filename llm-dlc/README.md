@@ -262,9 +262,10 @@ When a commit or a sync says `run records NOT archived yet`, keep the run record
 - **What a retry can do:** it reads only what remains. After a rewrite or a deletion it succeeds without the version that failed
   and says nothing. A quiet commit, an empty status and a verified upload don't show that an earlier version was archived.
   Leave that unknown.
-- **How to verify:** `python3 llm-dlc/tools/prune_workspaces.py NAME`, run from the default workspace, only reports. A file that
-  it doesn't count as recoverable from nowhere has another verified copy of its exact bytes. One that it does count can
-  still be archived in parts, which no command compares.
+- **How to verify:** no command does it fully. The report of `python3 llm-dlc/tools/prune_workspaces.py NAME` is a partial check of
+  the bytes that files have now, in a workspace other than the default one. Its match can also be a copy in Git or in the
+  default workspace, and a record that was archived in parts counts as lost. It is no reason to release a file. What became
+  of an earlier version stays unknown without evidence of that version.
 - **Who tries again:** if a retry is noted, `python3 llm-dlc/tools/artifacts.py status` names the folder, and a later commit or
   sync of any workspace can try it. If the warning can't confirm one, commit or sync in the affected workspace.
 - **When nothing warns you:** a commit that is killed, a file that disappears while it is being archived, a plain `jj commit` in
