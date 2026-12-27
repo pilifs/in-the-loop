@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T09:28:12.929Z",
-  "duration_seconds": 31091,
+  "ended": "2026-12-27T12:18:08.282Z",
+  "duration_seconds": 41286,
   "stats": {
-    "turns": 8,
-    "api_calls": 320,
-    "tool_calls": 552,
-    "tool_errors": 14,
+    "turns": 10,
+    "api_calls": 413,
+    "tool_calls": 706,
+    "tool_errors": 17,
     "compactions": 0,
-    "peak_context_tokens": 417733,
+    "peak_context_tokens": 504560,
     "usage": {
-      "input_tokens": 748228,
-      "output_tokens": 98080,
-      "cache_read_input_tokens": 77043862,
+      "input_tokens": 1251641,
+      "output_tokens": 140627,
+      "cache_read_input_tokens": 119418106,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 313,
-    "Bash": 218,
-    "apply_patch": 21
+    "exec": 404,
+    "Bash": 273,
+    "apply_patch": 29
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -41,6 +41,9 @@
     "~/code/in-the-loop-tec/factory/base/headings.py",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
+    "~/code/in-the-loop-tec/jobs/README.md",
+    "~/code/in-the-loop-tec/jobs/script_inventory.py",
+    "~/code/in-the-loop-tec/jobs/test_script_inventory.py",
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
@@ -49,30 +52,31 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
     "~/code/in-the-loop-tec/llm-dlc/tools/test_finding_numbers.py",
     "~/code/in-the-loop-tec/llm-dlc/tools/writer_projections.py",
-    "~/code/in-the-loop-tec/replays/numbers/component.py"
+    "~/code/in-the-loop-tec/replays/numbers/component.py",
+    "~/code/in-the-loop-tec/verification/README.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T09:28:12.929Z",
-      "turns": 8,
-      "api_calls": 320,
+      "ended": "2026-12-27T12:18:08.282Z",
+      "turns": 10,
+      "api_calls": 413,
       "usage": {
-        "input_tokens": 748228,
-        "output_tokens": 98080,
-        "cache_read_input_tokens": 77043862,
+        "input_tokens": 1251641,
+        "output_tokens": 140627,
+        "cache_read_input_tokens": 119418106,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 417733
+      "peak_context_tokens": 504560
     }
   ],
   "log": {
-    "sha256": "b48619fa9312b274a8050a89ac4892a28a8d5ea978fdc0c92106806a2ef0e546",
-    "bytes": 3615326,
-    "lines": 2515,
+    "sha256": "2f09fcf0fd48a804bfd43cdc3679feb5caf89920d9659d3013be4ce63e6142a3",
+    "bytes": 4298945,
+    "lines": 3304,
     "gzip_bytes": null,
-    "cutId": "62264054caedecf641cde2c252fc572b9a7ec1d75aaf84319fd5a7c79936c807",
+    "cutId": "4bd42ea76b8cfe4bd5613c3a2775ba7da2f85f5cd947a89cdb4c1e50d41d2225",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -189,6 +193,14 @@
       "summary": "Remove the obsolete checkout commit for review candidates",
       "body": "Run landings require the canonical writer. Its candidate projection renders the admitted revision, while manual merge resolution still uses the render command. The checkout commit, dirty-file probe and commit diagnostic had no supported callers beyond their own tests.\n\nKeep coverage of malformed reviews alongside usable rows and exercise the manual check on a stale page. In isolated Git trees, the projection, manual renderer and merge command produced identical page bytes before and after. Decision files including an existing human decline and diagnostics also matched. The Viewer still refused to reuse an inventory with changed reader inputs.\n\nQuick run 61da2c2a738c4d07bfc44ebe40a063d8 passed all 241 selected targets and 222 saved replays. Slower tests and full replay history were left out.",
       "log_sha256": "b48619fa9312b274a8050a89ac4892a28a8d5ea978fdc0c92106806a2ef0e546"
+    },
+    {
+      "change_id": "lswsmqmsykoxymqntnvpqxqyxvonlrvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find verification script callers at an explicit local commit",
+      "body": "The published inventory samples pages and records. Add an opt-in --callers SCRIPT --at REV lookup that resolves the commit once, verifies locally available Git blobs and shows every detected direct match. Follow code dependencies for the class and keep historical records distinct. Incomplete reads and missing scripts have their own results.\n\nThe command uses the same matching, class and replay rules as publication. The existing writer, scheduling and generated schema stay unchanged. At baf37d192115 the audit script has thirteen record paths, seven beyond the sample. All fields agree after sampling.\n\nCompared the existing projection and the lookup on one complete disposable tree. Covered caller-only changes, sparse and dirty state, executable modes, unavailable inputs, the five triage jobs and path imports. Quick run f36f1be15afd4b728bca4be8f2081869 passed 249 targets and 226 saved replays. Slower tests and replay history were left out.",
+      "log_sha256": "2f09fcf0fd48a804bfd43cdc3679feb5caf89920d9659d3013be4ce63e6142a3"
     }
   ],
   "logs": {
@@ -288,6 +300,15 @@
       "lines": 2515,
       "gzip_bytes": null,
       "cutId": "62264054caedecf641cde2c252fc572b9a7ec1d75aaf84319fd5a7c79936c807",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "2f09fcf0fd48a804bfd43cdc3679feb5caf89920d9659d3013be4ce63e6142a3": {
+      "url": null,
+      "bytes": 4298945,
+      "lines": 3304,
+      "gzip_bytes": null,
+      "cutId": "4bd42ea76b8cfe4bd5613c3a2775ba7da2f85f5cd947a89cdb4c1e50d41d2225",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

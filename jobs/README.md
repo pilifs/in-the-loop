@@ -22,7 +22,7 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | [`archives.py`](archives.py) | an archive's identity at two levels, its bytes and its entries, and the level two records are bound at: what a receipt records for each JAR, and what a binding check compares when two builds of one revision differ in their bytes; and a long list of entries as a record of its own, named by its digest, with the receipt that names it ([`readiness.py`](readiness.py) `entries`, `slim`); [`test_archives.py`](test_archives.py), [`test_entry_lists.py`](test_entry_lists.py) |
 | [`readiness.py`](readiness.py) | setup a running case asks for: an operation, its resolution in rounds by running the task offline, the bundle and the receipt; [`workloads/resolution.py`](workloads/resolution.py) is the resolution job's adapter. [`test_readiness.py`](test_readiness.py) resolves a made-up nested build against a repository served on this machine, and [`test_delayed_setup.py`](test_delayed_setup.py) takes it through the pipeline with a runner at work |
 | [`batch.py`](batch.py) | a batch of jobs from one manifest: one ordinary job a row, ids the manifest alone decides, and the map from rows to jobs; [`test_batch.py`](test_batch.py) tests the map's rules in process, and [`test_fanout.py`](test_fanout.py) runs the 49 rows of [`fixtures/batch-49.json`](fixtures/batch-49.json) end to end |
-| [`script_inventory.py`](script_inventory.py) | Lists scripts under `verification/`, their callers and the classification those callers justify in [the inventory](../verification/scripts.md). The [writer's script-inventory projection](../llm-dlc/tools/writer_projections.py) renders it after admission. No manual `--write` is needed after a landing. [Tests](test_script_inventory.py) check the tracked scripts and the two controls. |
+| [`script_inventory.py`](script_inventory.py) | Lists scripts under `verification/` and their classification in [the inventory](../verification/scripts.md). The [writer](../llm-dlc/tools/writer_projections.py) renders it after admission. [Look up all detected callers](#find-a-scripts-callers-at-one-commit) at a local commit. [Tests](test_script_inventory.py) check both routes. |
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
 | [`sandbox.py`](sandbox.py) | runs a command where the network is demonstrably off, and records how that was shown |
@@ -39,6 +39,32 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | [`fixtures/`](fixtures) | the census and the manifest of the corpus at `b52a084f5d11`, the revision the migration started from |
 
 A registered Lean algebraic claim uses a generic offline job and the normal project publisher. Search by algorithm and behavior, inspect its axioms and control, and reopen each original Java application separately. [Lean proof step](lean.md)
+
+## Find a script's callers at one commit
+
+The published JSON samples up to six page paths and six historical records per script.
+A caller can change without triggering a new inventory. To check a move, run this from
+the checkout root with a repository-relative path and an explicit local revision.
+
+```sh
+python3 jobs/script_inventory.py --callers verification/boxes/box_reader.py --at REV --json
+```
+
+Replace the example path and `REV`. Omit `--json` for a list to read. The command resolves
+the commit once and names the SHA-256 of the current classifier. It reads Git objects offline,
+ignoring the index, working files and untracked jobs. It never runs code from that commit.
+Use the reported commit and the same classifier to repeat a lookup.
+
+The counts cover direct matches. Job references identify step commands and their recorded outcomes.
+Tests and other code can call the script. Pages name it and records cite past use. The class also
+follows indirect support through other scripts. The replay check identifies a test or the latest
+passing job when available. The lookup runs neither.
+
+Exit 0 (`complete`) includes a query with no detected callers. Static matching can miss dynamic
+or external callers. Exit 1 (`missing`) means the tree has no regular verification script at that path.
+Exit 2 (`incomplete`) gives the reason a commit or required input could not be read. The lookup
+omits symlinks, submodules, binary pages, session traces and the generated inventory itself.
+It cannot be combined with `--write`.
 
 ## What the pipeline owns, and what a workload owns
 

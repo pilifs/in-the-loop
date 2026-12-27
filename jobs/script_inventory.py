@@ -31,12 +31,14 @@ candidates by path would be read as a record of each, and the next inventory wou
   python3 jobs/script_inventory.py            the page (verification/scripts.md) on stdout
   python3 jobs/script_inventory.py --write    write the page and verification/scripts.json
   python3 jobs/script_inventory.py --json
+  python3 jobs/script_inventory.py --callers SCRIPT --at REV [--json]    all matches at one local commit
 
 Standard library only.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -78,15 +80,23 @@ def job_callers(root: Path, names: list[str]) -> dict[str, list[dict]]:
                 statuses[row["id"]] = (row.get("status"), row.get("sourceCommit"))
         except (OSError, ValueError, KeyError):
             continue
+
+    def jobs():
+        for path in sorted((root / "verification/jobs").rglob("*.json")):
+            try:
+                yield json.loads(path.read_text())
+            except (OSError, ValueError):
+                continue
+
+    return _job_callers(names, statuses, jobs())
+
+
+def _job_callers(names, statuses, jobs):
     by_name = {}
     for name in names:
         by_name.setdefault(Path(name).name, []).append(name)
     found = {name: [] for name in names}
-    for path in sorted((root / "verification/jobs").rglob("*.json")):
-        try:
-            job = json.loads(path.read_text())
-        except (OSError, ValueError):
-            continue
+    for job in jobs:
         hit = set()
         for step in job.get("steps") or []:
             run, cwd = str(step.get("run", "")), str(step.get("cwd") or ".").strip("./")
@@ -105,7 +115,7 @@ def job_callers(root: Path, names: list[str]) -> dict[str, list[dict]]:
     return found
 
 
-def _page_candidates(root: Path, bases: dict[str, list[str]]) -> dict[str, set[str]] | None:
+def _page_candidates(root: Path, bases: set[str]) -> dict[str, set[str]] | None:
     """Use git grep over tracked page/record files to find which script basenames appear in each file,
     avoiding Python's multi-hundred-branch regex scan over hundreds of MB of data JSON."""
     if not bases or not (root / ".git").exists():
@@ -131,20 +141,7 @@ def _page_candidates(root: Path, bases: dict[str, list[str]]) -> dict[str, set[s
     return found
 
 
-def text_callers(root: Path, files: list[str], names: list[str], *, page_hits: dict[str, set[str]] | None = None) -> dict[str, dict[str, list[str]]]:
-    """For each script, the tests, the other code, the live pages and the run records that name it."""
-    found = {name: {"tests": [], "code": [], "pages": [], "records": []} for name in names}
-    stems = {}
-    for name in names:
-        if name.endswith(".py"):
-            stems.setdefault(Path(name).stem, []).append(name)
-    importing = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
-    bases = {}
-    for name in names:
-        bases.setdefault(Path(name).name, []).append(name)
-    any_base = re.compile("|".join(sorted(map(re.escape, bases), key=len, reverse=True)))
-    if page_hits is None and len(files) > 200:
-        page_hits = _page_candidates(root, bases)
+def _text_paths(files):
     for entry in files:
         path = entry.partition("\0")[0]
         if path.startswith(RECORDS) or path.startswith("llm-dlc/traces/") or path in ("verification/scripts.md", "verification/scripts.json"):
@@ -153,17 +150,41 @@ def text_callers(root: Path, files: list[str], names: list[str], *, page_hits: d
             "code" if path.endswith((".py", ".sh")) else "pages" if path.endswith((".md", ".json", ".toml", ".yml", ".yaml")) else None
         if kind is None:
             continue
-        matched_bases = None
-        if kind == "pages" and page_hits is not None:
-            matched_bases = page_hits.get(path)
-            if not matched_bases:
-                continue
         if kind == "pages" and path.startswith(RUN_RECORDS):
             kind = "records"
-        try:
-            text = (root / path).read_text(errors="replace")
-        except OSError:
-            continue
+        yield path, kind
+
+
+def text_callers(root: Path, files: list[str], names: list[str], *, page_hits: dict[str, set[str]] | None = None) -> dict[str, dict[str, list[str]]]:
+    """For each script, the tests, the other code, the live pages and the run records that name it."""
+    if page_hits is None and len(files) > 200:
+        page_hits = _page_candidates(root, {Path(name).name for name in names})
+
+    def texts():
+        for path, kind in _text_paths(files):
+            hits = None
+            if kind in ("pages", "records") and page_hits is not None:
+                hits = page_hits.get(path)
+                if not hits:
+                    continue
+            try:
+                yield path, kind, (root / path).read_text(errors="replace"), hits
+            except OSError:
+                continue
+
+    return _text_callers(names, texts())
+
+
+def _text_callers(names, texts):
+    found = {name: {"tests": [], "code": [], "pages": [], "records": []} for name in names}
+    stems, bases = {}, {}
+    for name in names:
+        if name.endswith(".py"):
+            stems.setdefault(Path(name).stem, []).append(name)
+        bases.setdefault(Path(name).name, []).append(name)
+    importing = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
+    any_base = re.compile("|".join(sorted(map(re.escape, bases), key=len, reverse=True)))
+    for path, kind, text, matched_bases in texts:
         here = str(Path(path).parent)
         program = kind in ("tests", "code")
         imported = set(importing.findall(text)) if program else set()
@@ -264,10 +285,7 @@ def replay_check(jobs: list, callers: dict) -> dict:
     return {"kind": "none", "by": None}
 
 
-def inventory(root: Path = ROOT, *, files: list[str] | None = None, page_hits: dict[str, set[str]] | None = None) -> dict:
-    files = tracked(root) if files is None else files
-    names = scripts(files)
-    jobs, callers = job_callers(root, names), text_callers(root, files, names, page_hits=page_hits)
+def _rows(names, jobs, callers):
     rows = []
     for name in names:
         kind, why = classify(name, jobs[name], callers[name])
@@ -279,12 +297,170 @@ def inventory(root: Path = ROOT, *, files: list[str] | None = None, page_hits: d
                      "jobs": len(ran), "lastJob": last and last["job"], "lastJobStatus": last and last["status"],
                      "lastWorkedAt": passed[-1]["sourceCommit"] if passed else None,
                      "replayCheck": {"kind": "test", "by": name} if kind == "test" else replay_check(ran, callers[name]),
-                     "tests": callers[name]["tests"], "code": callers[name]["code"], "pages": callers[name]["pages"][:6],
-                     "pagesCount": len(callers[name]["pages"]), "records": callers[name]["records"][:6],
+                     "tests": callers[name]["tests"], "code": callers[name]["code"], "pages": callers[name]["pages"],
+                     "pagesCount": len(callers[name]["pages"]), "records": callers[name]["records"],
                      "recordsCount": len(callers[name]["records"])})
-    settle(rows)
+    return settle(rows)
+
+
+def inventory(root: Path = ROOT, *, files: list[str] | None = None, page_hits: dict[str, set[str]] | None = None) -> dict:
+    files = tracked(root) if files is None else files
+    names = scripts(files)
+    rows = _rows(names, job_callers(root, names), text_callers(root, files, names, page_hits=page_hits))
+    for row in rows:
+        row["pages"] = row["pages"][:6]
+        row["records"] = row["records"][:6]
     counts = {kind: sum(1 for r in rows if r["class"] == kind) for kind in CLASSES}
     return {"schema": SCHEMA, "scripts": rows, "totals": {"unit": "scripts", "of": len(rows), "byClass": {k: n for k, n in counts.items() if n}}}
+
+
+def _pinned_jobs(read, files, names):
+    """Fail the whole lookup if a job or a result index cannot be read."""
+    def documents(prefix, suffix):
+        paths = sorted((p for p in files if p.startswith(prefix) and p.endswith(suffix)), key=Path)
+        for path, data in read(paths):
+            try:
+                doc = json.loads(data.decode())
+            except (ValueError, RecursionError):
+                raise ValueError(f"unreadable JSON in {path}") from None
+            if not isinstance(doc, dict):
+                raise ValueError(f"expected an object in {path}")
+            yield path, doc
+
+    statuses = {}
+    for path, index in documents("verification/results/", "/index.json"):
+        if not isinstance(index.get("results"), list):
+            raise ValueError(f"missing results list in {path}")
+        for row in index["results"]:
+            if (not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"]
+                    or any(row.get(k) is not None and not isinstance(row[k], str) for k in ("status", "sourceCommit"))):
+                raise ValueError(f"invalid result in {path}")
+            statuses[row["id"]] = (row.get("status"), row.get("sourceCommit"))
+
+    def jobs():
+        for path, job in documents("verification/jobs/", ".json"):
+            if not isinstance(job.get("id"), str) or not job["id"] or not isinstance(job.get("steps"), list):
+                raise ValueError(f"invalid job in {path}")
+            for step in job["steps"]:
+                if (not isinstance(step, dict) or not isinstance(step.get("run"), str)
+                        or step.get("cwd") is not None and not isinstance(step["cwd"], str)):
+                    raise ValueError(f"invalid job step in {path}")
+            yield job
+
+    return _job_callers(names, statuses, jobs())
+
+
+def _pinned_row(script, names, files, read):
+    kinds = dict(_text_paths(files))
+    programs = [p for p, kind in kinds.items() if kind in ("code", "tests")]
+    pages = [p for p, kind in kinds.items() if kind in ("pages", "records")]
+    # An executable without a recognized text suffix must still have a readable blob.
+    if script not in kinds:
+        programs.append(script)
+
+    def texts(paths, bases=None):
+        for path, raw in read(paths):
+            if path not in kinds:
+                continue
+            # The writer uses git grep -I for pages. Check all page blobs, but
+            # avoid decoding binary content and pages without a relevant name.
+            if bases is not None and (b"\0" in raw[:8000] or not any(base in raw for base in bases)):
+                continue
+            text = raw.decode(errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+            yield path, kinds[path], text, None
+
+    callers = _text_callers(names, texts(programs))
+
+    # Only the script and its transitive code callers can affect its class in settle().
+    needed, todo = set(), [script]
+    while todo:
+        name = todo.pop()
+        if name not in needed:
+            needed.add(name)
+            todo.extend(c for c in callers[name]["code"] if c in callers)
+    bases = {Path(name).name.encode() for name in needed}
+    mentions = _text_callers(names, texts(pages, bases))
+    for name in needed:
+        for kind in ("pages", "records"):
+            callers[name][kind] = mentions[name][kind]
+    jobs = _pinned_jobs(read, files, needed)
+    row = next(r for r in _rows(sorted(needed), jobs, callers) if r["script"] == script)
+    row["jobReferences"] = jobs[script]
+    row["counts"] = {"jobs": row["jobs"], **{kind: len(paths) for kind, paths in callers[script].items()}}
+    return row
+
+
+def callers_at(root: Path, revision: str, script: str) -> dict:
+    """Resolve once. Read the tree as data with the classifier running here."""
+    tools = str(ROOT / "llm-dlc/tools")
+    if tools not in sys.path:
+        sys.path.append(tools)
+    import git_objects
+
+    answer = {"script": script, "commit": None, "classifier": "jobs/script_inventory.py",
+              "classifierSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              "limits": ["Static matches in regular tracked files only. Dynamic or external callers may be missed.",
+                         "Records are historical citations. A replay check names evidence and runs nothing.",
+                         "Zero detected references do not establish that a script is safe to remove."]}
+    try:
+        with git_objects.offline():
+            if not revision or ":" in revision:
+                raise ValueError("expected a local commit name")
+            resolved = git_objects.git(root, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}")
+            commit = resolved.stdout.decode().strip()
+            if resolved.returncode or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+                raise ValueError("cannot resolve the requested local commit")
+            answer["commit"] = commit
+            tree = git_objects.git(root, "ls-tree", "--full-tree", "-r", "-z", commit)
+            if tree.returncode or (tree.stdout and not tree.stdout.endswith(b"\0")):
+                raise ValueError("cannot read the complete commit tree")
+            files, entries = {}, []
+            for item in tree.stdout.split(b"\0")[:-1]:
+                meta, path = item.decode().split("\t", 1)
+                mode, kind, oid = meta.split()
+                if kind == "blob" and mode in ("100644", "100755"):
+                    files[path] = oid
+                    entries.append(path + ("\0x" if mode == "100755" else ""))
+            names = scripts(entries)
+            if script not in names:
+                return dict(answer, state="missing", reason="no regular verification script at this path")
+
+            def read(paths):
+                if not paths:
+                    return
+                blobs = git_objects.blobs(root, [(files[p], None) for p in paths])
+                count = 0
+                try:
+                    for path, (oid, _, raw) in zip(paths, blobs, strict=True):
+                        if files[path] != oid or git_objects.git_blob_id(raw, len(oid)) != oid:
+                            raise ValueError(f"blob differs from the tree for {path}")
+                        yield path, raw
+                        count += 1
+                except RuntimeError as exc:
+                    target = paths[count] if count < len(paths) else "the complete blob batch"
+                    raise ValueError(f"could not read {target}: {exc}") from None
+
+            return dict(answer, state="complete", **_pinned_row(script, names, files, read))
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        return dict(answer, state="incomplete", reason=str(exc))
+
+
+def caller_report(answer: dict) -> str:
+    lines = [f"{answer['script']} at {answer['commit'] or 'unresolved commit'}",
+             f"Classifier {answer['classifier']}  SHA-256 {answer['classifierSha256']}"]
+    if answer["state"] != "complete":
+        return "\n".join([*lines, f"{answer['state']}: {answer['reason']}"])
+    lines.append(f"{answer['class']} · {answer['why']}")
+    for kind, count in answer["counts"].items():
+        lines.append(f"{kind} ({count})")
+        if kind == "jobs":
+            lines.extend(f"  {row['job']}  {row['status'] or 'not collected'}  {row['sourceCommit'] or ''}".rstrip()
+                         for row in answer["jobReferences"])
+        else:
+            lines.extend(f"  {path}" for path in answer[kind])
+    replay = answer["replayCheck"]
+    lines.append("Replay check  " + "  ".join(str(replay[k]) for k in ("kind", "by", "at") if replay.get(k)))
+    return "\n".join([*lines, *answer["limits"]])
 
 
 def render(document: dict) -> str:
@@ -314,15 +490,23 @@ def render(document: dict) -> str:
     return "\n".join(out)
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--write", action="store_true", help="write verification/scripts.md and verification/scripts.json")
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--json", action="store_true", help="print structured results")
+    parser.add_argument("--callers", metavar="SCRIPT", help="list all detected callers of one repository-relative script at --at REV")
+    parser.add_argument("--at", metavar="REV", help="resolve a local commit for --callers, without fetching or writing")
     args = parser.parse_args(argv)
-    document = inventory()
+    if args.callers is not None or args.at is not None:
+        if not args.callers or not args.at or args.write:
+            parser.error("use --callers SCRIPT and --at REV together, without --write")
+        answer = callers_at(root, args.at, args.callers)
+        print(json.dumps(answer, indent=1) if args.json else caller_report(answer))
+        return {"complete": 0, "missing": 1, "incomplete": 2}[answer["state"]]
+    document = inventory(root)
     if args.write:
-        (ROOT / "verification/scripts.json").write_text(json.dumps(document, indent=1) + "\n")
-        (ROOT / "verification/scripts.md").write_text(render(document) + "\n")
+        (root / "verification/scripts.json").write_text(json.dumps(document, indent=1) + "\n")
+        (root / "verification/scripts.md").write_text(render(document) + "\n")
         print(f"wrote verification/scripts.md and verification/scripts.json: {document['totals']}")
     elif args.json:
         print(json.dumps(document, indent=1))
