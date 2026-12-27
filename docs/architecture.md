@@ -24,6 +24,13 @@ For [run landings](../factory/landing/landing.py), only the canonical writer can
 A missing writer stops the request. Merging directly into the shared checkout would bypass the
 ownership check and could mix another session’s edits into the result.
 
+In the [planning intake rehearsal](../factory/planning-selection.md), identical
+files can have different histories. A desk can copy a ready edition without the
+operator ever selecting it. Only the committed, purpose-bound selection can lead
+to a queue reservation. A later dispatch approval cannot supply that evidence.
+Rechecking the accepted generation at use keeps an amended or withdrawn
+edition from authorizing a stale proposal.
+
 A [standing Pairs list](../factory/pairs.md#sign-a-standing-work-list) separates choosing
 work from scheduling it. The operator signs the pages and eligible sessions. The advisor
 can select a listed assignment, close a reviewed and landed round or ask a status question.

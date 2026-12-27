@@ -1,0 +1,45 @@
+{
+  "id": "esc-2c849cbc51db439081239e0b9a851926",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/rules/planning_selection.py"
+  ],
+  "head": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "firstFailure": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "submitted": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 review",
+  "symptom": "Withdrawing an undecided amendment stranded its original commitment in the amending state.",
+  "expected": "A later explicit amendment can recover the original assignment while old references stay stale.",
+  "invariant": "A later explicit amendment can recover the original assignment while old references stay stale.",
+  "cause": "Withdrawal ended the pending decision without recording how to identify the previous commitment.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier controls did not distinguish these inputs. Withdraw a pending amendment and then try both a new edition and the stale reference.",
+  "lesson": "Withdraw a pending amendment and then try both a new edition and the stale reference.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#withdrawn-amendments",
+  "next": "Keep this control in the isolated intake checks when exercising the downstream verifier.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_withdrawn_amendment_allows_only_fresh_explicit_recovery",
+      "strategy": "tool",
+      "claim": "A later explicit amendment can recover the original assignment while old references stay stale.",
+      "control": "Withdraw a pending amendment and then try both a new edition and the stale reference.",
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#withdrawn-amendments"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#withdrawn-amendments",
+    "failure": "Withdrawing an undecided amendment stranded its original commitment in the amending state.",
+    "fixed": "A later explicit amendment can recover the original assignment while old references stay stale."
+  },
+  "fix": "72b469adbc332b714f18dff04bf899be1b068a11"
+}

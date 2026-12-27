@@ -1,0 +1,45 @@
+{
+  "id": "esc-bb1c01efdd5b44648c4fc0158edabed5",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/services/selection_sources.py"
+  ],
+  "head": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "firstFailure": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "submitted": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 review",
+  "symptom": "An unhashed batch was refused because a coordination sentence mentioned SHA-256.",
+  "expected": "Only a supplied hash or declared hash list creates a digest claim.",
+  "invariant": "Only a supplied hash or declared hash list creates a digest claim.",
+  "cause": "A text search over the entire cover treated ordinary guidance as an edition check.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier controls did not distinguish these inputs. Compare descriptive prose with a real hash list containing a wrong digest.",
+  "lesson": "Compare descriptive prose with a real hash list containing a wrong digest.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#hash-guidance",
+  "next": "Keep this control in the isolated intake checks when exercising the downstream verifier.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_coordination_prose_is_not_a_hash_claim",
+      "strategy": "tool",
+      "claim": "Only a supplied hash or declared hash list creates a digest claim.",
+      "control": "Compare descriptive prose with a real hash list containing a wrong digest.",
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#hash-guidance"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#hash-guidance",
+    "failure": "An unhashed batch was refused because a coordination sentence mentioned SHA-256.",
+    "fixed": "Only a supplied hash or declared hash list creates a digest claim."
+  },
+  "fix": "72b469adbc332b714f18dff04bf899be1b068a11"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "esc-8473c1ed5bff442e8a262b08c74cd949",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/rules/planning_selection.py"
+  ],
+  "head": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "firstFailure": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "submitted": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 review",
+  "symptom": "A declined or withdrawn prerequisite let new dependent work reserve a Q.",
+  "expected": "A prerequisite with no viable disposition holds a new dependent before allocation.",
+  "invariant": "A prerequisite with no viable disposition holds a new dependent before allocation.",
+  "cause": "The allocation check tested the presence of a receipt alone.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier controls did not distinguish these inputs. Compare a missing, declined or withdrawn prerequisite with one waiting only for completion.",
+  "lesson": "Compare a missing, declined or withdrawn prerequisite with one waiting only for completion.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#unavailable-prerequisites",
+  "next": "Keep this control in the isolated intake checks when exercising the downstream verifier.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_unavailable_prerequisites_do_not_reserve_a_q",
+      "strategy": "tool",
+      "claim": "A prerequisite with no viable disposition holds a new dependent before allocation.",
+      "control": "Compare a missing, declined or withdrawn prerequisite with one waiting only for completion.",
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#unavailable-prerequisites"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#unavailable-prerequisites",
+    "failure": "A declined or withdrawn prerequisite let new dependent work reserve a Q.",
+    "fixed": "A prerequisite with no viable disposition holds a new dependent before allocation."
+  },
+  "fix": "72b469adbc332b714f18dff04bf899be1b068a11"
+}

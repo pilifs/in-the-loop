@@ -1,0 +1,45 @@
+{
+  "id": "esc-914ba933a0bc499ebde7da1edf43b79a",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/services/selection_sources.py"
+  ],
+  "head": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "firstFailure": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "submitted": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 review",
+  "symptom": "A passive assertion of permission did not trigger the advisory hold. It granted no permission.",
+  "expected": "Flag a direct passive authorization claim for review without interpreting it as a grant.",
+  "invariant": "Flag a direct passive authorization claim for review without interpreting it as a grant.",
+  "cause": "The advisory check recognized only active wording.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier controls did not distinguish these inputs. Compare active and passive claims with a page naming a review requirement.",
+  "lesson": "Compare active and passive claims with a page naming a review requirement.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#advisory-wording",
+  "next": "Keep this control in the isolated intake checks when exercising the downstream verifier.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_passive_claim_is_advisory_only",
+      "strategy": "tool",
+      "claim": "Flag a direct passive authorization claim for review without interpreting it as a grant.",
+      "control": "Compare active and passive claims with a page naming a review requirement.",
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#advisory-wording"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#advisory-wording",
+    "failure": "A passive assertion of permission did not trigger the advisory hold. It granted no permission.",
+    "fixed": "Flag a direct passive authorization claim for review without interpreting it as a grant."
+  },
+  "fix": "72b469adbc332b714f18dff04bf899be1b068a11"
+}

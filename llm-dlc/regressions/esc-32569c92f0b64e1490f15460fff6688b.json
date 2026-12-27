@@ -1,0 +1,45 @@
+{
+  "id": "esc-32569c92f0b64e1490f15460fff6688b",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/services/selection_sources.py"
+  ],
+  "head": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "firstFailure": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "submitted": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 review",
+  "symptom": "A stale edition header on a deliberately excluded row stopped a valid subset.",
+  "expected": "A named subset can proceed past a stale excluded file when the cover is unambiguous.",
+  "invariant": "A named subset can proceed past a stale excluded file when the cover is unambiguous.",
+  "cause": "The handler for unavailable excluded files ended before header validation.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier controls did not distinguish these inputs. Keep the declared rows fixed while changing only an excluded file.",
+  "lesson": "Keep the declared rows fixed while changing only an excluded file.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#explicit-exclusions",
+  "next": "Keep this control in the isolated intake checks when exercising the downstream verifier.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_stale_excluded_edition_is_visible_and_not_selected",
+      "strategy": "tool",
+      "claim": "A named subset can proceed past a stale excluded file when the cover is unambiguous.",
+      "control": "Keep the declared rows fixed while changing only an excluded file.",
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#explicit-exclusions"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#explicit-exclusions",
+    "failure": "A stale edition header on a deliberately excluded row stopped a valid subset.",
+    "fixed": "A named subset can proceed past a stale excluded file when the cover is unambiguous."
+  },
+  "fix": "72b469adbc332b714f18dff04bf899be1b068a11"
+}

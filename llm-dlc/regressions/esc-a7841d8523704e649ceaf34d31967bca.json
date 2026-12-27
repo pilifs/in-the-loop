@@ -1,0 +1,45 @@
+{
+  "id": "esc-a7841d8523704e649ceaf34d31967bca",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/services/selection_sources.py"
+  ],
+  "head": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "firstFailure": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "submitted": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 review",
+  "symptom": "A comment in a fenced shell example counted as another Markdown title.",
+  "expected": "Fenced examples do not supply title or identity metadata.",
+  "invariant": "Fenced examples do not supply title or identity metadata.",
+  "cause": "The metadata expressions examined code as well as prose.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier controls did not distinguish these inputs. Compare a fenced heading with a second heading outside the fence.",
+  "lesson": "Compare a fenced heading with a second heading outside the fence.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#fenced-examples",
+  "next": "Keep this control in the isolated intake checks when exercising the downstream verifier.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_fenced_examples_cannot_change_identity",
+      "strategy": "tool",
+      "claim": "Fenced examples do not supply title or identity metadata.",
+      "control": "Compare a fenced heading with a second heading outside the fence.",
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#fenced-examples"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#fenced-examples",
+    "failure": "A comment in a fenced shell example counted as another Markdown title.",
+    "fixed": "Fenced examples do not supply title or identity metadata."
+  },
+  "fix": "72b469adbc332b714f18dff04bf899be1b068a11"
+}

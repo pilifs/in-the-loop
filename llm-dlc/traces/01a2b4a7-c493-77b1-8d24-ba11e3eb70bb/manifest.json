@@ -12,59 +12,67 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T08:31:38.312Z",
-  "duration_seconds": 30865,
+  "ended": "2026-12-27T10:04:40.487Z",
+  "duration_seconds": 36447,
   "stats": {
-    "turns": 5,
-    "api_calls": 201,
-    "tool_calls": 350,
-    "tool_errors": 5,
+    "turns": 7,
+    "api_calls": 373,
+    "tool_calls": 650,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 243671,
+    "peak_context_tokens": 395730,
     "usage": {
-      "input_tokens": 326852,
-      "output_tokens": 69044,
-      "cache_read_input_tokens": 27568756,
+      "input_tokens": 480513,
+      "output_tokens": 151789,
+      "cache_read_input_tokens": 85112217,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 197,
-    "Bash": 137,
-    "apply_patch": 16
+    "exec": 367,
+    "Bash": 249,
+    "apply_patch": 34
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
+    "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
+    "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-fac/factory/services/campaigns.py",
     "~/code/in-the-loop-fac/factory/services/pairs.py",
-    "~/code/in-the-loop-fac/factory/test_campaigns.py"
+    "~/code/in-the-loop-fac/factory/services/planning_selection.py",
+    "~/code/in-the-loop-fac/factory/services/selection_fixture.py",
+    "~/code/in-the-loop-fac/factory/services/selection_ledger.py",
+    "~/code/in-the-loop-fac/factory/services/selection_review.py",
+    "~/code/in-the-loop-fac/factory/services/selection_sources.py",
+    "~/code/in-the-loop-fac/factory/test_campaigns.py",
+    "~/code/in-the-loop-fac/factory/test_planning_selection.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T08:31:38.312Z",
-      "turns": 5,
-      "api_calls": 201,
+      "ended": "2026-12-27T10:04:40.487Z",
+      "turns": 7,
+      "api_calls": 373,
       "usage": {
-        "input_tokens": 326852,
-        "output_tokens": 69044,
-        "cache_read_input_tokens": 27568756,
+        "input_tokens": 480513,
+        "output_tokens": 151789,
+        "cache_read_input_tokens": 85112217,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 243671
+      "peak_context_tokens": 395730
     }
   ],
   "log": {
-    "sha256": "82027834640da99457f8f9fb2879e628a144c2934e322cb530b572583e05f193",
-    "bytes": 1985185,
-    "lines": 1643,
+    "sha256": "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053",
+    "bytes": 3254416,
+    "lines": 3065,
     "gzip_bytes": null,
-    "cutId": "89708b1aae6b58faf315d3eadac55820f02d2f751390ac142c7129b02f20451f",
+    "cutId": "a15306a37a2d0467c5fb17ef85d8c58a84a09923550c5a3032c585981a2c6319",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -133,6 +141,54 @@
       "summary": "Link three campaign review findings to their verified repair",
       "body": "Record c5b65d667399622539fb7094acb5a309a44d688c as the repair for regrouped standing claims, containment during a dispatch stop and known commission conflicts. All three guards matched in quick series d9797b718c8244f4b178195ef07b0588, with 242 targets passing and 220 replays agreeing. Slower tests stayed out.",
       "log_sha256": "82027834640da99457f8f9fb2879e628a144c2934e322cb530b572583e05f193"
+    },
+    {
+      "change_id": "yqyvuxtupuuxmpywopnzqwylvrvqtnlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse a reviewed planning transfer before reserving Qs",
+      "body": "A matching copy or dispatch approval alone cannot establish that the operator selected a planning edition. Provide an isolated foreground review, a purpose-bound signature over the expanded set, a guarded private journal and recoverable receipts. Account for each member and verify the current Q binding before using the frozen content. The dispatcher and live registry stay unchanged.\n\nThe disposable checks cover the two batch shapes, denied transfers, recovery after interruption, concurrent reservations, amendments, dependencies, shared coverage, a campaign parent and sealed legacy mappings. The guide example and inventory lint passed. Quick run 091d57f9c8334e21b5f8527f0b9f3ea9 passed 187 tests and matched 223 replays. Slower tests and live use were excluded.",
+      "log_sha256": "7254fff4238cb696ef18078276bc786980735d5014a8ea60ecb2b761d2ad0532"
+    },
+    {
+      "change_id": "zzousqlxuttorrpuolxwzomxplqyozzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both sources of planning prerequisites before intake",
+      "body": "An independent cover row could mask a member dependency. Evaluate both sources, resolve a reference within the named cover and preserve a hold if a prerequisite is missing. The other members can still receive their own dispositions.\n\nA disposable case reproduced the masking and now holds only the affected member. Quick series 149143be112c42b78bf712bb563dc6a1 passed 191 tests and matched 223 replays. Guide checks and test inventory lint passed. Slower tests and live operation stayed out.",
+      "log_sha256": "7687d5ce144ef158108f206d900846aa9309048d95eb7446523b213dbf3a45f2"
+    },
+    {
+      "change_id": "lrulnmtzxsummwnyzkkwnuouzkpxqrtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover planning amendments and check prerequisite dispositions",
+      "body": "Hold new dependent work when a prerequisite is unavailable. Honor a verified historic completion without admitting that row again. A new amendment can now explicitly name a withdrawn predecessor without restoring any earlier use.\n\nRead Markdown structure outside fenced examples, distinguish hash lists from prose, account for explicitly excluded stale rows and flag passive assertions of authority for review.\n\nAll seven checks reproduced their failures against the first handoff and passed after the corrections. Quick series b29ed40c2f2a442c9d063e52a99c5ed8 matched all seven guards with 197 tests and 223 replays. Inventory and guide checks passed. No slower tests or live use.",
+      "log_sha256": "a040dc8aa7fddb505fd0c2de4a74feb0776d805035c1b6692749b1ce03b15b2a"
+    },
+    {
+      "change_id": "mkylqozxurlwrwxkotsuzslxlmuuoopl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link planning selection review evidence to the verified repair",
+      "body": "Record 72b469adbc332b714f18dff04bf899be1b068a11 as the correction for all seven isolated intake controls. Quick series ff601bc46afa49aea2f61b015a008c4c passed 199 tests and 223 replays. Each linked guard matched. No slower tests or live operations.",
+      "log_sha256": "99c6643e593bac9ecab29c33d83b63de0d4f9be102e36af22f9379dc9f2e15f1"
+    },
+    {
+      "change_id": "yvqlrtzltnpuvmnutmkyzlurlpvypvol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the full prerequisite chain before allocating a planning Q",
+      "body": "An unfinished or completed item can itself depend on work that was later retired. Inspect all pinned prerequisites before distinguishing waiting work from an unavailable binding. Visit shared inputs once and refuse cycles. Reject malformed amendment records before accessing their fields.\n\nThe new guard first reproduced both incorrect reservations. After correction only the independent outcome received the next number. Quick series d2506473af32412ba72347c4c74164d7 matched eight guards, passed 208 tests and matched 223 replays. Slower tests stayed out.",
+      "log_sha256": "f59e31691bcdd6ff02bd9c72ee8c4f7dd0f276d86fb238c68c9a3ef70725332a"
+    },
+    {
+      "change_id": "ruooomoklpuotskyvkvwyypynswwqqoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the repair for transitive planning prerequisites",
+      "body": "Link the original failed example to 27d6fefbfa5f919db96d88448c485c257c3a0314. All eight guards matched in quick run 2f61e9fbf13f4f5da81d551450c4c3f7, with 211 tests passing and 223 replays agreeing. No slower tests or live intake.",
+      "log_sha256": "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053"
     }
   ],
   "logs": {
@@ -205,6 +261,60 @@
       "lines": 1643,
       "gzip_bytes": null,
       "cutId": "89708b1aae6b58faf315d3eadac55820f02d2f751390ac142c7129b02f20451f",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "7254fff4238cb696ef18078276bc786980735d5014a8ea60ecb2b761d2ad0532": {
+      "url": null,
+      "bytes": 2752083,
+      "lines": 2360,
+      "gzip_bytes": null,
+      "cutId": "202289563342edaf1c5c43d6474dd1eb99b11d6fa7908678749cb30d45c9a97b",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "7687d5ce144ef158108f206d900846aa9309048d95eb7446523b213dbf3a45f2": {
+      "url": null,
+      "bytes": 2857984,
+      "lines": 2537,
+      "gzip_bytes": null,
+      "cutId": "d2947402d817d58b4e14123738cc80852c0e3b2cfa0511122317d89362528b3b",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "a040dc8aa7fddb505fd0c2de4a74feb0776d805035c1b6692749b1ce03b15b2a": {
+      "url": null,
+      "bytes": 3086462,
+      "lines": 2799,
+      "gzip_bytes": null,
+      "cutId": "7b01139aa92328bb319489062e1f9f099a16aef1e819301a8be3f6717ef362b8",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "99c6643e593bac9ecab29c33d83b63de0d4f9be102e36af22f9379dc9f2e15f1": {
+      "url": null,
+      "bytes": 3118652,
+      "lines": 2854,
+      "gzip_bytes": null,
+      "cutId": "30d36ff85cfab451e5c2a0dfa365e1b517ff41e364003658ab16bef30003a9e1",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "f59e31691bcdd6ff02bd9c72ee8c4f7dd0f276d86fb238c68c9a3ef70725332a": {
+      "url": null,
+      "bytes": 3221477,
+      "lines": 3004,
+      "gzip_bytes": null,
+      "cutId": "8d050d5fdb2f918f76a48c853d8bf5aa0df3491a6e91512b306c8deaba8c6f4e",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053": {
+      "url": null,
+      "bytes": 3254416,
+      "lines": 3065,
+      "gzip_bytes": null,
+      "cutId": "a15306a37a2d0467c5fb17ef85d8c58a84a09923550c5a3032c585981a2c6319",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
