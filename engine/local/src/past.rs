@@ -534,8 +534,12 @@ impl<S: Subject> Open<S> {
         let journal = Rc::new(journal);
         let past = Past::load(dir, journal.clone(), beside.clone());
         drop(lock);
-        // If the journal is damaged as well, that is what somebody has to know.
-        past.and_then(Past::follow).or_else(|why| Past::<S>::replay(dir, journal, beside).and(Err(why)))?.compare()
+        past.and_then(Past::follow).or_else(|why| {
+            // If the journal is damaged as well, that is what somebody has to know.
+            Past::<S>::replay(dir, journal, beside)?;
+            // If all of it is sound, only the rows can have named a wrong place in it, or their files cannot be read.
+            Err(match why { Trouble::Journal(why) => Trouble::Rows(why), Trouble::Io(e) => Trouble::Rows(e.to_string()), why => why })
+        })?.compare()
     }
 
     /// The bytes that add these events, and the head they make. See [Self::check].

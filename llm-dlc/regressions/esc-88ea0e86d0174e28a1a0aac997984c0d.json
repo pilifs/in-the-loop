@@ -19,13 +19,37 @@
   "expected": "The check says that only the files for faster lookups are wrong, and sets them aside.",
   "evidence": "llm-dlc/loops/history-check-warning-results.md#found-not-repaired",
   "invariant": "Wrong lookup files are never taken for damaged records.",
-  "cause": "The files name a place in the history. In the middle of a group, reading there fails like a damaged history, and the audit passes that error on although its full read of the records went through.",
+  "cause": "The files name a place in the history. In the middle of a group or after the end, reading there fails like a damaged history, and the audit passes that error on although its full read of the records went through. An earlier copy that was put back beside newer files does the same.",
   "miss": "missing scenario",
   "whyMissed": "The tests damage lookup files, and their checksum notices that first. None uses whole files of another history.",
   "lesson": "Try files that are sound in themselves and belong to something else.",
-  "guards": [],
-  "gap": "The check still fails for such a history until something is written to it.",
-  "owner": "Maintainer of the itl history",
-  "next": "If the full read of the records succeeds, report every error from the lookup files as wrong lookup files.",
-  "settledBy": "A check of sound records with the whole lookup files of another history succeeds with the warning, and damaged records still fail."
+  "guards": [
+    {
+      "selector": "engine/local/src/lib.rs::lookup::tests::a_check_takes_no_rows_for_a_damaged_history_and_no_damaged_history_for_rows",
+      "strategy": "unit",
+      "claim": "Newer lookup files, those of another history and an unreadable one are set aside with the same counts as before, in both formats.",
+      "control": "With damaged records the audit fails with the words it has for the right files, and nothing goes away. A folder that isn't private or is a link still ends the check.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/history-check-sound-records-results.md#how-it-was-checked"
+      }
+    },
+    {
+      "selector": "engine/cli/tests/history_check.rs::whole_lookup_files_of_another_history_never_pass_for_damaged_records",
+      "strategy": "tool",
+      "claim": "The program warns and succeeds for one history and among all of them.",
+      "control": "Damaged records give the same words and exit codes, whichever lookup files lie beside them.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/history-check-sound-records-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "next": "Take every error from the lookup files for wrong lookup files once the full read of the records has succeeded.",
+  "differential": {
+    "kind": "historical",
+    "failure": "damaged journal: no group begins there",
+    "fixed": "The check succeeds, says that only the lookup files were wrong and sets them aside.",
+    "evidence": "llm-dlc/loops/history-check-sound-records-results.md#how-it-was-checked"
+  }
 }

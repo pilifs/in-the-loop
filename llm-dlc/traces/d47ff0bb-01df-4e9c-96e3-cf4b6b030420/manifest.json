@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T05:54:24.474Z",
-  "duration_seconds": 338319,
+  "ended": "2026-12-27T06:19:19.780Z",
+  "duration_seconds": 339814,
   "stats": {
-    "turns": 86,
-    "api_calls": 1759,
-    "tool_calls": 2403,
+    "turns": 89,
+    "api_calls": 1790,
+    "tool_calls": 2434,
     "tool_errors": 28,
     "compactions": 19,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3720,
-      "output_tokens": 3103530,
-      "cache_read_input_tokens": 566449445,
-      "cache_creation_input_tokens": 9980259
+      "input_tokens": 3792,
+      "output_tokens": 3139343,
+      "cache_read_input_tokens": 580497441,
+      "cache_creation_input_tokens": 10062048
     }
   },
   "tools": {
-    "Bash": 2327,
+    "Bash": 2358,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -325,24 +325,24 @@
     {
       "index": 19,
       "started": "2026-12-26T20:35:21.440Z",
-      "ended": "2026-12-27T05:54:24.474Z",
-      "turns": 3,
-      "api_calls": 82,
+      "ended": "2026-12-27T06:19:19.780Z",
+      "turns": 6,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 104543,
-        "cache_read_input_tokens": 20396395,
-        "cache_creation_input_tokens": 451393
+        "input_tokens": 248,
+        "output_tokens": 140356,
+        "cache_read_input_tokens": 34444391,
+        "cache_creation_input_tokens": 533182
       },
-      "peak_context_tokens": 421826
+      "peak_context_tokens": 503615
     }
   ],
   "log": {
-    "sha256": "51f9dd91272764e66f20bd21edb89dfd7c20f730e60fe029e0c84d26b6c2971b",
-    "bytes": 23283560,
-    "lines": 19032,
+    "sha256": "43d6f42c52a37e5fbb6f9b5de2814077404b8c52d5bcba66142a84ae50a794ee",
+    "bytes": 23543634,
+    "lines": 19295,
     "gzip_bytes": null,
-    "cutId": "80885410e4693eaec7ec97727cb6d18fc1309cca8a4fed6e732bb28de6e93f0f",
+    "cutId": "8df49941e8a256fae95773b021129e2add49b645e50fd274f934985102513937",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2106,6 +2106,14 @@
       "summary": "Name the repair in the record of the lost lookup warning",
       "body": "The defect record now names 7cdee5c0102a as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "51f9dd91272764e66f20bd21edb89dfd7c20f730e60fe029e0c84d26b6c2971b"
+    },
+    {
+      "change_id": "uowpqtwwxlpormzvuvzqulzxqksmspwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never blame sound records for wrong lookup files",
+      "body": "itl history check compares the files for faster lookups with the records. If these files were whole but belonged to another history, or knew more than an earlier copy that somebody had put back, the check said that the journal is damaged, though its own full read had found every record sound.\n\nAfter that full read, an error that came from the lookup files now counts as wrong lookup files. The check succeeds with its warning and sets them aside, also with --all. Damaged records fail with the same words and exit codes as before. A lookup folder that isn't private still ends the check, and nothing in it is removed. The shared work journal uses the same audit and still reports entries that only its lookup files know.\n\nThree new tests fail on the old code. The format of the history is the same.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "43d6f42c52a37e5fbb6f9b5de2814077404b8c52d5bcba66142a84ae50a794ee"
     }
   ],
   "logs": {
@@ -3591,6 +3599,15 @@
       "lines": 19032,
       "gzip_bytes": null,
       "cutId": "80885410e4693eaec7ec97727cb6d18fc1309cca8a4fed6e732bb28de6e93f0f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "43d6f42c52a37e5fbb6f9b5de2814077404b8c52d5bcba66142a84ae50a794ee": {
+      "url": null,
+      "bytes": 23543634,
+      "lines": 19295,
+      "gzip_bytes": null,
+      "cutId": "8df49941e8a256fae95773b021129e2add49b645e50fd274f934985102513937",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
