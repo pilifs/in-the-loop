@@ -1,0 +1,79 @@
+{
+  "id": "campaign-evidence",
+  "behavior": "What supports each claim about a disposable campaign rehearsal?",
+  "paths": [
+    "factory/campaign_evidence/__main__.py",
+    "factory/campaign_evidence/audit.py",
+    "factory/campaign_evidence/boundaries.py",
+    "factory/campaign_evidence/integration.py",
+    "factory/campaign_evidence/records.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "One read cannot stand in for a different delivery. A wrong reference leaves valid neighbors intact.",
+      "tests": [
+        "replay:campaign-evidence:made-up/reused-read"
+      ],
+      "origin": "synthetic",
+      "rule": "factory/campaign_evidence/audit.py::matches",
+      "expected": "The middle effect cites the first receipt again. Only its evidence is contradictory. The other two match in order."
+    },
+    {
+      "claim": "Native events can support individual facts while a substituted or incomplete sequence cannot establish a whole demonstration.",
+      "reason": "Read three immutable fixture sequences independently and check the preserved decisions, actors, assignments and gaps. A three-effect replay has no parts, grants or queue.",
+      "tests": [
+        "factory/test_campaign_evidence.py::Readback.test_native_exports_prove_individual_effects_and_leave_the_demonstration_open",
+        "factory/test_campaign_evidence.py::Readback.test_the_extractor_is_a_claim_and_cannot_confirm_itself",
+        "factory/test_campaign_evidence.py::Readback.test_part_and_substitution_changes_or_a_claimed_admission_need_records",
+        "factory/test_campaign_evidence.py::Readback.test_full_output_uses_ordinal_positions_and_fixed_diagnostics_only"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "Changing the reference, revision, generation, actor, order or final boundary changes the independent answer.",
+      "reason": "Hold the independent capture fixed while changing one claim, then re-pin inconsistent records to exercise the component identities. One replay cannot exercise the journal end.",
+      "tests": [
+        "factory/test_campaign_evidence.py::Readback.test_different_run_receipt_ref_reuse_revision_swap_and_order",
+        "factory/test_campaign_evidence.py::Readback.test_final_stop_hold_extra_effect_and_truncation_cannot_disappear",
+        "factory/test_campaign_evidence.py::Readback.test_actor_generation_attempt_and_held_input_are_checked_beneath_the_projection",
+        "factory/test_campaign_evidence.py::Readback.test_journal_run_repository_inputs_and_end_must_agree_even_with_a_new_pin"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "An unresolved command remains open. A combined verdict must be by the commissioned independent reviewer on the current freeze.",
+      "reason": "Use real receipt and review records and alter one binding at a time. A pair of effect references cannot exercise the combined verdict.",
+      "tests": [
+        "factory/test_campaign_evidence.py::Readback.test_an_unresolved_attempt_is_not_turned_into_a_success",
+        "factory/test_campaign_evidence.py::Readback.test_omitting_an_input_change_leaves_the_superseded_review_unexplained",
+        "factory/test_campaign_evidence.py::Readback.test_a_combined_verdict_cannot_be_given_by_the_manager_or_moved_between_freezes",
+        "factory/test_campaign_evidence.py::Readback.test_a_later_no_replaces_the_combined_verdict_before_admission"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "The original illustrative closure keeps its judge result but supplies no independent evidence.",
+      "reason": "The existing example computes its own Git history and the judge evaluates the real scenario. Plain effect records cannot check that boundary.",
+      "tests": [
+        "factory/test_campaign_evidence.py::Disposable.test_illustrative_closure_with_plausible_ids_stays_unverified"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "strategy": "real boundary",
+      "shrink": "One illustrative closure in an empty disposable repository, with every fact naming one placeholder."
+    },
+    {
+      "claim": "A writer receipt binds the exact submission, repository, descriptor, attempt, candidate and pinned history.",
+      "reason": "Only a disposable Git copy exercises actual descriptor bytes, aliases and ancestry. No canonical service or campaign is involved.",
+      "tests": [
+        "factory/test_campaign_evidence.py::Disposable.test_receipt_has_to_be_in_the_pinned_writer_history_for_this_exact_attempt"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "strategy": "real boundary",
+      "shrink": "One return descriptor stand-in with independent changes to each required field."
+    }
+  ]
+}

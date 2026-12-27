@@ -1,0 +1,187 @@
+"""Keep the judge's answer separate from what the retained sources can establish."""
+from __future__ import annotations
+
+from collections import Counter, defaultdict, deque
+import re
+import subprocess
+
+from factory.base.problem import Problem
+from factory.base.refs import key
+
+KEPT = {
+    "side-by-side": "2aaa585e01f845e807f72668027eff22b8f659a306fa293aa5e8072d4d3abbf1",
+    "the-return": "887ee8d775211158db7ecd1159cb65d78629dff1acc7be776a91adc200299f25",
+    "two-pauses": "f0899c9bf20bce9316cbd351ca1bd0bf9b3c537ad5cb3317158ad19db43b8520",
+}
+GOOD, ABSENT, BAD = "supported", "missing", "contradictory"
+ERRORS = (KeyError, ValueError, TypeError, AttributeError, IndexError, StopIteration, Problem, ArithmeticError, RecursionError)
+
+
+def require(condition):
+    if not condition:
+        raise ValueError("inconsistent evidence")
+
+
+def exact(left, right):
+    return key(left) == key(right)  # Canonical JSON also distinguishes a boolean from an integer.
+
+
+def matches(claimed, reference, kind, fields, index, last):
+    """A source must support the entire fact at the point where it is claimed."""
+    wanted = {k: v for k, v in fields.items() if v is not None}
+    return index > last and exact(claimed, dict(wanted, kind=kind, ref=reference))
+
+
+class Audit:
+    def __init__(self, facts):
+        self.facts = facts
+        self.errors, self.gaps = set(), set()
+        self.rows = [ABSENT] * len(facts)
+        self.refs, self.last = defaultdict(deque), -1
+        for pos, item in enumerate(facts):
+            if isinstance(item.get("ref"), str):
+                self.refs[item["ref"]].append(pos)
+            else:
+                self.missing("unreferenced-fact")
+        self.current = None
+        self.complete = False
+
+    def missing(self, reason):
+        self.gaps.add(reason)
+
+    def conflict(self, reason):
+        self.errors.add(reason)
+
+    def expect(self, kind, *, missing=None, **fields):
+        """Compare one obligation in order. No search for a more convenient reference later."""
+        indices = self.refs[self.current["id"]]
+        if not indices:
+            self.conflict("omitted-fact")
+            return
+        index = indices.popleft()
+        claimed = self.facts[index]
+        if not matches(claimed, self.current["id"], kind, fields, index, self.last):
+            self.rows[index] = BAD
+            self.conflict("fact-source-mismatch")
+        elif missing:
+            self.missing(missing)
+        else:
+            self.rows[index] = GOOD
+        self.last = max(self.last, index)
+
+    def finish(self, judge, *, full):
+        if self.complete:
+            for remaining in self.refs.values():
+                for index in remaining:
+                    self.conflict("extra-fact")
+                    self.rows[index] = BAD
+        if not self.facts:
+            self.missing("no-facts")
+        counts = Counter(self.rows)
+        result = BAD if self.errors else ABSENT if self.gaps or counts[ABSENT] or not self.complete else GOOD
+        out = dict(schema="factory.campaign-evidence/v1", judge=judge, independent=result,
+                   facts={k: counts[k] for k in (GOOD, ABSENT, BAD)}, gaps=sorted(self.gaps),
+                   contradictions=sorted(self.errors))
+        if full:
+            out["byFact"] = self.rows
+        return out
+
+
+def claims(document):
+    """LAB's extractor supplies claims only. Never ask it what the independent answer should be."""
+    from factory.campaign_rehearsal import reader
+    if "facts" in document:
+        items = document["facts"]
+    elif not document.get("sources"):
+        items = []
+    else:
+        items = reader.read(document["sources"])
+    require(type(items) is list and all(type(x) is dict for x in items))
+    return items
+
+
+def judgment(document, items, audit):
+    from factory.campaign_rehearsal import facts as language, scenarios
+    name = document.get("scenario")
+    declared = document.get("verdict")
+    allowed = (scenarios.SHOWN, scenarios.MISSING, scenarios.BROKEN)
+    out = dict(scenario=None, verdict="no scenario")
+    if declared is not None:
+        out["reported"] = declared if declared in allowed else "invalid"
+    if "demonstrates" in document:
+        out["reportedDemonstration"] = document["demonstrates"] is True
+    if name is None:
+        audit.missing("sequence-only")
+    elif not isinstance(name, str) or name not in scenarios.SCENARIOS:
+        audit.conflict("unknown-scenario")
+    elif not items:
+        out.update(scenario=name, verdict="unavailable")
+        audit.missing("no-facts")
+    else:
+        out["scenario"] = name
+        try:
+            verdict = scenarios.judge(name, items)
+            out["verdict"] = verdict["verdict"]
+            for field in ("verdict", "broken", "sees"):
+                if field in document and not exact(document[field], verdict[field]):
+                    audit.conflict("different-judgment")
+            if "counts" in document and not exact(document["counts"], language.counts(items)):
+                audit.conflict("different-counts")
+            if out["verdict"] != scenarios.SHOWN or verdict["gaps"]:
+                audit.missing("scenario-not-shown")
+        except ERRORS:
+            audit.conflict("invalid-judgment")
+    return out
+
+
+def metadata(doc):
+    versions = dict(doc["versions"])
+    tree = versions.pop("tree", doc.get("tree"))
+    require("tree" not in doc or doc["tree"] == tree)
+    stand = doc.get("standIns", doc.get("stand_ins"))
+    require(isinstance(stand, list) and all(isinstance(s, str) and s for s in stand))
+    require("stand_ins" not in doc or stand == doc["stand_ins"])
+    return dict(scenario=doc["scenario"], steps=doc.get("steps"), tree=tree, versions=versions,
+                standIns=stand, at=doc.get("at"))
+
+
+def run(claim, archive, pin, *, full=False, code=None, repository=None):
+    """PIN is supplied separately by the reviewer. No path, verdict or selection in CLAIM can select evidence."""
+    from .records import Records
+    from .boundaries import Boundaries
+    try:
+        items = claims(claim)
+    except ERRORS:
+        audit = Audit([])
+        audit.conflict("unreadable-claim")
+        judge = judgment(claim, [], audit) if isinstance(claim, dict) else dict(scenario=None, verdict="unavailable")
+        return audit.finish(judge, full=full)
+    audit = Audit(items)
+    judge = judgment(claim, items, audit)
+    if not archive or not pin:
+        audit.missing("no-independent-records")
+        return audit.finish(judge, full=full)
+    try:
+        if not isinstance(pin, str) or not re.fullmatch(r"[0-9a-f]{64}", pin) or key(archive) != pin:
+            audit.conflict("archive-pin")
+            return audit.finish(judge, full=full)
+        require(archive.get("format") in (None, "campaign-evidence/1"))
+        bundle = archive.get("format") == "campaign-evidence/1"
+        source = archive["record"] if bundle else archive
+        if not exact(metadata(source), metadata(claim)):
+            audit.conflict("different-run")
+        if any(claim[k] != archive.get(k) for k in ("run", "repository") if k in claim):
+            audit.conflict("different-run")
+        if not exact(source["sources"], claim.get("sources")):
+            audit.conflict("different-source-list")
+        if not source["sources"]:
+            audit.missing("no-independent-records")
+        else:
+            bounds = Boundaries(audit, archive if bundle else {}, source, claim, code, repository)
+            Records(audit, bounds).check(source["sources"])
+            audit.complete = True
+    except (OSError, subprocess.SubprocessError):
+        audit.missing("unavailable-source")
+    except ERRORS:
+        audit.conflict("invalid-record")
+    return audit.finish(judge, full=full)

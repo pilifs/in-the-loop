@@ -12,32 +12,36 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T13:39:52.444Z",
-  "duration_seconds": 49359,
+  "ended": "2026-12-27T14:52:16.304Z",
+  "duration_seconds": 53703,
   "stats": {
-    "turns": 13,
-    "api_calls": 783,
-    "tool_calls": 1446,
-    "tool_errors": 19,
-    "compactions": 1,
-    "peak_context_tokens": 549924,
+    "turns": 15,
+    "api_calls": 1008,
+    "tool_calls": 1893,
+    "tool_errors": 27,
+    "compactions": 2,
+    "peak_context_tokens": 550074,
     "usage": {
-      "input_tokens": 1038659,
-      "output_tokens": 337430,
-      "cache_read_input_tokens": 207509842,
+      "input_tokens": 1291422,
+      "output_tokens": 422663,
+      "cache_read_input_tokens": 281048110,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 770,
-    "Bash": 611,
-    "apply_patch": 65
+    "exec": 992,
+    "Bash": 826,
+    "apply_patch": 75
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
     "~/code/in-the-loop-fac/docs/architecture.md",
     "~/code/in-the-loop-fac/factory/README.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/audit.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/boundaries.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/integration.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/records.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
     "~/code/in-the-loop-fac/factory/commands/pairs.py",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
@@ -72,6 +76,7 @@
     "~/code/in-the-loop-fac/factory/services/selection_ledger.py",
     "~/code/in-the-loop-fac/factory/services/selection_review.py",
     "~/code/in-the-loop-fac/factory/services/selection_sources.py",
+    "~/code/in-the-loop-fac/factory/test_campaign_evidence.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
@@ -97,24 +102,38 @@
     {
       "index": 1,
       "started": "2026-12-27T11:44:15.967Z",
-      "ended": "2026-12-27T13:39:52.444Z",
-      "turns": 4,
-      "api_calls": 329,
+      "ended": "2026-12-27T14:40:45.810Z",
+      "turns": 6,
+      "api_calls": 465,
       "usage": {
-        "input_tokens": 403418,
-        "output_tokens": 121911,
-        "cache_read_input_tokens": 84188472,
+        "input_tokens": 544102,
+        "output_tokens": 190546,
+        "cache_read_input_tokens": 150168016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 410015
+      "peak_context_tokens": 550074
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T14:40:45.840Z",
+      "ended": "2026-12-27T14:52:16.304Z",
+      "turns": 0,
+      "api_calls": 89,
+      "usage": {
+        "input_tokens": 112079,
+        "output_tokens": 16598,
+        "cache_read_input_tokens": 7558724,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 114280
     }
   ],
   "log": {
-    "sha256": "f0b07a2936805bbca0dc744164e86509cdd67d4cc5e3cc72fe62c4dcf162dd09",
-    "bytes": 8051886,
-    "lines": 6412,
+    "sha256": "47cacc5748191ba1a8e9cc251b08f7dfae5ecaca7b3ad2f8ba07f9da2c7058be",
+    "bytes": 10188203,
+    "lines": 8171,
     "gzip_bytes": null,
-    "cutId": "e45fe2ef890a8d7953b8b7192abfc84f8b5c95cc231d5aa5571bd56cb7f9ee38",
+    "cutId": "e7b1248b34a7e0fe065cbe18d0910660e861d825d139f8cc8d227edbb588c472",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -311,6 +330,14 @@
       "summary": "Link the four review continuity findings to their correction",
       "body": "Keep the first failing handoff and identify 8b75d9fc65c34231d3b6f33eed4480d6ee26f3eb as the correction for each independent observation. Series b8ec78bcc070442a88bf56aa92c711b3 passed all 252 quick targets with 229 matching replays. The five Q157 guards matched. The older briefing guard was filtered by time.",
       "log_sha256": "f0b07a2936805bbca0dc744164e86509cdd67d4cc5e3cc72fe62c4dcf162dd09"
+    },
+    {
+      "change_id": "nttlwlkylszoyszqolntuuvnuoxkorqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check campaign rehearsal claims against pinned records",
+      "body": "Compare the rehearsal reader's claims with the recorded event order, identities, task and delivery history, current review, checks and writer receipts. Keep the scenario verdict separate. The read-only module reports each supported, missing or contradictory fact without sharing its source details.\n\nThe three retained sequences support 145 individual facts and leave 54 missing. None establishes the whole scenario. The full joint result needs separate evidence, including the actual admission and reviewed part revisions.\n\nQuick series 9d48c719f8c64c5984c77c47fcf24390 passed 256 targets, ran 2,514 tests, skipped 15 and matched 231 replays across 39 components. With isolated scratch and explicit time selection, 2,214 slower tests were left out. No full default, slower suite, history run or proof tier ran.",
+      "log_sha256": "47cacc5748191ba1a8e9cc251b08f7dfae5ecaca7b3ad2f8ba07f9da2c7058be"
     }
   ],
   "logs": {
@@ -527,6 +554,15 @@
       "lines": 6412,
       "gzip_bytes": null,
       "cutId": "e45fe2ef890a8d7953b8b7192abfc84f8b5c95cc231d5aa5571bd56cb7f9ee38",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "47cacc5748191ba1a8e9cc251b08f7dfae5ecaca7b3ad2f8ba07f9da2c7058be": {
+      "url": null,
+      "bytes": 10188203,
+      "lines": 8171,
+      "gzip_bytes": null,
+      "cutId": "e7b1248b34a7e0fe065cbe18d0910660e861d825d139f8cc8d227edbb588c472",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
