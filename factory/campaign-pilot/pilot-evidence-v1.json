@@ -1,0 +1,383 @@
+{
+  "format": "campaign-pilot/1",
+  "pin": "4d7a12d621713d407b60c1e1db45afe6036fe56a",
+  "objective": "Render a two-field status sample in plain text and JSON. Change only disposable example files.",
+  "tasks": {
+    "text": "plain",
+    "data": "json"
+  },
+  "parallel": "An ordinary pair changes only the sample's default plain label from State to Status. The JSON field stays state.",
+  "components": {
+    "journal": {
+      "protocol": "ITL Work \u00b7 itl-events/v1 \u00b7 event versions 1",
+      "build": "a4c7be79e5272d5c4037d676ed25d0677203a5d02b48334563eb51766182aa7b",
+      "files": [
+        ".itl/events/landings.toml",
+        ".itl/events/pair-dispatch.toml",
+        ".itl/events/pairs.toml",
+        "engine/python/itl_work.py",
+        "factory/services/campaign_fixture.py"
+      ]
+    },
+    "Q119": {
+      "protocol": "planning-selection/1 \u00b7 PlanningIntake v1",
+      "build": "80280cb0be70baeed5cbc3deecfd17065e20d1600d8134df32d3d4ebd1c297b5",
+      "files": [
+        "factory/rules/planning_selection.py",
+        "factory/services/planning_selection.py",
+        "factory/services/selection-events.toml",
+        "factory/services/selection_ledger.py",
+        "factory/services/selection_review.py",
+        "factory/services/selection_sources.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/planning-selection-results.md",
+        "sha256": "5f37513f48582d4166ea1d346fc304502bb162d8b71c343b064ca19740c7338e"
+      }
+    },
+    "Q120": {
+      "protocol": "planning-dispatch/1 \u00b7 Gate.parent",
+      "build": "8cbc9746c26975ae93300af7fb087dfa427912061a209e363deb3b3b91aa2ad4",
+      "files": [
+        "factory/rules/planning_dispatch.py",
+        "factory/services/planning_dispatch.py",
+        "factory/services/planning_dispatch_lab.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/planning-dispatch-results.md",
+        "sha256": "338fc83510023ab3dbe7fe733756b4e40f09f2f670346ca953027553136d4fdd"
+      }
+    },
+    "Q107": {
+      "protocol": "CAM-01 \u00b7 campaign/v1 \u00b7 CampaignAdmitted and CampaignDecision v1",
+      "build": "ab6485ae487cf5cd58abdaac3446f27505a07e9ff712415faaa68f6ce2ed784c",
+      "files": [
+        "factory/base/pairing.py",
+        "factory/rules/campaigns.py",
+        "factory/services/campaign-events.toml",
+        "factory/services/campaigns.py",
+        "factory/services/pairs.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/campaign-membership-results.md",
+        "sha256": "94aaf82511e49a5581bd82d9aaadb2bd5e52c6b3cfb516e765cfef2736a19db8"
+      }
+    },
+    "Q145": {
+      "protocol": "CAM-01 \u00b7 ordinary roster and settlement",
+      "build": "48a23ffec7efc698c79f0eb749d009ef78552ab1587978b541a8d6b1ff17cafc",
+      "files": [
+        "factory/rules/campaign_roster.py",
+        "factory/services/campaign_roster.py",
+        "factory/test_campaign_roster.py"
+      ]
+    },
+    "Q108": {
+      "protocol": "CAM-02 \u00b7 pairs.dispatch.campaign/1 \u00b7 CampaignPermission, Dispatch, Delivery, Receipt, Evidence v1",
+      "build": "e76490c2070bd648cc2c587c3839137d7656d0b036c56901492a5edb33cfe6f2",
+      "files": [
+        "factory/rules/campaign_dispatch.py",
+        "factory/services/campaign-dispatch-events.toml",
+        "factory/services/dispatch_campaign.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/campaign-dispatch-results.md",
+        "sha256": "c2ced1742b7f4815d6cad8a0e26279fa053a1a0b8c4b3e12f8e43aa96a9fe7c7"
+      }
+    },
+    "dispatch": {
+      "protocol": "pairs.dispatch.message/1 \u00b7 operator and recipient bundle",
+      "build": "c08d96b636ce841f4ad141a76f98315bf1790ea801d5c90a6bb81136e8c2e8f4",
+      "files": [
+        "engine/python/itl_work.py",
+        "factory/base/pairing.py",
+        "factory/base/person.py",
+        "factory/base/problem.py",
+        "factory/base/refs.py",
+        "factory/commands/dispatch.py",
+        "factory/dispatch_bundle.py",
+        "factory/rules/blanket.py",
+        "factory/rules/pair_dispatch.py",
+        "factory/rules/standing.py",
+        "factory/run.py",
+        "factory/services/dispatch_approval.py",
+        "factory/services/dispatch_blanket.py",
+        "factory/services/dispatch_blanket_audit.py",
+        "factory/services/dispatch_blanket_limits.py",
+        "factory/services/dispatch_clients.py",
+        "factory/services/dispatch_close.py",
+        "factory/services/dispatch_decisions.py",
+        "factory/services/dispatch_delivery.py",
+        "factory/services/dispatch_files.py",
+        "factory/services/dispatch_groups.py",
+        "factory/services/dispatch_history.py",
+        "factory/services/dispatch_installation.py",
+        "factory/services/dispatch_lab.py",
+        "factory/services/dispatch_line.py",
+        "factory/services/dispatch_list.py",
+        "factory/services/dispatch_pages.py",
+        "factory/services/dispatch_permission.py",
+        "factory/services/dispatch_prompt.py",
+        "factory/services/dispatch_ready.py",
+        "factory/services/dispatch_recipient.py",
+        "factory/services/dispatch_routes.py",
+        "factory/services/dispatch_signing.py",
+        "factory/services/dispatch_sources.py",
+        "factory/services/dispatch_standing.py",
+        "factory/services/dispatch_terminal.py",
+        "factory/services/dispatch_wait.py",
+        "factory/services/dispatch_window.py",
+        "factory/services/pair_dispatch.py"
+      ]
+    },
+    "Q109": {
+      "protocol": "CAM-03 \u00b7 CampaignBranch and CampaignRound v1 \u00b7 refs/itl/campaign/v1/",
+      "build": "2637e6f65cfe692e0727db9175cc2efdce83176aa22c05540ca8c31e8d8c7eb6",
+      "files": [
+        "factory/rules/campaign_branches.py",
+        "factory/services/campaign_workspaces.py",
+        "factory/services/pair_moves.py"
+      ]
+    },
+    "Q110": {
+      "protocol": "CAM-04 \u00b7 campaign-queue/v1 \u00b7 CampaignQueueEntry v1",
+      "build": "001a5d611acf505b6c094a226e06e79015fddc48f7e9784c480edc283f65aa8e",
+      "files": [
+        "factory/rules/campaign_queue.py",
+        "factory/services/campaign-queue-events.toml",
+        "factory/services/campaign_queue.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/campaign-queue-results.md",
+        "sha256": "87379eea1ee2fb5a542fdda223404417a3f376a91bf21541389a299b5422243a"
+      }
+    },
+    "Q111": {
+      "protocol": "CAM-05 \u00b7 CampaignIntegration v1",
+      "build": "07d43d10568457c684df0ce8832ea1c824aced32bb1777f6d394a139d774b744",
+      "files": [
+        "factory/rules/campaign_integration.py",
+        "factory/services/campaign-integration-events.toml",
+        "factory/services/campaign_integration.py",
+        "factory/services/campaign_trials.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/campaign-integration-results.md",
+        "sha256": "967fd9fb6b0542bc7c95a1ef4391e40889222d9dafa9db67fe61931335660651"
+      }
+    },
+    "Q112": {
+      "protocol": "CAM-06 \u00b7 refs/itl/writer/v1 \u00b7 campaign-return/PARENT",
+      "build": "7a9cfb8b53d934f1b3b7a09da2c3c90916777be33eb304a29f80bf39d58ae678",
+      "files": [
+        "factory/base/refs.py",
+        "factory/landing/campaign_line.py",
+        "factory/landing/writer_checks.py",
+        "factory/rules/campaign_admission.py",
+        "factory/services/campaign_admission.py",
+        "factory/services/pair_evidence.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/campaign-admission-results.md",
+        "sha256": "c2ae8f99d3224b15cc5152c243a970175d341d972ca30ae157b60358deb5baa6"
+      }
+    },
+    "Q113": {
+      "protocol": "CAM-07 \u00b7 scenarios.report, retained sources and versions",
+      "build": "dd3174af36b59e0eba43f7389946a81084f94df0054fd0dcc28030115656446c",
+      "files": [
+        "factory/campaign_rehearsal/evidence.py",
+        "factory/campaign_rehearsal/facts.py",
+        "factory/campaign_rehearsal/objective.py",
+        "factory/campaign_rehearsal/reader.py",
+        "factory/campaign_rehearsal/scenarios.py",
+        "factory/services/campaign_rehearsal_lab.py"
+      ],
+      "background": {
+        "file": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md",
+        "sha256": "92e5f53d5f5c69b74f8e06e662dd613922342a83d09acd416013ed8df2d1d1fe"
+      }
+    },
+    "Q146": {
+      "protocol": "CAM-02/04/05 \u00b7 current delivery and private acceptance",
+      "build": "bdb86f84d032c3896c081a83afb9db7038cf1d8556a82c10447135e35ce48172",
+      "files": [
+        "factory/services/dispatch_campaign_evidence.py",
+        "factory/test_campaign_dispatch.py"
+      ]
+    },
+    "Q147": {
+      "protocol": "CAM-03 \u00b7 workspace retention",
+      "build": "235bfb76dd5d46ab08f2e04511573960ae859db76a13cd759017149a17a85664",
+      "files": [
+        "factory/landing/prune_workspaces.py",
+        "factory/test_campaign_workspaces.py"
+      ]
+    },
+    "Q148": {
+      "protocol": "itl-writer-backup/v1 \u00b7 cold restore",
+      "build": "abf287ec4cfcf0e0b9d5583243773098e8e6180676ee610e3dee9e7af2395e37",
+      "files": [
+        "factory/services/backup.py",
+        "factory/services/writer_recovery.py"
+      ]
+    },
+    "Q149": {
+      "protocol": "CAM-07 \u00b7 independent readback required",
+      "build": "2d8d70f82975a76d771d97c9fc13beb25fbe58fe3603c36ce216003a295f1d8f",
+      "files": [
+        "factory/campaign_rehearsal/evidence.py",
+        "factory/test_campaign_rehearsal.py"
+      ]
+    },
+    "Q150": {
+      "protocol": "dispatch readiness preview",
+      "build": "6378ab3ef9629635ff4b86fcc83b179fcb9aca39ca3e97910130df9d254a799b",
+      "files": [
+        "factory/services/dispatch_ready.py",
+        "factory/services/dispatch_window.py"
+      ]
+    },
+    "custody": {
+      "protocol": "LLM-Trace manifest \u00b7 itl-occurrence/v1 \u00b7 session-archive-receipt/v1 isolated",
+      "build": "10d086129399ac8a88bccd103a32a4e1d04840dd81d2e67fcef7f72a527ac4d4",
+      "files": [
+        "factory/older/sync.py",
+        "factory/services/session-events.toml",
+        "factory/services/session_archive.py",
+        "factory/services/session_capture.py",
+        "factory/services/session_commits.py",
+        "factory/services/session_sources.py",
+        "llm-dlc/tools/artifacts.py"
+      ]
+    },
+    "tests": {
+      "protocol": "quick selection and integrated suite decision",
+      "build": "715fdc033829c45ab81d04842b5431b04ecf08522d1138a92d613a3a84d1a51b",
+      "files": [
+        "lib/tools/default_run.py",
+        "lib/tools/quick_tests.py",
+        "lib/tools/test_costs.py"
+      ]
+    }
+  },
+  "checks": {
+    "registry": {
+      "component": "journal",
+      "need": "Prove enrollment, rollback and journal stop fencing on a disposable copy of the exact event registry."
+    },
+    "selection": {
+      "component": "Q119",
+      "need": "Supply the operator selection, accepted parent, committed execution copy and verified readiness claim for allocate."
+    },
+    "routes": {
+      "component": "Q120",
+      "need": "Reconcile that parent and charter through Gate.parent, all route checks and the opening inventory."
+    },
+    "protection": {
+      "component": "Q107",
+      "need": "Show dispatch, workspace and writer protections at this membership and manager tenure."
+    },
+    "ordinary": {
+      "component": "Q145",
+      "need": "Show both old rounds settled, no competing reservations and independent ordinary delivery during the pilot."
+    },
+    "grant": {
+      "component": "Q108",
+      "need": "Supply current verified grant, manager, limits, stop generation and expiry in the same scope."
+    },
+    "software": {
+      "component": "dispatch",
+      "need": "Match journal, sender, operator bundle and every recipient reader, including the parallel pair. Prove old clients refuse."
+    },
+    "delivery": {
+      "component": "Q146",
+      "need": "Link each start to both owner reads and the exact item. Settle interruption without a duplicate."
+    },
+    "review": {
+      "component": "Q146",
+      "need": "Follow both reports through the current positive review, acceptance and close, then a second start."
+    },
+    "isolation": {
+      "component": "Q109",
+      "need": "Bind a private branch and retained workspace inventory to the tested head. Show ordinary sync isolation."
+    },
+    "outcomes": {
+      "component": "Q110",
+      "need": "Bind the selected edition digest and the full task-to-check commitment, including dependencies and holds."
+    },
+    "pause": {
+      "component": "Q111",
+      "need": "Pause between intent and effect. Prove a stop, grant loss or expiry fences work and return until rechecked."
+    },
+    "correction": {
+      "component": "Q111",
+      "need": "Show an ordinary base change, settled old return and one reviewed correction with fresh whole checks."
+    },
+    "retention": {
+      "component": "Q147",
+      "need": "Keep reservations, trial refs and the private head through ordinary cleanup, pause and abandonment."
+    },
+    "restore": {
+      "component": "Q148",
+      "need": "Recover the same head, vault, ledger, permissions and uncertain writer outcome from a cold copy."
+    },
+    "exclusion": {
+      "component": "Q112",
+      "need": "Show all ordinary paths refuse private contributions, copies and descendants while unrelated work lands."
+    },
+    "combined": {
+      "component": "Q112",
+      "need": "Supply both receipt names and the line observation for exactly one reviewed combined admission."
+    },
+    "release": {
+      "component": "Q107",
+      "need": "Prove all holds, messages and rounds settled, both pairs explicitly released and ordinary handback confirmed."
+    },
+    "rehearsal": {
+      "component": "Q113",
+      "need": "Run the eleven scenarios and ordinary comparison together at the test pin. Supply every demonstrated result without stand-ins."
+    },
+    "independent": {
+      "component": "Q149",
+      "need": "Independently verify the exact Q113 records, versions, refusals and comparison at the same pin."
+    },
+    "capture": {
+      "component": "custody",
+      "need": "Prove current session capture, redaction, manifest bindings, withdrawal checks and private custody across merge and restore."
+    },
+    "suite": {
+      "component": "tests",
+      "need": "Supply named checks on the integrated pin, omissions and the separate slower-suite decision."
+    },
+    "preview": {
+      "component": "Q150",
+      "need": "Show exact seats, capacity, remaining limits and the earliest stop on the reviewed software."
+    }
+  },
+  "scenarios": [
+    "two-pairs",
+    "three-pairs",
+    "five-pairs",
+    "two-campaigns",
+    "interrupted-manager",
+    "final-admission",
+    "closure",
+    "abandonment",
+    "selective-review",
+    "pause-at-work",
+    "pause-at-the-return",
+    "ordinary"
+  ],
+  "partial": {
+    "file": "factory/campaign_rehearsal/records/the-return.json",
+    "sha256": "5da9794088acdbb7843b1c7bbe20a589946dd79d0509731248fedac4b9123ae9"
+  },
+  "limits": {
+    "messages": 6,
+    "closes": 4,
+    "exchange": 2,
+    "starts": 2,
+    "discoveries": 0
+  }
+}
