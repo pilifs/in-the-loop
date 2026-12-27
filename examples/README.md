@@ -53,10 +53,31 @@ Each example carries tags in three facets, from the vocabulary in [`tags.json`](
 - **technique**: how it is verified beyond the approach (`tla-liveness`, `tla-coverage`, `confined-change`,
   `jml-quantifiers`, `jdk-models`, ...).
 
-Besides those: the approach (B8 to D1, below), the subject system, the verdict, whether the existing tests caught
-it, the categories (functional, security, ...), the severity and the kind of change. [`index.json`](index.json) has
-all of it for every example, with its notes; the sections [All examples](#all-examples) and
-[Examples by tag](#examples-by-tag) below are the same, for reading.
+Browse [all examples](#all-examples) or [examples by tag](#examples-by-tag). The [index](index.json) also
+lists each example’s approach, subject system, categories, severity, change kind and notes.
+
+`--verdict` checks the optional `verdict` for the whole example. `--claim-status` matches if **any task**
+in `target.claims` has the requested status. Neither filter searches `verdictLabel`, the text displayed
+in search results.
+
+| Arguments to `python3 examples/tools/find.py` | Result |
+|---|---|
+| `--id 017 --verdict verified` | Matches 017. The index lists its [recorded result](017-hybrid-logical-clock-refactor-proved-monotonic/result.json) as `verified`. |
+| `--id 338 --verdict verified` | No match. The example verdict is `null`. |
+| `--id 338 --claim-status established` | Matches 338. The [`bytes-fix` receipt](338-commons-io-bom-reset/receipts/bytes-fix/20261120T195057Z-abe53116/result.json) establishes the byte claim on the fix. |
+| `--id 338 --claim-status refuted` | Also matches 338. The [`bytes-parent` receipt](338-commons-io-bom-reset/receipts/bytes-parent/20261120T195050Z-e78d3bc3/result.json) refutes the same claim on the parent. |
+
+If a filter finds nothing, try the ID alone. Run `python3 examples/tools/find.py --id 338 --json` to see
+the task IDs and statuses in `target.claims`. Find the task in [`target.json`](338-commons-io-bom-reset/target.json)
+and check `conclusion.status` in its [receipt](#reopen-a-target-task).
+
+An empty search cannot tell you whether an example ran. Try `--id 586` on its own. It leads to
+[recorded JVM observations](586-junit-dynamic-suite-leaves/observations.json) despite a null verdict
+and no target tasks.
+
+The optional `existingTestsPassed` field reports whether the existing tests passed. `--missed` requires
+both a `violation` verdict and passing tests. A missing test result says nothing about whether the tests
+caught the issue.
 
 A few starting points:
 
