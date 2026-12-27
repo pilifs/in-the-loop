@@ -49,6 +49,7 @@ import shlex
 import shutil
 import signal
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -6972,6 +6973,35 @@ def unfound_commands(steps: list, path: str | None = None) -> list[tuple[int, st
     return out
 
 
+def existing_submission(job_id):
+    """Look under the publication lock. A reader's preference for flat copies cannot authorize a write."""
+    found = []
+    for form in ("flat", "shards"):
+        path = ROOT / layout.job_rel(job_id, form)
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            sys.exit(f"cannot check {path.relative_to(ROOT)}: {exc}")
+        if not stat.S_ISREG(mode):
+            sys.exit(f"{path.relative_to(ROOT)} is not a regular job file")
+        found.append(path)
+    if not found:
+        return None, None
+    if len(found) > 1:
+        paths = " and ".join(str(p.relative_to(ROOT)) for p in found)
+        sys.exit(f"job {job_id} exists in both layouts: {paths}")
+    path, = found
+    try:
+        old = json.loads(path.read_text())
+    except (OSError, ValueError, RecursionError) as exc:
+        sys.exit(f"cannot read {path.relative_to(ROOT)}: {exc}")
+    if not isinstance(old, dict) or old.get("id") != job_id:
+        sys.exit(f"{path.relative_to(ROOT)} does not identify job {job_id}")
+    return path, old
+
+
 def cmd_submit(args):
     if args.manifest:
         return cmd_submit_manifest(args)
@@ -7146,7 +7176,8 @@ def cmd_submit(args):
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
     if misplaced := misplaced_requests(job, there):
         sys.exit("nothing was submitted:\n  " + "\n  ".join(misplaced))
-    path = layout.new_job(ROOT, job["id"])
+    # The requested layout describes the attempt. A concurrent writer can still take this ID in either layout.
+    path = ROOT / layout.job_rel(job["id"], layout.writes())
     job = ordered({"$schema": schema_ref(path, "job.schema.json", v2), **job})
     immutable_id = not supplied_id
     if not args.dry_run:
@@ -7156,14 +7187,16 @@ def cmd_submit(args):
     attempt = None if args.dry_run else begin_submission(job)
     # Check for conflicts before publishing any operations. Keep the job last so a visible request has its inputs.
     with nullcontext() if args.dry_run else submission_lock():
-        existing = path.exists()
+        existing, old = existing_submission(job["id"])
+        if existing:
+            path = existing
+            job["$schema"] = schema_ref(path, "job.schema.json", v2)
         if existing and not immutable_id and not args.force:
             sys.exit(f"{path.relative_to(ROOT)} exists")
         if existing and immutable_id:
-            old = json.loads(path.read_bytes())
             comparable = lambda j: {k: v for k, v in j.items() if k not in ("submitted", "$schema", "format")}
             if comparable(old) != comparable(job):
-                sys.exit(f"another job's immutable specification already occupies {path}")
+                sys.exit(f"another job's immutable specification already occupies {path.relative_to(ROOT)}")
         if args.dry_run:
             print(json.dumps(job, indent=2, ensure_ascii=False))
             return 0
@@ -7567,7 +7600,8 @@ def main(argv=None):
     second.add_argument("--expect-failing", action="append", metavar="TEST", help="a test expected to fail by assertion; repeatable (give --expect-exit and --test-reports with it)")
     second.add_argument("--run-phase", choices=["generation", "setup", "domain", "watcher"], help="the phase of the submitting run, when the submitter knows it")
     p.add_argument("--dry-run", action="store_true", help="print the job instead of writing it")
-    p.add_argument("--force", action="store_true")
+    p.add_argument("--force", action="store_true", help="replace one existing job with an explicit ID in place. "
+                   "Generated IDs remain immutable")
     resources(p)
     p.set_defaults(func=cmd_submit)
 

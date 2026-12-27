@@ -204,6 +204,15 @@ input view and must include the tools and dependencies it needs there.
 A job with steps that differ is written as a file ([`schema/job.schema.json`](schema/job.schema.json)) and
 submitted with `--from-file`.
 
+A single `submit` checks both the flat folder and the job's day folder for the
+ID under one checkout's submission lock, before writing any readiness requests.
+When two commands generate the same ID, an equivalent retry reuses the original
+file. Different specifications under that ID are refused, even with `--force`.
+With an explicit ID from `--from-file`, `--force` can replace one readable job
+in its existing location. Two copies, even identical ones, or an unreadable
+file stop submission. A dry run checks the current files without reserving the
+name. Separate checkouts still need an integration check.
+
 A job records the run its submitter works in (`submitted.run`, as `single-NAME`), read from the systemd scope the
 loop runs its agent in, so that nobody has to infer it later from times (VF-077). It is not the source revision,
 and not who collects. A job of the first format records it too. `submitted.phase` is there when the submitter

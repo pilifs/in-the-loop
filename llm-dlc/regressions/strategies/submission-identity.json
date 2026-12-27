@@ -1,0 +1,31 @@
+{
+  "id": "submission-identity",
+  "behavior": "Which job can a direct submission publish when another writer claims its ID?",
+  "paths": [
+    "jobs/pipeline.py",
+    "verification/layout.py"
+  ],
+  "blocker": "A finished job records neither the losing request nor which layout was occupied as it acquired the lock.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Under one lock an immutable ID reuses only an equivalent job. An explicit replacement keeps the occupied layout.",
+      "tests": [
+        "jobs/test_submission_identity.py::SubmissionIdentity.test_same_generated_id_reuses_only_an_equivalent_job",
+        "jobs/test_submission_identity.py::SubmissionIdentity.test_an_explicit_id_is_replaced_only_in_place_and_only_with_force"
+      ],
+      "reason": "Stage a competing job immediately before lock entry. Check the chosen path, stored schema, observations and readiness files.",
+      "alternative": "jobs/test_submission_identity.py::SubmissionIdentity.test_distinct_ids_and_resubmission_keep_their_own_files"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An ambiguous or unreadable destination stays untouched while independent IDs and resubmissions remain usable.",
+      "tests": [
+        "jobs/test_submission_identity.py::SubmissionIdentity.test_ambiguous_or_unreadable_names_are_never_repaired_by_submitting",
+        "jobs/test_submission_identity.py::SubmissionIdentity.test_distinct_ids_and_resubmission_keep_their_own_files"
+      ],
+      "reason": "In a disposable checkout, exercise duplicate and broken paths separately from distinct first-format submissions.",
+      "alternative": "jobs/test_submission_identity.py::SubmissionIdentity.test_an_explicit_id_is_replaced_only_in_place_and_only_with_force"
+    }
+  ]
+}
