@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T18:36:55Z",
-  "duration_seconds": 37522,
+  "ended": "2026-12-27T18:44:17Z",
+  "duration_seconds": 37964,
   "stats": {
     "turns": 2,
-    "api_calls": 353,
-    "tool_calls": 499,
+    "api_calls": 366,
+    "tool_calls": 515,
     "tool_errors": 14,
     "compactions": 3,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 2514626,
-      "output_tokens": 615520,
-      "cache_read_input_tokens": 97523262,
+      "input_tokens": 2562921,
+      "output_tokens": 634616,
+      "cache_read_input_tokens": 100718612,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 215,
-    "Bash": 176,
-    "update_steps": 37,
+    "Read": 219,
+    "Bash": 183,
+    "update_steps": 38,
+    "Edit": 28,
     "Write": 25,
-    "Edit": 24,
     "manage_task": 22
   },
   "files_touched": [
@@ -102,24 +102,24 @@
     {
       "index": 3,
       "started": "2026-12-27T18:17:10Z",
-      "ended": "2026-12-27T18:36:55Z",
+      "ended": "2026-12-27T18:44:17Z",
       "turns": 0,
-      "api_calls": 51,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 277451,
-        "output_tokens": 67634,
-        "cache_read_input_tokens": 7785317,
+        "input_tokens": 325746,
+        "output_tokens": 86730,
+        "cache_read_input_tokens": 10980667,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 233738
+      "peak_context_tokens": 268673
     }
   ],
   "log": {
-    "sha256": "83947e74ee941aa8e69277c3362cfa2aa0da0e83c79a0c5dce905b2b294d3aa2",
-    "bytes": 4809094,
-    "lines": 938,
+    "sha256": "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706",
+    "bytes": 4887809,
+    "lines": 972,
     "gzip_bytes": null,
-    "cutId": "697b50cfdadf6adfec426ef4c68674a231ac5c8fb70eb586e021486dc7027ea8",
+    "cutId": "2a6f4864232f6da0a762476b9eafb1b97fb8ee26adac5d19ba035a6c6682d2ca",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -252,6 +252,14 @@
       "summary": "Link Q180 callback-cache classifier escape to its unit guard",
       "body": "Record fix 5b149c1bf307bcb2848c7c23748844df843699bc in llm-dlc/regressions/esc-486b482647d84b5a99699a5fc70df708.json and verify guard linkage with test_classify.py::ClassifyRouteGuards.test_stale_proof_requires_stored_a_record_exact_repeat_and_stable_command.",
       "log_sha256": "83947e74ee941aa8e69277c3362cfa2aa0da0e83c79a0c5dce905b2b294d3aa2"
+    },
+    {
+      "change_id": "zzzpkxxpzwsosxwtonlkzulsrvltwupr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Support SHA-256-verified prebuilt binaries for capped Q180 review runs",
+      "body": "Add --prebuilt-jvmcontract and --prebuilt-inspector to verification/experiments/callback-cache/diagnose.py so 4 GiB memory-capped review sessions can run the unmodified diagnostic without a cold Cargo build, enforcing SHA-256 verification of both binaries and all pinned checkout Rust/Cargo source digests against results.json. Verified with test_classify.py (3/3), check_callback_cache.py (6/6), doc_links.py --changed, test_costs.py lint, and test_costs.py run --changed --from eade98198b2824190c5d5251d51e54ccf634721f.",
+      "log_sha256": "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706"
     }
   ],
   "logs": {
@@ -396,6 +404,15 @@
       "lines": 938,
       "gzip_bytes": null,
       "cutId": "697b50cfdadf6adfec426ef4c68674a231ac5c8fb70eb586e021486dc7027ea8",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706": {
+      "url": null,
+      "bytes": 4887809,
+      "lines": 972,
+      "gzip_bytes": null,
+      "cutId": "2a6f4864232f6da0a762476b9eafb1b97fb8ee26adac5d19ba035a6c6682d2ca",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }

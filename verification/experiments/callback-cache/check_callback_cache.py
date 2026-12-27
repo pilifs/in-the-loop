@@ -434,6 +434,16 @@ class CallbackCacheDiagnosticChecks(unittest.TestCase):
         self.assertEqual(res_valid["category"], "valid_cache_hit")
 
     def test_06_probe_enforces_systemd_scope_without_unscoped_fallback(self) -> None:
+        rust_binding = diagnose.resolve_checkout_rust_artifacts(self.scratch / "live-static")
+        if diagnose.RESULTS_PATH.is_file():
+            verified = diagnose.verify_prebuilt_rust_artifacts(
+                Path(rust_binding["jvmcontractBinaryPath"]),
+                Path(rust_binding["staticInspectorBinaryPath"]),
+            )
+            self.assertEqual(verified["bindingMode"], "verified-prebuilt")
+            self.assertEqual(verified["jvmcontractBinarySha256"], rust_binding["jvmcontractBinarySha256"])
+            self.assertEqual(verified["staticInspectorBinarySha256"], rust_binding["staticInspectorBinarySha256"])
+
         with mock.patch.object(
             diagnose,
             "check_systemd_scope_available",

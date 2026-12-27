@@ -30,7 +30,10 @@ proof standing:
   output, links [`static_inspector.rs`](static_inspector.rs) freshly into the run's disposable
   scratch directory, and records `jvmcontractBinarySha256`, `jvmcontractRlibSha256`, and
   `staticInspectorBinarySha256` without scanning other workspaces or sharing `$HOME/.cache`
-  inspector binaries.
+  inspector binaries. For review workspaces whose 4 GiB memory cap prevents a cold Cargo compile,
+  `--prebuilt-jvmcontract PATH --prebuilt-inspector PATH` accepts explicit prebuilt binaries only
+  after verifying **both** binary SHA-256 digests and all pinned Rust/Cargo source digests against
+  [`results.json`](results.json).
 - **Changes since `a023b60355d13a207a03cd0064baa742760873d9`:** zero changes in `lib/src/`
   ([`closure.rs`](../../../lib/src/closure.rs), [`reuse.rs`](../../../lib/src/reuse.rs),
   [`property.rs`](../../../lib/src/property.rs), [`impact.rs`](../../../lib/src/impact.rs),

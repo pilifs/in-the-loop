@@ -452,6 +452,77 @@ class ClassifyRouteGuards(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot classify as safe_refusal"):
             diagnose.classify_route(jvm, dep, imp, elig, masked)
 
+    def test_verified_prebuilt_binaries_enforce_both_binary_and_source_sha256_checks(self) -> None:
+        import os
+        import shutil
+
+        scratch = diagnose.create_scratch_root("q180-unit-prebuilt-")
+        try:
+            fake_repo = scratch / "repo"
+            jbin = scratch / "jvmcontract"
+            ibin = scratch / "static_inspector"
+            jbin.write_bytes(b"#!/bin/sh\nexit 0\n")
+            ibin.write_bytes(b"#!/bin/sh\nexit 0\n")
+            os.chmod(jbin, 0o755)
+            os.chmod(ibin, 0o755)
+
+            rust_rels = (*diagnose.PINNED_LIB_FILES, "verification/experiments/callback-cache/static_inspector.rs")
+            pinned_sources: dict[str, str] = {}
+            for idx, rel in enumerate(rust_rels):
+                p = fake_repo / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                data = f"source-{idx}-{rel}\n".encode("utf-8")
+                p.write_bytes(data)
+                pinned_sources[rel] = diagnose.sha256_bytes(data)
+
+            res_path = scratch / "results.json"
+            res_doc = {
+                "environment": {
+                    "pinnedSourceSha256": pinned_sources,
+                    "tools": {
+                        "jvmcontractBinarySha256": "sha256:" + diagnose.sha256_file(jbin),
+                        "staticInspectorBinarySha256": "sha256:" + diagnose.sha256_file(ibin),
+                        "jvmcontractRlibSha256": "sha256:" + "44" * 32,
+                        "serdeJsonRlibSha256": "sha256:" + "55" * 32,
+                    },
+                }
+            }
+            res_path.write_text(json.dumps(res_doc), encoding="utf-8")
+
+            binding = diagnose.verify_prebuilt_rust_artifacts(
+                jbin, ibin, repo_root=fake_repo, results_path=res_path
+            )
+            self.assertEqual(binding["bindingMode"], "verified-prebuilt")
+            self.assertEqual(binding["jvmcontractBinarySha256"], "sha256:" + diagnose.sha256_file(jbin))
+            self.assertEqual(binding["staticInspectorBinarySha256"], "sha256:" + diagnose.sha256_file(ibin))
+
+            # Tampered jvmcontract binary -> rejected
+            bad_jbin = scratch / "bad_jvmcontract"
+            bad_jbin.write_bytes(b"#!/bin/sh\necho wrong\n")
+            os.chmod(bad_jbin, 0o755)
+            with self.assertRaisesRegex(ValueError, "Prebuilt jvmcontract SHA-256 mismatch"):
+                diagnose.verify_prebuilt_rust_artifacts(
+                    bad_jbin, ibin, repo_root=fake_repo, results_path=res_path
+                )
+
+            # Tampered static_inspector binary -> rejected
+            bad_ibin = scratch / "bad_inspector"
+            bad_ibin.write_bytes(b"#!/bin/sh\necho wrong-insp\n")
+            os.chmod(bad_ibin, 0o755)
+            with self.assertRaisesRegex(ValueError, "Prebuilt static_inspector SHA-256 mismatch"):
+                diagnose.verify_prebuilt_rust_artifacts(
+                    jbin, bad_ibin, repo_root=fake_repo, results_path=res_path
+                )
+
+            # Modified checkout Rust source -> rejected
+            (fake_repo / "lib/src/closure.rs").write_bytes(b"// modified closure\n")
+            with self.assertRaisesRegex(ValueError, "Checkout source lib/src/closure.rs .* differs"):
+                diagnose.verify_prebuilt_rust_artifacts(
+                    jbin, ibin, repo_root=fake_repo, results_path=res_path
+                )
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

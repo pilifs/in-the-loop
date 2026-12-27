@@ -533,6 +533,7 @@ def resolve_checkout_rust_artifacts(scratch: Path, repo_root: Path = REPO_ROOT) 
         )
 
     binding = {
+        "bindingMode": "checkout-cargo-offline-locked-json",
         "cargoManifestPath": str(manifest_path),
         "cargoLockSha256": "sha256:" + sha256_file(cargo_lock_path),
         "jvmcontractBinaryPath": str(jvmcontract_bin),
@@ -547,6 +548,101 @@ def resolve_checkout_rust_artifacts(scratch: Path, repo_root: Path = REPO_ROOT) 
     }
     binding_file.write_text(json.dumps(binding, indent=2) + "\n", encoding="utf-8")
     return binding
+
+
+def verify_prebuilt_rust_artifacts(
+    prebuilt_jvmcontract: Path,
+    prebuilt_inspector: Path,
+    repo_root: Path = REPO_ROOT,
+    results_path: Path = RESULTS_PATH,
+) -> dict[str, Any]:
+    """Verify explicit prebuilt `jvmcontract` and `static_inspector` binaries against BOTH binary SHA-256s AND all pinned Rust source/Cargo.lock digests in `results.json`."""
+    jbin = prebuilt_jvmcontract.expanduser().resolve()
+    ibin = prebuilt_inspector.expanduser().resolve()
+    if not jbin.is_file() or not os.access(jbin, os.X_OK):
+        raise FileNotFoundError(f"Prebuilt jvmcontract binary missing or not executable: {jbin}")
+    if not ibin.is_file() or not os.access(ibin, os.X_OK):
+        raise FileNotFoundError(f"Prebuilt static_inspector binary missing or not executable: {ibin}")
+    if not results_path.is_file():
+        raise FileNotFoundError(f"Pinned results.json required to verify prebuilt binaries: {results_path}")
+
+    saved = json.loads(results_path.read_text(encoding="utf-8"))
+    env_meta = saved.get("environment") or {}
+    pinned_sources = env_meta.get("pinnedSourceSha256") or {}
+    saved_tools = env_meta.get("tools") or {}
+
+    rust_source_rels = (*PINNED_LIB_FILES, "verification/experiments/callback-cache/static_inspector.rs")
+    for rel in rust_source_rels:
+        expected_src_sha = pinned_sources.get(rel)
+        if not isinstance(expected_src_sha, str) or len(expected_src_sha) != 64:
+            raise ValueError(f"Pinned results.json is missing 64-hex SHA-256 for {rel}")
+        src_path = (repo_root / rel).resolve()
+        if not src_path.is_file():
+            raise FileNotFoundError(f"Checkout source file missing: {src_path}")
+        actual_src_sha = sha256_file(src_path)
+        if actual_src_sha != expected_src_sha:
+            raise ValueError(
+                f"Checkout source {rel} ({actual_src_sha}) differs from pinned results.json ({expected_src_sha}); rebuild required"
+            )
+
+    expected_jbin_sha = saved_tools.get("jvmcontractBinarySha256")
+    expected_ibin_sha = saved_tools.get("staticInspectorBinarySha256")
+    if not isinstance(expected_jbin_sha, str) or not expected_jbin_sha.startswith("sha256:"):
+        raise ValueError("Pinned results.json is missing tools.jvmcontractBinarySha256")
+    if not isinstance(expected_ibin_sha, str) or not expected_ibin_sha.startswith("sha256:"):
+        raise ValueError("Pinned results.json is missing tools.staticInspectorBinarySha256")
+
+    actual_jbin_sha = "sha256:" + sha256_file(jbin)
+    if actual_jbin_sha != expected_jbin_sha:
+        raise ValueError(
+            f"Prebuilt jvmcontract SHA-256 mismatch: got {actual_jbin_sha}, expected {expected_jbin_sha}"
+        )
+
+    actual_ibin_sha = "sha256:" + sha256_file(ibin)
+    if actual_ibin_sha != expected_ibin_sha:
+        raise ValueError(
+            f"Prebuilt static_inspector SHA-256 mismatch: got {actual_ibin_sha}, expected {expected_ibin_sha}"
+        )
+
+    manifest_path = (repo_root / "lib" / "Cargo.toml").resolve()
+    cargo_lock_path = (repo_root / "lib" / "Cargo.lock").resolve()
+    inspector_rs_path = (repo_root / "verification/experiments/callback-cache/static_inspector.rs").resolve()
+    return {
+        "bindingMode": "verified-prebuilt",
+        "cargoManifestPath": str(manifest_path),
+        "cargoLockSha256": "sha256:" + sha256_file(cargo_lock_path),
+        "jvmcontractBinaryPath": str(jbin),
+        "jvmcontractBinarySha256": actual_jbin_sha,
+        "jvmcontractRlibSha256": saved_tools.get("jvmcontractRlibSha256"),
+        "serdeJsonRlibSha256": saved_tools.get("serdeJsonRlibSha256"),
+        "staticInspectorBinaryPath": str(ibin),
+        "staticInspectorBinarySha256": actual_ibin_sha,
+        "staticInspectorSourceSha256": "sha256:" + sha256_file(inspector_rs_path),
+    }
+
+
+def export_rust_artifacts(rust_binding: dict[str, Any], export_dir: Path) -> dict[str, str]:
+    """Copy the checkout-bound `jvmcontract` and `static_inspector` binaries + linkage receipt to `export_dir`."""
+    out = export_dir.expanduser().resolve()
+    if out.is_relative_to(Path("/tmp")) or out.is_relative_to(REPO_ROOT):
+        raise ValueError(f"Export directory must reside outside /tmp and outside the checkout: {out}")
+    out.mkdir(parents=True, exist_ok=True)
+    j_dst = out / "jvmcontract"
+    i_dst = out / "static_inspector"
+    shutil.copy2(rust_binding["jvmcontractBinaryPath"], j_dst)
+    shutil.copy2(rust_binding["staticInspectorBinaryPath"], i_dst)
+    meta_dst = out / "rust-binding.json"
+    exported = {
+        **rust_binding,
+        "exportedJvmcontractPath": str(j_dst),
+        "exportedStaticInspectorPath": str(i_dst),
+    }
+    meta_dst.write_text(json.dumps(exported, indent=2) + "\n", encoding="utf-8")
+    return {
+        "jvmcontract": str(j_dst),
+        "staticInspector": str(i_dst),
+        "bindingJson": str(meta_dst),
+    }
 
 
 def compile_java_build(build_root: Path, sources: dict[str, str], env: dict[str, str]) -> dict[str, Any]:
@@ -2186,6 +2282,7 @@ def collect_environment_and_pins(rust_binding: dict[str, Any], env: dict[str, st
             "cargo": cmd_line(["cargo", "--version"]),
             "javaHomeReleaseSha256": release_sha,
             "jvmcontractVersion": cmd_line([str(jvmcontract_bin), "--version"]),
+            "rustBindingMode": rust_binding.get("bindingMode", "checkout-cargo-offline-locked-json"),
             "jvmcontractBinarySha256": rust_binding["jvmcontractBinarySha256"],
             "jvmcontractRlibSha256": rust_binding["jvmcontractRlibSha256"],
             "serdeJsonRlibSha256": rust_binding["serdeJsonRlibSha256"],
@@ -2258,13 +2355,31 @@ def collect_environment_and_pins(rust_binding: dict[str, Any], env: dict[str, st
     }
 
 
-def run_all_static(scratch: Path | None = None) -> dict[str, Any]:
+def _select_rust_binding(
+    work_scratch: Path,
+    prebuilt_bins: tuple[Path, Path] | None = None,
+    export_dir: Path | None = None,
+) -> dict[str, Any]:
+    if prebuilt_bins is not None:
+        binding = verify_prebuilt_rust_artifacts(prebuilt_bins[0], prebuilt_bins[1])
+    else:
+        binding = resolve_checkout_rust_artifacts(work_scratch)
+    if export_dir is not None:
+        export_rust_artifacts(binding, export_dir)
+    return binding
+
+
+def run_all_static(
+    scratch: Path | None = None,
+    prebuilt_bins: tuple[Path, Path] | None = None,
+    export_dir: Path | None = None,
+) -> dict[str, Any]:
     """Run the complete static + physical-JVM diagnostic across all five routes."""
     own_scratch = scratch is None
     work_scratch = scratch or create_scratch_root()
     try:
         env = clean_subprocess_env(work_scratch)
-        rust_binding = resolve_checkout_rust_artifacts(work_scratch)
+        rust_binding = _select_rust_binding(work_scratch, prebuilt_bins=prebuilt_bins, export_dir=export_dir)
         driver_dir = compile_witness_driver(work_scratch, env)
 
         routes_out: dict[str, Any] = {}
@@ -2299,7 +2414,12 @@ def run_all_static(scratch: Path | None = None) -> dict[str, Any]:
             shutil.rmtree(work_scratch, ignore_errors=True)
 
 
-def run_single_probe(route_id: str, scratch: Path | None = None) -> dict[str, Any]:
+def run_single_probe(
+    route_id: str,
+    scratch: Path | None = None,
+    prebuilt_bins: tuple[Path, Path] | None = None,
+    export_dir: Path | None = None,
+) -> dict[str, Any]:
     """Run one route including its 4-stage `systemd-run --user --scope` native solver probe."""
     if route_id not in ROUTES:
         raise KeyError(f"Unknown route {route_id}; choose from {sorted(ROUTES)}")
@@ -2307,7 +2427,7 @@ def run_single_probe(route_id: str, scratch: Path | None = None) -> dict[str, An
     work_scratch = scratch or create_scratch_root(f"q180-probe-{route_id}-")
     try:
         env = clean_subprocess_env(work_scratch)
-        rust_binding = resolve_checkout_rust_artifacts(work_scratch)
+        rust_binding = _select_rust_binding(work_scratch, prebuilt_bins=prebuilt_bins, export_dir=export_dir)
         driver_dir = compile_witness_driver(work_scratch, env)
         return analyze_route(
             ROUTES[route_id],
@@ -2335,17 +2455,47 @@ def main(argv: list[str] | None = None) -> int:
         choices=sorted(ROUTES),
         help="Run one route's 4-stage warm-vs-cold native solver probe inside the required 4G/300s systemd user scope.",
     )
+    parser.add_argument(
+        "--prebuilt-jvmcontract",
+        type=Path,
+        help="Optional prebuilt jvmcontract executable, verified by SHA-256 against results.json and checkout sources.",
+    )
+    parser.add_argument(
+        "--prebuilt-inspector",
+        type=Path,
+        help="Optional prebuilt static_inspector executable, verified by SHA-256 against results.json and checkout sources.",
+    )
+    parser.add_argument(
+        "--export-rust-artifacts",
+        type=Path,
+        help="Optional directory outside /tmp and the checkout to save the verified jvmcontract and static_inspector binaries.",
+    )
     parser.add_argument("--out", type=Path, help="Optional JSON output path.")
     args = parser.parse_args(argv)
 
-    if args.probe:
-        try:
-            report = run_single_probe(args.probe)
-        except RuntimeError as exc:
-            print(str(exc), file=sys.stderr)
-            return 2
-    else:
-        report = run_all_static()
+    if (args.prebuilt_jvmcontract is None) != (args.prebuilt_inspector is None):
+        parser.error("--prebuilt-jvmcontract and --prebuilt-inspector must be provided together")
+    prebuilt_bins = (
+        (args.prebuilt_jvmcontract, args.prebuilt_inspector)
+        if args.prebuilt_jvmcontract is not None
+        else None
+    )
+
+    try:
+        if args.probe:
+            report = run_single_probe(
+                args.probe,
+                prebuilt_bins=prebuilt_bins,
+                export_dir=args.export_rust_artifacts,
+            )
+        else:
+            report = run_all_static(
+                prebuilt_bins=prebuilt_bins,
+                export_dir=args.export_rust_artifacts,
+            )
+    except (RuntimeError, ValueError, FileNotFoundError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
     rendered = json.dumps(report, indent=2) + "\n"
     if args.out:
