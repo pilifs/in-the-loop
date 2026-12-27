@@ -33,6 +33,8 @@ The runner, keeper and dark comparisons continue to read their own inputs.
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
 
+[Compare native archive objects and the two release origins](session-store-parity.md) in a disposable fixture.
+
 For an offline [session-log comparison](session-parity.md), supply frozen inventories and an independent release plan.
 The baseline works before the receiving store exists.
 To look up a commit or rebuild approved pages from a private copy, follow

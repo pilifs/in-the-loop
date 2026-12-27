@@ -1,0 +1,16 @@
+{
+  "id": "made-up/prefix",
+  "why": "The same physical part can occur in two independent captures and a longer prefix. Each grant and every ancestor receipt still matters.",
+  "input": {
+    "results": {"a": "verified", "b": "verified", "first": "verified", "second": "verified", "copy": "verified"},
+    "cuts": [
+      ["allowed", ["first", "a"]],
+      ["allowed", ["first", "a", "second", "b"]],
+      ["cut-denied", ["copy", "a"]],
+      ["allowed", ["missing", "a", "second", "b"]],
+      ["pending-verification", ["second", "b"]],
+      ["allowed", []]
+    ]
+  },
+  "answer": ["verified", "verified", "cut-denied", "unverified-chain", "pending-verification", "unverified-chain"]
+}
