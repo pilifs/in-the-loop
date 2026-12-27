@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:12:33Z",
-  "ended": "2026-12-27T12:14:45Z",
-  "duration_seconds": 14532,
+  "ended": "2026-12-27T12:21:53Z",
+  "duration_seconds": 14960,
   "stats": {
     "turns": 1,
-    "api_calls": 92,
-    "tool_calls": 139,
+    "api_calls": 103,
+    "tool_calls": 149,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 467346,
+    "peak_context_tokens": 496769,
     "usage": {
-      "input_tokens": 959033,
-      "output_tokens": 206373,
-      "cache_read_input_tokens": 27221807,
+      "input_tokens": 1001876,
+      "output_tokens": 221135,
+      "cache_read_input_tokens": 32529870,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 56,
+    "Bash": 63,
     "Read": 45,
-    "Edit": 15,
-    "Write": 13,
+    "Edit": 16,
+    "Write": 15,
     "update_steps": 7,
     "manage_task": 3
   },
@@ -44,6 +44,7 @@
     "verification/experiments/lean-trial-certificate/run_trial.py",
     "verification/experiments/lean-trial-certificate/verify_certificate.py",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-binding.txt",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-replay-doc.txt",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-source-pins.txt",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-terminal-shape.txt",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-width.txt",
@@ -53,24 +54,24 @@
     {
       "index": 0,
       "started": "2026-12-27T08:12:33Z",
-      "ended": "2026-12-27T12:14:45Z",
+      "ended": "2026-12-27T12:21:53Z",
       "turns": 1,
-      "api_calls": 92,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 959033,
-        "output_tokens": 206373,
-        "cache_read_input_tokens": 27221807,
+        "input_tokens": 1001876,
+        "output_tokens": 221135,
+        "cache_read_input_tokens": 32529870,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 467346
+      "peak_context_tokens": 496769
     }
   ],
   "log": {
-    "sha256": "f16b5c4b69bca8b47abd68bb3c508e36692628b6460bbe7bae61c4431179e5ef",
-    "bytes": 1154953,
-    "lines": 251,
+    "sha256": "81e2f4bdb06757bbbdfc7f9814132ffd04f7106ebff25c60f84c7c926a549c33",
+    "bytes": 1213601,
+    "lines": 277,
     "gzip_bytes": null,
-    "cutId": "147d0ac37a4b548b1228edd6c3ad13a9b384d6a16992c872bd74960b5cc6dbe5",
+    "cutId": "4ea85b8863e9f383fa990430d03029b5c39c6e3ffc74b88e682087982dd9e4a0",
     "generation": 1,
     "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
   },
@@ -91,6 +92,14 @@
       "summary": "Tighten Q117 terminal shape and source-pin certificate checks",
       "body": "Address reviewer findings esc-d59acd157d4a428c901da7865e878ed6 and esc-4d4fef2c0ec7413a80ded0f65d343159 in verification/experiments/lean-trial-certificate/:\n\n- Validate and normalize the complete mathCore.effectiveShape schema (width, least, most, size, offset, units, first, last) and compare every field against the checked terminal branchTrace frame so same-width contradictions (such as size=4 vs 3) and missing domain bounds are rejected.\n- Compare all pinned Git objects in sourceProvenance.workspaceGitObjects, sourceProvenance.trialRevision, both transcriptModeDisablesSelection observations, and both instrumentation CNF and complete-circuit digests against the caller request pins, and derive trackedGitObjectsMatchTrialRevision dynamically from git rev-parse 3452baff566016cbe55e4701094d2ba9606e7d02:PATH.\n- Add six regression controls covering both escapes in run_trial.py without cold Cargo builds, and document standalone saved-evidence replay versus checking later checkout edits in README.md.\n\nVerified with run_trial.py --generate and --check (3/3 positive certificates accepted, 25/25 negative controls rejected), doc_links.py --changed, and test_costs.py run --changed --from ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52 (run 9dd6e61efc204c64956105b37496dae8, 13/13 targets, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
       "log_sha256": "f16b5c4b69bca8b47abd68bb3c508e36692628b6460bbe7bae61c4431179e5ef"
+    },
+    {
+      "change_id": "nnxotxpmonmnrwlootxntmylmuqsvovu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify Q117 README replay scope and capped regeneration command",
+      "body": "Adopt reviewer note q117-replay-doc in verification/experiments/lean-trial-certificate/README.md:\n\n- Keep only the 4 GB / 5-minute systemd-run probe command for --generate, removing the uncapped fallback command.\n- State precisely that on --check a local edit to lib/src/bmc/bits/cycles.rs causes expected_instrumented_cycles_sha256() to withhold the derived instrumentation digest so committed instrumented certificates fail source-binding, whereas edits to other tracked source files remain undetected on saved-evidence replay until the caller updates requests/*.json; and clarify that --generate does not update caller-owned requests/*.json pins.\n\nVerified with run_trial.py --check, doc_links.py --changed, and test_costs.py run --changed --from ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52 (run 91ab4a6f3c5c43cc81f867bc9f0e747e, 13/13 targets, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
+      "log_sha256": "81e2f4bdb06757bbbdfc7f9814132ffd04f7106ebff25c60f84c7c926a549c33"
     }
   ],
   "logs": {
@@ -109,6 +118,15 @@
       "lines": 251,
       "gzip_bytes": null,
       "cutId": "147d0ac37a4b548b1228edd6c3ad13a9b384d6a16992c872bd74960b5cc6dbe5",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "81e2f4bdb06757bbbdfc7f9814132ffd04f7106ebff25c60f84c7c926a549c33": {
+      "url": null,
+      "bytes": 1213601,
+      "lines": 277,
+      "gzip_bytes": null,
+      "cutId": "4ea85b8863e9f383fa990430d03029b5c39c6e3ffc74b88e682087982dd9e4a0",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1
     }

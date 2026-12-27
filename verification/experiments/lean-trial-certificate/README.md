@@ -33,8 +33,10 @@ From the external request alone, `verify_certificate.py` independently computes 
 
 ### Standalone Replay of Saved Evidence vs. Checking Later Checkout Edits
 
-- **Standalone replay of saved evidence (`--check` / `verify_certificate.py`)**: Checks the committed narrow certificates and control fixtures against the frozen caller requests (`requests/*.json`). It invokes no Cargo build and does not inspect or execute live edits in a checkout's `lib/` (beyond reading `lib/src/bmc/bits/cycles.rs` when its SHA-256 matches the request's pinned `sourceBinding` to independently derive the permitted trace-only instrumentation digest). If a maintainer later edits `lib/src/bmc/bits/cycles.rs` in the checkout, `run_trial.py --check` still replays the saved trial snapshot unless the caller updates `requests/*.json` with the new source digests (at which point old certificates are immediately rejected at `request-binding` or `source-binding`).
-- **Checking later edits to a checkout (`--generate` / `produce_certificate.py`)**: Stages a fresh disposable copy of the checkout's `lib/` outside the repository, compiles and runs the actual edited Rust `Blaster::cycled` implementation, updates the caller's request pins if authorized, and verifies the newly emitted circuit with `verify_certificate.py`.
+- **Standalone replay of saved evidence (`--check` / `verify_certificate.py`)**: Checks the committed narrow certificates and control fixtures against the frozen caller requests (`requests/*.json`) with zero Cargo invocations:
+  - If `lib/src/bmc/bits/cycles.rs` is edited locally in the checkout, `expected_instrumented_cycles_sha256()` detects the on-disk SHA-256 mismatch against the request's `sourceBinding` and withholds the derived trace-instrumentation digest, causing the committed instrumented certificates to fail `source-binding` immediately on replay.
+  - Local edits to the other tracked Rust files (`lib/src/bmc/bits.rs`, `lib/src/bmc/sums.rs`, `lib/src/bmc/bits/bounds.rs`, `lib/src/bmc/cycles.rs`) are not read from disk during `--check`, so saved-evidence replay continues checking the frozen snapshot until the caller updates `requests/*.json` (at which point old certificates fail `request-binding` or `source-binding`).
+- **Checking later edits to a checkout (`--generate` / `produce_certificate.py`)**: Stages a fresh disposable copy of the checkout's `lib/` outside the repository, compiles and runs the edited Rust `Blaster::cycled` implementation, and records the checkout's current digests in the emitted certificates. `--generate` never modifies the caller-owned `requests/*.json`; when authorizing a source change, the caller must update `sourceBinding` and `baselineCapture` in `requests/*.json` separately (otherwise `verify_certificate.py` rejects the new certificates against the old caller pins at `source-binding`).
 
 ### 1. Zero-Cargo consumer replay of saved certificates and controls
 
@@ -95,8 +97,6 @@ cert["mathCoreSha256"] = hashlib.sha256(
 systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 \
   python3 -B verification/experiments/lean-trial-certificate/run_trial.py --generate
 ```
-
-(In restricted container environments without a user D-Bus session for `systemd-run --user`, run under `choom -n 500 -- timeout 300`.)
 
 ## Proved, Tested, and Assumed Boundary
 
