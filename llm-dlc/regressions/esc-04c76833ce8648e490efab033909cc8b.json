@@ -1,0 +1,46 @@
+{
+  "id": "esc-04c76833ce8648e490efab033909cc8b",
+  "paths": [
+    "factory/commands/pairs.py",
+    "factory/test_run.py"
+  ],
+  "stage": "integration",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "head": "332561df45d35acd47ab038e458723b9f21451f2",
+  "firstFailure": "332561df45d35acd47ab038e458723b9f21451f2",
+  "submitted": "332561df45d35acd47ab038e458723b9f21451f2",
+  "component": "Factory command inventory",
+  "symptom": "The command inventory test expected pairs finish to replace an older command.",
+  "evidence": "llm-dlc/loops/pair-finish-results.md#command-inventory",
+  "next": "Keep the full command table check in focused selections that add a command.",
+  "strategy": "pair-finish",
+  "originalRun": "set-q245",
+  "detectingRun": "integration check of set-q245",
+  "expected": "The Pairs group lists finish as a new command without a predecessor.",
+  "invariant": "Each newly introduced Factory command is listed by the group and the inventory of new operations.",
+  "cause": "The new finish declaration did not have a corresponding entry in PAIR_COMMANDS.",
+  "miss": "test left out",
+  "whyMissed": "The complete selection contained slower methods, and the hand-picked Pairs suites omitted the general command table.",
+  "lesson": "Include the command inventory when testing a command even if the full selection cannot start.",
+  "guards": [
+    {
+      "selector": "factory/test_run.py::TheTable.test_every_command_explains_itself_and_a_persons_never_runs",
+      "strategy": "unit",
+      "claim": "The Pairs group lists finish as a new command without a predecessor.",
+      "control": "Check both the group help and the full command listing against every entry.",
+      "reason": "The complete command registry is the input. A replay of a participant's response cannot show which commands the help table omits.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-finish-results.md#command-inventory"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-finish-results.md#command-inventory",
+    "failure": "The table run reported False != True on pairs finish.",
+    "fixed": "The same inventory test passes with finish listed."
+  },
+  "fix": "3c34658fe9c8946544964cb714723a075d5e721b"
+}

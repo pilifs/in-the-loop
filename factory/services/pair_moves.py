@@ -32,12 +32,13 @@ def jj(root, *args, snapshot=False):
     return answer.stdout.strip()
 
 
-def inspect(root):
-    # Always snapshot here, including when the parent happens to be current.
+def inspect(root, *, snapshot=True):
+    # Every move takes a snapshot, even if the parent looks current. Inspection
+    # for a read-only explanation can ask for the recorded working copy alone.
     template = ('commit_id ++ " " ++ change_id ++ " " ++ parents.map(|p| p.commit_id()).join(",")'
                 ' ++ " " ++ if(empty, "clean", "dirty") ++ " " ++ if(conflict, "conflict", "ok")'
                 ' ++ " " ++ if(description, "named", "unnamed")')
-    current = jj(root, "log", "-r", "@", "--no-graph", "-T", template, snapshot=True)
+    current = jj(root, "log", "-r", "@", "--no-graph", "-T", template, snapshot=snapshot)
     fields = current.split()
     if len(fields) != 6 or "," in fields[2] or fields[4:] != ["ok", "unnamed"]:
         raise Problem("preserve the current merge, conflict or named change before moving")
@@ -119,7 +120,7 @@ def draft_allowed(root, before, target):
         raise Problem("draft overlaps the incoming line, leave it in place for review")
 
 
-def reconcile(room, me, guards, move, generation):
+def reconcile(room, me, guards, move, generation, *, expect=None):
     data = seats.event(room.work, move, "PairMove")["data"]
     now = inspect(room.root)
     if data["member"] != me.id:
@@ -135,7 +136,7 @@ def reconcile(room, me, guards, move, generation):
         raise Problem("workspace differs from both recorded states, preserve edits and inspect the move")
     fact = dict(member=me.id, after=now.revision, result=result)
     room.work.apply(*guards, room.record("PairMoveChecked", "checked-" + move, fact, [move]),
-                    itl.put("pairs/moving/" + me.name, None, generation))
+                    itl.put("pairs/moving/" + me.name, None, generation), expect=expect)
     return dict(result=result, parent=now.parent, before=data["before"], after=now.revision)
 
 
@@ -166,18 +167,21 @@ def settled(progress):
                       f"run pairs status working {progress['phase']} and repeat the sync")
 
 
-def sync(room, *, draft=False, partner=None, revision=None):
+def sync(room, *, draft=False, partner=None, revision=None, finish=None):
     root = room.root
     workspace = seats.location(root)
     with seats.lock(room.common, workspace):
         me, guards = room.current(moving=True)
+        if finish and (me.id != finish.assignment or draft or partner or revision):
+            raise Problem("finish requires the original assignment and a clean catch-up")
         if me.role not in seats.EDITORS:
             raise Problem("only the assigned worker or reviewer can move a workspace")
         available(root, workspace)
         moving = "pairs/moving/" + me.name
         old, generation = room.work.value(moving)
         if old:
-            return reconcile(room, me, guards, old, generation)
+            expect = finish.guard(me, None, old) if finish else None
+            return reconcile(room, me, guards, old, generation, expect=expect)
         before, base = inspect(root), home(room, me.name, me.id)
         tip = base.tip()
         target = tip
@@ -204,7 +208,7 @@ def sync(room, *, draft=False, partner=None, revision=None):
         if before.parent == target:
             return dict(result="current", parent=target)
         if not landing.is_ancestor(root, before.parent, tip):
-            if (not (partner and landing.is_ancestor(root, before.parent, target)) and not borrowed_parent(room.work, me, before)
+            if finish or (not (partner and landing.is_ancestor(root, before.parent, target)) and not borrowed_parent(room.work, me, before)
                     and (partner or before.dirty or not base.keeps(before.parent))):
                 raise Problem("the parent contains unlanded work, preserve it for the watcher")
         settled(room.progress(me.id))
@@ -213,9 +217,13 @@ def sync(room, *, draft=False, partner=None, revision=None):
         move = uuid.uuid4().hex
         facts = dict(member=me.id, before=before.revision, change=before.change, parent=before.parent,
                      target=target, draft=before.dirty)
-        room.work.apply(*guards, room.record("PairMove", move, facts, sources), itl.put(moving, move, generation))
+        expect = finish.guard(me, target, None) if finish else None
+        room.work.apply(*guards, room.record("PairMove", move, facts, sources), itl.put(moving, move, generation),
+                        expect=expect)
         if not partner and base.tip() != tip:
             raise Problem("line moved before catch-up, run pairs sync to reconcile")
+        if finish:
+            finish.guard(me, target, move)
         # Test the original snapshot inside jj's own transaction. Advancing an
         # idle checkout uses the same jj new as landing.onto_line. An empty
         # selection must never leave edits behind in an anonymous change.
