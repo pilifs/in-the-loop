@@ -180,8 +180,9 @@ revision named in the answer, then repeat the [same preview](../lib/README.md#ho
 After the [required preview](../lib/README.md#how-changed-tests-are-selected), use
 `python3 factory test run FILE --quick-only` or `python3 factory change check --from BASE --quick-only`
 to check the actual Python selection before launch. An edit or draw can still retain a slow method.
-A refusal stops the whole test workload. The JSON answer gives the reason in `quickStop`
-or `tests.quickStop` respectively. Independent checks keep their own results.
+A refusal stops the whole test workload. The short answer names up to three methods.
+Use `--full` or `--json` on the original call for all of them. The JSON fields are
+`quickStop` and `tests.quickStop` respectively. Independent checks keep their own results.
 
 **Selected for remeasurement** lists the exact `file.py::Class.test_method` names drawn for this invocation.
 Selection alone says nothing about execution. A case can skip, fail, pass on retry or never start.

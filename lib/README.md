@@ -2052,6 +2052,12 @@ A guarded preview checks its own draw. On refusal, inspect the named
 conflict or uncertainty before deciding what to do. The option cannot
 decide whether an assignment permits a run.
 
+With a history of formerly quick methods, a wide selection can draw a
+slow test on almost every invocation. Never repeat the run until a draw
+fits. For such a series use an isolated cache seeded with only the
+permitted timing file when the assignment allows it, or ask the person
+who set the limit.
+
 The `Quick filter` line counts distinct file and method names left in the
 timing filter **after that draw**, including files with no remaining tests.
 When every name matches one default-tier registration, it gives that count.

@@ -88,6 +88,33 @@
         "lib/tools/test_quick_only.py::QuickOnly.test_a_new_definition_with_a_retained_high_time_needs_registration"
       ],
       "reason": "Use an edit to retain the new method with three high timings while its registered neighbor has short timings.",
+      "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_a_filtered_sibling_in_a_retained_file_does_not_block_launch"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A filtered sibling with three high timings does not stop the file.",
+      "tests": [
+        "lib/tools/test_quick_only.py::QuickOnly.test_a_filtered_sibling_in_a_retained_file_does_not_block_launch"
+      ],
+      "reason": "Only the final draw differs between a retained fast sibling and a return of the slow method.",
+      "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_a_whole_class_can_be_reserved_for_another_tier"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A class cost decorator can keep the method out of the default tier.",
+      "tests": [
+        "lib/tools/test_quick_only.py::QuickOnly.test_a_whole_class_can_be_reserved_for_another_tier"
+      ],
+      "reason": "Remove the decorator while preserving the registration and the draw to show the need for source evidence.",
+      "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_nonlocal_sources_cannot_supply_a_tier_skip"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A file outside the checkout cannot establish a tier skip.",
+      "tests": [
+        "lib/tools/test_quick_only.py::QuickOnly.test_nonlocal_sources_cannot_supply_a_tier_skip"
+      ],
+      "reason": "Provide an absolute file, an upward reference and an indirect source. A file read would fail the control.",
       "alternative": "lib/tools/test_quick_only.py::Refusal.test_mixed_request_stops_before_every_launch_and_write"
     },
     {
@@ -115,6 +142,24 @@
         "lib/tools/test_quick_only.py::Refusal.test_reject_incompatible_requests_before_any_run"
       ],
       "reason": "Reject incompatible modes before a launcher could run, including an accidental whole run.",
+      "alternative": "lib/tools/test_quick_only.py::Refusal.test_the_command_line_checks_its_own_preview"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A guarded command-line preview checks the draw for that preview only.",
+      "tests": [
+        "lib/tools/test_quick_only.py::Refusal.test_the_command_line_checks_its_own_preview"
+      ],
+      "reason": "Compare the guarded preview with its unguarded equivalent at the same known draw.",
+      "alternative": "lib/tools/test_quick_only.py::Refusal.test_the_same_refusal_keeps_every_identity_beyond_the_short_answer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A refusal retains every identity from one draw through both Factory wrappers.",
+      "tests": [
+        "lib/tools/test_quick_only.py::Refusal.test_the_same_refusal_keeps_every_identity_beyond_the_short_answer"
+      ],
+      "reason": "Provide more cases than the short view can hold, then read the short, full and structured answers from the same refusal.",
       "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_same_number_drawn_can_change_a_clear_preview_into_a_refusal"
     }
   ]

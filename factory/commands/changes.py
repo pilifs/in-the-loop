@@ -139,7 +139,7 @@ def check(*, from_: "REV" = None, quick_only=False):
     lines = [line for name, run in done.items() for line in said_check(name, run, with_draw=False)]
     data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
     report = tests.account(done["tests"].text)
-    if quick_only and (reason := tests.quick_stop(done["tests"])):
+    if quick_only and (reason := tests.quick_stop(done["tests"], full=True)):
         data["tests"]["quickStop"] = reason
     for key in ("replaySummary", "selectedForRemeasurement"):
         if key in report:
@@ -154,6 +154,7 @@ def check(*, from_: "REV" = None, quick_only=False):
         if not evidence.get("run"):
             lines[0] += f" · run {run}"
     return Answer(tests.show_draw([*lines, *lessons], report), data, code=NO if stop else 0,
+                  details=tuple(data["tests"].get("quickStop", ())[tests.STOP_LINES:]),
                   next="test add FILE ..." if stop == ["test register"] else "" if stop else "change commit -m SUMMARY -m PARAGRAPH")
 
 

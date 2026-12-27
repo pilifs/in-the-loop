@@ -1,5 +1,6 @@
 """A quick-only check gates the worker's own plan. All workers and launch boundaries are simulated."""
 import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -110,7 +111,8 @@ class QuickOnly(unittest.TestCase):
         pending = dict(self.b, tier="proof", retier="pending")
         both = self.ask([0, 0], rows=[self.a, pending], quick_only=True)
         self.assertEqual(both.code, 1)
-        self.assertIn("1 more", both.text)
+        for file in (f.a, f.b):
+            self.assertIn(file+"::"+f.name, both.text)
         self.assertEqual(f.workers, [])
 
     def test_short_boundary_unused_and_stale_histories_and_an_empty_run(self):
@@ -189,6 +191,40 @@ class QuickOnly(unittest.TestCase):
         self.assertIn("unregistered", result.text)
         self.assertIn("Twin.test_new", result.text)
         self.assertEqual(f.workers, [])
+
+    def test_a_filtered_sibling_in_a_retained_file_does_not_block_launch(self):
+        f = self.f
+        (f.root/f.a).write_text(self.source+"    def test_new(self): pass\n")
+        f.times[f.a]["Twin.test_new"] = [0.01]
+        extra = dict(self.a, name="Twin.test_new")
+        result = self.ask([1], rows=[self.a, extra], quick_only=True)
+        self.assertEqual(result.code, 0)
+        self.assertEqual(f.workers, [[f.a]])
+        self.assertIn("Quick filter", result.text)
+        self.assertEqual(self.ask([0], rows=[self.a, extra], quick_only=True).code, 1)
+        self.assertEqual(f.workers, [[f.a]])
+
+    def test_a_whole_class_can_be_reserved_for_another_tier(self):
+        f = self.f
+        (f.root/f.b).write_text(self.source.replace("class Twin", '@cost("timing", "fixture")\nclass Twin'))
+        self.assertEqual(self.ask([0], rows=[self.b], quick_only=True).code, 0)
+        self.assertEqual(f.workers, [[f.b]])
+        (f.root/f.b).write_text(self.source)
+        self.assertEqual(self.ask([0], rows=[self.b], quick_only=True).code, 1)
+        self.assertEqual(f.workers, [[f.b]])
+
+    def test_nonlocal_sources_cannot_supply_a_tier_skip(self):
+        f = self.f
+        root = f.root/"project"
+        root.mkdir()
+        (root/f.b).symlink_to(f.root/f.b)
+        for file in (str(f.root/f.b), "../"+f.b, f.b):
+            with self.subTest(file=file), patch.object(Path, "read_text", side_effect=AssertionError("read other source")):
+                stop = quick.quick_only_stop(root, [(file, [], {}, root)], [dict(self.b, file=file)],
+                                             {file:f.times[f.b]}, [file+"::"+f.name], set())
+                self.assertIn("uncertain discovery", stop)
+                self.assertNotIn(str(f.root), stop)
+                self.assertNotIn("../", stop)
 
 
 class Refusal(test_quick_history.QuickFixture):
@@ -271,3 +307,43 @@ class Refusal(test_quick_history.QuickFixture):
             self.assertEqual(stop.exception.code, 2)
         with patch.object(tests, "tool", side_effect=AssertionError("launched")):
             self.assertEqual(cli.run(["test","run","--quick-only","--slow"], err=lambda _: None), 2)
+
+    def test_the_command_line_checks_its_own_preview(self):
+        guarded = self.invoke("--changed", "--dry-run", "--quick-only")
+        self.assertEqual(guarded.code, 1)
+        self.assertIn("Quick Python preview", guarded.text)
+        self.assertIn("Quick tests stopped before launch", guarded.text)
+        self.assertIn(self.file+"::"+self.slow, guarded.text)
+        self.assertIn("unittest", self.preview("--changed"))
+        self.assertNotIn("ITL test run", guarded.text)
+
+    # guards: esc-418b29ef2c8949f7b201ba6c98688245
+    def test_the_same_refusal_keeps_every_identity_beyond_the_short_answer(self):
+        names = [f"T.test_{i:02}" for i in range(20)]
+        self.changed = [self.file]
+        self.rows = [dict(file=self.file, name=name, tier="unit") for name in names]
+        self.path.write_text(json.dumps({self.file:{name:[0.4]*3 for name in names}}))
+        (self.root/self.file).write_text("import unittest\nclass T(unittest.TestCase):\n" +
+                                         "".join(f"    def {name[2:]}(self): pass\n" for name in names))
+        with patch.object(quick, "rewritten", return_value=set(names)):
+            stopped = self.invoke("--changed", "--quick-only")
+        self.assertEqual(stopped.code, 1)
+        ids = [self.file+"::"+name for name in names]
+        ok = tests.Said(0, "", self.root/"other")
+        with (patch.object(tests, "tool", return_value=stopped),
+              patch.object(changes, "tool", side_effect=lambda p,*a: stopped if p == tests.RUNNER and a[0] == "run" else ok),
+              patch.object(tests, "handoff", return_value=([], {}))):
+            direct = tests.run_tests(quick_only=True)
+            combined = changes.check(quick_only=True)
+        for answer in (direct, combined):
+            data = json.loads(cli.render(answer, as_json=True))
+            if answer is combined:
+                self.assertIn("retired names", cli.render(answer))
+                data = data["tests"]
+            self.assertEqual(answer.code, 1)
+            for text in ("\n".join(data["quickStop"]), cli.render(answer, full=True)):
+                self.assertEqual([name for name in ids if name in text], ids)
+            short = cli.render(answer)
+            self.assertEqual([name for name in ids if name in short], ids[:3])
+            self.assertIn("17 more", short)
+            self.assertNotIn("run", data)

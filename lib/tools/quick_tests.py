@@ -528,9 +528,9 @@ def quick_only_stop(root, runs, registered, known, again, whole):
             identity = json.dumps(f"{file if local else '?'}::{method}")
             problems.append(f"{reason} {identity} · minimum {least} s in {TRIES}")
     if problems:
-        other = f" · {len(problems)-1} more" if len(problems) > 1 else ""
-        return (f"Quick tests stopped before launch · --quick-only · {problems[0]}{other}\n"
-                "Check the selection and timing evidence. A preview has its own draw.")
+        return "\n".join([f"Quick tests stopped before launch · --quick-only · {problems[0]}",
+                          "Check the selection and timing evidence. A preview has its own draw.",
+                          *(f"  Quick-only detail · {p}" for p in problems[1:])])
     return None
 
 

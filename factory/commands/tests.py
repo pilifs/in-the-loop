@@ -474,12 +474,20 @@ def handoff(files, since, output):
         return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
-def quick_stop(run: Said) -> list[str]:
+STOP_LINES = 4  # first identity, guidance, two more identities
+
+
+def quick_stop(run: Said, *, full=False) -> list[str]:
     """The selector refuses before there is a test receipt. Keep the reason and recovery together."""
     lines = run.text.rstrip().splitlines() if run.code else []
     for i, line in enumerate(lines):
         if line.startswith("Quick tests stopped before launch") and not account(run.text):
-            return lines[i:i + 2]
+            stop = lines[i:i + 2]
+            if line.startswith("Quick tests stopped before launch · --quick-only · "):
+                stop.extend(s for s in lines[i+2:] if s.startswith("  Quick-only detail · "))
+            if not full and len(stop) > STOP_LINES:
+                return [*stop[:STOP_LINES], f"  {len(stop)-STOP_LINES} more quick-only details"]
+            return stop
     return []
 
 
@@ -558,11 +566,13 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False)
     done = tool(RUNNER, "run", *which, *(["--quick-only"] if quick_only else []), slow=True)
     lines = said(done, time.monotonic() - began, failures_first=True)
     report = account(done.text)
-    if quick_only and (stop := quick_stop(done)):
+    details = ()
+    if quick_only and (stop := quick_stop(done, full=True)):
         report["quickStop"] = stop
+        details = tuple(stop[STOP_LINES:])
     if not done.code and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"
-    return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0)
+    return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0, details=details)
 
 
 def can_hold_tests(file: str) -> bool:
