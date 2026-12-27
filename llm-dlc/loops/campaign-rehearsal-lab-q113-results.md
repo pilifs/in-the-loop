@@ -1,7 +1,7 @@
 # The campaign rehearsal
 
 **Not ready for a real campaign.** All eleven scenarios ran once on 27 December 2026 with Q107 to Q112, in throwaway folders with invented members. Six went as they should,
-four stopped at a step that these versions can't do, and one showed a fault: a return lands although its grant was revoked. None counts as a demonstration, because the rehearsal itself
+four have a gap at a step that these versions can't do, and one showed a fault: a return lands although its grant was revoked. None counts as a demonstration, because the rehearsal itself
 told the queue about each delivery. The [guide](../../factory/campaign_rehearsal/README.md) says how the rehearsal works, and the [operator guide](../../factory/campaign_rehearsal/operator-guide.md) how a campaign would be run.
 
 ## The joint rehearsal
@@ -27,12 +27,12 @@ reviewed parts are on the line and that no hold was known. **Q146 had landed on 
 The parts refused 31 steps that the scenarios try on purpose. Each was refused for the expected reason, and nothing had changed afterwards. The judge refuses 30 of them too. It has no rule for the last one, an ordinary message that waits for a landing.
 Six more steps had to be left out. The file of each run names them with the part's own words.
 
-**la-r checked it independently.** Six scenarios ran once more in la-r's own workspace, with the same counts, observations and order of events: `two-pairs`, `three-pairs`, `two-campaigns`, `interrupted-manager`, `closure` and `abandonment`.
-The other six were judged again from the saved files only. All twelve files give the same result once more: 2,338 records, 1,142 facts and 73 of 81 observations.
+**la-r checked it independently.** Eight runs were repeated in la-r's own workspace, with the same counts, observations and order of events: `two-pairs`, `three-pairs`, `two-campaigns`, `interrupted-manager`, `closure`, `abandonment`,
+`pause-at-the-return` and `ordinary`. A repeat of `pause-at-work` hit la-r's limit of 52 seconds. `five-pairs`, `final-admission` and `selective-review` take about a minute or longer and were only judged again from the saved files. All twelve files give the same result once more: 2,338 records, 1,142 facts and 73 of 81 observations.
 la-r also followed the revoked grant through the journal, the writer's record, the line and the receipt. It wasn't renewed anywhere in between.
 
-**Simulated in every run:** the queue heard of each delivery and of the work from the rehearsal, a message arrived because the rehearsal said so, and all participants, the operator's key and the clock were invented.
-Nobody read or answered anything. No time was measured, so nothing here says how long a campaign takes.
+**Simulated:** in each campaign the queue heard of deliveries and of the work from the rehearsal. In every run a message arrived because the rehearsal said so, and all participants, the operator's key and the clock were invented.
+Nobody read or answered anything. No waiting of people was measured, so nothing here says how long a campaign takes.
 
 The twelve files hold every record, the facts read from them and the judge's answers. They are kept with the handoff report, and `results FOLDER` judges them again. The list of their digests has the SHA-256
 `b1b3e3b6644fac20d4cec0aebac978d3eb6ad54ec8f15791758d3a1e9434f568`.
