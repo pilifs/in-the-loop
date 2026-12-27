@@ -12,37 +12,39 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T13:16:27Z",
-  "duration_seconds": 18294,
+  "ended": "2026-12-27T14:13:47Z",
+  "duration_seconds": 21734,
   "stats": {
     "turns": 1,
-    "api_calls": 103,
-    "tool_calls": 142,
-    "tool_errors": 6,
+    "api_calls": 181,
+    "tool_calls": 242,
+    "tool_errors": 10,
     "compactions": 1,
     "peak_context_tokens": 486431,
     "usage": {
-      "input_tokens": 1134256,
-      "output_tokens": 266422,
-      "cache_read_input_tokens": 25203938,
+      "input_tokens": 1567814,
+      "output_tokens": 370332,
+      "cache_read_input_tokens": 49368583,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 57,
-    "Read": 53,
-    "Edit": 10,
-    "Write": 10,
-    "update_steps": 9,
-    "manage_task": 3
+    "Read": 100,
+    "Bash": 86,
+    "manage_task": 16,
+    "update_steps": 16,
+    "Edit": 13,
+    "Write": 11
   },
   "files_touched": [
+    "lib/tests/reuse_summaries.rs",
     "verification/experiments/lean-trial-hybrid/README.md",
     "verification/experiments/lean-trial-hybrid/check.rs",
     "verification/experiments/lean-trial-hybrid/evidence.json",
     "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
     "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
-    "verification/experiments/lean-trial-hybrid/lean/recipe.json"
+    "verification/experiments/lean-trial-hybrid/lean/recipe.json",
+    "~/.cache/in-the-loop/reports/lc-3-q116-L-C-3.md"
   ],
   "context_windows": [
     {
@@ -62,24 +64,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:08Z",
-      "ended": "2026-12-27T13:16:27Z",
+      "ended": "2026-12-27T14:13:47Z",
       "turns": 0,
-      "api_calls": 16,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 313577,
-        "output_tokens": 14433,
-        "cache_read_input_tokens": 1079115,
+        "input_tokens": 747135,
+        "output_tokens": 118343,
+        "cache_read_input_tokens": 25243760,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 106343
+      "peak_context_tokens": 465582
     }
   ],
   "log": {
-    "sha256": "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba",
-    "bytes": 1575447,
-    "lines": 277,
+    "sha256": "12b181acba311290c74ac4730ceab77140fb0b03211b577d6e4bc2b6be763568",
+    "bytes": 2636955,
+    "lines": 475,
     "gzip_bytes": null,
-    "cutId": "caae4e03cb6967effe641b1bb9218bc35a84d49fb9e47a937727a20a4190b94f",
+    "cutId": "59f2c0881e17705707ea18313f058042e5ee528e7ed052e98a8f5091e6a3c891",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -164,6 +166,14 @@
       "summary": "Validate retained Lean receipts and keep dated evidence snapshot",
       "body": "Require full recipe, policy, declaration, negative-control, diagnostic-log, and SHA-256 validation before reusing a retained Lean model.json receipt in check.rs --probe-refactor (rejecting forged empty or partial receipts). Remove the static --write-evidence path so evidence.json stands strictly as a dated recorded snapshot with repeat-cost tables, and assert matching (803, 4) intact and (1177, 3) mutated gate/condition counts in MirrorGateModel alongside production Blaster. Verified with check --structural, --probe-lean, negative no-facts.json CLI check, both --probe-refactor offsets, doc_links.py --changed, sync.py scan, and test_costs.py run --changed (run 9d1db0ce58534cda80f1d7d70c361bf4).",
       "log_sha256": "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba"
+    },
+    {
+      "change_id": "vswzkzznsswuyuyoppsuuymkulzlxznw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify summary call-site rewrites against cached caller hits",
+      "body": "Add tool-tier regression and negative controls in lib/tests/reuse_summaries.rs distinguishing newly emitted caller bytecode rewrites, a new caller check reusing a cached helper summary proof, and an exact cached caller verdict returning before shared::substitute. Derive expected helper call sites and the intervening iastore write from original Bill.twice and Bill.shared bytecode, verify ClassPath::bind selection and resolved invokestatic adapter targets on both versions, check claim keys and stored helper provenance through spec::cache::lookup_detail, and test missing/misdirected second-call and stale/cached artifact rejections. Regenerated lib/tests/costs.json with test_costs.py estimate/tag/lint and verified with cargo test --test reuse_summaries (16 passed in 5.46 s), cargo test --test tiers, sync.py scan, and test_costs.py run --changed (run 9bc4c423bac44118a227130deb6c0cf5).",
+      "log_sha256": "12b181acba311290c74ac4730ceab77140fb0b03211b577d6e4bc2b6be763568"
     }
   ],
   "logs": {
@@ -254,6 +264,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "4635c895075eafc4fddbcdee4c5bb059bd0ecb4933967a008d3e1ac58b5e2547",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "12b181acba311290c74ac4730ceab77140fb0b03211b577d6e4bc2b6be763568": {
+      "url": null,
+      "bytes": 2636955,
+      "lines": 475,
+      "gzip_bytes": null,
+      "cutId": "59f2c0881e17705707ea18313f058042e5ee528e7ed052e98a8f5091e6a3c891",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
