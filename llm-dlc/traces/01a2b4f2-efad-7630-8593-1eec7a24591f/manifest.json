@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T13:56:02.611Z",
-  "duration_seconds": 47161,
+  "ended": "2026-12-27T14:50:13.475Z",
+  "duration_seconds": 50412,
   "stats": {
-    "turns": 13,
-    "api_calls": 648,
-    "tool_calls": 1121,
-    "tool_errors": 25,
+    "turns": 15,
+    "api_calls": 771,
+    "tool_calls": 1359,
+    "tool_errors": 27,
     "compactions": 1,
     "peak_context_tokens": 548623,
     "usage": {
-      "input_tokens": 1473228,
-      "output_tokens": 201574,
-      "cache_read_input_tokens": 165372789,
+      "input_tokens": 1607585,
+      "output_tokens": 247508,
+      "cache_read_input_tokens": 196346969,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 635,
-    "Bash": 442,
-    "apply_patch": 44
+    "exec": 756,
+    "Bash": 545,
+    "apply_patch": 58
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -40,12 +40,16 @@
     "~/code/in-the-loop-tec/engine/cli/tests/agents/collaboration.rs",
     "~/code/in-the-loop-tec/factory/base/headings.py",
     "~/code/in-the-loop-tec/factory/base/pairing.py",
+    "~/code/in-the-loop-tec/factory/campaign-dispatch.md",
     "~/code/in-the-loop-tec/factory/campaigns.md",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
+    "~/code/in-the-loop-tec/factory/rules/campaign_preview.py",
+    "~/code/in-the-loop-tec/factory/services/campaign_preview.py",
     "~/code/in-the-loop-tec/factory/services/campaign_retention.py",
     "~/code/in-the-loop-tec/factory/services/campaign_workspaces.py",
+    "~/code/in-the-loop-tec/factory/test_campaign_preview.py",
     "~/code/in-the-loop-tec/jobs/README.md",
     "~/code/in-the-loop-tec/jobs/script_inventory.py",
     "~/code/in-the-loop-tec/jobs/test_script_inventory.py",
@@ -54,6 +58,7 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-preview.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-retention.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
@@ -81,24 +86,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:13.058Z",
-      "ended": "2026-12-27T13:56:02.611Z",
-      "turns": 0,
-      "api_calls": 196,
+      "ended": "2026-12-27T14:50:13.475Z",
+      "turns": 2,
+      "api_calls": 319,
       "usage": {
-        "input_tokens": 177191,
-        "output_tokens": 47995,
-        "cache_read_input_tokens": 25795082,
+        "input_tokens": 311548,
+        "output_tokens": 93929,
+        "cache_read_input_tokens": 56769262,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178728
+      "peak_context_tokens": 311895
     }
   ],
   "log": {
-    "sha256": "a157662a60adeb409a129282dda4796f6c663d4db0103208ca6a32082e8fcc0a",
-    "bytes": 6273166,
-    "lines": 5142,
+    "sha256": "ab8e385cb70cc7483a305053a0a0049c75c703d5b22494d3dcffdba3850a85c2",
+    "bytes": 7457421,
+    "lines": 6169,
     "gzip_bytes": null,
-    "cutId": "b2411ef9a0e845778e08d5db722cfda285fafb71083d5df8d0a4664c5eb76924",
+    "cutId": "6532708aceca19b8b9f9d762d1f30fc1d5624587ce66588cf87a04b5b199e547",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -263,6 +268,14 @@
       "summary": "Link the campaign recovery regression to its verified fix",
       "body": "Identify the correction that refused the recorded copy and passed the ordinary destination control. The register reports no outstanding need. The metadata checks passed 29 quick tests and all 228 saved replays.",
       "log_sha256": "a157662a60adeb409a129282dda4796f6c663d4db0103208ca6a32082e8fcc0a"
+    },
+    {
+      "change_id": "pypknruvzoqztyzrzqyrttwolvvlsulr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preview campaign scope and dispatch capacity in rehearsal",
+      "body": "Read the supplied isolated campaign journal, queue, parent selection and exact permission at one cut. Compare planned work with the checks for the actual assignment, grant, receipts and budget. Keep the private roster and goals out of the general summary. Report the gap between a selected page and the required task map explicitly.\n\nCovered unsigned and current terms, holds, owner and version changes, split tasks, discoveries, corrections, closure, dependency receipts, expiry and stale reads. All 46 selected quick tests and 231 replays passed. Another 163 adjacent quick tests passed with 46 slower cases omitted. No campaign was started.",
+      "log_sha256": "ab8e385cb70cc7483a305053a0a0049c75c703d5b22494d3dcffdba3850a85c2"
     }
   ],
   "logs": {
@@ -416,6 +429,15 @@
       "lines": 5142,
       "gzip_bytes": null,
       "cutId": "b2411ef9a0e845778e08d5db722cfda285fafb71083d5df8d0a4664c5eb76924",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "ab8e385cb70cc7483a305053a0a0049c75c703d5b22494d3dcffdba3850a85c2": {
+      "url": null,
+      "bytes": 7457421,
+      "lines": 6169,
+      "gzip_bytes": null,
+      "cutId": "6532708aceca19b8b9f9d762d1f30fc1d5624587ce66588cf87a04b5b199e547",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
