@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T14:30:51Z",
-  "duration_seconds": 22758,
+  "ended": "2026-12-27T14:33:37Z",
+  "duration_seconds": 22924,
   "stats": {
     "turns": 1,
-    "api_calls": 216,
-    "tool_calls": 297,
+    "api_calls": 220,
+    "tool_calls": 302,
     "tool_errors": 10,
     "compactions": 2,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 1777020,
-      "output_tokens": 404624,
-      "cache_read_input_tokens": 60911309,
+      "input_tokens": 1790035,
+      "output_tokens": 407355,
+      "cache_read_input_tokens": 61437105,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 128,
-    "Bash": 105,
-    "update_steps": 20,
+    "Bash": 108,
+    "update_steps": 21,
     "manage_task": 17,
-    "Edit": 14,
+    "Edit": 15,
     "Write": 13
   },
   "files_touched": [
@@ -80,24 +80,24 @@
     {
       "index": 2,
       "started": "2026-12-27T14:24:13Z",
-      "ended": "2026-12-27T14:30:51Z",
+      "ended": "2026-12-27T14:33:37Z",
       "turns": 0,
-      "api_calls": 14,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 137948,
-        "output_tokens": 20347,
-        "cache_read_input_tokens": 1281954,
+        "input_tokens": 150963,
+        "output_tokens": 23078,
+        "cache_read_input_tokens": 1807750,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126620
+      "peak_context_tokens": 137295
     }
   ],
   "log": {
-    "sha256": "542ba1be117516b5066a18a1650a53b3ce5478f09b3bfd18afc7719c8d1ccb4b",
-    "bytes": 3093100,
-    "lines": 571,
+    "sha256": "c89b58592fd5e4b00cd75cfeea83eaafd306bc21d8cd828587a616f93124ecc3",
+    "bytes": 3109099,
+    "lines": 582,
     "gzip_bytes": null,
-    "cutId": "93f0bef200f140cc099047d81451c882319812ccadc09c8b4914b72f636b22c3",
+    "cutId": "06cb0c629e5e429d3e5e35209c2795fa1346a2ffcd0abd9883aee7592b8d7cdf",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -198,6 +198,14 @@
       "summary": "Require observed caller sites and exact PCs in rewrite checks",
       "body": "Tighten verify_version_caller_sites in lib/tests/reuse_summaries.rs so every original instruction PC is checked and each expected helper site is indexed directly by place and PC before building the rewrite receipt. Add a shifted-PC negative control whose second call shifts by one byte to Math.max(base, 1L) with identical instruction count and iastore position, and record post-handoff review escape esc-095aacecb9754c8cb27469f30b424021 linked to the negative-control guard test.",
       "log_sha256": "542ba1be117516b5066a18a1650a53b3ce5478f09b3bfd18afc7719c8d1ccb4b"
+    },
+    {
+      "change_id": "pltlwlotszznrkssqmswzulprquntstq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link summary call-site escape record to its guard fix",
+      "body": "Record fix commit ac20f422716c3848a36cdab4321cd273dd5f14a7 in llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json and verify zero open escape items and full guard matching across the series.",
+      "log_sha256": "c89b58592fd5e4b00cd75cfeea83eaafd306bc21d8cd828587a616f93124ecc3"
     }
   ],
   "logs": {
@@ -306,6 +314,15 @@
       "lines": 571,
       "gzip_bytes": null,
       "cutId": "93f0bef200f140cc099047d81451c882319812ccadc09c8b4914b72f636b22c3",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "c89b58592fd5e4b00cd75cfeea83eaafd306bc21d8cd828587a616f93124ecc3": {
+      "url": null,
+      "bytes": 3109099,
+      "lines": 582,
+      "gzip_bytes": null,
+      "cutId": "06cb0c629e5e429d3e5e35209c2795fa1346a2ffcd0abd9883aee7592b8d7cdf",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
