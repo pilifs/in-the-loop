@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T13:15:24.369Z",
-  "duration_seconds": 151170,
+  "ended": "2026-12-27T13:16:45.124Z",
+  "duration_seconds": 151251,
   "stats": {
     "turns": 58,
-    "api_calls": 1865,
-    "tool_calls": 1846,
+    "api_calls": 1867,
+    "tool_calls": 1848,
     "tool_errors": 18,
     "compactions": 9,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3934,
-      "output_tokens": 2033210,
-      "cache_read_input_tokens": 589339696,
-      "cache_creation_input_tokens": 4786408
+      "input_tokens": 3938,
+      "output_tokens": 2037354,
+      "cache_read_input_tokens": 590352374,
+      "cache_creation_input_tokens": 4791967
     }
   },
   "tools": {
-    "Bash": 1767,
+    "Bash": 1769,
     "SendMessage": 37,
     "Read": 24,
     "Write": 13,
@@ -181,24 +181,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:14:41.181Z",
-      "ended": "2026-12-27T13:15:24.369Z",
+      "ended": "2026-12-27T13:16:45.124Z",
       "turns": 10,
-      "api_calls": 201,
+      "api_calls": 203,
       "usage": {
-        "input_tokens": 456,
-        "output_tokens": 231246,
-        "cache_read_input_tokens": 65935713,
-        "cache_creation_input_tokens": 482543
+        "input_tokens": 460,
+        "output_tokens": 235390,
+        "cache_read_input_tokens": 66948391,
+        "cache_creation_input_tokens": 488102
       },
-      "peak_context_tokens": 505353
+      "peak_context_tokens": 510912
     }
   ],
   "log": {
-    "sha256": "22e596ca0bb2cb5ce03d77031e3e9e475809a048d8fe4e5c63b97bc1c3e27c8e",
-    "bytes": 12690985,
-    "lines": 14032,
+    "sha256": "5a5c8ffee29e5aa012a6739b59fdb911d3310d2be453fc4f67d677e24ebb8884",
+    "bytes": 12708565,
+    "lines": 14047,
     "gzip_bytes": null,
-    "cutId": "d296f28885dad62ea277113bfce335ccab01a52cd42a71aba0c415b1015f2b4c",
+    "cutId": "0d3b0e92e4cd69a18c0dddfa2e157340ddc875ad15699153864060ea6c373df9",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -803,6 +803,14 @@
       "summary": "Build the user's two decisions on the repeat into the recheck tool",
       "body": "Round Q74 (VF-055). The user decided the open cases of the repeat on 27 December 2026, as window 0 reported their words: the twelve proofs of rows 339 and 347 count with the charset sentence noted, for this one sentence only, and a refutation that a real JVM reproduced may be noted whatever its assumptions and counterexample. again.py now does both. A proof of one of the twelve named tasks may state exactly that sentence beside its stored list (ADDED, added_for): it is listed under addedAssumptions and never called the same. Row 345's seven proofs with the same sentence are not named and still fail. A refutation under another assumption is noted when its saved record says a real JVM reproduced its counterexample (refuted_on_a_jvm, in place of refuted_alike), with the stored and the new counterexample named.\n\nIt also repairs the gap found in the count (esc-54f6257861de4aa69fc057253bd26ef3): a refuted selector task is held against the stored refuting case whatever value each stopped at, where it counted as having nothing stored.\n\nVerified with three unit tests (one rewritten, two new), twelve planted faults that they each catch, and the changed tool over the saved records of rows 339, 345 and 347: 339 five proofs noted and three refutations noted; 347 seven proofs noted, five refutations noted, four as stored; 345 seven proofs differ, five refutations noted, four as stored. No job, no checker run and no slow test has run.",
       "log_sha256": "22e596ca0bb2cb5ce03d77031e3e9e475809a048d8fe4e5c63b97bc1c3e27c8e"
+    },
+    {
+      "change_id": "tkluwqztqqprnolvysqrwkntrpwnvoml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the user's decision on the repeat's open answers by name",
+      "body": "Round Q74 (VF-055). The results page of the recheck of older proofs has a section 'What the user decided' with every case by name: the twelve proofs of rows 339 and 347 count with the charset sentence noted, the ten refutations of rows 345 and 347 at another counterexample are noted because a real JVM reproduced each, row 339's three refutations are noted by the earlier rule, and the seven proofs of row 345 are still open, since the user's words (as window 0 reported them) name rows 339 and 347 only. The page also says that PRF's and pr-r's counts of the repeat agree, where it still said that pr-r counts apart, and what pr-r's review of the charset check found.\n\nThe escape record esc-54f6257861de4aa69fc057253bd26ef3 has its repair (335d06002571), its guard and what the repaired comparison says of the saved records. VF-055 has a dated note. No code changes in this commit; quick run 421bfc7b0aac4174a7560ddb0321cca2 on the commit before it was clean, and the page's links are checked.",
+      "log_sha256": "5a5c8ffee29e5aa012a6739b59fdb911d3310d2be453fc4f67d677e24ebb8884"
     }
   ],
   "logs": {
@@ -1361,6 +1369,15 @@
       "lines": 14032,
       "gzip_bytes": null,
       "cutId": "d296f28885dad62ea277113bfce335ccab01a52cd42a71aba0c415b1015f2b4c",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "5a5c8ffee29e5aa012a6739b59fdb911d3310d2be453fc4f67d677e24ebb8884": {
+      "url": null,
+      "bytes": 12708565,
+      "lines": 14047,
+      "gzip_bytes": null,
+      "cutId": "0d3b0e92e4cd69a18c0dddfa2e157340ddc875ad15699153864060ea6c373df9",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
