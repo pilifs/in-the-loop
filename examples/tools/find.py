@@ -70,8 +70,18 @@ def score(e, query):
     return total
 
 
-def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def checkout():
+    index = json.loads((EXAMPLES / "index.json").read_text())["examples"]
+    vocabulary = json.loads((EXAMPLES / "tags.json").read_text())
+
+    def has_page(path):
+        return (EXAMPLES / Path(path).name / "README.md").is_file()
+
+    return index, vocabulary, has_page
+
+
+def main(argv=None, *, catalog=None):
+    p = argparse.ArgumentParser(prog="find.py" if catalog is not None else None, description=__doc__.split("\n\n")[0])
     p.add_argument("query", nargs="*", help="words to rank, or OWNER/REPO#N or a GitHub pull URL for an exact match")
     p.add_argument("--id", metavar="NNN", help="exact three-digit example ID, including leading zeros")
     p.add_argument("--tag", action="append", default=[], help="a tag from examples/tags.json; repeatable, all must match")
@@ -95,8 +105,7 @@ def main(argv=None):
     if args.id is not None and not re.fullmatch(r"[0-9]{3}", args.id):
         p.error("--id requires three digits, such as 017")
 
-    index = json.loads((EXAMPLES / "index.json").read_text())["examples"]
-    vocabulary = json.loads((EXAMPLES / "tags.json").read_text())
+    index, vocabulary, has_page = checkout() if catalog is None else catalog
     if args.list_tags:
         counts = {}
         for e in index:
@@ -195,7 +204,7 @@ def main(argv=None):
     for s, e in hits:
         tags = ", ".join(t for facet in e["tags"].values() for t in facet)
         print(f"{e['id']}  {e['title']}")
-        page = "README.md" if (EXAMPLES / Path(e["path"]).name / "README.md").is_file() else "example.json"
+        page = "README.md" if has_page(e["path"]) else "example.json"
         print(f"     {e['path']}/{page}  [{', '.join(e['approaches'])}; {e['system']}; {e['verdictLabel']}]")
         if e.get("source"):
             print(f"     {e['source']}")
