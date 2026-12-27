@@ -135,6 +135,7 @@ class Decisions(unittest.TestCase):
             self.assertFalse(self.r.unkeyed_id(self.kind, value) in metadata)
         self.assertFalse(self.marker.hex() in metadata)
 
+    # guards: esc-cdfc9994b13e48a8acf9b552e13463d0
     def test_an_old_checkpoint_and_index_cannot_qualify_a_record(self):
         self.store = self.c.CaptureStore(self.root / "store")
         raw = say(self.value)
@@ -149,11 +150,17 @@ class Decisions(unittest.TestCase):
         with sqlite3.connect(folder / "index.sqlite") as db:
             db.execute("UPDATE records SET id=?,metadata=?", (identity, json.dumps(legacy)))
         self.store = self.c.CaptureStore(self.store.root)
-        self.source.unlink()
+        original = self.source.rename(self.root / "original")
         with self.assertRaises(FileNotFoundError):
             self.store.capture(self.source, "session", "stream", self.rules())
         self.assertIsNone(self.store.rendition("session", old["sha256"], self.rules()))
+        # Force another inode at this path, then restore the original for the same-generation correction.
+        self.source.touch(exist_ok=False)
+        self.assertFalse(original.samefile(self.source))
+        original.replace(self.source)
         fresh, work, data = self.capture(raw, self.rules())
+        self.assertEqual(work["sourceIdentity"], state["sourceIdentity"])
+        self.assertEqual(fresh["generation"], old["generation"])
         self.assertEqual(work["recordsRedacted"], 1)
         self.assertTrue(data != plain and self.value.encode() not in data)
         self.historical(raw, (old, state, plain), self.rules())

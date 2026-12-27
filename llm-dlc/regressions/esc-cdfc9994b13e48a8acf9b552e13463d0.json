@@ -1,0 +1,45 @@
+{
+  "id": "esc-cdfc9994b13e48a8acf9b552e13463d0",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "automated checks",
+  "component": "Old checkpoint capture test",
+  "paths": ["llm-dlc/tools/test_capture_decisions.py"],
+  "originalRun": "sec-q163",
+  "detectingRun": "9c4a484dce2a464d9e773f4959311807",
+  "head": "902c2be56b227346d8e3c179c580f21dcd8dfd4c",
+  "submitted": "902c2be56b227346d8e3c179c580f21dcd8dfd4c",
+  "firstFailure": "a82c68999331a034891d6bacd033f8df9fa17297",
+  "integrated": "a82c68999331a034891d6bacd033f8df9fa17297",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/regressions/capture-source-identity.md",
+  "evidence": "llm-dlc/regressions/capture-source-identity.md",
+  "symptom": "The historical check sometimes found no successor after the missing-source check. The first retry passed.",
+  "expected": "With the original file back in place the old record must be corrected within the same source generation.",
+  "invariant": "A temporary absence must preserve the original file identity when the test expects a successor.",
+  "cause": "Deleting and recreating a file with the same contents can change its inode. A new source generation correctly has no successor for the prior generation.",
+  "miss": "missing scenario",
+  "whyMissed": "The test depended on inode reuse. Its first successful run did not distinguish restoring the original from creating a replacement, and the later quick selection omitted the case.",
+  "lesson": "Keep the original file while exercising absence. Force a different file at the same path before restoring the original.",
+  "strategy": "capture-decisions",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_capture_decisions.py::Decisions.test_an_old_checkpoint_and_index_cannot_qualify_a_record",
+      "strategy": "unit",
+      "claim": "The source can be unavailable and then restored with its original identity and a valid historical successor.",
+      "control": "Force a distinct file at the source path while the original still exists, then replace it with the original.",
+      "reason": "Two files alive at the same time distinguish restoration from accidental inode reuse without relying on allocator behavior.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/regressions/capture-source-identity.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/regressions/capture-source-identity.md",
+    "failure": "On 08c095c2f922 the historical successor was absent after recreating the source.",
+    "fixed": "With a distinct intervening file, restoring the original preserves its device, inode and generation. The historical successor matches the fresh rendering."
+  },
+  "next": "Retain the identity checks when testing correction after a temporary absence."
+}
