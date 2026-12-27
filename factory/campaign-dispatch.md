@@ -50,7 +50,8 @@ Check the campaign, parent Q, objective, numbered edition and digest,
 base, membership head, manager session digest and generation. Confirm
 the retained pairs, both members' identities and workspaces, the
 advisor, the permitted task IDs, goals, phases and discovery areas.
-Check the start and end in Unix seconds and the allowed operations.
+Check the UTC window, allowed operations and exact document below
+the summary. The signed timestamps are Unix seconds.
 The [rules](rules/campaign_dispatch.py) cap the window at 24 hours.
 A grant has separate caps of 60 work messages including questions,
 40 closes, 8 parent exchanges, 3 starts per pair and 12 discoveries.
@@ -118,6 +119,20 @@ work already done with both members. Reopen any remaining task under
 the new grant as a new attempt in a new round. A policy for transferring
 an ongoing round would require a separate queue decision.
 
+The signed grant also names the central advisor. A replacement session
+or a closed advisor round suspends new dispatch and first reads under
+that grant. Obtain a new approval for each affected campaign. An old
+start under the earlier advisor cannot transfer to the new scope.
+Reconcile and reopen remaining work as for a manager change. Binding
+the advisor only to the three exchanges would require a different
+approval contract.
+
+Abandonment stops manager traffic, including closes. The ordinary
+advisor cannot message a reserved pair in its place. The fixture
+dispatcher must reconcile outstanding deliveries and items, resolve
+holds with the operator and explicitly release each team through
+[CAM-01](campaigns.md#decide-and-release).
+
 ### Operations
 
 | Operation | Evidence and audience |
@@ -143,6 +158,11 @@ about exceptions and send the summary while the campaign is active.
 If the campaign is already held, paused or consolidating, preserve that
 state and use personal review. Escalate changed authority, ambiguous
 work or a missing source. There is no fallback to a different permission.
+
+An exception reports a question. Neither a receipt nor a parent
+message answers it. Leave the affected work pending for the person
+to answer directly in the manager session. A change of scope needs
+fresh approval. A future live route for returning decisions is open.
 
 ### Queue and local integration stand-ins
 

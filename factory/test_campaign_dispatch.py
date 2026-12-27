@@ -40,7 +40,18 @@ class Approval(unittest.TestCase):
         self.assertEqual(doc["membership"], self.view["head"])
         self.assertEqual(doc["limits"]["closes"], 40)
         self.assertEqual(doc["operations"], list(policy.ACTIONS + policy.EXCHANGE))
-        self.assertEqual(decode(policy.review(doc).split("\n", 2)[-1].encode()), doc)
+        screen, raw = policy.review(doc).split("\nExact document\n")
+        self.assertEqual(raw.encode(), canonical(doc))
+        for literal in ("1970-01-01 00:03:20 UTC", "Ash · worker Ash-W, reviewer Ash-R",
+                        "atlas/task/index · index · Review labels.", doc["commission"]["manager"],
+                        "work messages 60", "closes 40", "starts per pair 3", "discoveries 12", "parent exchanges 8"):
+            self.assertIn(literal, screen)
+        restricted = self.grant(limits=dict(policy.MAXIMUM, starts=1, discoveries=0))
+        self.assertIn("starts per pair 1 · discoveries 0", policy.review(restricted))
+        revoke = dict(format=policy.FORMAT, action="revoke", campaign="atlas", grant=key(doc))
+        screen, raw = policy.review(revoke).split("\nExact document\n")
+        self.assertIn("Revoke atlas grant " + key(doc), screen)
+        self.assertEqual(raw.encode(), canonical(revoke))
 
     def test_no_other_campaign_limits_or_operator_voice(self):
         for extra in (dict(until=10), dict(until=86411), dict(work={"other/task/index":{}}),

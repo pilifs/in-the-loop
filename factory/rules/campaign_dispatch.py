@@ -1,12 +1,12 @@
 """Typed campaign messages for the disposable CAM-01 journal. No text is a grant."""
 from __future__ import annotations
 
-import json
+from datetime import datetime, timezone
 
 from factory.base import pairing
 from factory.base.refs import key
 from factory.rules import blanket, campaigns
-from factory.rules.pair_dispatch import prose, require
+from factory.rules.pair_dispatch import canonical, prose, require
 
 FORMAT = "pairs.dispatch.campaign/1"
 SCOPE = ("version", "campaign", "parent", "edition", "frozen", "manager", "generation")
@@ -78,9 +78,31 @@ def permission(view, origin, namespace, sequence, objective, work, limits, start
 
 
 def review(doc):
-    """The operator sees every value that will be signed, including both exact owners."""
-    return ("Campaign rehearsal only · no authority over integration, publication or permissions.\n"
-            "The manager writes the messages. No automatic renewal.\n" + json.dumps(doc, sort_keys=True, indent=2))
+    """Show the operator a summary followed by the exact bytes to sign."""
+    require(doc["format"] == FORMAT, "expected a campaign document")
+    lines = ["Campaign rehearsal only · no landing, publication, permission or hold changes."]
+    if doc["action"] == "revoke":
+        lines.append(f"Revoke {doc['campaign']} grant {doc['grant']}.")
+    else:
+        require(doc["action"] == "approve", "expected approval or revocation")
+        c, limits = doc["commission"], doc["limits"]
+        start, end = (datetime.fromtimestamp(doc[k], timezone.utc) for k in ("start", "until"))
+        lines.extend([
+            f"{c['campaign']} · {c['parent']} · edition {c['edition']} · {doc['objective']}",
+            f"Manager {c['manager']} · generation {c['generation']} · advisor {doc['origin']['name']}",
+            f"From {start:%Y-%m-%d %H:%M:%S} UTC until {end:%Y-%m-%d %H:%M:%S} UTC. No automatic renewal.",
+            "The manager writes to these pairs.",
+        ])
+        for team in c["retained"]:
+            seats = ", ".join(f"{m['role']} {m['seat']}" for m in recipients(c, team))
+            lines.append(f"  {team} · {seats}")
+        for name, work in sorted(doc["work"].items()):
+            areas = ", ".join(work["areas"]) or "none"
+            lines.append(f"  {name} · {work['phase']} · {work['goal']} · Discovery areas {areas}")
+        lines.append(f"Limits · work messages {limits['messages']} · closes {limits['closes']} · "
+                     f"starts per pair {limits['starts']} · discoveries {limits['discoveries']} · "
+                     f"parent exchanges {limits['exchange']}")
+    return "\n".join([*lines, "Exact document", canonical(doc).decode("ascii")])
 
 
 def ticket(view, queue):
