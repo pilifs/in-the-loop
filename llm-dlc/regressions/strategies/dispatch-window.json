@@ -124,6 +124,42 @@
       "tests": [
         "factory/test_dispatch_blanket.py::ShiftDecisions.test_unreachable_journal_preserves_the_wait_command_but_a_stop_ends_it"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftCutoff.test_second_wave_uses_one_entry_per_free_pair_in_number_order"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A proposed next wave uses at most one eligible entry per free pair and fits the remaining message cap.",
+      "reason": "Give two free teams a shared list with Q10 before Q2, then reduce the cap to one and compare the suggested assignments.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftCutoff.test_second_wave_uses_one_entry_per_free_pair_in_number_order"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftCutoff.test_signature_attempt_and_acknowledgment_have_different_counts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An approved message, its pending conditional recipient and confirmed or uncertain outcomes count separately.",
+      "reason": "Build a single decision containing a pending command, a completed command and an unknown outcome. Check the totals and all three delivery IDs.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftCutoff.test_signature_attempt_and_acknowledgment_have_different_counts"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftCutoff.test_ended_window_preserves_the_unsigned_refusal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Ending the window preserves the reason an unsigned message is waiting.",
+      "reason": "Use an ended view and a distinct refusal. It cannot become a candidate after the deadline.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftCutoff.test_ended_window_preserves_the_unsigned_refusal"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftCutoff.test_the_view_includes_unread_list_offers_and_distinguishes_a_pending_notice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Unread standing deliveries occupy their seats independently of unattempted notices.",
+      "reason": "Provide both states without blanket decisions and check the names, counts and excluded seats separately.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftCutoff.test_the_view_includes_unread_list_offers_and_distinguishes_a_pending_notice"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::ShiftReady.test_proposed_file_collects_independent_reasons_without_freezing_pages"
     }
   ]

@@ -519,6 +519,20 @@ interactive mode unless the person chooses collection anew. The CLI
 cannot resume a conversation already waiting inside a dialog. The person
 must dismiss that dialog or answer it before the advisor can continue.
 
+#### At the end of a window
+
+Read `dispatch window B1` for the closing counts. Use `dispatch show B1`
+to reconcile them against the batch, delivery and receipt IDs. A signed
+message counts once even if it is later cancelled or never offered. A
+pending conditional notice cannot first go out after expiry. A member
+who received an offer in time can still read and acknowledge within the
+message deadline. Never repeat an uncertain notice.
+
+The list and chat permissions have independent end times. A previously
+scheduled list close can still go out when its own conditions hold.
+Never switch grants to retry a refusal. A hold, integration on the writer
+line, arrival on develop and publication are separate facts.
+
 By default window 0's existing landing procedure applies. With `--hold-landings`,
 only starts released by this blanket window require the person's separate release.
 Before every landing, window 0 must run `dispatch holds`. Require a successful,

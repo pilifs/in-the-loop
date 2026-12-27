@@ -1038,3 +1038,61 @@ class ShiftDecisions(unittest.TestCase):
         lines, more = watch.background(d, "advisor", 1)
         self.assertFalse(more)
         self.assertIn("interactive review", lines[0])
+
+
+class ShiftCutoff(unittest.TestCase):
+    def test_second_wave_uses_one_entry_per_free_pair_in_number_order(self):
+        from factory.services import dispatch_window as window
+        from factory.base.refs import key
+        people = {t+n: dict(team=t, role=n, active=False, name=t+n)
+                  for t in ("elm", "oak") for n in ("worker", "reviewer")}
+        book = dict(entries={q: {} for q in ["Q1", "Q10", "Q2"]})
+        grant = dict(list="L1", book=key(book), seats=people, limits=rules.LIMITS, excluded=[])
+        view = window.View(grant, "ref", True, {}, {}, [], people)
+        with (patch.object(window.lists, "frozen", return_value=book),
+              patch.object(window.ready, "round_checks", return_value={}),
+              patch.object(window.ready, "entry", return_value=(["elm", "oak"], "")),
+              patch.object(window.limits, "earlier_offer", return_value=False)):
+            text = " ".join(window.queue(Mock(), view))
+            self.assertIn("Q1 for elm, Q2 for oak", text)
+            self.assertNotIn("Q10 for", text)
+            grant["limits"] = dict(rules.LIMITS, messages=1)
+            self.assertNotIn("Q2 for", " ".join(window.queue(Mock(), view)))
+
+    def test_signature_attempt_and_acknowledgment_have_different_counts(self):
+        from factory.services import dispatch_blanket_audit as audit
+        from factory.base.refs import key
+        d = Mock()
+        people = [dict(name=n, delivery=key(n)) for n in ("A", "B", "C")]
+        part = dict(team="elm", category="defect", source="leaf")
+        doc = dict(recipients=people, blanket=dict(at=10), sections=[dict(members=["A", "B", "C"], after=dict(landed=["a"*40]))],
+                   group=dict(number=4, index=2, checked=dict(sections=[part])))
+        values = []
+        for seat, status in zip(people, ("completed", "pending", "unknown"), strict=True):
+            event = dict(id=seat["delivery"], data=dict(manifest=key(doc)))
+            values.extend([dict(event=event, command=dict(state=status)), dict(value=None)])
+        with (patch.object(audit.limits, "approvals", return_value=[("batch", doc)]),
+              patch.object(audit.limits, "snapshot", return_value=iter(values))):
+            lines = audit.accounting(d, dict(limits=rules.LIMITS), "ref", events=True)
+        self.assertIn("Signed 1/60", lines[0])
+        self.assertIn("offered or collected 1 · acknowledged 1 · uncertain 1 · not offered 1 (1 conditional)", lines[1])
+        for seat in people:
+            self.assertIn(seat["delivery"], "\n".join(lines))
+
+    def test_ended_window_preserves_the_unsigned_refusal(self):
+        from factory.services import dispatch_window as window
+        view = window.View({}, "ref", False, {}, {}, [], {})
+        with patch.object(window.window, "review_reason", return_value="missing source"):
+            self.assertEqual(window.unsigned(None, {}, view), "missing source")
+
+    def test_the_view_includes_unread_list_offers_and_distinguishes_a_pending_notice(self):
+        from factory.services import dispatch_window as window
+        desk = Mock()
+        desk.d.clock.return_value = 400
+        view = window.View({}, "ref", True, {}, {}, [], {"A": {}, "B": {}})
+        desk.status.return_value = [dict(name="A", state="accepted", availability="open"),
+                                    dict(name="B", state="waiting", availability="open")]
+        with patch("factory.services.dispatch_wait.batches", return_value=["standing-batch"]):
+            lines = window.deliveries(desk, view)
+        self.assertEqual(lines, ["Unconfirmed deliveries 1 · A", "Not offered yet 1 · B"])
+        self.assertEqual(view.busy, {"A":"standing-batch", "B":"standing-batch"})

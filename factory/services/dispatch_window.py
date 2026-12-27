@@ -10,7 +10,7 @@ from factory.rules.pair_dispatch import MAX_SEATS, deadline, require, select
 from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
 from . import dispatch_close as closing, dispatch_groups as groups, dispatch_line as line, dispatch_list as lists
 from . import dispatch_permission as permission, dispatch_ready as ready, dispatch_recipient as recipient
-from .pair_dispatch import CONTROL, roster, slot, still_current
+from .pair_dispatch import roster, slot, still_current
 
 
 def brief(title, items, limit=3):
@@ -99,8 +99,9 @@ def progress(d, seats):
                 and all(worker[k] == reviewer.get(k) for k in ("phase", "base", "revision"))):
             where = pending if line.missing(d, [rev]) else landed
             where.append(f"{name} {rev[:12]}")
-    return [brief("Active rounds", rounds), brief("Matching reviews awaiting landing", pending),
-            brief("Reviewed on the line", landed), brief("Waiting or blocked reports", questions, 2)]
+    return [brief(title, rows, 2) for title, rows in (
+        ("Active rounds", rounds), ("Matching reviews awaiting landing", pending),
+        ("Reviewed on the line", landed), ("Waiting or blocked reports", questions)) if rows]
 
 
 @dataclass
@@ -137,7 +138,9 @@ def queue(d, view):
         require(key(book) == g["book"], "opening list changed")
         rounds = view.rounds()
         checks = ready.round_checks(d, book)
-        for q, item in book["entries"].items():
+        scheduled = set()
+        for q in sorted(book["entries"], key=lambda n: int(n[1:])):
+            item = book["entries"][q]
             teams, reason = ready.entry(d, book, q, item, view.seats, held=q in g["excluded"], checks=checks)
             if not teams:
                 if "taken ·" not in reason and q not in g["excluded"]:
@@ -145,23 +148,25 @@ def queue(d, view):
                 continue
             available.append(q)
             for team in teams:
-                if (view.active and view.remaining and rounds[team] and view.clear(team)
+                if (view.active and len(scheduled) < view.remaining and team not in scheduled
+                        and rounds[team] and view.clear(team)
                         and not any(limits.earlier_offer(d, view.ref, seat)
                                     for seat in view.seats.values() if seat["team"] == team)):
                     next_wave.append(f"{q} for {team}")
+                    scheduled.add(team)
                     break
-    return [brief("Unused queue entries", available),
-            brief("Next wave candidates", next_wave) if next_wave else "No eligible queue start now.",
+    return [*([brief("Unused queue entries", available)] if available else []),
+            brief("Next wave candidates", next_wave, 4) if next_wave else "No eligible queue start now.",
             *([brief("Queue issues", missing, 2)] if missing else [])]
 
 
 def unsigned(d, doc, view):
     """Explain a potential release without latching stops or signing anything."""
     g, ref = view.grant, view.ref
+    if not view.active:
+        return window.review_reason(d, doc) or "not released · check personal selection"
     if deadline(doc["packet"]) <= d.clock():
         return "expired unsigned"
-    if not view.active:
-        return "window ended"
     try:
         parts = window.check_sections(d, doc, g, ref)
         policy.budget(g["limits"], view.earlier, parts)
@@ -195,6 +200,34 @@ def drafts(d, view, number=0):
                 yield groups.label(doc), state if state in ("cancelled", "withdrawn") else "batch " + state
 
 
+def deliveries(desk, view):
+    """Earlier windows, standing lists and personal approvals may still occupy a seat."""
+    from .dispatch_wait import batches
+    observed = defaultdict(list)
+    for batch in batches(desk.work, since=desk.d.clock() - 2*86400):
+        try:
+            rows = desk.status(batch)
+        except Problem:
+            observed["Delivery evidence unavailable"].append(batch[:12])
+            continue
+        for row in rows:
+            name, status, condition = row["name"], row["state"], row["availability"]
+            if name not in view.seats or status in ("acknowledged", "withdrawn") or condition in (
+                    "cancelled", "expired", "already closed", "close replaced"):
+                continue
+            if status == "waiting":
+                if condition == "permission closed":
+                    continue
+                detail = name if condition == "open" else f"{name} ({condition})"
+                observed["Not offered yet"].append(detail)
+            elif status == "unknown":
+                observed["Uncertain delivery"].append(name)
+            else:
+                observed["Unconfirmed deliveries"].append(name)
+            view.busy[name] = batch
+    return [brief(title, rows) for title, rows in observed.items()]
+
+
 def summary(desk, actor, number="", *, group=0, returning=False):
     from .dispatch_decisions import mode
     d = desk.d
@@ -209,27 +242,40 @@ def summary(desk, actor, number="", *, group=0, returning=False):
     blocked, stopped, busy, earlier = limits.inspect(d, grant, ref)
     seats, errors = members(d, grant)
     view = View(grant, ref, running and not stopped, blocked, busy, earlier, seats)
+    pending = deliveries(desk, view) if view.active else []
     if group:
         return [title, *(f"{code} · {why}" for code, why in drafts(d, view, group)),
                 f"Inspect text and sources with dispatch show {group}"]
     cap = grant["limits"]
     left = view.rounds()
-    lines = [title, f"Messages remaining {view.remaining}/{cap['messages']} · "
-             f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {cap['perSource']} per source"]
-    lines.extend(mode(d, grant, ref, view.active))
-    lines.append(brief("Rounds by team", (f"{name} {n}" for name, n in sorted(left.items())), 6))
+    lines = [title, *mode(d, grant, ref, view.active)]
+    if view.active:
+        lines.append(f"Messages remaining {view.remaining}/{cap['messages']} · "
+                     f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {cap['perSource']} per source")
+        lines.append(brief("Rounds by team", (f"{name} {n}" for name, n in sorted(left.items())), 6))
+        lines.extend(pending)
+        try:
+            lines.extend(queue(d, view))
+        except Problem as exc:
+            lines.append("Queue unavailable · " + str(exc))
+    else:
+        lines.extend(audit.accounting(d, grant, ref))
+        lines.extend(ready.permissions(d, after=grant["until"]))
+        lines.append("No new offers from this window. Check independent permissions separately.")
+    if not line.tip(d):
+        lines.append("Writer line unavailable · landing status unknown")
     lines.extend(progress(d, seats))
-    lines.append(brief("Blocked pairs", (f"{t} {why}" for t, why in sorted(blocked.items()))))
-    lines.append(brief("Unconfirmed deliveries", sorted(busy)))
+    if blocked:
+        lines.append(brief("Blocked pairs", (f"{t} {why}" for t, why in sorted(blocked.items()))))
     if errors:
         lines.append(brief("Seat evidence missing", errors, 2))
-    try:
-        lines.extend(queue(d, view))
-    except Problem as exc:
-        lines.append("Queue unavailable · " + str(exc))
     items = list(drafts(d, view))
-    lines.extend([brief("Check for release", (n for n, why in items if why == "candidate")),
-                  brief("Other unsigned", (f"{n} {why[:112]}" for n, why in items if why != "candidate"), 2)])
+    available = [n for n, why in items if why == "candidate"]
+    waiting = [f"{n} {why[:100]}" for n, why in items if why != "candidate"]
+    if available:
+        lines.append(brief("Check for release", available))
+    if waiting:
+        lines.append(brief("Unsigned items for review", waiting, 2))
     lines.append("Details · dispatch window " + grant["number"] + " --group N · dispatch show " + grant["number"])
     if not returning:
         lock = recipient.collection(d, grant["origin"]["owner"], landings=True)

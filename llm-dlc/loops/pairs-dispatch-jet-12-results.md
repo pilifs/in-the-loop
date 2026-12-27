@@ -42,3 +42,19 @@ and the withdrawal of the message changed the evidence without erasing
 either note. Returning to review early kept the original permission and
 deadline. A replacement started in the ordinary interactive mode.
 An independent run reached the exact deadline and restored review.
+
+## At the four-hour deadline
+
+Three isolated journals moved from the last second before expiry to
+the boundary and the first second afterwards. Exactly one blanket queue
+offer occurred in the first case and none in either later case. The
+first recipient could still read and acknowledge after the cutoff.
+In each journal one message had been charged at signing, a separate
+message was waiting for the person and the list and chat permissions
+each had a later end. The signed list close had its own existing landing
+condition. It alone could make a new offer after the window ended.
+
+An ended view used to show remaining capacity even though no new blanket
+decision could use it. The replacement shows the decisions and command
+outcomes, including recipients never offered anything. The detailed
+report names the original decision, delivery and receipt IDs.

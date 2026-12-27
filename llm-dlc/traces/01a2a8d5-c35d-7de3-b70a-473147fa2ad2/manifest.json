@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T07:21:15.888Z",
-  "duration_seconds": 208654,
+  "ended": "2026-12-27T07:25:40.487Z",
+  "duration_seconds": 208918,
   "stats": {
     "turns": 34,
-    "api_calls": 3258,
-    "tool_calls": 5811,
+    "api_calls": 3278,
+    "tool_calls": 5848,
     "tool_errors": 96,
     "compactions": 8,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5388120,
-      "output_tokens": 1340301,
-      "cache_read_input_tokens": 921908488,
+      "input_tokens": 5406364,
+      "output_tokens": 1349310,
+      "cache_read_input_tokens": 926798131,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3208,
-    "Bash": 2511,
-    "apply_patch": 81,
+    "exec": 3228,
+    "Bash": 2527,
+    "apply_patch": 82,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -196,24 +196,24 @@
     {
       "index": 8,
       "started": "2026-12-27T06:23:15.142Z",
-      "ended": "2026-12-27T07:21:15.888Z",
+      "ended": "2026-12-27T07:25:40.487Z",
       "turns": 0,
-      "api_calls": 157,
+      "api_calls": 177,
       "usage": {
-        "input_tokens": 232517,
-        "output_tokens": 54539,
-        "cache_read_input_tokens": 22345210,
+        "input_tokens": 250761,
+        "output_tokens": 63548,
+        "cache_read_input_tokens": 27234853,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 236413
+      "peak_context_tokens": 254467
     }
   ],
   "log": {
-    "sha256": "f4dfb14e58b737b40a757eb005084204807478bf54c4151491eed182868637cd",
-    "bytes": 33200714,
-    "lines": 26267,
+    "sha256": "59ba1c2fae1f70d0f00de7d5efc435c1e2bd956ae6342b4b1117b117ee3cd05c",
+    "bytes": 33364199,
+    "lines": 26438,
     "gzip_bytes": null,
-    "cutId": "8a248b27880d057d7c7f52387788b280131299a60a79a809d9ab8dc470710bc3",
+    "cutId": "23c26923672dcdfa9c69600c004f3a54020bba36b81bbfd96d38155f0adb3def",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1186,6 +1186,14 @@
       "summary": "Keep unanswered decisions across dispatcher restarts",
       "body": "Allow the operator to opt into collecting decisions only through the signed window. Give the actions advisor an immutable note history keyed by report or frozen selection. The journal marker does not authorize any send. Early return to interactive review does not change a grant or hold.\n\nChecked a delayed question, independent release, repeated note, changed report, withdrawal, restart, replacement and expiry with fictional actors. A lost journal at wait startup still gives the next command. All 2,530 quick checks and 218 replays passed. No slow tests ran.",
       "log_sha256": "f4dfb14e58b737b40a757eb005084204807478bf54c4151491eed182868637cd"
+    },
+    {
+      "change_id": "yrrznvtttrkzlzlyxlrtquswsxwtnpzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish signed messages from delivery at the window cutoff",
+      "body": "Keep delivery and receipt identifiers with each decision. Show the other permissions with their own deadlines and report actual outcomes after expiry. Account for unread deliveries from other channels before suggesting a next wave, with at most one entry for each available pair.\n\nAt offsets of minus one, zero and one seconds the initial blanket offers numbered one, zero and zero. A previously issued list close survived the end of the window, as did acknowledgment for an earlier offer. The quick command passed 2,495 checks and 218 replays. Lint and links passed. No slow tests ran.",
+      "log_sha256": "59ba1c2fae1f70d0f00de7d5efc435c1e2bd956ae6342b4b1117b117ee3cd05c"
     }
   ],
   "logs": {
@@ -2203,6 +2211,15 @@
       "lines": 26267,
       "gzip_bytes": null,
       "cutId": "8a248b27880d057d7c7f52387788b280131299a60a79a809d9ab8dc470710bc3",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "59ba1c2fae1f70d0f00de7d5efc435c1e2bd956ae6342b4b1117b117ee3cd05c": {
+      "url": null,
+      "bytes": 33364199,
+      "lines": 26438,
+      "gzip_bytes": null,
+      "cutId": "23c26923672dcdfa9c69600c004f3a54020bba36b81bbfd96d38155f0adb3def",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
