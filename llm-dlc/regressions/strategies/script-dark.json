@@ -4,7 +4,8 @@
   "paths": [
     "factory/services/script_dark.py",
     "factory/services/script_dark_fixture.py",
-    "factory/test_script_dark.py"
+    "factory/test_script_dark.py",
+    "factory/services/script_dark_render.py"
   ],
   "blocker": "The bounded landing replays preserve decisions but lack the separate projection journal, actual render receipt and independent producer identity. They cannot establish byte parity.",
   "claims": [
@@ -31,6 +32,16 @@
       "reason": "An isolated decision does not reveal an extra event, a postponed relay or the actual admitted blob lineage.",
       "shrink": "Change only one field or event at a time in a bounded invented history.",
       "alternative": "factory/test_script_dark.py::Histories.test_wait_moved_input_lost_ack_and_restart_do_not_turn_tries_into_requests"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A complete pair must have the exact two paths, byte sequences and digests. A saved decision alone proves no bytes.",
+      "tests": [
+        "factory/test_script_dark.py::Evidence.test_equal_hashes_alone_cannot_hide_a_missing_extra_or_changed_file",
+        "factory/test_script_dark.py::Evidence.test_frozen_cases_only_establish_two_decisions"
+      ],
+      "reason": "Mutate one side at a time and replay the two saved decisions without opening a live writer.",
+      "alternative": "factory/test_script_dark.py::Histories.test_extra_output_missing_request_and_wrong_parent_fail_independently"
     }
   ]
 }

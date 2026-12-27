@@ -55,7 +55,9 @@ def edition():
         return key([digest((ROOT/path).read_bytes()), codes])
 
     constants = [getattr(script_inventory,n) for n in ("SCHEMA","SHARED","ENTRY","RECORDS","CLASSES","RUN_RECORDS")]
-    return dict(classifier=digest(Path(script_inventory.__file__).read_bytes()),
+    classifier = digest(Path(script_inventory.__file__).read_bytes())
+    require(getattr(script_inventory,"SOURCE_SHA256",classifier) == classifier, "module-source-moved")
+    return dict(classifier=classifier,
                 loaded=key([functions(script_inventory,"jobs/script_inventory.py"),constants]),
                 writer=key([functions(writer_projections,"llm-dlc/tools/writer_projections.py"),
                             functions(writer_outputs,"factory/landing/writer_outputs.py")]),
@@ -116,8 +118,13 @@ class Series:
         self.seals = set()
         self.events = {k:[] for k in ("ledger","records","mirror","shadow","attempts","controls")}
         self.deliveries = {}
+        self._verified = self._digest()
+
+    def _digest(self):
+        return key([self.end, self.events, self.deliveries])
 
     def extend(self, interval, pin):
+        require(self._digest() == self._verified, "prefix-changed")
         require(len(encoded(interval)) <= BUDGET and key(interval) == pin
                 and interval["end"]["chain"] == interval_key(interval), "wrong-interval-pin")
         if pin in self.seals:
@@ -156,6 +163,7 @@ class Series:
         self.events, self.end = merged, deepcopy(end)
         self.deliveries = deepcopy(interval["deliveries"])
         self.seals.add(pin)
+        self._verified = self._digest()
         return True
 
 
@@ -254,9 +262,9 @@ class _Pass:
         self.git, self.end, self.events = git, series.end, series.events
         self.deliveries = series.deliveries
         self.ledger, self.mirror, self.shadow = (_indexed(self.events[k]) for k in ("ledger","mirror","shadow"))
-        self.gaps, self.inputs, self.accepted = [], {}, {}
+        self.gaps, self.accepted = [], {}
         self.expected, self.requested, self.published, self.dark = set(), set(), set(), set()
-        self.counts = dict(positive=0, negative=0, distinctRequests=0, attempts=0, pending=0,
+        self.counts = dict(positive=0, negative=0, distinctRequests=0, attempts=0, pending=0, unacknowledged=0,
                            inapplicable=0, duplicate=0, incomparable=0, differing=0, matched=0,
                            changed=0, unchanged=0, repeatedInputs=0, sameCode=0, callerOnly=0)
         self.unknown_attempts = False
@@ -334,33 +342,39 @@ class _Pass:
         pages = [r for r in self.mirror.values() if r["kind"] == "PagePublished"
                  and r["item"] == ITEM and r["inputs"] == [ident]]
         pending = delivery and delivery["state"] in ("pending","leased","retry","waiting")
-        if pending:
-            self.counts["pending"] += 1
         if not pages:
             if pending and not any(x["state"] in ("done","lost","duplicate") for x in attempts):
+                self.counts["pending"] += 1
                 return
             elif delivery and (delivery["detail"] or {}).get("state") == "not-applicable":
                 made = delivery["detail"].get("revision")
                 if (delivery["state"] == "done" and made in self.lines and self.lines[rev] <= self.lines[made]
                         and attempts and attempts[-1] == dict(request=ident,ordinal=len(attempts),
                                                              state="inapplicable",input=made)
-                        and not self.git.call("ls-tree",made,"--","jobs/script_inventory.py")):
+                        and not self.git.call("ls-tree",made,"--","jobs/script_inventory.py").startswith(
+                            (b"100644 blob ", b"100755 blob "))):
                     self.counts["inapplicable"] += 1
                 else:
                     self.gap(at,"inapplicable-unproven")
+                    self.counts["incomparable"] += 1
             else:
                 self.gap(at,"outcome-missing")
                 self.counts["incomparable"] += 1
             return
         if len(pages) > 1:
             self.gap(at,"extra-output")
-        for page in pages:
-            self.published.add(page["id"])
-            try:
-                self._output(at, request, page, attempts)
-            except Gap as problem:
-                self.gap(at,str(problem))
-                self.counts["incomparable"] += 1
+            self.counts["incomparable"] += 1
+            return
+        # The writer already committed the page. Only its delivery acknowledgment is pending.
+        if pending:
+            self.counts["unacknowledged"] += 1
+        page, = pages
+        self.published.add(page["id"])
+        try:
+            self._output(at, request, page, attempts)
+        except Gap as problem:
+            self.gap(at,str(problem))
+            self.counts["incomparable"] += 1
 
     def _output(self, at, request, page, attempts):
         # A is the trigger. Only the imported publication names the actual input B and result C.
@@ -392,9 +406,12 @@ class _Pass:
         require(seals == [attestation(request,fact,receipt,tree,self.end["edition"])], "producer-unverified")
         require(all(x["state"] != "duplicate" or x["repeats"] == key(payload) for x in attempts), "duplicate-payload")
         delivery = self.deliveries.get(HANDLER+":"+request["id"])
-        require(delivery and (delivery["state"] != "done" or delivery["detail"] == payload), "delivery-link")
+        require(delivery and (delivery["state"] == "done" and delivery["detail"] == payload
+                or delivery["state"] in ("retry","leased","waiting","pending")
+                and attempts[-1]["state"] == "lost"), "delivery-link")
         require(not self.end["replacements"], "replacement-ambiguous")
         if at > self.through:
+            self.counts["incomparable"] += 1
             return
         require(not any(n == at for n,_ in self.gaps), "decision-gap")
         self.counts["unchanged" if b == c else "changed"] += 1
@@ -440,7 +457,8 @@ class _Pass:
         for at, oid, event, pin in admissions:
             self._landing(at,oid,event,pin)
         self._extras()
-        self.counts["distinctRequests"] = len(self.expected)
+        self.counts["distinctRequests"] = sum(r["kind"] == "ProjectionRequested" and r.get("handler") == HANDLER
+                                               for r in self.ledger.values())
         if self.unknown_attempts:
             self.counts["attempts"] = None
         return self
@@ -448,16 +466,17 @@ class _Pass:
     def report(self):
         gaps = sorted(set(self.gaps))
         return dict(source=self.end["source"], observations=self.counts,
-                    earliest=min(self.gaps,key=lambda row:row[0]) if gaps else None,
+                    earliest=gaps[0] if gaps else None,
                     gaps=[dict(record=n,reason=why) for n,why in gaps],
-                    complete=not gaps and not self.counts["pending"] and not self.counts["differing"]
+                    complete=not gaps and not self.counts["pending"] and not self.counts["unacknowledged"] and not self.counts["differing"]
                     and len(self.outputs) == self.counts["sameCode"],
-                    realInputs=0, prospectiveInputs=0, authorized=False)
+                    historicalOutputs=0, realInputs=0, prospectiveInputs=0, activeUtcDates=0, authorized=False)
 
 
 def inspect(fixture, series):
     """The rehearsal is the only source. No lookup in the host writer, journal or checkout."""
     require(fixture.lab.isolated() and series.end and series.end["repository"] == fixture.lab.repository,
             "wrong-repository")
+    require(series._digest() == series._verified, "prefix-changed")
     require(series.end["edition"] == edition(),"code-changed")
     return _Pass(fixture.git,series).decide()

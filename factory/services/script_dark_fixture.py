@@ -25,7 +25,7 @@ class _Fixture:
         self.lab = lab
         self.git = lab.writer
         lab.services.repo.jj("new", lab.base).check_returncode()
-        self.attempts, self.controls, self._lost = [], [], {}
+        self.attempts, self.controls = [], []
         self.folders = dict(mirror=lab.top/"writer-events", shadow=lab.top/"private-dark")
         self.clients = {}
         for name, dest in self.folders.items():
@@ -77,8 +77,15 @@ class _Fixture:
             request = lease["event"]
             ident = request["id"]
             attempt = dict(request=ident, ordinal=lease["try"])
-            if ident in self._lost:
-                result = self._lost.pop(ident)
+            # A retry of a completed publication sees the earlier durable fact. The fixture
+            # acknowledges that result instead of generating a new page from a later tip.
+            prior = ledger.db.execute(
+                "SELECT payload FROM events WHERE kind='ViewPublished' AND json_extract(payload,'$.handler')=?"
+                " AND json_extract(payload,'$.requested')=? LIMIT 2", (check.HANDLER,request["revision"])).fetchall()
+            if prior:
+                check.require(len(prior) == 1 and lease["try"] > 1, "ambiguous-recovery")
+                publication = json.loads(prior[0][0])
+                result = {k:publication[k] for k in ("handler","revision","input","requested","files")}
                 check.require(ledger.settle(lease, "done", result), "lost-recovery")
                 self.attempts.append(dict(attempt, state="duplicate", repeats=key(result)))
                 return "duplicate"
@@ -106,8 +113,6 @@ class _Fixture:
                 tree = self.git.call("rev-parse", before+"^{tree}").decode().strip()
                 seal = check.attestation(request, fact, receipt, tree, producer)
                 self.attempts.append(dict(attempt, state="lost" if lose else "done", event=fact["id"], seal=seal))
-                if lose:
-                    self._lost[ident] = result
             check.require(ledger.settle(lease, "retry" if lose else "done", {} if lose else result), "lost-result")
         self._schedule()
         return self.attempts[-1]["state"]

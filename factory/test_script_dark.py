@@ -11,7 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from cost_tier import cost
 from factory.base.refs import key
-from factory.services import script_dark as check
+from factory.services import script_dark as check, script_dark_render as consumer
 from factory.services.script_dark_fixture import fixture
 
 SCRIPT = "verification/tool.py"
@@ -36,6 +36,26 @@ def row(packet, side, kind):
     return next(e for e in packet[side] if e["kind"] == kind)
 
 
+class Evidence(unittest.TestCase):
+    def test_equal_hashes_alone_cannot_hide_a_missing_extra_or_changed_file(self):
+        old = dict(zip(check.PATHS,(b"{}\n",b"## Synthetic\n")))
+        digests = {p:check.digest(b) for p,b in old.items()}
+        self.assertTrue(consumer._compare(dict(old),old,digests))
+        for path in check.PATHS:
+            self.assertFalse(consumer._compare({**old, path:b"wrong"},old,digests))
+            self.assertFalse(consumer._compare(old,{**old, path:b"wrong"},digests))
+            self.assertFalse(consumer._compare(old,old,{**digests,path:"0"*64}))
+            self.assertFalse(consumer._compare(old,{p:b for p,b in old.items() if p != path},digests))
+        self.assertFalse(consumer._compare({**old,"extra":b"more"},old,digests))
+
+    def test_frozen_cases_only_establish_two_decisions(self):
+        report = consumer.frozen_sample()
+        self.assertEqual((report["positive"],report["negative"],report["decisionsMatched"]),(1,1,2))
+        self.assertIsNone(report["attempts"])
+        self.assertEqual(report["historicalOutputs"],0)
+        self.assertFalse(report["authorized"])
+
+
 @unittest.skipUnless(shutil.which("itl") and shutil.which("jj"), "needs local ITL and jj")
 class Histories(unittest.TestCase):
     def example(self):
@@ -58,6 +78,11 @@ class Histories(unittest.TestCase):
         b = f.land({"guide.md":"See tool.py\n"})
         f.costs_ready()
         self.assertEqual(f.attempt(lose=True),"lost")
+        lost = one(first)
+        lost.extend(*f.freeze(lost.end))
+        seen = check.inspect(f,lost)
+        self.assertEqual([seen.counts[n] for n in ("pending","changed","unacknowledged")],[0,1,1])
+        self.assertFalse(seen.report()["complete"])
         self.assertEqual(f.attempt(),"duplicate")
         second = f.freeze(series.end)
         interrupted = deepcopy(second[0])
@@ -104,6 +129,7 @@ class Histories(unittest.TestCase):
             item["detail"]["revision"] = current.outputs[-1][1]
         altered_check = check.inspect(f,one(altered(packet[0],swap)))
         self.assertIn("inapplicable-unproven",dict(altered_check.gaps).values())
+        self.assertEqual(altered_check.counts["incomparable"],1)
 
     @cost("tool")
     def test_lag_truncation_and_a_missing_dark_decision_are_different(self):
