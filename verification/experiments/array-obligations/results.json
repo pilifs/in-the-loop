@@ -2,7 +2,7 @@
   "schema": "q206-array-obligations-results/v1",
   "handoff": "java/array-obligations · Edition 1 (Q206)",
   "identity": {
-    "consumerSha256": "5cec2824dc04cc962b6e645c4b3489b6d8018c39d16092274b77dce725515717",
+    "consumerSha256": "62b73dacb85c0c7767bc6e9f24f346ae6b7f5d33cca9f017786846cc8e59aeb9",
     "arrayOpsJavaSha256": "28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2",
     "firstRequestSha256": "5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7",
     "wideRequestSha256": "061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509",
@@ -16,9 +16,9 @@
     "python": "3.14.4"
   },
   "jvmcontractBinary": {
-    "rebuilt": true,
-    "wallSeconds": 0.2725,
-    "peakKiB": 31652,
+    "rebuilt": false,
+    "wallSeconds": 0.0,
+    "peakKiB": 0,
     "libManifestSha256": "198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d",
     "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
     "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
@@ -87,7 +87,7 @@
     }
   },
   "baselineVerificationAndReuse": {
-    "javacWallSeconds": 0.5576,
+    "javacWallSeconds": 0.558,
     "arrayOpsClassSha256": "6f1daab025b847390c34c57d0466eb62d1dde4ed9b3a3671f1cd6473341d3dc4",
     "verbatimRustTestLiteralComparison": {
       "verbatimRustTestArrayOpsClassSha256": "bbee98e8594b99411d4ea4f56f54ac636cd60c56884844e1581f3d745d7d0af2",
@@ -109,21 +109,21 @@
         "smt2Bytes": 4094,
         "liveEmitParityIdentical": true,
         "emitConstruction": {
-          "wallSeconds": 0.0322,
-          "peakKiB": 25780
+          "wallSeconds": 0.0363,
+          "peakKiB": 31756
         },
         "isolatedConsumer3Runs": [
           {
-            "wallSeconds": 0.1124,
-            "peakKiB": 26632
+            "wallSeconds": 0.1283,
+            "peakKiB": 31756
           },
           {
-            "wallSeconds": 0.1089,
-            "peakKiB": 26220
+            "wallSeconds": 0.1229,
+            "peakKiB": 31756
           },
           {
-            "wallSeconds": 0.1177,
-            "peakKiB": 25780
+            "wallSeconds": 0.1281,
+            "peakKiB": 31756
           }
         ],
         "recoveredSpecification": {
@@ -253,7 +253,7 @@
               "pc": 12,
               "instruction": "iaload",
               "exception": "java/lang/ArrayIndexOutOfBoundsException",
-              "disposition": "ruled out by required unsat obligation safety:array_bounds@pc=12 (0 <=s cursor <s length)"
+              "disposition": "queried in refutation polarity by safety:array_bounds@pc=12 (asks whether an out-of-bounds read is possible; no solver answer certified offline; independently safe under 0 <=s cursor from the loop invariant and cursor <s length from the not-if_icmpge branch)"
             },
             {
               "method": "ArrayOps#find([IIII)I",
@@ -378,21 +378,21 @@
         "smt2Bytes": 4705,
         "liveEmitParityIdentical": true,
         "emitConstruction": {
-          "wallSeconds": 0.0308,
-          "peakKiB": 25780
+          "wallSeconds": 0.0334,
+          "peakKiB": 31756
         },
         "isolatedConsumer3Runs": [
           {
-            "wallSeconds": 0.1213,
-            "peakKiB": 26380
+            "wallSeconds": 0.1218,
+            "peakKiB": 31756
           },
           {
-            "wallSeconds": 0.1285,
-            "peakKiB": 26500
+            "wallSeconds": 0.1107,
+            "peakKiB": 31756
           },
           {
-            "wallSeconds": 0.1227,
-            "peakKiB": 26896
+            "wallSeconds": 0.1136,
+            "peakKiB": 31756
           }
         ],
         "recoveredSpecification": {
@@ -526,7 +526,7 @@
               "pc": 13,
               "instruction": "laload",
               "exception": "java/lang/ArrayIndexOutOfBoundsException",
-              "disposition": "ruled out by required unsat obligation safety:array_bounds@pc=13 (0 <=s cursor <s length)"
+              "disposition": "queried in refutation polarity by safety:array_bounds@pc=13 (asks whether an out-of-bounds read is possible; no solver answer certified offline; independently safe under 0 <=s cursor from the loop invariant and cursor <s length from the not-if_icmpge branch)"
             },
             {
               "method": "ArrayOps#seek([JJII)I",
@@ -816,12 +816,12 @@
     },
     "mismatched_results_identity_rejected": {
       "rejected": true,
-      "reason": "stored results.json identity {'consumerSha256': '0000000000000000000000000000000000000000000000000000000000000000', 'arrayOpsJavaSha256': '28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2', 'firstRequestSha256': '5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7', 'wideRequestSha256': '061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509', 'libManifestSha256': '198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d'} != current {'consumerSha256': '5cec2824dc04cc962b6e645c4b3489b6d8018c39d16092274b77dce725515717', 'arrayOpsJavaSha256': '28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2', 'firstRequestSha256': '5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7', 'wideRequestSha256': '061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509', 'libManifestSha256': '198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d'}; rerun --generate to reset"
+      "reason": "stored results.json identity {'consumerSha256': '0000000000000000000000000000000000000000000000000000000000000000', 'arrayOpsJavaSha256': '28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2', 'firstRequestSha256': '5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7', 'wideRequestSha256': '061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509', 'libManifestSha256': '198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d'} != current {'consumerSha256': '62b73dacb85c0c7767bc6e9f24f346ae6b7f5d33cca9f017786846cc8e59aeb9', 'arrayOpsJavaSha256': '28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2', 'firstRequestSha256': '5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7', 'wideRequestSha256': '061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509', 'libManifestSha256': '198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d'}; rerun --generate to reset"
     }
   },
   "jvmAndHeapWritingHelperChecks": {
-    "jvmWallSeconds": 0.0536,
-    "jvmPeakKiB": 44964,
+    "jvmWallSeconds": 0.0534,
+    "jvmPeakKiB": 46360,
     "observations": {
       "emptyMissInt": -1,
       "emptyMissLong": -1,
@@ -880,7 +880,7 @@
     }
   },
   "costs": {
-    "totalSuiteWallSecondsExcludingCachedCargoBuild": 4.2848,
-    "cargoBuildIfRebuiltSeconds": 0.2725
+    "totalSuiteWallSecondsExcludingCachedCargoBuild": 4.5466,
+    "cargoBuildIfRebuiltSeconds": 0.0
   }
 }

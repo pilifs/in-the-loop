@@ -122,7 +122,7 @@ explaining that `(= initial initial)` fails to bind the exit `heap` state to `in
 | `domain:max_signed_length` | `VC 1` · `first@entry` | `VC 1` · `wide@entry` | Positive `sat`: `0 <=s length /\ length = 0x7fffffff` (`2^31 - 1`). |
 | `domain:wide_low32_collision` | *(32-bit: absent)* | `VC 2` · `wide@entry` | Positive `sat`: `0 <s length /\ select(initial, 0) !=64 target /\ extract[31:0](select(initial, 0)) = extract[31:0](target)`. |
 | `init:entry_to_head` | `VC 2` · `pc=0->pc=3` | `VC 3` · `pc=0->pc=3` | Refutation `unsat`: `0 <=s length /\ not Inv(0, initial)` (`k` Skolemized in negated conclusion). |
-| `safety:array_bounds` | `VC 3` · `pc=12(iaload)` | `VC 4` · `pc=13(laload)` | Refutation `unsat`: `path /\ not (0 <=s cursor <s length)` (rules out `ArrayIndexOutOfBoundsException`). |
+| `safety:array_bounds` | `VC 3` · `pc=12(iaload)` | `VC 4` · `pc=13(laload)` | Refutation `unsat`: `path /\ not (0 <=s cursor <s length)` (asks whether an out-of-bounds read is possible; no solver answer certified). |
 | `exit:miss_postcondition` | `VC 4` · `pc=27(ireturn -1)` | `VC 5` · `pc=29(ireturn -1)` | Refutation `unsat`: `cursor >=s length` path requires return `-1` and universal absence on `[0, length)` via free witness `k`. |
 | `exit:miss_frame` | `VC 5` · `pc=27(frame)` | `VC 6` · `pc=29(frame)` | Refutation `unsat`: `cursor >=s length` path requires `(= heap initial)`. |
 | `loop:preserve_invariant` | `VC 6` · `pc=23->3(iinc@20)` | `VC 7` · `pc=25->3(iinc@22)` | Refutation `unsat`: mismatch back-edge preserves `Inv(cursor + 1, heap)` (full 64-bit `lcmp` trichotomy on `wide`). |
@@ -137,10 +137,13 @@ explaining that `(= initial initial)` fails to bind the exit `heap` state to `in
   admissible input (such as `[]` and `[7]`).
 - **Exceptional edges**: `NullPointerException` at `arraylength` (`entry@pc=4`) and `iaload`/`laload`
   (`find@pc=12`, `seek@pc=13`) is impossible under the admitted non-null `@array` premise (slot `0`
-  is never overwritten); `ArrayIndexOutOfBoundsException` at `iaload`/`laload` is explicitly
-  discharged by `safety:array_bounds`; `iinc` and `lcmp` never throw `ArithmeticException`; linkage
-  and `<clinit>` failures are excluded by `initialized-verified-jvm-v1` + `<clinit>` absence check
-  (`Unqualified.class` with `static int initialized = 42` is explicitly rejected).
+  is never overwritten); for `ArrayIndexOutOfBoundsException` at `iaload`/`laload`,
+  `safety:array_bounds` asks in refutation `unsat` polarity whether an out-of-bounds read is
+  possible (no solver answer is certified offline), while the independent reason the read is safe is
+  `0 <=s cursor` from the loop invariant together with `cursor <s length` (`not (cursor >=s length)`)
+  from the `if_icmpge` loop-continuation branch; `iinc` and `lcmp` never throw `ArithmeticException`;
+  linkage and `<clinit>` failures are excluded by `initialized-verified-jvm-v1` + `<clinit>` absence
+  check (`Unqualified.class` with `static int initialized = 42` is explicitly rejected).
 
 ## 4. Disposable Controls, Physical JVM Observations, and Measured Costs
 

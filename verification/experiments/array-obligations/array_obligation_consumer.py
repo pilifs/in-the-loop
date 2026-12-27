@@ -1659,7 +1659,11 @@ def recover_first_index_cfg_and_inventory(
             "pc": read_pc,
             "instruction": read_info["mnemonic"],
             "exception": "java/lang/ArrayIndexOutOfBoundsException",
-            "disposition": f"ruled out by required unsat obligation safety:array_bounds@pc={read_pc} (0 <=s cursor <s length)",
+            "disposition": (
+                f"queried in refutation polarity by safety:array_bounds@pc={read_pc} "
+                "(asks whether an out-of-bounds read is possible; no solver answer certified offline; "
+                "independently safe under 0 <=s cursor from the loop invariant and cursor <s length from the not-if_icmpge branch)"
+            ),
         }
     )
     exceptional_edges.append(
