@@ -1,0 +1,27 @@
+# Opt-in declaration for a disposable journal only. Keep PairHandoff v1 unchanged.
+schema = "itl-events/v1"
+
+[PairReviewVerdict]
+version = 1
+role = "decision"
+says = "A reviewer recorded a disposition on one exact series and review report"
+keys = { member = "member", assignment = "assignment", revision = "revision" }
+[PairReviewVerdict.facts]
+repository = "name"
+assignment = "event"
+member = "event"
+roster = "digest"
+scope = "digest"
+base = "git"
+revision = "git"
+review = "event"
+reportDigest = "digest"
+handoffDigest = "digest"
+series = { elsewhere = "pair-report" }
+seriesDigest = "digest"
+details = { elsewhere = "pair-report" }
+digest = "digest"
+disposition = ["clear", "changes", "conditional", "withdrawn"]
+[PairReviewVerdict.optional]
+handoff = "event"
+previous = "event"
