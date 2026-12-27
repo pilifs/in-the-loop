@@ -1,0 +1,57 @@
+{
+  "id": "watcher-gates",
+  "behavior": "Which exact ordinary handoff may proceed to a separate, immediate writer check?",
+  "paths": [
+    "factory/test_watcher_gates.py",
+    "factory/rules/watcher_gates.py",
+    "factory/services/watcher_gate_fixture.py"
+  ],
+  "blocker": "The pilot has no live reader or grant. A production replay cannot establish present authority, private holds or the current writer lock. Use synthetic observations and a disposable Git repository.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the current ordinary assignments and exact reviewed scope qualify.",
+      "reason": "Hold the handoff constant and vary roster, phase, identities and cancellation separately. The live roster remains external.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_every_required_reviewer_must_be_present_and_clear"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An affirmative response is required from every assigned reviewer.",
+      "reason": "Remove or duplicate one reviewer and vary a blocker, evidence ID and disposition. Only the verdict reader verifies report contents.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_every_required_reviewer_must_be_present_and_clear"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_a_passed_series_still_has_to_match_the_reviewed_digest_and_range"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The final series must match its trusted digest and exact range.",
+      "reason": "Substitute the run, then give another revision a self-consistent pass. An actual series receipt is supplied by the runner.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_a_passed_series_still_has_to_match_the_reviewed_digest_and_range"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_writer_policy_grant_and_clock_must_all_be_current"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The current writer generation, policy and bounded approval are independent checks.",
+      "reason": "Change one pinned input or clock endpoint while all the other inputs remain valid.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_writer_policy_grant_and_clock_must_all_be_current"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_an_explicit_remote_stop_is_independent_of_a_local_freeze_or_idle_wait"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Push restrictions are separate from idle periods and local stops.",
+      "reason": "A push-only restriction leaves local checks possible. Move the time one tick before the idle boundary and add a freeze independently.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_an_explicit_remote_stop_is_independent_of_a_local_freeze_or_idle_wait"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
+    }
+  ]
+}

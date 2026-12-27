@@ -1,0 +1,69 @@
+"""Invented observations for Q165 and its consumers. No paths, clients, writer or real approval."""
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass, field
+
+from factory.base.refs import key
+from factory.rules.watcher_gates import identity, scope
+
+
+def oid(name):
+    return key(["invented object", name])[:40]
+
+
+@dataclass
+class Example:
+    proposal: dict
+    request: dict
+    facts: dict
+    time: int = 1000
+    stable: bool = True
+    reads: list = field(default_factory=list)
+
+    def now(self):
+        return self.time
+
+    def read(self, name, probe):
+        self.reads.append((name, probe))
+        return dict(version=1, probe=probe, observed=self.time, complete=True,
+                    value=deepcopy(self.facts[name]))
+
+    def current(self, probe, evidence):
+        return self.stable
+
+
+def example():
+    """One working pair with a second reviewer and one new documentation commit."""
+    p = dict(version=1, repository=key("repo")[:32], team="ash", round="ash-7", phase="labels",
+             base=oid("line"), expectedLine=oid("line"), revision=oid("revision"), edition=key("edition"),
+             assignment=key("worker"), reviewers=sorted([key("reviewer"), key("other reviewer")]),
+             handoff=key("handoff")[:32], generation=8, control=oid("barrier"), policy=key("pilot"),
+             grant=key("trial only"), candidate=oid("revision"), tree=oid("result tree"),
+             submission="commit/"+key("submission"), attempt=key("attempt"))
+    p["scope"] = scope(p)
+    members = dict(identity(p), version=1, active=True, kind="ordinary", generation=7,
+                   handoffDigest=key("worker report"), head=key("pairs head"), seq=34, blockers=[], cancelled=False)
+    series = dict(version=1, repository=p["repository"], base=p["base"], revision=p["revision"],
+                  scope=p["scope"], run=key("run")[:32], complete=True, status="passed")
+    responses = [dict(reviewerAssignment=r, review=key(["review", r])[:32], decision=key(["decision", r])[:32],
+                      reportDigest=key(["report", r]), disposition="clear", limitations=1, blockers=0, reasons=[])
+                 for r in p["reviewers"]]
+    verdict = dict(identity(p), version=1, handoffDigest=members["handoffDigest"], series=key(series),
+                   head=members["head"], seq=members["seq"], responses=responses, disposition="clear",
+                   reasons=[], nextCheck=True, authorized=False)
+    writer = dict(repository=p["repository"], expectedLine=p["expectedLine"], generation=p["generation"],
+                  control=p["control"], policy=p["policy"], grant=p["grant"], active=True, cancelled=False,
+                  validFrom=900, validUntil=1100, scanner=key("scanner"), installed=key("installation"),
+                  runner=["tools/ordinary-runner.py"])
+    orders = dict(owner="operator", repository=p["repository"], grant=p["grant"], policy=p["policy"],
+                  complete=True, freeze=False, localStop=False, pushStop=False, idleRequired=True,
+                  idleSince=800, idleFor=120, wait=[], never=[], replaced=[], superseded=[], heldResults=[])
+    request = dict(schema="itl-commit-writer/v1", kind="SubmissionRecorded", repository=p["repository"],
+                   line="develop", submission=p["submission"], attempt=p["attempt"], before=p["expectedLine"],
+                   candidate=p["candidate"], tree=p["tree"], parents=[p["base"]], paths=["docs/trees.md"],
+                   producer="invented", policy=writer["scanner"], phase=None,
+                   selection=dict(incoming=p["revision"], mode=dict(mode="active", version=1,
+                                  generation=p["generation"], ref=p["control"])))
+    return Example(deepcopy(p), request, dict(members=members, verdict=verdict, series=series,
+                                             writer=writer, orders=orders))
