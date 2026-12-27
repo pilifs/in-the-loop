@@ -3724,10 +3724,37 @@ def request_operation(key, commits=()):
     return None
 
 
+def asks_for(job):
+    """The keys of the requests that a job asks for."""
+    return [need["readiness"] for need in job.get("needs") or [] if "readiness" in need]
+
+
+def requests_of(job):
+    """The keys of the requests that a job's commit has to hold: what it asks for, and what a resolution job resolves
+    there because it names no other commit."""
+    resolves = (job.get("labels") or {}).get("readiness") if workload_name(job) == "resolution" and not job_revision(job) else None
+    return [*asks_for(job), *(resolves or [])]
+
+
 def misplaced_requests(job):
-    """Of the requests that a job asks for, why the files here don't hold them (readiness.misplaced)."""
-    keys = [need["readiness"] for need in job.get("needs") or [] if "readiness" in need]
-    return [why for key in keys if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
+    """Of the requests that a job's commit has to hold, why the files here don't (readiness.misplaced)."""
+    return [why for key in requests_of(job) if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
+
+
+def lost_requests(job, old, path):
+    """The requests that a job's commit has to hold and that have no file here, by key: as the commit of the OLD job in PATH
+    has them, or the one that it named. One that both lack is left out, as if `submit` were given its key alone."""
+    lost = [key for key in requests_of(job) if not (ROOT / readiness.FOLDER / f"{key}.json").exists()]
+    commits = [git("log", "-1", "--format=%H", default_rev(), "--", path.relative_to(ROOT).as_posix()).stdout.strip(), job_revision(old)] if lost else []
+    return {key: operation for key in lost if (operation := request_operation(key, commits))}
+
+
+def write_requests(operations):
+    """Give each operation, by its key, the file that is committed with the job. One that is there stays as it was first described."""
+    for key, operation in operations.items():
+        there = ROOT / readiness.FOLDER / f"{key}.json"
+        if not there.exists():
+            write_json(there, operation)
 
 
 def sources_not_allowed(config, key, operation):
@@ -7082,10 +7109,7 @@ def cmd_submit(args):
         if args.dry_run:
             print(json.dumps(job, indent=2, ensure_ascii=False))
             return 0
-        for key, operation in operations.items():
-            there = ROOT / readiness.FOLDER / f"{key}.json"
-            if not there.exists():
-                write_json(there, operation)
+        write_requests(operations)
         if immutable_id:
             if not existing:
                 batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
@@ -7158,7 +7182,9 @@ def cmd_resubmit(args):
         if not isinstance(node, dict) or parts[-1] not in node:
             sys.exit(f"--drop {path}: {args.id} has no such word")
         del node[parts[-1]]
-    stamp_format(job, keep=stated_beyond or not args.drop)
+    # The old job's commit had its requests. `resolve` no longer looks there, so the new one has to bring them along.
+    lost = lost_requests(job, old, old_path)
+    stamp_format(job, keep=stated_beyond or not args.drop, operations=[lost[key] for key in asks_for(job) if key in lost])
     if "batch" in job:
         try:
             batch.check_retry(ROOT, old, job)
@@ -7167,6 +7193,8 @@ def cmd_resubmit(args):
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
+    if misplaced := misplaced_requests(job):
+        sys.exit("nothing was submitted:\n  " + "\n  ".join(misplaced))
     path = layout.new_job(ROOT, job["id"])
     if "$schema" in job:
         job["$schema"] = schema_ref(path, "job.schema.json", is_v2(job))
@@ -7176,6 +7204,7 @@ def cmd_resubmit(args):
         def publish():
             if layout.find_job(ROOT, job["id"]):
                 sys.exit(f"Job {job['id']} already exists. Retry the resubmission with a new timestamp.")
+            write_requests(lost)
             batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
 
         try:
@@ -7184,13 +7213,15 @@ def cmd_resubmit(args):
         except (batch.Problem, ValueError, KeyError, TypeError) as exc:
             sys.exit(f"Cannot resubmit {args.id}: {exc}")
     else:
+        write_requests(lost)
         write_json(path, job)
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
     observe_submission(job, "resubmit", followed=followed if "batch" in job else None, attempt=attempt)
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")
-          + (f" It needs job format level {job['format']}." if job.get("format") else ""))
+          + (f" It needs job format level {job['format']}." if job.get("format") else "")
+          + "".join(f" {readiness.FOLDER}/{key}.json was missing and is written again: commit it too." for key in lost))
     if not followed and (old.get("batch") or {}).get("id"):
         # The batch's map in this working copy does not name the old job as the row's (it is not here, or another
         # job is the row's by now): said, since a wait on the batch reads the map. It follows a superseding job all the same.

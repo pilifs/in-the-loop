@@ -12,9 +12,10 @@
       "strategy": "deterministic test",
       "claim": "A job states the highest level that its own words and its requests need, also if a request gets its file only with this job.",
       "tests": [
-        "jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs"
+        "jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs",
+        "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_brings_its_lost_requests_along_and_states_their_level"
       ],
-      "reason": "The whole command runs in an empty folder, with made-up requests of four levels.",
+      "reason": "Both commands run whole in an empty folder, with made-up requests of several levels.",
       "alternative": "jobs/test_view.py::ARunnersCode.test_every_word_of_a_jobs_schema_has_the_level_it_came_with"
     },
     {

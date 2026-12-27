@@ -1,0 +1,77 @@
+{
+  "id": "esc-67376e6586f142fab4e30129988b195f",
+  "strategy": "request-admission",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Readiness requests",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_resubmit"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-11",
+  "head": "5d9aefbfafe79c6c09ff27fb1f745f5cf9c641b1",
+  "expected": "A job that is submitted again carries the requests that it asks for and states their level.",
+  "symptom": "The file of a made-up request was missing or held something else. resubmit wrote the new job without a word, and resolve wrote no resolution job after that.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-is-submitted-again",
+  "invariant": "A request is the operation that its key names, whoever reads or writes it.",
+  "cause": "resubmit never looked at the request's file. The old job's commit still had the request, but resolve doesn't ask a job that is superseded.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests of resubmit use jobs without a request, or one whose file is right.",
+  "lesson": "If a new record replaces an old one, check what only the old one still held.",
+  "next": "Ask requests_of when another command writes a job. It names the requests that the job's commit has to hold.",
+  "guards": [
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_no_job_is_submitted_again_while_another_file_has_its_requests_name",
+      "strategy": "unit",
+      "claim": "resubmit refuses and writes nothing if another operation or a damaged file has the name of a request that the job asks for or resolves at its own commit. That also holds for a row of a batch.",
+      "control": "What a job resolves at another commit is no matter here.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-is-submitted-again"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_brings_its_lost_requests_along_and_states_their_level",
+      "strategy": "unit",
+      "claim": "Every request that this checkout lost is written with the new job, from the old job's commit or the one that it named. Its level counts if the job asks for it.",
+      "control": "What the job only resolves adds no level.",
+      "reason": "The refusal can't show what happens to a file that is gone.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-is-submitted-again"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_a_request_that_nobody_has_any_more_leaves_the_level_that_the_job_stated",
+      "strategy": "unit",
+      "claim": "If those commits lack the request too, the job is accepted and keeps the level that it stated.",
+      "control": "With --drop format only the known requests count.",
+      "reason": "It shows where the old job's commits can't help.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-is-submitted-again"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::AnAdmission.test_a_request_that_the_line_lost_is_read_at_the_commit_of_the_job_that_is_submitted_again",
+      "strategy": "tool",
+      "claim": "Real Git finds the old job's commit after a later one has removed the request.",
+      "control": "The request comes back with the same content.",
+      "reason": "The other tests make up what Git answers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-is-submitted-again"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 5d9aefbfafe7 resubmit writes the job beside each wrong file, brings no lost request back and doesn't count its level.",
+    "fixed": "It refuses a wrong file, brings a lost request along and counts its level.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-is-submitted-again"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "esc-48f70e8fc80c4db7913d934bf350a7c4",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Readiness requests",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_submit",
+    "jobs/pipeline.py::cmd_resubmit"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-13",
+  "head": "5d9aefbfafe79c6c09ff27fb1f745f5cf9c641b1",
+  "expected": "A job is refused if it names a commit that lacks a request that it asks for.",
+  "symptom": "A made-up job asked for a new request and named an earlier commit with --revision. submit and resubmit accepted it, and resolve wrote no resolution job.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#two-more-defects-only-recorded",
+  "invariant": "The commit that a job runs at holds the requests that it asks for.",
+  "cause": "submit and resubmit look at the request's file in this checkout. resolve reads it at the commit that the job names.",
+  "miss": "missing scenario",
+  "whyMissed": "No test gives a job both a request and --revision.",
+  "lesson": "Check an input where it will be read.",
+  "guards": [],
+  "gap": "Such a job is still accepted. It waits until somebody reads why resolve writes no job for it.",
+  "owner": "Job runner maintainer",
+  "next": "Look for the request at the named commit in submit and resubmit, and refuse with the commit and the request's name if it isn't there.",
+  "settledBy": "A made-up job whose --revision lacks its request is refused by both commands, and one whose commit has it is accepted."
+}

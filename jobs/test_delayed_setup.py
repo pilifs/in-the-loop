@@ -10,6 +10,7 @@ and running offline on the prepared inputs, an identical request sharing the one
 readiness blocking its consumer with the outcome's name until the cause is put right and it is resolved again.
 """
 
+import argparse
 import contextlib
 import functools
 import hashlib
@@ -89,10 +90,10 @@ class RequestFiles(unittest.TestCase):
         self.enterContext(mock.patch.object(pipeline, "show", lambda commit, path: self.commits.get((commit, path))))
         self.enterContext(mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": "", "VERIFY_READINESS_DIR": str(self.root / "store")}, clear=True))
 
-    def request(self, name):
+    def request(self, name, **step):
         """The operation NAME, the key that names its file, and that file here."""
         operation = {"schema": readiness.OPERATION, "title": f"Build {name}", "describes": {"task": name}, "level": "builds", "base": {"path": "/nowhere"},
-                     "task": {"steps": [{"name": "build", "run": "true"}]}, "outputs": [{"path": "built.txt"}]}
+                     "task": {"steps": [{"name": "build", "run": "true", **step}]}, "outputs": [{"path": "built.txt"}]}
         key = readiness.key(operation)
         path = self.root / readiness.FOLDER / f"{key}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -140,6 +141,88 @@ class RequestFiles(unittest.TestCase):
                 else:                         # whoever admits the job would commit this file with it
                     self.assertEqual((runs_on, here.read_text()), ([older, newer], held))
                     self.assertIn("is not the operation of that key", said["skipped"][0]["why"])
+
+
+class SubmittedAgain(unittest.TestCase):
+    """`resubmit` with an ordinary job that asks for two requests, a row of a batch, and a resolution job that asks for one and resolves another
+    at its own commit. None of them states a level. The line has lost the requests since the jobs' commit. No process runs."""
+
+    def setUp(self):
+        RequestFiles.setUp(self)
+        written, named, later, numbers = "a" * 40, "c" * 40, "b" * 40, iter(range(10, 60))
+        commit = lambda *args, **_: argparse.Namespace(stdout=written if args[0] == "log" and "/jobs/" in args[-1] else later)
+        self.enterContext(mock.patch.object(self.pipeline, "git", commit))
+        self.enterContext(mock.patch.object(self.pipeline, "new_id", lambda *_: f"20261227-0000{next(numbers)}-again"))
+        self.enterContext(mock.patch.object(os, "fsync"))      # nothing here is about a power cut
+        four, seven = {"door": {"pins": [{"path": "g/a/1/a-1.pom", "sha256": "ab" * 32}]}}, {"expectExit": 1}      # by the level of the job format that they need
+        self.wanted = {name: RequestFiles.request(self, name, **seven)[0] for name in ("job", "row", "resolved")}
+        self.wanted |= {name: {**RequestFiles.request(self, name)[0], **four} for name in ("named", "needed")}
+        self.commits = {(named if name == "named" else written, self.path(name).relative_to(self.root).as_posix()): json.dumps(operation)
+                        for name, operation in self.wanted.items()}
+        body = {"title": "Made up", "description": "A made-up job of a test that runs nothing.", "resources": {}, "steps": [{"run": "true"}]}
+        asks = lambda *names: {**body, "purpose": "build", "workload": "generic", "environment": {"network": "none"}, "needs": [{"readiness": self.path(n).stem} for n in names]}
+        row, = self.pipeline.batch.submit({"schema": self.pipeline.batch.MANIFEST_SCHEMA, "batch": "made-up", "created": "2026-12-26T00:00:00+00:00",
+                                           "template": asks("row"), "rows": [{"row": "one"}]}, self.pipeline)["jobs"]
+        self.old = {"job": "20261226-000000-job", "row": row, "resolution": "20261226-000000-resolution"}
+        self.write("job", {**asks("named", "job"), "source": {"revision": named}})
+        self.write("resolution", {**asks("needed"), "purpose": "resolve", "workload": "resolution", "labels": {"readiness": [self.path("resolved").stem]}})
+
+    def write(self, name, work):
+        old = self.old[name]
+        self.pipeline.write_json(self.root / f"verification/jobs/{old}.json", {"schema": "itl-job/v2", "id": old, **work, "submitted": {"at": "2026-12-26T00:00:00+00:00"}})
+
+    def path(self, name):
+        """Where the file of a request belongs."""
+        return self.root / readiness.FOLDER / f"{readiness.key(self.wanted[name])}.json"
+
+    def again(self, job_id, *drop):
+        """The new job, and what `resubmit` said of it."""
+        args = dict.fromkeys(("revision", "cpus", "memory", "duration", "memory_limit", "timeout", "disk", "estimate_notes"))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.pipeline.cmd_resubmit(argparse.Namespace(id=job_id, drop=list(drop), **args))
+        return json.loads((self.root / out.getvalue().split("wrote ")[1].split(", superseding")[0]).read_text()), out.getvalue()
+
+    # guards: esc-67376e6586f142fab4e30129988b195f
+    def test_no_job_is_submitted_again_while_another_file_has_its_requests_name(self):
+        """resubmit wrote the job and, for a row, moved the batch to it. Nothing could resolve the request after that."""
+        files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        for name, request in (("job", "job"), ("row", "row"), ("resolution", "needed"), ("resolution", "resolved")):
+            path = self.path(request)
+            for held in (json.dumps(self.wanted["named"]), *(RequestFiles.DAMAGED if name == "job" else ())):
+                path.write_text(held)
+                before = files()
+                with self.subTest(request=request, held=held), self.assertRaisesRegex(SystemExit, f"nothing was submitted:\n  {path.relative_to(self.root)} holds "):
+                    self.again(self.old[name])
+                self.assertEqual(files(), before)
+            if request != "resolved":
+                path.unlink()
+        # The label is no matter here if the job resolves at another commit, if there is none, or if this is no resolution job.
+        old = json.loads((self.root / f"verification/jobs/{self.old['resolution']}.json").read_text())
+        for work in ({**old, "source": {"revision": "d" * 40}}, {key: value for key, value in old.items() if key != "labels"}, {**old, "workload": "generic"}):
+            self.write("resolution", work)
+            self.assertEqual(self.again(old["id"])[0]["supersedes"], old["id"])
+
+    # guards: esc-67376e6586f142fab4e30129988b195f
+    def test_a_job_that_is_submitted_again_brings_its_lost_requests_along_and_states_their_level(self):
+        """`resolve` doesn't ask the commit of a superseded job, so a request whose file was gone here was lost for good."""
+        for name, lost, level in (("job", ("named", "job"), 7), ("row", ("row",), 7), ("resolution", ("needed", "resolved"), 4)):      # it doesn't run on what it resolves
+            with self.subTest(name=name):
+                new, said = self.again(self.old[name])
+                self.assertEqual((new["supersedes"], new["format"]), (self.old[name], level))
+                for request in lost:
+                    self.assertEqual(json.loads(self.path(request).read_text()), self.wanted[request])
+                    self.assertIn(f"{self.path(request).relative_to(self.root)} was missing", said)
+
+    # guards: esc-67376e6586f142fab4e30129988b195f
+    def test_a_request_that_nobody_has_any_more_leaves_the_level_that_the_job_stated(self):
+        """`submit` accepts a request by its key alone too. Nothing tells its level then."""
+        stated = self.again(self.old["job"])[0]["id"]
+        self.path("job").unlink()
+        self.commits.clear()
+        levels = {told: self.again(job, *drop) for told, job, *drop in (("no level", self.old["job"]), ("level 7", stated), ("level 7, dropped", stated, "format"))}
+        self.assertEqual({told: job["format"] for told, (job, _) in levels.items()}, {"no level": 4, "level 7": 7, "level 7, dropped": 4})
+        self.assertNotIn("was missing", " ".join(said for _, said in levels.values()))
+        self.assertFalse(self.path("job").exists())
 
 
 class AnAdmission(unittest.TestCase):
@@ -225,6 +308,18 @@ class AnAdmission(unittest.TestCase):
         # What was asked for is written here beside its job. A file that says something else stays as it is.
         self.assertEqual([json.loads(path.read_text()) for path in (missing, damaged)], wanted)
         self.assertEqual((replaced.read_bytes(), nowhere.exists()), (same.read_bytes(), False))
+
+    # guards: esc-67376e6586f142fab4e30129988b195f
+    @cost("tool")
+    def test_a_request_that_the_line_lost_is_read_at_the_commit_of_the_job_that_is_submitted_again(self):
+        lost = self.ask("lost")
+        wanted = lost.read_text()
+        self.commit()
+        lost.unlink()
+        self.commit()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.pipeline.main(["resubmit", "20261226-000000-lost"])
+        self.assertEqual(json.loads(lost.read_text()), json.loads(wanted))
 
     # guards: esc-6a59ca9f506542caaf494f764585fc6c
     @cost("tool")

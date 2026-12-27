@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T01:30:26.512Z",
-  "duration_seconds": 449443,
+  "ended": "2026-12-27T02:26:59.204Z",
+  "duration_seconds": 452836,
   "stats": {
     "turns": 132,
-    "api_calls": 3817,
-    "tool_calls": 5891,
+    "api_calls": 3869,
+    "tool_calls": 5952,
     "tool_errors": 78,
     "compactions": 51,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7884,
-      "output_tokens": 8354339,
-      "cache_read_input_tokens": 1281368596,
-      "cache_creation_input_tokens": 25509132
+      "input_tokens": 7990,
+      "output_tokens": 8483101,
+      "cache_read_input_tokens": 1303045633,
+      "cache_creation_input_tokens": 25750542
     }
   },
   "tools": {
-    "Bash": 5718,
+    "Bash": 5779,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 24,
@@ -808,24 +808,24 @@
     {
       "index": 51,
       "started": "2026-12-26T20:41:48.678Z",
-      "ended": "2026-12-27T01:30:26.512Z",
+      "ended": "2026-12-27T02:26:59.204Z",
       "turns": 1,
-      "api_calls": 48,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 63189,
-        "cache_read_input_tokens": 9026608,
-        "cache_creation_input_tokens": 262494
+        "input_tokens": 206,
+        "output_tokens": 191951,
+        "cache_read_input_tokens": 30703645,
+        "cache_creation_input_tokens": 503904
       },
-      "peak_context_tokens": 284045
+      "peak_context_tokens": 525870
     }
   ],
   "log": {
-    "sha256": "8ef0ef6ae39b6a7d30224788af30c4e01b47580413447b64d80a30282733a590",
-    "bytes": 54315000,
-    "lines": 45568,
+    "sha256": "40338378c83d859f720d73315c6c9e3b5ca3b274ca6f0ac7d1285b8a088d1a7f",
+    "bytes": 54947161,
+    "lines": 46054,
     "gzip_bytes": null,
-    "cutId": "6eeca3cc1ca88329313982aaccf66cf961cf8711a472ee728ec3de2ca56c21c5",
+    "cutId": "8cf161091fa0f4849a49feb5921374263605dffd0cd77150c28c516b510baca9",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3360,6 +3360,14 @@
       "summary": "older-example-proofs · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s). 20261223-225600-older-example-proofs-371-abe31808: passed: 1 passed step(s) in 7.1s, peak 144.6 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×2 Applied 1 output(s). 20261223-225600-older-example-proofs-373-881c57a2: passed: 1 passed step(s) in 12.4s, peak 187.0 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×3 Applied 1 output(s). 20261223-225600-older-example-proofs-375-6664f5f3: passed: 1 passed step(s) in 12.6s, peak 154.7 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "8ef0ef6ae39b6a7d30224788af30c4e01b47580413447b64d80a30282733a590"
+    },
+    {
+      "change_id": "srluvzolyymutomnzmvrkutvkltowxkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring a job's requests along when it is submitted again",
+      "body": "A job can ask for a setup request, whose file is committed with the job. resubmit never looked at that file. If something else had the request's name or the file was gone, it wrote the new job all the same. Nothing could prepare the request after that, because resolve asks only the commits of jobs that still count, and the old job no longer does.\n\nresubmit follows the rules of submit now. While something else has the request's name, it refuses and writes nothing. It writes a missing file again from the old job's commit, or from the one that the old job named, and says that the file has to be committed too. The request's format level counts. If those commits lack the request as well, the job is accepted and keeps the level that it stated, as if submit were given the request's key alone.\n\nThe same goes for a row of a batch and for a resolution job that runs at its own commit. Four new tests fail on 5d9aefbfafe7 and pass here. Forty-one planted faults were all noticed. This repairs esc-67376e6586f142fab4e30129988b195f.\n\nTwo more defects are only recorded. submit and resubmit accept a job that names a commit without its request (esc-48f70e8fc80c4db7913d934bf350a7c4). If two jobs with the same title are submitted again within one second, the second replaces the first (esc-b53e581f89734bd5be5160aa37231cc0).\n\nThe older test of submit's refusal makes half as many calls as before, because the quick run left it out on a busy machine. It checks the same.\n\nVerified by the quick run. No slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "40338378c83d859f720d73315c6c9e3b5ca3b274ca6f0ac7d1285b8a088d1a7f"
     }
   ],
   "logs": {
@@ -5349,6 +5357,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84ef58a8e0d00a146700957cd63471fa690a4cd8209150328cf03d69f9e85ed2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "40338378c83d859f720d73315c6c9e3b5ca3b274ca6f0ac7d1285b8a088d1a7f": {
+      "url": null,
+      "bytes": 54947161,
+      "lines": 46054,
+      "gzip_bytes": null,
+      "cutId": "8cf161091fa0f4849a49feb5921374263605dffd0cd77150c28c516b510baca9",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
