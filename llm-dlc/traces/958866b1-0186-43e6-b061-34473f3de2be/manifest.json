@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-27T02:19:53.618Z",
-  "duration_seconds": 207888,
+  "ended": "2026-12-27T04:52:07.406Z",
+  "duration_seconds": 217022,
   "stats": {
-    "turns": 356,
-    "api_calls": 1515,
-    "tool_calls": 2522,
+    "turns": 367,
+    "api_calls": 1589,
+    "tool_calls": 2626,
     "tool_errors": 22,
     "compactions": 15,
     "peak_context_tokens": 566331,
     "usage": {
-      "input_tokens": 3668,
-      "output_tokens": 2026098,
-      "cache_read_input_tokens": 480679577,
-      "cache_creation_input_tokens": 8413227
+      "input_tokens": 3842,
+      "output_tokens": 2079109,
+      "cache_read_input_tokens": 513709124,
+      "cache_creation_input_tokens": 9031866
     }
   },
   "tools": {
-    "Bash": 2393,
-    "SendMessage": 85,
+    "Bash": 2491,
+    "SendMessage": 90,
     "ListAgents": 15,
     "TaskStop": 11,
     "ToolSearch": 10,
-    "AskUserQuestion": 3,
+    "AskUserQuestion": 4,
     "Read": 3,
     "CronCreate": 1,
     "Write": 1
@@ -256,24 +256,24 @@
     {
       "index": 15,
       "started": "2026-12-27T01:19:50.671Z",
-      "ended": "2026-12-27T02:19:53.618Z",
-      "turns": 24,
-      "api_calls": 113,
+      "ended": "2026-12-27T04:52:07.406Z",
+      "turns": 35,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 272,
-        "output_tokens": 98004,
-        "cache_read_input_tokens": 30396637,
-        "cache_creation_input_tokens": 360110
+        "input_tokens": 446,
+        "output_tokens": 151015,
+        "cache_read_input_tokens": 63426184,
+        "cache_creation_input_tokens": 978749
       },
-      "peak_context_tokens": 388814
+      "peak_context_tokens": 541552
     }
   ],
   "log": {
-    "sha256": "80719a935da14a1e1eb0bd8dd4c6b74e3e196f8fac05303aa5a5acb469312e63",
-    "bytes": 21564384,
-    "lines": 19730,
+    "sha256": "b66eab5f7076c7e4dc129b2cde149a8d4fb7edf34cb75d785ab76dc9db074562",
+    "bytes": 22120490,
+    "lines": 20554,
     "gzip_bytes": null,
-    "cutId": "eacc91c92aee806993394a0c7adf80cf3c683871fe63940edda6442ef61efd14",
+    "cutId": "b22fc7ff9fdad2db58f34bd07db6789b50e59a9303ba56b3b7e0ec0f780f89bb",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -1150,6 +1150,14 @@
       "summary": "Job results · 7 passed",
       "body": "Outputs applied for 7 of the 7 job(s). 20261223-225600-older-example-proofs-337-dd8b9ea8: passed: 1 passed step(s) in 54.1s, peak 229.6 MiB (estimated 9m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-231000-older-answers-beside-286-2-18c6c903: passed: 2 passed step(s) in 1m00s, peak 671.0 MiB (estimated 15m00s, 4.0 GiB); 4 output file(s) changed; signals: jvmcontract:fails×1 Applied 4 output(s). 20261223-231000-older-answers-beside-287-2-c946914b: passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2 Applied 4 output(s). 20261223-231000-older-answers-beside-289-2-6f47c072: passed: 2 passed step(s) in 36.5s, peak 145.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261223-231000-older-answers-beside-290-2-963d2fd2: passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44: passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56: passed: 1 passed step(s) in 14.6s, peak 130.7 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). Collected by the shared verification keeper.",
       "log_sha256": "80719a935da14a1e1eb0bd8dd4c6b74e3e196f8fac05303aa5a5acb469312e63"
+    },
+    {
+      "change_id": "nnksnlttsntknysummnztsrmtokwqwlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M0 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 313 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-313-64251139\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b66eab5f7076c7e4dc129b2cde149a8d4fb7edf34cb75d785ab76dc9db074562"
     }
   ],
   "logs": {
@@ -1852,6 +1860,15 @@
       "lines": 19730,
       "gzip_bytes": null,
       "cutId": "eacc91c92aee806993394a0c7adf80cf3c683871fe63940edda6442ef61efd14",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "b66eab5f7076c7e4dc129b2cde149a8d4fb7edf34cb75d785ab76dc9db074562": {
+      "url": null,
+      "bytes": 22120490,
+      "lines": 20554,
+      "gzip_bytes": null,
+      "cutId": "b22fc7ff9fdad2db58f34bd07db6789b50e59a9303ba56b3b7e0ec0f780f89bb",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

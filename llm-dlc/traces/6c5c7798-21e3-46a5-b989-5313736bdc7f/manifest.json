@@ -13,25 +13,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-27T04:31:06.270Z",
-  "duration_seconds": 3582220,
+  "ended": "2026-12-27T04:53:00.914Z",
+  "duration_seconds": 3583534,
   "stats": {
-    "turns": 5208,
-    "api_calls": 24986,
-    "tool_calls": 23857,
+    "turns": 5211,
+    "api_calls": 25004,
+    "tool_calls": 23879,
     "tool_errors": 259,
-    "compactions": 84,
+    "compactions": 85,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 61002,
-      "output_tokens": 12413444,
-      "cache_read_input_tokens": 7818904832,
-      "cache_creation_input_tokens": 50587003
+      "input_tokens": 61046,
+      "output_tokens": 12432776,
+      "cache_read_input_tokens": 7825077029,
+      "cache_creation_input_tokens": 50800575
     }
   },
   "tools": {
-    "Bash": 22951,
-    "SendMessage": 364,
+    "Bash": 22971,
+    "SendMessage": 366,
     "Edit": 120,
     "TaskStop": 94,
     "ToolSearch": 90,
@@ -1317,24 +1317,38 @@
     {
       "index": 84,
       "started": "2026-12-27T01:51:25.800Z",
-      "ended": "2026-12-27T04:31:06.270Z",
-      "turns": 25,
-      "api_calls": 154,
+      "ended": "2026-12-27T04:42:15.579Z",
+      "turns": 26,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 372,
-        "output_tokens": 124860,
-        "cache_read_input_tokens": 59551220,
-        "cache_creation_input_tokens": 526662
+        "input_tokens": 392,
+        "output_tokens": 134184,
+        "cache_read_input_tokens": 63988779,
+        "cache_creation_input_tokens": 545680
       },
-      "peak_context_tokens": 546085
+      "peak_context_tokens": 565103
+    },
+    {
+      "index": 85,
+      "started": "2026-12-27T04:42:16.591Z",
+      "ended": "2026-12-27T04:53:00.914Z",
+      "turns": 2,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 10008,
+        "cache_read_input_tokens": 1734638,
+        "cache_creation_input_tokens": 194554
+      },
+      "peak_context_tokens": 208606
     }
   ],
   "log": {
-    "sha256": "bf7966193383400552cea7a71e7192f45dc028876c85f1210a94e806ed5b5397",
-    "bytes": 117938592,
-    "lines": 146755,
+    "sha256": "a09f8322268117aa4d3b8198a7647a83e739b6d5839e4e1f162bcdc655fdfcfa",
+    "bytes": 118103307,
+    "lines": 146973,
     "gzip_bytes": null,
-    "cutId": "9f5aa38df8f38fbeab516d6ada4f8af3e7cace6d92c5209ffc514863b9b29883",
+    "cutId": "3275f131dde3b39799c8e2f62581dde9797306b722033dcd3f5d4f056b7dfb9c",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -60886,6 +60900,14 @@
       "summary": "older-experiment-statements · 5 passed, 1 failed",
       "body": "Outputs applied for 5 of the 6 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-230500-older-experiment-sta-308-a1d68fff: passed: 1 passed step(s) in 6.7s, peak 100.0 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261225-230500-older-experiment-sta-362-30789c1a: passed: 1 passed step(s) in 6.9s, peak 92.4 MiB (estimated 5m00s, 2.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261225-230500-older-experiment-sta-365-4ae817d3: passed: 1 passed step(s) in 13.7s, peak 355.8 MiB (estimated 8m00s, 4.0 GiB); 20 output file(s) changed Applied 20 output(s). 20261225-230500-older-experiment-sta-366-227422aa: passed: 1 passed step(s) in 9.3s, peak 129.6 MiB (estimated 6m00s, 3.0 GiB); 59 output file(s) changed Applied 59 output(s). 20261225-230500-older-experiment-sta-370-ca526b91: failed: 1 failed step(s) in 20.3s, peak 162.6 MiB (estimated 10m00s, 3.0 GiB); 34 output file(s) changed 20261225-230500-older-experiment-sta-371-2517cf54: passed: 1 passed step(s) in 5.0s, peak 153.1 MiB (estimated 5m00s, 2.0 GiB); 17 output file(s) changed Applied 17 output(s). Collected by the shared verification keeper.",
       "log_sha256": "bf7966193383400552cea7a71e7192f45dc028876c85f1210a94e806ed5b5397"
+    },
+    {
+      "change_id": "nnksnlttsntknysummnztsrmtokwqwlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M0 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 313 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-313-64251139\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a09f8322268117aa4d3b8198a7647a83e739b6d5839e4e1f162bcdc655fdfcfa"
     }
   ],
   "logs": {
@@ -86827,6 +86849,15 @@
       "lines": 146755,
       "gzip_bytes": null,
       "cutId": "9f5aa38df8f38fbeab516d6ada4f8af3e7cace6d92c5209ffc514863b9b29883",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "a09f8322268117aa4d3b8198a7647a83e739b6d5839e4e1f162bcdc655fdfcfa": {
+      "url": null,
+      "bytes": 118103307,
+      "lines": 146973,
+      "gzip_bytes": null,
+      "cutId": "3275f131dde3b39799c8e2f62581dde9797306b722033dcd3f5d4f056b7dfb9c",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
