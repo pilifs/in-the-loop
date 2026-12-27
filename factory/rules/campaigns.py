@@ -73,9 +73,10 @@ def decide(state, actor, action, *, generation, evidence, **fields):
     digest(evidence)
     dispatcher = actor == DISPATCHER
     require(dispatcher or owner(actor) == state["manager"], "not the current manager")
-    if action in ("start", "replace", "resume", "clear", "close", "abandon", "release"):
+    if action in ("start", "replace", "resume", "clear", "close", "abandon", "release", "reopen"):
         require(dispatcher, "only the fixture dispatcher can do this")
     expected = {"replace": {"replacement"}, "release": {"team"}, "hold": {"item"}, "clear": {"item"},
+                "reopen": {"task", "team", "item", "expectedBase", "mainline", "trial", "disposition", "failure"},
                 "open": {"team", "item"}, "settle": {"item"}}
     require(set(fields) == expected.get(action, set()), "wrong fields for campaign decision")
     if "team" in fields:
@@ -107,8 +108,21 @@ def decide(state, actor, action, *, generation, evidence, **fields):
         require(dispatcher or phase == "active", "dispatcher must reconcile inactive work")
         return dict(state, outstanding={k: v for k, v in work.items() if k != item})
     require(not held, "unresolved hold")
+    if action == "reopen":
+        require(phase == "consolidating" and not work, "only a settled consolidation can reopen")
+        require(fields["disposition"] in ("refused", "never-sent")
+                and fields["failure"] in ("failed", "conflict"), "need a settled return and a failed trial")
+        require(full_sha(fields["expectedBase"]) != full_sha(fields["mainline"]), "the line has not moved")
+        digest(fields["trial"])
+        prefix = state["campaign"] + "/task/"
+        require(isinstance(fields["task"], str) and fields["task"].startswith(prefix), "wrong campaign task")
+        pairing.word(fields["task"][len(prefix):])
+        return dict(state, state="active", correction=fields, outstanding={item: fields["team"]})
     if action == "open":
         require(phase == "active" and item not in work, "work requires an active campaign and fresh item")
+        if repair := state.get("correction"):
+            require(fields["team"] == repair["team"] and set(work) == {repair["item"]},
+                    "only the responsible pair can take the correction")
         return dict(state, outstanding={**work, item: fields["team"]})
     if action == "resume":
         require(phase == "paused", "campaign is not paused")
@@ -120,7 +134,10 @@ def decide(state, actor, action, *, generation, evidence, **fields):
     transitions = {("admitted", "start"): "active", ("active", "consolidate"): "consolidating",
                    ("consolidating", "close"): "closed"}
     require((phase, action) in transitions, "invalid campaign transition")
-    return dict(state, state=transitions[phase, action])
+    after = dict(state, state=transitions[phase, action])
+    if action == "consolidate":
+        after.pop("correction", None)
+    return after
 
 
 def resources(state):

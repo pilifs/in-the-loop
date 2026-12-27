@@ -1,0 +1,76 @@
+{
+  "id": "campaign-integration",
+  "behavior": "Can the isolated campaign advance only an exact reviewed and tested head, then reopen only the assigned correction?",
+  "paths": [
+    "factory/rules/campaign_integration.py",
+    "factory/services/campaign_integration.py",
+    "factory/services/campaign-integration-events.toml",
+    "factory/services/campaign_trials.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Only a dispatcher can authorize an owner correction after reconciling the previous attempt.",
+      "tests": [
+        "replay:campaign-integration:made-up/correction"
+      ],
+      "rule": "factory/rules/campaign_integration.py::ticket",
+      "origin": "synthetic",
+      "expected": "The unknown writer response and manager decision each lack a required fact. A refusal on the exact old base allows one fresh attempt for Birch."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One attributable failure on a new line and a settled earlier return are necessary.",
+      "tests": [
+        "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+        "factory/test_campaign_integration.py::Decisions.test_uncertainty_cannot_be_downgraded_and_acceptance_is_final",
+        "factory/test_campaign_integration.py::Decisions.test_only_the_dispatcher_can_reopen_in_membership_rules"
+      ],
+      "reason": "Changing one fact must remove the specific route. This does not establish which journal observation is latest.",
+      "alternative": "factory/test_campaign_integration.py::Workshop.test_line_failure_reopens_once_for_the_original_pair_then_freezes_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A reviewed state and an incomplete suite cannot authorize acceptance.",
+      "tests": [
+        "factory/test_campaign_integration.py::Decisions.test_skips_and_unavailable_checks_are_distinct_from_failure",
+        "factory/test_campaign_integration.py::Decisions.test_positive_review_must_follow_the_exact_assignment_and_phase",
+        "factory/test_campaign_integration.py::Decisions.test_independent_reviewer_cannot_be_a_participant_or_the_manager"
+      ],
+      "reason": "Hand-picked mismatched report fields and outcome names have independent expected refusals. This does not check real ordering.",
+      "alternative": "factory/test_campaign_integration.py::Workshop.test_new_handoff_and_a_hold_between_validation_and_write_fence_acceptance"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A textual conflict and a clean but incompatible combination each preserve the last passing head.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_incompatible_clean_merge_and_reviewed_correction",
+        "factory/test_campaign_integration.py::Workshop.test_conflicting_files_are_distinct_from_behavioral_failure"
+      ],
+      "reason": "The actual Git conflict and combined behavior are effects a decision replay would assume.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_skips_and_unavailable_checks_are_distinct_from_failure",
+      "shrink": "Two small text files, two attempts from a common base and one shared check."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Late handoffs and holds stop the atomic decision. A missing reply replays exactly one accepted receipt.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_lost_reply_retry_and_stale_head_never_release_a_second_receipt",
+        "factory/test_campaign_integration.py::Workshop.test_new_handoff_and_a_hold_between_validation_and_write_fence_acceptance"
+      ],
+      "reason": "A mock journal would assume serialization and ref recovery.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_positive_review_must_follow_the_exact_assignment_and_phase",
+      "shrink": "Inject a hold at the final observed cut or interrupt the pin after recording and reopen the reader."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only a fresh assignment to the responsible pair can repair the failed return, and it must freeze again.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_line_failure_reopens_once_for_the_original_pair_then_freezes_again"
+      ],
+      "reason": "The moved line, independent review, actual queue reservation and their order need the real disposable journal.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "A single contribution, changed pace and one correction with an uncertain writer response."
+    }
+  ]
+}

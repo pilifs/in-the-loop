@@ -182,6 +182,7 @@ class Campaigns:
         return self._write(actor, "CampaignAdmitted", proposal)
 
     def change(self, actor, campaign, previous, generation, action, evidence, **fields):
+        require(action != "reopen", "reopen through the failed private trial")
         data = dict(campaign=campaign, previous=previous, generation=generation, action=action, evidence=evidence, **fields)
         return self._write(actor, "CampaignDecision", data)
 
@@ -205,6 +206,8 @@ class Campaigns:
         else:
             require(state and head == data["previous"], "stale campaign decision")
             after = rules.decide(state, actor, **{k: v for k, v in data.items() if k not in ("campaign", "previous")})
+            if state.get("correction"):
+                require(data["action"] not in ("open", "consolidate"), "use the correction queue")
             if data["action"] in ("start", "resume", "open", "consolidate", "close"):
                 require(self._ready(after, control), "dispatch, workspace and writer protections required")
             if data["action"] == "release":

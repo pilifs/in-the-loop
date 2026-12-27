@@ -494,7 +494,7 @@ sees = scenario(
            ("Trouble: one contribution is put on hold, and the return is submitted.", "Q112"),
            ("The hold is lifted. Trouble: Elm's change lands first, so the base has moved.", "Q112"),
            ("The manager takes in the new base. The check of the whole fails, because `time` counts on the old pace.", "Q109 Q111"),
-           ("Birch repairs `time`. The repair and then the whole get a new review.", "Q110 Q111"),
+           ("The dispatcher reopens only `time`. Birch starts a fresh round on the last good head. The repair and then the whole get a new review.", "Q107 Q108 Q110 Q111"),
            ("Trouble: the writer accepts, and the reply is lost. The manager looks before it tries again.", "Q112"),
            ("Each contribution names the one receipt.", "Q107 Q112")))
 
@@ -527,9 +527,24 @@ def _(seen):
     moved = found(ordinary_landing(seen, -1, at), "the line never moves before the return")[-1][0]
     failed = first(seen, "check", "the check of the whole never fails on the new base", after=moved, before=at, owner="harbour",
                    check=seen.life["harbour"]["check"], result="failed")
-    when, mended = found([(when, fact) for when, fact in seen.find("review", after=failed, before=at, owner="harbour", verdict="yes") if fact.get("task")], "nobody repairs it")[-1]
-    must(onto_branch(seen, "harbour", mended["task"]) > failed, "the repair doesn't get onto the branch")
-    given_out(seen, "harbour", mended["task"], failed, when)
+    opened = first(seen, "campaign", "the dispatcher never reopens time", after=failed, before=at, owner="harbour",
+                   state="active", by="dispatcher", repair="time", trial=seen.facts[failed]["revision"])
+    repair = found(seen.then(opened + 1).repairs.get("harbour"), "no failed return permits the correction")
+    assigned, task = found(seen.find("task", owner="harbour", task="time", state="assigned", pair="Birch", after=opened, before=at),
+                           "no fresh assignment for Birch")[0]
+    must(task.get("round") and task["round"] != repair["previous"].get("round"), "the old assignment was reused")
+    started = first(seen, "task", "the repair never starts on the last passing head", owner="harbour", task="time", pair="Birch",
+                    state="active", base=repair["head"], after=assigned, before=at)
+    given_out(seen, "harbour", "time", assigned, started)
+    when, mended = found(seen.find("review", after=started, before=at, owner="harbour", task="time", verdict="yes",
+                                  base=repair["head"]), "no positive review of the correction")[-1]
+    merged = onto_branch(seen, "harbour", "time")
+    must(when < merged < at and mended["revision"] in seen.facts[merged]["adds"] and seen.facts[merged].get("mainline") == repair["line"],
+         "the reviewed correction doesn't get onto the branch with the new line")
+    right_alone(seen.then(merged), "harbour", mended["revision"])
+    frozen = first(seen, "campaign", "the repaired campaign never freezes again", after=merged, before=at, owner="harbour", state="consolidating")
+    found(seen.find("review", after=frozen, before=at, owner="harbour", task=None, revision=seen.facts[merged]["after"],
+                    base=repair["line"], verdict="yes"), "no new review of the frozen combination")
 
 
 @sees("Accepted once, after a new check and a new review on the new base")

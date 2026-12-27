@@ -23,7 +23,7 @@ def _cuts(view):
         else:
             del data["campaign"], data["previous"]
             state = membership.decide(state, row["actor"], **data)
-            if data["action"] == "open":
+            if data["action"] in ("open", "reopen"):
                 opened = {**opened, data["item"]: row["previous"]}
             elif data["action"] == "settle":
                 opened = {k: v for k, v in opened.items() if k != data["item"]}
@@ -55,7 +55,9 @@ def _changes(view, actor, reason, effect, finish):
 def _apply(state, view, actor, data):
     action = data["action"]
     require(type(data["generation"]) is int and data["generation"] == view["generation"], "stale generation")
-    if action in queue.FIXTURE:
+    if action == "reopen":
+        require(actor == membership.DISPATCHER, "only the dispatcher can reopen")
+    elif action in queue.FIXTURE:
         require(actor == OBSERVER, "expected a fixture observation")
     else:
         require(membership.owner(actor) == view["manager"], "not the current manager")
@@ -122,6 +124,23 @@ class CampaignQueue:
         require(action in queue.FIXTURE, "not a fixture observation")
         return self._write(OBSERVER, seen, action, evidence, fields)
 
+    def _integration(self, campaign, cut, entries):
+        """Stage a queue sequence on the observed journal cut. Only its last step can alter membership."""
+        state, view, history, head = self._read(campaign)
+        require(view["snapshot"] == cut and view["protected"] and not view["holds"], "campaign changed or held")
+        changes, name = [], QUEUE + campaign
+        for i, (actor, action, reason, fields) in enumerate(entries):
+            data = dict(fields, action=action, reason=reason, campaign=campaign, membership=view["head"],
+                        generation=view["generation"])
+            if head:
+                data["previous"] = head
+            state, updates, linked = _apply(state, dict(view, position=len(view["history"])), actor, data)
+            require(not linked or i == len(entries) - 1, "membership must change last")
+            head = _identity(actor, data)
+            changes.extend([*updates, itl.record(head, KIND, 1, name, data, actor=actor, inputs=_inputs(data, linked)),
+                            itl.put(name, head, len(history) + i)])
+        return changes
+
     def _write(self, actor, seen, action, reason, fields):
         require(HEADER.isdisjoint(fields), "reserved fields")
         campaign = seen["campaign"]
@@ -136,6 +155,9 @@ class CampaignQueue:
         require(view["head"] == data["membership"] and seen["head"] == head, "stale selection")
         require(view["eligible"], "campaign inactive")
         cut = view["snapshot"]
+        if action in ("review", "branch", "accept", "adopt", "line"):
+            require(not self.work.value(PREFIX + campaign + "/integration")[0],
+                    "use the tested campaign head for evidence")
         if action in queue.MANAGER:
             # A reservation belongs to its actual team. Only queue-wide
             # decisions with no assigned team use the commission marker's team.

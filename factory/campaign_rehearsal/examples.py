@@ -100,17 +100,17 @@ class Story:
             self.merged[owner].append(task)
             self.tell("task", owner=owner, task=task, state="on branch", pair=self.pairs[owner, task])
 
-    def advance(self, owner, after, tasks, *adds):
+    def advance(self, owner, after, tasks, *adds, mainline=None, affected=None):
         good = self.check(owner, after, *tasks)
         self.tell("head", owner=owner, before=self.heads[owner], after=after, adds=list(adds), result="advanced" if good else "refused",
-                  why=None if good else "the check of the whole failed")
+                  mainline=mainline, affected=affected, why=None if good else "the check of the whole failed")
         self.heads[owner] = after if good else self.heads[owner]
         return good
 
-    def take_in(self, owner):
-        """Try to take the line into the private branch. Returns the merge, which a repair can start from."""
+    def take_in(self, owner, affected):
+        """Try the new line. A failed trial identifies the interaction but never becomes a worker's base."""
         after = self.name(self.git.merge(self.heads[owner], self.tip), owner)
-        self.advance(owner, after, self.merged[owner])
+        self.advance(owner, after, self.merged[owner], mainline=self.tip, affected=affected)
         return after
 
     def whole(self, owner):
@@ -301,6 +301,7 @@ def final_admission(s):
     for task in ("time", "legend"):
         s.hand("harbour", task)
         s.merge("harbour", task)
+    s.close("harbour", "time")
     s.tell("campaign", owner="harbour", state="consolidating", by="manager")
     s.trouble("no review of the whole")
     s.submit("harbour", s.heads["harbour"], "refused", "the whole has no review")
@@ -316,11 +317,23 @@ def final_admission(s):
     old = s.tip
     s.ordinary("Elm", "pace-in-kilometres", "elm-1")
     s.trouble("the line has moved")
-    s.submit("harbour", s.heads["harbour"], "refused", "the line has moved", base=old)
-    broken = s.take_in("harbour")
-    s.message("harbour", "Birch-W", "revision", "time")
-    s.hand("harbour", "time", repaired(s.git, broken, "/ 1000"), base=broken)
-    s.merge("harbour", "time")
+    head = s.heads["harbour"]
+    refused = s.submit("harbour", head, "refused", "the line has moved", base=old)
+    broken = s.take_in("harbour", "time")
+    s.tell("campaign", owner="harbour", state="active", by="dispatcher", repair="time", submission=refused, trial=broken)
+    for seat in s.seats("Birch"):
+        s.tell("session", seat=seat, number=2)
+        s.sessions[seat] = 2
+    s.start("harbour", "Birch", "time")
+    # The correction works on the last passing head and when the new pace reaches it.
+    card = s.git.files(head)["card.py"].replace("from pace import minutes", "from pace import minutes, METRES_PER_UNIT")
+    revision = "time-repaired"
+    s.git.change(revision, {"card.py": card.replace("minutes(length(points))", "minutes(length(points) / METRES_PER_UNIT)")}, head)
+    s.hand("harbour", "time", revision)
+    combined = s.name(s.git.merge(revision, s.tip), "harbour")
+    if s.advance("harbour", combined, s.merged["harbour"], revision, mainline=s.tip):
+        s.tell("task", owner="harbour", task="time", state="on branch", pair="Birch")
+    s.tell("campaign", owner="harbour", state="consolidating", by="manager")
     s.whole("harbour")
     s.trouble("the reply is lost")
     base, candidate = s.tip, s.heads["harbour"]

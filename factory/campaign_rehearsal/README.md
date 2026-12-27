@@ -44,12 +44,15 @@ The invented runs show nothing about the Factory. Their merges, conflicts and ch
 | `Repository` in objective.py | The private branch, conflicts and checks | jj workspaces, which Q109 uses |
 | `Outage(case, baseline_files=objective.BASE)` in `llm-dlc/tools/test_writer_workflows.py` | The writer and its receipts | This call, and the three others in one run with it. Its tests are slow ones |
 
-**Two questions are open.** They belong to the contracts, and the scenarios will meet them.
+**A paused campaign merges nothing.** Consolidation stops new assignments too. In `final-admission`, the private branch stays at its last
+passing head while a trial against a newer line fails. A reader records the refused `head` with the trial revision in `after`, the new
+`mainline` and the `affected` task. The failed check names that trial. Only the dispatcher can reopen the return. The `campaign` fact
+that returns to `active` names the `repair` task, the `trial` and the settled `submission`. The disposition must be `refused` or explicitly
+`never-sent`. A missing record or an unknown reply cannot establish either.
 
-- In `final-admission` the line moves while the campaign consolidates, and the new base breaks the whole. The contract then allows no new work and has no way
-  back to `active`, so it doesn't say how the repair is given out. The judge lets a correction through at that point and nothing else.
-  A run in which such a correction goes out never counts as a demonstration until this is answered. `NO_ROUTE` in facts.py names the reason.
-- May a paused campaign still merge into its private branch? The contract only stops new work. The judge says nothing about it.
+Only the affected pair gets a fresh round. Its base is the last passing private head. The judge requires evidence of the new assignment,
+the reviewed correction, the combination with the changed line, a new freeze and a positive review of that exact combination and base.
+This route is for isolated tests only. A real campaign requires a new decision from Filip.
 
 Stop and report a gap if a step would need the real roster, a real key, a real approval or a real workspace.
 
