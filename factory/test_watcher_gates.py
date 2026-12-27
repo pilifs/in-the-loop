@@ -215,8 +215,10 @@ class History(unittest.TestCase):
     def test_only_trusted_generated_resolutions_and_the_cost_inventory_qualify(self):
         self.paths("lib/tests/costs.json", label="generated", helper="costs")
         self.paths("llm-dlc/index.json", label="generated", helper="trace")
+        with self.assertRaisesRegex(rules.Refusal, "paths.protected"):
+            self.paths("llm-dlc/loops/queue.jsonl", label="generated", helper="journal")
         for path, helper in (("lib/tests/costs.json","journal"), ("verification/findings.md","findings"),
-                             ("llm-dlc/loops/queue.jsonl","journal"), ("briefs/work.md","brief")):
+                             ("briefs/work.md","brief")):
             with self.subTest(path=path), self.assertRaisesRegex(rules.Refusal, "resolution"):
                 self.paths(path, label="generated", helper=helper)
 
@@ -792,3 +794,33 @@ class Sweep(unittest.TestCase):
         x.facts["preview"]["request"] = key(x.request)
         self.assertTrue(plan.fence(x.request))
         self.assertEqual(plan.last["reason"], "evidence.changed")
+
+    def test_named_results_still_need_both_scopes_and_no_brief_helper(self):
+        from factory.services import watcher_gate_git as git, watcher_gate_paths as paths
+        x = example()
+        root = "llm-dlc/loops"
+        writer = x.facts["writer"]
+        def check(name, allowed=root, mode="100644", helper=False):
+            path = root + "/" + name
+            scope = dict(scope=x.proposal["scope"], allowed=[allowed], classification={path:"ordinary"},
+                         helpers={path:"brief"} if helper else {})
+            paths.check(x.proposal, writer, scope, {path:{("000000", mode)}})
+
+        report = "trees-results.md"
+        with self.assertRaisesRegex(rules.Refusal, "outside-pilot"):
+            check(report)
+        writer["pilotPaths"] = [root]
+        check(report)
+        with self.assertRaisesRegex(rules.Refusal, "outside"):
+            check(report, allowed="docs")
+        with self.assertRaisesRegex(rules.Refusal, "paths.mode"):
+            check(report, mode="100755")
+        with self.assertRaisesRegex(rules.Refusal, "paths.resolution"):
+            check(report, helper=True)
+        with self.assertRaisesRegex(rules.Refusal, "git.implicit-helper"):
+            git.helpers({"shared":[root + "/" + report]})
+        for name in ("domain-prompt-results.md", "domain-prompt-ash-results.md", "trees-setup.md", "trees.md",
+                     "sub/trees-results.md", "brief-kinds.json", "queue.jsonl", "queue-journal/one.json",
+                     "policy-results.md", "-results.md"):
+            with self.subTest(name=name), self.assertRaisesRegex(rules.Refusal, "paths.protected"):
+                check(name)

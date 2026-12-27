@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 from factory.base.refs import path_scope
+from factory.briefs import queue_settings, run_record
 from factory.landing import merge_resolution
 from factory.rules import blanket
 from factory.rules.watcher_gates import fields, require
@@ -12,8 +13,8 @@ from factory.services import writer_service
 
 # Anything that can start work or modify the readers is outside the first pilot.
 RESERVED = ("verification/jobs", "verification/results", "verification/readiness", "verification/batches",
-            "verification/setups", "verification/pipeline.toml", "briefs/accepted", "jobs", "llm-dlc/loops/queue",
-            "llm-dlc/loops/queue-journal", "llm-dlc/regressions", "lib/tools", "engine/python",
+            "verification/setups", "verification/pipeline.toml", "briefs/accepted", "jobs",
+            "llm-dlc/regressions", "lib/tools", "engine/python",
             "llm-dlc/infra", "llm-dlc/standing-sessions.json", "verification/priorities.json",
             "briefs/inbox", "examples/tools", "verification/pipeline.py", "llm-dlc/specification.md",
             "llm-dlc/finding-confirmation.md", "llm-dlc/README.md", "factory/README.md",
@@ -31,6 +32,14 @@ def under(path, names):
     return any(path == part or path.startswith(part + "/") for part in names)
 
 
+def result_page(path):
+    """Only a named report directly in the loops folder. A prompt can itself end in -results.md."""
+    folder, _, filename = path.rpartition("/")
+    return (folder == queue_settings.LOOPS and filename.endswith("-results.md")
+            and not path.startswith(queue_settings.PROMPT_TEMPLATE.partition("{}")[0])
+            and run_record.NAME.fullmatch(filename.removesuffix("-results.md")) is not None)
+
+
 def reason(path, modes, runner):
     if any((before, after) not in (("000000", "100644"), ("100644", "000000"), ("100644", "100644"))
            for before, after in modes):
@@ -42,7 +51,7 @@ def reason(path, modes, runner):
     if under(folded, runner):
         return "paths.runner"
     if (any(part.startswith(".") for part in folded.split("/"))
-            or folded.startswith("llm-dlc/loops/") and folded.endswith(".md")
+            or under(folded, (queue_settings.LOOPS,)) and not result_page(path)
             or folded.endswith(".py") and ("/" not in folded or folded.startswith("verification/"))):
         return "paths.protected"
     words = " ".join(re.sub(r"[\W_]+", " ", folded).split())

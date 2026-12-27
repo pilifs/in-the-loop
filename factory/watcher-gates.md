@@ -122,6 +122,11 @@ as a pilot root. The operator has chosen no live roots here. A helper that
 can merge a journal, finding or brief gives the watcher no extra authority.
 Git compares both parents with their merge base. A shared change to one
 of those paths goes to review even when the helper inventory is empty.
+Inside `llm-dlc/loops`, only a direct `NAME-results.md` with a valid run name
+can pass as ordinary work. Prompt templates stay protected even with this
+suffix. The approved roots, ownership, mode and other exclusions still apply.
+A result page changed on both sides needs review because the writer detects
+a durable brief by the contents at the merge base, irrespective of its name.
 When the pair merges the line into its own work, compare that merge with
 the admitted parent. Earlier private commits still count.
 
