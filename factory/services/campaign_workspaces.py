@@ -12,17 +12,10 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import full_sha, key
 from factory.landing import landing
+from factory.landing.campaign_line import ref
 from factory.rules import campaign_branches as rules
 from factory.rules.campaigns import DISPATCHER, PROTECTIONS, event_id, owner, require
 from . import campaigns, pair_moves
-
-REFS = "refs/itl/campaign/v1/"
-
-
-def ref(campaign, name="head"):
-    """By digest, like the writer's own. Not every name that CAM-01 admits can be part of a ref."""
-    return f"{REFS}{key(campaign)}/{name}"
-
 
 def git(root, *args):
     env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
@@ -313,6 +306,11 @@ class Private(pair_moves.Line):
     def keeps(self, revision):
         return landing.is_ancestor(self.root, revision, pair_moves.line(self.root)) or self.branches.holds(self.campaign, revision)
 
+    def report(self, revision):
+        """Keep every reported revision, whatever the workspace does next. The canonical writer refuses what the campaign keeps."""
+        name = "reports/" + revision
+        self.branches._move(self.campaign, name, revision, self.branches._ref(self.campaign, name))
+
     def follow(self, partner, revision):
         """The partner's work starts from the head its own round got, whatever the branch did since."""
         round_ = campaigns.rounds(self.branches.work, campaign=self.campaign).get(partner)
@@ -324,7 +322,7 @@ class Released(Private):
     def tip(self):
         return pair_moves.line(self.root)
 
-    follow = pair_moves.Line.follow
+    follow, report = pair_moves.Line.follow, pair_moves.Line.report
 
 
 class Round(Private):

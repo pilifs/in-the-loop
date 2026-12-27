@@ -1,6 +1,9 @@
 """CAM-05. Manager of a disposable CAM-03 branch. No dispatcher, writer client or canonical ref updates."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+import threading
+
 from engine.python import itl_work as itl
 from factory.base import pairing
 from factory.base.refs import encoded, full_sha, key
@@ -29,6 +32,20 @@ class Integration:
         self.work, self.name = journal, pairing.word(campaign)
         self.pointer = campaigns.PREFIX + campaign + "/integration"
         self.vault = Vault(journal.root.parent / "integration-evidence")
+        self._deciding = None  # the thread that holds the lock through this object
+
+    @contextmanager
+    def deciding(self):
+        """A pause, a hold and an abandonment take the same lock. None of them can come between this check and its effect."""
+        if self._deciding == threading.get_ident():
+            yield
+            return
+        with pairing.lock(pairing.common_dir(self.work.root), "campaign-state-" + self.name):
+            self._deciding = threading.get_ident()
+            try:
+                yield
+            finally:
+                self._deciding = None
 
     def history(self):
         rows, last = [], None
@@ -100,7 +117,8 @@ class Integration:
             self.branch._accept(actor, self.name, data["branch"], revision, receipt,
                                 cut=view["snapshot"], changes=updates, correction=correction)
         else:
-            self.work.apply(*updates, expect=view["snapshot"], id=identity)
+            with self.deciding():
+                self.work.apply(*updates, expect=view["snapshot"], id=identity)
         return identity
 
     def start(self, actor, independent):
@@ -351,7 +369,8 @@ class Integration:
         exceptions = self._validate_members(history, members, freeze=True)
         prior = _last(history, "freeze")
         if prior:
-            if (prior["membership"] == view["head"] and prior["branch"] == b["decision"]
+            reply = _last(history, "writer", subject=prior["id"])  # Once settled, the same inputs need a new freeze and a new verdict.
+            if (not (reply and reply["result"] in rules.SETTLED) and prior["membership"] == view["head"] and prior["branch"] == b["decision"]
                     and prior["control"] == view["control"] and prior["exceptions"] == exceptions):
                 return prior["id"]
             self._settled(history, prior["id"])
@@ -362,12 +381,14 @@ class Integration:
         return self._record(view, history, actor, "freeze", dict(base=b["mainline"], candidate=b["head"],
                             checks=checks, members=members, required=q["required"], queue=q["head"], exceptions=exceptions))
 
-    def ready(self, frozen):
-        """Read-only. The canonical writer must independently verify the same inputs at admission."""
+    def ready(self, frozen, *, sent=False):
+        """Read-only. The canonical writer must independently verify the same inputs at admission.
+        SENT asks about the attempt that is on its way, and only the writer's side does that."""
         view, history = self._read()
         f = self._freeze(view, history)
+        reply = _last(history, "writer", subject=frozen)
         require(f["id"] == frozen and view["state"] == "consolidating" and self._line() == f["base"]
-                and not _last(history, "writer", subject=frozen), "return stale or already attempted")
+                and (reply["result"] == "unknown" if sent and reply else not sent and not reply), "return stale or already attempted")
         self._positive(view, history, frozen)
         require(self._validate_members(history, f["members"], freeze=True) == f["exceptions"],
                 "coverage changed since review")

@@ -1,0 +1,69 @@
+{
+  "id": "campaign-admission",
+  "behavior": "What of a campaign may reach the canonical line, and when?",
+  "blocker": "No campaign has landed outside isolated tests, so there is no recorded admission to ask again. CAM-07 can save the first one from its rehearsal.",
+  "paths": [
+    "factory/landing/campaign_line.py",
+    "factory/landing/commit_writer.py",
+    "factory/older/sync_commands/writer.py",
+    "factory/rules/campaign_admission.py",
+    "factory/services/campaign_admission.py"
+  ],
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "An uncertain attempt is settled only by the writer's own records, and a receipt answers only the attempt that was recorded.",
+      "tests": [
+        "factory/test_campaign_admission.py::Rules.test_an_attempt_is_settled_only_by_what_the_writer_has",
+        "factory/test_campaign_admission.py::Rules.test_a_receipt_answers_only_the_attempt_that_was_recorded",
+        "factory/test_campaign_admission.py::Rules.test_every_new_commit_has_somebody_who_answers_for_it",
+        "factory/test_campaign_admission.py::Rules.test_a_return_with_a_missing_outcome_or_another_receipt_is_incomplete",
+        "factory/test_campaign_admission.py::Rules.test_the_lock_is_shared_only_within_one_thread"
+      ],
+      "reason": "Plain values reach every combination of record, receipt and refusal. Which of them a real writer produces is left to the scenarios.",
+      "alternative": "factory/test_campaign_admission.py::Replacement.test_a_line_that_moves_during_admission_leads_to_one_reviewed_repair"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Without an enrolled campaign nothing is read. A lost ref, reservation or workspace is never taken for none.",
+      "tests": [
+        "factory/test_campaign_admission.py::Line.test_nothing_is_even_read_before_the_writer_has_enrolled_a_campaign",
+        "factory/test_campaign_admission.py::Line.test_a_lost_or_damaged_private_ref_stops_the_landing",
+        "factory/test_campaign_admission.py::Line.test_reservations_that_cannot_be_read_are_not_taken_for_none",
+        "factory/test_campaign_admission.py::Line.test_a_missing_reserved_workspace_stops_the_landing",
+        "factory/test_campaign_admission.py::Line.test_one_equal_file_is_chance_and_a_whole_equal_change_is_a_copy",
+        "factory/test_campaign_admission.py::Line.test_a_private_commit_counts_until_the_line_has_it",
+        "factory/test_campaign_admission.py::Line.test_what_was_prepared_in_a_reserved_workspace_stays_private_wherever_it_stands_now",
+        "factory/test_campaign_admission.py::Line.test_a_campaign_reserves_no_workspace_later",
+        "factory/test_campaign_admission.py::Line.test_one_receipt_answers_for_the_parent_too"
+      ],
+      "reason": "Stand-ins show which question is asked and what an incomplete answer leads to. They can't show what Git and jj say about real rewrites.",
+      "alternative": "factory/test_campaign_admission.py::Exclusion.test_private_work_lands_by_no_other_way_also_after_the_campaign_is_abandoned"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A pause comes before the decision and nothing moves, or after the line has moved and finds the one receipt.",
+      "tests": [
+        "factory/test_campaign_admission.py::Return.test_a_campaign_lands_once_while_ordinary_work_goes_on",
+        "factory/test_campaign_admission.py::Return.test_a_pause_right_before_the_decision_moves_nothing_and_the_old_permission_never_returns",
+        "factory/test_campaign_admission.py::Return.test_a_pause_waits_for_the_decision_and_then_finds_the_one_receipt",
+        "factory/test_campaign_admission.py::Return.test_a_writer_that_died_in_the_middle_of_its_step_is_finished_before_anything_is_settled"
+      ],
+      "reason": "The journal and Git are two stores. Only the real locks and the real Git step show that nothing fits in between.",
+      "alternative": "factory/test_campaign_admission.py::Rules.test_an_attempt_is_settled_only_by_what_the_writer_has",
+      "shrink": "One accepted contribution is enough. Interrupt at one call of the writer."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Private work lands by no other way, and a refused return is replaced by exactly one that was reviewed again.",
+      "tests": [
+        "factory/test_campaign_admission.py::Exclusion.test_private_work_lands_by_no_other_way_also_after_the_campaign_is_abandoned",
+        "factory/test_campaign_admission.py::Replacement.test_a_line_that_moves_during_admission_leads_to_one_reviewed_repair",
+        "factory/test_campaign_admission.py::Replacement.test_only_the_exact_reviewed_return_passes_the_last_check"
+      ],
+      "reason": "Only real commits show what a rebase, a partial merge or a copied tree looks like to the writer.",
+      "alternative": "factory/test_campaign_admission.py::Line.test_one_equal_file_is_chance_and_a_whole_equal_change_is_a_copy",
+      "shrink": "One small file per change. Ask the writer directly for only two of the revisions."
+    }
+  ]
+}

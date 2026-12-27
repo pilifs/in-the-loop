@@ -645,6 +645,7 @@ Each registered producer in a release rehearsal uses its owning checkout's rehea
 
 The machine-local authority has a checked bootstrap SHA and a repository identity. Its Git refs live below
 `refs/itl/writer/v1/`, outside the refspecs for a checkpoint or promotion. The canonical ref is `line`.
+If its control state enrolls a campaign, the writer refuses [that campaign's private work](../factory/campaign-admission.md). None is enrolled today.
 `sync.py writer init --base SHA` installs the integration workspace's selected parent at a paused barrier.
 After reviewing the import, `sync.py writer activate --version 1` enables admission. A private producer freezes
 its candidate with jj. An operator can submit an exact candidate with `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE`.
