@@ -384,6 +384,10 @@ The harness may call an interface accessor even when the target never does. The 
 true of an accessor nested in a field or a result compared using dynamically dispatched
 `equals`. Such observations bypass both the identical-method exit and native proof reuse
 because their dispatch targets can be outside the method and constructor closures.
+The final state of the receiver counts too. For example, a timer with a clock
+interface field loses both shortcuts even when the constructor always receives
+a null clock and the method returns an integer. A timer with only primitive fields
+can still reuse an exact proof, provided the constructors also match.
 Replay executes the declared accessors, including inherited ones. Failure to read an
 observation leaves the replay incomplete. The running binary's digest in the cache key
 also separates earlier checkers. See [VF-216](../verification/findings.md#vf-216-the-java-checker-verified-five-claims-that-a-jvm-contradicts)
@@ -396,7 +400,8 @@ default-method interface. A generated exception has neither the identity of a re
 application exception nor the state a handler might inspect. A throwing helper therefore
 needs a closed reach without handlers and JDK exception types only. Integer division
 without handlers remains eligible, as in example 120. Ineligible helpers run as written,
-which can cost another solver search or exhaust its budget.
+which can cost another solver search or exhaust its budget. Mutual recursion rules out
+sharing even if a bound on the inputs ensures that the two methods terminate.
 
 An eligible unchanged helper is taken as *one function in both versions*, as relational verification does with an uninterpreted function: a generated stub class keeps a memo table per such callee, giving arguments seen before the outcome they got and new arguments an arbitrary one, a result or an exception of a type the callee can throw, and the call sites of both versions are redirected to it. The solver then relates how the two versions use the callee and never its arithmetic, which is what makes a refactor around a 64-bit division cost a second instead of a time-out. The abstraction is sound for a proof, since the stub behaves as every function the callee could be; a counterexample found with it is replayed through the bytecode as written and, when it does not reproduce, the proof is run again with the callees whose stubs it rests on as written, the others still one function. Which those are is read off the counterexample (`shared::spurious`): the stubs' memo tables, as JBMC's trace leaves them, say what each stub answered on which arguments, and the two versions are replayed on its input with a stub class that gives those answers again, once as found (which must show the disagreement) and once per callee with that one computed as written instead. A callee whose real answers make the versions agree is one the counterexample rests on. When the replay as found doesn't reproduce, or no one callee's answers undo the disagreement, every callee is computed as written, as before. Whatever the choice, the next run is sound for a proof, and its counterexample is replayed in turn, so the choice decides how much is computed again, never a verdict. The own checker never takes these stubs (a changed helper proved equivalent is shared there by substitution, which needs no refinement), so this is JBMC's, under `--engine jbmc` and `auto`. A callee of a few instructions without a loop, a multiplication, a division or a remainder (`Math.min`, `Math.abs`) is computed as written in both versions rather than shared: as one function its result on different arguments in the two versions is unconstrained, so a counterexample through it rarely reproduces and the rerun costs more than the comparison it stands for. `--no-shared-callees` skips both.
 

@@ -1,0 +1,49 @@
+{
+  "id": "esc-aa2d670ce84347dd87035d7b3a34f92c",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Recursive helpers",
+  "paths": [
+    "lib/tests/summaries.rs"
+  ],
+  "symbols": [
+    "lib/tests/summaries.rs::a_helper_s_proof_never_rests_on_the_proof_it_is_used_in"
+  ],
+  "originalRun": "102fe6cd3f0f499c9c82e054a6e66e4e",
+  "detectingRun": "0c4d78667c124346a8bc86a0c6c7e9c3",
+  "head": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "submitted": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "firstFailure": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "landedAtDetection": "no",
+  "landingEvidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review",
+  "vf": "VF-216",
+  "expected": "A mutually recursive pair must be checked without assuming a helper in the cycle.",
+  "symptom": "Mutual.f verified without a callee assumption. The test required exactly one for Mutual.g.",
+  "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review",
+  "invariant": "A mutually recursive pair must be checked without assuming a helper in the cycle.",
+  "cause": "The recursion check excludes both helpers from sharing even when an input bound makes the calls terminate.",
+  "miss": "test left out",
+  "whyMissed": "The handoff included only the new Rust tests and the quick Python selection. Filtering out older proof work also left out this tool test.",
+  "next": "Check the assumption list as well as the successful verdict when sharing is restricted.",
+  "guards": [
+    {
+      "selector": "lib/tests/summaries.rs::a_helper_s_proof_never_rests_on_the_proof_it_is_used_in",
+      "strategy": "tool",
+      "claim": "The two mutually recursive methods remain unshared and the statement has no callee assumption.",
+      "control": "The rewritten method still verifies without sharing.",
+      "reason": "Checking the decision alone would allow circular assumptions.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 2c58fc3330d5. Mutual.f verified without a callee assumption. The test required exactly one for Mutual.g.",
+    "fixed": "The revised tool test passes with the same checker. A mutually recursive pair must be checked without assuming a helper in the cycle.",
+    "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
+  },
+  "lesson": "Check the assumption list as well as the successful verdict when sharing is restricted."
+}

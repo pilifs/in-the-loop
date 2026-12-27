@@ -80,3 +80,17 @@ commands, first on an unchanged pair and then after the observer changes.
 - The [fast Rust checks](../../lib/src/shortcut_tests.rs) exercise planning, cache
   eligibility, the frame restriction and replay directly without a solver. These
   checks alone cannot establish a repaired proof verdict.
+
+### Quick test failures at review
+
+Review of `2c58fc3330d5` before integration found five stale expectations in the
+existing Rust tool tests. The first handoff had exercised only the new Rust tests
+alongside the quick Python selection. These failures concerned the route and the
+reported observations. None changed a verdict.
+
+| Test | Observed at review | Required check |
+| --- | --- | --- |
+| [Lengthy](../../lib/tests/claims.rs) | The interpreter reproduced a violation where the test required a JVM replay. | The conditional setter runs as written and the violation reproduces. |
+| [Mutual](../../lib/tests/summaries.rs) | The proof succeeded with zero callee assumptions where the test expected one. | Neither method can rely on its partner in the cycle. |
+| [Timer](../../lib/tests/dependencies.rs) | The exact rerun bypassed the cache even with the clock set to null. | Decline both shortcuts for the interface field. With primitive fields, allow an exact hit and miss on a constructor edit. |
+| [Tag, two cases](../../lib/tests/interface_regression.rs) | Replay displayed the accessor values instead of the implementation fields. | Check both versions through `getKey()` and `getValue()` on ordinary and null requests. |

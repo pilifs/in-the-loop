@@ -1,0 +1,61 @@
+{
+  "id": "esc-d6fcc492549d419a85b3508e2b5881c6",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Accessor replay display",
+  "paths": [
+    "lib/tests/interface_regression.rs"
+  ],
+  "symbols": [
+    "lib/tests/interface_regression.rs::a_fix_over_an_interface_parameter_is_preserved_outside_its_declared_change_across_two_closures",
+    "lib/tests/interface_regression.rs::a_regression_check_over_an_interface_parameter_names_what_it_is_not_given"
+  ],
+  "originalRun": "102fe6cd3f0f499c9c82e054a6e66e4e",
+  "detectingRun": "0c4d78667c124346a8bc86a0c6c7e9c3",
+  "head": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "submitted": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "firstFailure": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "landedAtDetection": "no",
+  "landingEvidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review",
+  "vf": "VF-216",
+  "expected": "The witness must show both values as observed through the declared interface.",
+  "symptom": "Two interface regressions looked for backing field values. Replay displayed Tag.getKey() and Tag.getValue().",
+  "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review",
+  "invariant": "The witness must show both values as observed through the declared interface.",
+  "cause": "Replay now executes the accessors in the comparison instead of reading ImmutableTag fields.",
+  "miss": "test left out",
+  "whyMissed": "The handoff included only the new Rust tests and the quick Python selection. Filtering out older proof work also left out this tool test.",
+  "next": "Check the displayed accessor values for null and non-null inputs in the regression report.",
+  "guards": [
+    {
+      "selector": "lib/tests/interface_regression.rs::a_fix_over_an_interface_parameter_is_preserved_outside_its_declared_change_across_two_closures",
+      "strategy": "tool",
+      "claim": "The replay shows the empty value and UNKNOWN through the Tag accessors and reproduces the difference.",
+      "control": "With the declared change the same two versions verify.",
+      "reason": "Checking only the verdict would miss a report of the wrong fields.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
+      }
+    },
+    {
+      "selector": "lib/tests/interface_regression.rs::a_regression_check_over_an_interface_parameter_names_what_it_is_not_given",
+      "strategy": "tool",
+      "claim": "The null request yields UNKNOWN and NONE through the Tag accessors and the replay reproduces the difference.",
+      "control": "Declaring the null change makes the versions agree.",
+      "reason": "The result observation must still be shown when there is no input receiver.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 2c58fc3330d5. Two interface regressions looked for backing field values. Replay displayed Tag.getKey() and Tag.getValue().",
+    "fixed": "The revised tool test passes with the same checker. The witness must show both values as observed through the declared interface.",
+    "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
+  },
+  "lesson": "Check the displayed accessor values for null and non-null inputs in the regression report."
+}
