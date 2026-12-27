@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T02:17:02.200Z",
-  "duration_seconds": 5220,
+  "ended": "2026-12-27T02:18:03.366Z",
+  "duration_seconds": 5281,
   "stats": {
     "turns": 3,
-    "api_calls": 82,
-    "tool_calls": 144,
-    "tool_errors": 6,
+    "api_calls": 90,
+    "tool_calls": 158,
+    "tool_errors": 7,
     "compactions": 0,
-    "peak_context_tokens": 166077,
+    "peak_context_tokens": 170562,
     "usage": {
-      "input_tokens": 157997,
-      "output_tokens": 25342,
-      "cache_read_input_tokens": 7881351,
+      "input_tokens": 162593,
+      "output_tokens": 26507,
+      "cache_read_input_tokens": 9220957,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 80,
-    "Bash": 59,
-    "apply_patch": 5
+    "exec": 88,
+    "Bash": 64,
+    "apply_patch": 6
   },
   "files_touched": [
     "~/code/in-the-loop-tec/factory/base/headings.py",
@@ -48,24 +48,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T02:17:02.200Z",
+      "ended": "2026-12-27T02:18:03.366Z",
       "turns": 3,
-      "api_calls": 82,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 157997,
-        "output_tokens": 25342,
-        "cache_read_input_tokens": 7881351,
+        "input_tokens": 162593,
+        "output_tokens": 26507,
+        "cache_read_input_tokens": 9220957,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166077
+      "peak_context_tokens": 170562
     }
   ],
   "log": {
-    "sha256": "7261f16425d0a2a4de1295ce55dfb59904a69949e5c82cc9cf2ef7b6866211f9",
-    "bytes": 1279430,
-    "lines": 622,
+    "sha256": "c976d18be5263fabde7694dd201dd1de0165b9f00444e82e78b0db60b889f132",
+    "bytes": 1322189,
+    "lines": 693,
     "gzip_bytes": null,
-    "cutId": "1ee0fbc4dfbae31625ecc81c6090d55f5221ee9377fc31401c64c5b31b526471",
+    "cutId": "77ad460515c6904df65221cc6d9664510f5eec95cb67b6e9161018e039cb34cb",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -86,6 +86,14 @@
       "summary": "Link numbered findings to their complete Markdown headings",
       "body": "The writer and the standalone search only found uppercase provisional ids. A label received its number while its lowercase fragment survived. Search for both forms, resolve short and full provisional fragments against the numbered headings, and share the guide reader's slug calculation. Leave ambiguous destinations alone.\n\nRepair 56 temporary links across three results pages and the source of the VF-118 link. A separate bare VF-085 fragment on the same page as 13 of the links also needed its title. Each destination was checked against its finding and the original labels and case sides were preserved.\n\nBoth new guards and all 216 saved replays passed. Running the writer against the base in scratch reproduced the 56 repairs and the generator change. The quick selection passed 235 of 236 targets. The observer fixture expects PID zero to mean interrupted, but the base already reports running. Slower tests were left out.",
       "log_sha256": "7261f16425d0a2a4de1295ce55dfb59904a69949e5c82cc9cf2ef7b6866211f9"
+    },
+    {
+      "change_id": "usxslowqtqnoumtrzxpumkoqrzqpuvvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision that repaired finding links",
+      "body": "Link the regression record to a956a4527c38dfddeaa6c1608792b7ff0f8bca6e. Both the writer check and the saved citation replay matched on the complete series. All 216 saved replays agreed. The only failure in 236 quick targets was the pre-existing observer assertion for PID zero.",
+      "log_sha256": "c976d18be5263fabde7694dd201dd1de0165b9f00444e82e78b0db60b889f132"
     }
   ],
   "logs": {
@@ -104,6 +112,15 @@
       "lines": 622,
       "gzip_bytes": null,
       "cutId": "1ee0fbc4dfbae31625ecc81c6090d55f5221ee9377fc31401c64c5b31b526471",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "c976d18be5263fabde7694dd201dd1de0165b9f00444e82e78b0db60b889f132": {
+      "url": null,
+      "bytes": 1322189,
+      "lines": 693,
+      "gzip_bytes": null,
+      "cutId": "77ad460515c6904df65221cc6d9664510f5eec95cb67b6e9161018e039cb34cb",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
