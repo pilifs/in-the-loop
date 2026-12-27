@@ -18,7 +18,7 @@ def digest(value):
 
 @dataclass(frozen=True)
 class Target:
-    """Independent pins from the principal. None for an explicitly unversioned work edition."""
+    """Independent pins from the principal. Unknown roster or edition requires manual review."""
     repository: str
     team: str
     round: str
@@ -36,7 +36,7 @@ class Target:
         return key(dict(team=self.team, round=self.round, phase=self.phase, base=self.base, edition=self.edition))
 
     def valid(self):
-        return (all(isinstance(x, str) and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}", x)
+        return bool(all(isinstance(x, str) and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}", x)
                     for x in (self.team, self.round, self.phase))
                 and isinstance(self.repository, str) and re.fullmatch("[0-9a-f]{32}", self.repository)
                 and all(isinstance(x, str) and re.fullmatch(OID, x) and x.strip("0") for x in (self.base, self.revision))

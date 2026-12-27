@@ -13,7 +13,11 @@
       "claim": "The same reviewed report can have different explicit dispositions. An old report or retry never grants clearance by itself.",
       "tests": [
         "factory/test_pair_verdicts.py::Journal.test_v1_reports_survive_as_manual_evidence_only",
-        "factory/test_pair_verdicts.py::Journal.test_review_first_restart_and_independent_line_move"
+        "factory/test_pair_verdicts.py::Journal.test_review_first_restart_and_independent_line_move",
+        "factory/test_pair_verdicts.py::Journal.test_supersession_requires_a_single_explicit_predecessor",
+        "factory/test_pair_verdicts.py::Journal.test_first_handoff_and_review_expire_at_a_new_start",
+        "factory/test_pair_verdicts.py::Journal.test_each_phase_gets_its_own_series_and_cannot_restore_a_previous_clear",
+        "factory/test_pair_verdicts.py::Journal.test_reviewer_first_does_not_cover_a_changed_worker_report_or_intervening_work"
       ],
       "reason": "A simulated list would assume compatibility of the v1 journal, stable event IDs, immutable private notes and the real restart boundary.",
       "shrink": "Two invented actors in a disposable work journal share two tiny Git commits.",
@@ -24,7 +28,11 @@
       "claim": "Require the entire active independent roster, a matching scope and untampered reports, series and decision details.",
       "tests": [
         "factory/test_pair_verdicts.py::Journal.test_complete_roster_and_two_phases",
-        "factory/test_pair_verdicts.py::Journal.test_exact_review_owner_and_immutable_evidence"
+        "factory/test_pair_verdicts.py::Journal.test_exact_review_owner_and_immutable_evidence",
+        "factory/test_pair_verdicts.py::Journal.test_unknown_roster_incomplete_series_and_wrong_series_are_not_clear",
+        "factory/test_pair_verdicts.py::Journal.test_same_owner_return_and_repeated_reports_cannot_reactivate_clearance",
+        "factory/test_pair_verdicts.py::Journal.test_current_author_does_not_inherit_the_replaced_reviewers_decision",
+        "factory/test_pair_verdicts.py::Journal.test_a_moving_journal_withholds_an_otherwise_current_answer"
       ],
       "reason": "An assumed owner list cannot show replacement under the same assignment ID. A report digest without the file cannot prove readable evidence.",
       "shrink": "Use the original Pairs status and replacement operations on a synthetic repository. Stand in only for registered workspace locations and readiness.",

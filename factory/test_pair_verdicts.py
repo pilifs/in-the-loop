@@ -1,6 +1,7 @@
 """Explicit reviewer decisions on an invented series in an isolated ITL journal."""
 from dataclasses import replace
 from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import shutil
@@ -193,3 +194,146 @@ class Journal(unittest.TestCase):
         self.answer("stale")
         with self.assertRaises(Problem):
             self.decide(review)
+
+    @cost("tool")
+    def test_supersession_requires_a_single_explicit_predecessor(self):
+        self.enable()
+        self.status()
+        review = self.status(self.reviewer)
+        clear = self.decide(review)
+        with self.assertRaises(Problem):
+            self.decide(review, "changes")
+        self.answer("clear")
+        self.details.write_text(encoded(dict(limitations=["Partial"], blockers=["Fix the mismatch"])))
+        with self.assertRaises(Problem):
+            self.decide(review, "clear", previous=clear)
+        held = self.decide(review, "conditional", previous=clear)
+        result = self.answer("conditional")
+        self.assertEqual(result["responses"][0]["blockers"], 1)
+        self.assertNotIn("mismatch", encoded(result))
+        self.assertEqual(verdicts.inspect(self.worker, held)["details"]["blockers"], ["Fix the mismatch"])
+        row = self.worker.work.show(clear)["event"]
+        # A contradictory second root cannot win merely because it was appended last.
+        change = self.reviewer.record(row["kind"], key("contradiction"), row["data"], row["inputs"])
+        self.reviewer.work.apply(change)
+        self.answer("conflict")
+
+    @cost("tool")
+    def test_unknown_roster_incomplete_series_and_wrong_series_are_not_clear(self):
+        self.enable()
+        self.status()
+        review = self.status(self.reviewer)
+        signed = self.series.read_text()
+        for change in (dict(complete=False), dict(status="failed"), dict(base=self.rev),
+                       dict(scope=key("other")), dict(repository="3"*32), dict(revision=self.base)):
+            with self.subTest(field=next(iter(change))):
+                self.series.write_text(encoded(dict(json.loads(signed), **change)))
+                with self.assertRaises(Problem):
+                    verdicts.record(self.reviewer, replace(self.target, series=digest(self.series)), review,
+                                    disposition="clear", details=self.details, series=self.series, request=key(change))
+        self.series.write_text(signed)
+        self.decide(review)
+        before = self.answer("clear")
+        for change in (dict(reviewers=None), dict(reviewers=()), dict(reviewers=(self.member, self.member)),
+                       dict(assignment=self.member), dict(edition=None), dict(repository="2"*32)):
+            self.answer("missing", target=replace(self.target, **change))
+        self.answer("stale", target=replace(self.target, series=key("different")))
+        self.assertEqual(self.answer("clear"), before)
+
+    @cost("tool")
+    def test_same_owner_return_and_repeated_reports_cannot_reactivate_clearance(self):
+        self.enable()
+        self.status()
+        review = self.status(self.reviewer)
+        self.decide(review)
+        self.answer("clear")
+        self.room("one", "replacement").join("one", "worker", "team", "round", replace=self.assignment)
+        self.worker.join("one", "worker", "team", "round", replace=self.assignment)
+        self.answer("stale")
+        self.status()
+        self.answer("stale")
+        self.status(self.reviewer)
+        self.answer("stale")
+
+    @cost("tool")
+    def test_first_handoff_and_review_expire_at_a_new_start(self):
+        self.enable()
+        review = self.status(self.reviewer)
+        first = self.decide(review)
+        self.status()
+        self.answer("clear")
+        self.status()
+        self.answer("stale")
+        self.decide(self.status(self.reviewer), previous=first)
+        self.answer("clear")
+        self.worker.check("stop", "finished")
+        self.answer("clear")
+        self.worker.check("start", "resumed")
+        self.answer("missing")
+        self.status()
+        self.answer("stale")
+
+    @cost("tool")
+    def test_current_author_does_not_inherit_the_replaced_reviewers_decision(self):
+        self.enable()
+        self.status()
+        review = self.status(self.reviewer)
+        clear = self.decide(review)
+        self.answer("clear")
+        self.reviewer = self.room("two", "replacement")
+        self.reviewer.join("two", "reviewer", "team", "round", replace=self.member)
+        self.answer("stale")
+        with self.assertRaises(Problem):
+            self.decide(review, previous=clear)
+        new = self.status(self.reviewer)
+        self.decide(new, previous=clear)
+        self.answer("clear")
+
+    @cost("tool")
+    def test_each_phase_gets_its_own_series_and_cannot_restore_a_previous_clear(self):
+        self.enable()
+        old = self.target
+        self.status()
+        before = self.decide(self.status(self.reviewer))
+        self.answer("clear")
+        self.scope("followup")
+        self.worker.status("working", "followup")
+        self.status()
+        self.answer("stale")
+        self.decide(self.status(self.reviewer), "changes", previous=before)
+        self.answer("changes")
+        self.scope(old.phase)
+        self.status()
+        self.answer("stale")
+
+    @cost("tool")
+    def test_a_moving_journal_withholds_an_otherwise_current_answer(self):
+        self.enable()
+        self.status()
+        self.decide(self.status(self.reviewer))
+        read = self.worker.notes.read
+
+        def resume(data, field):
+            answer = read(data, field)
+            if data["digest"] == self.target.series:
+                self.worker.status("working", self.target.phase)
+            return answer
+
+        with patch.object(self.worker.notes, "read", side_effect=resume):
+            result = self.answer("missing")
+        self.assertEqual(result["reasons"], ["evidence-unavailable"])
+        self.status()
+        self.answer("stale")
+
+    @cost("tool")
+    def test_reviewer_first_does_not_cover_a_changed_worker_report_or_intervening_work(self):
+        self.enable()
+        review = self.status(self.reviewer)
+        self.decide(review)
+        self.worker.status("working", "build", self.rev, self.base)
+        self.status()
+        self.answer("stale")
+        self.worker_report.write_text("Different scope")
+        self.status()
+        self.answer("missing")
+        self.answer("stale", target=replace(self.target, handoffDigest=digest(self.worker_report)))

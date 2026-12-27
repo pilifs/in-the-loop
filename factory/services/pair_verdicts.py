@@ -5,6 +5,7 @@ from collections import defaultdict
 import json
 from pathlib import Path
 import re
+import stat
 
 from engine.python import itl_work as itl
 from factory.base import pairing
@@ -12,6 +13,7 @@ from factory.base.problem import Problem
 from factory.base.refs import encoded, full_sha, key
 from factory.rules import pair_verdicts as rule
 from . import pair_evidence as evidence
+from .pairs import MAX_NOTE
 
 DECLARATION = Path(__file__).with_name("pair-verdicts.toml")
 
@@ -63,6 +65,8 @@ def _actor(row):
 
 def _private(room, ref, digest):
     _require(rule.digest(digest))
+    info = (room.notes.folder / digest).lstat()
+    _require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= MAX_NOTE)
     text = room.notes.read(dict(report=ref, digest=digest), "report")
     _require(text and text.strip())
     return text
