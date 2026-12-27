@@ -1,0 +1,136 @@
+{
+ "example": "140-a-half-open-bisection-that-answers-the-empty-table-first-throws-for-a-key-above-the-last-match",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "        return (low + high) >>> 1;\n    }\n\n    /** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\n    public static int find(int[] matches, int key) {\n        int low = 0;\n        int high = matches.length - 1;\n        while (low <= high) {\n            int mid = midpoint(low, high);\n            int match = matches[mid];\n            if (match < key) {\n                low = mid + 1;\n            } else if (match > key) {\n                high = mid - 1;\n            } else {\n                return mid;\n            }\n        }\n        return -1;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "        return (low + high) >>> 1;\n    }\n\n    /**\n     * The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. The search\n     * keeps the half-open range {@code [low, high)} that may hold the key, one comparison per step, and tests\n     * for equality once, at the end; an empty table has no midpoint and is answered first.\n     */\n    public static int find(int[] matches, int key) {\n        if (matches.length == 0) {\n            return -1;\n        }\n        int low = 0;\n        int high = matches.length;\n        while (low < high) {\n            int mid = midpoint(low, high);\n            if (matches[mid] < key) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return matches[low] == key ? low : -1;\n    }\n}\n"
+    },
+    "domain": "matches: int[] of length \u2264 8 \u00d7 key: int",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": null,
+    "attempt": null,
+    "checker": null
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "        return (low + high) >>> 1;\n    }\n\n    /** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\n    public static int find(int[] matches, int key) {\n        int low = 0;\n        int high = matches.length - 1;\n        while (low <= high) {\n            int mid = midpoint(low, high);\n            int match = matches[mid];\n            if (match < key) {\n                low = mid + 1;\n            } else if (match > key) {\n                high = mid - 1;\n            } else {\n                return mid;\n            }\n        }\n        return -1;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "        return (low + high) >>> 1;\n    }\n\n    /**\n     * The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. The search\n     * keeps the half-open range {@code [low, high)} that may hold the key, one comparison per step, and tests\n     * for equality once, at the end; an empty table has no midpoint and is answered first.\n     */\n    public static int find(int[] matches, int key) {\n        if (matches.length == 0) {\n            return -1;\n        }\n        int low = 0;\n        int high = matches.length;\n        while (low < high) {\n            int mid = midpoint(low, high);\n            if (matches[mid] < key) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return matches[low] == key ? low : -1;\n    }\n}\n"
+    },
+    "domain": "matches: int[] of length \u2264 8, not null \u00d7 key: int",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "954e368c74e3de70",
+    "attempt": "20261227T025030Z-80daa71f",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.mica.interp.LookupSwitch#find",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as find(matches=[4], key=20), shrunk to the input above in 25 interpreter runs, replayed in the interpreter; domain matches: int[] of length \u2264 8, not null \u00d7 key: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.017824041,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 4,
+       "merges": 0,
+       "solver_calls": 26,
+       "conflicts": 541,
+       "solving_seconds": 0.004703588,
+       "gates_evaluated": 2592,
+       "evaluating_seconds": 0.001653142,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 2300,
+       "clauses": 6567,
+       "seconds": 0.017046584,
+       "loading_seconds": 0.000394593,
+       "decoding_seconds": 0.0001016,
+       "encoding_seconds": 0.002853165,
+       "witness_seconds": 0.000122929
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.017,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.009,
+         "encoding": 0.003,
+         "solving": 0.005,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2300,
+         "clauses": 6567
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.101,
+       "setup": 0.0,
+       "harness": 0.001,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.017,
+       "replay": 0.016,
+       "jvm": 0.0,
+       "other": 0.067
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

@@ -1,0 +1,137 @@
+{
+ "example": "139-a-window-index-held-in-an-int-refuses-every-request-after-two-billion-windows",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        long start = nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        // The window the reading falls in, counted from zero, and where it starts.\n        int index = (int) (nowNanos / windowNanos);\n        long start = index * windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "domain": "this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": null,
+    "attempt": null,
+    "checker": null
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        long start = nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        // The window the reading falls in, counted from zero, and where it starts.\n        int index = (int) (nowNanos / windowNanos);\n        long start = index * windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "domain": "this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "f0e4daaeeb688ced",
+    "attempt": "20261227T025029Z-4506ebbb",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.ratelimit.Window#counted",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 9.4 s as counted(this=Window[startNanos=1, count=2147483647], nowNanos=140737488355327, windowNanos=257), shrunk to the input above in 943 interpreter runs, replayed in the interpreter; domain this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 9.430204425,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 4,
+       "merges": 0,
+       "solver_calls": 8,
+       "conflicts": 85972,
+       "calls_drawn": 10,
+       "solving_seconds": 9.376193721,
+       "gates_evaluated": 130,
+       "evaluating_seconds": 0.000218049,
+       "divisions": 1,
+       "divisions_built": 1,
+       "multiplications": 1,
+       "multiplications_built": 1,
+       "variables": 27854,
+       "clauses": 94422,
+       "seconds": 9.421624206,
+       "loading_seconds": 0.000463839,
+       "decoding_seconds": 0.000146573,
+       "encoding_seconds": 0.034727492,
+       "witness_seconds": 0.000279613
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 9.422,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.01,
+         "encoding": 0.035,
+         "solving": 9.376,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 27854,
+         "clauses": 94422
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 9.512,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 9.422,
+       "replay": 0.041,
+       "jvm": 0.0,
+       "other": 0.049
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

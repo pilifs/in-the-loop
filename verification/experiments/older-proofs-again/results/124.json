@@ -1,0 +1,137 @@
+{
+ "example": "124-partitioner-rewritten-with-floormod-moves-every-negative-key",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/kafka/Partitioner.java",
+     "startLine": 9,
+     "code": "\n    private Partitioner() {}\n\n    /** Kafka's {@code Utils.toPositive(hash) % numPartitions}: clear the sign bit, then take the remainder. */\n    public static int partitionFor(int hash, int numPartitions) {\n        if (numPartitions <= 0) {\n            throw new IllegalArgumentException(\"a topic has at least one partition\");\n        }\n        return (hash & 0x7fffffff) % numPartitions;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/kafka/Partitioner.java",
+     "startLine": 9,
+     "code": "\n    private Partitioner() {}\n\n    /** The hash modulo the partition count, in the mathematical sense: never negative, whatever the sign of the hash. */\n    public static int partitionFor(int hash, int numPartitions) {\n        if (numPartitions <= 0) {\n            throw new IllegalArgumentException(\"a topic has at least one partition\");\n        }\n        return Math.floorMod(hash, numPartitions);\n    }\n}\n"
+    },
+    "domain": "hash: int \u00d7 numPartitions: int",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": null,
+    "attempt": null,
+    "checker": null
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/kafka/Partitioner.java",
+     "startLine": 9,
+     "code": "\n    private Partitioner() {}\n\n    /** Kafka's {@code Utils.toPositive(hash) % numPartitions}: clear the sign bit, then take the remainder. */\n    public static int partitionFor(int hash, int numPartitions) {\n        if (numPartitions <= 0) {\n            throw new IllegalArgumentException(\"a topic has at least one partition\");\n        }\n        return (hash & 0x7fffffff) % numPartitions;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/kafka/Partitioner.java",
+     "startLine": 9,
+     "code": "\n    private Partitioner() {}\n\n    /** The hash modulo the partition count, in the mathematical sense: never negative, whatever the sign of the hash. */\n    public static int partitionFor(int hash, int numPartitions) {\n        if (numPartitions <= 0) {\n            throw new IllegalArgumentException(\"a topic has at least one partition\");\n        }\n        return Math.floorMod(hash, numPartitions);\n    }\n}\n"
+    },
+    "domain": "hash: int \u00d7 numPartitions: int",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "e559a2ca02113be9",
+    "attempt": "20261227T025026Z-6fb7ec2c",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.kafka.Partitioner#partitionFor",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as partitionFor(hash=-2513, numPartitions=57911), shrunk to the input above in 35 interpreter runs, replayed in the interpreter; domain hash: int \u00d7 numPartitions: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.014556986,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": "[-100000:100000]",
+      "native": {
+       "paths": 3,
+       "merges": 0,
+       "solver_calls": 2,
+       "conflicts": 15,
+       "calls_drawn": 4,
+       "solving_seconds": 0.000655009,
+       "gates_evaluated": 64,
+       "evaluating_seconds": 7.0564e-05,
+       "divisions": 2,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1843,
+       "clauses": 5873,
+       "seconds": 0.013901677,
+       "loading_seconds": 0.000458377,
+       "decoding_seconds": 4.795e-05,
+       "encoding_seconds": 0.002067257,
+       "witness_seconds": 0.000117651
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.014,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.011,
+         "encoding": 0.002,
+         "solving": 0.001,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1843,
+         "clauses": 5873
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.07,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.014,
+       "replay": 0.012,
+       "jvm": 0.0,
+       "other": 0.044
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

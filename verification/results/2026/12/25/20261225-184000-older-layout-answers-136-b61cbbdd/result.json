@@ -1,0 +1,608 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-184000-older-layout-answers-136-b61cbbdd",
+  "title": "Decide example 136 again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17.4s, peak 168.4 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-184000-older-layout-answers-136-b61cbbdd.json",
+    "sha256": "3632558198ac46047e717b847846b04fc4b9e5dcc9eb0c684a3256bfa067c53f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-184000-older-layout-answers-136-b61cbbdd",
+      "title": "Decide example 136 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs 136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two, which only an older checker has decided, with the current one. The stored answer is: refuted.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "136"
+        ]
+      },
+      "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
+      "case": "136",
+      "batch": {
+        "id": "older-layout-answers",
+        "row": "136",
+        "work": "b61cbbdd86e895f3763afa8b7e2a5124e9df4ea2fb33b37a487bc58f87220040"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T18:40:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "4m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 136"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/136.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two",
+          "required": false
+        }
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T02:49:35+00:00",
+  "finishedAt": "2026-12-27T02:50:47+00:00",
+  "wallSeconds": 72.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 6,
+      "active": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 3,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 4,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 5,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 71089217536
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 176615424,
+    "wallSeconds": 17.4,
+    "cpuSeconds": 16.4,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 136",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 17.16517588897841,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 17.374,
+      "cpuSeconds": 16.402,
+      "cpuThrottledSeconds": 0.109,
+      "peakMemoryBytes": 176615424,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 20,
+        "bytes": 947,
+        "sha256": "8350690e53d11f746bb856336a3b84322a1327011fb7ba11b528562609fe9e3a",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:as-expected": 1
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "as-expected",
+          "line": 18,
+          "text": "136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two: violation (as expected)",
+          "groups": [
+            "136",
+            "violation"
+          ]
+        }
+      ],
+      "tail": [
+        "136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two: running (B9)",
+        "  · apply the patch",
+        "  · apply the patch: exited 0, 0.0 s",
+        "  · javac patched crosscut main",
+        "  · javac patched crosscut main: exited 0, 2.8 s",
+        "  · javac patched crosscut tests",
+        "  · javac patched crosscut tests: exited 0, 1.4 s",
+        "  · the crosscut tests",
+        "  · the crosscut tests: exited 0, 0.1 s",
+        "  · javac unpatched crosscut main",
+        "  · javac unpatched crosscut main: exited 0, 2.3 s",
+        "  · jvmcontract equivalence",
+        "  · jvmcontract equivalence: exited 1, 0.1 s",
+        "  · version of java",
+        "  · version of java: exited 0, 0.1 s",
+        "  · version of javac",
+        "  · version of javac: exited 0, 0.3 s",
+        "136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two: violation (as expected)",
+        "",
+        "136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two: 1 of 1 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/136.json",
+      "change": "added",
+      "bytes": 5502,
+      "sha256": "441a40f210ee8a75dd7c1f5f9e8867f16848084bac0579068fd3c6b1b36adee1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.json",
+      "change": "added",
+      "bytes": 15933,
+      "sha256": "4c0bbfdf03f9839f3444125bf563e684ead3e5e63f5a8ef788dfbaebd625aaa4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.sarif",
+      "change": "added",
+      "bytes": 2929,
+      "sha256": "e6698b248291faa7208496510cd74bcf27d0ef91b655a2467a869dec36136ca6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/statement.java",
+      "change": "added",
+      "bytes": 3388,
+      "sha256": "42d4d549490d115a903a11bb4a8713ed0a96ac9ddcc62a6e5ba9345128bcdde3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/verifier-output.txt",
+      "change": "added",
+      "bytes": 736,
+      "sha256": "e00cf365a8e96782fcf33933c49aa8a5905a54c645641a759e47b3729d76998d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T03:21:09+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/136.json",
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.json",
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.sarif",
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/statement.java",
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/verifier-output.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/136.json": null,
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.json": null,
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.sarif": null,
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/statement.java": null,
+      "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/verifier-output.txt": null
+    },
+    "why": null,
+    "staged": "4d363aa3d368af1eeed103d40069e375b3cf0119faa04d10a0b26b79bc541a4c",
+    "disk": {
+      "resultBytes": 69632,
+      "retainedBytes": 4269998080
+    }
+  },
+  "attempt": {
+    "id": "20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-184000-older-layout-answers-136-b61cbbdd/001-2252be",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-136-b61cbbdd/20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-136-b61cbbdd/20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-136-b61cbbdd/20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-136-b61cbbdd/20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 52.9,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/136.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 115775.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 72.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 52.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 16.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 17.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T02:48:11+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T02:49:34+00:00",
+      "admittedAt": "2026-12-27T02:49:35+00:00",
+      "startedAt": "2026-12-27T02:49:35+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 84.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "refuted",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 1,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 1,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T025047Z-427529ca51465e67",
+      "outputs": "20261227T025047Z-623363169d103562",
+      "diff": "20261227T025047Z-975015709da88025"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be",
+    "generation": "434044e340a0d8d388e5120e9681fb9d",
+    "access": "ordinary",
+    "review": {
+      "members": 343,
+      "bytes": 1723258,
+      "allocation": "1b31dc9b60f5451c608bd09a42e733ca",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 178008498176,
+    "peakBytes": 4269977600,
+    "endBytes": 4269977600,
+    "retainedBytes": 4269977600,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4269957120,
+        "bytes": 4269957120,
+        "inodes": 158641
+      }
+    }
+  }
+}

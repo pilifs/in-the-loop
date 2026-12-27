@@ -1,0 +1,405 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "e559a2ca02113be9",
+    "format": 1,
+    "example": "124",
+    "statement": {
+      "approach": "B9",
+      "target": "net.terminalvalue.crosscut.kafka.Partitioner#partitionFor",
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/kafka/Partitioner.java",
+      "behaviourChangeIntended": false
+    },
+    "scope": {
+      "maxArrayLength": null,
+      "intendedInputs": null
+    },
+    "inputs": {
+      "patch": "2ff37aac76cd742f851c40c9cdc642c03dd6444d85487a9d424c868b710f85ed",
+      "before": {
+        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
+        "files": 58
+      },
+      "after": {
+        "sha256": "0e8509f8886658ec4bd1b192246306217b4236562d58a3caffdefef1fca23f94",
+        "files": 58
+      },
+      "dependencies": "the JDK"
+    }
+  },
+  "attempt": {
+    "id": "20261227T025026Z-6fb7ec2c",
+    "claim": "e559a2ca02113be9",
+    "startedAt": "2026-12-27T02:50:26+00:00",
+    "seconds": 6.7,
+    "engine": "native",
+    "options": [
+      "--engine",
+      "native",
+      "--gaps",
+      "strict"
+    ],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "c40bbe6197470f7bbd3b4ac5b2a26085b71816ec9f7eea18d17432be0f3bebaa",
+        "files": 42
+      },
+      "after": {
+        "sha256": "6ac253430c21a9e04bdcb25e00ada59949eaa2ebd132b67e67dc4dfb32e36eb6",
+        "files": 42
+      }
+    },
+    "pipeline": {
+      "jobId": "20261225-184000-older-layout-answers-124-61ccaace",
+      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-124-61ccaace/20261225-184000-older-layout-answers-124-61ccaace.001.8aa361/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 1,
+      "reason": null
+    },
+    "exploration": {
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "complete": null
+    },
+    "stages": [
+      {
+        "name": "apply the patch",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "stdout": "logs/01-apply-the-patch.stdout",
+        "stderr": "logs/01-apply-the-patch.stderr"
+      },
+      {
+        "name": "javac patched crosscut main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 1.4,
+        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
+        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
+      },
+      {
+        "name": "javac patched crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.1,
+        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
+        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
+      },
+      {
+        "name": "the crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.2,
+        "stdout": "logs/04-the-crosscut-tests.stdout",
+        "stderr": "logs/04-the-crosscut-tests.stderr"
+      },
+      {
+        "name": "javac unpatched crosscut main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.9,
+        "stdout": "logs/05-javac-unpatched-crosscut-main.stdout",
+        "stderr": "logs/05-javac-unpatched-crosscut-main.stderr"
+      },
+      {
+        "name": "jvmcontract equivalence",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 0.1,
+        "stdout": "logs/06-jvmcontract-equivalence.stdout",
+        "stderr": "logs/06-jvmcontract-equivalence.stderr"
+      },
+      {
+        "name": "version of java",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "stdout": "logs/07-version-of-java.stdout",
+        "stderr": "logs/07-version-of-java.stderr"
+      },
+      {
+        "name": "version of javac",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.3,
+        "stdout": "logs/08-version-of-javac.stdout",
+        "stderr": "logs/08-version-of-javac.stderr"
+      }
+    ],
+    "workspace": ".build-py/examples-dsn08b2s/attempts/124/attempt-jet57603"
+  },
+  "conclusion": {
+    "claim": "e559a2ca02113be9",
+    "attempt": "20261227T025026Z-6fb7ec2c",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "label": "✗ Violation: counterexample found",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": {
+      "task": "java -ea net.terminalvalue.crosscut.Tests",
+      "passed": true,
+      "failures": []
+    },
+    "before": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/kafka/Partitioner.java",
+      "startLine": 9,
+      "code": "\n    private Partitioner() {}\n\n    /** Kafka's {@code Utils.toPositive(hash) % numPartitions}: clear the sign bit, then take the remainder. */\n    public static int partitionFor(int hash, int numPartitions) {\n        if (numPartitions <= 0) {\n            throw new IllegalArgumentException(\"a topic has at least one partition\");\n        }\n        return (hash & 0x7fffffff) % numPartitions;\n    }\n}\n"
+    },
+    "after": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/kafka/Partitioner.java",
+      "startLine": 9,
+      "code": "\n    private Partitioner() {}\n\n    /** The hash modulo the partition count, in the mathematical sense: never negative, whatever the sign of the hash. */\n    public static int partitionFor(int hash, int numPartitions) {\n        if (numPartitions <= 0) {\n            throw new IllegalArgumentException(\"a topic has at least one partition\");\n        }\n        return Math.floorMod(hash, numPartitions);\n    }\n}\n"
+    },
+    "casesTotal": null,
+    "domain": "hash: int × numPartitions: int",
+    "counterexamples": [
+      {
+        "input": "partitionFor(hash=-1, numPartitions=3)",
+        "contract": "1",
+        "actual": "2",
+        "found": "partitionFor(hash=-2513, numPartitions=57911)",
+        "shrinkRuns": 35,
+        "witness": {
+          "inputs": [
+            {
+              "name": "hash",
+              "type": "int",
+              "value": -1
+            },
+            {
+              "name": "numPartitions",
+              "type": "int",
+              "value": 3
+            }
+          ],
+          "foundInputs": [
+            {
+              "name": "hash",
+              "type": "int",
+              "value": -2513
+            },
+            {
+              "name": "numPartitions",
+              "type": "int",
+              "value": 57911
+            }
+          ],
+          "call": {
+            "class": "net.terminalvalue.crosscut.kafka.Partitioner",
+            "classFile": "net/terminalvalue/crosscut/kafka/Partitioner.class",
+            "classFileSha256": "a0849a1ae28bd8770161010b07be1c454a17ee85f2376bb15ba43b22be65bfe3",
+            "classes": "after",
+            "method": "partitionFor",
+            "descriptor": "(II)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "hash",
+                "type": "int",
+                "value": -1,
+                "from": "hash"
+              },
+              {
+                "name": "numPartitions",
+                "type": "int",
+                "value": 3,
+                "from": "numPartitions"
+              }
+            ]
+          },
+          "previousCall": {
+            "class": "net.terminalvalue.crosscut.kafka.Partitioner",
+            "classFile": "net/terminalvalue/crosscut/kafka/Partitioner.class",
+            "classFileSha256": "dbcfe9a35f01cf9ca81789808c06188b8beef5bb488bc454ab4d658efdf55ca3",
+            "classes": "before",
+            "method": "partitionFor",
+            "descriptor": "(II)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "hash",
+                "type": "int",
+                "value": -1,
+                "from": "hash"
+              },
+              {
+                "name": "numPartitions",
+                "type": "int",
+                "value": 3,
+                "from": "numPartitions"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "purityViolations": [],
+    "trustedCalls": [],
+    "contractDiff": null,
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as partitionFor(hash=-2513, numPartitions=57911), shrunk to the input above in 35 interpreter runs, replayed in the interpreter; domain hash: int × numPartitions: int",
+    "problem": null,
+    "statement": "statement.java",
+    "trace": null,
+    "statesExplored": null,
+    "invariant": null,
+    "property": null,
+    "stateMachine": null,
+    "coverage": null,
+    "sarif": "result.sarif",
+    "output": "verifier-output.txt",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.015,
+      "properties": 1,
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "stage": "[-100000:100000]",
+      "deadlineSeconds": 600.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budgetSeconds": 600.0,
+          "seconds": 0.014,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.011,
+            "encoding": 0.002,
+            "solving": 0.001,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 1843,
+            "clauses": 5873
+          }
+        }
+      ],
+      "native": {
+        "paths": 3,
+        "merges": 0,
+        "solverCalls": 2,
+        "conflicts": 15,
+        "callsDrawn": 4,
+        "solvingSeconds": 0.000655009,
+        "gatesEvaluated": 64,
+        "evaluatingSeconds": 7.0564e-05,
+        "divisions": 2,
+        "divisionsBuilt": 0,
+        "multiplications": 0,
+        "multiplicationsBuilt": 0,
+        "variables": 1843,
+        "clauses": 5873,
+        "seconds": 0.013901677,
+        "loadingSeconds": 0.000458377,
+        "decodingSeconds": 4.795e-05,
+        "encodingSeconds": 0.002067257,
+        "witnessSeconds": 0.000117651
+      },
+      "gapMode": "strict"
+    },
+    "stated": {
+      "kind": "regression",
+      "domain": {
+        "parameters": [
+          {
+            "name": "hash",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "numPartitions",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "sharedArrays": false,
+        "text": "hash: int × numPartitions: int"
+      },
+      "assumptions": [
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result, equal in both versions",
+        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
+      },
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "25.0.5"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "result.sarif",
+        "sha256": "2842e1f7c4138c6e21d09ed1aff716819733afa23504324341da2faf9f9fb1ba",
+        "bytes": 2848
+      },
+      {
+        "path": "statement.java",
+        "sha256": "15c2d474694bc2c99ebd2c13f3cc7006b9f174eb8bc8d9c040864d52247ee345",
+        "bytes": 2288
+      },
+      {
+        "path": "verifier-output.txt",
+        "sha256": "b3232eeb080beed10df617594316f0ffab243b06a0ac929b6f8f309b85d63af2",
+        "bytes": 585
+      }
+    ]
+  }
+}

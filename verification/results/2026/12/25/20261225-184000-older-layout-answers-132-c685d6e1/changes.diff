@@ -1,0 +1,750 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/132.json
+@@ -0,0 +1,136 @@
++{
++ "example": "132-a-refill-that-counts-periods-from-the-epoch-credits-a-token-for-a-nanosecond",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 10,
++     "code": "\nprivate TokenBucket() {}\n\n/** The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}. */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 10,
++     "code": "\nprivate TokenBucket() {}\n\n/**\n * The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}:\n * the whole periods since the epoch, less those credited already. Each reading is divided on its own, so that\n * two readings far apart are never subtracted.\n */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = nowNanos / periodNanos - lastNanos / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
++    },
++    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "a246786e6cf3f9a7",
++    "attempt": "20261107T153938Z-2ab61a39",
++    "checker": "38d9e298396eda0ce04041b7c57ae2c8b8a8c0299d9691825c3224f28de7938f"
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 10,
++     "code": "\nprivate TokenBucket() {}\n\n/** The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}. */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 10,
++     "code": "\nprivate TokenBucket() {}\n\n/**\n * The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}:\n * the whole periods since the epoch, less those credited already. Each reading is divided on its own, so that\n * two readings far apart are never subtracted.\n */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = nowNanos / periodNanos - lastNanos / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
++    },
++    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "a246786e6cf3f9a7",
++    "attempt": "20261227T025030Z-87d46e48",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true,
++   "statistics": [
++    {
++     "target": "net.terminalvalue.crosscut.ratelimit.TokenBucket#tokensAfter",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.2 s searching inputs in [0:20] as tokensAfter(tokens=12, lastNanos=2, nowNanos=20, periodNanos=4, capacity=17), shrunk to the input above in 29 interpreter runs, replayed in the interpreter; domain tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.21264437,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 1,
++       "merges": 0,
++       "solver_calls": 15,
++       "conflicts": 1324,
++       "solving_seconds": 0.147100899,
++       "gates_evaluated": 2989,
++       "evaluating_seconds": 0.000276528,
++       "divisions": 3,
++       "divisions_built": 2,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 33745,
++       "clauses": 116061,
++       "seconds": 0.199675862,
++       "loading_seconds": 0.000583854,
++       "decoding_seconds": 0.000113082,
++       "encoding_seconds": 0.043930749,
++       "witness_seconds": 0.000431026
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.2,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.001,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.044,
++         "solving": 0.147,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 33745,
++         "clauses": 116061
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.26,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.2,
++       "replay": 0.014,
++       "jvm": 0.0,
++       "other": 0.046
++      }
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/132-a-refill-that-counts-periods-from-the-epoch-credits-a-token-for-a-nanosecond/result.json
+@@ -0,0 +1,494 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "a246786e6cf3f9a7",
++    "format": 1,
++    "example": "132",
++    "statement": {
++      "approach": "B9",
++      "target": "net.terminalvalue.crosscut.ratelimit.TokenBucket#tokensAfter",
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++      "behaviourChangeIntended": false,
++      "intendedInputs": "!(periodNanos > 0 && lastNanos >= 0 && nowNanos >= lastNanos && nowNanos <= 4611686018427387903L && capacity > 0 && capacity <= 1000000000L && tokens >= 0 && tokens <= capacity)"
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": "!(periodNanos > 0 && lastNanos >= 0 && nowNanos >= lastNanos && nowNanos <= 4611686018427387903L && capacity > 0 && capacity <= 1000000000L && tokens >= 0 && tokens <= capacity)"
++    },
++    "inputs": {
++      "patch": "92fb3cb2738234696662d90cfa52cbb3aec0d554f7d3249dc5441e840f4add76",
++      "before": {
++        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
++        "files": 58
++      },
++      "after": {
++        "sha256": "b172fb7b7858895f9e8e4d8cdd9b448530804e615c93f4e7b4e4759a41d030f5",
++        "files": 58
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T025030Z-87d46e48",
++    "claim": "a246786e6cf3f9a7",
++    "startedAt": "2026-12-27T02:50:30+00:00",
++    "seconds": 7.6,
++    "engine": "native",
++    "options": [
++      "--engine",
++      "native",
++      "--gaps",
++      "strict"
++    ],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "c40bbe6197470f7bbd3b4ac5b2a26085b71816ec9f7eea18d17432be0f3bebaa",
++        "files": 42
++      },
++      "after": {
++        "sha256": "10116f586be865fa9533287be7e415167b1ebf3a2852ae5532e653db89d41df3",
++        "files": 42
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-132-c685d6e1",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-132-c685d6e1/20261225-184000-older-layout-answers-132-c685d6e1.001.6881bd/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 1,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "complete": null
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac patched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 2.8,
++        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
++        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
++      },
++      {
++        "name": "javac patched crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 2.0,
++        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
++        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
++      },
++      {
++        "name": "the crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.2,
++        "stdout": "logs/04-the-crosscut-tests.stdout",
++        "stderr": "logs/04-the-crosscut-tests.stderr"
++      },
++      {
++        "name": "javac unpatched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 2.4,
++        "stdout": "logs/05-javac-unpatched-crosscut-main.stdout",
++        "stderr": "logs/05-javac-unpatched-crosscut-main.stderr"
++      },
++      {
++        "name": "jvmcontract equivalence",
++        "status": "exited",
++        "exitCode": 1,
++        "seconds": 0.3,
++        "stdout": "logs/06-jvmcontract-equivalence.stdout",
++        "stderr": "logs/06-jvmcontract-equivalence.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/07-version-of-java.stdout",
++        "stderr": "logs/07-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.3,
++        "stdout": "logs/08-version-of-javac.stdout",
++        "stderr": "logs/08-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-bg_h4poz/attempts/132/attempt-2xi3ur6q"
++  },
++  "conclusion": {
++    "claim": "a246786e6cf3f9a7",
++    "attempt": "20261227T025030Z-87d46e48",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✗ Violation: counterexample found",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea net.terminalvalue.crosscut.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++      "startLine": 10,
++      "code": "\nprivate TokenBucket() {}\n\n/** The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}. */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
++    },
++    "after": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++      "startLine": 10,
++      "code": "\nprivate TokenBucket() {}\n\n/**\n * The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}:\n * the whole periods since the epoch, less those credited already. Each reading is divided on its own, so that\n * two readings far apart are never subtracted.\n */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = nowNanos / periodNanos - lastNanos / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
++    },
++    "casesTotal": null,
++    "domain": "tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long",
++    "counterexamples": [
++      {
++        "input": "tokensAfter(tokens=0, lastNanos=1, nowNanos=2, periodNanos=2, capacity=1)",
++        "contract": "0",
++        "actual": "1",
++        "found": "tokensAfter(tokens=12, lastNanos=2, nowNanos=20, periodNanos=4, capacity=17)",
++        "shrinkRuns": 29,
++        "witness": {
++          "inputs": [
++            {
++              "name": "tokens",
++              "type": "long",
++              "value": "0"
++            },
++            {
++              "name": "lastNanos",
++              "type": "long",
++              "value": "1"
++            },
++            {
++              "name": "nowNanos",
++              "type": "long",
++              "value": "2"
++            },
++            {
++              "name": "periodNanos",
++              "type": "long",
++              "value": "2"
++            },
++            {
++              "name": "capacity",
++              "type": "long",
++              "value": "1"
++            }
++          ],
++          "foundInputs": [
++            {
++              "name": "tokens",
++              "type": "long",
++              "value": "12"
++            },
++            {
++              "name": "lastNanos",
++              "type": "long",
++              "value": "2"
++            },
++            {
++              "name": "nowNanos",
++              "type": "long",
++              "value": "20"
++            },
++            {
++              "name": "periodNanos",
++              "type": "long",
++              "value": "4"
++            },
++            {
++              "name": "capacity",
++              "type": "long",
++              "value": "17"
++            }
++          ],
++          "call": {
++            "class": "net.terminalvalue.crosscut.ratelimit.TokenBucket",
++            "classFile": "net/terminalvalue/crosscut/ratelimit/TokenBucket.class",
++            "classFileSha256": "bfdfc1f72d5a32b5d146fcf29b8b718f3356e5571f2d9a37538a820e7769731b",
++            "classes": "after",
++            "method": "tokensAfter",
++            "descriptor": "(JJJJJ)J",
++            "static": true,
++            "arguments": [
++              {
++                "name": "tokens",
++                "type": "long",
++                "value": "0",
++                "from": "tokens"
++              },
++              {
++                "name": "lastNanos",
++                "type": "long",
++                "value": "1",
++                "from": "lastNanos"
++              },
++              {
++                "name": "nowNanos",
++                "type": "long",
++                "value": "2",
++                "from": "nowNanos"
++              },
++              {
++                "name": "periodNanos",
++                "type": "long",
++                "value": "2",
++                "from": "periodNanos"
++              },
++              {
++                "name": "capacity",
++                "type": "long",
++                "value": "1",
++                "from": "capacity"
++              }
++            ]
++          },
++          "previousCall": {
++            "class": "net.terminalvalue.crosscut.ratelimit.TokenBucket",
++            "classFile": "net/terminalvalue/crosscut/ratelimit/TokenBucket.class",
++            "classFileSha256": "16a98cd4d91700d654d7db5488365285f0906998e27d7d5ddb0cb4e7344eb9d5",
++            "classes": "before",
++            "method": "tokensAfter",
++            "descriptor": "(JJJJJ)J",
++            "static": true,
++            "arguments": [
++              {
++                "name": "tokens",
++                "type": "long",
++                "value": "0",
++                "from": "tokens"
++              },
++              {
++                "name": "lastNanos",
++                "type": "long",
++                "value": "1",
++                "from": "lastNanos"
++              },
++              {
++                "name": "nowNanos",
++                "type": "long",
++                "value": "2",
++                "from": "nowNanos"
++              },
++              {
++                "name": "periodNanos",
++                "type": "long",
++                "value": "2",
++                "from": "periodNanos"
++              },
++              {
++                "name": "capacity",
++                "type": "long",
++                "value": "1",
++                "from": "capacity"
++              }
++            ]
++          }
++        }
++      }
++    ],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.2 s searching inputs in [0:20] as tokensAfter(tokens=12, lastNanos=2, nowNanos=20, periodNanos=4, capacity=17), shrunk to the input above in 29 interpreter runs, replayed in the interpreter; domain tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long",
++    "problem": null,
++    "statement": "statement.java",
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": null,
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.213,
++      "properties": 1,
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "stage": "[0:20]",
++      "deadlineSeconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budgetSeconds": 600.0,
++          "seconds": 0.2,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.008,
++            "encoding": 0.044,
++            "solving": 0.147,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 33745,
++            "clauses": 116061
++          }
++        }
++      ],
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solverCalls": 15,
++        "conflicts": 1324,
++        "solvingSeconds": 0.147100899,
++        "gatesEvaluated": 2989,
++        "evaluatingSeconds": 0.000276528,
++        "divisions": 3,
++        "divisionsBuilt": 2,
++        "multiplications": 0,
++        "multiplicationsBuilt": 0,
++        "variables": 33745,
++        "clauses": 116061,
++        "seconds": 0.199675862,
++        "loadingSeconds": 0.000583854,
++        "decodingSeconds": 0.000113082,
++        "encodingSeconds": 0.043930749,
++        "witnessSeconds": 0.000431026
++      },
++      "gapMode": "strict"
++    },
++    "stated": {
++      "kind": "regression",
++      "domain": {
++        "parameters": [
++          {
++            "name": "tokens",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "lastNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "nowNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "periodNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "capacity",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "sharedArrays": false,
++        "text": "tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long"
++      },
++      "assumptions": [
++        {
++          "kind": "intended-inputs",
++          "text": "!(!(periodNanos > 0 && lastNanos >= 0 && nowNanos >= lastNanos && nowNanos <= 4611686018427387903L && capacity > 0 && capacity <= 1000000000L && tokens >= 0 && tokens <= capacity)): the input is not among those the change is meant for",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result, equal in both versions",
++        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
++      },
++      "bounds": {
++        "unwind": 16,
++        "maxArrayLength": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gapMode": "strict",
++      "confirmation": null
++    },
++    "replay": {
++      "by": "interpreter",
++      "reproduced": true
++    }
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "9ef74fa9714c28fd212ebd83f8ee5452a24247c1e9bf3d9b32b9178b8b86afad",
++        "bytes": 3098
++      },
++      {
++        "path": "statement.java",
++        "sha256": "61d7099ec7d9928eea38f557ca02f7b6ab13263d5f5f325aafd4308e73a6a2b7",
++        "bytes": 2653
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "a7931fee91996c27bb42c339f4e8852637cc284d7b2e8fc2861d291a4accb891",
++        "bytes": 909
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/132-a-refill-that-counts-periods-from-the-epoch-credits-a-token-for-a-nanosecond/result.sarif
+@@ -0,0 +1,85 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": [
++        {
++          "ruleId": "behaviour-changed",
++          "level": "error",
++          "message": {
++            "text": "Behaviour of net.terminalvalue.crosscut.ratelimit.TokenBucket#tokensAfter changed outside the intended inputs (!(periodNanos > 0 && lastNanos >= 0 && nowNanos >= lastNanos && nowNanos <= 4611686018427387903L && capacity > 0 && capacity <= 1000000000L && tokens >= 0 && tokens <= capacity)):\n  tokensAfter(tokens=0, lastNanos=1, nowNanos=2, periodNanos=2, capacity=1)\n    before: 0\n    after:  1"
++          },
++          "locations": [
++            {
++              "physicalLocation": {
++                "artifactLocation": {
++                  "uri": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java"
++                },
++                "region": {
++                  "startLine": 19
++                }
++              }
++            }
++          ]
++        }
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/132-a-refill-that-counts-periods-from-the-epoch-credits-a-token-for-a-nanosecond/statement.java
+@@ -0,0 +1,13 @@
++/** Generated by jvmcontract: asserts that two versions of a method agree. The class file JBMC checks is generated directly; this is the same statement, for readers. */
++public final class EquivalenceHarness {
++    public static void check(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {
++        if (!(periodNanos > 0 && lastNanos >= 0 && nowNanos >= lastNanos && nowNanos <= 4611686018427387903L && capacity > 0 && capacity <= 1000000000L && tokens >= 0 && tokens <= capacity)) { return; } // the inputs the developer meant to change
++        long a = 0;
++        int ea = 0;
++        try { a = before.net.terminalvalue.crosscut.ratelimit.TokenBucket.tokensAfter(tokens, lastNanos, nowNanos, periodNanos, capacity); } catch (java.lang.NumberFormatException t) { ea = 1; } catch (java.lang.ArithmeticException t) { ea = 2; } catch (java.lang.NullPointerException t) { ea = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { ea = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { ea = 5; } catch (java.lang.IndexOutOfBoundsException t) { ea = 6; } catch (java.lang.NegativeArraySizeException t) { ea = 7; } catch (java.lang.ClassCastException t) { ea = 8; } catch (java.lang.IllegalStateException t) { ea = 9; } catch (java.lang.IllegalArgumentException t) { ea = 10; } catch (java.lang.UnsupportedOperationException t) { ea = 11; } catch (java.util.NoSuchElementException t) { ea = 12; } catch (java.util.ConcurrentModificationException t) { ea = 13; } catch (java.lang.RuntimeException t) { ea = 14; } catch (java.lang.Error t) { ea = 15; }
++        long b = 0;
++        int eb = 0;
++        try { b = net.terminalvalue.crosscut.ratelimit.TokenBucket.tokensAfter(tokens, lastNanos, nowNanos, periodNanos, capacity); } catch (java.lang.NumberFormatException t) { eb = 1; } catch (java.lang.ArithmeticException t) { eb = 2; } catch (java.lang.NullPointerException t) { eb = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { eb = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { eb = 5; } catch (java.lang.IndexOutOfBoundsException t) { eb = 6; } catch (java.lang.NegativeArraySizeException t) { eb = 7; } catch (java.lang.ClassCastException t) { eb = 8; } catch (java.lang.IllegalStateException t) { eb = 9; } catch (java.lang.IllegalArgumentException t) { eb = 10; } catch (java.lang.UnsupportedOperationException t) { eb = 11; } catch (java.util.NoSuchElementException t) { eb = 12; } catch (java.util.ConcurrentModificationException t) { eb = 13; } catch (java.lang.RuntimeException t) { eb = 14; } catch (java.lang.Error t) { eb = 15; }
++        assert ea == eb && (ea != 0 || a == b);
++    }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/132-a-refill-that-counts-periods-from-the-epoch-credits-a-token-for-a-nanosecond/verifier-output.txt
+@@ -0,0 +1,7 @@
++✗ Behaviour of net.terminalvalue.crosscut.ratelimit.TokenBucket#tokensAfter changed outside the intended inputs (!(periodNanos > 0 && lastNanos >= 0 && nowNanos >= lastNanos && nowNanos <= 4611686018427387903L && capacity > 0 && capacity <= 1000000000L && tokens >= 0 && tokens <= capacity)):
++  tokensAfter(tokens=0, lastNanos=1, nowNanos=2, periodNanos=2, capacity=1)
++    before: 0
++    after:  1
++  (found by jvmcontract's own checker (CaDiCaL) in 0.2 s searching inputs in [0:20] as tokensAfter(tokens=12, lastNanos=2, nowNanos=20, periodNanos=4, capacity=17), shrunk to the input above in 29 interpreter runs, replayed in the interpreter; domain tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long)
++
++If the change is intended, say for which inputs with --unchanged-unless, and the verifier proves that nothing else changed. The expression is what a reviewer approves.

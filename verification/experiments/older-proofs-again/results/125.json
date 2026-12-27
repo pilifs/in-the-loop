@@ -1,0 +1,159 @@
+{
+ "example": "125-jwt-skew-moved-to-the-clock-proved-equal-by-the-tools-own-checker",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
+     "startLine": 10,
+     "code": "\n    private JwtTimestamps() {}\n\n    /** Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew. */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds >= notBefore - skewSeconds && nowSeconds < expiresAt + skewSeconds;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
+     "startLine": 10,
+     "code": "\n    private JwtTimestamps() {}\n\n    /**\n     * Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew: the\n     * clock is moved by the skew in the token's favour, forward against {@code nbf} and back against {@code exp}.\n     */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds + skewSeconds >= notBefore && nowSeconds - skewSeconds < expiresAt;\n    }\n}\n"
+    },
+    "domain": "nowSeconds: long \u00d7 notBefore: long \u00d7 expiresAt: long \u00d7 skewSeconds: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": null,
+    "attempt": null,
+    "checker": null
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
+     "startLine": 10,
+     "code": "\n    private JwtTimestamps() {}\n\n    /** Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew. */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds >= notBefore - skewSeconds && nowSeconds < expiresAt + skewSeconds;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
+     "startLine": 10,
+     "code": "\n    private JwtTimestamps() {}\n\n    /**\n     * Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew: the\n     * clock is moved by the skew in the token's favour, forward against {@code nbf} and back against {@code exp}.\n     */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds + skewSeconds >= notBefore && nowSeconds - skewSeconds < expiresAt;\n    }\n}\n"
+    },
+    "domain": "nowSeconds: long \u00d7 notBefore: long \u00d7 expiresAt: long \u00d7 skewSeconds: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "f8f7987e2cee142e",
+    "attempt": "20261227T025020Z-e100f09c",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.security.JwtTimestamps#valid",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over nowSeconds: long \u00d7 notBefore: long \u00d7 expiresAt: long \u00d7 skewSeconds: long in 0.2 s; loops unwound 16 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.155383819,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 11,
+       "merges": 0,
+       "solver_calls": 13,
+       "conflicts": 4613,
+       "calls_drawn": 2,
+       "solving_seconds": 0.144925489,
+       "gates_evaluated": 2597,
+       "evaluating_seconds": 0.001070199,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 2735,
+       "clauses": 8135,
+       "seconds": 0.15417333,
+       "loading_seconds": 5.9181e-05,
+       "decoding_seconds": 0.000235962,
+       "encoding_seconds": 0.002027502,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.154,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.002,
+         "solving": 0.145,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2735,
+         "clauses": 8135
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.845,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 788,
+         "clauses": 1594
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.199,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.162,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.036
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

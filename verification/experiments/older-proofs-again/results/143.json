@@ -1,0 +1,136 @@
+{
+ "example": "143-an-ascii-fast-path-that-admits-u0080-writes-it-in-one-byte-which-the-properties-allow",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
+     "startLine": 46,
+     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    for (char c : chars) {\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
+    },
+    "after": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
+     "startLine": 46,
+     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    int i = 0;\n    // Most constants are ASCII: copy the leading run of one-byte characters without the general test.\n    while (i < chars.length && (char) (chars[i] - 1) <= 0x7f) {\n        out[k++] = (byte) chars[i++];\n    }\n    for (; i < chars.length; i++) {\n        char c = chars[i];\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
+    },
+    "domain": "chars: char[] of length \u2264 8, not null \u00d7 out: byte[] of length \u2264 8, not null; no two the same array",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "d46095dfd3ccd792",
+    "attempt": "20261106T181332Z-45a41cde",
+    "checker": "793f2d98a0e23e2f6d909a62584d875f8f62ab8e6a8902259897b4bff5154230"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
+     "startLine": 46,
+     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    for (char c : chars) {\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
+    },
+    "after": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
+     "startLine": 46,
+     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    int i = 0;\n    // Most constants are ASCII: copy the leading run of one-byte characters without the general test.\n    while (i < chars.length && (char) (chars[i] - 1) <= 0x7f) {\n        out[k++] = (byte) chars[i++];\n    }\n    for (; i < chars.length; i++) {\n        char c = chars[i];\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
+    },
+    "domain": "chars: char[] of length \u2264 8, not null \u00d7 out: byte[] of length \u2264 8, not null; no two the same array",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "d46095dfd3ccd792",
+    "attempt": "20261227T030632Z-f9c38826",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.mica.classfile.ModifiedUtf8#encodeInto",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as encodeInto(chars=['\\u0080'], out=[96]), shrunk to the input above in 31 interpreter runs, replayed in the interpreter; domain chars: char[] of length \u2264 8, not null \u00d7 out: byte[] of length \u2264 8, not null; no two the same array",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.015355186,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": "[-100000:100000]",
+      "native": {
+       "paths": 82,
+       "merges": 0,
+       "solver_calls": 236,
+       "conflicts": 1588,
+       "solving_seconds": 0.003684709,
+       "gates_evaluated": 4370,
+       "evaluating_seconds": 0.000150671,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1379,
+       "clauses": 3391,
+       "seconds": 0.01490952,
+       "loading_seconds": 0.00027757,
+       "decoding_seconds": 0.000103896,
+       "encoding_seconds": 0.002673021,
+       "witness_seconds": 0.000121284
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.015,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.003,
+         "solving": 0.004,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1379,
+         "clauses": 3391
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.047,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.015,
+       "replay": 0.009,
+       "jvm": 0.0,
+       "other": 0.023
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

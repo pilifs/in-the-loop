@@ -1,0 +1,422 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "954e368c74e3de70",
+    "format": 1,
+    "example": "140",
+    "statement": {
+      "approach": "B9",
+      "target": "net.terminalvalue.mica.interp.LookupSwitch#find",
+      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+      "behaviourChangeIntended": false,
+      "intendedInputs": "!(\\forall int i; 0 <= i && i < matches.length - 1; matches[i] < matches[i + 1])"
+    },
+    "scope": {
+      "maxArrayLength": null,
+      "intendedInputs": "!(\\forall int i; 0 <= i && i < matches.length - 1; matches[i] < matches[i + 1])"
+    },
+    "inputs": {
+      "patch": "f0efadf8e0771ba0e0bc8e4cd2e668007a221b94bafcea093148bb1f1f1c9e8a",
+      "before": {
+        "sha256": "b0fea5f6a931c7a0bbe6baf883c140bf038d7a06e5547e312f113d11caf146be",
+        "files": 50
+      },
+      "after": {
+        "sha256": "e580018719fb1bbf57db47bbeafb170ee19d6b2fe0560bd3b1a2c235ed734d5a",
+        "files": 50
+      },
+      "dependencies": "the JDK"
+    }
+  },
+  "attempt": {
+    "id": "20261227T025030Z-80daa71f",
+    "claim": "954e368c74e3de70",
+    "startedAt": "2026-12-27T02:50:30+00:00",
+    "seconds": 7.4,
+    "engine": "native",
+    "options": [
+      "--engine",
+      "native",
+      "--gaps",
+      "strict"
+    ],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "6060a86d7043ae2c593eab96c76051e6bc5c2d55e2d98c0471319464eb62a7ec",
+        "files": 30
+      },
+      "after": {
+        "sha256": "1896df7439ccd7a4c2cc58d4bdf975179fdae23e967919de209beadc45216b6a",
+        "files": 30
+      }
+    },
+    "pipeline": {
+      "jobId": "20261225-184000-older-layout-answers-140-d1cd4c7f",
+      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-140-d1cd4c7f/20261225-184000-older-layout-answers-140-d1cd4c7f.001.847547/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 1,
+      "reason": null
+    },
+    "exploration": {
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "complete": null
+    },
+    "stages": [
+      {
+        "name": "apply the patch",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "stdout": "logs/01-apply-the-patch.stdout",
+        "stderr": "logs/01-apply-the-patch.stderr"
+      },
+      {
+        "name": "javac patched mica main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.1,
+        "stdout": "logs/02-javac-patched-mica-main.stdout",
+        "stderr": "logs/02-javac-patched-mica-main.stderr"
+      },
+      {
+        "name": "javac patched mica tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.2,
+        "stdout": "logs/03-javac-patched-mica-tests.stdout",
+        "stderr": "logs/03-javac-patched-mica-tests.stderr"
+      },
+      {
+        "name": "the mica tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.2,
+        "stdout": "logs/04-the-mica-tests.stdout",
+        "stderr": "logs/04-the-mica-tests.stderr"
+      },
+      {
+        "name": "javac unpatched mica main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.8,
+        "stdout": "logs/05-javac-unpatched-mica-main.stdout",
+        "stderr": "logs/05-javac-unpatched-mica-main.stderr"
+      },
+      {
+        "name": "jvmcontract equivalence",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 0.1,
+        "stdout": "logs/06-jvmcontract-equivalence.stdout",
+        "stderr": "logs/06-jvmcontract-equivalence.stderr"
+      },
+      {
+        "name": "version of java",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "stdout": "logs/07-version-of-java.stdout",
+        "stderr": "logs/07-version-of-java.stderr"
+      },
+      {
+        "name": "version of javac",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.3,
+        "stdout": "logs/08-version-of-javac.stdout",
+        "stderr": "logs/08-version-of-javac.stderr"
+      }
+    ],
+    "workspace": ".build-py/examples-jcd5hctv/attempts/140/attempt-8g9ti0oc"
+  },
+  "conclusion": {
+    "claim": "954e368c74e3de70",
+    "attempt": "20261227T025030Z-80daa71f",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "label": "✗ Violation: counterexample found",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": {
+      "task": "java -ea net.terminalvalue.mica.Tests",
+      "passed": true,
+      "failures": []
+    },
+    "before": {
+      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+      "startLine": 14,
+      "code": "        return (low + high) >>> 1;\n    }\n\n    /** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\n    public static int find(int[] matches, int key) {\n        int low = 0;\n        int high = matches.length - 1;\n        while (low <= high) {\n            int mid = midpoint(low, high);\n            int match = matches[mid];\n            if (match < key) {\n                low = mid + 1;\n            } else if (match > key) {\n                high = mid - 1;\n            } else {\n                return mid;\n            }\n        }\n        return -1;\n    }\n}\n"
+    },
+    "after": {
+      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+      "startLine": 14,
+      "code": "        return (low + high) >>> 1;\n    }\n\n    /**\n     * The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. The search\n     * keeps the half-open range {@code [low, high)} that may hold the key, one comparison per step, and tests\n     * for equality once, at the end; an empty table has no midpoint and is answered first.\n     */\n    public static int find(int[] matches, int key) {\n        if (matches.length == 0) {\n            return -1;\n        }\n        int low = 0;\n        int high = matches.length;\n        while (low < high) {\n            int mid = midpoint(low, high);\n            if (matches[mid] < key) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return matches[low] == key ? low : -1;\n    }\n}\n"
+    },
+    "casesTotal": null,
+    "domain": "matches: int[] of length ≤ 8, not null × key: int",
+    "counterexamples": [
+      {
+        "input": "find(matches=[0], key=1)",
+        "contract": "-1",
+        "actual": "throws ArrayIndexOutOfBoundsException(\"Index 1 out of bounds for length 1\")",
+        "found": "find(matches=[4], key=20)",
+        "shrinkRuns": 25,
+        "witness": {
+          "inputs": [
+            {
+              "name": "matches",
+              "type": "int[]",
+              "value": [
+                0
+              ]
+            },
+            {
+              "name": "key",
+              "type": "int",
+              "value": 1
+            }
+          ],
+          "foundInputs": [
+            {
+              "name": "matches",
+              "type": "int[]",
+              "value": [
+                4
+              ]
+            },
+            {
+              "name": "key",
+              "type": "int",
+              "value": 20
+            }
+          ],
+          "call": {
+            "class": "net.terminalvalue.mica.interp.LookupSwitch",
+            "classFile": "net/terminalvalue/mica/interp/LookupSwitch.class",
+            "classFileSha256": "28bdccef68394702a2f45cc59d90aa2e00497dd11a3af0d940ee023a66999d5b",
+            "classes": "after",
+            "method": "find",
+            "descriptor": "([II)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "matches",
+                "type": "int[]",
+                "value": [
+                  0
+                ],
+                "from": "matches"
+              },
+              {
+                "name": "key",
+                "type": "int",
+                "value": 1,
+                "from": "key"
+              }
+            ]
+          },
+          "previousCall": {
+            "class": "net.terminalvalue.mica.interp.LookupSwitch",
+            "classFile": "net/terminalvalue/mica/interp/LookupSwitch.class",
+            "classFileSha256": "30b77ce264695fe21433624994c9d21798c22c83f3a23964b9c22742c4ff94e2",
+            "classes": "before",
+            "method": "find",
+            "descriptor": "([II)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "matches",
+                "type": "int[]",
+                "value": [
+                  0
+                ],
+                "from": "matches"
+              },
+              {
+                "name": "key",
+                "type": "int",
+                "value": 1,
+                "from": "key"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "purityViolations": [],
+    "trustedCalls": [],
+    "contractDiff": null,
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as find(matches=[4], key=20), shrunk to the input above in 25 interpreter runs, replayed in the interpreter; domain matches: int[] of length ≤ 8, not null × key: int",
+    "problem": null,
+    "statement": "statement.java",
+    "trace": null,
+    "statesExplored": null,
+    "invariant": null,
+    "property": null,
+    "stateMachine": null,
+    "coverage": null,
+    "sarif": "result.sarif",
+    "output": "verifier-output.txt",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.018,
+      "properties": 1,
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "stage": "[0:20]",
+      "deadlineSeconds": 600.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budgetSeconds": 600.0,
+          "seconds": 0.017,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.009,
+            "encoding": 0.003,
+            "solving": 0.005,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 2300,
+            "clauses": 6567
+          }
+        }
+      ],
+      "native": {
+        "paths": 4,
+        "merges": 0,
+        "solverCalls": 26,
+        "conflicts": 541,
+        "solvingSeconds": 0.004703588,
+        "gatesEvaluated": 2592,
+        "evaluatingSeconds": 0.001653142,
+        "divisions": 0,
+        "divisionsBuilt": 0,
+        "multiplications": 0,
+        "multiplicationsBuilt": 0,
+        "variables": 2300,
+        "clauses": 6567,
+        "seconds": 0.017046584,
+        "loadingSeconds": 0.000394593,
+        "decodingSeconds": 0.0001016,
+        "encodingSeconds": 0.002853165,
+        "witnessSeconds": 0.000122929
+      },
+      "gapMode": "strict"
+    },
+    "stated": {
+      "kind": "regression",
+      "domain": {
+        "parameters": [
+          {
+            "name": "matches",
+            "type": "int[]",
+            "kind": "array",
+            "null": false,
+            "maxLength": 8
+          },
+          {
+            "name": "key",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "sharedArrays": false,
+        "text": "matches: int[] of length ≤ 8, not null × key: int"
+      },
+      "assumptions": [
+        {
+          "kind": "intended-inputs",
+          "text": "!(!(\\forall int i; 0 <= i && i < matches.length - 1; matches[i] < matches[i + 1])): the input is not among those the change is meant for",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result, equal in both versions",
+        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared",
+        "arrays": [
+          "matches"
+        ]
+      },
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "25.0.5"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "result.sarif",
+        "sha256": "e2ec71c26d40ac3d1ee66ded6687025c4f9197af609851a46fec34a24f533cb0",
+        "bytes": 3006
+      },
+      {
+        "path": "statement.java",
+        "sha256": "a3c75c1bb482471d999d85c0af80b1fbee2c57ca0bf1b87710f6ffcf5e3495ed",
+        "bytes": 2585
+      },
+      {
+        "path": "verifier-output.txt",
+        "sha256": "0fc5cc82cd5dc2663e21be9b6935bfbfa7faa4796eecb6ec1b75ebd41647b964",
+        "bytes": 737
+      }
+    ]
+  }
+}

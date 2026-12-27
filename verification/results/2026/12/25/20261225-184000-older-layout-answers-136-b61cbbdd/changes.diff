@@ -1,0 +1,739 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/136.json
+@@ -0,0 +1,137 @@
++{
++ "example": "136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
++     "startLine": 26,
++     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        long start = nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
++     "startLine": 26,
++     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        // Windows are configured as powers of two, so the window's start is the reading with the low bits cleared.\n        long start = nowNanos & -windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
++    },
++    "domain": "this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": null,
++    "attempt": null,
++    "checker": null
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
++     "startLine": 26,
++     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        long start = nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
++     "startLine": 26,
++     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        // Windows are configured as powers of two, so the window's start is the reading with the low bits cleared.\n        long start = nowNanos & -windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
++    },
++    "domain": "this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "cc763d308f8a87d1",
++    "attempt": "20261227T025030Z-4a88f09b",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true,
++   "statistics": [
++    {
++     "target": "net.terminalvalue.crosscut.ratelimit.Window#counted",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as counted(this=Window[startNanos=4, count=15], nowNanos=13, windowNanos=15), shrunk to the input above in 17 interpreter runs, replayed in the interpreter; domain this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.046643141,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 3,
++       "merges": 0,
++       "solver_calls": 4,
++       "conflicts": 980,
++       "calls_drawn": 8,
++       "solving_seconds": 0.015057644,
++       "gates_evaluated": 130,
++       "evaluating_seconds": 5.827e-05,
++       "divisions": 1,
++       "divisions_built": 1,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 15920,
++       "clauses": 54500,
++       "seconds": 0.041131375,
++       "loading_seconds": 0.000367067,
++       "decoding_seconds": 0.000149149,
++       "encoding_seconds": 0.017188822,
++       "witness_seconds": 0.000345267
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.041,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.017,
++         "solving": 0.015,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 15920,
++         "clauses": 54500
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.099,
++       "setup": 0.0,
++       "harness": 0.001,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.041,
++       "replay": 0.015,
++       "jvm": 0.0,
++       "other": 0.042
++      }
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.json
+@@ -0,0 +1,476 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "cc763d308f8a87d1",
++    "format": 1,
++    "example": "136",
++    "statement": {
++      "approach": "B9",
++      "target": "net.terminalvalue.crosscut.ratelimit.Window#counted",
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
++      "behaviourChangeIntended": false
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": null
++    },
++    "inputs": {
++      "patch": "1fa2ddd23d85564f50824ad3eaf41b94c33ca67cd6c8d05a81abf81344c5d2f6",
++      "before": {
++        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
++        "files": 58
++      },
++      "after": {
++        "sha256": "51a77b33c1efed23f6a67a559f736f7a71410ad0e756c341064d93cf9ffac91f",
++        "files": 58
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T025030Z-4a88f09b",
++    "claim": "cc763d308f8a87d1",
++    "startedAt": "2026-12-27T02:50:30+00:00",
++    "seconds": 6.8,
++    "engine": "native",
++    "options": [
++      "--engine",
++      "native",
++      "--gaps",
++      "strict"
++    ],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "c40bbe6197470f7bbd3b4ac5b2a26085b71816ec9f7eea18d17432be0f3bebaa",
++        "files": 42
++      },
++      "after": {
++        "sha256": "ee3f1700488efe364c2a876f5a717bfe262dbbd09bb41d1a9ae05b50447f2910",
++        "files": 42
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-136-b61cbbdd",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-136-b61cbbdd/20261225-184000-older-layout-answers-136-b61cbbdd.001.2252be/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 1,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "complete": null
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac patched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 2.8,
++        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
++        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
++      },
++      {
++        "name": "javac patched crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.4,
++        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
++        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
++      },
++      {
++        "name": "the crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/04-the-crosscut-tests.stdout",
++        "stderr": "logs/04-the-crosscut-tests.stderr"
++      },
++      {
++        "name": "javac unpatched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 2.3,
++        "stdout": "logs/05-javac-unpatched-crosscut-main.stdout",
++        "stderr": "logs/05-javac-unpatched-crosscut-main.stderr"
++      },
++      {
++        "name": "jvmcontract equivalence",
++        "status": "exited",
++        "exitCode": 1,
++        "seconds": 0.1,
++        "stdout": "logs/06-jvmcontract-equivalence.stdout",
++        "stderr": "logs/06-jvmcontract-equivalence.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/07-version-of-java.stdout",
++        "stderr": "logs/07-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.3,
++        "stdout": "logs/08-version-of-javac.stdout",
++        "stderr": "logs/08-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-b1wckc_f/attempts/136/attempt-hex4jpjs"
++  },
++  "conclusion": {
++    "claim": "cc763d308f8a87d1",
++    "attempt": "20261227T025030Z-4a88f09b",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✗ Violation: counterexample found",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea net.terminalvalue.crosscut.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
++      "startLine": 26,
++      "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        long start = nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
++    },
++    "after": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
++      "startLine": 26,
++      "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        // Windows are configured as powers of two, so the window's start is the reading with the low bits cleared.\n        long start = nowNanos & -windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
++    },
++    "casesTotal": null,
++    "domain": "this: Window(startNanos: long, count: long) × nowNanos: long × windowNanos: long",
++    "counterexamples": [
++      {
++        "input": "counted(this=Window[startNanos=0, count=0], nowNanos=1, windowNanos=3)",
++        "contract": "Window[startNanos=0, count=1]",
++        "actual": "Window[startNanos=1, count=1]",
++        "found": "counted(this=Window[startNanos=4, count=15], nowNanos=13, windowNanos=15)",
++        "shrinkRuns": 17,
++        "witness": {
++          "inputs": [
++            {
++              "name": "this.startNanos",
++              "type": "long",
++              "value": "0"
++            },
++            {
++              "name": "this.count",
++              "type": "long",
++              "value": "0"
++            },
++            {
++              "name": "nowNanos",
++              "type": "long",
++              "value": "1"
++            },
++            {
++              "name": "windowNanos",
++              "type": "long",
++              "value": "3"
++            }
++          ],
++          "foundInputs": [
++            {
++              "name": "this.startNanos",
++              "type": "long",
++              "value": "4"
++            },
++            {
++              "name": "this.count",
++              "type": "long",
++              "value": "15"
++            },
++            {
++              "name": "nowNanos",
++              "type": "long",
++              "value": "13"
++            },
++            {
++              "name": "windowNanos",
++              "type": "long",
++              "value": "15"
++            }
++          ],
++          "call": {
++            "class": "net.terminalvalue.crosscut.ratelimit.Window",
++            "classFile": "net/terminalvalue/crosscut/ratelimit/Window.class",
++            "classFileSha256": "bdf20b1824e361a3dc6ff16552b20e7a960189f1a6299c66615c5238de34f0a1",
++            "classes": "after",
++            "method": "counted",
++            "descriptor": "(JJ)Lnet/terminalvalue/crosscut/ratelimit/Window;",
++            "static": false,
++            "receiver": {
++              "name": "this",
++              "type": "net.terminalvalue.crosscut.ratelimit.Window",
++              "components": [
++                {
++                  "name": "startNanos",
++                  "type": "long",
++                  "value": "0",
++                  "from": "this.startNanos"
++                },
++                {
++                  "name": "count",
++                  "type": "long",
++                  "value": "0",
++                  "from": "this.count"
++                }
++              ]
++            },
++            "arguments": [
++              {
++                "name": "nowNanos",
++                "type": "long",
++                "value": "1",
++                "from": "nowNanos"
++              },
++              {
++                "name": "windowNanos",
++                "type": "long",
++                "value": "3",
++                "from": "windowNanos"
++              }
++            ]
++          },
++          "previousCall": {
++            "class": "net.terminalvalue.crosscut.ratelimit.Window",
++            "classFile": "net/terminalvalue/crosscut/ratelimit/Window.class",
++            "classFileSha256": "ea62fb36ee2211e24592693049f1b80671104b8f72739ce9a6fc19d69789b90e",
++            "classes": "before",
++            "method": "counted",
++            "descriptor": "(JJ)Lnet/terminalvalue/crosscut/ratelimit/Window;",
++            "static": false,
++            "receiver": {
++              "name": "this",
++              "type": "net.terminalvalue.crosscut.ratelimit.Window",
++              "components": [
++                {
++                  "name": "startNanos",
++                  "type": "long",
++                  "value": "0",
++                  "from": "this.startNanos"
++                },
++                {
++                  "name": "count",
++                  "type": "long",
++                  "value": "0",
++                  "from": "this.count"
++                }
++              ]
++            },
++            "arguments": [
++              {
++                "name": "nowNanos",
++                "type": "long",
++                "value": "1",
++                "from": "nowNanos"
++              },
++              {
++                "name": "windowNanos",
++                "type": "long",
++                "value": "3",
++                "from": "windowNanos"
++              }
++            ]
++          }
++        }
++      }
++    ],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as counted(this=Window[startNanos=4, count=15], nowNanos=13, windowNanos=15), shrunk to the input above in 17 interpreter runs, replayed in the interpreter; domain this: Window(startNanos: long, count: long) × nowNanos: long × windowNanos: long",
++    "problem": null,
++    "statement": "statement.java",
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": null,
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.047,
++      "properties": 1,
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "stage": "[0:20]",
++      "deadlineSeconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budgetSeconds": 600.0,
++          "seconds": 0.041,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.008,
++            "encoding": 0.017,
++            "solving": 0.015,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 15920,
++            "clauses": 54500
++          }
++        }
++      ],
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solverCalls": 4,
++        "conflicts": 980,
++        "callsDrawn": 8,
++        "solvingSeconds": 0.015057644,
++        "gatesEvaluated": 130,
++        "evaluatingSeconds": 5.827e-05,
++        "divisions": 1,
++        "divisionsBuilt": 1,
++        "multiplications": 0,
++        "multiplicationsBuilt": 0,
++        "variables": 15920,
++        "clauses": 54500,
++        "seconds": 0.041131375,
++        "loadingSeconds": 0.000367067,
++        "decodingSeconds": 0.000149149,
++        "encodingSeconds": 0.017188822,
++        "witnessSeconds": 0.000345267
++      },
++      "gapMode": "strict"
++    },
++    "stated": {
++      "kind": "regression",
++      "domain": {
++        "parameters": [
++          {
++            "name": "this",
++            "type": "net.terminalvalue.crosscut.ratelimit.Window",
++            "kind": "record",
++            "null": false,
++            "components": [
++              "startNanos: long",
++              "count: long"
++            ]
++          },
++          {
++            "name": "nowNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "windowNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "sharedArrays": false,
++        "text": "this: Window(startNanos: long, count: long) × nowNanos: long × windowNanos: long"
++      },
++      "assumptions": [
++        {
++          "kind": "constructible",
++          "text": "either version's constructor Window(startNanos: long, count: long) accepts the components of this: an input both versions' constructors reject is skipped, and one that only one version's reject is a difference, on the exception, so the statement is about the records both versions can build, and that they can build the same ones",
++          "basis": "harness"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result, a Window compared component by component (startNanos, count)",
++        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
++      },
++      "bounds": {
++        "unwind": 16,
++        "maxArrayLength": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gapMode": "strict",
++      "confirmation": null
++    },
++    "replay": {
++      "by": "interpreter",
++      "reproduced": true
++    }
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "e6698b248291faa7208496510cd74bcf27d0ef91b655a2467a869dec36136ca6",
++        "bytes": 2929
++      },
++      {
++        "path": "statement.java",
++        "sha256": "42d4d549490d115a903a11bb4a8713ed0a96ac9ddcc62a6e5ba9345128bcdde3",
++        "bytes": 3388
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "e00cf365a8e96782fcf33933c49aa8a5905a54c645641a759e47b3729d76998d",
++        "bytes": 736
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/result.sarif
+@@ -0,0 +1,85 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": [
++        {
++          "ruleId": "behaviour-changed",
++          "level": "error",
++          "message": {
++            "text": "Behaviour of net.terminalvalue.crosscut.ratelimit.Window#counted changed:\n  counted(this=Window[startNanos=0, count=0], nowNanos=1, windowNanos=3)\n    before: Window[startNanos=0, count=1]\n    after:  Window[startNanos=1, count=1]"
++          },
++          "locations": [
++            {
++              "physicalLocation": {
++                "artifactLocation": {
++                  "uri": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java"
++                },
++                "region": {
++                  "startLine": 26
++                }
++              }
++            }
++          ]
++        }
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/statement.java
+@@ -0,0 +1,19 @@
++/** Generated by jvmcontract: asserts that two versions of a method agree. The class file JBMC checks is generated directly; this is the same statement, for readers. */
++public final class EquivalenceHarness {
++    public static void check(long this_startNanos, long this_count, long nowNanos, long windowNanos) {
++        // The records and objects, from their components, in both versions: an input both versions' constructors reject is outside the statement, and one only one version's reject is a difference.
++        before.net.terminalvalue.crosscut.ratelimit.Window this_before = null; net.terminalvalue.crosscut.ratelimit.Window this_after = null;
++        boolean rejectedAfter = false, rejectedBefore = false;
++        try { this_after = new net.terminalvalue.crosscut.ratelimit.Window(this_startNanos, this_count); } catch (Throwable t) { rejectedAfter = true; }
++        try { this_before = new before.net.terminalvalue.crosscut.ratelimit.Window(this_startNanos, this_count); } catch (Throwable t) { rejectedBefore = true; }
++        if (rejectedAfter && rejectedBefore) { return; } // both versions' constructors reject the input
++        if (rejectedAfter || rejectedBefore) { throw new AssertionError(); } // one version's constructors reject what the other's accept
++        before.net.terminalvalue.crosscut.ratelimit.Window a = null;
++        int ea = 0;
++        try { a = this_before.counted(nowNanos, windowNanos); } catch (java.lang.NumberFormatException t) { ea = 1; } catch (java.lang.ArithmeticException t) { ea = 2; } catch (java.lang.NullPointerException t) { ea = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { ea = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { ea = 5; } catch (java.lang.IndexOutOfBoundsException t) { ea = 6; } catch (java.lang.NegativeArraySizeException t) { ea = 7; } catch (java.lang.ClassCastException t) { ea = 8; } catch (java.lang.IllegalStateException t) { ea = 9; } catch (java.lang.IllegalArgumentException t) { ea = 10; } catch (java.lang.UnsupportedOperationException t) { ea = 11; } catch (java.util.NoSuchElementException t) { ea = 12; } catch (java.util.ConcurrentModificationException t) { ea = 13; } catch (java.lang.RuntimeException t) { ea = 14; } catch (java.lang.Error t) { ea = 15; }
++        net.terminalvalue.crosscut.ratelimit.Window b = null;
++        int eb = 0;
++        try { b = this_after.counted(nowNanos, windowNanos); } catch (java.lang.NumberFormatException t) { eb = 1; } catch (java.lang.ArithmeticException t) { eb = 2; } catch (java.lang.NullPointerException t) { eb = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { eb = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { eb = 5; } catch (java.lang.IndexOutOfBoundsException t) { eb = 6; } catch (java.lang.NegativeArraySizeException t) { eb = 7; } catch (java.lang.ClassCastException t) { eb = 8; } catch (java.lang.IllegalStateException t) { eb = 9; } catch (java.lang.IllegalArgumentException t) { eb = 10; } catch (java.lang.UnsupportedOperationException t) { eb = 11; } catch (java.util.NoSuchElementException t) { eb = 12; } catch (java.util.ConcurrentModificationException t) { eb = 13; } catch (java.lang.RuntimeException t) { eb = 14; } catch (java.lang.Error t) { eb = 15; }
++        assert ea == eb && (ea != 0 || (a == null ? b == null : b != null && a.startNanos == b.startNanos && a.count == b.count));
++    }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/136-a-window-start-aligned-by-masking-opens-a-window-per-request-unless-the-window-is-a-power-of-two/verifier-output.txt
+@@ -0,0 +1,7 @@
++✗ Behaviour of net.terminalvalue.crosscut.ratelimit.Window#counted changed:
++  counted(this=Window[startNanos=0, count=0], nowNanos=1, windowNanos=3)
++    before: Window[startNanos=0, count=1]
++    after:  Window[startNanos=1, count=1]
++  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as counted(this=Window[startNanos=4, count=15], nowNanos=13, windowNanos=15), shrunk to the input above in 17 interpreter runs, replayed in the interpreter; domain this: Window(startNanos: long, count: long) × nowNanos: long × windowNanos: long)
++
++If the change is intended, say for which inputs with --unchanged-unless, and the verifier proves that nothing else changed. The expression is what a reviewer approves.

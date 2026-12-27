@@ -1,0 +1,683 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/143.json
+@@ -0,0 +1,136 @@
++{
++ "example": "143-an-ascii-fast-path-that-admits-u0080-writes-it-in-one-byte-which-the-properties-allow",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
++     "startLine": 46,
++     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    for (char c : chars) {\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
++    },
++    "after": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
++     "startLine": 46,
++     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    int i = 0;\n    // Most constants are ASCII: copy the leading run of one-byte characters without the general test.\n    while (i < chars.length && (char) (chars[i] - 1) <= 0x7f) {\n        out[k++] = (byte) chars[i++];\n    }\n    for (; i < chars.length; i++) {\n        char c = chars[i];\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
++    },
++    "domain": "chars: char[] of length \u2264 8, not null \u00d7 out: byte[] of length \u2264 8, not null; no two the same array",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "d46095dfd3ccd792",
++    "attempt": "20261106T181332Z-45a41cde",
++    "checker": "793f2d98a0e23e2f6d909a62584d875f8f62ab8e6a8902259897b4bff5154230"
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
++     "startLine": 46,
++     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    for (char c : chars) {\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
++    },
++    "after": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
++     "startLine": 46,
++     "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    int i = 0;\n    // Most constants are ASCII: copy the leading run of one-byte characters without the general test.\n    while (i < chars.length && (char) (chars[i] - 1) <= 0x7f) {\n        out[k++] = (byte) chars[i++];\n    }\n    for (; i < chars.length; i++) {\n        char c = chars[i];\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
++    },
++    "domain": "chars: char[] of length \u2264 8, not null \u00d7 out: byte[] of length \u2264 8, not null; no two the same array",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "d46095dfd3ccd792",
++    "attempt": "20261227T030632Z-f9c38826",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true,
++   "statistics": [
++    {
++     "target": "net.terminalvalue.mica.classfile.ModifiedUtf8#encodeInto",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as encodeInto(chars=['\\u0080'], out=[96]), shrunk to the input above in 31 interpreter runs, replayed in the interpreter; domain chars: char[] of length \u2264 8, not null \u00d7 out: byte[] of length \u2264 8, not null; no two the same array",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.015355186,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": "[-100000:100000]",
++      "native": {
++       "paths": 82,
++       "merges": 0,
++       "solver_calls": 236,
++       "conflicts": 1588,
++       "solving_seconds": 0.003684709,
++       "gates_evaluated": 4370,
++       "evaluating_seconds": 0.000150671,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 1379,
++       "clauses": 3391,
++       "seconds": 0.01490952,
++       "loading_seconds": 0.00027757,
++       "decoding_seconds": 0.000103896,
++       "encoding_seconds": 0.002673021,
++       "witness_seconds": 0.000121284
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.015,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.003,
++         "solving": 0.004,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1379,
++         "clauses": 3391
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.047,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.015,
++       "replay": 0.009,
++       "jvm": 0.0,
++       "other": 0.023
++      }
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/143-an-ascii-fast-path-that-admits-u0080-writes-it-in-one-byte-which-the-properties-allow/result.json
+@@ -0,0 +1,426 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "d46095dfd3ccd792",
++    "format": 1,
++    "example": "143",
++    "statement": {
++      "approach": "B9",
++      "target": "net.terminalvalue.mica.classfile.ModifiedUtf8#encodeInto",
++      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
++      "behaviourChangeIntended": false
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": null
++    },
++    "inputs": {
++      "patch": "59c8426e382ca7a6571c6b0347f25054262614ff88b41c3f966fdc0054ed73ac",
++      "before": {
++        "sha256": "b0fea5f6a931c7a0bbe6baf883c140bf038d7a06e5547e312f113d11caf146be",
++        "files": 50
++      },
++      "after": {
++        "sha256": "e41fdc7ae15f8874e4dc124550bdac5f6c124a600c7efa903c5df68a73c53940",
++        "files": 50
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T030632Z-f9c38826",
++    "claim": "d46095dfd3ccd792",
++    "startedAt": "2026-12-27T03:06:32+00:00",
++    "seconds": 3.0,
++    "engine": "native",
++    "options": [
++      "--engine",
++      "native",
++      "--gaps",
++      "strict"
++    ],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "6060a86d7043ae2c593eab96c76051e6bc5c2d55e2d98c0471319464eb62a7ec",
++        "files": 30
++      },
++      "after": {
++        "sha256": "ac4c6b350923a99e277802b1438b48b2d5e08c2caead8d6c407e49c55c2c98da",
++        "files": 30
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-143-ecee6e83",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-143-ecee6e83/20261225-184000-older-layout-answers-143-ecee6e83.001.438fdb/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 1,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "complete": null
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac patched mica main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.0,
++        "stdout": "logs/02-javac-patched-mica-main.stdout",
++        "stderr": "logs/02-javac-patched-mica-main.stderr"
++      },
++      {
++        "name": "javac patched mica tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.0,
++        "stdout": "logs/03-javac-patched-mica-tests.stdout",
++        "stderr": "logs/03-javac-patched-mica-tests.stderr"
++      },
++      {
++        "name": "the mica tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/04-the-mica-tests.stdout",
++        "stderr": "logs/04-the-mica-tests.stderr"
++      },
++      {
++        "name": "javac unpatched mica main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.9,
++        "stdout": "logs/05-javac-unpatched-mica-main.stdout",
++        "stderr": "logs/05-javac-unpatched-mica-main.stderr"
++      },
++      {
++        "name": "jvmcontract equivalence",
++        "status": "exited",
++        "exitCode": 1,
++        "seconds": 0.1,
++        "stdout": "logs/06-jvmcontract-equivalence.stdout",
++        "stderr": "logs/06-jvmcontract-equivalence.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/07-version-of-java.stdout",
++        "stderr": "logs/07-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.2,
++        "stdout": "logs/08-version-of-javac.stdout",
++        "stderr": "logs/08-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-trv8vhjw/attempts/143/attempt-cfum52dv"
++  },
++  "conclusion": {
++    "claim": "d46095dfd3ccd792",
++    "attempt": "20261227T030632Z-f9c38826",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✗ Violation: counterexample found",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea net.terminalvalue.mica.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
++      "startLine": 46,
++      "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    for (char c : chars) {\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
++    },
++    "after": {
++      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
++      "startLine": 46,
++      "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    int i = 0;\n    // Most constants are ASCII: copy the leading run of one-byte characters without the general test.\n    while (i < chars.length && (char) (chars[i] - 1) <= 0x7f) {\n        out[k++] = (byte) chars[i++];\n    }\n    for (; i < chars.length; i++) {\n        char c = chars[i];\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
++    },
++    "casesTotal": null,
++    "domain": "chars: char[] of length ≤ 8, not null × out: byte[] of length ≤ 8, not null; no two the same array",
++    "counterexamples": [
++      {
++        "input": "encodeInto(chars=['\\u0080'], out=[0])",
++        "contract": "throws ArrayIndexOutOfBoundsException(\"Index 1 out of bounds for length 1\"), leaving out=[-62]",
++        "actual": "1, leaving out=[-128]",
++        "found": "encodeInto(chars=['\\u0080'], out=[96])",
++        "shrinkRuns": 31,
++        "witness": {
++          "inputs": [
++            {
++              "name": "chars",
++              "type": "char[]",
++              "value": [
++                128
++              ]
++            },
++            {
++              "name": "out",
++              "type": "byte[]",
++              "value": [
++                0
++              ]
++            }
++          ],
++          "foundInputs": [
++            {
++              "name": "chars",
++              "type": "char[]",
++              "value": [
++                128
++              ]
++            },
++            {
++              "name": "out",
++              "type": "byte[]",
++              "value": [
++                96
++              ]
++            }
++          ],
++          "call": {
++            "class": "net.terminalvalue.mica.classfile.ModifiedUtf8",
++            "classFile": "net/terminalvalue/mica/classfile/ModifiedUtf8.class",
++            "classFileSha256": "c61094b8501cfc0ca9aa0f6a023cc77199c83c7621a3368e446ee65cf6198c94",
++            "classes": "after",
++            "method": "encodeInto",
++            "descriptor": "([C[B)I",
++            "static": true,
++            "arguments": [
++              {
++                "name": "chars",
++                "type": "char[]",
++                "value": [
++                  128
++                ],
++                "from": "chars"
++              },
++              {
++                "name": "out",
++                "type": "byte[]",
++                "value": [
++                  0
++                ],
++                "from": "out"
++              }
++            ]
++          },
++          "previousCall": {
++            "class": "net.terminalvalue.mica.classfile.ModifiedUtf8",
++            "classFile": "net/terminalvalue/mica/classfile/ModifiedUtf8.class",
++            "classFileSha256": "67f5d34ce215a08746c5d22c1ca15fd0d04964f9dd61de90739436c7153e80c3",
++            "classes": "before",
++            "method": "encodeInto",
++            "descriptor": "([C[B)I",
++            "static": true,
++            "arguments": [
++              {
++                "name": "chars",
++                "type": "char[]",
++                "value": [
++                  128
++                ],
++                "from": "chars"
++              },
++              {
++                "name": "out",
++                "type": "byte[]",
++                "value": [
++                  0
++                ],
++                "from": "out"
++              }
++            ]
++          }
++        }
++      }
++    ],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as encodeInto(chars=['\\u0080'], out=[96]), shrunk to the input above in 31 interpreter runs, replayed in the interpreter; domain chars: char[] of length ≤ 8, not null × out: byte[] of length ≤ 8, not null; no two the same array",
++    "problem": null,
++    "statement": "statement.java",
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": null,
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.015,
++      "properties": 1,
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "stage": "[-100000:100000]",
++      "deadlineSeconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budgetSeconds": 600.0,
++          "seconds": 0.015,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.008,
++            "encoding": 0.003,
++            "solving": 0.004,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 1379,
++            "clauses": 3391
++          }
++        }
++      ],
++      "native": {
++        "paths": 82,
++        "merges": 0,
++        "solverCalls": 236,
++        "conflicts": 1588,
++        "solvingSeconds": 0.003684709,
++        "gatesEvaluated": 4370,
++        "evaluatingSeconds": 0.000150671,
++        "divisions": 0,
++        "divisionsBuilt": 0,
++        "multiplications": 0,
++        "multiplicationsBuilt": 0,
++        "variables": 1379,
++        "clauses": 3391,
++        "seconds": 0.01490952,
++        "loadingSeconds": 0.00027757,
++        "decodingSeconds": 0.000103896,
++        "encodingSeconds": 0.002673021,
++        "witnessSeconds": 0.000121284
++      },
++      "gapMode": "strict"
++    },
++    "stated": {
++      "kind": "regression",
++      "domain": {
++        "parameters": [
++          {
++            "name": "chars",
++            "type": "char[]",
++            "kind": "array",
++            "null": false,
++            "maxLength": 8
++          },
++          {
++            "name": "out",
++            "type": "byte[]",
++            "kind": "array",
++            "null": false,
++            "maxLength": 8
++          }
++        ],
++        "sharedArrays": false,
++        "text": "chars: char[] of length ≤ 8, not null × out: byte[] of length ≤ 8, not null; no two the same array"
++      },
++      "assumptions": [
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result, equal in both versions",
++        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared",
++        "arrays": [
++          "chars",
++          "out"
++        ]
++      },
++      "bounds": {
++        "unwind": 16,
++        "maxArrayLength": 8,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gapMode": "strict",
++      "confirmation": null
++    },
++    "replay": {
++      "by": "interpreter",
++      "reproduced": true
++    }
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "911875fa6be1692138f8b7d5d25b33986e6bf828d2ca046accb5c63385c0ffe1",
++        "bytes": 2959
++      },
++      {
++        "path": "statement.java",
++        "sha256": "4508ed3b9e15af1fd4e796f26b6c6df842284a5cf1b36096c9c70fde3e3e11d8",
++        "bytes": 2611
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "77cb3026e5990217a89c2382975f7cc5e567083091ed5884b8d7a1bddbfa674e",
++        "bytes": 761
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/143-an-ascii-fast-path-that-admits-u0080-writes-it-in-one-byte-which-the-properties-allow/result.sarif
+@@ -0,0 +1,85 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": [
++        {
++          "ruleId": "behaviour-changed",
++          "level": "error",
++          "message": {
++            "text": "Behaviour of net.terminalvalue.mica.classfile.ModifiedUtf8#encodeInto changed:\n  encodeInto(chars=['\\u0080'], out=[0])\n    before: throws ArrayIndexOutOfBoundsException(\"Index 1 out of bounds for length 1\"), leaving out=[-62]\n    after:  1, leaving out=[-128]"
++          },
++          "locations": [
++            {
++              "physicalLocation": {
++                "artifactLocation": {
++                  "uri": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java"
++                },
++                "region": {
++                  "startLine": 48
++                }
++              }
++            }
++          ]
++        }
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/143-an-ascii-fast-path-that-admits-u0080-writes-it-in-one-byte-which-the-properties-allow/statement.java
+@@ -0,0 +1,14 @@
++/** Generated by jvmcontract: asserts that two versions of a method agree. The class file JBMC checks is generated directly; this is the same statement, for readers. */
++public final class EquivalenceHarness {
++    public static void check(char[] chars, byte[] out) {
++        char[] chars_before = java.util.Arrays.copyOf(chars, chars.length); // the version before writes into its own copy
++        byte[] out_before = java.util.Arrays.copyOf(out, out.length); // the version before writes into its own copy
++        int a = 0;
++        int ea = 0;
++        try { a = before.net.terminalvalue.mica.classfile.ModifiedUtf8.encodeInto(chars_before, out_before); } catch (java.lang.NumberFormatException t) { ea = 1; } catch (java.lang.ArithmeticException t) { ea = 2; } catch (java.lang.NullPointerException t) { ea = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { ea = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { ea = 5; } catch (java.lang.IndexOutOfBoundsException t) { ea = 6; } catch (java.lang.NegativeArraySizeException t) { ea = 7; } catch (java.lang.ClassCastException t) { ea = 8; } catch (java.lang.IllegalStateException t) { ea = 9; } catch (java.lang.IllegalArgumentException t) { ea = 10; } catch (java.lang.UnsupportedOperationException t) { ea = 11; } catch (java.util.NoSuchElementException t) { ea = 12; } catch (java.util.ConcurrentModificationException t) { ea = 13; } catch (java.lang.RuntimeException t) { ea = 14; } catch (java.lang.Error t) { ea = 15; }
++        int b = 0;
++        int eb = 0;
++        try { b = net.terminalvalue.mica.classfile.ModifiedUtf8.encodeInto(chars, out); } catch (java.lang.NumberFormatException t) { eb = 1; } catch (java.lang.ArithmeticException t) { eb = 2; } catch (java.lang.NullPointerException t) { eb = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { eb = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { eb = 5; } catch (java.lang.IndexOutOfBoundsException t) { eb = 6; } catch (java.lang.NegativeArraySizeException t) { eb = 7; } catch (java.lang.ClassCastException t) { eb = 8; } catch (java.lang.IllegalStateException t) { eb = 9; } catch (java.lang.IllegalArgumentException t) { eb = 10; } catch (java.lang.UnsupportedOperationException t) { eb = 11; } catch (java.util.NoSuchElementException t) { eb = 12; } catch (java.util.ConcurrentModificationException t) { eb = 13; } catch (java.lang.RuntimeException t) { eb = 14; } catch (java.lang.Error t) { eb = 15; }
++        assert ea == eb && (ea != 0 || a == b) && java.util.Arrays.equals(chars, chars_before) && java.util.Arrays.equals(out, out_before);
++    }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/143-an-ascii-fast-path-that-admits-u0080-writes-it-in-one-byte-which-the-properties-allow/verifier-output.txt
+@@ -0,0 +1,7 @@
++✗ Behaviour of net.terminalvalue.mica.classfile.ModifiedUtf8#encodeInto changed:
++  encodeInto(chars=['\u0080'], out=[0])
++    before: throws ArrayIndexOutOfBoundsException("Index 1 out of bounds for length 1"), leaving out=[-62]
++    after:  1, leaving out=[-128]
++  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as encodeInto(chars=['\u0080'], out=[96]), shrunk to the input above in 31 interpreter runs, replayed in the interpreter; domain chars: char[] of length ≤ 8, not null × out: byte[] of length ≤ 8, not null; no two the same array)
++
++If the change is intended, say for which inputs with --unchanged-unless, and the verifier proves that nothing else changed. The expression is what a reviewer approves.

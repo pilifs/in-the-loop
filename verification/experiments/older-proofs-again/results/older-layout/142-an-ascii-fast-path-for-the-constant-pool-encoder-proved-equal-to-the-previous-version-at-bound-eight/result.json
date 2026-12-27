@@ -1,0 +1,332 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "398cfef639b6f16d",
+    "format": 1,
+    "example": "142",
+    "statement": {
+      "approach": "B9",
+      "target": "net.terminalvalue.mica.classfile.ModifiedUtf8#encodeInto",
+      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
+      "behaviourChangeIntended": false
+    },
+    "scope": {
+      "maxArrayLength": null,
+      "intendedInputs": null
+    },
+    "inputs": {
+      "patch": "3499d09d48b658fa43aff722347116beef1ca86580e8b024ff3488fa200f8221",
+      "before": {
+        "sha256": "b0fea5f6a931c7a0bbe6baf883c140bf038d7a06e5547e312f113d11caf146be",
+        "files": 50
+      },
+      "after": {
+        "sha256": "abbfa77f32d87657642e8e03ca196ca823f95d86af8a81c988663be6f825d973",
+        "files": 50
+      },
+      "dependencies": "the JDK"
+    }
+  },
+  "attempt": {
+    "id": "20261227T025027Z-d608419e",
+    "claim": "398cfef639b6f16d",
+    "startedAt": "2026-12-27T02:50:27+00:00",
+    "seconds": 15.9,
+    "engine": "native",
+    "options": [
+      "--engine",
+      "native",
+      "--gaps",
+      "strict"
+    ],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "6060a86d7043ae2c593eab96c76051e6bc5c2d55e2d98c0471319464eb62a7ec",
+        "files": 30
+      },
+      "after": {
+        "sha256": "f24bc7fb1be85ef5cc8885f2211dfe60f9d71d66124d75d9078d62b3c9fec56a",
+        "files": 30
+      }
+    },
+    "pipeline": {
+      "jobId": "20261225-184000-older-layout-answers-142-870ab725",
+      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-142-870ab725/20261225-184000-older-layout-answers-142-870ab725.001.6ff7a5/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 0,
+      "reason": null
+    },
+    "exploration": {
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "complete": true
+    },
+    "stages": [
+      {
+        "name": "apply the patch",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "stdout": "logs/01-apply-the-patch.stdout",
+        "stderr": "logs/01-apply-the-patch.stderr"
+      },
+      {
+        "name": "javac patched mica main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 1.3,
+        "stdout": "logs/02-javac-patched-mica-main.stdout",
+        "stderr": "logs/02-javac-patched-mica-main.stderr"
+      },
+      {
+        "name": "javac patched mica tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.2,
+        "stdout": "logs/03-javac-patched-mica-tests.stdout",
+        "stderr": "logs/03-javac-patched-mica-tests.stderr"
+      },
+      {
+        "name": "the mica tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.3,
+        "stdout": "logs/04-the-mica-tests.stdout",
+        "stderr": "logs/04-the-mica-tests.stderr"
+      },
+      {
+        "name": "javac unpatched mica main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.6,
+        "stdout": "logs/05-javac-unpatched-mica-main.stdout",
+        "stderr": "logs/05-javac-unpatched-mica-main.stderr"
+      },
+      {
+        "name": "jvmcontract equivalence",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 9.4,
+        "stdout": "logs/06-jvmcontract-equivalence.stdout",
+        "stderr": "logs/06-jvmcontract-equivalence.stderr"
+      },
+      {
+        "name": "version of java",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "stdout": "logs/07-version-of-java.stdout",
+        "stderr": "logs/07-version-of-java.stderr"
+      },
+      {
+        "name": "version of javac",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.2,
+        "stdout": "logs/08-version-of-javac.stdout",
+        "stderr": "logs/08-version-of-javac.stderr"
+      }
+    ],
+    "workspace": ".build-py/examples-kf93iv3z/attempts/142/attempt-ic6ch6a9"
+  },
+  "conclusion": {
+    "claim": "398cfef639b6f16d",
+    "attempt": "20261227T025027Z-d608419e",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "label": "✓ Verified: equivalent on every input",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": {
+      "task": "java -ea net.terminalvalue.mica.Tests",
+      "passed": true,
+      "failures": []
+    },
+    "before": {
+      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
+      "startLine": 46,
+      "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    for (char c : chars) {\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
+    },
+    "after": {
+      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/classfile/ModifiedUtf8.java",
+      "startLine": 46,
+      "code": " */\npublic static int encodeInto(char[] chars, byte[] out) {\n    int k = 0;\n    int i = 0;\n    // Most constants are ASCII: copy the leading run of one-byte characters without the general test.\n    while (i < chars.length && (char) (chars[i] - 1) < 0x7f) {\n        out[k++] = (byte) chars[i++];\n    }\n    for (; i < chars.length; i++) {\n        char c = chars[i];\n        if (c >= 0x0001 && c <= 0x007f) {\n            out[k++] = (byte) c;\n        } else if (c <= 0x07ff) {\n"
+    },
+    "casesTotal": null,
+    "domain": "chars: char[] of length ≤ 8, not null × out: byte[] of length ≤ 8, not null; no two the same array",
+    "counterexamples": [],
+    "purityViolations": [],
+    "trustedCalls": [],
+    "contractDiff": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over chars: char[] of length ≤ 8, not null × out: byte[] of length ≤ 8, not null; no two the same array in 9.3 s; loops unwound 16 times with unwinding assertions",
+    "problem": null,
+    "statement": "statement.java",
+    "trace": null,
+    "statesExplored": null,
+    "invariant": null,
+    "property": null,
+    "stateMachine": null,
+    "coverage": null,
+    "sarif": "result.sarif",
+    "output": "verifier-output.txt",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 9.309,
+      "properties": 1,
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "stage": null,
+      "deadlineSeconds": 600.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budgetSeconds": 600.0,
+          "seconds": 9.302,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.109,
+            "encoding": 0.089,
+            "solving": 9.103,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 32914,
+            "clauses": 121592
+          }
+        }
+      ],
+      "native": {
+        "paths": 733,
+        "merges": 219,
+        "solverCalls": 1721,
+        "conflicts": 122089,
+        "solvingSeconds": 9.103435839,
+        "gatesEvaluated": 423800,
+        "evaluatingSeconds": 0.014320822,
+        "divisions": 0,
+        "divisionsBuilt": 0,
+        "multiplications": 0,
+        "multiplicationsBuilt": 0,
+        "variables": 32914,
+        "clauses": 121592,
+        "seconds": 9.301695486,
+        "loadingSeconds": 0.000251815,
+        "decodingSeconds": 0.000108272,
+        "encodingSeconds": 0.088996603,
+        "witnessSeconds": 0.0
+      },
+      "gapMode": "strict"
+    },
+    "stated": {
+      "kind": "regression",
+      "domain": {
+        "parameters": [
+          {
+            "name": "chars",
+            "type": "char[]",
+            "kind": "array",
+            "null": false,
+            "maxLength": 8
+          },
+          {
+            "name": "out",
+            "type": "byte[]",
+            "kind": "array",
+            "null": false,
+            "maxLength": 8
+          }
+        ],
+        "sharedArrays": false,
+        "text": "chars: char[] of length ≤ 8, not null × out: byte[] of length ≤ 8, not null; no two the same array"
+      },
+      "assumptions": [
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result, equal in both versions",
+        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared",
+        "arrays": [
+          "chars",
+          "out"
+        ]
+      },
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "25.0.5"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "harness",
+        "text": "Nothing skips an input in the domain before the calls, so the verdict is about every one of them."
+      }
+    },
+    "replay": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "result.sarif",
+        "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
+        "bytes": 2174
+      },
+      {
+        "path": "statement.java",
+        "sha256": "4508ed3b9e15af1fd4e796f26b6c6df842284a5cf1b36096c9c70fde3e3e11d8",
+        "bytes": 2611
+      },
+      {
+        "path": "verifier-output.txt",
+        "sha256": "cea33abc5f76f1bb6737535bfa43d65dd182c10a4976cbbcff70a09ee35a31ba",
+        "bytes": 321
+      }
+    ]
+  }
+}

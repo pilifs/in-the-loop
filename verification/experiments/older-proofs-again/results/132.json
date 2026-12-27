@@ -1,0 +1,136 @@
+{
+ "example": "132-a-refill-that-counts-periods-from-the-epoch-credits-a-token-for-a-nanosecond",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/** The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}. */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/**\n * The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}:\n * the whole periods since the epoch, less those credited already. Each reading is divided on its own, so that\n * two readings far apart are never subtracted.\n */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = nowNanos / periodNanos - lastNanos / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
+    },
+    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "a246786e6cf3f9a7",
+    "attempt": "20261107T153938Z-2ab61a39",
+    "checker": "38d9e298396eda0ce04041b7c57ae2c8b8a8c0299d9691825c3224f28de7938f"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/** The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}. */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/**\n * The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}:\n * the whole periods since the epoch, less those credited already. Each reading is divided on its own, so that\n * two readings far apart are never subtracted.\n */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = nowNanos / periodNanos - lastNanos / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n"
+    },
+    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "a246786e6cf3f9a7",
+    "attempt": "20261227T025030Z-87d46e48",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.ratelimit.TokenBucket#tokensAfter",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.2 s searching inputs in [0:20] as tokensAfter(tokens=12, lastNanos=2, nowNanos=20, periodNanos=4, capacity=17), shrunk to the input above in 29 interpreter runs, replayed in the interpreter; domain tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.21264437,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 1,
+       "merges": 0,
+       "solver_calls": 15,
+       "conflicts": 1324,
+       "solving_seconds": 0.147100899,
+       "gates_evaluated": 2989,
+       "evaluating_seconds": 0.000276528,
+       "divisions": 3,
+       "divisions_built": 2,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 33745,
+       "clauses": 116061,
+       "seconds": 0.199675862,
+       "loading_seconds": 0.000583854,
+       "decoding_seconds": 0.000113082,
+       "encoding_seconds": 0.043930749,
+       "witness_seconds": 0.000431026
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.2,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.044,
+         "solving": 0.147,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 33745,
+         "clauses": 116061
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.26,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.2,
+       "replay": 0.014,
+       "jvm": 0.0,
+       "other": 0.046
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

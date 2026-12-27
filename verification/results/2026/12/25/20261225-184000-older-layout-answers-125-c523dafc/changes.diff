@@ -1,0 +1,623 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/125.json
+@@ -0,0 +1,159 @@
++{
++ "example": "125-jwt-skew-moved-to-the-clock-proved-equal-by-the-tools-own-checker",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
++     "startLine": 10,
++     "code": "\n    private JwtTimestamps() {}\n\n    /** Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew. */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds >= notBefore - skewSeconds && nowSeconds < expiresAt + skewSeconds;\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
++     "startLine": 10,
++     "code": "\n    private JwtTimestamps() {}\n\n    /**\n     * Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew: the\n     * clock is moved by the skew in the token's favour, forward against {@code nbf} and back against {@code exp}.\n     */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds + skewSeconds >= notBefore && nowSeconds - skewSeconds < expiresAt;\n    }\n}\n"
++    },
++    "domain": "nowSeconds: long \u00d7 notBefore: long \u00d7 expiresAt: long \u00d7 skewSeconds: long",
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": null,
++    "attempt": null,
++    "checker": null
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
++     "startLine": 10,
++     "code": "\n    private JwtTimestamps() {}\n\n    /** Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew. */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds >= notBefore - skewSeconds && nowSeconds < expiresAt + skewSeconds;\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
++     "startLine": 10,
++     "code": "\n    private JwtTimestamps() {}\n\n    /**\n     * Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew: the\n     * clock is moved by the skew in the token's favour, forward against {@code nbf} and back against {@code exp}.\n     */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds + skewSeconds >= notBefore && nowSeconds - skewSeconds < expiresAt;\n    }\n}\n"
++    },
++    "domain": "nowSeconds: long \u00d7 notBefore: long \u00d7 expiresAt: long \u00d7 skewSeconds: long",
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "f8f7987e2cee142e",
++    "attempt": "20261227T025020Z-e100f09c",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true,
++   "statistics": [
++    {
++     "target": "net.terminalvalue.crosscut.security.JwtTimestamps#valid",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over nowSeconds: long \u00d7 notBefore: long \u00d7 expiresAt: long \u00d7 skewSeconds: long in 0.2 s; loops unwound 16 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.155383819,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": null,
++      "native": {
++       "paths": 11,
++       "merges": 0,
++       "solver_calls": 13,
++       "conflicts": 4613,
++       "calls_drawn": 2,
++       "solving_seconds": 0.144925489,
++       "gates_evaluated": 2597,
++       "evaluating_seconds": 0.001070199,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 2735,
++       "clauses": 8135,
++       "seconds": 0.15417333,
++       "loading_seconds": 5.9181e-05,
++       "decoding_seconds": 0.000235962,
++       "encoding_seconds": 0.002027502,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.154,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.007,
++         "encoding": 0.002,
++         "solving": 0.145,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 2735,
++         "clauses": 8135
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.845,
++        "seconds": 0.008,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.007,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 788,
++         "clauses": 1594
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.199,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.162,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.036
++      }
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/125-jwt-skew-moved-to-the-clock-proved-equal-by-the-tools-own-checker/result.json
+@@ -0,0 +1,369 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "f8f7987e2cee142e",
++    "format": 1,
++    "example": "125",
++    "statement": {
++      "approach": "B9",
++      "target": "net.terminalvalue.crosscut.security.JwtTimestamps#valid",
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
++      "behaviourChangeIntended": false,
++      "intendedInputs": "!(skewSeconds >= 0 && skewSeconds <= 86400 && nowSeconds >= 0 && nowSeconds <= 1099511627776L && notBefore >= 0 && notBefore <= 1099511627776L && expiresAt >= 0 && expiresAt <= 1099511627776L)"
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": "!(skewSeconds >= 0 && skewSeconds <= 86400 && nowSeconds >= 0 && nowSeconds <= 1099511627776L && notBefore >= 0 && notBefore <= 1099511627776L && expiresAt >= 0 && expiresAt <= 1099511627776L)"
++    },
++    "inputs": {
++      "patch": "d8d1012a21ab11a2f076cf4c0c8df2fde8acd01a467780c93bc762acda884c5c",
++      "before": {
++        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
++        "files": 58
++      },
++      "after": {
++        "sha256": "4a1e94e2f46d977083b68a930fd096aafd02c6aafe06cbb3c9d78da05b7bfd85",
++        "files": 58
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T025020Z-e100f09c",
++    "claim": "f8f7987e2cee142e",
++    "startedAt": "2026-12-27T02:50:20+00:00",
++    "seconds": 5.5,
++    "engine": "native",
++    "options": [
++      "--engine",
++      "native",
++      "--gaps",
++      "strict"
++    ],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "c40bbe6197470f7bbd3b4ac5b2a26085b71816ec9f7eea18d17432be0f3bebaa",
++        "files": 42
++      },
++      "after": {
++        "sha256": "4f72f6ab48ce0e320522cc23c29f64e7080aef524c59bcb69d25a6ac84ebbe19",
++        "files": 42
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-125-c523dafc",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-125-c523dafc/20261225-184000-older-layout-answers-125-c523dafc.001.da5435/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 0,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "complete": true
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac patched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 2.0,
++        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
++        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
++      },
++      {
++        "name": "javac patched crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.7,
++        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
++        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
++      },
++      {
++        "name": "the crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/04-the-crosscut-tests.stdout",
++        "stderr": "logs/04-the-crosscut-tests.stderr"
++      },
++      {
++        "name": "javac unpatched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.5,
++        "stdout": "logs/05-javac-unpatched-crosscut-main.stdout",
++        "stderr": "logs/05-javac-unpatched-crosscut-main.stderr"
++      },
++      {
++        "name": "jvmcontract equivalence",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.2,
++        "stdout": "logs/06-jvmcontract-equivalence.stdout",
++        "stderr": "logs/06-jvmcontract-equivalence.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/07-version-of-java.stdout",
++        "stderr": "logs/07-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.2,
++        "stdout": "logs/08-version-of-javac.stdout",
++        "stderr": "logs/08-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-5y_kw0au/attempts/125/attempt-y0hxyedr"
++  },
++  "conclusion": {
++    "claim": "f8f7987e2cee142e",
++    "attempt": "20261227T025020Z-e100f09c",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✓ Verified: equivalent on every input outside the declared change",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea net.terminalvalue.crosscut.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
++      "startLine": 10,
++      "code": "\n    private JwtTimestamps() {}\n\n    /** Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew. */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds >= notBefore - skewSeconds && nowSeconds < expiresAt + skewSeconds;\n    }\n}\n"
++    },
++    "after": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/security/JwtTimestamps.java",
++      "startLine": 10,
++      "code": "\n    private JwtTimestamps() {}\n\n    /**\n     * Whether a token with the given {@code nbf} and {@code exp} is valid at {@code nowSeconds}, with the skew: the\n     * clock is moved by the skew in the token's favour, forward against {@code nbf} and back against {@code exp}.\n     */\n    public static boolean valid(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {\n        if (skewSeconds < 0) {\n            throw new IllegalArgumentException(\"the clock skew tolerance is not negative\");\n        }\n        return nowSeconds + skewSeconds >= notBefore && nowSeconds - skewSeconds < expiresAt;\n    }\n}\n"
++    },
++    "casesTotal": null,
++    "domain": "nowSeconds: long × notBefore: long × expiresAt: long × skewSeconds: long",
++    "counterexamples": [],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over nowSeconds: long × notBefore: long × expiresAt: long × skewSeconds: long in 0.2 s; loops unwound 16 times with unwinding assertions",
++    "problem": null,
++    "statement": "statement.java",
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": null,
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.155,
++      "properties": 1,
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "stage": null,
++      "deadlineSeconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budgetSeconds": 600.0,
++          "seconds": 0.154,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.007,
++            "encoding": 0.002,
++            "solving": 0.145,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 2735,
++            "clauses": 8135
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budgetSeconds": 599.845,
++          "seconds": 0.008,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.007,
++            "encoding": 0.001,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 788,
++            "clauses": 1594
++          }
++        }
++      ],
++      "native": {
++        "paths": 11,
++        "merges": 0,
++        "solverCalls": 13,
++        "conflicts": 4613,
++        "callsDrawn": 2,
++        "solvingSeconds": 0.144925489,
++        "gatesEvaluated": 2597,
++        "evaluatingSeconds": 0.001070199,
++        "divisions": 0,
++        "divisionsBuilt": 0,
++        "multiplications": 0,
++        "multiplicationsBuilt": 0,
++        "variables": 2735,
++        "clauses": 8135,
++        "seconds": 0.15417333,
++        "loadingSeconds": 5.9181e-05,
++        "decodingSeconds": 0.000235962,
++        "encodingSeconds": 0.002027502,
++        "witnessSeconds": 0.0
++      },
++      "gapMode": "strict"
++    },
++    "stated": {
++      "kind": "regression",
++      "domain": {
++        "parameters": [
++          {
++            "name": "nowSeconds",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "notBefore",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "expiresAt",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "skewSeconds",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "sharedArrays": false,
++        "text": "nowSeconds: long × notBefore: long × expiresAt: long × skewSeconds: long"
++      },
++      "assumptions": [
++        {
++          "kind": "intended-inputs",
++          "text": "!(!(skewSeconds >= 0 && skewSeconds <= 86400 && nowSeconds >= 0 && nowSeconds <= 1099511627776L && notBefore >= 0 && notBefore <= 1099511627776L && expiresAt >= 0 && expiresAt <= 1099511627776L)): the input is not among those the change is meant for",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result, equal in both versions",
++        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
++      },
++      "bounds": {
++        "unwind": 16,
++        "maxArrayLength": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gapMode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found valid(nowSeconds=20, notBefore=20, expiresAt=20, skewSeconds=20). It lies outside the allowed change `!(skewSeconds >= 0 && skewSeconds <= 86400 && nowSeconds >= 0 && nowSeconds <= 1099511627776L && notBefore >= 0 && notBefore <= 1099511627776L && expiresAt >= 0 && expiresAt <= 1099511627776L)`, so both versions are called on it.",
++        "witness": "valid(nowSeconds=20, notBefore=20, expiresAt=20, skewSeconds=20)",
++        "outside": "!(skewSeconds >= 0 && skewSeconds <= 86400 && nowSeconds >= 0 && nowSeconds <= 1099511627776L && notBefore >= 0 && notBefore <= 1099511627776L && expiresAt >= 0 && expiresAt <= 1099511627776L)"
++      }
++    },
++    "replay": null
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
++        "bytes": 2174
++      },
++      {
++        "path": "statement.java",
++        "sha256": "e87ff759deeba8462de57d01a38bd92afd57261ba7301918c1236b4b337594e1",
++        "bytes": 2652
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "a1824641d90d239a79a22539c1aaf51cc770ca386326739c49029b3addbaed0b",
++        "bytes": 592
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/125-jwt-skew-moved-to-the-clock-proved-equal-by-the-tools-own-checker/result.sarif
+@@ -0,0 +1,65 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": []
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/125-jwt-skew-moved-to-the-clock-proved-equal-by-the-tools-own-checker/statement.java
+@@ -0,0 +1,13 @@
++/** Generated by jvmcontract: asserts that two versions of a method agree. The class file JBMC checks is generated directly; this is the same statement, for readers. */
++public final class EquivalenceHarness {
++    public static void check(long nowSeconds, long notBefore, long expiresAt, long skewSeconds) {
++        if (!(skewSeconds >= 0 && skewSeconds <= 86400 && nowSeconds >= 0 && nowSeconds <= 1099511627776L && notBefore >= 0 && notBefore <= 1099511627776L && expiresAt >= 0 && expiresAt <= 1099511627776L)) { return; } // the inputs the developer meant to change
++        boolean a = false;
++        int ea = 0;
++        try { a = before.net.terminalvalue.crosscut.security.JwtTimestamps.valid(nowSeconds, notBefore, expiresAt, skewSeconds); } catch (java.lang.NumberFormatException t) { ea = 1; } catch (java.lang.ArithmeticException t) { ea = 2; } catch (java.lang.NullPointerException t) { ea = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { ea = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { ea = 5; } catch (java.lang.IndexOutOfBoundsException t) { ea = 6; } catch (java.lang.NegativeArraySizeException t) { ea = 7; } catch (java.lang.ClassCastException t) { ea = 8; } catch (java.lang.IllegalStateException t) { ea = 9; } catch (java.lang.IllegalArgumentException t) { ea = 10; } catch (java.lang.UnsupportedOperationException t) { ea = 11; } catch (java.util.NoSuchElementException t) { ea = 12; } catch (java.util.ConcurrentModificationException t) { ea = 13; } catch (java.lang.RuntimeException t) { ea = 14; } catch (java.lang.Error t) { ea = 15; }
++        boolean b = false;
++        int eb = 0;
++        try { b = net.terminalvalue.crosscut.security.JwtTimestamps.valid(nowSeconds, notBefore, expiresAt, skewSeconds); } catch (java.lang.NumberFormatException t) { eb = 1; } catch (java.lang.ArithmeticException t) { eb = 2; } catch (java.lang.NullPointerException t) { eb = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { eb = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { eb = 5; } catch (java.lang.IndexOutOfBoundsException t) { eb = 6; } catch (java.lang.NegativeArraySizeException t) { eb = 7; } catch (java.lang.ClassCastException t) { eb = 8; } catch (java.lang.IllegalStateException t) { eb = 9; } catch (java.lang.IllegalArgumentException t) { eb = 10; } catch (java.lang.UnsupportedOperationException t) { eb = 11; } catch (java.util.NoSuchElementException t) { eb = 12; } catch (java.util.ConcurrentModificationException t) { eb = 13; } catch (java.lang.RuntimeException t) { eb = 14; } catch (java.lang.Error t) { eb = 15; }
++        assert ea == eb && (ea != 0 || a == b);
++    }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/125-jwt-skew-moved-to-the-clock-proved-equal-by-the-tools-own-checker/verifier-output.txt
+@@ -0,0 +1,2 @@
++✓ net.terminalvalue.crosscut.security.JwtTimestamps#valid behaves as before on every input where !(!(skewSeconds >= 0 && skewSeconds <= 86400 && nowSeconds >= 0 && nowSeconds <= 1099511627776L && notBefore >= 0 && notBefore <= 1099511627776L && expiresAt >= 0 && expiresAt <= 1099511627776L)) (jvmcontract's own checker (CaDiCaL): 1 properties proved over nowSeconds: long × notBefore: long × expiresAt: long × skewSeconds: long in 0.2 s; loops unwound 16 times with unwinding assertions)
++  not vacuous: valid(nowSeconds=20, notBefore=20, expiresAt=20, skewSeconds=20) reaches the calls

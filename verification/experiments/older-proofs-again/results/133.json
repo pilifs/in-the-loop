@@ -1,0 +1,158 @@
+{
+ "example": "133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/** The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}. */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n/**\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/**\n * The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}:\n * the tokens held plus those earned, but no more of them than the bucket has room for.\n */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    long room = capacity - tokens;\n    return tokens + Math.min(earned, room);\n}\n\n/**\n"
+    },
+    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "10606bf279b00b39",
+    "attempt": "20261107T153943Z-77b092a5",
+    "checker": "38d9e298396eda0ce04041b7c57ae2c8b8a8c0299d9691825c3224f28de7938f"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/** The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}. */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    return Math.min(capacity, tokens + earned);\n}\n\n/**\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 10,
+     "code": "\nprivate TokenBucket() {}\n\n/**\n * The tokens in the bucket after crediting the refills earned between {@code lastNanos} and {@code nowNanos}:\n * the tokens held plus those earned, but no more of them than the bucket has room for.\n */\npublic static long tokensAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n    long earned = (nowNanos - lastNanos) / periodNanos;\n    long room = capacity - tokens;\n    return tokens + Math.min(earned, room);\n}\n\n/**\n"
+    },
+    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "10606bf279b00b39",
+    "attempt": "20261227T025028Z-c0f9f7f4",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.ratelimit.TokenBucket#tokensAfter",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long in 0.4 s; loops unwound 16 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.445011651,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 9,
+       "merges": 0,
+       "solver_calls": 10,
+       "conflicts": 9574,
+       "solving_seconds": 0.411118278,
+       "gates_evaluated": 2735,
+       "evaluating_seconds": 0.000135553,
+       "divisions": 1,
+       "divisions_built": 1,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 16928,
+       "clauses": 57841,
+       "seconds": 0.439531847,
+       "loading_seconds": 0.000312525,
+       "decoding_seconds": 0.000196329,
+       "encoding_seconds": 0.019351512,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.44,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.009,
+         "encoding": 0.019,
+         "solving": 0.411,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 16928,
+         "clauses": 57841
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.555,
+        "seconds": 0.01,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.001,
+         "solving": 0.001,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1367,
+         "clauses": 3267
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.498,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.45,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.048
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

@@ -1,0 +1,596 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-184000-older-layout-answers-133-83624238",
+  "title": "Decide example 133 again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17.4s, peak 168.3 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-184000-older-layout-answers-133-83624238.json",
+    "sha256": "7705e47e6593a0235feb5c459c81c205772ae36b79c74c5d41b976ba09537a12",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-184000-older-layout-answers-133-83624238",
+      "title": "Decide example 133 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs 133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition, which only an older checker has decided, with the current one. The stored answer is: established.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "133"
+        ]
+      },
+      "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
+      "case": "133",
+      "batch": {
+        "id": "older-layout-answers",
+        "row": "133",
+        "work": "83624238e138e594d6350fa8d87aa8a65f08a65038014bae58c073504b52650d"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T18:40:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "4m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 133"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/133.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition",
+          "required": false
+        }
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T02:49:35+00:00",
+  "finishedAt": "2026-12-27T02:50:45+00:00",
+  "wallSeconds": 70.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 4,
+      "active": [
+        1,
+        2,
+        3
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 3,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 71480508416
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 176476160,
+    "wallSeconds": 17.4,
+    "cpuSeconds": 16.5,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 133",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 17.223696018976625,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 17.434,
+      "cpuSeconds": 16.536,
+      "cpuThrottledSeconds": 0.044,
+      "peakMemoryBytes": 176476160,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 20,
+        "bytes": 889,
+        "sha256": "f3f061d7f7d0dec52a68b74c15c752bd99ab348b85dc2708ce77582751011e43",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:as-expected": 1
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "as-expected",
+          "line": 18,
+          "text": "133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition: verified (as expected)",
+          "groups": [
+            "133",
+            "verified"
+          ]
+        }
+      ],
+      "tail": [
+        "133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition: running (B9)",
+        "  · apply the patch",
+        "  · apply the patch: exited 0, 0.0 s",
+        "  · javac patched crosscut main",
+        "  · javac patched crosscut main: exited 0, 2.0 s",
+        "  · javac patched crosscut tests",
+        "  · javac patched crosscut tests: exited 0, 2.7 s",
+        "  · the crosscut tests",
+        "  · the crosscut tests: exited 0, 0.1 s",
+        "  · javac unpatched crosscut main",
+        "  · javac unpatched crosscut main: exited 0, 2.4 s",
+        "  · jvmcontract equivalence",
+        "  · jvmcontract equivalence: exited 0, 0.5 s",
+        "  · version of java",
+        "  · version of java: exited 0, 0.1 s",
+        "  · version of javac",
+        "  · version of javac: exited 0, 0.3 s",
+        "133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition: verified (as expected)",
+        "",
+        "133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition: 1 of 1 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/133.json",
+      "change": "added",
+      "bytes": 6182,
+      "sha256": "52646befb5d818a2c5d6be36f6113d3836dce43b16a374aad7d0af3a9b1b7966",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/result.json",
+      "change": "added",
+      "bytes": 13463,
+      "sha256": "385b5803da34af22722307e6dfa862f83d7c702714fa17e136ba1c2e470d5dbe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/result.sarif",
+      "change": "added",
+      "bytes": 2174,
+      "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/statement.java",
+      "change": "added",
+      "bytes": 2653,
+      "sha256": "61d7099ec7d9928eea38f557ca02f7b6ab13263d5f5f325aafd4308e73a6a2b7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/verifier-output.txt",
+      "change": "added",
+      "bytes": 609,
+      "sha256": "55745f639f59f304c17a53ef88989bc4da26322b8c9790eec09d58628b539491",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T03:21:06+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/133.json",
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/result.json",
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/result.sarif",
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/statement.java",
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/verifier-output.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/133.json": null,
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/result.json": null,
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/result.sarif": null,
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/statement.java": null,
+      "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition/verifier-output.txt": null
+    },
+    "why": null,
+    "staged": "8d6bd20f232fb08f7ee8047c3046d4c1f6ea0d49b17c815632f46c2ef2b2e4cb",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 4270014464
+    }
+  },
+  "attempt": {
+    "id": "20261225-184000-older-layout-answers-133-83624238.001.17cc36",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-184000-older-layout-answers-133-83624238/001-17cc36",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-133-83624238/20261225-184000-older-layout-answers-133-83624238.001.17cc36/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-133-83624238/20261225-184000-older-layout-answers-133-83624238.001.17cc36/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-133-83624238/20261225-184000-older-layout-answers-133-83624238.001.17cc36/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-133-83624238/20261225-184000-older-layout-answers-133-83624238.001.17cc36/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 51.7,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/133.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-184000-older-layout-answers-133-83624238.001.17cc36"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/133-a-refill-capped-by-the-room-left-proved-equal-within-the-modules-precondition",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261225-184000-older-layout-answers-133-83624238.001.17cc36"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 115775.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 70.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 51.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 16.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 17.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T02:48:09+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T02:49:34+00:00",
+      "admittedAt": "2026-12-27T02:49:35+00:00",
+      "startedAt": "2026-12-27T02:49:35+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 86.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "established",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 1,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 1,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T025045Z-671249892a9269f5",
+      "outputs": "20261227T025045Z-8122585a47f7f859",
+      "diff": "20261227T025045Z-8958135d5f74b474"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-184000-older-layout-answers-133-83624238.001.17cc36",
+    "generation": "1f0f15e8565235f48bcbed399b020024",
+    "access": "ordinary",
+    "review": {
+      "members": 345,
+      "bytes": 1716181,
+      "allocation": "c122d2ea94f53272cbc61bf5e6c93a18",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 178008670208,
+    "peakBytes": 4269993984,
+    "endBytes": 4269993984,
+    "retainedBytes": 4269993984,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4269973504,
+        "bytes": 4269973504,
+        "inodes": 158644
+      }
+    }
+  }
+}

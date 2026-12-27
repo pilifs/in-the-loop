@@ -1,0 +1,620 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-184000-older-layout-answers-138-f3020937",
+  "title": "Decide example 138 again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17.1s, peak 168.6 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-184000-older-layout-answers-138-f3020937.json",
+    "sha256": "e7b029539b8b8f275b601e65ad265153ee3dbb6d4d2cfc0cfbc5fd7d1d53d35e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-184000-older-layout-answers-138-f3020937",
+      "title": "Decide example 138 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs 138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form, which only an older checker has decided, with the current one. The stored answer is: established.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "138"
+        ]
+      },
+      "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
+      "case": "138",
+      "batch": {
+        "id": "older-layout-answers",
+        "row": "138",
+        "work": "f302093752fdf26a1b7cf8b61f83e13121b9886880776d4fd5de909ebcb32851"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T18:40:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "4m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 138"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/138.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form",
+          "required": false
+        }
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T02:49:36+00:00",
+  "finishedAt": "2026-12-27T02:50:47+00:00",
+  "wallSeconds": 71.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 8,
+      "active": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 3,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 4,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 5,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 6,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 7,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 71334350848
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 176762880,
+    "wallSeconds": 17.1,
+    "cpuSeconds": 16.2,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 138",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 16.892018491984345,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 17.095,
+      "cpuSeconds": 16.218,
+      "cpuThrottledSeconds": 0.052,
+      "peakMemoryBytes": 176762880,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 20,
+        "bytes": 949,
+        "sha256": "cc164fd2fb832e9c5e7f86aedbdbd75ebd83aa86aff5aa7a46e6d1a19fa96a4b",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:as-expected": 1
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "as-expected",
+          "line": 18,
+          "text": "138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form: verified (as expected)",
+          "groups": [
+            "138",
+            "verified"
+          ]
+        }
+      ],
+      "tail": [
+        "138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form: running (B9)",
+        "  · apply the patch",
+        "  · apply the patch: exited 0, 0.0 s",
+        "  · javac patched crosscut main",
+        "  · javac patched crosscut main: exited 0, 2.3 s",
+        "  · javac patched crosscut tests",
+        "  · javac patched crosscut tests: exited 0, 1.9 s",
+        "  · the crosscut tests",
+        "  · the crosscut tests: exited 0, 0.2 s",
+        "  · javac unpatched crosscut main",
+        "  · javac unpatched crosscut main: exited 0, 2.2 s",
+        "  · jvmcontract equivalence",
+        "  · jvmcontract equivalence: exited 0, 0.1 s",
+        "  · version of java",
+        "  · version of java: exited 0, 0.1 s",
+        "  · version of javac",
+        "  · version of javac: exited 0, 0.2 s",
+        "138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form: verified (as expected)",
+        "",
+        "138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form: 1 of 1 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/138.json",
+      "change": "added",
+      "bytes": 5893,
+      "sha256": "df1b001366455777e28947d26fd5894f5ed2b9e7b3d589f1924e16142d222b8d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/result.json",
+      "change": "added",
+      "bytes": 12464,
+      "sha256": "758ad6e06c320c4323bea5012a681195f94aac4d942b18a822660139647783f5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/result.sarif",
+      "change": "added",
+      "bytes": 2174,
+      "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/statement.java",
+      "change": "added",
+      "bytes": 3388,
+      "sha256": "42d4d549490d115a903a11bb4a8713ed0a96ac9ddcc62a6e5ba9345128bcdde3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/verifier-output.txt",
+      "change": "added",
+      "bytes": 745,
+      "sha256": "b4cbd005214a3ff4bd3fa5832f2881ae980881edbb3c66a727a03862074bb85f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T03:21:11+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/138.json",
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/result.json",
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/result.sarif",
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/statement.java",
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/verifier-output.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/138.json": null,
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/result.json": null,
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/result.sarif": null,
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/statement.java": null,
+      "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form/verifier-output.txt": null
+    },
+    "why": null,
+    "staged": "827c310b383e881538501324fa58cd28c32af89e419293f2343a3e3e9abaea95",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 4270018560
+    }
+  },
+  "attempt": {
+    "id": "20261225-184000-older-layout-answers-138-f3020937.001.5371a5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-184000-older-layout-answers-138-f3020937/001-5371a5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-138-f3020937/20261225-184000-older-layout-answers-138-f3020937.001.5371a5/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-138-f3020937/20261225-184000-older-layout-answers-138-f3020937.001.5371a5/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-138-f3020937/20261225-184000-older-layout-answers-138-f3020937.001.5371a5/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-138-f3020937/20261225-184000-older-layout-answers-138-f3020937.001.5371a5/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 52.8,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/138.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-184000-older-layout-answers-138-f3020937.001.5371a5"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/138-a-window-start-computed-as-the-window-s-index-times-its-length-proved-equal-to-the-remainder-form",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261225-184000-older-layout-answers-138-f3020937.001.5371a5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 115776.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 71.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 52.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 16.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 17.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T02:48:13+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T02:49:34+00:00",
+      "admittedAt": "2026-12-27T02:49:36+00:00",
+      "startedAt": "2026-12-27T02:49:36+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 83.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "established",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 1,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 1,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T025047Z-3693431b615d2fed",
+      "outputs": "20261227T025047Z-838428e15aaefb6a",
+      "diff": "20261227T025048Z-01310825942664e7"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-184000-older-layout-answers-138-f3020937.001.5371a5",
+    "generation": "39db67b08c8dfe31f3c6abf83a7c408f",
+    "access": "ordinary",
+    "review": {
+      "members": 345,
+      "bytes": 1717107,
+      "allocation": "28a015454f7ed7ce28996b9712faffd2",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 178008371200,
+    "peakBytes": 4269998080,
+    "endBytes": 4269998080,
+    "retainedBytes": 4269998080,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4269977600,
+        "bytes": 4269977600,
+        "inodes": 158644
+      }
+    }
+  }
+}

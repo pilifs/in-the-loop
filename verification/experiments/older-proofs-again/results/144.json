@@ -1,0 +1,157 @@
+{
+ "example": "144-a-short-table-scan-declared-as-the-intended-change-whose-proof-covers-no-table-at-the-default-bound",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "    return (low + high) >>> 1;\n}\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
+    },
+    "after": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "    return (low + high) >>> 1;\n}\n\n/** Tables of at most this many pairs are scanned in order rather than bisected. */\npublic static final int SCAN_LIMIT = 8;\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    if (matches.length <= SCAN_LIMIT) {\n        for (int i = 0; i < matches.length; i++) {\n            if (matches[i] == key) {\n                return i;\n            }\n        }\n        return -1;\n    }\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
+    },
+    "domain": "matches: int[] of length \u2264 8, not null \u00d7 key: int",
+    "engine": "native",
+    "status": "established",
+    "vacuous": true,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "1be453b4ee98e443",
+    "attempt": "20261106T181404Z-c8a6c7cb",
+    "checker": "793f2d98a0e23e2f6d909a62584d875f8f62ab8e6a8902259897b4bff5154230"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "    return (low + high) >>> 1;\n}\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
+    },
+    "after": {
+     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
+     "startLine": 14,
+     "code": "    return (low + high) >>> 1;\n}\n\n/** Tables of at most this many pairs are scanned in order rather than bisected. */\npublic static final int SCAN_LIMIT = 8;\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    if (matches.length <= SCAN_LIMIT) {\n        for (int i = 0; i < matches.length; i++) {\n            if (matches[i] == key) {\n                return i;\n            }\n        }\n        return -1;\n    }\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
+    },
+    "domain": "matches: int[] of length \u2264 8, not null \u00d7 key: int",
+    "engine": "native",
+    "status": "established",
+    "vacuous": true,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "1be453b4ee98e443",
+    "attempt": "20261227T030636Z-52d14e4e",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.mica.interp.LookupSwitch#find",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over matches: int[] of length \u2264 8, not null \u00d7 key: int in 0.0 s; loops unwound 16 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.004029747,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 1,
+       "merges": 0,
+       "solver_calls": 0,
+       "solving_seconds": 0.0,
+       "gates_evaluated": 0,
+       "evaluating_seconds": 0.0,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1,
+       "clauses": 1,
+       "seconds": 0.003825814,
+       "loading_seconds": 0.0,
+       "decoding_seconds": 5.3821e-05,
+       "encoding_seconds": 9.308e-06,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.004,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.004,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.996,
+        "seconds": 0.003,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.003,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.029,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.007,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.022
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

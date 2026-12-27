@@ -1,0 +1,613 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/144.json
+@@ -0,0 +1,157 @@
++{
++ "example": "144-a-short-table-scan-declared-as-the-intended-change-whose-proof-covers-no-table-at-the-default-bound",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
++     "startLine": 14,
++     "code": "    return (low + high) >>> 1;\n}\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
++    },
++    "after": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
++     "startLine": 14,
++     "code": "    return (low + high) >>> 1;\n}\n\n/** Tables of at most this many pairs are scanned in order rather than bisected. */\npublic static final int SCAN_LIMIT = 8;\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    if (matches.length <= SCAN_LIMIT) {\n        for (int i = 0; i < matches.length; i++) {\n            if (matches[i] == key) {\n                return i;\n            }\n        }\n        return -1;\n    }\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
++    },
++    "domain": "matches: int[] of length \u2264 8, not null \u00d7 key: int",
++    "engine": "native",
++    "status": "established",
++    "vacuous": true,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "1be453b4ee98e443",
++    "attempt": "20261106T181404Z-c8a6c7cb",
++    "checker": "793f2d98a0e23e2f6d909a62584d875f8f62ab8e6a8902259897b4bff5154230"
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
++     "startLine": 14,
++     "code": "    return (low + high) >>> 1;\n}\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
++    },
++    "after": {
++     "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
++     "startLine": 14,
++     "code": "    return (low + high) >>> 1;\n}\n\n/** Tables of at most this many pairs are scanned in order rather than bisected. */\npublic static final int SCAN_LIMIT = 8;\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    if (matches.length <= SCAN_LIMIT) {\n        for (int i = 0; i < matches.length; i++) {\n            if (matches[i] == key) {\n                return i;\n            }\n        }\n        return -1;\n    }\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
++    },
++    "domain": "matches: int[] of length \u2264 8, not null \u00d7 key: int",
++    "engine": "native",
++    "status": "established",
++    "vacuous": true,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "1be453b4ee98e443",
++    "attempt": "20261227T030636Z-52d14e4e",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true,
++   "statistics": [
++    {
++     "target": "net.terminalvalue.mica.interp.LookupSwitch#find",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over matches: int[] of length \u2264 8, not null \u00d7 key: int in 0.0 s; loops unwound 16 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004029747,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": null,
++      "native": {
++       "paths": 1,
++       "merges": 0,
++       "solver_calls": 0,
++       "solving_seconds": 0.0,
++       "gates_evaluated": 0,
++       "evaluating_seconds": 0.0,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 1,
++       "clauses": 1,
++       "seconds": 0.003825814,
++       "loading_seconds": 0.0,
++       "decoding_seconds": 5.3821e-05,
++       "encoding_seconds": 9.308e-06,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.004,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.004,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.996,
++        "seconds": 0.003,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.003,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.029,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.007,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.022
++      }
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/144-a-short-table-scan-declared-as-the-intended-change-whose-proof-covers-no-table-at-the-default-bound/result.json
+@@ -0,0 +1,360 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "1be453b4ee98e443",
++    "format": 1,
++    "example": "144",
++    "statement": {
++      "approach": "B9",
++      "target": "net.terminalvalue.mica.interp.LookupSwitch#find",
++      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
++      "behaviourChangeIntended": false,
++      "intendedInputs": "matches.length <= 8"
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": "matches.length <= 8"
++    },
++    "inputs": {
++      "patch": "078a8c3e4bfc3fe02dcf9087f1e2e7456a26fe9860b0a51a8a01c9fbacd77cdc",
++      "before": {
++        "sha256": "b0fea5f6a931c7a0bbe6baf883c140bf038d7a06e5547e312f113d11caf146be",
++        "files": 50
++      },
++      "after": {
++        "sha256": "2f6c00faa56e0ec8fa09051fd162fdfbf2da035bad9278562fb60b5752dcee0c",
++        "files": 50
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T030636Z-52d14e4e",
++    "claim": "1be453b4ee98e443",
++    "startedAt": "2026-12-27T03:06:36+00:00",
++    "seconds": 2.9,
++    "engine": "native",
++    "options": [
++      "--engine",
++      "native",
++      "--gaps",
++      "strict"
++    ],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "6060a86d7043ae2c593eab96c76051e6bc5c2d55e2d98c0471319464eb62a7ec",
++        "files": 30
++      },
++      "after": {
++        "sha256": "3b980f1b14e2f09f9cf246755ea18b289fb02948164fe33f02e00660922f247e",
++        "files": 30
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-144-7f85dda4",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-144-7f85dda4/20261225-184000-older-layout-answers-144-7f85dda4.001.4816fa/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 0,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "complete": true
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac patched mica main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.8,
++        "stdout": "logs/02-javac-patched-mica-main.stdout",
++        "stderr": "logs/02-javac-patched-mica-main.stderr"
++      },
++      {
++        "name": "javac patched mica tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.0,
++        "stdout": "logs/03-javac-patched-mica-tests.stdout",
++        "stderr": "logs/03-javac-patched-mica-tests.stderr"
++      },
++      {
++        "name": "the mica tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/04-the-mica-tests.stdout",
++        "stderr": "logs/04-the-mica-tests.stderr"
++      },
++      {
++        "name": "javac unpatched mica main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.9,
++        "stdout": "logs/05-javac-unpatched-mica-main.stdout",
++        "stderr": "logs/05-javac-unpatched-mica-main.stderr"
++      },
++      {
++        "name": "jvmcontract equivalence",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/06-jvmcontract-equivalence.stdout",
++        "stderr": "logs/06-jvmcontract-equivalence.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/07-version-of-java.stdout",
++        "stderr": "logs/07-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.2,
++        "stdout": "logs/08-version-of-javac.stdout",
++        "stderr": "logs/08-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-7lqr0968/attempts/144/attempt-sh3qe9is"
++  },
++  "conclusion": {
++    "claim": "1be453b4ee98e443",
++    "attempt": "20261227T030636Z-52d14e4e",
++    "status": "established",
++    "vacuous": true,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✓ Verified, vacuously: no input in the domain reaches the calls",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea net.terminalvalue.mica.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
++      "startLine": 14,
++      "code": "    return (low + high) >>> 1;\n}\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
++    },
++    "after": {
++      "file": "examples/apps/mica/src/main/java/net/terminalvalue/mica/interp/LookupSwitch.java",
++      "startLine": 14,
++      "code": "    return (low + high) >>> 1;\n}\n\n/** Tables of at most this many pairs are scanned in order rather than bisected. */\npublic static final int SCAN_LIMIT = 8;\n\n/** The index of {@code key} in the sorted {@code matches}, or -1 when the default offset applies. */\npublic static int find(int[] matches, int key) {\n    if (matches.length <= SCAN_LIMIT) {\n        for (int i = 0; i < matches.length; i++) {\n            if (matches[i] == key) {\n                return i;\n            }\n        }\n        return -1;\n    }\n    int low = 0;\n    int high = matches.length - 1;\n    while (low <= high) {\n"
++    },
++    "casesTotal": null,
++    "domain": "matches: int[] of length ≤ 8, not null × key: int",
++    "counterexamples": [],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over matches: int[] of length ≤ 8, not null × key: int in 0.0 s; loops unwound 16 times with unwinding assertions",
++    "problem": null,
++    "statement": "statement.java",
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": {
++      "vacuous": true,
++      "reason": "no input in the domain reaches the calls, every one being among the intended inputs (--unchanged-unless); the proof covers no input and says nothing"
++    },
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004,
++      "properties": 1,
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "stage": null,
++      "deadlineSeconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budgetSeconds": 600.0,
++          "seconds": 0.004,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 1,
++            "clauses": 1
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budgetSeconds": 599.996,
++          "seconds": 0.003,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.003,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 1,
++            "clauses": 1
++          }
++        }
++      ],
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solverCalls": 0,
++        "solvingSeconds": 0.0,
++        "gatesEvaluated": 0,
++        "evaluatingSeconds": 0.0,
++        "divisions": 0,
++        "divisionsBuilt": 0,
++        "multiplications": 0,
++        "multiplicationsBuilt": 0,
++        "variables": 1,
++        "clauses": 1,
++        "seconds": 0.003825814,
++        "loadingSeconds": 0.0,
++        "decodingSeconds": 5.3821e-05,
++        "encodingSeconds": 9.308e-06,
++        "witnessSeconds": 0.0
++      },
++      "gapMode": "strict"
++    },
++    "stated": {
++      "kind": "regression",
++      "domain": {
++        "parameters": [
++          {
++            "name": "matches",
++            "type": "int[]",
++            "kind": "array",
++            "null": false,
++            "maxLength": 8
++          },
++          {
++            "name": "key",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "sharedArrays": false,
++        "text": "matches: int[] of length ≤ 8, not null × key: int"
++      },
++      "assumptions": [
++        {
++          "kind": "intended-inputs",
++          "text": "!(matches.length <= 8): the input is not among those the change is meant for",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result, equal in both versions",
++        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared",
++        "arrays": [
++          "matches"
++        ]
++      },
++      "bounds": {
++        "unwind": 16,
++        "maxArrayLength": 8,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gapMode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "vacuous",
++        "basis": "probe",
++        "text": "The verdict is vacuous: no input in the domain reaches the calls, every one being among the intended inputs (--unchanged-unless); the proof covers no input and says nothing."
++      }
++    },
++    "replay": null
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
++        "bytes": 2174
++      },
++      {
++        "path": "statement.java",
++        "sha256": "d0717a8cc13efe3fb572eabf27a36a73e40f8657dc5677f6b0e721b058060eda",
++        "bytes": 2525
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "bb681239339630230da74db0c9f6b67f1ab8e2ac5f465f42afb6a5a24b54fe9a",
++        "bytes": 452
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/144-a-short-table-scan-declared-as-the-intended-change-whose-proof-covers-no-table-at-the-default-bound/result.sarif
+@@ -0,0 +1,65 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": []
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/144-a-short-table-scan-declared-as-the-intended-change-whose-proof-covers-no-table-at-the-default-bound/statement.java
+@@ -0,0 +1,14 @@
++/** Generated by jvmcontract: asserts that two versions of a method agree. The class file JBMC checks is generated directly; this is the same statement, for readers. */
++public final class EquivalenceHarness {
++    public static void check(int[] matches, int key) {
++        if (matches.length <= 8) { return; } // the inputs the developer meant to change
++        int[] matches_before = java.util.Arrays.copyOf(matches, matches.length); // the version before writes into its own copy
++        int a = 0;
++        int ea = 0;
++        try { a = before.net.terminalvalue.mica.interp.LookupSwitch.find(matches_before, key); } catch (java.lang.NumberFormatException t) { ea = 1; } catch (java.lang.ArithmeticException t) { ea = 2; } catch (java.lang.NullPointerException t) { ea = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { ea = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { ea = 5; } catch (java.lang.IndexOutOfBoundsException t) { ea = 6; } catch (java.lang.NegativeArraySizeException t) { ea = 7; } catch (java.lang.ClassCastException t) { ea = 8; } catch (java.lang.IllegalStateException t) { ea = 9; } catch (java.lang.IllegalArgumentException t) { ea = 10; } catch (java.lang.UnsupportedOperationException t) { ea = 11; } catch (java.util.NoSuchElementException t) { ea = 12; } catch (java.util.ConcurrentModificationException t) { ea = 13; } catch (java.lang.RuntimeException t) { ea = 14; } catch (java.lang.Error t) { ea = 15; }
++        int b = 0;
++        int eb = 0;
++        try { b = net.terminalvalue.mica.interp.LookupSwitch.find(matches, key); } catch (java.lang.NumberFormatException t) { eb = 1; } catch (java.lang.ArithmeticException t) { eb = 2; } catch (java.lang.NullPointerException t) { eb = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { eb = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { eb = 5; } catch (java.lang.IndexOutOfBoundsException t) { eb = 6; } catch (java.lang.NegativeArraySizeException t) { eb = 7; } catch (java.lang.ClassCastException t) { eb = 8; } catch (java.lang.IllegalStateException t) { eb = 9; } catch (java.lang.IllegalArgumentException t) { eb = 10; } catch (java.lang.UnsupportedOperationException t) { eb = 11; } catch (java.util.NoSuchElementException t) { eb = 12; } catch (java.util.ConcurrentModificationException t) { eb = 13; } catch (java.lang.RuntimeException t) { eb = 14; } catch (java.lang.Error t) { eb = 15; }
++        assert ea == eb && (ea != 0 || a == b) && java.util.Arrays.equals(matches, matches_before);
++    }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/144-a-short-table-scan-declared-as-the-intended-change-whose-proof-covers-no-table-at-the-default-bound/verifier-output.txt
+@@ -0,0 +1,2 @@
++✓ net.terminalvalue.mica.interp.LookupSwitch#find behaves as before on every input where !(matches.length <= 8) (jvmcontract's own checker (CaDiCaL): 1 properties proved over matches: int[] of length ≤ 8, not null × key: int in 0.0 s; loops unwound 16 times with unwinding assertions)
++  vacuously: no input in the domain reaches the calls, every one being among the intended inputs (--unchanged-unless); the proof covers no input and says nothing

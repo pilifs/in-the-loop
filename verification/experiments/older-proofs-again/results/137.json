@@ -1,0 +1,159 @@
+{
+ "example": "137-a-window-start-aligned-by-a-mask-on-power-of-two-windows-and-by-the-remainder-elsewhere-proved-equal",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        long start = nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        // A window that is a power of two, the filter's default, aligns the start by clearing the low bits; any other\n        // by the remainder.\n        long start = (windowNanos & (windowNanos - 1)) == 0 ? nowNanos & -windowNanos : nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "domain": "this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": null,
+    "attempt": null,
+    "checker": null
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        long start = nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/Window.java",
+     "startLine": 26,
+     "code": "        if (windowNanos <= 0 || nowNanos < startNanos) {\n            throw new IllegalArgumentException(\"the window must be positive and time must not go back\");\n        }\n        // A window that is a power of two, the filter's default, aligns the start by clearing the low bits; any other\n        // by the remainder.\n        long start = (windowNanos & (windowNanos - 1)) == 0 ? nowNanos & -windowNanos : nowNanos - nowNanos % windowNanos;\n        return start == startNanos ? new Window(startNanos, count + 1) : new Window(start, 1);\n    }\n}\n"
+    },
+    "domain": "this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "a8f2f68074f8092f",
+    "attempt": "20261227T025029Z-ceea8a94",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.ratelimit.Window#counted",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over this: Window(startNanos: long, count: long) \u00d7 nowNanos: long \u00d7 windowNanos: long in 1.7 s; loops unwound 16 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 1.698034266,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 10,
+       "merges": 0,
+       "solver_calls": 13,
+       "conflicts": 36793,
+       "calls_drawn": 6,
+       "solving_seconds": 1.6554345160000001,
+       "gates_evaluated": 961,
+       "evaluating_seconds": 0.000171774,
+       "divisions": 1,
+       "divisions_built": 1,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 16193,
+       "clauses": 55382,
+       "seconds": 1.6927828900000002,
+       "loading_seconds": 0.000323137,
+       "decoding_seconds": 0.000154711,
+       "encoding_seconds": 0.024411935,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 1.693,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.012,
+         "encoding": 0.024,
+         "solving": 1.655,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 16193,
+         "clauses": 55382
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 598.302,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 1.744,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 1.701,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.042
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}
