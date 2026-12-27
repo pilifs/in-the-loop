@@ -397,6 +397,42 @@
       "tests": [
         "factory/test_dispatch_blanket.py::ShiftControls.test_the_cli_acquires_the_landing_lock_before_draining_and_stops_without_rearming"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_only_an_explicit_choice_reaches_the_window_signer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The signer never receives a collection preference that the operator omitted.",
+      "reason": "Observe the actual document at the signing boundary, the screen and the unchanged deadline with and without the option.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_only_an_explicit_choice_reaches_the_window_signer"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_a_global_stop_interrupts_an_already_running_landing_wait"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A global stop during an existing landing wait ends that wait.",
+      "reason": "Change only the stop marker at the first simulated sleep and reject a second sleep, even though the window otherwise remains active.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_a_global_stop_interrupts_an_already_running_landing_wait"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_return_to_interactive_review_wakes_the_running_wait"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A terminal return to interactive review wakes the advisor before timeout.",
+      "reason": "Record the real resume marker at the first simulated sleep and require the next update to report it without a new delivery.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_return_to_interactive_review_wakes_the_running_wait"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_a_limit_stop_overrides_the_unexpired_signature_in_the_view"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unexpired signature cannot make a window stopped by the limits appear open.",
+      "reason": "Use the actual state calculation with three misses under an otherwise active grant and inspect the status, guidance and absence of remaining capacity.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_a_limit_stop_overrides_the_unexpired_signature_in_the_view"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::ShiftReady.test_proposed_file_collects_independent_reasons_without_freezing_pages"
     }
   ]

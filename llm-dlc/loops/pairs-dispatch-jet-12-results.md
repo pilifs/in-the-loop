@@ -190,3 +190,12 @@ release, superseded reports, a missed activation, the terminal resume
 signal, matching review fields, ended permissions, previously used
 rounds, changed pages and simultaneous landing waits. These supplement
 the disposable exercises. They cannot prove that an advisor is present.
+
+## Checking the four remaining boundaries
+
+Each of four quick tests passed against the submitted behavior. Each
+then failed by assertion against one isolated change made only in the
+test process. The changes respectively added collection to every
+signature, ignored a stop during an active wait, omitted a resume
+notification and treated a limit stop as an open window. No runtime
+change was needed for these cases.

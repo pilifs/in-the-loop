@@ -1572,3 +1572,80 @@ class ShiftControls(unittest.TestCase):
             answer = dispatch.wait.__wrapped__(self.desk, self.actor, seconds=1, landings=True)
             self.assertFalse(answer.data["waitAgain"])
             drain.assert_not_called()
+
+    def test_only_an_explicit_choice_reaches_the_window_signer(self):
+        from contextlib import nullcontext
+        from factory.services import dispatch_approval as terminal
+        n = self.notes
+        self.d.work.ask.return_value = dict(seq=1)
+        self.d.work.events.side_effect = lambda **kw: iter(())
+        with (patch.object(terminal, "foreground"), patch.object(terminal, "display") as display,
+              patch.object(n.permission, "origin", return_value=(self.origin, self.actor, {})),
+              patch.object(n.window, "targets", side_effect=lambda *a: ({}, [])),
+              patch.object(n.window, "waiting_group", return_value=(None, 0, [])),
+              patch.object(n.window, "guards", return_value=[]),
+              patch.object(sources, "tip", return_value="a"*40),
+              patch.object(n.permission, "signer", side_effect=lambda *a: nullcontext((Path("test"), "public"))),
+              patch.object(n.permission, "signed", return_value="ref") as signed):
+            for option in ({}, dict(collect=True)):
+                display.reset_mock()
+                n.window.authorize(self.d, hours=4, **option)
+                grant = signed.call_args.args[1]
+                self.assertEqual("collectDecisions" in grant, bool(option))
+                self.assertIs(grant.get("collectDecisions", False), bool(option))
+                self.assertEqual("Collect decisions" in display.call_args_list[0].args[0], bool(option))
+                self.assertEqual(grant["until"]-grant["start"], 4*3600)
+
+    def running_wait(self, interrupt):
+        """Advance one sleep of the actual wait. No wall clock or client work."""
+        from factory.services import dispatch_wait as watch
+        n = self.notes
+        self.grant["collectDecisions"] = True
+        slots = {n.window.LAST: ("ref", 1)}
+        self.d.work.value.side_effect = lambda k: slots.get(k, (None, 0))
+        def apply(*changes):
+            for change in changes:
+                item = change["put"]
+                slots[item["name"]] = (item["value"], 1)
+        self.d.work.apply.side_effect = apply
+        def wake(_):
+            self.assertEqual(sleep.call_count, 1)
+            interrupt(slots)
+        with (patch.object(watch, "batches", return_value=[]), patch.object(watch.line, "tip", return_value=b"tip"),
+              patch("factory.services.dispatch_history.updates", return_value=([], False, [])),
+              patch.object(n.window, "verify", return_value=self.grant), patch.object(n.audit, "access"),
+              patch.object(n.audit, "state", return_value=(True, "open")), patch.object(n.audit, "milestones", return_value=[]),
+              patch("factory.services.dispatch_close.notices", return_value=([], [])),
+              patch.object(watch, "drain", return_value=([], [], False)), patch.object(watch, "watch_line", return_value="again"),
+              patch.object(self.view, "summary", return_value=["the view"]), patch.object(watch, "monotonic", return_value=5),
+              patch.object(watch, "sleep", side_effect=wake) as sleep):
+            response = watch.wait(self.desk, self.actor, 300)
+            sleep.assert_called_once()
+            return response
+
+    def test_a_global_stop_interrupts_an_already_running_landing_wait(self):
+        lines, more = self.running_wait(lambda slots: slots.update({self.notes.window.CONTROL:(True, 1)}))
+        self.assertFalse(more)
+        self.assertIn("stopped", lines[0])
+
+    def test_return_to_interactive_review_wakes_the_running_wait(self):
+        def restore(slots):
+            with patch.object(self.view, "lookup", return_value=(self.grant, "ref")):
+                self.notes.resume(self.d, itl.PERSON, "B1")
+        lines, more = self.running_wait(restore)
+        self.assertTrue(more)
+        self.assertIn("Interactive review restored", lines[0])
+        self.assertIn("again", lines[-1])
+
+    def test_a_limit_stop_overrides_the_unexpired_signature_in_the_view(self):
+        n = self.notes
+        self.grant.update(collectDecisions=True)
+        with (patch.object(n.audit, "access"), patch.object(self.view, "lookup", return_value=(self.grant, "ref")),
+              patch.object(n.window, "active"), patch.object(n.audit, "accounting", return_value=[]),
+              patch.object(self.view, "members", return_value=({}, [])), patch.object(self.view.line, "tip", return_value=b"tip"),
+              patch.object(self.view.ready, "permissions", return_value=[]),
+              patch.object(n.limits, "inspect", return_value=({}, "three-misses", {}, []))):
+            lines = self.view.summary(self.desk, self.actor, returning=True)
+        self.assertIn("stopped · three-misses", lines[0])
+        self.assertIn("Interactive review", lines[1])
+        self.assertNotIn("Messages remaining", " ".join(lines))
