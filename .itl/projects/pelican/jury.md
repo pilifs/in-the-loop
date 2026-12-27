@@ -2,6 +2,7 @@
 
 For a separate editorial exercise, [decide which provisional citations
 survive a second reading](#which-provisional-citations-survive-a-second-reading).
+Already have two models? [Find which citations to qualify](#which-two-model-citations-need-a-correction).
 
 Start anywhere in the checkout with the installed `itl`. Use fresh save names
 each time. The portable sample contains the first 20 public jury pitches in
@@ -278,3 +279,49 @@ itl questions compare once twice --case pitch-075 --upstream
 ```
 
 </details>
+
+## Which two-model citations need a correction?
+
+“Both models marked the condition kept **on the first reading**” is
+accurate for 369 of the 950 pitches. That first reading stands. Before
+citing 23 or 508 more broadly, ask two questions. Do the two named models
+still support kept without a contrary mark across both readings? Did
+both explicitly mark kept **again**?
+
+Read the second character only. Y means kept, N lost, X no explicit
+condition seen and ? unknown. Add `duplicate` to `real` on the same
+rewrite. Leave out `repeat`, other rewrites and panel decisions.
+
+| What the duplicate adds | Pitches | Example | Haiku.duplicate | Luna.duplicate |
+|---|---:|---|---|---|
+| Two more Ys | 273 | [001](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L2) | YY | YY |
+| Gap without conflict | 10 | [023](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L24) | Y? | YY |
+| X without N | 60 | [508](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L509) | YX | YX |
+| N without X | 24 | [079](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L80) | YN | YY |
+| Both N and X | 2 | [027](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L28) | NN | YX |
+
+**283 retain uncontested support.** On 23 Haiku's gap adds neither
+another Y nor a contradiction. Only 273 support “both said Y again.”
+**Qualify the 86 conflicting cases** when citing both readings. For
+example, “On 508 both models marked the condition kept at first. On
+rereading, both saw no explicit condition.” Neither marked it lost.
+Even four overall yeses can hide a conflict, as they do for 56 of the 86.
+
+The [12 gains from the provisional list](#which-provisional-citations-survive-a-second-reading)
+bring 283 to 295. A net drop of 74 hides 12 of the 86 withdrawals.
+Pitch 20 joins only as a gain. Pitch 8 starts in the 369 because
+Haiku's first `?Y` records a Y on the condition.
+
+From the checkout root, use Python 3.11 or later to list the five
+groups or inspect any pitch by number. Try `8`, `pitch-020` or another ID.
+The [offline check](../../tests/verify_jury.py)
+uses the pinned full table and prints the CSV line and four raw cells.
+
+```sh
+python3 -I -S -B .itl/tests/verify_jury.py --citations
+python3 -I -S -B .itl/tests/verify_jury.py --citations 508
+```
+
+These are model judgments. The counts cannot tell us whether a
+condition survived, whether the judgments were independent, what
+caused a change or which model to prefer.
