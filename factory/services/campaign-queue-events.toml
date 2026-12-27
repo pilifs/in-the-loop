@@ -12,9 +12,14 @@ campaign = "name"
 membership = "event"
 generation = "number"
 reason = "digest"
-action = ["commission", "plan", "discover", "reshape", "priority", "block", "resume", "assign", "reconcile", "accept", "finish", "delivery", "activity", "review", "withdrawn", "input", "branch", "line", "ruling", "retire", "depend", "assembly", "adopt", "restore"]
+action = ["commission", "plan", "discover", "reshape", "priority", "block", "resume", "assign", "reconcile", "accept", "finish", "delivery", "activity", "review", "withdrawn", "input", "branch", "line", "ruling", "retire", "depend", "assembly", "adopt", "restore", "correction", "reopen"]
 
 [CampaignQueueEntry.optional]
+expectedBase = "git"
+mainline = "git"
+trial = "digest"
+disposition = ["refused", "never-sent"]
+failure = ["failed", "conflict"]
 previous = "event"
 required = { map = ["name", "digest"] }
 specs = { list = { facts = { task = "name", check = "digest", content = "digest", priority = "number", shares = { list = "path" }, needs = { list = "name" }, canonical = { list = "git" } } } }

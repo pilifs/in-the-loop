@@ -47,7 +47,7 @@ assert all(line == "50 min" for line in lines if line.endswith(" min")), lines
 '''
 BASE = {
     "route.py": ROUTE,
-    "pace.py": 'def minutes(metres):\n    """At 80 metres a minute."""\n    return round(metres / 80)\n',
+    "pace.py": 'METRES_PER_UNIT = 1\n\ndef minutes(metres):\n    """At 80 metres a minute."""\n    return round(metres / 80)\n',
     "card.py": CARD,
     "check_route.py": f"from route import length\n\nassert length({WALK}) == 4000\n",
     "check_pace.py": "from pace import minutes\n\nassert minutes(4000) == 50\n",
@@ -87,7 +87,7 @@ NEEDS = {"signpost": "legend"}
 ORDINARY = {
     "opening-hours": {"hours.py": 'OPEN = "8 to 18"\n', "check_hours.py": 'from hours import OPEN\n\nassert OPEN.startswith("8")\n'},
     "pace-in-kilometres": {  # right on the ordinary line, where no card shows a time. It breaks the finished campaign.
-        "pace.py": 'def minutes(kilometres):\n    """At 80 metres a minute."""\n    return round(kilometres * 1000 / 80)\n',
+        "pace.py": 'METRES_PER_UNIT = 1000\n\ndef minutes(kilometres):\n    """At 80 metres a minute."""\n    return round(kilometres * 1000 / 80)\n',
         "check_pace.py": "from pace import minutes\n\nassert minutes(4) == 50\n"},
 }
 OWN = {name: [path[6:-3] for path in files if path.startswith("check_")] for name, files in {**CAMPAIGN, **ORDINARY}.items()}

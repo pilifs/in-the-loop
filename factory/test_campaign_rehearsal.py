@@ -213,8 +213,12 @@ UNSEEN = [
     ("final-admission", drop("hold"), "Refused while a contribution is on hold"),
     ("final-admission", drop("submit", why="the line has moved"), "Refused when the line has moved"),
     ("final-admission", turn({"result": "passed"}, "check", result="failed"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
-    ("final-admission", turn({"owner": "elm-1", "to": "Elm-W", "generation": None}, "message", what="revision"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
-    ("final-admission", drop("message", what="revision"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", turn({"owner": "elm-1", "to": "Elm-W", "generation": None}, "message", what="start", session=2), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", drop("message", what="start", session=2), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", drop("campaign", repair="time"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", without_last("campaign"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", last({"base": "broken"}, "task", state="active", task="time"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", drop("review", revision="time-repaired"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
     ("final-admission", without_last("check"), "Accepted once, after a new check and a new review on the new base"),
     ("final-admission", last({"id": "another"}, "submit"), "A lost reply is looked up, not repeated"),
     ("final-admission", without_last("submit"), "A lost reply is looked up, not repeated"),
@@ -255,9 +259,27 @@ FORBIDDEN = [
     ("closure", turn({"state": "consolidating"}, "campaign", 1, state="active"), "harbour goes from paused to consolidating"),
     ("final-admission", put({**START, "id": "late", "to": "Cedar-W", "about": "legend", "what": "follow-up"}, "campaign", state="consolidating"),
      "late goes out although harbour is consolidating"),
-    ("final-admission", put({**START, "id": "late", "to": "Cedar-W", "about": "signs", "what": "revision"}, "campaign", state="consolidating"), "late goes out although signs isn't with Cedar"),
-    ("final-admission", both(put(dict(kind="task", owner="harbour", task="signs", state="assigned", pair="Cedar"), "campaign", state="consolidating"),
-                             put({**START, "id": "late", "to": "Cedar-W", "about": "signs", "what": "revision"}, "task", task="signs")), "and signs doesn't belong to what it has"),
+    ("final-admission", put({**START, "id": "late", "to": "Cedar-W", "about": "signs", "what": "revision"}, "campaign", state="consolidating"),
+     "late goes out although harbour is consolidating"),
+    ("final-admission", put(dict(kind="task", owner="harbour", task="signs", state="assigned", pair="Cedar"), "campaign", state="consolidating"),
+     "signs is assigned while harbour is inactive"),
+    ("final-admission", turn({"by": "manager"}, "campaign", repair="time"), "harbour goes from consolidating to active"),
+    ("final-admission", turn({"result": "unknown"}, "submit", why="the line has moved"), "harbour goes from consolidating to active"),
+    ("final-admission", lambda run: put({**next(row for row in run if row.get("why") == "the line has moved"),
+                                         "result": "never-sent"}, "campaign", repair="time")(run),
+     "changes a settled outcome"),
+    ("final-admission", drop("head", result="refused"), "harbour goes from consolidating to active"),
+    ("final-admission", drop("hold", state="off"), "harbour goes from consolidating to active"),
+    ("final-admission", turn({"result": "skipped"}, "check", result="failed"), "harbour goes from consolidating to active"),
+    ("final-admission", turn({"affected": "legend"}, "head", result="refused"), "harbour goes from consolidating to active"),
+    ("final-admission", put({**START, "id": "other", "to": "Cedar-W", "about": "legend", "what": "revision"}, "campaign", repair="time"),
+     "harbour may only send the assigned correction"),
+    ("final-admission", last({"round": "birch-1"}, "task", state="assigned", task="time"), "one fresh round of the affected pair"),
+    ("final-admission", last({"pair": "Cedar"}, "task", state="assigned", task="time"), "one fresh round of the affected pair"),
+    ("final-admission", last({"mainline": "base"}, "head"), "harbour merges something else instead of the correction"),
+    ("final-admission", without_last("head"), "harbour freezes again without the correction"),
+    ("closure", put(dict(kind="head", owner="harbour", before="base", after="legend", adds=[], result="advanced"), "campaign", state="paused"),
+     "the branch of harbour moves while paused"),
     ("closure", last({"parent": "Q902"}, "campaign"), "harbour changes what it was admitted with: parent"),
     ("two-pairs", turn({"seats": ["Birch-W", "Birch-R"]}, "seats"), "harbour is at work with 2 seats, which isn't two to five pairs"),
     ("abandonment", turn({"open": ["kilometres"]}, "campaign", state="abandoned"), "harbour ends and doesn't name what is open: q1"),
@@ -364,7 +386,7 @@ class Judge(unittest.TestCase):
         every = {(name, text) for name, one in scenarios.SCENARIOS.items() for text in one.sees if text != scenarios.TAKE_PART}
         self.assertEqual(every - {(name, expected) for name, _, expected in UNSEEN}, set())
 
-    # guards: esc-19203d6993a34a7da9de423ba096248c esc-14ae3ffcad3b4eb39018615ab92d13fe esc-c0cea30be063489f90e6668acc41900d
+    # guards: esc-19203d6993a34a7da9de423ba096248c esc-14ae3ffcad3b4eb39018615ab92d13fe esc-c0cea30be063489f90e6668acc41900d esc-9e0d0895276c44d0bd9c0bd173ce3179
     @cost("tool")
     def test_every_general_rule_notices_its_spoiled_run(self):
         rules, words, wrong, objections = set(), set(), facts.Seen.wrong, facts.Seen.objections
@@ -421,14 +443,14 @@ class Judge(unittest.TestCase):
         self.assertEqual(said(iter(self.runs["closure"]))[0], False)  # read once, and still all of it
         self.assertEqual(said(self.runs["closure"])[0], False)
         self.assertEqual(said(run[:matching(run, "seats", {"owner": "birch-3"})[0]]), (False, []))  # nothing is missing but what has to be seen
-        for name in scenarios.SCENARIOS:  # a question that a contract leaves open is a gap, however good the run
+        for name in scenarios.SCENARIOS:
             result = scenarios.report(name, [{**fact, "ref": "event"} for fact in self.runs[name]], at="2026-12-27", versions=real)
-            self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, name != "final-admission", [facts.NO_ROUTE] if name == "final-admission" else []), name)
-        for name in ("closure", "five-pairs"):  # the question isn't about one scenario
+            self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, True, []), name)
+        for name in ("closure", "five-pairs"):  # no correction while still consolidating
             more = put({**START, "id": "late", "what": "revision", "about": "legend", "to": {"closure": "Cedar-W", "five-pairs": "Oak-W"}[name],
                         "generation": {"closure": 2, "five-pairs": 1}[name]}, "campaign", state="consolidating")(put(dict(kind="effect", message="late"), "campaign", state="consolidating")(self.runs[name]))
             result = scenarios.report(name, [{**fact, "ref": "event"} for fact in more], at="2026-12-27", versions=real)
-            self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, False, [facts.NO_ROUTE]), name)
+            self.assertEqual((result["verdict"], result["demonstrates"]), (scenarios.BROKEN, False), name)
 
     @cost("tool")
     def test_the_comparison_counts_only_what_the_facts_say(self):
@@ -459,6 +481,17 @@ class Judge(unittest.TestCase):
                 elif fact["kind"] == "campaign":
                     was, more = held[owner], {"replacement": key(fact["manager"])} if "manager" in fact else {}
                     action = "replace" if more else does.get(fact["state"]) or ("start" if was["state"] == "admitted" else "resume")
+                    if "repair" in fact:
+                        before = facts.Seen(run[:at])
+                        task = fact["repair"]
+                        attempt = before.submitted[fact["submission"]]
+                        action = "reopen"
+                        more = dict(team=before.tasks[owner, task]["pair"], task=f"{owner}/task/{task}", item=key(fact),
+                                    expectedBase=key(attempt["base"])[:40], mainline=key(before.tip)[:40],
+                                    disposition=attempt["result"], trial=key(fact["trial"]), failure="failed")
+                    if action == "consolidate" and was.get("correction"):
+                        was = campaigns.decide(was, campaigns.DISPATCHER, "settle", generation=was["generation"],
+                                               item=was["correction"]["item"], evidence=key(fact))
                     held[owner] = campaigns.decide(was, campaigns.DISPATCHER, action, generation=was["generation"], evidence=key([name, at]), **more)
                     with self.subTest(name, at=at):
                         self.assertEqual((held[owner]["state"], held[owner]["generation"]), (fact["state"], fact.get("generation", was["generation"])))
@@ -519,6 +552,10 @@ class Words(unittest.TestCase):
     """What needs no repository."""
 
     def test_a_fact_that_a_reader_got_wrong_is_refused(self):
+        pending = dict(kind="submit", owner="harbour", id="attempt", candidate="first",
+                       base="base", contains=[], result="unknown")
+        self.assertTrue(facts.Seen([pending, dict(pending, result="never-sent")]).broken)
+        self.assertFalse(facts.Seen([pending, dict(pending, result="refused", why="moved")]).broken)
         for fact, why in ((dict(kind="hold", state="on"), "without revision"), (dict(kind="hold", revision="a", state="maybe"), "no word"),
                           (dict(kind="hold", revision="a", state="on", owner="b"), "unknown owner"),
                           (dict(kind="review", owner="a", revision="b", base="c", verdict="reviewed"), "no word"),

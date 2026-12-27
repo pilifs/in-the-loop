@@ -1,0 +1,41 @@
+{
+  "id": "esc-9e0d0895276c44d0bd9c0bd173ce3179",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/facts.py",
+    "factory/test_campaign_rehearsal.py"
+  ],
+  "head": "99ff95216c6cde9f0ab8c6c1d9ccc9754643f089",
+  "submitted": "99ff95216c6cde9f0ab8c6c1d9ccc9754643f089",
+  "firstFailure": "99ff95216c6cde9f0ab8c6c1d9ccc9754643f089",
+  "originalRun": "9f184d67b49346ccafdfa65347bf2fd9",
+  "detectingRun": "lab-q113-e2",
+  "symptom": "The rehearsal coverage check failed because its negative examples never reached the new settled writer answer rule.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#settled-answer-in-the-rehearsal",
+  "expected": "Include a contradictory writer observation after the refusal in the final admission scenario.",
+  "invariant": "Every general refusal must be reached by a negative scenario.",
+  "cause": "The direct rule check did not exercise the scenario table.",
+  "miss": "missing scenario",
+  "whyMissed": "The quick selector omitted the full scenario coverage guard on the submitted tree.",
+  "lesson": "Extend the negative scenario table whenever a rule gains a refusal.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "strategy": "tool",
+      "claim": "The table exercises every general refusal in the rehearsal.",
+      "control": "Replay a refused submission followed by a claim it was never sent under the same ID. Require the settled outcome refusal.",
+      "reason": "An isolated rule assertion cannot show that a scenario reaches the refusal.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#settled-answer-in-the-rehearsal"
+      }
+    }
+  ],
+  "owner": "Factory campaigns",
+  "next": "Keep the settled-answer scenario alongside the direct unknown-answer check.",
+  "fix": "a5dc5d63c507f9c9c63b2c80a70eee29000d9f9e"
+}

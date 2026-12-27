@@ -1,0 +1,40 @@
+{
+  "id": "esc-88d2aa08a4fb4e25b0df88001e143bc7",
+  "paths": [
+    "factory/services/campaign_workspaces.py"
+  ],
+  "stage": "review",
+  "symptom": "Replacing a manager during an interrupted move prevented the new manager from finishing the recorded decision.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#successor-recovery",
+  "next": "Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.",
+  "head": "ceab979b4a2f2e7853e3f3d1e07ba9228d17ecb8",
+  "submitted": "ceab979b4a2f2e7853e3f3d1e07ba9228d17ecb8",
+  "firstFailure": "110c19c085e40b1888d6656984f49f2f6967e257",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.",
+  "invariant": "Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.",
+  "cause": "The pin check required the original manager generation and workspace protection needed a completed pin.",
+  "miss": "missing case",
+  "whyMissed": "The interruption exercise resumed with the same manager.",
+  "lesson": "Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_successor_finishes_only_the_prior_recorded_move",
+      "strategy": "tool",
+      "claim": "Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.",
+      "control": "Restore protection while paused and refuse movement. After resuming refuse the old manager and finish exactly one recorded move with the successor.",
+      "reason": "The interruption exercise resumed with the same manager.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#successor-recovery"
+      }
+    }
+  ],
+  "fix": "eb534c2690c2dbc3412b42ccee80580bd755a840"
+}

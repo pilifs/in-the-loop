@@ -1,0 +1,77 @@
+{
+ "id": "made-up/correction",
+ "why": "One affected outcome on a changed line. A lost reply is unresolved, the manager cannot grant itself another round, and only the dispatcher with a confirmed refusal can request the correction.",
+ "input": {
+  "manager": {
+   "kind": "agent",
+   "client": "codex",
+   "id": "invented-manager"
+  },
+  "view": {
+   "state": "consolidating",
+   "protected": true,
+   "holds": [],
+   "outstanding": {},
+   "retained": [
+    "Ash",
+    "Birch"
+   ],
+   "branch": {
+    "head": "ffffffffffffffffffffffffffffffffffffffff",
+    "mainline": "cccccccccccccccccccccccccccccccccccccccc"
+   }
+  },
+  "freeze": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "candidate": "ffffffffffffffffffffffffffffffffffffffff",
+   "base": "cccccccccccccccccccccccccccccccccccccccc",
+   "members": {
+    "atlas/task/card": {
+     "team": "Birch"
+    }
+   }
+  },
+  "trial": {
+   "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "operation": "line",
+   "before": "ffffffffffffffffffffffffffffffffffffffff",
+   "freeze": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "line": "dddddddddddddddddddddddddddddddddddddddd",
+   "result": "failed",
+   "affected": [
+    "atlas/task/card"
+   ]
+  },
+  "attempts": [
+   {
+    "dispatcher": true,
+    "reply": "unknown"
+   },
+   {
+    "dispatcher": false,
+    "reply": "refused"
+   },
+   {
+    "dispatcher": true,
+    "reply": "refused"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "refusal": "earlier submission is not settled"
+  },
+  {
+   "refusal": "only the dispatcher may reopen"
+  },
+  {
+   "team": "Birch",
+   "task": "atlas/task/card",
+   "trial": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "disposition": "refused",
+   "expectedBase": "cccccccccccccccccccccccccccccccccccccccc",
+   "mainline": "dddddddddddddddddddddddddddddddddddddddd",
+   "failure": "failed"
+  }
+ ]
+}

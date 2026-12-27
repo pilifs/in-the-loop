@@ -77,6 +77,10 @@ class Journal(pairing.ReservationJournal):
         root.mkdir()
         self.real = workspaces
         env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top), XDG_STATE_HOME=str(top / "state"),
+                   XDG_CACHE_HOME=str(top / "cache"), XDG_DATA_HOME=str(top / "data"), XDG_CONFIG_HOME=str(top / "config"),
+                   ITL_ORIGINALS_HOME=str(top / "archive"), ITL_ORIGINALS_CACHE=str(top / "list-cache"),
+                   ITL_ORIGINALS_STORE=f"dir:{top / 'store'}", ITL_TRANSFERS_HOME=str(top / "transfers"),
+                   LLM_TRACES_CDN=f"dir:{top / 'cdn'}", ITL_ORIGINALS_UPLOAD="manual",
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
 
         def run(args, text, directory, timeout):
@@ -103,7 +107,7 @@ class Journal(pairing.ReservationJournal):
         shutil.copy(Path(__file__).with_name("campaign-dispatch-events.toml"), kinds)
         for filename in ("pairs.toml", "pair-dispatch.toml"):
             shutil.copy(ROOT / ".itl/events" / filename, kinds)
-        for declaration in ("campaign-events.toml", "campaign-queue-events.toml"):
+        for declaration in ("campaign-events.toml", "campaign-queue-events.toml", "campaign-integration-events.toml"):
             shutil.copy(Path(__file__).with_name(declaration), kinds)
         setup("itl", "work", "init")
         setup("itl", "work", "kinds", "update", "--by", "service:campaign-fixture")
@@ -184,9 +188,13 @@ def isolated(journal):
 
 
 @contextmanager
-def workshop(teams=TEAMS[:2]):
+def workshop(teams=TEAMS[:2], *, checks=None):
     """CAM-03's setting. The canonical line is the parent of the default workspace, as in any repository without a writer."""
     journal = Journal(workspaces=True)
+    # Only the fixture supplies named check implementations. Never load
+    # programs, scripts or configuration from a contribution.
+    from types import MappingProxyType
+    journal.checks = MappingProxyType(dict(checks or {}))
     try:
         with isolated(journal):
             journal.seed(teams)

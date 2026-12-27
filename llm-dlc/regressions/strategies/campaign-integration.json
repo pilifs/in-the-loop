@@ -1,0 +1,177 @@
+{
+  "id": "campaign-integration",
+  "behavior": "Can the isolated campaign advance only an exact reviewed and tested head, then reopen only the assigned correction?",
+  "paths": [
+    "factory/rules/campaign_integration.py",
+    "factory/services/campaign_integration.py",
+    "factory/services/campaign-integration-events.toml",
+    "factory/services/campaign_trials.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Only a dispatcher can authorize an owner correction after reconciling the previous attempt.",
+      "tests": [
+        "replay:campaign-integration:made-up/correction"
+      ],
+      "rule": "factory/rules/campaign_integration.py::ticket",
+      "origin": "synthetic",
+      "expected": "The unknown writer response and manager decision each lack a required fact. A refusal on the exact old base allows one fresh attempt for Birch."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One attributable failure on a new line and a settled earlier return are necessary.",
+      "tests": [
+        "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+        "factory/test_campaign_integration.py::Decisions.test_uncertainty_cannot_be_downgraded_and_acceptance_is_final",
+        "factory/test_campaign_integration.py::Decisions.test_only_the_dispatcher_can_reopen_in_membership_rules"
+      ],
+      "reason": "Changing one fact must remove the specific route. This does not establish which journal observation is latest.",
+      "alternative": "factory/test_campaign_integration.py::Workshop.test_line_failure_reopens_once_for_the_original_pair_then_freezes_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A reviewed state and an incomplete suite cannot authorize acceptance.",
+      "tests": [
+        "factory/test_campaign_integration.py::Decisions.test_skips_and_unavailable_checks_are_distinct_from_failure",
+        "factory/test_campaign_integration.py::Decisions.test_positive_review_must_follow_the_exact_assignment_and_phase",
+        "factory/test_campaign_integration.py::Decisions.test_independent_reviewer_cannot_be_a_participant_or_the_manager"
+      ],
+      "reason": "Hand-picked mismatched report fields and outcome names have independent expected refusals. This does not check real ordering.",
+      "alternative": "factory/test_campaign_integration.py::Workshop.test_new_handoff_and_a_hold_between_validation_and_write_fence_acceptance"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A textual conflict and a clean but incompatible combination each preserve the last passing head.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_incompatible_clean_merge_and_reviewed_correction",
+        "factory/test_campaign_integration.py::Workshop.test_conflicting_files_are_distinct_from_behavioral_failure"
+      ],
+      "reason": "The actual Git conflict and combined behavior are effects a decision replay would assume.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_skips_and_unavailable_checks_are_distinct_from_failure",
+      "shrink": "Two small text files, two attempts from a common base and one shared check."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Late handoffs and holds stop the atomic decision. A missing reply replays exactly one accepted receipt.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_lost_reply_retry_and_stale_head_never_release_a_second_receipt",
+        "factory/test_campaign_integration.py::Workshop.test_new_handoff_and_a_hold_between_validation_and_write_fence_acceptance"
+      ],
+      "reason": "A mock journal would assume serialization and ref recovery.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_positive_review_must_follow_the_exact_assignment_and_phase",
+      "shrink": "Inject a hold at the final observed cut or interrupt the pin after recording and reopen the reader."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only a fresh assignment to the responsible pair can repair the failed return, and it must freeze again.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_line_failure_reopens_once_for_the_original_pair_then_freezes_again"
+      ],
+      "reason": "The moved line, independent review, actual queue reservation and their order need the real disposable journal.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "A single contribution, changed pace and one correction with an uncertain writer response."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "An untested, paused, unreviewed or stale combination cannot be a current return even when the line moves just before the freeze.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_line_moves_before_freeze_and_a_passing_trial_needs_independent_review",
+        "factory/test_campaign_integration.py::Workshop.test_pause_and_an_unavailable_child_check_never_change_the_private_head",
+        "factory/test_campaign_integration.py::Workshop.test_record_evidence_during_pause_without_authorizing_work"
+      ],
+      "reason": "Only the private branch, live journal changes inside the fixture and the actual Git line distinguish stale review from a successful trial.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_skips_and_unavailable_checks_are_distinct_from_failure",
+      "shrink": "Use one pair for one accepted edit and one change on the disposable default workspace."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Check current authorization before every pending move and recheck the exact input after resume.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_pin_waits_for_authorized_resume"
+      ],
+      "reason": "Reconciliation checked the actor and ref position alone. The lost reply case retried immediately without a pause.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Interrupt the move. Both callers and an advance retry must leave the old ref in place. Resume once and recover the one recorded receipt."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Preserve accepted evidence across routine status updates and still detect a different final submission.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_progress_does_not_revoke_an_accepted_contribution"
+      ],
+      "reason": "The latest status of any kind was treated as a replacement handoff. Every previously accepted pair closed directly after review.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "A routine update must preserve the receipt. A different revision must invalidate the return."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Test the same correction against a newer descendant and bind fresh approval to it.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_same_correction_on_a_newer_descendant"
+      ],
+      "reason": "The first incoming line was compared for exact equality on every later trial. Only one line change occurred in the first rehearsal.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Require the new exact tip in the trial and reject stale approval, an unrelated line or a changed manager."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.",
+      "tests": [
+        "factory/test_campaign_integration.py::Decisions.test_withdrawn_correction_can_be_reassigned_once"
+      ],
+      "reason": "The correction operation list excluded withdrawal and settlement. The assigned pair always received the first correction.",
+      "alternative": "factory/test_campaign_integration.py::Workshop.test_line_failure_reopens_once_for_the_original_pair_then_freezes_again"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Recover an interrupted automatic merge only when its parents and untouched tree are known.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_interrupted_automatic_merge_keeps_manual_edits"
+      ],
+      "reason": "The workspace inspection rejected even the automatic merge the manager was resuming. The recovery trial interrupted the ref update but never interrupted merge preparation.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Retry an untouched automatic merge and refuse an otherwise identical merge with unrecorded edits."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Record check exceptions as unavailable and isolate any output from the integration workspace.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_throwing_check_cannot_dirty_the_manager_workspace"
+      ],
+      "reason": "The runner shared the integration folder and handled only some exceptions. All checks returned explicit outcomes and left no files.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Write scratch output before raising an exception. Verify a recorded unavailable answer and an untouched original folder."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_successor_finishes_only_the_prior_recorded_move"
+      ],
+      "reason": "The pin check required the original manager generation and workspace protection needed a completed pin. The interruption exercise resumed with the same manager.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Restore protection while paused and refuse movement. After resuming refuse the old manager and finish exactly one recorded move with the successor."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_abandonment_releases_seats_after_interrupted_pin"
+      ],
+      "reason": "Ref reconciliation required an active campaign even when the dispatcher was disposing of an ended one. The clean abandonment case had no pending private decision.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "After a failed resume check abandon, finish only the existing pin and prove closure and retirement with no new assignment."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_closed_followup_does_not_replace_accepted_receipt"
+      ],
+      "reason": "Validation still relied on the last report after the round had ended. Reassertion was possible while the pair was active but never after closing.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Keep the original signed-off revision, identify the excluded handoff and require independent review before return."
+    }
+  ]
+}

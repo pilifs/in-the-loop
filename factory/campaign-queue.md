@@ -171,4 +171,6 @@ prove Git ancestry. There is no call to the dispatcher.
    someone else. Preserve history. Do not rewrite reservations by hand.
 5. Require all necessary outcomes, assemblies and decisions before `finish`.
    The result is one campaign ready for its separate integration and admission
-   checks. This exercise stops at consolidation.
+   checks. The queue alone stops at consolidation. In the integrated workshop
+   only the dispatcher can [reopen one failed return](campaign-integration.md#freeze-and-respond-to-line-movement).
+   The manager assigns the original pair a fresh round and finishes again after acceptance.

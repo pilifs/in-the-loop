@@ -12,8 +12,8 @@ keys = { campaign = "campaign", parent = "parent" }
 version = 1
 role = "decision"
 says = "The actor decided one change against the previous membership and manager generation"
-facts = { campaign = "name", previous = "event", generation = "number", evidence = "digest", action = ["start", "pause", "resume", "replace", "hold", "clear", "open", "settle", "consolidate", "close", "abandon", "release"] }
-optional = { replacement = "digest", team = "name", item = "digest" }
+facts = { campaign = "name", previous = "event", generation = "number", evidence = "digest", action = ["start", "pause", "resume", "replace", "hold", "clear", "open", "settle", "consolidate", "close", "abandon", "release", "reopen"] }
+optional = { replacement = "digest", team = "name", item = "digest", task = "name", expectedBase = "git", mainline = "git", trial = "digest", disposition = ["refused", "never-sent"], failure = ["failed", "conflict"] }
 keys = { campaign = "campaign", previous = "previous" }
 
 [CampaignBranch]

@@ -109,6 +109,9 @@ class Branches:
 
     def accept(self, actor, campaign, previous, revision, receipt):
         """Move the head to REVISION, which the manager committed on the expected head. CAM-05's receipt says what it takes in."""
+        return self._accept(actor, campaign, previous, revision, receipt)
+
+    def _accept(self, actor, campaign, previous, revision, receipt, *, cut=None, changes=(), correction=None):
         full_sha(revision)
         kind = rules.kind(receipt)
         extra = {"mainline": receipt["mainline"]} if kind == "incorporate" else {"revision": receipt["revision"]}
@@ -117,11 +120,17 @@ class Branches:
             rules.bound(receipt, view, branch, self._bases(view))
             head, taken = branch["head"], receipt["revision"]
             source = receipt["mainline"] if kind == "incorporate" else taken
-            return dict(self._observe(head, revision, source, receipt.get("mainline", branch["mainline"])),
+            if correction:
+                rules.bound(correction, view, branch, self._bases(view))
+                require(kind == "incorporate" and view.get("correction") and correction["base"] == head
+                        and correction["task"] == view["correction"]["task"]
+                        and self._in(correction["revision"], revision), "wrong correction")
+            return dict(self._observe(head, revision, source, receipt.get("mainline", branch["mainline"]), correction),
                         included=self._in(source, revision) and (kind == "advance" or taken == revision),
                         based=kind == "advance" and self._in(receipt["base"], taken), fresh=not self._in(source, head)), []
 
-        decision = self._write(actor, campaign, previous, kind, revision, key(receipt), observe, pin=revision, **extra)
+        decision = self._write(actor, campaign, previous, kind, revision, key(receipt), observe, pin=revision,
+                               cut=cut, together=changes, **extra)
         self.reconcile(actor, campaign)
         return decision
 
@@ -142,7 +151,7 @@ class Branches:
             return dict(idle=idle), [itl.put(r["name"], None, r["generation"]) for r in rows]
         return self._write(actor, campaign, previous, "retire", self.head(campaign), evidence, observe)
 
-    def _write(self, actor, campaign, previous, action, head, evidence, observe, pin=None, **fields):
+    def _write(self, actor, campaign, previous, action, head, evidence, observe, pin=None, cut=None, together=(), **fields):
         view = self.campaigns.inspect(campaign)
         branch, last, history = self._fold(campaign)
         wanted = dict(actor=actor, action=action, head=head, evidence=evidence, **fields)
@@ -150,6 +159,12 @@ class Branches:
             require(all(done.get(k) == v for k, v in wanted.items()), "stale branch decision, inspect the campaign again")
             return done["id"]
         require(previous == last, "stale branch decision, inspect the campaign again")
+        if action in ("advance", "incorporate"):
+            tested = self.work.value(campaigns.PREFIX + campaign + "/integration")[0]
+            require(not tested or cut == view["snapshot"] and together, "expected current integration evidence")
+            require(not view.get("correction") or action == "incorporate" and
+                    self._in(view["correction"]["mainline"], fields["mainline"]),
+                    "only incorporate the reviewed correction and its line")
         if branch:  # One step at a time. While Git doesn't show the last one, only repeating or reconciling it is possible.
             self.head(campaign)
         require(not view["control"]["paused"], "journal paused")
@@ -161,7 +176,7 @@ class Branches:
             self._move(campaign, "pins/" + pin, pin, self._ref(campaign, "pins/" + pin))
         identity = event_id(actor, "CampaignBranch", data)
         self.work.apply(itl.record(identity, "CampaignBranch", 1, self._pointer(campaign), data, actor=actor, inputs=[previous]),
-                        itl.put(self._pointer(campaign), identity, len(history)), *changes, id=identity, expect=view["snapshot"])
+                        itl.put(self._pointer(campaign), identity, len(history)), *changes, *together, id=identity, expect=view["snapshot"])
         return identity
 
     def _bases(self, view):
@@ -183,11 +198,14 @@ class Branches:
     def _committed(self, revision):
         return jj(self.root, "log", "-r", f"{full_sha(revision)} ~ (working_copies() | conflicts())", "--no-graph", "-T", "commit_id") == revision
 
-    def _observe(self, head, revision, source, mainline):
+    def _observe(self, head, revision, source, mainline, correction=None):
         clean = self._committed(revision) and not jj(self.root, "log", "-r", f"({head}..{revision}) & conflicts()", "--no-graph", "-T", "commit_id")
         shared = jj(self.root, "log", "-r", f"heads(::{revision} & ::{pair_moves.line(self.root)})", "--no-graph", "-T", 'commit_id ++ "\\n"')
         # Besides what was accepted only the manager's own merge commit is new.
-        new = jj(self.root, "log", "-r", f"({head}..{revision}) ~ ::{source}", "--no-graph", "-T", 'commit_id ++ "\\n"')
+        allowed = f"::{source}"
+        if correction:
+            allowed += f" | ::{full_sha(correction['revision'])}"
+        new = jj(self.root, "log", "-r", f"({head}..{revision}) ~ ({allowed})", "--no-graph", "-T", 'commit_id ++ "\\n"')
         return dict(committed=clean, descends=self._in(head, revision), separate=shared.split() == [mainline], alone=new.split() in ([], [revision]))
 
     def _move(self, campaign, name, new, old):
@@ -203,13 +221,29 @@ class Branches:
 
     def reconcile(self, actor, campaign):
         """Finish what the last recorded decision began. It moves the ref by that one step and makes the new workspace, nothing else."""
+        with pairing.lock(pairing.common_dir(self.root), "campaign-state-" + campaign):
+            return self._reconcile(actor, campaign)
+
+    def _reconcile(self, actor, campaign):
         view = self.campaigns.inspect(campaign)
         require(actor == DISPATCHER or owner(actor) == view["manager"], "not the current manager")
-        branch, _, _ = self._fold(campaign)
+        branch, _, history = self._fold(campaign)
         require(branch, "the campaign has no branch yet")
         now, before = self._ref(campaign), branch["heads"][-2] if len(branch["heads"]) > 1 else None
         require(now in (branch["head"], before), "the private branch differs from its record in more than the last step")
-        self._move(campaign, "head", branch["head"], now)
+        if now != branch["head"]:
+            require(view["state"] != "paused" and not view["holds"] and not view["control"]["paused"]
+                    and not view["control"]["stopped"], "pending private move waits for authorized resume")
+            if before:
+                cleanup = view["state"] == "abandoned" and actor == DISPATCHER
+                require((cleanup or view["protected"] and view["state"] in ("active", "consolidating"))
+                        and self._ref(campaign, "pins/" + branch["head"]) == branch["head"],
+                        "pending private move needs current authority and the exact pin")
+                if self.work.value(campaigns.PREFIX + campaign + "/integration")[0]:
+                    from .campaign_integration import Integration
+                    Integration(self.work, campaign)._pending(view, history[-1], before)
+            require(view["snapshot"] == self.work.ask({"status": {}})["head"], "campaign changed during recovery")
+            self._move(campaign, "head", branch["head"], now)
         if not branch["retired"] and branch["workspace"] not in pair_moves.run_common.workspaces(self.root):
             place = self.work.place(branch["workspace"])
             require(key(str(place)) == branch["folder"] and not os.path.lexists(place), "something else is where the integration workspace belongs")
@@ -222,7 +256,14 @@ class Branches:
         """CAM-01's workspace protection, given only while the branch is pinned and every retained workspace is where it was."""
         view = self.inspect(campaign)
         require(actor == DISPATCHER or owner(actor) == view["manager"], "not the current manager")
-        self.head(campaign)
+        branch = view["branch"]
+        if not branch["pinned"]:
+            # A successor needs protection before resume, but cannot move
+            # the ref before resume. Check both pins without moving either.
+            require(view["state"] == "paused" and len(branch["heads"]) > 1
+                    and self._ref(campaign) == branch["heads"][-2]
+                    and self._ref(campaign, "pins/" + branch["head"]) == branch["head"],
+                    "the private branch differs from its record")
         self._place(view["branch"])
         known = pair_moves.run_common.workspaces(self.root)
         for m in view["members"]:
@@ -298,6 +339,12 @@ class Round(Private):
     def settle(self, identity):
         view, work, data = self.view, self.branches.work, self.data
         require(view["eligible"], "campaign work is inactive")
+        if repair := view.get("correction"):
+            from .campaign_queue import CampaignQueue
+            task = CampaignQueue(work).inspect(self.campaign)["tasks"][repair["task"]]
+            require(repair["generation"] == view["generation"] and task["held"] and data["team"] == repair["team"]
+                    and task["held"]["work"]["round"] == data["round"],
+                    "only the assigned correction round may join")
         _, decision, history = self.branches._fold(self.campaign)
         names = {campaigns.PREFIX + self.campaign: len(view["history"]), self.branches._pointer(self.campaign): len(history),
                  "dispatch/stopped": view["control"]["dispatchGeneration"]}

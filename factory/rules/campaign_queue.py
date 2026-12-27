@@ -24,6 +24,9 @@ FIXTURE = {
     "input": "task content", "branch": "tip included", "line": "tip landed",
     "ruling": "task decision answer", "assembly": "task criteria tip included review checks",
 }
+# Recorded only by the integration service, atomically with its trial.
+INTEGRATION = {"reopen": "task team expectedBase mainline trial disposition failure tip",
+               "correction": "task item"}
 SCOPE = ("version", "campaign", "parent", "edition", "frozen", "manager", "generation")
 
 
@@ -394,6 +397,12 @@ def _assign(q, view, fields, reason):
     require(pair_round not in q["rounds"], "round already used for this pair")
     require(status["selectable"], "no selectable task")
     t = q["tasks"][status["selectable"][0]]
+    if repair := view.get("correction"):
+        old = t["attempts"][-1]["work"]
+        require(t["task"] == repair["task"] and fields["team"] == repair["team"]
+                and fields["phase"] == old["phase"] and not q.get("repairAssigned"),
+                "expected one fresh correction for the original pair and phase")
+        q["repairAssigned"] = True
     work = dict({k: view[k] for k in SCOPE}, membership=view["head"], task=t["task"],
                 attempt=len(t["attempts"]) + 1, base=q["branch"], **fields)
     work["item"] = key(work)
@@ -401,6 +410,8 @@ def _assign(q, view, fields, reason):
     t["held"] = dict(work=work, version=t["version"], content=t["content"], reason=reason,
                      prerequisites=_prerequisites(q["tasks"], t), line=q["line"] if t["canonical"] else None,
                      status="assigned", expected=None, witnessed=None)
+    if view.get("correction"):
+        t["held"]["line"] = view["correction"]["mainline"]
     t["attempts"].append(t["held"])
     return dict(action="open", team=work["team"], item=work["item"])
 
@@ -463,9 +474,28 @@ def step(previous, view, action, reason, fields):
 def fold(q, view, action, reason, fields):
     """Advance a private replay accumulator. Discard it entirely on refusal."""
     digest(reason)
-    expected = (MANAGER | FIXTURE).get(action)
+    expected = (MANAGER | FIXTURE | INTEGRATION).get(action)
     require(expected is not None and set(fields) == set(expected.split()), "wrong queue fields")
+    if action == "reopen":
+        require(q["finished"] and view["state"] == "consolidating", "expected a finished queue")
+        task = q["tasks"].get(fields["task"])
+        require(task and task["accepted"] in q["included"] and task["attempts"][-1]["work"]["team"] == fields["team"],
+                "expected the accepted task and responsible pair")
+        # Preserve other accepted work and require the combined suite over
+        # it again. The failed trial is input, never the assignment base.
+        q["included"].remove(task["accepted"])
+        task["attempts"][-1]["status"] = "superseded"
+        task.update(accepted=None, version=task["version"] + 1, content=reason)
+        marker = key(["queue/reopen", view["head"], reason])
+        q.update(finished=False, branch=full_sha(fields["tip"]), repairAssigned=False, marker=marker,
+                 markerWork=dict(membership=view["head"], team=fields["team"], item=marker))
+        return q, dict(action=action, item=marker, **{k: v for k, v in fields.items() if k != "tip"})
     require(not q["finished"] and view["eligible"], "campaign inactive or queue finished")
+    if repair := view.get("correction"):
+        require(repair["generation"] == view["generation"], "correction authority changed")
+        require(action in ("assign", "delivery", "activity", "review", "correction", "branch", "accept",
+                           "withdrawn", "reconcile", "finish")
+                and fields.get("task", repair["task"]) == repair["task"], "only the named correction may proceed")
     if action == "restore":
         require(_marker_missing(q, view), "queue reservation is intact")
         item = key(["queue/restore", q["marker"], view["head"], reason])
@@ -551,7 +581,10 @@ def fold(q, view, action, reason, fields):
             del q["decisions"][ref]
         else:
             a = _attempt(t, view, values, action)
-            if action == "withdrawn":
+            if action == "correction":
+                require(a["status"] == "in-review", "expected a contribution in review")
+                a.setdefault("corrections", []).append(reason)
+            elif action == "withdrawn":
                 a["status"] = "withdrawn"
             elif action in ("accept", "adopt", "reconcile"):
                 if action != "reconcile":
@@ -561,6 +594,8 @@ def fold(q, view, action, reason, fields):
                     t["accepted"] = key(a["expected"])
                 else:
                     require(a["status"] == "withdrawn", "reconcile delivery and work first")
+                    if view.get("correction"):
+                        q["repairAssigned"] = False
                 a["status"] = "retired" if action == "reconcile" else "on-branch"
                 a["outcome"] = reason
                 t["held"] = None

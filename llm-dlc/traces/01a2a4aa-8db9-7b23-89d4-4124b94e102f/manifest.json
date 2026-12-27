@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T09:58:17.304Z",
-  "duration_seconds": 306441,
+  "ended": "2026-12-27T12:28:32.518Z",
+  "duration_seconds": 315456,
   "stats": {
-    "turns": 59,
-    "api_calls": 4252,
-    "tool_calls": 7470,
-    "tool_errors": 95,
+    "turns": 62,
+    "api_calls": 4537,
+    "tool_calls": 8079,
+    "tool_errors": 103,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6489706,
-      "output_tokens": 1360076,
-      "cache_read_input_tokens": 1165533100,
+      "input_tokens": 6760366,
+      "output_tokens": 1444039,
+      "cache_read_input_tokens": 1233768498,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3705,
-    "Bash": 3242,
-    "apply_patch": 259,
+    "exec": 3968,
+    "Bash": 3557,
+    "apply_patch": 281,
     "followup_task": 112,
-    "send_message": 83,
-    "spawn_agent": 38,
+    "send_message": 88,
+    "spawn_agent": 42,
     "list_agents": 8,
     "send_message_to_user_async": 8,
     "request_user_input_async": 5,
@@ -52,7 +52,9 @@
     "~/code/in-the-loop-factory-views/factory/briefs/compaction_watch.py",
     "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
     "~/code/in-the-loop-factory-views/factory/calls.py",
+    "~/code/in-the-loop-factory-views/factory/campaign-integration.md",
     "~/code/in-the-loop-factory-views/factory/campaign-queue.md",
+    "~/code/in-the-loop-factory-views/factory/campaign_rehearsal/facts.py",
     "~/code/in-the-loop-factory-views/factory/campaigns.md",
     "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
@@ -114,13 +116,21 @@
     "~/code/in-the-loop-factory-views/factory/pair-briefing-rollout.md",
     "~/code/in-the-loop-factory-views/factory/pair-briefing.md",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
+    "~/code/in-the-loop-factory-views/factory/rules/campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_queue.py",
+    "~/code/in-the-loop-factory-views/factory/rules/campaigns.py",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing_script.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign-events.toml",
+    "~/code/in-the-loop-factory-views/factory/services/campaign-integration-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/campaign-queue-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/campaign_fixture.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_queue.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_trials.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_workspaces.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaigns.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_auth.py",
@@ -132,7 +142,9 @@
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_queue.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_rehearsal.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
@@ -147,6 +159,7 @@
     "~/code/in-the-loop-factory-views/jobs/job_report.py",
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-integration-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-queue-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-10-results.md",
@@ -382,24 +395,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T09:58:17.304Z",
-      "turns": 0,
-      "api_calls": 61,
+      "ended": "2026-12-27T12:28:32.518Z",
+      "turns": 3,
+      "api_calls": 346,
       "usage": {
-        "input_tokens": 84367,
-        "output_tokens": 11707,
-        "cache_read_input_tokens": 3645640,
+        "input_tokens": 355027,
+        "output_tokens": 95670,
+        "cache_read_input_tokens": 71881038,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 88612
+      "peak_context_tokens": 348334
     }
   ],
   "log": {
-    "sha256": "3d4706d71ffe6abb72205b9dfa19aa9858467d8dfdd0bcff33eaf519a0431a14",
-    "bytes": 41362602,
-    "lines": 33882,
+    "sha256": "67b8e117aca5b1e1e90b53aa7b4c939e9b04a9b59fb1fa838d2519568b090a49",
+    "bytes": 43938993,
+    "lines": 36189,
     "gzip_bytes": null,
-    "cutId": "c96324ac07892492c633b594b7c22f8a7ca2620bab45809fe259bd5599c1e31d",
+    "cutId": "1a13eb6140cfce588c396ff0269bc07c67d92b744b168e4553fae419b70d9e05",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1332,6 +1345,86 @@
       "summary": "Link the split task regression to the verified scope repair",
       "body": "Record the repair at b4b99486d5fb9338f9e6660b624d2feda7afe420. The disposable three-pair exercise produced the same counts and refusals. Quick run 7ec1e0f831614aeb8235b2004b928b4e passed 190 tests including all 25 queue checks. Six guards matched and 223 saved cases agreed. The quick selector left 100 slower cases out.",
       "log_sha256": "3d4706d71ffe6abb72205b9dfa19aa9858467d8dfdd0bcff33eaf519a0431a14"
+    },
+    {
+      "change_id": "lrvksmnyqrnonmtxtnqzoqkrnxyuvsyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a tested campaign head and reopen one failed return",
+      "body": "In the disposable workshop, bind explicit verdicts to both final reports and check the real merged tree before recording private acceptance with queue settlement. Preserve the previous head on failure and allow only the dispatcher to reopen a settled, failed combination for its responsible pair. Update the rehearsal and replay the decision. All eleven focused checks passed. The quick series passed 21 targets and 227 saved cases. No live paths enabled.",
+      "log_sha256": "ebd4167166a8036a1b5fde046ffcef5388b5607b3d1bb5833ea9f6c125ad2244"
+    },
+    {
+      "change_id": "qrroptpowstyonotsqmlwrurxtsmwnvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck accepted evidence and fence campaign recovery",
+      "body": "Stop the queue while the private pin needs reconciliation. Check the original final reports again when the queue freezes and when the combined result is read. Handle a line move before the freeze, pin private trials and limit repair rounds to the authorized assignment. Eleven quick targets and 227 saved cases passed, with 36 slower checks omitted.",
+      "log_sha256": "df75530762081f3b38f7ad98bb3b66b62e90a711b8eb28419f157c08574ce19e"
+    },
+    {
+      "change_id": "qqnknmnpypvzrvkrumkqoxnxotmtpsqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document private acceptance and the dispatcher correction boundary",
+      "body": "Give the rehearsal operators a tested receipt and recovery sequence, the exact conditions for a fresh correction and the checks still needed from dispatch and canonical admission. A separate decision is required before real use. The quick series passed 21 targets and 227 saved cases, with 112 time-filtered cases omitted.",
+      "log_sha256": "a1017a761747c1a291fdb3db450aa4c475627d5cf5e6fc2fc41bf97eb7d59ddd"
+    },
+    {
+      "change_id": "wrxptplvqmnvyvnvplnktyzvokskmmtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Invalidate private trials when campaign controls change",
+      "body": "Tie reviews, trials and the frozen submission to the observed controls. Require the most recent trial. Preserve a repeated writer observation and reject an uncertain submission presented as never sent in the rehearsal. The quick selector passed 285 tests in 21 targets including all 13 integration checks. All 227 saved cases matched. The disposable exercise recovered three advances and one dispatcher correction.",
+      "log_sha256": "347de36a3894a21f9cbaccd9af97c6c146e09f4a1e9cc53bb922f266279ee1cb"
+    },
+    {
+      "change_id": "tyrlvrkosnqstlltqzskkxnxqwvsqnyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Defer pending branch moves and recover bounded campaign corrections",
+      "body": "Wait through pause and holds before moving a private pin, then revalidate the recorded inputs. Preserve ordinary progress and late evidence, follow a newer descendant during correction and retry only after verified withdrawal. Recover an untouched merge and give each named check a disposable folder. Six new guards failed against the prior handoff and now pass. The quick selector passed 12 targets and 227 saved cases.",
+      "log_sha256": "62bc807dc5180049588479a6677fa1d2fb437a3319be7200eb53f55605f31cba"
+    },
+    {
+      "change_id": "pkrtuypmvyrqyppvqmtypnslqlkoktkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record paused recovery and the evidence for a replacement return",
+      "body": "Link six guards to 110c19c085e40b1888d6656984f49f2f6967e257 and describe how FAC, CAM-06 and the rehearsal can distinguish writer dispositions. A disposable run recovered one pending move after a pause without changing an unaffected receipt. Quick series d76bdd844f2c4db58674801de34f7ef1 passed 292 checks across 21 targets, including all 20 integration tests, plus 227 saved cases. It omitted 113 slower tests.",
+      "log_sha256": "170d4e4c64c8b080f2d2759316061b97b08211b4c44bae4c29eb90627bbaebce"
+    },
+    {
+      "change_id": "kzkwourroyzwryuqxklpnuslylzpxmvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover a campaign decision across replacement and abandonment",
+      "body": "Revalidate a pending private move for the current manager after authorized resume. Give the dispatcher a terminal cleanup path after abandonment. Keep an accepted revision distinct from later closed handoffs, listing the exclusions for combined review. All three new guards failed on the previous implementation and passed after the repair. Eleven quick targets and 227 saved cases passed.",
+      "log_sha256": "18c2f444867bd4c09b8dca094b84518f7377cc0a61a19a931806e2c80ee06fab"
+    },
+    {
+      "change_id": "uryxtmmzurlwqrnyyrvvmvzxlyyzsxzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link successor and cleanup checks to their verified repair",
+      "body": "Record eb534c2690c2dbc3412b42ccee80580bd755a840 for three findings made during independent review. The quick series passed 294 tests in 21 targets, including all 23 integration checks. All 227 saved cases matched. The quick selector omitted 114 cases, including seven older guard entries.",
+      "log_sha256": "89814831448fe4b6f45a0a0bdcd4ae2476fe4a2525b67791919b7e0e40a4cf52"
+    },
+    {
+      "change_id": "qoxtszrlwnutuqulvnrszkwskkzuuvtl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cover contradictory writer answers in the rehearsal scenario",
+      "body": "Add the missing negative example found by LAB and record the remaining dispatch close interface gap. The selected quick checks passed across four targets and 227 saved cases. The timing filter omitted the scenario coverage guard here. LAB reported it passing with the added case.",
+      "log_sha256": "ef44a6e003c790ca8a6ebb42488433bbb7bf60e1d3bbd218cf72a32497810a51"
+    },
+    {
+      "change_id": "zrspnspwxlrxyoyuvmkqnuwqkztqqvsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the private receipt for close and link the rehearsal fix",
+      "body": "Link the missing negative case to a5dc5d63c507f9c9c63b2c80a70eee29000d9f9e. Document the review and acceptance fields the dispatcher still has to read. Quick series 789a2bfb6bca4751bc5e25b8e1c60850 passed 294 tests in 21 targets including all 23 integration checks and matched 227 saved cases. The timing filter omitted 114 cases, including the scenario guard that LAB observed passing with this fix.",
+      "log_sha256": "67b8e117aca5b1e1e90b53aa7b4c939e9b04a9b59fb1fa838d2519568b090a49"
     }
   ],
   "logs": {
@@ -2250,6 +2343,96 @@
       "lines": 33882,
       "gzip_bytes": null,
       "cutId": "c96324ac07892492c633b594b7c22f8a7ca2620bab45809fe259bd5599c1e31d",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ebd4167166a8036a1b5fde046ffcef5388b5607b3d1bb5833ea9f6c125ad2244": {
+      "url": null,
+      "bytes": 42550704,
+      "lines": 34664,
+      "gzip_bytes": null,
+      "cutId": "a253ad98336ca6939d190c26038ae3f438b87adffffaee06e28aabce3e0da708",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "df75530762081f3b38f7ad98bb3b66b62e90a711b8eb28419f157c08574ce19e": {
+      "url": null,
+      "bytes": 42700414,
+      "lines": 34832,
+      "gzip_bytes": null,
+      "cutId": "b7853c82e87b54db2e74ecfa10a884493fad760504b5f93b3cda4c0288d45d37",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "a1017a761747c1a291fdb3db450aa4c475627d5cf5e6fc2fc41bf97eb7d59ddd": {
+      "url": null,
+      "bytes": 42834248,
+      "lines": 34984,
+      "gzip_bytes": null,
+      "cutId": "fb959448256b494cd00f41ffdb13095665013473cbf82638e89300d4eaa16abc",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "347de36a3894a21f9cbaccd9af97c6c146e09f4a1e9cc53bb922f266279ee1cb": {
+      "url": null,
+      "bytes": 42940726,
+      "lines": 35091,
+      "gzip_bytes": null,
+      "cutId": "8a54a4f4cbad735b4a9901e94dade0e368fe8be198736807839f46d81edb4f26",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "62bc807dc5180049588479a6677fa1d2fb437a3319be7200eb53f55605f31cba": {
+      "url": null,
+      "bytes": 43353856,
+      "lines": 35475,
+      "gzip_bytes": null,
+      "cutId": "6bd5b577a486a8eed37efade07e7f789a20e101385e35a7272d458b182b2bf83",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "170d4e4c64c8b080f2d2759316061b97b08211b4c44bae4c29eb90627bbaebce": {
+      "url": null,
+      "bytes": 43444500,
+      "lines": 35577,
+      "gzip_bytes": null,
+      "cutId": "a6ee02659910c7f51e4fae1f06976303a34d5208da4a1d94bb4cd34d9f486e3d",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "18c2f444867bd4c09b8dca094b84518f7377cc0a61a19a931806e2c80ee06fab": {
+      "url": null,
+      "bytes": 43657403,
+      "lines": 35785,
+      "gzip_bytes": null,
+      "cutId": "e140f92415db2a96ad6bf424f87edef6644df3d2a150cf72e68c461f6dd6f133",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "89814831448fe4b6f45a0a0bdcd4ae2476fe4a2525b67791919b7e0e40a4cf52": {
+      "url": null,
+      "bytes": 43707173,
+      "lines": 35863,
+      "gzip_bytes": null,
+      "cutId": "1e4aa730a43bf18ff7c877b7d5658b511f4f9c11a587dadff66f1c5047e12783",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ef44a6e003c790ca8a6ebb42488433bbb7bf60e1d3bbd218cf72a32497810a51": {
+      "url": null,
+      "bytes": 43895028,
+      "lines": 36107,
+      "gzip_bytes": null,
+      "cutId": "6d67f0088b2bb7ec764ebcb151f8b732f0a5a35e2e102c6d3633d8ad5678ca6e",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "67b8e117aca5b1e1e90b53aa7b4c939e9b04a9b59fb1fa838d2519568b090a49": {
+      "url": null,
+      "bytes": 43938993,
+      "lines": 36189,
+      "gzip_bytes": null,
+      "cutId": "1a13eb6140cfce588c396ff0269bc07c67d92b744b168e4553fae419b70d9e05",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
