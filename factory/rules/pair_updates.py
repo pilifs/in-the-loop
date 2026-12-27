@@ -216,7 +216,15 @@ def notice(row, cut, writer, owners, last, silent, issues, now_ms=None):
                 f'{worker["seat"]} handed over {label}. Still outside the line.', state)
 
 
-def board(cut, writer, now_ms, issues=None):
+def editor(person):
+    """Work and binding facts for a bounded watch, without session or report identifiers."""
+    progress = person["progress"] or {}
+    fields = ("seat", "role", "assignment", "generation", "activeGeneration", "current", "report")
+    return {**{k: person[k] for k in fields}, "state": progress.get("state", "assigned"),
+            **{k: progress[k] for k in ("phase", "base", "revision") if k in progress}}
+
+
+def board(cut, writer, now_ms, issues=None, *, with_editors=False):
     """Project a prepared journal. A problem never falls back to an earlier success."""
     if writer.problem:
         writer = pairs.Writer("", "", problem=writer.problem)
@@ -232,8 +240,15 @@ def board(cut, writer, now_ms, issues=None):
     # needs its own first report, even if the original owner never reported.
     silent = {e.id for e in cut.events if e.kind == "PairAssigned" and e.id not in last
               and e.id in owners and owners[e.id][0] != e.actor}
-    rows = [notice(row, cut, writer, owners, last, silent, issues or {}, now_ms)
-            for row in view["rounds"] if not row["closed"]]
+    rows = []
+    for row in view["rounds"]:
+        if row["closed"]:
+            continue
+        update = notice(row, cut, writer, owners, last, silent, issues or {}, now_ms)
+        if with_editors:
+            update["editors"] = [editor(p) for p in row["seats"]
+                                 if p["role"] in ("worker", "reviewer") and p["active"] is not False]
+        rows.append(update)
     rows.sort(key=lambda r: (ORDER.index(r["kind"]), r["team"], r["round"]))
     problems = [p for p in (writer.problem, "journal-paused" if cut.paused else "") if p]
     return dict(schema="factory.pairs.updates/v1", observedAt=now_ms, cut=view["cut"], problems=problems, updates=rows)

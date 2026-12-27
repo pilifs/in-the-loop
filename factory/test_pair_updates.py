@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine.python import itl_work
 from factory import run
+from factory.commands.pairs import update_lines
 from factory import test_pairs_desk as desk
 from factory.base import pairing
 from factory.base.refs import key
@@ -318,6 +319,23 @@ class Capture(unittest.TestCase):
                     self.assertNotIn(private, json.dumps(result))
         self.assertEqual(before, snapshot())
 
+    def test_one_capture_covers_eight_names_without_private_data(self):
+        def read(root, **options):
+            return source.capture(self.work, self.authority, self.repo, "repo", **options)
+
+        with patch.object(source, "read", side_effect=read) as capture, \
+                patch("factory.services.pairs.Notes.read", side_effect=AssertionError):
+            for extra in ((), tuple("ABCDEFG")):
+                self.authority.reset_mock()
+                capture.reset_mock()
+                data = source.watch(None, "Cedar", 120, also=extra)
+                self.assertEqual(capture.call_count, 1)
+                self.authority.receipt.assert_called_once()
+                self.assertEqual(data["updates"][0]["kind"], "included")
+                self.assertEqual(data.get("unresolved", []), list(extra))
+                for private in ("private-owner", self.owner, "private-report", "offered", "held"):
+                    self.assertNotIn(private, json.dumps(data))
+
     def test_reverse_binding_workspace_and_assignment_are_required(self):
         for name in (self.owner, "pairs/workspace/editor"):
             with patch.dict(self.names, {name: "Elsewhere"}):
@@ -395,7 +413,7 @@ class Capture(unittest.TestCase):
 
 
 class Wait(unittest.TestCase):
-    def watch(self, *stream, name="Cedar", seconds=60):
+    def watch(self, *stream, name="Cedar", seconds=60, also=()):
         elapsed = 0
         sleeps = []
 
@@ -404,10 +422,12 @@ class Wait(unittest.TestCase):
             sleeps.append(delay)
             elapsed += delay
 
-        with (patch.object(source, "read", side_effect=stream),
+        with (patch.object(source, "read", side_effect=stream) as read,
               patch.object(source.time, "monotonic", side_effect=lambda: elapsed),
               patch.object(source.time, "sleep", side_effect=sleep)):
-            return source.watch(None, name, seconds), sleeps
+            data = source.watch(None, name, seconds, also=also)
+            self.assertEqual(read.call_count, len(sleeps) + 1)
+            return data, sleeps
 
     def observation(self, *events, writer=OUTSIDE, **edits):
         return updates.board(updates.prepare(journal(HAND, REVIEW, *events, **edits)), writer, 5)
@@ -435,6 +455,138 @@ class Wait(unittest.TestCase):
             self.assertNotIn("is on the line", str(result))
         self.assertEqual(self.watch(first, name="cedar")[0]["updates"], [])
 
+    def several(self, *extra, bindings=(W, R), writer=OUTSIDE, now=5, repository="repo"):
+        # Same round spelling on two teams. The third assignment is unrelated.
+        events = [WORKER, REVIEWER, HAND, REVIEW]
+        live = list(bindings)
+        for name in ("Ash", "Birch"):
+            events.append(replace(WORKER, seq=len(events)+1, team=name, id=name, seat=name, member=name))
+            live.append(replace(W, member=name))
+        events.extend(extra)
+        cut = Journal(repository, "1"*64, events[-1].seq, tuple(events), tuple(live))
+        return updates.board(updates.prepare(cut), writer, now, with_editors=True)
+
+    def test_shared_wait_ignores_equivalent_and_unrelated_reports_through_the_final_read(self):
+        a = self.several()
+        repeat = replace(HAND, id="again", seq=7)
+        b = self.several(repeat, now=3_600_000, writer=replace(OUTSIDE, line=OTHER))
+        other = replace(HAND, member="Birch", state="blocked", id="unrelated", seq=8)
+        c = self.several(repeat, other)
+        names = ("Ash", "Cedar", "Oak", "Ash")
+        quiet, sleeps = self.watch(a, b, c, also=names, seconds=18)
+        self.assertEqual((quiet["wait"], sleeps), ("timeout", [15, 3]))
+        self.assertEqual(list(quiet["scope"]), ["Ash", "Cedar", "Oak"])
+        self.assertEqual([r["team"] for r in quiet["updates"]], ["wood", "Ash"])
+        self.assertEqual(quiet, self.watch(a, b, c, name="Oak", also=("Cedar", "Ash"), seconds=18)[0])
+        changed = replace(HAND, member="Ash", id="last", seq=9, state="testing")
+        result, sleeps = self.watch(a, b, self.several(repeat, other, changed), also=names, seconds=18)
+        self.assertEqual((result["wait"], sleeps), ("changed", [15, 3]))
+        self.assertEqual([row["reasons"] for row in result["updates"]], [[], ["changed"]])
+        self.assertEqual(result["updates"][1]["seatChanges"][0]["reasons"], ["report-changed"])
+
+    def test_simultaneous_blocker_and_inclusion_in_either_order_and_on_first_read(self):
+        blocked = replace(HAND, member="Ash", id="block", seq=7, state="blocked")
+        both = self.several(blocked, writer=LANDED)
+        for reading in (both, dict(both, updates=both["updates"][::-1])):
+            for stream in [(reading,), (self.several(), reading)]:
+                result, sleeps = self.watch(*stream, also=("Ash",))
+                self.assertEqual(sleeps, [15] * (len(stream)-1))
+                self.assertEqual(result["wait"], "blocked")
+                why = {r["team"]: r["reasons"] for r in result["updates"]}
+                self.assertIn("blocked", why["Ash"])
+                self.assertIn("included", why["wood"])
+                text = run.render(update_lines(result))
+                for part in ("Ash/first", "wood/first", "blocked", "on the line"):
+                    self.assertIn(part, text)
+        for change, reason in [(self.several(blocked), "blocked"), (self.several(writer=LANDED), "included")]:
+            reverse = dict(change, updates=change["updates"][::-1])
+            self.assertEqual(self.watch(reverse, also=("Ash",))[0]["wait"], reason)
+
+    def test_one_selected_assignment_closes_or_is_reused_while_its_partner_stays(self):
+        start = self.several()
+        close = replace(CLOSE_W, seq=7)
+        moved = replace(WORKER, id="new", member="new", round="later", seq=8)
+        for also in (("Ash",), ("Ash", "Oak")):
+            for reuse in (False, True):
+                events = (close, moved) if reuse else (close,)
+                live = (LEFT_W, R, replace(W, member="new", generation=3, active_generation=3)) if reuse else (LEFT_W, R)
+                data, _ = self.watch(start, self.several(*events, bindings=live), also=also)
+                self.assertEqual(data["wait"], "no-assignment")
+                self.assertEqual(data["unresolved"], ["Cedar"])
+                state = data["scope"]["Cedar"]
+                self.assertEqual(state["status"], "reassigned" if reuse else "assignment-lost")
+                self.assertEqual(state["initial"]["assignment"], "w")
+                self.assertIsNone(state["current"])
+                self.assertNotIn("later", {r["round"] for r in data["updates"]})
+                self.assertEqual(next(r["open"] for r in data["updates"] if r["team"] == "wood"), ["Oak"])
+        first = self.observation()
+        second = self.observation(CLOSE_W, moved, bindings=(LEFT_W, R, replace(W, member="new", generation=3)))
+        single, _ = self.watch(first, second)
+        self.assertEqual((single["wait"], single["updates"]), ("no-assignment", []))
+
+    def test_replacement_and_handoff_changes_are_separate_even_for_same_sequence_or_prefix(self):
+        a = self.several()
+        new = self.several(bindings=(W, replace(R, owner="next", generation=2, active_generation=3)))
+        result, _ = self.watch(a, new, also=("Oak", "Ash"))
+        self.assertEqual(result["wait"], "check")
+        self.assertEqual(result["scope"]["Oak"]["status"], "owner-changed")
+        self.assertEqual(result["scope"]["Cedar"]["status"], "resolved")
+        self.assertEqual(result["unresolved"], ["Oak"])
+        changes = result["updates"][0]["seatChanges"]
+        self.assertEqual([(p["seat"], p["after"]["generation"]) for p in changes], [("Oak", 2)])
+        # A changed partner can change this round even if not explicitly requested.
+        self.assertEqual(self.watch(a, new, also=("Ash",))[0]["updates"][0]["seatChanges"], changes)
+        rev = HEAD[:12] + "f"*28
+        handoff = replace(HAND, seq=7, id="later", revision=rev)
+        other = self.several(handoff, writer=replace(OUTSIDE, results=(Inclusion(rev, "outside"),)))
+        result, _ = self.watch(a, other, also=("Ash",))
+        self.assertIn("handoff-changed", result["updates"][0]["reasons"])
+        self.assertEqual(result["updates"][0]["handoff"]["revision"], rev)
+
+    def test_partial_or_missing_never_returns_the_previous_answer(self):
+        start = self.several()
+        gap = self.several(writer=replace(OUTSIDE, problem="writer-unavailable"))
+        for final in (gap, source.unavailable("source-unavailable"), self.several(repository="elsewhere")):
+            result, sleeps = self.watch(start, final, also=("Ash",))
+            self.assertEqual((result["wait"], sleeps), ("check", [15]))
+            self.assertNotIn("Still outside the line", str(result))
+            if final is gap:
+                self.assertEqual(result["cut"]["seq"], start["cut"]["seq"])
+                self.assertEqual(result["problems"], ["writer-unavailable"])
+                self.assertIsNone(result["updates"][0]["integration"])
+                self.assertIn("check", result["updates"][0]["reasons"])
+            else:
+                self.assertIsNone(result["updates"])
+                self.assertEqual(result["unresolved"], ["Ash", "Cedar"])
+        result, sleeps = self.watch(start, also=("ash", "Ash", "Absent"))
+        self.assertEqual((result["wait"], sleeps), ("no-assignment", []))
+        self.assertEqual(result["unresolved"], ["Absent", "ash"])
+        self.assertEqual(len(result["updates"]), 2)
+        with self.assertRaises(KeyboardInterrupt):
+            self.watch(start, KeyboardInterrupt(), also=("Ash",))
+
+    def test_unconfirmed_partner_and_status_only_change_in_a_quiet_round(self):
+        quiet = self.several()
+        uncertain = self.several(bindings=(W,))
+        data, sleeps = self.watch(uncertain, name="Oak", also=("Ash",))
+        self.assertEqual((data["wait"], sleeps), ("check", []))
+        self.assertEqual(data["unresolved"], ["Oak"])
+        self.assertEqual(data["scope"]["Oak"]["status"], "unconfirmed")
+        # The worker is active without a handoff. Only the reviewer's report changes.
+        resume = replace(HAND, id="back", state="working", seq=7)
+        update = replace(REVIEW, id="fresh", state="testing", seq=8)
+        active = self.several(resume)
+        changed = self.several(resume, update)
+        def material(board):
+            return next(r["material"] for r in board["updates"] if r["team"] == "wood")
+
+        self.assertNotEqual(material(quiet), material(active))
+        self.assertEqual(material(active), material(changed))
+        data, _ = self.watch(active, changed, also=("Ash",))
+        self.assertEqual(data["wait"], "changed")
+        entry, = [r for r in data["updates"] if r["seatChanges"]]
+        self.assertEqual(entry["seatChanges"][0]["after"]["state"], "testing")
+
 
 class Terminal(unittest.TestCase):
     def command(self, data, *args):
@@ -454,6 +606,33 @@ class Terminal(unittest.TestCase):
             participant.return_value.board.return_value = []
             self.assertEqual(run.run(["pairs", "--", "updates"], out=lambda s: None), 0)
             participant.return_value.board.assert_called_once_with("updates")
+
+    def test_multiple_seats_are_bounded_before_any_read_and_short_output_names_every_round(self):
+        names = list("ABCDEFGH")
+        with patch.object(source, "read", side_effect=AssertionError):
+            for words in [("--also", "A"), ("A", "--also"), ("A", "--also", ""),
+                          ("A", "--also", "bad name"), ("Z", "--also", *names),
+                          ("A", "--also", *(["A"]*32)), ("A", "--also", "B", "--wait", "301")]:
+                self.assertEqual(run.run(["pairs", "updates", *words], err=lambda line: None), 2)
+        people = tuple(replace(WORKER, seq=i, seat=n, member=n, id=n, round=n) for i, n in enumerate(names, 1))
+        live = tuple(replace(W, member=n) for n in names)
+        docs = tuple(replace(HAND, id="h"+n, member=n, seq=i, state="blocked") for i, n in enumerate(names, 9))
+        cut = Journal("repo", "head", 16, people+docs, live)
+        data = updates.board(updates.prepare(cut), OUTSIDE, 1000, with_editors=True)
+        options = ("H", "--also", *names, "--also", "A", "--wait", "60")
+        code, text = self.command(data, *options)
+        self.assertEqual(code, 0)
+        self.assertLessEqual(len(text.splitlines()), run.LINES)
+        for name in names:
+            self.assertIn(f"wood/{name}", text)
+        raw = json.loads(self.command(data, *options, "--json")[1])
+        self.assertEqual(list(raw["scope"]), names)
+        self.assertTrue(all("blocked" in r["reasons"] for r in raw["updates"]))
+        self.assertNotIn("wait", json.loads(self.command(data, "H", "--also", "A", "--json")[1]))
+        code, failed = self.command(source.unavailable("source-unavailable"), *options)
+        self.assertEqual(code, 3)
+        for name in names:
+            self.assertIn(f"{name} (unavailable)", failed)
 
     def test_full_range_and_short_overflow_belong_to_the_same_snapshot(self):
         cut = updates.prepare(journal(HAND, replace(REVIEW, base=OTHER)))

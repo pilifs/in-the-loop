@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T22:24:05.461Z",
-  "duration_seconds": 276750,
+  "ended": "2026-12-27T22:47:05.940Z",
+  "duration_seconds": 278130,
   "stats": {
     "turns": 38,
-    "api_calls": 3770,
-    "tool_calls": 7080,
-    "tool_errors": 73,
+    "api_calls": 3832,
+    "tool_calls": 7202,
+    "tool_errors": 75,
     "compactions": 9,
     "peak_context_tokens": 552224,
     "usage": {
-      "input_tokens": 6026013,
-      "output_tokens": 1237480,
-      "cache_read_input_tokens": 1035994190,
+      "input_tokens": 6080285,
+      "output_tokens": 1259175,
+      "cache_read_input_tokens": 1044017338,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3679,
-    "Bash": 3130,
-    "apply_patch": 224,
+    "exec": 3741,
+    "Bash": 3181,
+    "apply_patch": 233,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -67,15 +67,19 @@
     "~/code/in-the-loop-set/factory/pairs.md",
     "~/code/in-the-loop-set/factory/rules/desk_changes.py",
     "~/code/in-the-loop-set/factory/rules/desk_snapshot.py",
+    "~/code/in-the-loop-set/factory/rules/pair_updates.py",
+    "~/code/in-the-loop-set/factory/rules/pair_watch.py",
     "~/code/in-the-loop-set/factory/services/dark_jobs.py",
     "~/code/in-the-loop-set/factory/services/pair_finish.py",
     "~/code/in-the-loop-set/factory/services/pair_moves.py",
+    "~/code/in-the-loop-set/factory/services/pair_updates.py",
     "~/code/in-the-loop-set/factory/services/pairs.py",
     "~/code/in-the-loop-set/factory/services/session_records.py",
     "~/code/in-the-loop-set/factory/services/session_redaction.py",
     "~/code/in-the-loop-set/factory/test_dark_jobs.py",
     "~/code/in-the-loop-set/factory/test_desk_changes.py",
     "~/code/in-the-loop-set/factory/test_pair_finish.py",
+    "~/code/in-the-loop-set/factory/test_pair_updates.py",
     "~/code/in-the-loop-set/factory/test_session_redaction.py",
     "~/code/in-the-loop-set/jobs/README.md",
     "~/code/in-the-loop-set/jobs/admission_look.py",
@@ -297,24 +301,24 @@
     {
       "index": 9,
       "started": "2026-12-27T22:15:41.681Z",
-      "ended": "2026-12-27T22:24:05.461Z",
+      "ended": "2026-12-27T22:47:05.940Z",
       "turns": 0,
-      "api_calls": 65,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 98426,
-        "output_tokens": 16241,
-        "cache_read_input_tokens": 5014046,
+        "input_tokens": 152698,
+        "output_tokens": 37936,
+        "cache_read_input_tokens": 13037194,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 102096
+      "peak_context_tokens": 155952
     }
   ],
   "log": {
-    "sha256": "5d723eecfde7c9fede63212401709624b16f033976b2b9aa24a984d48ee275e1",
-    "bytes": 35606740,
-    "lines": 29508,
+    "sha256": "b8dafc151b3f4b9f9ac284e54a279e2b096d70d02f664430dcb6efffa1e55864",
+    "bytes": 36085776,
+    "lines": 29988,
     "gzip_bytes": null,
-    "cutId": "412f61ba02bbf33a37412a3d127732c8d8a852bd92bfdaf92dae532bcfc3a2d9",
+    "cutId": "0ce3290ac5c64b602f34ca14d1ef781cbba60cde2209f0758c16f60fbdd67b94",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -911,6 +915,14 @@
       "summary": "Compare two saved Pairs desk readings offline",
       "body": "Match round, assignment and action identities across two private desk answers. Keep unchanged checks visible, compare every group member and require explicit closure in consistent history. Show gaps and independent cutoffs without consulting any live source.\n\nChecked the command on disposable histories, including a replacement without a new event, a hold, writer loss and recovery, a group swap and reversed order. All 297 selected quick targets passed and 240 replays agreed. The timing filter left 2362 slower tests out.",
       "log_sha256": "5d723eecfde7c9fede63212401709624b16f033976b2b9aa24a984d48ee275e1"
+    },
+    {
+      "change_id": "roslrupqltlysztkxuxumytxopkkkorn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Watch several Pairs rounds in one bounded wait",
+      "body": "Use --also to select up to eight exact editor names. Each poll checks every original round in one shared observation, reports simultaneous changes and distinguishes an owner replacement from a reused name. Preserve the ordinary foreground deadline and existing evidence checks.\n\nExercised an isolated ITL journal with three seats in two rounds and a blocker and inclusion at the final read. All 301 selected quick targets passed and 240 replays matched. The timing filter left 2386 methods for a slower run.",
+      "log_sha256": "b8dafc151b3f4b9f9ac284e54a279e2b096d70d02f664430dcb6efffa1e55864"
     }
   ],
   "logs": {
@@ -1523,6 +1535,15 @@
       "lines": 29508,
       "gzip_bytes": null,
       "cutId": "412f61ba02bbf33a37412a3d127732c8d8a852bd92bfdaf92dae532bcfc3a2d9",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "b8dafc151b3f4b9f9ac284e54a279e2b096d70d02f664430dcb6efffa1e55864": {
+      "url": null,
+      "bytes": 36085776,
+      "lines": 29988,
+      "gzip_bytes": null,
+      "cutId": "0ce3290ac5c64b602f34ca14d1ef781cbba60cde2209f0758c16f60fbdd67b94",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

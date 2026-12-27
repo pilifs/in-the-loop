@@ -584,54 +584,84 @@ def change_lines(data):
 
 
 @command("pairs updates")
-def updates(name=None, *, wait: "SECONDS" = 0):
-    """Show one current work update per open editor round or for an exact seat.
+def updates(name=None, *, wait: "SECONDS" = 0, also: "NAME" = ()):
+    """Show one current work update per open editor round or for exact seats.
 
-    --wait SECONDS watches one case-sensitive name for up to 300 seconds at a
-    natural break. Polls about every 15 seconds. Read the result even on exit 0.
-    A review or timeout cannot establish inclusion. Exit 3 means check the evidence.
-    --full adds the handoff ranges and source positions. Use pairs -- updates
-    for the participant literally named updates. No advice is released."""
+    At a natural break, try python3 factory pairs updates Cedar --also Oak Elm --wait 120
+    Supply up to eight distinct case-sensitive names, 32 entries including repeats.
+    One board read covers all names about every 15 seconds for up to 300 seconds.
+    The wait follows the original assignments only. A timeout means no qualifying
+    change was observed. Read the result even on exit 0. Exit 3 means check the
+    evidence. Use --full for ranges and positions or --json for all seat changes.
+    Use pairs -- updates for the participant named updates. No advice is released."""
     from ..base.pairing import word
-    from ..run import WRONG
     from ..services.pair_updates import watch
 
-    if not 0 <= wait <= 300 or (wait and not name):
-        raise Refused("give one name and wait from 0 to 300 seconds", WRONG)
+    if not 0 <= wait <= 300 or ((wait or also) and not name):
+        raise Refused("give a first name with --wait or --also and wait from 0 to 300 seconds", WRONG)
     if name is not None:
+        if len(also) >= 32 or len({name, *also}) > 8:
+            raise Refused("give at most 8 distinct seat names and 32 entries including repeats", WRONG)
         try:
-            word(name, "seat")
+            for seat in (name, *also):
+                word(seat, "seat")
         except Problem as error:
             raise Refused(str(error), WRONG) from None
-    return update_lines(watch(ROOT, name, wait))
+    return update_lines(watch(ROOT, name, wait, also=also))
 
 
 def update_lines(data):
     when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)
     cut, rows, gaps = data["cut"], data["updates"], data["problems"]
+    scope = data.get("scope", {})
+    names = []
+    for name, item in scope.items():
+        origin = item["initial"]
+        current = item["current"]
+        detail = f" {origin['team']}/{origin['round']}" if origin and not current else ""
+        if current and current["current"]:
+            detail = f" {current['state']}"
+        names.append(f"{name} ({item['status']}{detail})")
+    selected = ["Selected  " + "  ".join(names)] if scope else []
     if rows is None:
         return Answer([f"Factory updates unavailable  {when:%Y-%m-%d %H:%M:%S UTC}  {', '.join(gaps)}",
-                       "No conclusion about open work or inclusion."], data, code=LATER)
+                       *selected, "No conclusion about open work or inclusion."], data, code=LATER)
     lines = [f"Factory updates  {when:%Y-%m-%d %H:%M:%S UTC}  ITL #{cut['seq']}",
              "Observations only. Existing instructions still govern."]
     if gaps:
         lines.append(f"Partial evidence  {', '.join(gaps)}. Inclusion cannot be confirmed.")
     if reason := data.get("wait"):
         lines.append(f"Wait ended ({reason}). Exit status alone does not establish inclusion.")
+        if scope and reason == "timeout":
+            lines.append("No qualifying change observed between readings.")
+    lines.extend(selected)
     if not rows:
         lines.append("No matching open editor assignment at this check.")
     details = [f"Work head  {cut['head']}", f"Writer line  {cut['line'] or 'unknown'}",
                f"Writer journal  {cut['writerJournal'] or 'unknown'}  control  {cut['writerControl'] or 'none'}"]
+    for name, item in scope.items():
+        if p := item["initial"]:
+            details.append(f"{name}  original {p['team']}/{p['round']}  {p['assignment']}  "
+                           f"owner generation {p['generation']}  active generation {p['activeGeneration']}")
     for row in rows:
         group = f"{row['team']}/{row['round']}"
         seats = [*row["open"], *(f"{s} (unconfirmed)" for s in row["uncertain"])]
+        if scope:
+            reasons = [*row["reasons"]]
+            for change in row["seatChanges"]:
+                reasons.append(f"{change['seat']} {' '.join(change['reasons'])}")
+            if reasons:
+                group += f"  [{', '.join(reasons)}]"
+            for p in row["editors"]:
+                details.append(f"{p['seat']}  {p['role']}  {p['state']}  {p['assignment']}  "
+                               f"owner generation {p['generation']}  active generation {p['activeGeneration']}")
         lines.append(f"{group}  {', '.join(seats)}  {row['message']}")
         if earlier := row.get("earlierHandoff"):
             details.append(f"{group}  earlier handoff by {earlier['seat']}  {earlier['revision']}  {earlier['integration']}")
-        if scope := row["handoff"]:
-            details.append(f"{group}  {scope['phase']}  {scope['base'] or '?'}..{scope['revision']}"
+        if handoff := row["handoff"]:
+            details.append(f"{group}  {handoff['phase']}  {handoff['base'] or '?'}..{handoff['revision']}"
                            f"  review {row['review']}  inclusion {row['integration'] or 'unverified'}")
             details.extend(f"  Other reported review base  {base}" for base in row["otherReviewBases"])
     # All non-row lines precede the list, so the standard overflow count counts whole rounds.
-    partial = gaps or any(r["kind"] == "check" for r in rows)
+    partial = gaps or any(r["kind"] == "check" for r in rows) or any(p["status"] == "ambiguous" for p in scope.values())
     return Answer(lines, data, code=LATER if partial else 0, details=tuple(details))
