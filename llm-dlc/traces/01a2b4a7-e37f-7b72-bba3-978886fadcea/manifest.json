@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:21.685Z",
-  "ended": "2026-12-27T21:47:52.208Z",
-  "duration_seconds": 78631,
+  "ended": "2026-12-27T22:14:04.150Z",
+  "duration_seconds": 80202,
   "stats": {
-    "turns": 17,
-    "api_calls": 841,
-    "tool_calls": 1574,
-    "tool_errors": 14,
-    "compactions": 1,
+    "turns": 18,
+    "api_calls": 942,
+    "tool_calls": 1771,
+    "tool_errors": 15,
+    "compactions": 2,
     "peak_context_tokens": 549529,
     "usage": {
-      "input_tokens": 1768798,
-      "output_tokens": 330581,
-      "cache_read_input_tokens": 259333216,
+      "input_tokens": 1933764,
+      "output_tokens": 370784,
+      "cache_read_input_tokens": 280918402,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 823,
-    "Bash": 677,
-    "apply_patch": 73,
+    "exec": 922,
+    "Bash": 764,
+    "apply_patch": 84,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -49,16 +49,22 @@
     "factory/services/python_limit.py",
     "factory/services/script_observation_lab.py",
     "factory/services/script_observations.py",
+    "factory/services/session_preflight.py",
+    "factory/services/session_preflight_checks.py",
+    "factory/session-preflight.md",
+    "factory/session_preflight_example.py",
     "factory/test_campaign_pilot.py",
     "factory/test_inventory_snapshot.py",
     "factory/test_python_limit.py",
     "factory/test_script_observations.py",
+    "factory/test_session_preflight.py",
     "llm-dlc/regressions/capture-source-identity.md",
     "llm-dlc/regressions/esc-1985af9b18b14b2395d8fcd2f5eeabd2.json",
     "llm-dlc/regressions/esc-cdfc9994b13e48a8acf9b552e13463d0.json",
     "llm-dlc/regressions/strategies/capture-decisions.json",
     "llm-dlc/regressions/strategies/inventory-snapshot.json",
     "llm-dlc/regressions/strategies/script-observations.json",
+    "llm-dlc/regressions/strategies/session-preflight.json",
     "llm-dlc/specification.md",
     "llm-dlc/tools/artifacts.py",
     "llm-dlc/tools/capture_store.py",
@@ -84,24 +90,38 @@
     {
       "index": 1,
       "started": "2026-12-27T17:27:13.435Z",
-      "ended": "2026-12-27T21:47:52.208Z",
-      "turns": 7,
-      "api_calls": 466,
+      "ended": "2026-12-27T22:00:29.311Z",
+      "turns": 8,
+      "api_calls": 493,
       "usage": {
-        "input_tokens": 516862,
-        "output_tokens": 173210,
-        "cache_read_input_tokens": 137176005,
+        "input_tokens": 549385,
+        "output_tokens": 183092,
+        "cache_read_input_tokens": 151424225,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 516909
+      "peak_context_tokens": 549293
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T22:00:29.344Z",
+      "ended": "2026-12-27T22:14:04.150Z",
+      "turns": 0,
+      "api_calls": 74,
+      "usage": {
+        "input_tokens": 132443,
+        "output_tokens": 30321,
+        "cache_read_input_tokens": 7336966,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 136676
     }
   ],
   "log": {
-    "sha256": "40e0dbd3ef37ee0c0e9e41c7e36514f12c9b419f8ccbadc27ed09c82ad4524d5",
-    "bytes": 8911685,
-    "lines": 6879,
+    "sha256": "a79716fc9626bf3bc21a3705ea214b66e6cad2da4b4b52ddfa2a9424d2e2d891",
+    "bytes": 10335360,
+    "lines": 7661,
     "gzip_bytes": null,
-    "cutId": "f88141bb9124daddc04ef371114777530963899f052ccf77c4fccb214238a883",
+    "cutId": "00bbf29b1bd60e1db0a0a283ff362120dcfc582f45c8e3129e34b15060f3a3b2",
     "generation": 1,
     "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
   },
@@ -194,6 +214,14 @@
       "summary": "Observe the script writer in a bounded disposable fixture",
       "body": "Bind the executing edition, render input, admission, durable publication and actual settlement to a private Q193 interval. Keep partial attempts and repeated try numbers visible. A separate process receives the evidence pin independently and can check both files with only retained Git objects.\n\nOn the integrated Q192 correction, thirteen isolated scenarios passed. A moved-line retry after a lost acknowledgment produced two publications. A failed observer left the writer result intact and a visible gap. The clean run matched two synthetic inputs, with zero real coverage. Nine focused unit tests and the saved replays agreed. The broader preview retained slower checks and was not run.",
       "log_sha256": "40e0dbd3ef37ee0c0e9e41c7e36514f12c9b419f8ccbadc27ed09c82ad4524d5"
+    },
+    {
+      "change_id": "wuulwuxtlzzyovqnktkvykmyzltxkuoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare frozen session evidence offline at one pinned cutoff",
+      "body": "Verify the continued event prefix, independent inventory, protected supplement, portable frames and detached destination observations without touching a source. A cold restart requires the original independent selection. Incomplete or incompatible stages stay visible and leave every switch closed.\n\nThe five disposable destination comparisons agreed on the small example. Two reads of 8,205 occurrences and 1,046 events agreed and stopped at the remaining v1 limits. All 27 selected quick checks and 240 saved replays passed. The timing preview excluded three automatic suites with slower methods.",
+      "log_sha256": "a79716fc9626bf3bc21a3705ea214b66e6cad2da4b4b52ddfa2a9424d2e2d891"
     }
   ],
   "logs": {
@@ -293,6 +321,15 @@
       "lines": 6879,
       "gzip_bytes": null,
       "cutId": "f88141bb9124daddc04ef371114777530963899f052ccf77c4fccb214238a883",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "a79716fc9626bf3bc21a3705ea214b66e6cad2da4b4b52ddfa2a9424d2e2d891": {
+      "url": null,
+      "bytes": 10335360,
+      "lines": 7661,
+      "gzip_bytes": null,
+      "cutId": "00bbf29b1bd60e1db0a0a283ff362120dcfc582f45c8e3129e34b15060f3a3b2",
       "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
       "generation": 1
     }
