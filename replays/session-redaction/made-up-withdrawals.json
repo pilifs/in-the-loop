@@ -1,0 +1,12 @@
+{
+  "id": "made-up/withdrawals",
+  "why": "A correction must respect the original, another rendition and the new digest. Absence of a withdrawal grants no permission.",
+  "input": [
+    {"cut": "c", "digest": "z", "family": [["a", "x"], ["b", "y"]], "withdrawn": ["a"]},
+    {"cut": "c", "digest": "z", "family": [["a", "x"], ["b", "y"]], "withdrawn": ["y"]},
+    {"cut": "c", "digest": "z", "family": [["a", "x"], ["b", "y"]], "withdrawn": ["z"]},
+    {"cut": "c", "digest": "z", "family": [["a", "x"], ["b", "y"]], "withdrawn": ["c"]},
+    {"cut": "c", "digest": "z", "family": [["a", "x"], ["b", "y"]], "withdrawn": ["other"]}
+  ],
+  "answer": ["withdrawn rendition", "withdrawn rendition", "withdrawn", "withdrawn", null]
+}

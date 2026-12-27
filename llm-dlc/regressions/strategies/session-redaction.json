@@ -1,0 +1,53 @@
+{
+  "id": "session-redaction",
+  "behavior": "Which records may a session cut reuse under the current effective policy?",
+  "paths": ["factory/services/session_records.py", "factory/services/session_redaction.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Withdrawn names and digests still block a proposed correction.",
+      "tests": ["replay:session-redaction:made-up/withdrawals"],
+      "rule": "factory/services/session_redaction.py::refusal",
+      "origin": "synthetic",
+      "expected": "Each withdrawn family member or candidate refuses reuse. An unrelated withdrawal settles no permission."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the provider-safe prefix advances. Exact history and same-byte occurrences survive corrections.",
+      "tests": [
+        "factory/test_session_redaction.py::Redaction.test_provider_prefixes_and_child_streams",
+        "factory/test_session_redaction.py::Redaction.test_edit_pending_or_private_bytes_and_preserve_boundaries",
+        "factory/test_session_redaction.py::Redaction.test_session_contract_and_parity",
+        "factory/test_session_redaction.py::Redaction.test_duplicate_records_preserve_occurrences_and_reject_transplanted_variants"
+      ],
+      "reason": "The uncheckpointed provider reader and freshly constructed rules independently supply every expected byte. The session and inventory readers check invented identities. These inputs cover no live clients.",
+      "alternative": "replay:session-redaction:made-up/withdrawals"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "All effective marking decisions and exact scanner inputs qualify reuse. Prefix hashing and scanning have distinct costs.",
+      "tests": [
+        "factory/test_session_redaction.py::Redaction.test_effective_approvals_and_both_review_id_forms",
+        "factory/test_session_redaction.py::Redaction.test_linear_suffix_hash_and_independent_old_boundaries",
+        "factory/test_session_redaction.py::Redaction.test_full_audit_bypasses_variants_and_missing_scans_never_clear",
+        "factory/test_session_redaction.py::Redaction.test_literal_rotation_while_worker_is_busy",
+        "factory/test_session_redaction.py::Redaction.test_damaged_earlier_cut_cannot_supply_a_successor",
+        "factory/test_session_redaction.py::Redaction.test_loaded_cursor_and_cold_restart"
+      ],
+      "reason": "Fresh private fixtures change one input between calls or mid-scan. Counts check algorithmic work, without measuring a live writer or persisting protected scanner inputs.",
+      "alternative": "factory/test_session_redaction.py::Redaction.test_provider_prefixes_and_child_streams"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check current rights again after work. A correction cannot uncover previously masked text.",
+      "tests": [
+        "factory/test_session_redaction.py::Redaction.test_withdrawal_during_correction_and_while_waiting_for_access",
+        "factory/test_session_redaction.py::Redaction.test_permissions_scope_and_published_history",
+        "factory/test_session_redaction.py::Redaction.test_rekey_preserves_published_occurrence_but_allows_a_later_cut",
+        "factory/test_session_redaction.py::Redaction.test_new_mask_on_public_bytes_and_independent_refusal"
+      ],
+      "reason": "Change the supplied snapshot before the read returns, keep permissions distinct and compare public bytes with a non-restoring pass. Real publication and its final authority fence remain separate.",
+      "alternative": "replay:session-redaction:made-up/withdrawals"
+    }
+  ]
+}
