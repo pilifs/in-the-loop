@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261227-113435-q126-java-shortcuts-setter-b-3f47b742",
+  "title": "Compare setter frame and locked at 5 on the JVM and checker (b)",
+  "description": "One of 12 jobs authorized by the user for Q126. Never resubmit it, whatever its result. Run an isolated synthetic comparison of setter frame and locked at 5. Build independently, run the JVM first, then compare the native property with and without an effect lemma. The first trial includes controls. The second uses fresh builds and processes. Read each recorded verdict, statement, branch evidence and exit in q126/index.json and q126/evidence.tar.gz. A completed comparison alone establishes no claim.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:native"
+    ],
+    "project": [
+      "java-shortcuts"
+    ]
+  },
+  "case": "setter-b",
+  "batch": {
+    "id": "q126-java-shortcuts",
+    "row": "setter-b",
+    "work": "3f47b74256777a823a84fc66653f9fe0caeebb7f25b718e8521dacb0e726985f"
+  },
+  "submitted": {
+    "by": "set-q126",
+    "at": "2026-12-27T11:34:35+00:00"
+  },
+  "requires": [
+    "python3",
+    "timeout",
+    "java",
+    "javac",
+    "javap",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "3G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m",
+    "disk": "1G",
+    "notes": "Tiny synthetic builds and up to four sequential checks. A wall timer covers the entire comparison, plus a separate timer per check."
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "compare",
+      "phase": "proof",
+      "timeout": "9m",
+      "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/compare.py --job setter b"
+    }
+  ],
+  "outputs": [
+    "q126/index.json",
+    "q126/evidence.tar.gz"
+  ]
+}

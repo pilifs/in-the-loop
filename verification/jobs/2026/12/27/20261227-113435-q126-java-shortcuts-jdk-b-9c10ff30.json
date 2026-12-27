@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261227-113435-q126-java-shortcuts-jdk-b-9c10ff30",
+  "title": "Compare JDK exception control at -1 on the JVM and checker (b)",
+  "description": "One of 12 jobs authorized by the user for Q126. Never resubmit it, whatever its result. Run an isolated synthetic comparison of JDK exception control at -1. Build independently, run the JVM first, then compare JBMC equivalence with and without shared callees. The first trial includes controls. The second uses fresh builds and processes. Read each recorded verdict, statement, branch evidence and exit in q126/index.json and q126/evidence.tar.gz. A completed comparison alone establishes no claim.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:jbmc"
+    ],
+    "project": [
+      "java-shortcuts"
+    ]
+  },
+  "case": "jdk-b",
+  "batch": {
+    "id": "q126-java-shortcuts",
+    "row": "jdk-b",
+    "work": "9c10ff30e487a13fbda0cc79c1cc111cf15579c171d9b627d1605b2f1ff0f9e4"
+  },
+  "submitted": {
+    "by": "set-q126",
+    "at": "2026-12-27T11:34:35+00:00"
+  },
+  "requires": [
+    "python3",
+    "timeout",
+    "java",
+    "javac",
+    "javap",
+    "jvmcontract",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "3G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m",
+    "disk": "1G",
+    "notes": "Tiny synthetic builds and up to four sequential checks. A wall timer covers the entire comparison, plus a separate timer per check."
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "compare",
+      "phase": "proof",
+      "timeout": "9m",
+      "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/compare.py --job jdk b"
+    }
+  ],
+  "outputs": [
+    "q126/index.json",
+    "q126/evidence.tar.gz"
+  ]
+}

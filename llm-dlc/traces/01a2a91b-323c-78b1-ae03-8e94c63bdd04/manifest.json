@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T09:29:38.840Z",
-  "duration_seconds": 230283,
+  "ended": "2026-12-27T11:40:24.752Z",
+  "duration_seconds": 238129,
   "stats": {
-    "turns": 28,
-    "api_calls": 2228,
-    "tool_calls": 4231,
-    "tool_errors": 41,
+    "turns": 30,
+    "api_calls": 2346,
+    "tool_calls": 4445,
+    "tool_errors": 43,
     "compactions": 6,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 4441186,
-      "output_tokens": 804025,
-      "cache_read_input_tokens": 578958969,
+      "input_tokens": 4746525,
+      "output_tokens": 833466,
+      "cache_read_input_tokens": 606546018,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2171,
-    "Bash": 1871,
-    "apply_patch": 163,
+    "exec": 2287,
+    "Bash": 1967,
+    "apply_patch": 165,
     "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
@@ -117,6 +117,7 @@
     "~/code/in-the-loop-set/verification/experiments/proof-03-stateful-io/review/ShortBody.java",
     "~/code/in-the-loop-set/verification/experiments/proof-03-stateful-io/test_stateful_io.py",
     "~/code/in-the-loop-set/verification/findings.md",
+    "~/code/in-the-loop-set/verification/java-shortcuts/compare.py",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
     "~/code/in-the-loop-set/verification/storage/cleanup_trial.py",
     "~/code/in-the-loop-set/verification/storage/test_cleanup_impact.py",
@@ -222,24 +223,24 @@
     {
       "index": 6,
       "started": "2026-12-27T09:00:33.162Z",
-      "ended": "2026-12-27T09:29:38.840Z",
-      "turns": 0,
-      "api_calls": 140,
+      "ended": "2026-12-27T11:40:24.752Z",
+      "turns": 2,
+      "api_calls": 258,
       "usage": {
-        "input_tokens": 183041,
-        "output_tokens": 52090,
-        "cache_read_input_tokens": 19212731,
+        "input_tokens": 488380,
+        "output_tokens": 81531,
+        "cache_read_input_tokens": 46799780,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 187134
+      "peak_context_tokens": 290492
     }
   ],
   "log": {
-    "sha256": "4c5bd138bb1963482cc9e3a031a5a3634bbefed5b85a6fd02e5ae34ef1d19a78",
-    "bytes": 23137954,
-    "lines": 17639,
+    "sha256": "b0b85084ac5b663ccfa2a1a9dba5dc8cd673220a5eff6adb422981c78f19a1bf",
+    "bytes": 24166238,
+    "lines": 18515,
     "gzip_bytes": null,
-    "cutId": "fcb2fd49d0f5d1e2f87d1195a93f1d8bea2ffb99ba2905b32bd75e941da3499d",
+    "cutId": "515fc08cb53f7a1148e5fad4143050691c4a4c003d76f80ad7fdc281c2453214",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -644,6 +645,14 @@
       "summary": "Qualify incremental session redaction and preserve sealed cuts",
       "body": "Add an inactive in-memory stream for the session event contract. Reuse normalized records only under matching scanner inputs and marking decisions. Check current authority before handing back bytes and keep corrections separate from published occurrences and original pins.\n\nFresh Claude, Codex and agy reads, interrupted updates, detector changes and an independent inventory comparison cover the private path. The quick selection passed 192 tests and 223 replays. An isolated 1,732-cut series rescanned one record for a narrow approval and all 1,732 after literal rotation. Activation, durable recovery and export remain with their owners.",
       "log_sha256": "4c5bd138bb1963482cc9e3a031a5a3634bbefed5b85a6fd02e5ae34ef1d19a78"
+    },
+    {
+      "change_id": "vmqvzskkooyxntsllqoqnmlvvzqyzrss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare five Java claims on a fresh JVM (verification pending)",
+      "body": "Keep independently compiled fixtures and two clean trials for each of five synthetic comparisons and the JDK exception control. Run the JVM before the checker. Preserve the actual verdicts, hypotheses, generated classes and invocation evidence for review. The job outcome alone cannot establish any comparison.\n\nThe two independent JVM observations agreed. The recorder passed stand-in checks. The changed quick run passed 192 tests and 226 replays with one skip. The reviewed batch q126-java-shortcuts is the entire authorized comparison. Do not resubmit any job.\n\n20261227-113435-q126-java-shortcuts-price-a-e69262af\n20261227-113435-q126-java-shortcuts-price-b-583b449e\n20261227-113435-q126-java-shortcuts-setter-a-f52af52b\n20261227-113435-q126-java-shortcuts-setter-b-3f47b742\n20261227-113435-q126-java-shortcuts-bad-a-1069de42\n20261227-113435-q126-java-shortcuts-bad-b-52f5417d\n20261227-113435-q126-java-shortcuts-inverse-a-ab66a212\n20261227-113435-q126-java-shortcuts-inverse-b-6380c662\n20261227-113435-q126-java-shortcuts-init-a-2021e050\n20261227-113435-q126-java-shortcuts-init-b-7d470c5b\n20261227-113435-q126-java-shortcuts-jdk-a-bc736e3a\n20261227-113435-q126-java-shortcuts-jdk-b-9c10ff30",
+      "log_sha256": "b0b85084ac5b663ccfa2a1a9dba5dc8cd673220a5eff6adb422981c78f19a1bf"
     }
   ],
   "logs": {
@@ -1040,6 +1049,15 @@
       "lines": 17639,
       "gzip_bytes": null,
       "cutId": "fcb2fd49d0f5d1e2f87d1195a93f1d8bea2ffb99ba2905b32bd75e941da3499d",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "b0b85084ac5b663ccfa2a1a9dba5dc8cd673220a5eff6adb422981c78f19a1bf": {
+      "url": null,
+      "bytes": 24166238,
+      "lines": 18515,
+      "gzip_bytes": null,
+      "cutId": "515fc08cb53f7a1148e5fad4143050691c4a4c003d76f80ad7fdc281c2453214",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
