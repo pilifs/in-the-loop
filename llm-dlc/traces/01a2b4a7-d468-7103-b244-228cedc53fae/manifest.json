@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:17.636Z",
-  "ended": "2026-12-27T05:08:45.198Z",
-  "duration_seconds": 18688,
+  "ended": "2026-12-27T05:13:53.818Z",
+  "duration_seconds": 18996,
   "stats": {
-    "turns": 7,
-    "api_calls": 165,
-    "tool_calls": 258,
+    "turns": 8,
+    "api_calls": 179,
+    "tool_calls": 281,
     "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 166974,
+    "peak_context_tokens": 172461,
     "usage": {
-      "input_tokens": 159689,
-      "output_tokens": 38567,
-      "cache_read_input_tokens": 16943682,
+      "input_tokens": 165289,
+      "output_tokens": 40199,
+      "cache_read_input_tokens": 19324188,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 158,
-    "Bash": 93,
+    "exec": 170,
+    "Bash": 104,
     "apply_patch": 6,
     "send_message_to_user_async": 1
   },
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:17.636Z",
-      "ended": "2026-12-27T05:08:45.198Z",
-      "turns": 7,
-      "api_calls": 165,
+      "ended": "2026-12-27T05:13:53.818Z",
+      "turns": 8,
+      "api_calls": 179,
       "usage": {
-        "input_tokens": 159689,
-        "output_tokens": 38567,
-        "cache_read_input_tokens": 16943682,
+        "input_tokens": 165289,
+        "output_tokens": 40199,
+        "cache_read_input_tokens": 19324188,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166974
+      "peak_context_tokens": 172461
     }
   ],
   "log": {
-    "sha256": "e4e36438b8071b2520a947683e568f28ac3e45f70436e265ab13411ba8facaff",
-    "bytes": 1351585,
-    "lines": 1288,
+    "sha256": "2850e811a4ff37cf4576c950cec58267b78b4283dea3de2b42212e7bd7a17bf7",
+    "bytes": 1418296,
+    "lines": 1387,
     "gzip_bytes": null,
-    "cutId": "72719d48e341fcb007cc693fd162a9a6e5a0a0f38e91061fa8a7f74b8f6297d6",
+    "cutId": "fd322e9556e1af62ca46eff6fb035f7f46e116d27391a5690e1b6599876a6a14",
     "generation": 1,
     "stream": "01a2b4a7-d468-7103-b244-228cedc53fae"
   },
@@ -105,6 +105,14 @@
       "summary": "Give visitors two questions they can ask of a public review",
       "body": "Replace nine prompts that depend on repository access or fresh execution with two that ask what changed for a caller and how far a result applies. Each asks for missing evidence and leaves unsupported answers open. Explain where to provide the review and keep the accepted Refuted question intact.\n\nRead each question by itself against four invented controls. Checked all 38 required copy slots and compared the nested list with the accepted baseline. Only the prompt list and its introduction changed. All 48 quick tests passed and 218 replays agreed.",
       "log_sha256": "e4e36438b8071b2520a947683e568f28ac3e45f70436e265ab13411ba8facaff"
+    },
+    {
+      "change_id": "nysmtttskvmyormxvzptoolkzluwwkvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M1 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 310,311,315,316,320 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-310-3d5542ef 20261223-225600-older-example-proofs-311-f435ff23 20261223-225600-older-example-proofs-315-659c2a57 20261223-225600-older-example-proofs-316-215755f1 20261223-225600-older-example-proofs-320-a7a040dd\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2850e811a4ff37cf4576c950cec58267b78b4283dea3de2b42212e7bd7a17bf7"
     }
   ],
   "logs": {
@@ -150,6 +158,15 @@
       "lines": 1288,
       "gzip_bytes": null,
       "cutId": "72719d48e341fcb007cc693fd162a9a6e5a0a0f38e91061fa8a7f74b8f6297d6",
+      "stream": "01a2b4a7-d468-7103-b244-228cedc53fae",
+      "generation": 1
+    },
+    "2850e811a4ff37cf4576c950cec58267b78b4283dea3de2b42212e7bd7a17bf7": {
+      "url": null,
+      "bytes": 1418296,
+      "lines": 1387,
+      "gzip_bytes": null,
+      "cutId": "fd322e9556e1af62ca46eff6fb035f7f46e116d27391a5690e1b6599876a6a14",
       "stream": "01a2b4a7-d468-7103-b244-228cedc53fae",
       "generation": 1
     }

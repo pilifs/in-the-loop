@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-27T05:07:48Z",
-  "duration_seconds": 188773,
+  "ended": "2026-12-27T05:16:26Z",
+  "duration_seconds": 189291,
   "stats": {
     "turns": 25,
-    "api_calls": 1073,
-    "tool_calls": 1650,
-    "tool_errors": 78,
-    "compactions": 8,
+    "api_calls": 1090,
+    "tool_calls": 1707,
+    "tool_errors": 81,
+    "compactions": 9,
     "peak_context_tokens": 511975,
     "usage": {
-      "input_tokens": 10471021,
-      "output_tokens": 1305922,
-      "cache_read_input_tokens": 302586268,
+      "input_tokens": 10596956,
+      "output_tokens": 1332082,
+      "cache_read_input_tokens": 304571325,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 923,
-    "Read": 522,
-    "Write": 73,
-    "manage_task": 47,
+    "Bash": 949,
+    "Read": 549,
+    "Write": 74,
+    "manage_task": 50,
     "Edit": 43,
     "update_steps": 39,
     "schedule": 3
@@ -81,6 +81,7 @@
     "~/.cache/in-the-loop/sh-r/sha-15-redteam/RedTeamSha15.java",
     "~/.cache/in-the-loop/sh-r/sha-15-report.md",
     "~/.cache/in-the-loop/sh-r/sha-16-plan-note.md",
+    "~/.cache/in-the-loop/sh-r/sha-16/RedTeamSha16.java",
     "~/.cache/in-the-loop/sh-r/sha-2-report.md",
     "~/.cache/in-the-loop/sh-r/sha-3-report.md",
     "~/.cache/in-the-loop/sh-r/sha-4-report.md",
@@ -219,24 +220,38 @@
     {
       "index": 8,
       "started": "2026-12-27T01:19:31Z",
-      "ended": "2026-12-27T05:07:48Z",
+      "ended": "2026-12-27T05:11:16Z",
       "turns": 0,
-      "api_calls": 137,
+      "api_calls": 139,
       "usage": {
-        "input_tokens": 1112352,
-        "output_tokens": 166201,
-        "cache_read_input_tokens": 41628727,
+        "input_tokens": 1119966,
+        "output_tokens": 167412,
+        "cache_read_input_tokens": 42621264,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 495327
+      "peak_context_tokens": 502489
+    },
+    {
+      "index": 9,
+      "started": "2026-12-27T05:11:16Z",
+      "ended": "2026-12-27T05:16:26Z",
+      "turns": 0,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 118321,
+        "output_tokens": 24949,
+        "cache_read_input_tokens": 992520,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 115605
     }
   ],
   "log": {
-    "sha256": "3dea611390b05f5c1cc522716e8f2f2231e729065a8cc368b2024a29353de2c3",
-    "bytes": 11036128,
-    "lines": 3016,
+    "sha256": "699bbe9b7a0ff84e66b768e413d908115e35e48e0594f4c3ea0e3e5940a0e17a",
+    "bytes": 11334951,
+    "lines": 3100,
     "gzip_bytes": null,
-    "cutId": "c0bf0eca6d8afc75c50b120ffbab39c1895ffc4680e46afe13541dc82434d015",
+    "cutId": "ade0656f7c983a8ee0a7bc12391f06d265804a7e6217059a10eaa00f5cbf3f40",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -729,6 +744,14 @@
       "summary": "older-example-proofs · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-313-64251139: passed: 1 passed step(s) in 18.1s, peak 349.9 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "3dea611390b05f5c1cc522716e8f2f2231e729065a8cc368b2024a29353de2c3"
+    },
+    {
+      "change_id": "nysmtttskvmyormxvzptoolkzluwwkvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M1 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 310,311,315,316,320 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-310-3d5542ef 20261223-225600-older-example-proofs-311-f435ff23 20261223-225600-older-example-proofs-315-659c2a57 20261223-225600-older-example-proofs-316-215755f1 20261223-225600-older-example-proofs-320-a7a040dd\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "699bbe9b7a0ff84e66b768e413d908115e35e48e0594f4c3ea0e3e5940a0e17a"
     }
   ],
   "logs": {
@@ -1107,6 +1130,15 @@
       "lines": 3016,
       "gzip_bytes": null,
       "cutId": "c0bf0eca6d8afc75c50b120ffbab39c1895ffc4680e46afe13541dc82434d015",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "699bbe9b7a0ff84e66b768e413d908115e35e48e0594f4c3ea0e3e5940a0e17a": {
+      "url": null,
+      "bytes": 11334951,
+      "lines": 3100,
+      "gzip_bytes": null,
+      "cutId": "ade0656f7c983a8ee0a7bc12391f06d265804a7e6217059a10eaa00f5cbf3f40",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }
