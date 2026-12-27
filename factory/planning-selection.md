@@ -139,7 +139,9 @@ The verifier resolves all participants before one recorded effect for a shared Q
 The fixture's `delivered` operation records invented evidence only. No sender runs.
 
 Supply `constraints={ID: {"requires": [OTHER_ID]}}` for exact prerequisite IDs.
-Unresolved dependency prose and explicit exceptions hold a member. A missing
+Check both the cover row and the member's own dependency line. A Ref such as
+`CAM-01` resolves only within the declared table. Missing IDs, unresolved dependency
+prose and explicit exceptions hold that member. A missing
 prerequisite stays missing. A selected prerequisite may have a later completion
 record. Work waits for `complete(ref, evidence_digest)` on that exact binding.
 Unrelated work remains available. A campaign parent can be copied and checked

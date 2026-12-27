@@ -11,8 +11,10 @@ from . import selection_sources as sources
 from .selection_ledger import MAX_AGE
 
 
-def conditions(members, requested):
+def conditions(members, requested, covers):
     require(set(requested) <= {m["id"] for m in members}, "condition outside selection")
+    aliases = {r["id"]: {item["ref"]: item["id"] for item in cover["rows"] if item.get("ref")}
+               for cover in covers for r in cover["rows"]}
     for member in members:
         fields = requested.get(member["id"], {})
         require(set(fields) <= {"requires", "manager", "readiness", "hold"}, "unknown condition")
@@ -20,11 +22,20 @@ def conditions(members, requested):
         require(isinstance(deps, list) and len(deps) == len(set(deps)) and member["id"] not in deps
                 and all(re.fullmatch(sources.ID, dep) for dep in deps), "invalid prerequisites")
         hold = member["exceptions"] or fields.get("hold", "")
-        # Free prose cannot resolve execution conditions or select another file.
-        dependency_text = (member["row"].get("dependencies") or member["dependencies"]).strip()
-        if "requires" not in fields and dependency_text and not re.match(
-                r"(?i)^(independent\b|none\b|no (?:campaign )?prerequisite\b)", dependency_text):
-            hold = hold or "unresolved dependencies"
+        # Neither the cover nor an empty override can erase a member's own conditions.
+        clauses = [member["dependencies"], member["row"].get("dependencies", "")]
+        if not any(clauses) and member["related"]:
+            clauses.append(member["related"])
+        for clause in filter(None, clauses):
+            mentioned = set(re.findall(r"\b" + sources.ID + r"\b", clause))
+            for ref, name in aliases.get(member["id"], {}).items():
+                if re.search(r"(?<![\w-])" + re.escape(ref) + r"(?![\w-])", clause):
+                    mentioned.add(name)
+            if (not mentioned and re.match(r"(?i)^(independent|none|no (?:campaign )?prerequisites?)\b", clause)
+                    and not re.search(r"(?i)\b(after|needs?|requires?|wait|blocked|depends)\b", clause)):
+                continue
+            if not deps or not mentioned <= set(deps):
+                hold = hold or "unresolved dependencies"
         member.update(requires=deps, hold=hold)
         if member["scope"] == "campaign":
             manager = fields.get("manager")
@@ -81,7 +92,7 @@ class Operator:
             change = options.pop("amendment")
             requested = options.pop("constraints")
             facts, blobs = sources.collect(self.root, lines, **options)
-            conditions(facts["members"], requested)
+            conditions(facts["members"], requested, facts["covers"])
             for m in facts["members"]:
                 if m["scope"] == "campaign":
                     claim = key([m[k] for k in ("id", "edition", "sha256", "manager", "readiness")])

@@ -183,7 +183,8 @@ def parse_member(origin, label, text, entry, row):
         require(preference, "missing routing preference")
     claim = re.search(r"(?i)\b(?:I|we|Filip|this (?:page|handoff)) (?:grant|authori[sz]e|permit)s?\b", text)
     entry.update(id=name, kind=kind, scope=scope, author=author, home=domain, preference=preference,
-                 dependencies=meta(text, "Dependencies", optional=True) or meta(text, "Related work", optional=True),
+                 dependencies=meta(text, "Dependencies", optional=True),
+                 related=meta(text, "Related work", optional=True),
                  exceptions=meta(text, "Hold", optional=True) or ("review asserted authority" if claim else ""), row=row)
     return entry
 

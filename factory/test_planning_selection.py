@@ -480,3 +480,17 @@ class Selection(unittest.TestCase):
         self.assertEqual(t.desk.log.find(member="factory/next")["status"], "absent")
         t.screen.response = lab.consent
         self.assertIn(commit(t, pending), t.desk.pending())
+
+    @cost("tool")
+    def test_cover_cannot_cancel_a_member_prerequisite_or_add_an_undeclared_one(self):
+        t = self.trial()
+        cover, pages = t.batch(advisor=False, hashed=False)
+        pages[0].write_text(pages[0].read_text().replace("Dependencies — Independent", "Dependencies — After core/missing"))
+        cover.write_text(cover.read_text().replace("Test / peer | Independent", "Test / peer | CAM-03 first", 2))
+        first, second, third = ("factory/step-" + str(n) for n in (1, 2, 3))
+        rid = t.operator.submit(f"e2 {cover}", subset=[first, second, third],
+                                constraints={first: {"requires": [third]}, second: {"requires": []}})["receipts"][0]["receipt"]
+        results = t.desk.decide(rid, {n: accept(n) for n in (first, second, third)})
+        self.assertEqual([r["status"] for r in results], ["hold", "hold", "accepted"])
+        self.assertEqual(results[2]["queues"], ["Q1"])
+        self.assertEqual(len(t.desk.log.read()[0].editions), 3)
