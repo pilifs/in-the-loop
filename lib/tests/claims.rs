@@ -143,7 +143,8 @@ fn a_question_for_java_21_never_goes_unasked_without_a_word() {
         let case = format!("default {default}, home {home}, skip {skip}");
         let answer = scratch.path().join(if skip == "no folder" { "none/answer" } else { "answer" });
         let _ = std::fs::remove_file(&answer);
-        let ran = Command::new(std::env::current_exe().unwrap()).args(["--exact", NAME, "--nocapture"])
+        // Without `--nocapture`, so that a skip counts only if an ordinary run shows it.
+        let ran = Command::new(std::env::current_exe().unwrap()).args(["--exact", NAME])
             .env("PATH", scratch.path().join(default)).env("HOME", scratch.path().join(home)).env("JVMCONTRACT_SKIP_MISSING_TOOLS", skip)
             .env(ANSWER, &answer).env_remove("JAVA_HOME").env_remove(temurin_21::STARTED).output().unwrap();
         let said = format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));

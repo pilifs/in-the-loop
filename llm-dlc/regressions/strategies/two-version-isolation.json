@@ -59,6 +59,17 @@
       ],
       "reason": "The test starts itself with stand-ins for every Java, so the expected end of each case follows from what the stand-ins do. It doesn't see a test that compares Java versions by itself.",
       "alternative": "lib/tests/dependencies.rs::original_loaders_keep_resource_bytes_and_cache_keys_separate"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Each test in legacy_text.rs, cold_factory_lookup.rs and arithmetic.rs that asks for Temurin 21.0.13+9 or Temurin 8u512 fails where that image is missing, or says on the terminal that it was skipped.",
+      "tests": [
+        "lib/tests/legacy_text.rs::neither_java_is_left_out_without_a_word",
+        "lib/tests/cold_factory_lookup.rs::a_cold_lookup_is_not_left_out_without_a_word",
+        "lib/tests/arithmetic.rs::offsets_and_stamps_are_not_left_out_without_a_word"
+      ],
+      "reason": "Each control starts the real tests with a stand-in as the only Java, so the expected end follows from what is missing. It sees only the tests that it names.",
+      "alternative": "lib/tests/claims.rs::a_question_for_java_21_never_goes_unasked_without_a_word"
     }
   ]
 }

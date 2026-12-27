@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T00:57:04.619Z",
-  "duration_seconds": 320418,
+  "ended": "2026-12-27T01:36:08.525Z",
+  "duration_seconds": 322762,
   "stats": {
-    "turns": 91,
-    "api_calls": 1711,
-    "tool_calls": 2302,
-    "tool_errors": 39,
+    "turns": 93,
+    "api_calls": 1757,
+    "tool_calls": 2360,
+    "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3604,
-      "output_tokens": 2673377,
-      "cache_read_input_tokens": 531442778,
-      "cache_creation_input_tokens": 9281287
+      "input_tokens": 3704,
+      "output_tokens": 2733437,
+      "cache_read_input_tokens": 540104288,
+      "cache_creation_input_tokens": 9463832
     }
   },
   "tools": {
-    "Bash": 2253,
-    "TaskStop": 19,
-    "ToolSearch": 12,
+    "Bash": 2309,
+    "TaskStop": 20,
+    "ToolSearch": 13,
     "Read": 4,
     "Skill": 4,
     "Write": 4,
@@ -315,24 +315,24 @@
     {
       "index": 19,
       "started": "2026-12-26T22:00:48.904Z",
-      "ended": "2026-12-27T00:57:04.619Z",
-      "turns": 0,
-      "api_calls": 3,
+      "ended": "2026-12-27T01:36:08.525Z",
+      "turns": 2,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 6,
-        "output_tokens": 749,
-        "cache_read_input_tokens": 173337,
-        "cache_creation_input_tokens": 55211
+        "input_tokens": 106,
+        "output_tokens": 60809,
+        "cache_read_input_tokens": 8834847,
+        "cache_creation_input_tokens": 237756
       },
-      "peak_context_tokens": 76762
+      "peak_context_tokens": 259307
     }
   ],
   "log": {
-    "sha256": "de58106023b0dfe52cefc93ba6bccefb63bd7729a1abfeb77d68e9a51950c66a",
-    "bytes": 20347172,
-    "lines": 18339,
+    "sha256": "2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a",
+    "bytes": 20876411,
+    "lines": 18753,
     "gzip_bytes": null,
-    "cutId": "f2ca0a52894b851b795a255b7b2222a76e858b7183e8ebf2ef3bf6d4b31d8228",
+    "cutId": "045e0825e8f8c32b2308293ca7523e8f11137b96b192f1d0cb777ab0236b2098",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1761,6 +1761,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "de58106023b0dfe52cefc93ba6bccefb63bd7729a1abfeb77d68e9a51950c66a"
+    },
+    {
+      "change_id": "xqxkpmwwonxzrntqusxztmvyymyyuqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the last Java 21 and Java 8 questions of three test files",
+      "body": "legacy_text.rs, cold_factory_lookup.rs and arithmetic.rs still left out questions, or asked the wrong Java, unless the default Java was the one image that a model of the checker holds for. legacy_text.rs now has one test for each Java, the cold lookup and the time stamps run under Temurin 21.0.13+9, and the shared helper does the same for Temurin 8u512. The test of dates in arithmetic.rs also returned early under Java 25, which the record didn't name. Its five claims about zone offsets are now a test of their own. Without the image each of these tests fails, or says on the terminal that it was skipped.\n\nA control in each file starts its real tests without the image. The reviewer found that such a control passed with a skip that only the test harness hears, because it used --nocapture. The control in claims.rs had the same hole. Both are repaired.\n\nWith Java 25 as the default, seven faults planted in a scratch copy of the checker each fail their new test. The old tests passed with five of them, and with the other two where the image was missing. The quick run 8b2c5fcd53424cf68c172b926cb9c7af passed 1,247 tests, and 215 replays agree. Slow tests haven't run. The checker isn't changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a"
     }
   ],
   "logs": {
@@ -3174,6 +3182,15 @@
       "lines": 18339,
       "gzip_bytes": null,
       "cutId": "f2ca0a52894b851b795a255b7b2222a76e858b7183e8ebf2ef3bf6d4b31d8228",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a": {
+      "url": null,
+      "bytes": 20876411,
+      "lines": 18753,
+      "gzip_bytes": null,
+      "cutId": "045e0825e8f8c32b2308293ca7523e8f11137b96b192f1d0cb777ab0236b2098",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
