@@ -85,6 +85,50 @@
       ],
       "reason": "The prompt and the notice have identical text. Their types determine which survives. Only the reader checks ownership.",
       "alternative": "llm-dlc/tools/test_client_continuity.py::MessageReplay.test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the exact owner and both original links can clear a moved first launch as unstarted.",
+      "tests": [
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_with_original_links",
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_with_original_links"
+      ],
+      "reason": "The link identities and the removal of the public intent are observable only in the moved store.",
+      "alternative": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_without_links_before_permission",
+      "shrink": "Use one temporary store per client, skip flush latency and simulate the transport. Retain the actual host permission write and worker check."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A first launch stopped after link removal stays pending even with zero sends.",
+      "tests": [
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_without_links_before_permission",
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_without_links_before_permission"
+      ],
+      "reason": "An observer can know the request was unsent even when the surviving files cannot prove that.",
+      "alternative": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_with_original_links",
+      "shrink": "Use one temporary store per client, skip flush latency and simulate the transport. Retain the actual host permission write and worker check."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Permission follows link removal and a possibly delivered prompt cannot be retried.",
+      "tests": [
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_after_send_without_receipt",
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_after_send_without_receipt"
+      ],
+      "reason": "Final file contents cannot show whether links were present when the permission went out.",
+      "alternative": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_with_lost_acknowledgement",
+      "shrink": "Use one temporary store per client, skip flush latency and simulate the transport. Retain the actual host permission write and worker check."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only matching terminal evidence settles the first launch and settlement happens once.",
+      "tests": [
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_with_lost_acknowledgement",
+        "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_with_lost_acknowledgement"
+      ],
+      "reason": "A ready private binding does not establish which reservation completed. The second read must leave the host file in place.",
+      "alternative": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_after_send_without_receipt",
+      "shrink": "Use one temporary store per client, skip flush latency and simulate the transport. Retain the actual host permission write and worker check."
     }
   ]
 }
