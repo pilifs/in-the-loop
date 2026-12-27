@@ -76,6 +76,8 @@ class Objective(unittest.TestCase):
     def test_a_merge_brings_what_it_has_and_the_same_names_give_the_same_commits(self):
         head = self.git.merge("kilometres", "legend")
         self.assertEqual(self.git.brings("kilometres", head), {"legend", head})
+        self.git.contents.clear()  # what Git kept is what was written
+        self.assertEqual(self.git.files("kilometres"), {**objective.BASE, **objective.CAMPAIGN["kilometres"]})
         with tempfile.TemporaryDirectory() as folder:
             again = objective.Repository(folder).revisions
         self.assertEqual(again, {name: self.git.revisions[name] for name in again})

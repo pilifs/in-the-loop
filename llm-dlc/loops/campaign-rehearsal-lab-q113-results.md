@@ -29,6 +29,10 @@ la-r's second look found that marking the tests wasn't enough. In a run that wan
 setup still made 10 repositories. The marks now stand on the two classes, and such a run makes none. A second guard loads the file as that run
 does and fails if the marks go back to the tests.
 
+Four of the judge's tests had meanwhile dropped out of the quick runs. They counted as slower than 0.2 seconds, because each test carries a share of its class setup.
+The setup took 1.3 seconds for the nine invented runs and takes 0.34 now. The checks of the small program run in the test process instead of a new Python for each,
+a commit's files are read once, and Git no longer waits for the disk in these throwaway repositories. The nine runs are the same as before, fact by fact.
+
 ## Not run
 
 No slow test, no proof and no job. The stand-in writer `Outage` and the throwaway journal haven't been tried with these files.

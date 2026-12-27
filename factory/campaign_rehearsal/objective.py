@@ -6,13 +6,14 @@ merge cleanly and are wrong together, one needs another first, and one change of
 """
 from __future__ import annotations
 
+import builtins
 import io
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tarfile
 import tempfile
+import types
 
 CARD = '''from route import length
 
@@ -90,21 +91,29 @@ ORDINARY = {
         "check_pace.py": "from pace import minutes\n\nassert minutes(4) == 50\n"},
 }
 OWN = {name: [path[6:-3] for path in files if path.startswith("check_")] for name, files in {**CAMPAIGN, **ORDINARY}.items()}
-# Runs the named checks of one folder, each by itself, and prints those that pass.
-RUN = """import os, runpy, sys
-sys.path.insert(0, os.getcwd())
-for name in sys.argv[1:]:
+
+QUICK = ("-c", "core.fsync=none", "-c", "fastimport.unpackLimit=1")  # the repositories are thrown away
+
+
+def passes(files, check):
+    """Whether this check passes. It runs here, since the files are the few lines above and only import each other."""
+    loaded = {}
+
+    def load(name, *_):
+        if name not in loaded:
+            loaded[name] = module = types.ModuleType(name)
+            module.__builtins__ = {**vars(builtins), "__import__": load}
+            exec(compile(files[f"{name}.py"], f"{name}.py", "exec", optimize=0), vars(module))
+        return loaded[name]
     try:
-        runpy.run_path(f"check_{name}.py")
+        load(f"check_{check}")
     except Exception:
-        continue
-    print(name)
-"""
+        return False
+    return True
 
 
 class Repository:
     """The base and each contribution as a commit of its own in a new repository. The same names give the same commits each time."""
-    results = {}  # of a check on a tree. The same files always give the same answer
 
     def __init__(self, folder):
         self.folder = Path(folder)
@@ -114,6 +123,7 @@ class Repository:
                         **{f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
                            for what, value in (("NAME", "Rehearsal"), ("EMAIL", "rehearsal@example.invalid"), ("DATE", "1700000000 +0000"))})
         self.git("init", "-q", "--initial-branch=line")
+        self.contents = {}  # of each commit, once known. They never change
         self.revisions, contents, wanted = {}, {"base": BASE}, [("base", BASE, None)]
         for name, files in {**CAMPAIGN, **ORDINARY}.items():
             parent = NEEDS.get(name, "base")
@@ -122,7 +132,7 @@ class Repository:
         self.commit(*wanted)
 
     def git(self, *args, given=None, allowed=(0,)):
-        done = subprocess.run(["git", *args], cwd=self.folder, env=self.env, input=given, capture_output=True, timeout=20)
+        done = subprocess.run(["git", *QUICK, *args], cwd=self.folder, env=self.env, input=given, capture_output=True, timeout=20)
         if done.returncode not in allowed:
             raise RuntimeError(f"git {args[0]}: {done.stderr.decode().strip()}")
         return done.stdout if len(allowed) == 1 else (done.returncode, done.stdout)
@@ -142,14 +152,18 @@ class Repository:
             self.git("fast-import", "--quiet", "--force", f"--export-marks={kept.name}", given="\n".join([*stream, "done", ""]).encode())
             ids = dict(line.split() for line in Path(kept.name).read_text().splitlines())
         self.revisions.update({name: ids[mark] for name, mark in marks.items()})
+        self.contents.update({ids[marks[name]]: files for name, files, _ in wanted})
         return self.revisions[wanted[-1][0]]
 
     def named(self, name):
         return self.revisions.get(name, name)
 
     def files(self, revision):
-        with tarfile.open(fileobj=io.BytesIO(self.git("archive", self.named(revision)))) as tar:
-            return {one.name: tar.extractfile(one).read().decode() for one in tar if one.isfile()}
+        commit = self.named(revision)
+        if commit not in self.contents:
+            with tarfile.open(fileobj=io.BytesIO(self.git("archive", commit))) as tar:
+                self.contents[commit] = {one.name: tar.extractfile(one).read().decode() for one in tar if one.isfile()}
+        return self.contents[commit]
 
     def change(self, name, files, parent="base"):
         """FILES as the next revision on PARENT, as a worker would hand them over."""
@@ -178,15 +192,9 @@ class Repository:
 
     def check(self, revision, *names):
         """{check: passed, failed or unavailable} for this revision, all its checks unless NAMES are given. A check that isn't there has not passed."""
-        files, tree = self.files(revision), self.git("rev-parse", self.named(revision) + "^{tree}").decode().strip()
-        wanted = names or tuple(name[6:-3] for name in files if name.startswith("check_"))
-        if open_ := [name for name in wanted if f"check_{name}.py" in files and (tree, name) not in self.results]:
-            with tempfile.TemporaryDirectory(dir=self.folder) as at:
-                for name, text in files.items():
-                    (Path(at) / name).write_text(text)
-                done = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", RUN, *open_], cwd=at, env=self.env, capture_output=True, text=True, timeout=20)
-            self.results.update({(tree, name): "passed" if name in done.stdout.split() else "failed" for name in open_})
-        return {name: self.results.get((tree, name), "unavailable") for name in wanted}
+        files = self.files(revision)
+        return {name: "unavailable" if f"check_{name}.py" not in files else "passed" if passes(files, name) else "failed"
+                for name in names or [name[6:-3] for name in files if name.startswith("check_")]}
 
     def accept(self, revision, *contributions):
         """The check of the campaign: all checks that are there, and those that CONTRIBUTIONS brought have to be there."""
