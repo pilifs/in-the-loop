@@ -150,8 +150,9 @@ def scenarios(name):
         yield dict(text=None, policy=True)
     else:
         # One rendered record is deliberately larger than a transport part.
-        size = int(name) * PART
-        yield dict(text="example " * (size // 8))
+        # Use a distinct marker inside every 1 MiB part, even after the JSON header.
+        block = "example " * (PART // 8 - 1)
+        yield dict(text="".join(f"row {i:03d} " + block for i in range(int(name))))
         yield dict(text="tiny")
         yield dict(text="addition " * (2 * PART // 9))
 
@@ -178,6 +179,8 @@ def history_run(origin, name, method, cold, control):
             check(history.view.verification(history.target(req)), "missing live proof")
         facts = fresh(history)
     del history, writer
+    if name.isdigit():
+        check(cost(origin, before)["PUT parts"][1] == answers[-1][1], "large case reused a payload part")
     return dict(scenario=name, method=method, cold=cold, control=control, stats=stats, proof=probes,
                 final=answers[-1][1], transfer=cost(origin, before), restore=restore(origin, facts, answers))
 

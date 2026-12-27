@@ -2,12 +2,14 @@
 from contextlib import closing, contextmanager
 from hashlib import sha256
 import json
-from struct import Struct
+import sqlite3
+from struct import Struct, error as StructError
 from tempfile import TemporaryFile
 
 import capture_store
 from factory.base.refs import encoded, key
 from factory.services.session_capture import require
+from factory.services.session_events import Gap, Invalid
 
 
 BLOCK = 64 << 10
@@ -15,32 +17,50 @@ BLOCK = 64 << 10
 _PAGE = Struct(">QQI32s32s")
 
 
+@contextmanager
+def _evidence():
+    """Treat an unreadable local cut as a gap without disclosing its contents or path."""
+    try:
+        yield
+    except Invalid:
+        raise
+    except (OSError, sqlite3.Error, KeyError, ValueError, TypeError, OverflowError, RecursionError, StructError):
+        raise Gap("unavailable or damaged protected cut") from None
+
+
 def _metadata(path):
     with path.open("rb") as f:
         raw = f.read(BLOCK + 1)
     require(len(raw) <= BLOCK, "oversize capture metadata")
-    return json.loads(raw)
+    doc = json.loads(raw)
+    require(type(doc) is dict, "invalid capture metadata")
+    return doc
 
 
 def _items(db, cut, count, order):
     """Walk the packed chain backwards, then visit the pinned rows in rendering order."""
-    head = cut["head"]
-    for _ in range(count):
-        row = db.execute("SELECT previous FROM observations WHERE head=?", (head,)).fetchone()
-        require(row and len(head) == 64, "missing capture predecessor")
-        order.write(bytes.fromhex(head))
-        head = row[0]
-    require(head is None, "wrong capture chain length")
     common = {k: cut[k] for k in ("stream", "generation", "scanner", "normalizer")}
+
+    def observation(head, seq):
+        row = db.execute("SELECT previous,start,end,sha,bytes FROM observations WHERE head=?", (head,)).fetchone()
+        require(row, "missing capture predecessor")
+        return dict(common, sequence=seq, predecessor=row[0], sourceStart=row[1], sourceEnd=row[2],
+                    sha256=row[3], bytes=row[4])
+
+    head = cut["head"]
+    for seq in reversed(range(count)):
+        # Validate the sequence before growing scratch, even on a cyclic or inflated chain.
+        item = observation(head, seq)
+        require(key(item) == head, "damaged capture observation")
+        order.write(bytes.fromhex(head))
+        head = item["predecessor"]
+    require(head is None, "wrong capture chain length")
     previous = None
     for seq in range(count):
         order.seek(32 * (count - seq - 1))
         head = order.read(32).hex()
-        row = db.execute("SELECT previous,start,end,sha,bytes FROM observations WHERE head=?", (head,)).fetchone()
-        require(row and row[0] == previous, "different capture predecessor")
-        item = dict(common, sequence=seq, predecessor=previous, sourceStart=row[1], sourceEnd=row[2],
-                    sha256=row[3], bytes=row[4])
-        require(key(item) == head, "damaged capture observation")
+        item = observation(head, seq)
+        require(item["predecessor"] == previous, "different capture predecessor")
         yield item
         previous = head
     require(previous == cut["head"], "wrong capture head")
@@ -78,6 +98,7 @@ def _blob(db, digest):
 class Segments:
     """Verify fully before exposing a byte. Recheck the exact touched blocks after any seek."""
 
+    @_evidence()
     def __init__(self, store, row, seal, guard, scratch):
         self._store, self._guard = store, guard
         self._directory = store.stream(row["stream"])
@@ -110,6 +131,7 @@ class Segments:
             index.db.execute("BEGIN")
             yield index.db
 
+    @_evidence()
     def verify(self):
         running, position = sha256(), 0
         with self._snapshot() as db, TemporaryFile(dir=self._scratch) as order:
@@ -136,6 +158,7 @@ class Segments:
         self._pages.seek(index * _PAGE.size)
         return _PAGE.unpack(self._pages.read(_PAGE.size))
 
+    @_evidence()
     def read(self, position, size):
         if size == 0:
             return b""

@@ -1,6 +1,7 @@
 """Read only an exact, still authorized occurrence from an isolated Q103 owner."""
 from contextlib import closing, contextmanager
 from dataclasses import replace
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -138,6 +139,27 @@ class ProtectedSource(unittest.TestCase):
             db.execute("DELETE FROM observations WHERE previous IS NULL")
         with self.assertRaises(cuts.Gap):
             self.h.source(req)
+
+    def test_missing_and_malformed_local_evidence_leave_a_gap(self):
+        binding, = (self.owner.store.root / "bindings").glob("*/*")
+        descriptor = self.directory / "cuts" / binding.name
+        original = descriptor.read_bytes()
+        parked = binding.rename(binding.with_suffix(".parked"))
+        with self.assertRaises(cuts.Gap):
+            self.h.source(self.request)
+        parked.rename(binding)
+        bad = dict(json.loads(original), head="z" * 64)
+        for raw in (b"{", b"null", b"{}", json.dumps(bad).encode()):
+            descriptor.write_bytes(raw)
+            with self.assertRaises(cuts.Gap):
+                self.h.source(self.request)
+        descriptor.write_bytes(original)
+        with self.reader(self.request) as cursor:
+            with self.index() as db:
+                db.execute("DROP TABLE segments")
+            with self.assertRaises(cuts.Gap):
+                cursor.read(1)
+            self.assertEqual(cursor.tell(), 0)
 
     def test_changed_blob_at_use_or_on_open_releases_nothing(self):
         db = self.index()

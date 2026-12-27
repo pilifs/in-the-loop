@@ -15,6 +15,7 @@
       "tests": [
         "factory/test_session_archive_work.py::ProtectedSource.test_seek_across_segments_without_the_provider_or_materialization",
         "factory/test_session_archive_work.py::ProtectedSource.test_changed_local_pins_and_missing_predecessor_refuse_the_cut",
+        "factory/test_session_archive_work.py::ProtectedSource.test_missing_and_malformed_local_evidence_leave_a_gap",
         "factory/test_session_archive_work.py::ProtectedSource.test_changed_blob_at_use_or_on_open_releases_nothing"
       ],
       "reason": "The live SQLite read transaction must see damage committed since opening the source and must never request the full cut.",
