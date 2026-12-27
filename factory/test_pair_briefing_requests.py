@@ -1,21 +1,27 @@
 """One fictional operator, a clock, a real private projection and a deterministic journal stand-in."""
 import ast
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from dataclasses import replace
+from functools import cache
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 from threading import Barrier
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT
 from factory.contracts.pairs_briefing_v1 import check as wire
+from factory.operational import database
+from factory.operational.test_pairs_store import no_disk
 from factory.rules.pair_briefing_script import review
+from factory.services import pair_briefing_rehearsal as rehearsal, pair_briefing_store as store
 from factory.services.pair_briefing_requests import AuthError, Broker, Policy
-from factory.services.pair_briefing_source import Source
+from factory.services.pair_briefing_source import NAME, TTL, Source, _item, _record, _slot
 
 ORIGIN = "http://127.0.0.1:34561"
 
@@ -113,14 +119,40 @@ class Rotation(unittest.TestCase):
                     self.assertEqual(epoch, before + 1)
 
 
-class Requests(unittest.TestCase):
+class Reviews(unittest.TestCase):
+    """Over 0.2 s the quick run leaves a test out, and nothing guards the one review per click in a normal commit.
+    So the waits for the disk are off, the contract judges the same bytes at the same time only once, and the first scene
+    is built once and put back for each test. The store is bound to its path, so all of them use the same one."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.base = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+
     def setUp(self):
-        self.enterContext(patch.object(os, "fsync"))
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="briefing-")))
+        no_disk(self)
+        check, passed = wire.validate, set()
+
+        def validate(kind, raw, **at):
+            question = (kind, raw, *sorted(at.items()))
+            if question not in passed:
+                check(kind, raw, **at)
+                passed.add(question)
+            return wire.parse(raw)
+
+        self.enterContext(patch.object(wire, "validate", validate))
+        for question in ("_private_group", "_local"):  # of the folders above, which stay as they are
+            self.enterContext(patch.object(database, question, cache(getattr(database, question))))
+        self.home, scene = self.base / "briefing-home", self.base / "scene"
         self.enterContext(patch.dict(os.environ, HOME=str(self.home)))
         self.now = 1900000000000
+        if scene.exists():
+            shutil.copytree(scene, self.home)
+        else:
+            self.home.mkdir(mode=0o700)
+            Source(self.home, clock=lambda: self.now).create()
+            shutil.copytree(self.home, scene)
+        self.addCleanup(shutil.rmtree, self.home)
         self.source = Source(self.home, clock=lambda: self.now)
-        self.source.create()
         self.policy = Policy("first")
         self.work = Work()
         self.restart()
@@ -228,7 +260,7 @@ class Requests(unittest.TestCase):
         self.assertTrue(all(r["freshness"] == "current" for r in [*refreshed["subjects"], *refreshed["items"]]))
         self.assertEqual([i["group"] for i in refreshed["items"]], [i["group"] for i in initial["items"]])
 
-    def test_changed_again_at_each_boundary_and_stale_owner(self):
+    def test_an_arrival_during_the_review_is_changed_again(self):
         self.submit(self.intent())
         self.broker.control("report", self.subjects[0])  # picked up at claim time
         first = self.broker.take("first")
@@ -237,22 +269,24 @@ class Requests(unittest.TestCase):
         response = self.complete(first)
         self.assertEqual((response["state"], response["results"][0]["outcome"]), ("partial", "changed-again"))
         self.assertEqual(self.read()["subjects"][0]["freshness"], "changed")
-        self.now += 1
-        self.submit(self.intent(2))
+
+    def test_an_arrival_after_the_answer_is_changed_again(self):
+        self.submit(self.intent())
         task = self.broker.take("first")
         self.assertTrue(self.broker.submit(task, review(task.packet)))
         self.broker.control("report", self.subjects[0])
         self.broker.tick()
         self.assertEqual(self.receipts()[0]["results"][0]["outcome"], "changed-again")
-        self.now += 1
-        self.submit(self.intent(3))
+
+    def test_a_replaced_owner_gets_neither_words_nor_credit(self):
+        self.submit(self.intent())
         task = self.broker.take("first")
         self.broker.control("replace", self.subjects[0])
         self.assertEqual(self.complete(task)["state"], "superseded")
         after = self.read()
         wire.follows(self.start, after)
         self.assertIsNone(after["subjects"][0]["summary"])
-        self.assertEqual(self.submit(self.intent(4), 409)["code"], "selection-changed")
+        self.assertEqual(self.submit(self.intent(2), 409)["code"], "selection-changed")
 
     def test_mixed_result_keeps_its_complete_historical_target_set(self):
         result = self.submit(self.intent(all_pairs=True))
@@ -281,7 +315,7 @@ class Requests(unittest.TestCase):
         self.submit(self.intent(), 409)
         self.assertEqual(len(self.work.done), 1)
 
-    def test_pause_revocation_and_lost_worker_never_wedge_the_slot(self):
+    def test_a_pause_or_an_absent_advisor_refuses_and_frees_the_slot(self):
         self.broker.control("advisor", "offline")
         self.assertEqual(self.submit(self.intent(), 503)["code"], "offline")
         self.broker.control("advisor", "ready")
@@ -291,24 +325,26 @@ class Requests(unittest.TestCase):
         self.assertFalse(self.broker.submit(task, review(task.packet)))
         self.assertEqual(self.receipts()[0]["state"], "cancelled")
         self.assertEqual(self.submit(self.intent(2), 503)["code"], "paused")
-        self.now += 1
         self.broker.control("advisor", "ready")
         self.submit(self.intent(2))
+
+    def test_a_lost_worker_an_expiry_or_a_withdrawal_frees_the_slot(self):
+        self.submit(self.intent())
         task = self.broker.take("first")
         self.now += 60_001
         self.source.ingest()
         self.broker.tick()
         self.assertFalse(self.broker.submit(task, review(task.packet)))
         self.assertEqual(self.receipts()[0]["state"], "failed")
-        self.submit(self.intent(3))
+        self.submit(self.intent(2))
         self.now += self.policy.lifetime_ms
         self.broker.tick()
         self.source.ingest()
         self.assertEqual(self.receipts()[0]["state"], "expired")
-        self.submit(self.intent(4))
+        self.submit(self.intent(3))
         self.broker.control("access", "withheld")
         self.read(status=403)
-        self.assertEqual(len(self.work.done), 4)
+        self.assertEqual(len(self.work.done), 3)
 
     def test_invalid_result_or_lost_lease_cannot_author_a_review(self):
         self.submit(self.intent())
@@ -341,7 +377,7 @@ class Requests(unittest.TestCase):
         self.assertEqual(self.submit(self.intent(), 200)["state"], "published")
         self.assertEqual((len(self.work.orders), self.work.claims), (1, 1))
 
-    def test_uncertain_saves_and_restarts_never_spend_another_review(self):
+    def test_an_uncertain_save_or_claim_never_spends_another_review(self):
         with patch("factory.services.pair_briefing_requests.replace_file", side_effect=OSError):
             self.submit(self.intent(), 503)
             self.assertRaises(OSError, self.broker.tick)
@@ -359,7 +395,10 @@ class Requests(unittest.TestCase):
         self.broker.tick()
         self.assertFalse(self.broker.submit(lost, review(lost.packet)))
         self.assertEqual(self.submit(self.intent(), 200)["state"], "failed")
-        self.submit(self.intent(2))
+        self.assertEqual((len(self.work.orders), self.work.claims, len(self.work.done)), (1, 1, 1))
+
+    def test_an_uncertain_end_never_spends_another_review(self):
+        self.submit(self.intent())
         task = self.broker.take("first")
         self.assertTrue(self.broker.submit(task, review(task.packet)))
         self.restart()
@@ -367,29 +406,37 @@ class Requests(unittest.TestCase):
             self.broker.tick()
         self.restart()
         self.broker.tick()
-        self.assertEqual(self.submit(self.intent(2), 200)["state"], "published")
-        self.assertEqual((len(self.work.orders), self.work.claims, len(self.work.done)), (2, 2, 2))
+        self.assertEqual(self.submit(self.intent(), 200)["state"], "published")
+        self.assertEqual((len(self.work.orders), self.work.claims, len(self.work.done)), (1, 1, 1))
 
-    def test_interrupted_plan_rechecks_evidence_and_committed_input_survives_lost_lease(self):
-        for n, outcome in enumerate(("partial", "published", "published"), 1):
-            self.now += 1
-            self.broker.control("report", self.subjects[0])
-            self.submit(self.intent(n))
-            task = self.broker.take("first")
-            self.assertTrue(self.broker.submit(task, review(task.packet)))
-            with interrupt(self.source, "publish", before=n != 3), self.assertRaises(Crash):
-                self.broker.tick()
-            self.restart()
-            if n == 3:
-                self.work.lease.clear()
-                self.now += self.policy.lifetime_ms
-                self.source.ingest()
-            self.broker.control("report", self.subjects[1 if n == 2 else 0])
+    def interrupted(self, outcome, *, later, committed=False):
+        self.now += 1
+        self.broker.control("report", self.subjects[0])
+        self.submit(self.intent())
+        task = self.broker.take("first")
+        self.assertTrue(self.broker.submit(task, review(task.packet)))
+        with interrupt(self.source, "publish", before=not committed), self.assertRaises(Crash):
             self.broker.tick()
-            self.assertEqual(self.submit(self.intent(n), 200)["state"], outcome)
-            self.assertEqual(self.read()["subjects"][0]["freshness"], "current" if n == 2 else "changed")
-            self.assertIsNone(self.broker._active())
-        self.assertEqual(self.work.claims, 3)
+        self.restart()
+        if committed:
+            self.work.lease.clear()
+            self.now += self.policy.lifetime_ms
+            self.source.ingest()
+        self.broker.control("report", self.subjects[later])
+        self.broker.tick()
+        self.assertEqual(self.submit(self.intent(), 200)["state"], outcome)
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "current" if later else "changed")
+        self.assertIsNone(self.broker._active())
+        self.assertEqual(self.work.claims, 1)
+
+    def test_an_interrupted_plan_notices_a_later_report(self):
+        self.interrupted("partial", later=0)
+
+    def test_an_interrupted_plan_goes_on_beside_other_news(self):
+        self.interrupted("published", later=1)
+
+    def test_a_committed_input_survives_a_lost_lease(self):
+        self.interrupted("published", later=0, committed=True)
 
     def test_deadline_inside_publication_and_replaced_interpreter_do_not_win(self):
         self.broker.control("report", self.subjects[0])
@@ -416,7 +463,7 @@ class Requests(unittest.TestCase):
         self.assertEqual(self.receipts(), [])
         self.assertEqual(len(self.work.done), 2)
 
-    def test_only_explicit_confirmations_count_and_invalid_words_fail_one_target(self):
+    def test_only_an_explicit_confirmation_counts(self):
         self.now += 1
         self.broker.control("report", self.subjects[0])
         self.submit(self.intent(all_pairs=True))
@@ -432,9 +479,10 @@ class Requests(unittest.TestCase):
         self.assertEqual(after["subjects"][0]["summary"], self.start["subjects"][0]["summary"])
         self.assertEqual(after["items"][0]["freshness"], "changed")
         self.assertEqual(after["items"][0]["reviewedAtMs"], self.start["items"][0]["reviewedAtMs"])
-        self.now += 1
+
+    def test_words_that_are_not_approved_fail_their_target_only(self):
         self.broker.control("report", self.subjects[2])
-        self.submit(self.intent(2, all_pairs=True))
+        self.submit(self.intent(all_pairs=True))
         task = self.broker.take("first")
         response = wire.parse(review(task.packet))
         last = wire.index(response["subjects"])[self.subjects[2]]
@@ -491,25 +539,170 @@ class Requests(unittest.TestCase):
         self.broker.control("revoke")
         self.read(status=401)
 
-    def test_restore_of_either_side_retires_the_old_order(self):
-        for i in (1, 2):
-            self.start = self.read()
-            self.subjects = [s["id"] for s in self.start["subjects"] if s["type"] == "pair"]
-            before = self.broker.path.read_bytes()
-            self.submit(self.intent(i))
-            if i == 1:
-                self.broker.path.write_bytes(before)
-            else:
-                self.work = Work()
-            self.restart()
-            self.assertIsNone(self.work.outstanding())
-            self.assertIsNone(self.broker.take("first"))
-            self.assertEqual(self.receipts(), [])
+    def test_a_ledger_from_before_the_order_retires_it(self):
+        before = self.broker.path.read_bytes()
+        self.submit(self.intent())
+        self.broker.path.write_bytes(before)
+        self.retired()
+
+    def test_a_journal_from_before_the_order_retires_it(self):
+        self.submit(self.intent())
+        self.work = Work()
+        self.retired()
+
+    def retired(self):
+        self.restart()
+        self.assertIsNone(self.work.outstanding())
+        self.assertIsNone(self.broker.take("first"))
+        self.assertEqual(self.receipts(), [])
+        self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
+        self.start = self.read()
+        self.submit(self.intent(all_pairs=True), 409)
+        self.submit(self.intent(2, all_pairs=True))
+        self.assertEqual(self.complete(self.broker.take("first"))["state"], "published")
+
+    def test_a_refused_reader_leaves_no_order_behind(self):
+        self.submit(self.intent(), 403, token=self.pair(True))
+        self.assertFalse(self.work.orders)
+        self.assertIsNone(self.broker._active())
+
+    def test_a_revocation_during_a_read_discards_the_old_document(self):
+        read = self.source.read
+
+        def revoked(*args):
+            old = read(*args)
+            self.broker.control("revoke")
+            return old
+
+        with patch.object(self.source, "read", revoked):
+            self.read(status=401)
+
+    def test_an_accepted_review_keeps_its_session_and_bounds_the_list(self):
+        self.now += 29 * 60_000
+        self.source.ingest()
+        self.submit(self.intent())
+        deadline = self.now + self.policy.lifetime_ms
+        self.now = deadline - 1000
+        self.source.ingest()
+        self.assertEqual(self.call("GET", "/refreshes")["expiresAtMs"], deadline)
+
+    def test_a_failure_never_reports_a_replaced_target_as_its_own_outcome(self):
+        self.broker.control("report", self.subjects[1])
+        self.submit(dict(self.intent(), targets=sorted(self.subjects[1:])))
+        task = self.broker.take("first")
+        self.broker.control("replace", self.subjects[2])
+        response = wire.parse(review(task.packet))
+        wire.index(response["subjects"])[self.subjects[1]]["summary"] = "Not approved."
+        self.assertTrue(self.broker.submit(task, wire.encode(response)))
+        self.broker.tick()
+        receipt, = self.receipts()
+        self.assertEqual((receipt["state"], {r["outcome"] for r in receipt["results"]}), ("failed", {"failed"}))
+
+    def test_evidence_after_the_claim_or_of_a_successor_is_never_covered(self):
+        self.submit(dict(self.intent(), targets=sorted(self.subjects[1:])))
+        self.broker.control("replace", self.subjects[2])
+        self.broker.control("report", self.subjects[0])
+        task = self.broker.take("first")
+        self.assertEqual([s["id"] for s in wire.parse(task.packet)["subjects"]], self.subjects[1:2])
+        # The pair is already marked. Only the evidence cut can show the second report on its dependency.
+        self.broker.control("report", self.subjects[0])
+        outcomes = wire.index(self.complete(task)["results"])
+        self.assertEqual([outcomes[s]["outcome"] for s in self.subjects[1:]], ["changed-again", "superseded"])
+
+    def test_an_entry_needs_its_pairs(self):
+        self.broker.control("report", self.subjects[0])
+        before = self.read()["items"][0]
+        self.now += 1
+        self.submit(self.intent(all_pairs=True))
+        task = self.broker.take("first")
+        response = wire.parse(review(task.packet))
+        wire.index(response["subjects"])[self.subjects[0]]["summary"] = "Not approved."
+        self.assertTrue(self.broker.submit(task, wire.encode(response)))
+        self.broker.tick()
+        self.assertEqual(self.read()["items"][0]["reviewedAtMs"], before["reviewedAtMs"])
+
+    def test_an_entry_with_new_wording_is_not_confirmed(self):
+        self.submit(self.intent(all_pairs=True))
+        task = self.broker.take("first")
+        self.now += 1
+        entry = dict(_item("comparison", ["amber", "blue"], self.now + TTL), title="Another comparison")
+        self.source._write(_record(store.status(NAME)["revision"], [entry]))
+        written = self.now
+        self.now += 1
+        self.complete(task)
+        after = self.read()["items"][0]
+        self.assertTrue(after["title"] in (None, "Another comparison"))
+        self.assertLessEqual(after["reviewedAtMs"] or 0, written)
+
+    def test_an_answer_belongs_to_its_packet(self):
+        for number, change in enumerate((
+                lambda a: a.update(cut="0" * 64),
+                lambda a: a["items"][0].update(citation="0" * 64),
+                lambda a: a["items"][0].update(id="0" * 32)), 1):
+            with self.subTest(case=number):
+                self.now += 1
+                self.submit(self.intent(number, all_pairs=True))
+                task = self.broker.take("first")
+                response = wire.parse(review(task.packet))
+                change(response)
+                self.assertFalse(self.broker.submit(task, wire.encode(response)))
+                self.assertEqual(self.receipts()[0]["state"], "failed")
+
+    def test_unchanged_needs_the_words_that_the_packet_held(self):
+        slot = _slot("lime", "first", self.now + TTL)
+        self.source._write(_record(store.status(NAME)["revision"], [slot]))
+        self.start = self.read()
+        self.submit(dict(self.intent(), targets=self.subjects[2:]))
+        task = self.broker.take("first")
+        row, = wire.parse(task.packet)["subjects"]
+        self.assertIsNone(row["previous"])
+        response = wire.parse(review(task.packet))
+        response["subjects"] = [dict(id=row["id"], citation=row["citation"], outcome="unchanged")]
+        self.assertTrue(self.broker.submit(task, wire.encode(response)))
+        self.broker.tick()
+        self.assertEqual(self.receipts()[0]["state"], "failed")
+
+    def test_only_a_rehearsal_home_can_hold_the_source(self):
+        with tempfile.TemporaryDirectory() as other:
+            self.assertRaises(ValueError, Source, other)
+            with patch.dict(os.environ, HOME=other):
+                self.assertRaises(ValueError, Source, other)
+
+    def test_the_pump_ends_an_empty_answer_and_recovers_a_failed_write(self):
+        clock = Mock()
+        clock.monotonic.return_value = 100
+        with patch.object(rehearsal, "time", clock):
+            pump = rehearsal.Pump(self.broker)
+
+            def advance(seconds):
+                clock.monotonic.return_value += seconds
+                self.now += seconds * 1000
+                pump.advance()
+
+            self.broker.control("advisor", "failing")
+            self.submit(self.intent())
+            advance(1)
+            advance(1)
+            self.assertEqual(self.receipts()[0]["state"], "failed")
+            self.broker.control("advisor", "ready")
+            self.now += 1
+            self.submit(self.intent(2))
+            seal, calls = store._seal, []
+
+            def fails_between_mark_and_commit(*args):
+                calls.append(args)
+                if len(calls) == 2:
+                    raise OSError
+                seal(*args)
+
+            with patch.object(store, "_seal", fails_between_mark_and_commit):
+                self.assertRaises(database.Error, self.broker.control, "report", self.subjects[0])
+            self.read(status=503)
+            with suppress(database.Error):
+                advance(15)
+            advance(1)
             self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
-            self.start = self.read()
-            self.submit(self.intent(i, all_pairs=True), 409)
-            self.submit(self.intent(i + 2, all_pairs=True))
-            self.assertEqual(self.complete(self.broker.take("first"))["state"], "published")
+            self.assertIsNone(self.broker._active())
 
     def test_no_worker_or_dispatch_route_is_reachable(self):
         allowed = {"pair_briefing_auth", "pair_briefing_source", "pair_briefing_store", "pair_briefing_journal",
