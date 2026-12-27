@@ -1,0 +1,181 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "jvmcontract-cycled-64-gate-clauses/v1",
+  "algorithm": "jvmcontract-blaster-cycled",
+  "property": "Universal 2^65 eager-clause existence and observable 4-condition + 64-output-literal + partsBits64 agreement, rejected-tuple clause satisfiability vs admission refusal, admitted unique witness62 bijection, and semantic-witness controls (excluded intended valuation, weakened output/condition definitions, omitted fixed true literal / conditions, extra assertions, reordered equivalent clauses, and restored graph) for Q117's 2,515-clause eager CNF stream of Q114/Q140's saved Blaster::cycled circuits",
+  "parameters": {
+    "width": 64,
+    "cycleSize": 3,
+    "unitSize": 2,
+    "unitConstant": 0,
+    "partBitWidths": {
+      "cycleBits": 62,
+      "posBits": 2,
+      "unitBits": 1,
+      "totalInputBits": 65
+    },
+    "maxVar": 802,
+    "trueLit": 1,
+    "eagerClauseCount": 2515,
+    "gateClauseCount": 2514,
+    "admittedClauseCount": 2519,
+    "emittedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+    "offsets": [
+      0,
+      "9223372036854775807"
+    ],
+    "q114LandedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c",
+    "q117LandedCommit": "dac7605d095e8c0533a45c3fe3109e348a4ee3af",
+    "q140LandedCommit": "bd3242dbc0909adbdff1d3e9b07095a70b960f11",
+    "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02"
+  },
+  "modules": [
+    {
+      "name": "CycleEncoding",
+      "source": "verification/experiments/lean-trial-lean/CycleEncoding.lean",
+      "sha256": "9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50",
+      "imports": [],
+      "open": [
+        "CycleEncoding"
+      ]
+    },
+    {
+      "name": "ExportedBridge",
+      "source": "verification/experiments/lean-trial-lean/ExportedBridge.lean",
+      "sha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+      "imports": [
+        "CycleEncoding"
+      ],
+      "open": [
+        "CycleEncoding",
+        "ExportedBridge"
+      ]
+    },
+    {
+      "name": "CycleGraphEquiv",
+      "source": "verification/experiments/cycle-graph/CycleGraphEquiv.lean",
+      "sha256": "88c0ab0ad7df1b6f139fd785eb611ad9e935076065d764805b8198c36bff5c33",
+      "imports": [
+        "CycleEncoding",
+        "ExportedBridge"
+      ],
+      "open": [
+        "CycleEncoding",
+        "ExportedBridge",
+        "CycleGraphEquiv"
+      ]
+    },
+    {
+      "name": "GateClauseEquiv",
+      "source": "verification/experiments/gate-clauses/GateClauseEquiv.lean",
+      "sha256": "63fc29b0d93ba5b9355f31d4bbf68774b8bd0b7da7a37bb0b3abd6005b146ac0",
+      "imports": [
+        "CycleEncoding",
+        "ExportedBridge",
+        "CycleGraphEquiv"
+      ],
+      "open": [
+        "CycleEncoding",
+        "ExportedBridge",
+        "CycleGraphEquiv",
+        "GateClauseEquiv"
+      ]
+    },
+    {
+      "name": "ExpectedQ117Clauses",
+      "source": "verification/experiments/gate-clauses/ExpectedQ117Clauses.lean",
+      "sha256": "fd6a45b8707579e811845b3ad68c07fa4a308409fb2b47d016c313831d519edd",
+      "imports": [
+        "CycleEncoding",
+        "ExportedBridge",
+        "CycleGraphEquiv",
+        "GateClauseEquiv"
+      ],
+      "open": [
+        "CycleEncoding",
+        "ExportedBridge",
+        "CycleGraphEquiv",
+        "GateClauseEquiv",
+        "ExpectedQ117Clauses"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "GateClauseEquiv.gate_clause_templates_sound_and_complete",
+      "module": "GateClauseEquiv",
+      "type": "∀ (σ : Valuation) (v : PosIdx) (a b : DagLit), (evalClause σ [.pos .xH] = true ↔ σ .xH = true) ∧ (evalCnf σ (gateDefClauses v (.andGate a b)) = true ↔ σ v = (evalLit σ a && evalLit σ b)) ∧ (evalCnf σ (gateDefClauses v (.xorGate a b)) = true ↔ σ v = xor (evalLit σ a) (evalLit σ b))"
+    },
+    {
+      "name": "GateClauseEquiv.eager_formula_components_and_admission_split",
+      "module": "GateClauseEquiv",
+      "type": "∀ (σ : Valuation) (F : EagerFormula) (condLits : List DagLit), evalCnf σ F.stream = (evalTrueClause σ F && evalGateDefs σ F && evalExtraAssertions σ F) ∧ evalCnf σ (admittedStream F condLits) = (evalEagerFormula σ F && condLits.all (evalLit σ))"
+    },
+    {
+      "name": "GateClauseEquiv.eager_clauses_characterize_graph",
+      "module": "GateClauseEquiv",
+      "type": "∀ (L : InputLayout) (defs : List GateOp) (wordLits condLits : List DagLit) (extraClauses : List Clause), validEagerGraphLayout L defs wordLits condLits extraClauses = true → ∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), let F := reconstructEagerFormula defs extraClauses; let dagVals := evalDag defs (packInputBits c p r); let σ_dag : Valuation := PosTrie.get dagVals; (ValuationBindsInputs L σ_dag c p r ∧ evalTrueClause σ_dag F = true ∧ evalGateDefs σ_dag F = true ∧ (extraClauses = [] → evalEagerFormula σ_dag F = true)) ∧ (∀ (σ : Valuation), ValuationBindsInputs L σ c p r → evalTrueClause σ F = true → evalGateDefs σ F = true → condLits.map (evalLit σ) = condLits.map (readLit dagVals) ∧ condLits.all (evalLit σ) = condLits.all (readLit dagVals) ∧ wordLits.map (evalLit σ) = wordLits.map (readLit dagVals) ∧ evalWord64Val σ wordLits = evalWord64 dagVals wordLits ∧ evalExtraAssertions σ F = evalExtraAssertions σ_dag F ∧ evalWord64Val σ L.cyclesParts64 = c.signExtend 64 ∧ evalWord64Val σ L.posParts64 = p.zeroExtend 64 ∧ evalWord64Val σ L.unitParts64 = r.zeroExtend 64)"
+    },
+    {
+      "name": "GateClauseEquiv.saved_requests_layout_identity_and_clause_counts",
+      "module": "GateClauseEquiv",
+      "type": "validCycleEagerLayout savedInputLayout rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits [] = true ∧ validCycleEagerLayout savedInputLayout rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits [] = true ∧ offsetMaxEagerFormula = offset0EagerFormula ∧ offset0EagerFormula.trueClause = [.pos .xH] ∧ offset0EagerFormula.gateClauses.length = 2514 ∧ offset0EagerFormula.extraClauses = [] ∧ offset0EagerFormula.stream.length = 2515 ∧ (admittedStream offset0EagerFormula rustDagOffset0CondLits).length = 2519 ∧ specOffset0.branch = .ordinary ∧ specOffset0.circuit = rustExportedOffset0 ∧ specOffsetMax.branch = .fallbackZeroOrigin false true false ∧ specOffsetMax.circuit = rustExportedOffsetMax ∧ specOffsetMax.circuit ≠ unguardedMaxCircuit"
+    },
+    {
+      "name": "GateClauseEquiv.offset0_clauses_exist_and_agree_on_all_65bit_inputs",
+      "module": "GateClauseEquiv",
+      "type": "∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r ∧ evalCnf σ offset0EagerFormula.stream = true) ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r → evalCnf σ offset0EagerFormula.stream = true → let dagVals := evalDag rustDagOffset0Defs (packInputBits c p r); rustDagOffset0CondLits.map (evalLit σ) = rustDagOffset0CondLits.map (readLit dagVals) ∧ rustDagOffset0CondLits.all (evalLit σ) = CircuitConditionsHold rustExportedOffset0 c p r ∧ rustDagOffset0WordLits.map (evalLit σ) = rustDagOffset0WordLits.map (readLit dagVals) ∧ evalWord64Val σ rustDagOffset0WordLits = CircuitReconstruct64 rustExportedOffset0 c p r ∧ evalWord64Val σ savedInputLayout.cyclesParts64 = c.signExtend 64 ∧ evalWord64Val σ savedInputLayout.posParts64 = p.zeroExtend 64 ∧ evalWord64Val σ savedInputLayout.unitParts64 = r.zeroExtend 64)"
+    },
+    {
+      "name": "GateClauseEquiv.offsetMax_clauses_exist_and_agree_on_all_65bit_inputs",
+      "module": "GateClauseEquiv",
+      "type": "∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r ∧ evalCnf σ offsetMaxEagerFormula.stream = true) ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r → evalCnf σ offsetMaxEagerFormula.stream = true → let dagVals := evalDag rustDagOffsetMaxDefs (packInputBits c p r); rustDagOffsetMaxCondLits.map (evalLit σ) = rustDagOffsetMaxCondLits.map (readLit dagVals) ∧ rustDagOffsetMaxCondLits.all (evalLit σ) = CircuitConditionsHold rustExportedOffsetMax c p r ∧ rustDagOffsetMaxWordLits.map (evalLit σ) = rustDagOffsetMaxWordLits.map (readLit dagVals) ∧ evalWord64Val σ rustDagOffsetMaxWordLits = CircuitReconstruct64 rustExportedOffsetMax c p r ∧ evalWord64Val σ savedInputLayout.cyclesParts64 = c.signExtend 64 ∧ evalWord64Val σ savedInputLayout.posParts64 = p.zeroExtend 64 ∧ evalWord64Val σ savedInputLayout.unitParts64 = r.zeroExtend 64)"
+    },
+    {
+      "name": "GateClauseEquiv.rejected_tuples_satisfy_eager_clauses_but_fail_admission",
+      "module": "GateClauseEquiv",
+      "type": "(∀ (c : BitVec 62) (r : BitVec 1), (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c (3 : BitVec 2) r ∧ evalCnf σ offset0EagerFormula.stream = true) ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c (3 : BitVec 2) r → evalCnf σ (admittedStream offset0EagerFormula rustDagOffset0CondLits) = false)) ∧ (let cFirst : BitVec 62 := BitVec.ofInt 62 (-1537228672809129302); (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ cFirst 0 0 ∧ evalCnf σ offset0EagerFormula.stream = true) ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ cFirst 0 0 → evalCnf σ offset0EagerFormula.stream = true → evalWord64Val σ rustDagOffset0WordLits = BitVec.ofInt 64 (I64_MAX - 3) ∧ rustDagOffset0CondLits.all (evalLit σ) = false) ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ cFirst 0 0 → evalCnf σ (admittedStream offset0EagerFormula rustDagOffset0CondLits) = false))"
+    },
+    {
+      "name": "GateClauseEquiv.offset0_admitted_clauses_unique_witness",
+      "module": "GateClauseEquiv",
+      "type": "∀ (x : BitVec 64), (let (cw, pw, rw) := witness62 x; ∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ cw pw rw ∧ evalCnf σ (admittedStream offset0EagerFormula rustDagOffset0CondLits) = true ∧ evalWord64Val σ rustDagOffset0WordLits = x) ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r ∧ evalCnf σ (admittedStream offset0EagerFormula rustDagOffset0CondLits) = true ∧ evalWord64Val σ rustDagOffset0WordLits = x) ↔ (c, p, r) = witness62 x) ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1) (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r → evalCnf σ (admittedStream offset0EagerFormula rustDagOffset0CondLits) = true → evalWord64Val σ rustDagOffset0WordLits = x → (c, p, r) = witness62 x)"
+    },
+    {
+      "name": "GateClauseEquiv.offsetMax_admitted_clauses_unique_witness",
+      "module": "GateClauseEquiv",
+      "type": "∀ (x : BitVec 64), (let (cw, pw, rw) := witness62 x; ∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ cw pw rw ∧ evalCnf σ (admittedStream offsetMaxEagerFormula rustDagOffsetMaxCondLits) = true ∧ evalWord64Val σ rustDagOffsetMaxWordLits = x) ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r ∧ evalCnf σ (admittedStream offsetMaxEagerFormula rustDagOffsetMaxCondLits) = true ∧ evalWord64Val σ rustDagOffsetMaxWordLits = x) ↔ (c, p, r) = witness62 x) ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1) (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r → evalCnf σ (admittedStream offsetMaxEagerFormula rustDagOffsetMaxCondLits) = true → evalWord64Val σ rustDagOffsetMaxWordLits = x → (c, p, r) = witness62 x)"
+    },
+    {
+      "name": "GateClauseEquiv.control_excluded_intended_valuation",
+      "module": "GateClauseEquiv",
+      "type": "excludedGate670Formula.stream.length = 2515 ∧ (∀ x ∈ [BitVec.ofInt 64 I64_MIN, BitVec.ofInt 64 (-1), BitVec.ofInt 64 0, BitVec.ofInt 64 1, BitVec.ofInt 64 I64_MAX], let (cw, pw, rw) := witness62 x; ∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ cw pw rw ∧ evalCnf σ (admittedStream excludedGate670Formula rustDagOffset0CondLits) = true ∧ evalWord64Val σ rustDagOffset0WordLits = x) ∧ evalCnf (PosTrie.get (evalDag rustDagOffset0Defs (packInputBits 1 1 0))) excludedGate670Formula.stream = false ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ 1 1 0 → evalCnf σ excludedGate670Formula.stream = false)"
+    },
+    {
+      "name": "GateClauseEquiv.control_weakened_definitions_allow_inconsistent_observables",
+      "module": "GateClauseEquiv",
+      "type": "weakenedGate670Formula.stream.length = 2515 ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), evalCnf (PosTrie.get (evalDag rustDagOffset0Defs (packInputBits c p r))) weakenedGate670Formula.stream = true) ∧ ValuationBindsInputs savedInputLayout semanticWitnessBad670 1 1 1 ∧ evalCnf semanticWitnessBad670 (admittedStream weakenedGate670Formula rustDagOffset0CondLits) = true ∧ evalWord64Val semanticWitnessBad670 rustDagOffset0WordLits = (11 : BitVec 64) ∧ evalWord64 (evalDag rustDagOffset0Defs (packInputBits 1 1 1)) rustDagOffset0WordLits = (9 : BitVec 64) ∧ weakenedGate368Formula.stream.length = 2515 ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), evalCnf (PosTrie.get (evalDag rustDagOffset0Defs (packInputBits c p r))) weakenedGate368Formula.stream = true) ∧ ValuationBindsInputs savedInputLayout semanticWitnessBad368 0 3 0 ∧ evalCnf semanticWitnessBad368 (admittedStream weakenedGate368Formula rustDagOffset0CondLits) = true ∧ rustDagOffset0CondLits.all (readLit (evalDag rustDagOffset0Defs (packInputBits 0 3 0))) = false"
+    },
+    {
+      "name": "GateClauseEquiv.control_omitted_constraints_and_extra_assertions",
+      "module": "GateClauseEquiv",
+      "type": "ValuationBindsInputs savedInputLayout semanticWitnessFalse1 0 0 0 ∧ evalCnf semanticWitnessFalse1 offset0EagerFormula.gateClauses = true ∧ evalLit semanticWitnessFalse1 (.pos .xH) = false ∧ evalWord64Val semanticWitnessFalse1 savedInputLayout.posParts64 = BitVec.ofInt 64 (-4) ∧ evalWord64Val semanticWitnessFalse1 savedInputLayout.unitParts64 = BitVec.ofInt 64 (-2) ∧ validCycleEagerLayout savedInputLayout rustDagOffset0Defs rustDagOffset0WordLits omittedFirstCondLits [] = false ∧ validEagerGraphLayout savedInputLayout unsupportedIteDefs rustDagOffset0WordLits rustDagOffset0CondLits [] = false ∧ validCycleEagerLayout swappedPosLayout rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits [] = false ∧ evalCnf (PosTrie.get (evalDag rustDagOffset0Defs (packInputBits 0 3 0))) (admittedStream offset0EagerFormula wrongAdmissionCondLits) = true ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ 1 0 0 → evalCnf σ extraNoOddCFormula.stream = false) ∧ (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ 1 0 0 ∧ evalCnf σ offset0EagerFormula.stream = true)"
+    },
+    {
+      "name": "GateClauseEquiv.control_reordered_and_restored_clauses",
+      "module": "GateClauseEquiv",
+      "type": "reorderedOffset0Stream ≠ offset0EagerFormula.stream ∧ (∀ (σ : Valuation), evalCnf σ reorderedOffset0Stream = evalCnf σ offset0EagerFormula.stream) ∧ restoredEagerFormula.stream ≠ offset0EagerFormula.stream ∧ validCycleEagerLayout savedInputLayout restoredOffset0Defs rustDagOffset0WordLits restoredOffset0CondLits [] = true ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), (∃ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r ∧ evalCnf σ restoredEagerFormula.stream = true) ∧ (∀ (σ : Valuation), ValuationBindsInputs savedInputLayout σ c p r → evalCnf σ restoredEagerFormula.stream = true → rustDagOffset0CondLits.all (evalLit σ) = CircuitConditionsHold rustExportedOffset0 c p r ∧ evalWord64Val σ rustDagOffset0WordLits = CircuitReconstruct64 rustExportedOffset0 c p r))"
+    },
+    {
+      "name": "ExpectedQ117Clauses.saved_streams_match_q117_ordered_clauses",
+      "module": "ExpectedQ117Clauses",
+      "type": "offset0EagerFormula.stream.map (fun cl => cl.map dagLitToInt) = expectedQ117ClauseStream ∧ offsetMaxEagerFormula.stream.map (fun cl => cl.map dagLitToInt) = expectedQ117ClauseStream"
+    }
+  ],
+  "control": {
+    "module": "GateClauseEquiv",
+    "proposition": "GateClauseEquiv.evalCnf (fun v => v == CycleEncoding.PosIdx.xH) (GateClauseEquiv.gateDefClauses (CycleGraphEquiv.posOfNat 4) (CycleEncoding.GateOp.xorGate (CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH) (CycleEncoding.DagLit.pos (CycleGraphEquiv.posOfNat 2)))) = true"
+  }
+}
