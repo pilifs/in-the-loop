@@ -15,6 +15,15 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "A supervisor retries an interrupted epoch change and preserves an explicit hold.",
+      "tests": [
+        "factory/test_pair_briefing_requests.py::Rotation.test_tick_finishes_interrupted_replay_without_reopening_a_hold"
+      ],
+      "reason": "One failed ledger write or failed projection and a counted epoch show exactly which change resumes. This fixture cannot establish SQLite commit behavior.",
+      "alternative": "factory/test_pair_briefing_requests.py::Requests.test_replay_crossing_a_read_discards_only_that_read"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Only a valid proof and an unexpired session at the pinned origin convey the chosen capabilities.",
       "tests": [
         "factory/test_pair_briefing_auth.py::Pairing.test_one_use_and_only_the_first_valid_exchange_pins_the_origin",

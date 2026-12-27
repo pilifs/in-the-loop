@@ -151,8 +151,11 @@ class Broker:
                 self.data.update(active=None, grant=secrets.token_hex(16), rotating=True)
                 active = None
                 self._save()
-        self.source.recover(self.data["rotating"])
-        self.data["rotating"] = False
+        if self.data["rotating"]:
+            self._finish_rotation()
+            active = None
+        else:
+            self.source.recover()
         doc = self.source.read()
         if doc["scope"] != self.data["scope"]:
             raise ValueError("wrong installation")
@@ -164,12 +167,21 @@ class Broker:
                 active["abort"] = "failed"
         self._save()
 
+    def _finish_rotation(self):
+        """Keep disclosure closed until both the projection and the slot have recovered."""
+        self.source.recover(rotate=True)
+        self._retire()
+        with self.auth:
+            self.data["rotating"] = False
+            self.replaying = False
+            self._save()
+
     def _retire(self):
         """Conclude an older epoch before the new one accepts any session."""
         active = self._active()
         if active:
             self.data["grant"] = secrets.token_hex(16)
-            self.tick()
+            self._progress()
             if self._active():
                 raise ValueError("previous request still active")
 
@@ -434,61 +446,67 @@ class Broker:
         with self.lock:
             if self.unsaved:
                 self._save()
-            r = self._active()
-            if not r:
+            if self.data["rotating"]:
+                self._finish_rotation()
+            else:
+                self._progress()
+
+    def _progress(self):
+        r = self._active()
+        if not r:
+            return
+        if r["stage"] == "admitting":
+            if self._fence(r) and not self._verify(r):
+                del self.data["rows"][r["uid"]]
+                self.data["active"] = None
+                self._save()
                 return
-            if r["stage"] == "admitting":
-                if self._fence(r) and not self._verify(r):
-                    del self.data["rows"][r["uid"]]
-                    self.data["active"] = None
-                    self._save()
-                    return
-                self._admit(r)
-            if r["stage"] == "settling":
-                self._complete(r)
+            self._admit(r)
+        if r["stage"] == "settling":
+            self._complete(r)
+            return
+        if r["stage"] == "applying":
+            plan = r["plan"]
+            at = self.source.published_at(plan)
+            if at is not None:
+                self._settle(r, _terminal(plan["results"]), plan["results"], at=at)
                 return
-            if r["stage"] == "applying":
-                plan = r["plan"]
-                at = self.source.published_at(plan)
-                if at is not None:
-                    self._settle(r, _terminal(plan["results"]), plan["results"], at=at)
-                    return
-                # The register may have advanced in the gap. Re-evaluate the
-                # same result against today's evidence, never retry a stale CAS.
-                r["stage"] = "publishing"
+            # The register may have advanced in the gap. Re-evaluate the
+            # same result against today's evidence, never retry a stale CAS.
+            r["stage"] = "publishing"
+        reason = self._fence(r)
+        if reason:
+            if self._verify(r):
+                self._stop(r, reason)
+            return
+        if (r["stage"] == "reviewing" and self.data["mode"] not in ("silent", "offline")
+                and self.clock() >= r["lease"] - 35_000):
+            if self._recheck(r) and self._renew(r):
+                self._save()
+        if r["stage"] != "publishing" or not self._recheck(r):
+            return
+        try:
+            plan = self.source.prepare(r)
+        except FAULTS:
+            self._stop(r, "failed")
+            return
+        r.update(plan=plan, stage="applying")
+        self._save()
+        if not self._renew(r):
+            return
+
+        def guard():
             reason = self._fence(r)
             if reason:
-                if self._verify(r):
-                    self._stop(r, reason)
-                return
-            if (r["stage"] == "reviewing" and self.data["mode"] not in ("silent", "offline")
-                    and self.clock() >= r["lease"] - 35_000):
-                if self._recheck(r) and self._renew(r):
-                    self._save()
-            if r["stage"] != "publishing" or not self._recheck(r):
-                return
-            try:
-                plan = self.source.prepare(r)
-            except FAULTS:
-                self._stop(r, "failed")
-                return
-            r.update(plan=plan, stage="applying")
-            self._save()
-            if not self._renew(r):
-                return
+                raise _Stopped(reason)
 
-            def guard():
-                reason = self._fence(r)
-                if reason:
-                    raise _Stopped(reason)
-
-            try:
-                guard()
-                at = self.source.publish(plan, guard) if plan["batch"] else None
-            except _Stopped as error:
-                self._stop(r, str(error))
-                return
-            self._settle(r, _terminal(plan["results"]), plan["results"], at=at)
+        try:
+            guard()
+            at = self.source.publish(plan, guard) if plan["batch"] else None
+        except _Stopped as error:
+            self._stop(r, str(error))
+            return
+        self._settle(r, _terminal(plan["results"]), plan["results"], at=at)
 
     def control(self, action, value=None):
         """Local invented fixture controls only. No control operation is in the wire table."""
@@ -517,13 +535,10 @@ class Broker:
                     if self._active() and self.data["access"] != "open":
                         self._active()["abort"] = "cancelled"
                     self._save()
-                self.source.ingest(rebuild=self.data["rotating"])
                 if self.data["rotating"]:
-                    self._retire()
-                    with self.auth:
-                        self.data["rotating"] = False
-                        self.replaying = False
-                        self._save()
+                    self._finish_rotation()
+                else:
+                    self.source.ingest()
             else:
                 raise ValueError("invalid fixture control")
             if self._active() and self._fence(self._active()):

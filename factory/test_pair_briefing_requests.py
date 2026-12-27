@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT
 from factory.contracts.pairs_briefing_v1 import check as wire
 from factory.rules.pair_briefing_script import review
-from factory.services.pair_briefing_requests import Broker, Policy
+from factory.services.pair_briefing_requests import AuthError, Broker, Policy
 from factory.services.pair_briefing_source import Source
 
 ORIGIN = "http://127.0.0.1:34561"
@@ -75,6 +75,42 @@ class Work:
                 return False
         self.done[uid] = outcome, digest
         return True
+
+
+class Rotation(unittest.TestCase):
+    # guards: esc-6cc9643bf5f7474aa466def2ba68b344
+    def test_tick_finishes_interrupted_replay_without_reopening_a_hold(self):
+        home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="briefing-")))
+        self.enterContext(patch.dict(os.environ, HOME=str(home)))
+        self.enterContext(patch.object(os, "fsync"))
+        source = Source(home)
+        epoch = 0
+
+        def write(*, rebuild=False):
+            nonlocal epoch
+            epoch += int(rebuild)
+
+        self.enterContext(patch.object(source, "read", side_effect=lambda: dict(scope="tiles", epoch=epoch)))
+        self.enterContext(patch.object(source, "_write", write))
+        app = Broker(home, source, Work(), Policy("script"))
+        self.addCleanup(app.close)
+        for action in (("rebuild",), ("revoke",), ("access", "withheld")):
+            for failure in ("ledger", "projection"):
+                with self.subTest(action=action, failure=failure):
+                    before = epoch
+                    fault = (patch("factory.services.pair_briefing_requests.replace_file", side_effect=OSError)
+                             if failure == "ledger" else patch.object(source, "_write", side_effect=OSError))
+                    with fault, self.assertRaises(OSError):
+                        app.control(*action)
+                    self.assertRaises(AuthError, app.issue)
+                    app.tick()
+                    self.assertGreater(epoch, before)
+                    if action[0] == "access":
+                        self.assertRaises(AuthError, app.issue)
+                        app.control("access", "open")
+                    self.assertTrue(app.issue())
+                    app.tick()
+                    self.assertEqual(epoch, before + 1)
 
 
 class Requests(unittest.TestCase):

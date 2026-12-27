@@ -77,3 +77,23 @@ threshold. No slow sweep, live input, real session, installed service, viewer
 script or browser test was run in this round. The joint rehearsal needs the
 reviewed revision on the writer line first. Browser authorization remains a
 separate decision.
+
+## Interrupted epoch change
+
+Review of the first handoff at `09a2875741a528fc4805882db5c02da37ee88b29`
+found that one failed ledger or witness write during a rebuild or revocation
+left the source closed. Continuing the supervisor for 400 simulated seconds
+did not reopen it. An explicit withdrawal followed by reopening did recover.
+The slot was released and no withdrawn document was disclosed.
+
+The new guard injected a single failed ledger save or projection write for each
+of rebuild, revoke and withdrawal. All six cases failed on the original code
+because a tick never completed the epoch change. The same guard passed after
+routing control, startup and supervisor recovery through the same operation.
+A second tick left the epoch alone. A retained hold continued to refuse pairing.
+
+A separate run with the actual disposable register and Work journal interrupted
+the first, second or third ledger or witness write with an active lease for each
+of those three controls. All 18 cases freed the slot, refused the old answer
+and presented a fresh epoch. Rebuild kept the original session. Revocation and
+withdrawal ended it. Withdrawal required an explicit reopening.
