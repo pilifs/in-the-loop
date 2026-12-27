@@ -1,0 +1,32 @@
+{
+  "id": "esc-c06a82bd2c5243ae917e65d669193ef2",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "pre-existing",
+  "component": "hook at the end of a turn",
+  "head": "804ed2845e2ed6dfab68a01bb23c5d34ed8b8063",
+  "firstFailure": "804ed2845e2ed6dfab68a01bb23c5d34ed8b8063",
+  "originalRun": "unknown",
+  "detectingRun": "round ink-14",
+  "paths": [
+    "factory/older/sync_commands/hook.py"
+  ],
+  "symbols": [
+    "factory/older/sync_commands/hook.py::run"
+  ],
+  "symptom": "When an error happens at the end of a turn and the private hook log can't be written either, the hook ends with an uncaught exception after its answer and prints the detail of the failed log write.",
+  "evidence": "llm-dlc/loops/hook-failing-log-results.md#found-not-repaired",
+  "expected": "The hook answers as it does with a log that works, and ends normally.",
+  "invariant": "A failing private log changes nothing about a hook's answer or its end.",
+  "cause": "the handler of an error writes to the log without protection",
+  "miss": "missing scenario",
+  "whyMissed": "The hook's tests replace the log and never let it fail.",
+  "lesson": "Look for the same handler in the neighbouring hooks.",
+  "related": [
+    "esc-c23493c23473482880a848931c73d4e0"
+  ],
+  "gap": "Reproduced with stand-ins for a Claude Code and an Antigravity call. Not repaired, because the round was only about the hook of a plain commit.",
+  "owner": "Writer maintainer",
+  "next": "Protect the log call in the handler as in hook_commit.py and test both kinds of hook with a failing log.",
+  "settledBy": "With an error at the end of a turn and a failing log both kinds of hook give their usual answer and end without an exception."
+}
