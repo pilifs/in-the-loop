@@ -2401,6 +2401,34 @@ fn the_default_encoder_can_be_replaced_but_not_inspected() {
     }
 }
 
+/// The override decides whether the stream needs a charset. It still runs, including writes and throws.
+#[test]
+fn a_virtual_call_can_carry_the_default_charset_to_an_existing_reader() {
+    jvmcontract::tool_tier!();
+    if !temurin_21::here("a_virtual_call_can_carry_the_default_charset_to_an_existing_reader") { return; }
+    let c = classes_or_fail(true).unwrap();
+    for method in ["characters", "exception"] {
+        proved(c, &format!("claims.CharsetTransport#{method}"), 8);
+    }
+    for (method, site) in [
+        ("bytes", "$Origin.reader"), ("tracking", "$Page.<init>"), ("inspected", "$Inspect.reader"),
+        ("mixed", "$Inspect.reader"), ("missing", ".missing"), ("inherited", ".inherited"), ("returned", ".returned"),
+    ] {
+        let target = format!("claims.CharsetTransport#{method}");
+        let answer = run(&options(c, &target, 8, &format!("virtual-charset-{method}")));
+        assert_eq!(answer.verdict, Verdict::Unverifiable, "{target}: {}", answer.output);
+        let location = format!("in claims.CharsetTransport{site})");
+        assert!(answer.output.contains("Charset.defaultCharset()") && answer.output.contains(&location),
+            "{target}: {}", answer.output);
+    }
+    for (encoding, expected) in [("UTF-8", "true"), ("ISO-8859-1", "false")] {
+        let jvm = Command::new("java").env("LC_ALL", "C").arg(format!("-Dfile.encoding={encoding}"))
+            .arg("-cp").arg(c).arg("claims.CharsetTransport").output().unwrap();
+        assert!(jvm.status.success(), "{encoding}: {jvm:?}");
+        assert_eq!(String::from_utf8_lossy(&jvm.stdout).trim(), expected, "{encoding}: {jvm:?}");
+    }
+}
+
 // guards: esc-fbcb488d15674bc0ae3b57da6f94a620
 /// Exercise the process boundary. A read from a SAT solver without a current
 /// model used to abort the whole process, losing every outcome in the batch.

@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T04:50:09.435Z",
-  "duration_seconds": 187734,
+  "ended": "2026-12-27T05:10:11.259Z",
+  "duration_seconds": 188936,
   "stats": {
-    "turns": 25,
-    "api_calls": 2036,
-    "tool_calls": 3426,
-    "tool_errors": 47,
+    "turns": 26,
+    "api_calls": 2110,
+    "tool_calls": 3557,
+    "tool_errors": 49,
     "compactions": 4,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 3113165,
-      "output_tokens": 617019,
-      "cache_read_input_tokens": 587362076,
+      "input_tokens": 3182808,
+      "output_tokens": 641956,
+      "cache_read_input_tokens": 622080816,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1670,
-    "Bash": 1501,
+    "exec": 1739,
+    "Bash": 1557,
     "wait": 99,
     "send_message": 65,
-    "followup_task": 60,
-    "apply_patch": 13,
+    "followup_task": 63,
+    "apply_patch": 16,
     "send_message_to_user_async": 6,
     "list_agents": 4,
     "sleep": 4,
@@ -43,6 +43,7 @@
   },
   "files_touched": [
     "~/code/in-the-loop-sha/factory/landing/change_log.py",
+    "~/code/in-the-loop-sha/lib/README.md",
     "~/code/in-the-loop-sha/lib/src/bmc/class_tables.rs",
     "~/code/in-the-loop-sha/lib/src/bmc/default_charset.rs",
     "~/code/in-the-loop-sha/lib/src/bmc/mod.rs",
@@ -51,6 +52,7 @@
     "~/code/in-the-loop-sha/lib/src/jimage.rs",
     "~/code/in-the-loop-sha/lib/tests/claims.rs",
     "~/code/in-the-loop-sha/lib/tests/conformance.rs",
+    "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/CharsetTransport.java",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/ClassTableChecks.java",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/Defaults.java",
     "~/code/in-the-loop-sha/llm-dlc/tools/test_change_log.py",
@@ -116,24 +118,24 @@
     {
       "index": 4,
       "started": "2026-12-26T15:24:48.521Z",
-      "ended": "2026-12-27T04:50:09.435Z",
-      "turns": 8,
-      "api_calls": 397,
+      "ended": "2026-12-27T05:10:11.259Z",
+      "turns": 9,
+      "api_calls": 471,
       "usage": {
-        "input_tokens": 583437,
-        "output_tokens": 108223,
-        "cache_read_input_tokens": 97968734,
+        "input_tokens": 653080,
+        "output_tokens": 133160,
+        "cache_read_input_tokens": 132687474,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 433194
+      "peak_context_tokens": 499564
     }
   ],
   "log": {
-    "sha256": "124f27f235b5034e3c3aae3d86c927d89fa9b84186b8eec1f50a8747533c533d",
-    "bytes": 21301508,
-    "lines": 15833,
+    "sha256": "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b",
+    "bytes": 21913271,
+    "lines": 16425,
     "gzip_bytes": null,
-    "cutId": "2fdd96a846d9eb598c240a2bd2e179106926a1575ef9ad8735e7d47e6b3768f3",
+    "cutId": "0887e74d9e3a1ede7d8ef3aa4bc63bf9ff4eb1a23d35d4694ad378ec7b94f72c",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -594,6 +596,14 @@
       "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
       "body": "Jobs: 20261227-045445-resolve-5161bcdbb9e4-read-the-local-git. Each resolves a waiting request. 5161bcdbb9e4 for 20261223-225600-older-example-proofs-313-64251139. Admitted by the queue watcher (`brief_queue.py watch`).",
       "log_sha256": "124f27f235b5034e3c3aae3d86c927d89fa9b84186b8eec1f50a8747533c533d"
+    },
+    {
+      "change_id": "llnrzqqurmszrrzposvzswxyrotoxxyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry the default charset into virtual reader methods",
+      "body": "Let a concrete application receiver take the opaque default as its sole Charset argument. Require public application bytecode at dispatch and execute the selected override normally. Its side effects and exceptions remain visible, and using the default to decode bytes or to track byte positions still stops the check.\n\nDirect checks recovered all eight answers of example 339. Both versions also matched their expected outcomes on all 60 JVM defaults. For 345 and 347 the previously blocked first selectors and the known failing selectors agreed with earlier answers. The charset, image and unrelated opaque-reference controls, 96 quick Python tests and 218 replays passed.",
+      "log_sha256": "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b"
     }
   ],
   "logs": {
@@ -999,6 +1009,15 @@
       "lines": 15833,
       "gzip_bytes": null,
       "cutId": "2fdd96a846d9eb598c240a2bd2e179106926a1575ef9ad8735e7d47e6b3768f3",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b": {
+      "url": null,
+      "bytes": 21913271,
+      "lines": 16425,
+      "gzip_bytes": null,
+      "cutId": "0887e74d9e3a1ede7d8ef3aa4bc63bf9ff4eb1a23d35d4694ad378ec7b94f72c",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
