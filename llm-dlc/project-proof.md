@@ -21,9 +21,10 @@ follows a single property through the receipts.
 
 Write a [brief](../briefs/README.md) that names each pull request with its parent and landed revisions and says what its
 callers should see. List the comparisons in a [comparison index](#register-a-prepared-comparison-index-in-an-as-briefed-run).
-Submit it with `python3 llm-dlc/tools/brief_queue.py add path/to/brief.md`. A setup phase prepares the inputs, and one
-domain session registers the comparisons and proves them. The queue refuses a bare list of links, because no step
-writes a brief from one any more.
+Submit the prepared brief with `python3 llm-dlc/tools/brief_queue.py add path/to/brief.md`. The queue refuses a
+bare list of links. A setup phase prepares the inputs, then one domain session registers and checks the comparisons.
+[The review](#what-a-review-says-first) can report a bounded proof, a counterexample, a JVM observation or an
+open question with its blocker.
 
 A brief with no settings of its own takes its kind's: the client, model, effort, session policy and setup phase for `product` and for `pull-requests` are in [`loops/brief-kinds.json`](loops/brief-kinds.json), beside the texts. `brief_queue.py defaults` shows them, and `brief_queue.py defaults --kind KIND KEY=VALUE` changes one and commits the file. Links used as examples in the brief remain examples. These commands are for the person who queues the brief: the agent that works it queues nothing, and `add` warns of a brief whose text tells its reader to queue it. A brief says where its work stops under a `## Stopping point` heading.
 
