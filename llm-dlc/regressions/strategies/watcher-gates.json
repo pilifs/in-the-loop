@@ -3,6 +3,7 @@
   "behavior": "Which exact ordinary handoff may proceed to a separate, immediate writer check?",
   "paths": [
     "factory/test_watcher_gates.py",
+    "factory/rules/watcher_gate_holds.py",
     "factory/rules/watcher_gates.py",
     "factory/services/watcher_gate_fixture.py"
   ],
@@ -50,6 +51,33 @@
       "reason": "A push-only restriction leaves local checks possible. Move the time one tick before the idle boundary and add a freeze independently.",
       "tests": [
         "factory/test_watcher_gates.py::Evidence.test_an_explicit_remote_stop_is_independent_of_a_local_freeze_or_idle_wait"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Holds.test_a_changed_seat_cannot_move_or_hide_the_original_hold"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A hold follows the original round and handoff ancestry across seat changes.",
+      "reason": "Change the displayed current tip while retaining the original ancestor. A proven unrelated assignment remains possible.",
+      "tests": [
+        "factory/test_watcher_gates.py::Holds.test_a_changed_seat_cannot_move_or_hide_the_original_hold"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Holds.test_only_the_verified_exact_personal_release_settles_a_known_hold"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an exact verified personal release can remove a historical hold.",
+      "reason": "Vary each original signed field, the actor and the trusted result. A missing start between checks cannot count as a release.",
+      "tests": [
+        "factory/test_watcher_gates.py::Holds.test_only_the_verified_exact_personal_release_settles_a_known_hold"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Holds.test_a_failed_partial_or_ambiguous_hold_answer_blocks_the_group"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An incomplete installed answer bars unattended work for the group.",
+      "reason": "Compare a complete answer with different status, incomplete history, duplicate keys, extra text or another installation.",
+      "tests": [
+        "factory/test_watcher_gates.py::Holds.test_a_failed_partial_or_ambiguous_hold_answer_blocks_the_group"
       ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }

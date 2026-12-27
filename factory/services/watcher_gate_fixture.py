@@ -65,5 +65,26 @@ def example():
                    producer="invented", policy=writer["scanner"], phase=None,
                    selection=dict(incoming=p["revision"], mode=dict(mode="active", version=1,
                                   generation=p["generation"], ref=p["control"])))
+    holds = dict(argv=["/usr/local/lib/itl-pairs/dispatch", "holds", "--json"], installed=writer["installed"],
+                 exit=0, stdout="[]", stderr="")
+    history = dict(version=1, repository=p["repository"], head=members["head"], seq=members["seq"], starts=[])
     return Example(deepcopy(p), request, dict(members=members, verdict=verdict, series=series,
-                                             writer=writer, orders=orders))
+                                             writer=writer, orders=orders, holds=holds, history=history))
+
+
+def hold(x, *, team="birch", round_name="birch-3", original=None, current=None):
+    """Simulate what the trusted operator and history adapters saw for an old start."""
+    import json
+    audit = x.facts["holds"]
+    rows = json.loads(audit["stdout"])
+    batch = key(["batch", team, round_name])
+    row = dict(window="B7", batch=batch, team=team, round=round_name)
+    start = dict(row, grant=key("blanket"), scope=key("earlier installation"), assignment=key([team, round_name]),
+                 handoffs=[], release=None)
+    if original:
+        start["handoffs"].append(dict(handoff=key(["old", original]), revision=original))
+    if current:
+        row.update(current="birch-9", revision=current)
+    x.facts["history"]["starts"].append(start)
+    audit["stdout"] = json.dumps([*rows, row])
+    return start
