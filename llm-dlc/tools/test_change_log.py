@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -79,6 +80,36 @@ class ChangeNotes(unittest.TestCase):
         for outside in ("../a", "/etc/a", "a/../../b", "a\\b", "a?x", "itl/changes/x"):
             with self.assertRaises(ValueError):
                 notes.render(dict(doc, evidence={outside: "d" * 64}), "2026/12")
+
+
+class OlderBranch(unittest.TestCase):
+    @cost("tool")
+    def test_an_older_branch_that_takes_the_line_and_adds_a_note_reads_the_accepted_one_again(self):
+        """So the exception stays until no unlanded work starts before the landing of proof-03, a9502fa5cfe7."""
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        subprocess.run(["git", "init", "-q", root], check=True)
+        call = Authority(root).call
+        accepted, own = (notes.render(doc, "2026/12") for doc in (
+            authored("earlier"), notes.describe("capability", "mine", "Mine", "Made up.", {"mine.txt": b"two"})))
+
+        def commit(files, *parents):
+            lines = ["commit refs/heads/made-up", "mark :1", "committer A <a@example.invalid> 0 +0000", "data 1", "x"]
+            lines += [f"{word} {parent}" for word, parent in zip(("from", "merge"), parents)]
+            for path, raw in files:
+                lines += [f"M 100644 inline {path}", f"data {len(raw)}", raw.decode()]
+            return call("fast-import", "--quiet", "--force", data="\n".join([*lines, "get-mark :1", ""]).encode()).decode().strip()
+
+        base = commit([("lib/a.txt", b"one")])
+        older, line = commit([("mine.txt", b"one")], base), commit([("lib/a.txt", b"current"), accepted], base)
+        merge = commit([("lib/a.txt", b"current"), accepted, ("mine.txt", b"two"), own], older, line)
+        pins = (line, accepted[0], "lib/a.txt", notes.digest(b"earlier"), notes.digest(b"current"))
+        with mock.patch.object(notes, "_PROOF_03_EVIDENCE", pins):
+            self.assertEqual(notes.validate(call, older, merge), {accepted[0], own[0]}, "sync.py commit asks from the first parent")
+        with mock.patch.object(notes, "_PROOF_03_EVIDENCE", None):
+            for start, end in ((older, merge), (base, line)):
+                with self.assertRaisesRegex(ValueError, "evidence differs at lib/a.txt"):
+                    notes.validate(call, start, end)
+            self.assertEqual(notes.validate(call, line, merge), {own[0]}, "its landing asks from the line")
 
 
 class History(Sandbox):
