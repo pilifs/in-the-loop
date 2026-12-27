@@ -16,9 +16,8 @@ def repository(d):
     return home() / "code/in-the-loop"
 
 
-def git(d, *args, raw=False):
+def git(d, *args, raw=False, strict=False):
     root = repository(d)
-    ancestry = args[:2] == ("merge-base", "--is-ancestor")
     unavailable = "cannot check the writer line right now, retry the original request"
     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
                GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
@@ -27,13 +26,13 @@ def git(d, *args, raw=False):
                                  "--git-dir", str(root / ".git"), *args], cwd=root, env=env,
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
     except (OSError, subprocess.TimeoutExpired):
-        if ancestry or args[:1] == ("rev-parse",):
+        if strict:
             raise Problem(unavailable) from None
         return None
     # Only exit 1 is evidence that the commit is not an ancestor. Proving
     # both objects exist later cannot repair a failed ancestry check.
-    if ancestry:
-        require(result.returncode in (0, 1), unavailable)
+    if strict and result.returncode:
+        require(args[:2] == ("merge-base", "--is-ancestor") and result.returncode == 1, unavailable)
     return (result.stdout if raw else result.stdout.strip()) if result.returncode == 0 else None
 
 
@@ -47,23 +46,27 @@ def title(d, revision):
     return (clean[:100] + ("…" if len(clean) > 100 else "")) or "(untitled)"
 
 
-def tip(d):
-    return git(d, "rev-parse", "--verify", LINE + "^{commit}")
+def tip(d, *, strict=False):
+    return git(d, "rev-parse", "--verify", LINE + "^{commit}", strict=strict)
 
 
-def missing(d, revisions):
-    """All ancestors must hold on the same tip, which must still be selected at the end."""
+def missing(d, revisions, *, strict=False):
+    """Only verification needs a diagnosis. Observers keep an uncertain landing pending."""
     if not revisions:
         return []
-    head = tip(d)
+    head = tip(d, strict=strict)
     if not head:
         return list(revisions)
-    absent = [rev for rev in revisions if git(d, "merge-base", "--is-ancestor", rev, head.decode("ascii")) is None]
-    return absent if tip(d) == head else list(revisions)
+    absent = [rev for rev in revisions if git(d, "merge-base", "--is-ancestor", rev, head.decode("ascii"),
+                                             strict=strict) is None]
+    if tip(d, strict=strict) != head:
+        require(not strict, "cannot check the writer line while it is moving, retry the original request")
+        return list(revisions)
+    return absent
 
 
 def check(d, revisions):
-    absent = missing(d, revisions)
+    absent = missing(d, revisions, strict=True)
     if absent:
         names = ", ".join(rev[:12] for rev in absent)
         require(tip(d) and all(git(d, "cat-file", "-e", rev + "^{commit}") is not None for rev in absent),

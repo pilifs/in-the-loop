@@ -1,0 +1,45 @@
+{
+  "id": "esc-565ce06f5c5242508f38d81e38291e4e",
+  "paths": [
+    "factory/services/dispatch_line.py"
+  ],
+  "stage": "review",
+  "head": "3e6901ba644bbfb7628c6ac7f20eb3720c829514",
+  "firstFailure": "3e6901ba644bbfb7628c6ac7f20eb3720c829514",
+  "submitted": "3e6901ba644bbfb7628c6ac7f20eb3720c829514",
+  "date": "2026-12-27",
+  "symptom": "A failed Git ancestry or tip lookup interrupted the status and landing watch paths. A missing remote tracking ref could interrupt a history display.",
+  "evidence": "factory/dispatch-load.md#status-and-landing-waits",
+  "next": "Keep the strict probe diagnostic at verification and preserve the advisory lookup results.",
+  "landingEvidence": "factory/dispatch-load.md#status-and-landing-waits",
+  "landedAtDetection": "no",
+  "classification": "escape",
+  "expected": "An advisory Git failure keeps the batch pending and the wait open without permitting a read.",
+  "invariant": "An advisory Git failure keeps the batch pending and the wait open without permitting a read.",
+  "component": "Pairs landing evidence",
+  "originalRun": "3e7b2f0e93de42f9a330c930e27be1fe",
+  "detectingRun": "Q224 isolated recipient review",
+  "cause": "A strict refusal was raised by the general Git helper. Status and landing watches expect an absent observation there.",
+  "miss": "missing integration",
+  "whyMissed": "Timeout injection exercised the receipt gate. Advisory callers were tested with successful Git queries.",
+  "lesson": "Apply the same missing or delayed probe to the ticket, status, wait and historical display.",
+  "strategy": "dispatch-load",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_load.py::Observations.test_unavailable_ancestry_preserves_the_batch_and_its_wait",
+      "strategy": "unit",
+      "claim": "An advisory Git failure keeps the batch pending and the wait open without permitting a read.",
+      "control": "A failed read still reports unavailable evidence and cannot reach a client or a receipt.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/dispatch-load.md#status-and-landing-waits"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/dispatch-load.md#status-and-landing-waits",
+    "failure": "Both the tip timeout and the ancestry timeout raised an exception out of status.",
+    "fixed": "Status kept the section pending, drain requested another wait, and history displayed an unconfirmed landing."
+  }
+}

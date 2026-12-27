@@ -90,6 +90,43 @@ class Contention(DispatchFixture, unittest.TestCase):
         self.assertEqual(self.records[self.ref]["command"]["state"], "pending")
 
 
+class Observations(DispatchFixture, unittest.TestCase):
+    # guards: esc-565ce06f5c5242508f38d81e38291e4e
+    def test_unavailable_ancestry_preserves_the_batch_and_its_wait(self):
+        from factory.services import dispatch_blanket_audit as audit, dispatch_wait as watch
+
+        origin = dict(name=self.desk.manifest(self.batch)["author"])
+
+        def probe(args, **kwargs):
+            if "refs/remotes/origin/develop" in args:
+                return subprocess.CompletedProcess(args, 128, b"")
+            if "merge-base" in args or timeout:
+                raise subprocess.TimeoutExpired(args, 5)
+            return subprocess.CompletedProcess(args, 0, b"a" * 40)
+
+        review = dict(event=dict(data=dict(revision="b" * 40)))
+        with (patch.object(line, "git", self.original_git), patch.object(line.subprocess, "run", probe),
+              patch.object(watch, "advisor", return_value=origin), patch.object(watch, "undecided", return_value=False),
+              patch.object(self.d, "proposal", return_value=dict(origin=origin)),
+              patch.object(audit.sources, "reviewed", return_value=(None, review))):
+            for timeout in (False, True):
+                with self.subTest(tip_timeout=timeout):
+                    row, = self.desk.status(self.batch)
+                    self.assertEqual(row["availability"], "awaiting landing")
+                    self.assertTrue(watch.drain(self.desk, self.actor, [self.batch])[2])
+                    self.assertEqual(audit.landing(self.d, dict(blanket=dict(hold=False)), self.batch,
+                                                   dict(team="Birch", round="autumn")), "not confirmed on develop")
+                    with self.assertRaisesRegex(Problem, "cannot check the writer line"):
+                        self.desk.read(self.ref, self.actor)
+        self.d.work.apply.assert_not_called()
+        self.d.programs.queue.assert_not_called()
+
+    def setUp(self):
+        self.original_git = line.git
+        super().setUp()
+        self.d.vault = Vault(Path(self.enterContext(tempfile.TemporaryDirectory())).resolve())
+
+
 class Ancestry(unittest.TestCase):
     # guards: esc-f71c5fe4c9084360aa58d3034e194013
     def test_a_timed_out_ancestry_probe_is_not_a_negative_answer(self):

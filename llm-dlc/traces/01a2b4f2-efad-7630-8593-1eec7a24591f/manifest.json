@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T22:11:05.734Z",
-  "duration_seconds": 76864,
+  "ended": "2026-12-27T22:23:46.120Z",
+  "duration_seconds": 77624,
   "stats": {
     "turns": 19,
-    "api_calls": 1362,
-    "tool_calls": 2567,
-    "tool_errors": 41,
+    "api_calls": 1397,
+    "tool_calls": 2652,
+    "tool_errors": 42,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2452534,
-      "output_tokens": 419671,
-      "cache_read_input_tokens": 368047835,
+      "input_tokens": 2471266,
+      "output_tokens": 427645,
+      "cache_read_input_tokens": 378372909,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1341,
-    "Bash": 1117,
-    "apply_patch": 108,
+    "exec": 1376,
+    "Bash": 1161,
+    "apply_patch": 114,
     "wait": 1
   },
   "files_touched": [
@@ -59,8 +59,10 @@
     "~/code/in-the-loop-tec/factory/services/dispatch_line.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_recipient.py",
     "~/code/in-the-loop-tec/factory/test_campaign_preview.py",
+    "~/code/in-the-loop-tec/factory/test_dispatch_groups.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_load.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_mailbox.py",
+    "~/code/in-the-loop-tec/factory/test_dispatch_recipient.py",
     "~/code/in-the-loop-tec/jobs/README.md",
     "~/code/in-the-loop-tec/jobs/job_times.py",
     "~/code/in-the-loop-tec/jobs/pipeline.py",
@@ -74,6 +76,7 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4a9d792d29ce4bbcb385272810604b22.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4b1af724bf2c4d84861168bd93d84250.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-542412d6f82e4c51b5f3a6634d9524ac.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-565ce06f5c5242508f38d81e38291e4e.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-5c25b7daf0f04e03901f41b19d60fac3.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-62b5e82c00ec4a54b047d4e7f217c508.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
@@ -132,24 +135,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T22:11:05.734Z",
+      "ended": "2026-12-27T22:23:46.120Z",
       "turns": 1,
-      "api_calls": 325,
+      "api_calls": 360,
       "usage": {
-        "input_tokens": 280928,
-        "output_tokens": 78951,
-        "cache_read_input_tokens": 60612677,
+        "input_tokens": 299660,
+        "output_tokens": 86925,
+        "cache_read_input_tokens": 70937751,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 284740
+      "peak_context_tokens": 303766
     }
   ],
   "log": {
-    "sha256": "e9cc755bd438d2da0ab9b4bbd8c350ec4e8c6076dd3ce59910221c8e54b6b65f",
-    "bytes": 12449581,
-    "lines": 10991,
+    "sha256": "7c0caa77be9111ca28d4599dfcb550a16b87efe14415f2282cfc87f22ec675a9",
+    "bytes": 12680193,
+    "lines": 11290,
     "gzip_bytes": null,
-    "cutId": "1703d8451723e12baff8cbf3db4a636d435e28c2d5cabad0962ce6d722885956",
+    "cutId": "2eac25d72762c8e4db829af22a70a28814124b5d5bcec6c8e6653c795528912f",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -410,6 +413,14 @@
       "summary": "Link the dispatch contention and probe findings to the repair",
       "body": "Preserve each first observation and identify its implementing revision 8dd4561961c6dea71eb6e4b4e53e328752545da8. The final preview included seven slower checks in the three automatic suites. Excluding those suites and taking the quick tests of the other 327 reached files passed 293 targets in 3e7b2f0e93de42f9a330c930e27be1fe. All 240 saved replays agreed.",
       "log_sha256": "e9cc755bd438d2da0ab9b4bbd8c350ec4e8c6076dd3ce59910221c8e54b6b65f"
+    },
+    {
+      "change_id": "ytxpnutzvykrsxystozqprmnxmmtsypy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep pending landings visible when Git cannot verify the line",
+      "body": "Limit strict diagnostics to the delivery check. A failed advisory tip or ancestry probe keeps status, audit history and landing waits usable. Update the Git stand-ins to accept the additional option without changing their assertions.\n\nThe new regression failed on the first submitted revision. An isolated bundle retained both recipients and requested another wait during an injected timeout, refused a read without a receipt and recovered on the next command. The quick run 44e08f778b0a4612817c80f8eff9aa8a passed 293 targets and 240 saved replays. The slower suites and page reference guard stayed out.",
+      "log_sha256": "7c0caa77be9111ca28d4599dfcb550a16b87efe14415f2282cfc87f22ec675a9"
     }
   ],
   "logs": {
@@ -671,6 +682,15 @@
       "lines": 10991,
       "gzip_bytes": null,
       "cutId": "1703d8451723e12baff8cbf3db4a636d435e28c2d5cabad0962ce6d722885956",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "7c0caa77be9111ca28d4599dfcb550a16b87efe14415f2282cfc87f22ec675a9": {
+      "url": null,
+      "bytes": 12680193,
+      "lines": 11290,
+      "gzip_bytes": null,
+      "cutId": "2eac25d72762c8e4db829af22a70a28814124b5d5bcec6c8e6653c795528912f",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

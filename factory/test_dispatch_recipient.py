@@ -115,7 +115,7 @@ class Recipient(DispatchFixture, unittest.TestCase):
                 self.assertIn("read", events.call_args.kwargs["command_state"])
 
     def test_only_a_collectible_message_wakes_the_wait(self):
-        def absent(d, op, *args):
+        def absent(d, op, *args, strict=False):
             return None if op == "merge-base" else b"earlier"
 
         def land(seconds):

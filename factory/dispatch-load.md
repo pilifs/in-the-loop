@@ -122,3 +122,17 @@ the write, restarting and racing four rereads and acknowledgments left
 one read and one acknowledgment for the original actor and delivery.
 The other seat could not collect it. No client, production journal,
 operator credential or live installation participated.
+
+## Status and landing waits
+
+Review of `3e6901ba644bbfb7628c6ac7f20eb3720c829514` before integration found
+that a missing remote ref could stop a history display and a delayed
+probe could interrupt status or drop a batch from the landing wait.
+The strict diagnostic now applies at the verification gate. Advisory
+callers still treat an uncertain landing as pending.
+
+With the same simulated timeout, the earlier status check raised an
+exception. The corrected bundle showed both seats awaiting landing
+and asked for another wait. The original read refused with zero
+receipts, then succeeded once Git responded. The history check also
+retained an unconfirmed result with a missing remote tracking ref.
