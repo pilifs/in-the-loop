@@ -121,3 +121,6 @@ Review found a dependency on an earlier fixture's temporary directory in the fir
 rehearsal in the same Python process could fail with a missing directory even when both
 its reports were present. The [test](test_pair_verdicts.py) checks the two attachment
 paths and repeats the operation with a cached directory that no longer exists.
+Run `953a88e3e8c9463db6074091791cb7e9` reproduced both failures. The two decisions
+and their four staging paths passed on `201edf1ee45d` in run `cbb18c20f8d9411aa6d584c286b696f7`.
+Each validated document is now staged in the same notes folder as the review.

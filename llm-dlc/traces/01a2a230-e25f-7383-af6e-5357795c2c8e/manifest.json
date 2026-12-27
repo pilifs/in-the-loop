@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T13:51:16.873Z",
-  "duration_seconds": 361976,
+  "ended": "2026-12-27T13:56:23.534Z",
+  "duration_seconds": 362283,
   "stats": {
     "turns": 48,
-    "api_calls": 6496,
-    "tool_calls": 13247,
+    "api_calls": 6520,
+    "tool_calls": 13286,
     "tool_errors": 159,
     "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7802450,
-      "output_tokens": 2040759,
-      "cache_read_input_tokens": 1879962129,
+      "input_tokens": 7809240,
+      "output_tokens": 2043630,
+      "cache_read_input_tokens": 1892920367,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6337,
-    "exec": 6232,
-    "apply_patch": 470,
+    "Bash": 6351,
+    "exec": 6256,
+    "apply_patch": 471,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -543,24 +543,24 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T13:51:16.873Z",
+      "ended": "2026-12-27T13:56:23.534Z",
       "turns": 7,
-      "api_calls": 635,
+      "api_calls": 659,
       "usage": {
-        "input_tokens": 687935,
-        "output_tokens": 193222,
-        "cache_read_input_tokens": 195664956,
+        "input_tokens": 694725,
+        "output_tokens": 196093,
+        "cache_read_input_tokens": 208623194,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 536500
+      "peak_context_tokens": 543086
     }
   ],
   "log": {
-    "sha256": "0e9fd5a53fb13779bb81f46989fb3424343d0356a00a50a13274bde2857adebc",
-    "bytes": 59990125,
-    "lines": 53063,
+    "sha256": "5ffa0dc96fa3299784f141a9a9cdf53a584d5af0e038a2631a791d4a59efa6dd",
+    "bytes": 60083699,
+    "lines": 53246,
     "gzip_bytes": null,
-    "cutId": "78efca7bd7db86c96d26f7aa62f6585a6824f495322cbdf1e81674b0a20d0936",
+    "cutId": "3f1dc67533282f0804ef64ac37c8891a6c2810ae26f0ee47459400615205bab3",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1733,6 +1733,14 @@
       "summary": "Stage review evidence in the current private notes folder",
       "body": "Bind both validated attachments to the current note store, independently of process-wide temporary directory state. The old rehearsal failed the new guard in 953a88e3e8c9463db6074091791cb7e9. The six selected tests passed after the repair in cbb18c20f8d9411aa6d584c286b696f7. A separate two-workspace trial passed with an absent cached directory. The broad selection still included slower methods and was left out.",
       "log_sha256": "0e9fd5a53fb13779bb81f46989fb3424343d0356a00a50a13274bde2857adebc"
+    },
+    {
+      "change_id": "zypzpxvtrvpnyrmztmntznrqrwquxwxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the verdict rehearsal regression to the verified repair",
+      "body": "Record the exact repair and the before and after checks for temporary staging across fixtures. The dry-selected guard passed in 564fb7053a5a4d64a20028a10369a0a7. All 228 replay cases, the inventory, guide and retired name checks passed separately. The broad dry selection retained slower methods and was left out.",
+      "log_sha256": "5ffa0dc96fa3299784f141a9a9cdf53a584d5af0e038a2631a791d4a59efa6dd"
     }
   ],
   "logs": {
@@ -2948,6 +2956,15 @@
       "lines": 53063,
       "gzip_bytes": null,
       "cutId": "78efca7bd7db86c96d26f7aa62f6585a6824f495322cbdf1e81674b0a20d0936",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "5ffa0dc96fa3299784f141a9a9cdf53a584d5af0e038a2631a791d4a59efa6dd": {
+      "url": null,
+      "bytes": 60083699,
+      "lines": 53246,
+      "gzip_bytes": null,
+      "cutId": "3f1dc67533282f0804ef64ac37c8891a6c2810ae26f0ee47459400615205bab3",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

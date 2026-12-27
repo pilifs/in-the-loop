@@ -13,6 +13,7 @@
   "head": "413d671fad4b3ee6f0307ab26432a26007658a4c",
   "submitted": "413d671fad4b3ee6f0307ab26432a26007658a4c",
   "firstFailure": "413d671fad4b3ee6f0307ab26432a26007658a4c",
+  "fix": "201edf1ee45d2f676649661b2dc82d0f2192f089",
   "landedAtDetection": "no",
   "landingEvidence": "factory/pair-verdicts.md#independent-rehearsals",
   "evidence": "factory/pair-verdicts.md#independent-rehearsals",
@@ -34,5 +35,11 @@
       }
     }
   ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Run 953a88e3e8c9463db6074091791cb7e9 observed both copies outside the expected notes folder and a missing directory on the next decision.",
+    "fixed": "Run cbb18c20f8d9411aa6d584c286b696f7 matched both decisions, all four staging locations and the final readable evidence.",
+    "evidence": "factory/pair-verdicts.md#independent-rehearsals"
+  },
   "next": "Keep staging local to the notes folder when adding private attachments."
 }
