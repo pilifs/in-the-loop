@@ -37,7 +37,9 @@ assertion and the verdict, and not at what a proof assumes. Two people found the
    outside (SIGTERM, as a time limit sends it), which now ends the tool as an exit does. A kill that can't be caught
    still leaves the stored files aside, and the next run of the example puts them back first, as before.
 3. **What a proof assumes is compared.** Each new output's stated assumptions (kind, basis and words) are held
-   against the stored ones, check by check. The report gets two lists of its own:
+   against the stored ones, check by check. Their order doesn't count, because the assumptions of a proof hold
+   together and the checker sorts some of them by their words. How often one is stated does count. The report
+   gets two lists of its own:
    - `otherAssumptions`: outputs proved under another assumption than stored. That fails the run, with its own
      line, because the same verdict under another assumption is another answer.
    - `rewordedAssumptions`: outputs that state a sentence in words that are known to say the same. That is printed
@@ -80,13 +82,29 @@ experiments beside them.
 | the stored files go back after each script, as before the repair | fails | passes | passes |
 | nothing is put back when the run ends by an error or a stop | fails | passes | passes |
 | a stop from outside is not taken | fails | passes | passes |
+| only what a finished move was noted for goes back | fails | passes | passes |
 | another assumption doesn't fail the run | passes | fails | passes |
 | any other wording passes for the known one | passes | fails | passes |
 | a rewording counts as a changed verdict | passes | fails | passes |
 | the known rewording is not named | passes | fails | passes |
+| a stored sentence in today's words is turned back too | passes | fails | passes |
+| the order of the assumptions counts, and a difference can be shown empty | passes | fails | passes |
 
 The older test passes under every one of them, which is how the fault got through: its two made-up scripts never
 read each other's files, and its outputs state no assumptions.
+
+## What the review found in the first version
+
+pr-r reviewed `7d5b2c037410` and found three things, each now with a case in the tests and a fault in the table.
+
+- **An output held against itself could differ.** A stored proof that already states the sentence in today's
+  words had it turned back into November's, so two identical outputs showed a made-up difference. The next
+  recheck would have met that, since today's outputs become the stored ones. Now only a sentence that the stored
+  proof doesn't state as it is counts as the known other wording.
+- **A difference could be shown with nothing in it**, for the same assumptions in another order or one stated
+  twice. Another order is no difference now, and whatever differs is always shown.
+- **A stop right after the stored files went aside** and before the tool noted the move left them aside. The tool
+  no longer keeps a note: at the end it puts back whatever is aside.
 
 ## What stays open
 

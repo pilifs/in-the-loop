@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T04:59:38.941Z",
-  "duration_seconds": 121425,
+  "ended": "2026-12-27T05:21:10.451Z",
+  "duration_seconds": 122716,
   "stats": {
-    "turns": 44,
-    "api_calls": 1520,
-    "tool_calls": 1523,
+    "turns": 45,
+    "api_calls": 1540,
+    "tool_calls": 1543,
     "tool_errors": 17,
     "compactions": 8,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3166,
-      "output_tokens": 1608429,
-      "cache_read_input_tokens": 465412078,
-      "cache_creation_input_tokens": 3994573
+      "input_tokens": 3210,
+      "output_tokens": 1637436,
+      "cache_read_input_tokens": 470885463,
+      "cache_creation_input_tokens": 4035555
     }
   },
   "tools": {
-    "Bash": 1470,
+    "Bash": 1489,
     "Read": 24,
+    "SendMessage": 13,
     "Write": 13,
-    "SendMessage": 12,
     "ToolSearch": 2,
     "Edit": 1,
     "ListAgents": 1
@@ -167,24 +167,24 @@
     {
       "index": 8,
       "started": "2026-12-27T04:28:23.228Z",
-      "ended": "2026-12-27T04:59:38.941Z",
-      "turns": 1,
-      "api_calls": 56,
+      "ended": "2026-12-27T05:21:10.451Z",
+      "turns": 2,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 65057,
-        "cache_read_input_tokens": 10887302,
-        "cache_creation_input_tokens": 233578
+        "input_tokens": 168,
+        "output_tokens": 94064,
+        "cache_read_input_tokens": 16360687,
+        "cache_creation_input_tokens": 274560
       },
-      "peak_context_tokens": 256388
+      "peak_context_tokens": 297370
     }
   ],
   "log": {
-    "sha256": "526baeaf538207b3f6b0c30df4067d01c99676364e6a43dcd934f8926363ab77",
-    "bytes": 10441233,
-    "lines": 11435,
+    "sha256": "718a5abdba2c59610c40cad2f1accb2ef21a99848388020e1a1d5def73807de9",
+    "bytes": 10582372,
+    "lines": 11596,
     "gzip_bytes": null,
-    "cutId": "8b6d3fd9e4a9ee0d5b8c8a626e913f71096e01765be85c248114dcf02b3d3e46",
+    "cutId": "1ed8e415e98f9d31133ab42704f64d666a06d2647f9711d6b497182d5f01379a",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -589,6 +589,14 @@
       "summary": "Name the fix in the record of the recheck's scripts",
       "body": "The escape record esc-e2cf521361904f8189960d6c0ee8f175 gets the commit that repairs it, 028cc8739c405bfe333647b31be0fab7feacceee. Quick tests for the change ran clean.",
       "log_sha256": "526baeaf538207b3f6b0c30df4067d01c99676364e6a43dcd934f8926363ab77"
+    },
+    {
+      "change_id": "zwxqmnosmmmzmrkystnumrykwwvyxpuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare a proof's assumptions as a set and put back whatever is aside",
+      "body": "From pr-r's review of 7d5b2c037410, three points in verification/experiments/older-proofs-again/again.py, each with a case in the tests and a planted fault under which its test fails.\n\nAn output held against itself could differ: a stored proof that already states the class-path sentence in today's words had it turned back into November's. Now only a sentence that the stored proof doesn't state as it is counts as the known other wording. A difference could also be shown with nothing in it, for the same assumptions in another order or one stated twice. The order no longer counts, because the assumptions of a proof hold together and the checker sorts some of them by their words; how often one is stated does count, and what differs is always shown. And a stop right after the stored files went aside, before the tool noted the move, left them aside: the tool keeps no note now and puts back whatever is aside at the end.\n\nThe repaired comparison over the real outputs of the seven experiment rows gives the same as before (37 outputs of row 370 reworded only, the rest the same), and every new output held against itself has no difference. Ten planted faults are on llm-dlc/loops/recheck-experiments-results.md. Quick tests ran clean. No job, no checker run.",
+      "log_sha256": "718a5abdba2c59610c40cad2f1accb2ef21a99848388020e1a1d5def73807de9"
     }
   ],
   "logs": {
@@ -976,6 +984,15 @@
       "lines": 11435,
       "gzip_bytes": null,
       "cutId": "8b6d3fd9e4a9ee0d5b8c8a626e913f71096e01765be85c248114dcf02b3d3e46",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "718a5abdba2c59610c40cad2f1accb2ef21a99848388020e1a1d5def73807de9": {
+      "url": null,
+      "bytes": 10582372,
+      "lines": 11596,
+      "gzip_bytes": null,
+      "cutId": "1ed8e415e98f9d31133ab42704f64d666a06d2647f9711d6b497182d5f01379a",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

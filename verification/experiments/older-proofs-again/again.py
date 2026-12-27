@@ -613,19 +613,28 @@ def assumed(check: dict) -> list[dict] | None:
 def compare_assumptions(before: list[dict], after: list[dict]) -> dict:
     """What the proofs of a new output assume, held against the stored ones, check by check. A sentence that is known
     to say the same in other words (REWORDED) is named under `reworded` and is no difference. Anything else is one
-    under `differ`: the same verdict under another assumption is another answer."""
+    under `differ`: the same verdict under another assumption is another answer. The assumptions of a proof hold
+    together, so their order says nothing, and the checker sorts some of them by their words: each is counted, as
+    often as it is stated."""
+    def without(some: list[dict], others: list[dict]) -> list[dict]:
+        left, rest = [], list(others)
+        for one in some:
+            rest.remove(one) if one in rest else left.append(one)
+        return left
+
     reworded, differ = [], []
     for index, (then, now) in enumerate(zip(before, after)):
         old, new = assumed(then), assumed(now)
         if old is None:  # nothing stored to hold the new one against
             continue
-        known = [a["text"] for a in new or [] if a["text"] in REWORDED]
-        as_then = new and [{**a, "text": REWORDED[a["text"]]["then"]} if a["text"] in REWORDED else a for a in new]
-        if as_then != old:
-            differ.append({"check": index, "then": [a for a in old if a not in (as_then or [])],
-                           "now": "none stated" if new is None else [a for a in as_then if a not in old]})
-        elif known:
-            reworded += [{"check": index, "since": REWORDED[text]["since"], "now": text} for text in known]
+        # Only a sentence that the stored proof doesn't state as it is counts as the known other wording of one.
+        known = [a for a in without(new or [], old) if a["text"] in REWORDED]
+        as_then = without(new or [], known) + [{**a, "text": REWORDED[a["text"]]["then"]} for a in known]
+        missing, more = without(old, as_then), without(as_then, old)
+        if new is None or missing or more:
+            differ.append({"check": index, "then": missing, "now": "none stated" if new is None else more})
+        else:
+            reworded += [{"check": index, "since": REWORDED[a["text"]]["since"], "now": a["text"]} for a in known]
     return {"same": not reworded and not differ, "reworded": reworded, "differ": differ}
 
 
@@ -706,7 +715,7 @@ def run_experiments(number: str) -> int:
             shutil.move(aside(name), ROOT / experiment["stored"])
     shutil.rmtree(out / example, ignore_errors=True)
     (out / example).mkdir(parents=True)
-    before, runs, here = {}, [], []
+    before, runs = {}, []
     # A script can read what the one before it has just written (370: the witness is held to the measurement that the
     # script of the lines writes). So the new files of each stay where the stored ones were until every script of the
     # example has run. Only then they go to the results and the stored ones come back, whatever ended the run.
@@ -719,17 +728,17 @@ def run_experiments(number: str) -> int:
                     new.mkdir()
                 else:  # the script writes where the stored outputs are
                     shutil.move(stored, aside(name))
-                    here.append(name)
                 runs.append(subprocess.run(argv, cwd=ROOT, env=environment(experiment.get("solver")), stdout=subprocess.PIPE, text=True))
                 print(runs[-1].stdout, flush=True)
     finally:
         failed = []
-        for name in here:
-            stored = ROOT / table[name]["stored"]
+        for name, experiment in table.items():  # whatever is aside goes back, also if the run ended right after the move
+            stored = ROOT / experiment["stored"]
             try:
-                if stored.exists():
-                    shutil.move(stored, out / example / name)
-                shutil.move(aside(name), stored)
+                if aside(name).exists():
+                    if stored.exists():
+                        shutil.move(stored, out / example / name)
+                    shutil.move(aside(name), stored)
             except OSError as error:  # the other experiments still get theirs back
                 failed.append(error)
         if failed:

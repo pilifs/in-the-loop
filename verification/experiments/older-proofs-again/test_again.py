@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import shutil
 import signal
 import subprocess
 import sys
@@ -798,9 +799,16 @@ class Compare(unittest.TestCase):
                 (example / "records/witness/decision.stdout").write_text(self.proof())
                 return subprocess.CompletedProcess([], 0, stdout="")
 
+            move = shutil.move
+
+            def moved(source, target):
+                move(source, target)
+                if how.get("end") == "stopped right after the stored files went aside" and str(target).endswith("witness.stored"):
+                    raise SystemExit(128 + signal.SIGTERM)
+
             earlier = signal.getsignal(signal.SIGTERM)
             with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", script),
-                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                  patch.object(again.shutil, "move", moved), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
                 self.assertEqual(again.main(["experiments", "123"]), 0)
                 report = json.loads((root / "results/experiments/123.json").read_text())
                 self.assertEqual((read, report["changed"], sorted(report["tasks"])),
@@ -808,7 +816,8 @@ class Compare(unittest.TestCase):
                 self.assertEqual(tree(example), before)  # November's files are back
                 self.assertEqual(tree(root / "results/experiments/123-sample/lines")["measurement.json"], "of today")  # and today's are kept
                 self.assertFalse(list((root / "results/experiments/123-sample").glob("*.stored")))
-                for how["end"], error in (("the script raises", OSError), ("stopped from outside", SystemExit)):
+                for how["end"], error in (("the script raises", OSError), ("stopped from outside", SystemExit),
+                                          ("stopped right after the stored files went aside", SystemExit)):
                     with self.assertRaises(error) as raised:
                         again.main(["experiments", "123"])
                     if error is SystemExit:
@@ -827,7 +836,10 @@ class Compare(unittest.TestCase):
                  "one more": ((then, "other", "a third"), 1, ["witness/names.stdout"], []),
                  "one fewer": ((then,), 1, ["witness/names.stdout"], []),
                  "other words that nobody has looked at": (("within every deployment " + then, "other"), 1, ["witness/names.stdout"], []),
-                 "the known rewording and another": ((now, "another"), 1, ["witness/names.stdout"], [])}
+                 "the known rewording and another": ((now, "another"), 1, ["witness/names.stdout"], []),
+                 "another order": (("other", then), 0, [], []),  # the assumptions of a proof hold together
+                 "the known rewording in another order": (("other", now), 0, [], ["witness/names.stdout"]),
+                 "one stated twice": ((then, "other", "other"), 1, ["witness/names.stdout"], [])}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             example = self.experiment_tree(root, {"witness": {"names.stdout": self.proof(then, "other"), "old.stdout": json.dumps(
@@ -852,8 +864,17 @@ class Compare(unittest.TestCase):
                     self.assertEqual((row["same"], row["assumptions"]["same"]), (True, not other and not reworded), name)
             # An output of a checker that stated no assumptions has nothing to be held against.
             self.assertEqual(report["tasks"]["witness/old.stdout"]["assumptions"], {"same": True, "reworded": [], "differ": []})
-            self.assertEqual(row["assumptions"]["differ"], [{"check": 0, "then": [{"kind": "library", "basis": "engine", "text": "other"}],
-                                                             "now": [{"kind": "library", "basis": "engine", "text": "another"}]}])
+            self.assertEqual(row["assumptions"]["differ"], [{"check": 0, "then": [], "now": [{"kind": "library", "basis": "engine", "text": "other"}]}])
+            self.assertEqual(again.compare_outputs(json.loads(self.proof(then, "other")), json.loads(self.proof(now, "another")))["assumptions"]["differ"],
+                             [{"check": 0, "then": [{"kind": "library", "basis": "engine", "text": "other"}], "now": [{"kind": "library", "basis": "engine", "text": "another"}]}])
+            # No difference is ever shown without what differs, and an output held against itself has none: also one
+            # that was stored with today's wording, which a later recheck will meet.
+            for stored, new in (((then, "other"), ("other",)), ((then,), (then, then)), ((then, then), (then,)), ((then, "other"), (now, "x")), ((now, "other"), (then, "other"))):
+                differ, = again.compare_outputs(json.loads(self.proof(*stored)), json.loads(self.proof(*new)))["assumptions"]["differ"]
+                self.assertTrue(differ["then"] or differ["now"], (stored, new))
+            for stated in ((now, "other"), (then, "other"), (now, then), ()):
+                self.assertEqual(again.compare_outputs(json.loads(self.proof(*stated)), json.loads(self.proof(*stated)))["assumptions"],
+                                 {"same": True, "reworded": [], "differ": []}, stated)
         lines = printed.getvalue()
         self.assertIn("123-sample: proved under other assumptions than the stored ones: witness/names.stdout", lines)
         self.assertIn(f"123-sample: 1 of 2 outputs state an assumption in the words it has since {known['since']}, which is no difference: witness/names.stdout", lines)
