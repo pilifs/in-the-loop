@@ -994,15 +994,16 @@ fn lookup_stored(
     (record, stored)
 }
 
-/// Derives the two original `InvokeVirtual <helper>` sites `[(place_0, pc_0), (place_1, pc_1)]` and the single
-/// intervening `iastore` write `(write_place, write_pc)` directly from compiled caller bytes.
+/// Derives the two original `InvokeVirtual <helper>` sites `[(place_0, pc_0), (place_1, pc_1)]`, the single
+/// intervening `iastore` write `(write_place, write_pc)`, and every instruction's original PC directly from compiled
+/// caller bytes.
 fn derive_original_sites(
     bytes: &[u8],
     expected_class: &str,
     method_name: &str,
     method_desc: &str,
     helper: &MemberRef,
-) -> Result<([(usize, u32); 2], (usize, u32), usize), String> {
+) -> Result<([(usize, u32); 2], (usize, u32), Vec<u32>), String> {
     use jvmcontract::classfile::{ArrayKind, ClassFile, Insn};
     let class = ClassFile::parse(bytes).map_err(|e| format!("parse {expected_class}: {e}"))?;
     if class.name != expected_class {
@@ -1042,7 +1043,8 @@ fn derive_original_sites(
     if !(s0.0 < w.0 && w.0 < s1.0 && s0.1 < w.1 && w.1 < s1.1) {
         return Err(format!("write {w:?} not strictly between {s0:?} and {s1:?}"));
     }
-    Ok(([*s0, *s1], *w, insns.len()))
+    let pcs = insns.iter().map(|(pc, _)| *pc).collect();
+    Ok(([*s0, *s1], *w, pcs))
 }
 
 fn verify_version_caller_sites(
@@ -1059,7 +1061,7 @@ fn verify_version_caller_sites(
     expected_adapter: &MemberRef,
 ) -> Result<VersionCallerSites, String> {
     use jvmcontract::classfile::{ArrayKind, ClassFile, Insn};
-    let (unreloc_sites, unreloc_write, unreloc_len) = derive_original_sites(
+    let (unreloc_sites, unreloc_write, unreloc_pcs) = derive_original_sites(
         unrelocated_bytes,
         "a/Bill",
         method_name,
@@ -1067,9 +1069,9 @@ fn verify_version_caller_sites(
         &MemberRef::new("a/Rates", "fee", "(I)J"),
     )?;
     let version_helper = MemberRef::new(helper_owner, "fee", "(I)J");
-    let (expected_sites, expected_write, orig_len) =
+    let (expected_sites, expected_write, orig_pcs) =
         derive_original_sites(version_orig_bytes, caller_class, method_name, method_desc, &version_helper)?;
-    if (expected_sites, expected_write, orig_len) != (unreloc_sites, unreloc_write, unreloc_len) {
+    if (expected_sites, expected_write, &orig_pcs) != (unreloc_sites, unreloc_write, &unreloc_pcs) {
         return Err(format!("{version}: relocated caller sites differ from unrelocated original"));
     }
 
@@ -1114,25 +1116,46 @@ fn verify_version_caller_sites(
         .ok_or_else(|| format!("{version}: emitted {caller_class} missing {method_name}{method_desc}"))?
         .instructions()
         .map_err(|e| e.to_string())?;
-    if insns.len() != orig_len {
-        return Err(format!("{version}: instruction count changed from {orig_len} to {}", insns.len()));
+    if insns.len() != orig_pcs.len() {
+        return Err(format!("{version}: instruction count changed from {} to {}", orig_pcs.len(), insns.len()));
+    }
+
+    let mut observed_sites = Vec::with_capacity(expected_sites.len());
+    for (site_ord, &(expected_place, expected_pc)) in expected_sites.iter().enumerate() {
+        let Some((actual_pc, insn)) = insns.get(expected_place) else {
+            return Err(format!(
+                "{version}: site {site_ord} at ({expected_place}, {expected_pc}) missing from {} emitted instructions",
+                insns.len()
+            ));
+        };
+        if *actual_pc != expected_pc {
+            return Err(format!(
+                "{version}: site {site_ord} at place {expected_place} shifted PC from {expected_pc} to {actual_pc} ({insn:?})"
+            ));
+        }
+        let Insn::InvokeStatic(idx) = insn else {
+            return Err(format!(
+                "{version}: site {site_ord} at ({expected_place}, {actual_pc}) expected invokestatic {expected_adapter:?}, got {insn:?}"
+            ));
+        };
+        let resolved = emitted.pool.member(*idx).map_err(|e| e.to_string())?;
+        if resolved != *expected_adapter {
+            return Err(format!(
+                "{version}: site {site_ord} at ({expected_place}, {actual_pc}) misdirected to {resolved:?}, expected {expected_adapter:?}"
+            ));
+        }
+        observed_sites.push((expected_place, *actual_pc));
+    }
+    if observed_sites.as_slice() != expected_sites.as_slice() {
+        return Err(format!("{version}: observed sites {observed_sites:?} != expected {expected_sites:?}"));
     }
 
     let mut writes = Vec::new();
-    for (place, (pc, insn)) in insns.iter().enumerate() {
-        if let Some(site_ord) = expected_sites.iter().position(|s| *s == (place, *pc)) {
-            let Insn::InvokeStatic(idx) = insn else {
-                return Err(format!(
-                    "{version}: site {site_ord} at ({place}, {pc}) expected invokestatic {expected_adapter:?}, got {insn:?}"
-                ));
-            };
-            let resolved = emitted.pool.member(*idx).map_err(|e| e.to_string())?;
-            if resolved != *expected_adapter {
-                return Err(format!(
-                    "{version}: site {site_ord} at ({place}, {pc}) misdirected to {resolved:?}, expected {expected_adapter:?}"
-                ));
-            }
-        } else {
+    for (place, ((pc, insn), &orig_pc)) in insns.iter().zip(&orig_pcs).enumerate() {
+        if *pc != orig_pc {
+            return Err(format!("{version}: place {place} shifted PC from {orig_pc} to {pc}"));
+        }
+        if !expected_sites.iter().any(|&(s_place, _)| s_place == place) {
             if let Some(idx) = insn.invoke_index() {
                 let callee = emitted.pool.member(idx).map_err(|e| e.to_string())?;
                 if (callee.owner == version_helper.owner && callee.name == "fee") || callee.owner.contains("$Footprint$") {
@@ -1144,11 +1167,14 @@ fn verify_version_caller_sites(
             }
         }
     }
+    let [s0, s1] = observed_sites.as_slice() else {
+        return Err(format!("{version}: expected 2 observed sites, got {observed_sites:?}"));
+    };
     if writes != [expected_write] {
         return Err(format!("{version}: intervening write {writes:?} != expected [{expected_write:?}]"));
     }
     Ok(VersionCallerSites {
-        sites: expected_sites,
+        sites: [*s0, *s1],
         write: expected_write,
         adapter: expected_adapter.clone(),
         selected_sha256: binding.selected.sha256,
@@ -1408,8 +1434,10 @@ fn fresh_rewritten_caller_sites_are_distinguished_from_a_cached_caller_hit_and_a
     assert_eq!(summaries_used(&total_good)[0].0, helper_key.0);
 }
 
-/// Negative controls: catches a missing or misdirected second `fee` call rewrite despite valid `SummaryApplied`
-/// metadata, and rejects cached-hit, mismatched-work-path, wrong-target-harness, or cross-build stale artifacts.
+// guards: esc-095aacecb9754c8cb27469f30b424021
+/// Negative controls: catches a missing, misdirected, or shifted-PC second `fee` call rewrite despite valid
+/// `SummaryApplied` metadata, and rejects cached-hit, mismatched-work-path, wrong-target-harness, or cross-build
+/// stale artifacts.
 #[test]
 fn caller_site_assertions_reject_a_missing_or_misdirected_second_call_and_stale_or_cached_artifacts() {
     jvmcontract::tool_tier!();
@@ -1524,6 +1552,53 @@ fn caller_site_assertions_reject_a_missing_or_misdirected_second_call_and_stale_
     )
     .unwrap_err();
     assert!(err_mis.contains("after: site 1") && err_mis.contains("misdirected"), "{err_mis}");
+
+    // 2b. Shifted-PC second call: valid compiled Java `Bill.twice` whose first call invokes the summary adapter and
+    // whose second call invokes `Math.max(base, 1L)` at place 25 with a 1-byte shifted PC (43 vs 44) while keeping
+    // total instruction count (28), site 0, and `iastore` unchanged.
+    let shifted_dir = compile_text(
+        "rates-shifted-second-call",
+        &[
+            ("a/Rates.java", RATES_AFTER),
+            (
+                "a/Rates$Footprint$fee$Call.java",
+                "package a;\npublic class Rates$Footprint$fee$Call {\n    public static long after(Rates r, int lines) { return r.fee(lines); }\n}\n",
+            ),
+            (
+                "a/Bill.java",
+                "package a;\npublic class Bill {\n    static long total(int[] t, long base, int lines) { return new Rates(base, t).fee(lines) + 1; }\n    static long twice(int[] t, long base, int lines) { Rates r = new Rates(base, t); long x = Rates$Footprint$fee$Call.after(r, lines); if (r.tiers.length > 0) { r.tiers[0]++; } return x + Math.max(base, 1L); }\n    static long shared(int[] t, long base, int lines) { Rates r = new Rates(base, t); long x = r.fee(lines); if (t.length > 0) { t[0] = t[0] + 5; } return x + r.fee(lines); }\n    static long wide(long base, int lines) { int[] t = new int[10]; for (int i = 0; i < 10; i++) { t[i] = i + 1; } return new Rates(base, t).fee(lines); }\n    static long none(long base, int lines) { return new Rates(base, null).fee(lines); }\n}\n",
+            ),
+        ],
+    );
+    let shifted_bill = std::fs::read(shifted_dir.join("a/Bill.class")).unwrap();
+    let shifted_insns = ClassFile::parse(&shifted_bill)
+        .unwrap()
+        .methods
+        .into_iter()
+        .find(|m| m.name == "twice" && m.descriptor == "([IJI)J")
+        .unwrap()
+        .code
+        .unwrap()
+        .instructions()
+        .unwrap();
+    assert_eq!(shifted_insns[baseline.after.sites[0].0].0, baseline.after.sites[0].1);
+    assert_eq!(shifted_insns[baseline.after.write.0].0, baseline.after.write.1);
+    assert_ne!(shifted_insns[baseline.after.sites[1].0].0, baseline.after.sites[1].1);
+    let work_shifted = fresh_unused("q142-controls-shifted-pc");
+    copy_dir_all(&work_good, &work_shifted);
+    std::fs::write(work_shifted.join("substituted-classes/a/Bill.class"), &shifted_bill).unwrap();
+    let err_shifted = verify_fresh_caller_rewrites(
+        &clone_at(&work_shifted),
+        &work_shifted,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err();
+    assert!(err_shifted.contains("after: site 1") && err_shifted.contains("shifted PC"), "{err_shifted}");
 
     // 3. Exact caller cache hit on a fresh empty work dir, even after injecting stale `substituted-classes` into it,
     // plus work-directory mismatch rejection (`outcome.work != expected_work`).

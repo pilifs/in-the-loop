@@ -12,39 +12,41 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T14:13:47Z",
-  "duration_seconds": 21734,
+  "ended": "2026-12-27T14:30:51Z",
+  "duration_seconds": 22758,
   "stats": {
     "turns": 1,
-    "api_calls": 181,
-    "tool_calls": 242,
+    "api_calls": 216,
+    "tool_calls": 297,
     "tool_errors": 10,
-    "compactions": 1,
-    "peak_context_tokens": 486431,
+    "compactions": 2,
+    "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 1567814,
-      "output_tokens": 370332,
-      "cache_read_input_tokens": 49368583,
+      "input_tokens": 1777020,
+      "output_tokens": 404624,
+      "cache_read_input_tokens": 60911309,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 100,
-    "Bash": 86,
-    "manage_task": 16,
-    "update_steps": 16,
-    "Edit": 13,
-    "Write": 11
+    "Read": 128,
+    "Bash": 105,
+    "update_steps": 20,
+    "manage_task": 17,
+    "Edit": 14,
+    "Write": 13
   },
   "files_touched": [
     "lib/tests/reuse_summaries.rs",
+    "llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json",
     "verification/experiments/lean-trial-hybrid/README.md",
     "verification/experiments/lean-trial-hybrid/check.rs",
     "verification/experiments/lean-trial-hybrid/evidence.json",
     "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
     "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
     "verification/experiments/lean-trial-hybrid/lean/recipe.json",
-    "~/.cache/in-the-loop/reports/lc-3-q116-L-C-3.md"
+    "~/.cache/in-the-loop/reports/lc-3-q116-L-C-3.md",
+    "~/.cache/in-the-loop/reports/lc-3-q142-L-C-3.md"
   ],
   "context_windows": [
     {
@@ -64,24 +66,38 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:08Z",
-      "ended": "2026-12-27T14:13:47Z",
+      "ended": "2026-12-27T14:24:13Z",
       "turns": 0,
-      "api_calls": 94,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 747135,
-        "output_tokens": 118343,
-        "cache_read_input_tokens": 25243760,
+        "input_tokens": 818393,
+        "output_tokens": 132288,
+        "cache_read_input_tokens": 35504532,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 465582
+      "peak_context_tokens": 511410
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T14:24:13Z",
+      "ended": "2026-12-27T14:30:51Z",
+      "turns": 0,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 137948,
+        "output_tokens": 20347,
+        "cache_read_input_tokens": 1281954,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 126620
     }
   ],
   "log": {
-    "sha256": "12b181acba311290c74ac4730ceab77140fb0b03211b577d6e4bc2b6be763568",
-    "bytes": 2636955,
-    "lines": 475,
+    "sha256": "542ba1be117516b5066a18a1650a53b3ce5478f09b3bfd18afc7719c8d1ccb4b",
+    "bytes": 3093100,
+    "lines": 571,
     "gzip_bytes": null,
-    "cutId": "59f2c0881e17705707ea18313f058042e5ee528e7ed052e98a8f5091e6a3c891",
+    "cutId": "93f0bef200f140cc099047d81451c882319812ccadc09c8b4914b72f636b22c3",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -174,6 +190,14 @@
       "summary": "Verify summary call-site rewrites against cached caller hits",
       "body": "Add tool-tier regression and negative controls in lib/tests/reuse_summaries.rs distinguishing newly emitted caller bytecode rewrites, a new caller check reusing a cached helper summary proof, and an exact cached caller verdict returning before shared::substitute. Derive expected helper call sites and the intervening iastore write from original Bill.twice and Bill.shared bytecode, verify ClassPath::bind selection and resolved invokestatic adapter targets on both versions, check claim keys and stored helper provenance through spec::cache::lookup_detail, and test missing/misdirected second-call and stale/cached artifact rejections. Regenerated lib/tests/costs.json with test_costs.py estimate/tag/lint and verified with cargo test --test reuse_summaries (16 passed in 5.46 s), cargo test --test tiers, sync.py scan, and test_costs.py run --changed (run 9bc4c423bac44118a227130deb6c0cf5).",
       "log_sha256": "12b181acba311290c74ac4730ceab77140fb0b03211b577d6e4bc2b6be763568"
+    },
+    {
+      "change_id": "xunksmunsvlxrquxmkyoqyuyyvxvypxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require observed caller sites and exact PCs in rewrite checks",
+      "body": "Tighten verify_version_caller_sites in lib/tests/reuse_summaries.rs so every original instruction PC is checked and each expected helper site is indexed directly by place and PC before building the rewrite receipt. Add a shifted-PC negative control whose second call shifts by one byte to Math.max(base, 1L) with identical instruction count and iastore position, and record post-handoff review escape esc-095aacecb9754c8cb27469f30b424021 linked to the negative-control guard test.",
+      "log_sha256": "542ba1be117516b5066a18a1650a53b3ce5478f09b3bfd18afc7719c8d1ccb4b"
     }
   ],
   "logs": {
@@ -273,6 +297,15 @@
       "lines": 475,
       "gzip_bytes": null,
       "cutId": "59f2c0881e17705707ea18313f058042e5ee528e7ed052e98a8f5091e6a3c891",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "542ba1be117516b5066a18a1650a53b3ce5478f09b3bfd18afc7719c8d1ccb4b": {
+      "url": null,
+      "bytes": 3093100,
+      "lines": 571,
+      "gzip_bytes": null,
+      "cutId": "93f0bef200f140cc099047d81451c882319812ccadc09c8b4914b72f636b22c3",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }

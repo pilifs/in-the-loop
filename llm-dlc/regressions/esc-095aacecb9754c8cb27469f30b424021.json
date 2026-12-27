@@ -1,0 +1,43 @@
+{
+  "id": "esc-095aacecb9754c8cb27469f30b424021",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Summary call-site regression test",
+  "head": "1ba1eedd73489a428a23bc40b72413ce578b6d87",
+  "firstFailure": "1ba1eedd73489a428a23bc40b72413ce578b6d87",
+  "submitted": "1ba1eedd73489a428a23bc40b72413ce578b6d87",
+  "originalRun": "lc-3-q142",
+  "detectingRun": "lc-3-q142 independent review",
+  "paths": [
+    "lib/tests/reuse_summaries.rs"
+  ],
+  "symptom": "verify_version_caller_sites returned expected_sites without requiring every expected site to be matched, accepting a caller whose second call shifted by one bytecode byte to a non-helper method while preserving instruction count and iastore position.",
+  "expected": "Every derived original helper call site must be observed at its exact instruction index and bytecode offset as an invokestatic targeting the version's summary adapter, and any shifted instruction PC or unmatched expected site must fail.",
+  "invariant": "A caller-rewrite receipt must establish that every expected original call site was actually observed and rewritten in the decoded emitted bytecode.",
+  "cause": "The loop matched expected sites conditionally by (place, pc) and returned the expected list without checking that every expected site was visited or that instruction PCs did not shift.",
+  "miss": "weak assertion",
+  "whyMissed": "The initial negative controls generated disposable mutations with redirect_calls_at, which preserved the second call's bytecode offset (25, 44) instead of shifting its PC.",
+  "lesson": "Index or count every expected instruction site directly and include a negative control whose altered call shifts bytecode offsets while keeping instruction count unchanged.",
+  "evidence": "lib/README.md#tests",
+  "next": "Index each expected site directly in verify_version_caller_sites, verify all instruction PCs against the original method, and add a shifted-PC negative control.",
+  "guards": [
+    {
+      "selector": "lib/tests/reuse_summaries.rs::caller_site_assertions_reject_a_missing_or_misdirected_second_call_and_stale_or_cached_artifacts",
+      "strategy": "tool",
+      "claim": "Caller-site verification checks every expected call site directly by instruction place and original PC and rejects any shifted-PC replacement of the second call.",
+      "control": "Compile a valid Bill.twice variant whose first call invokes the summary adapter and whose second call invokes Math.max(base, 1L) at a shifted PC with identical instruction count and iastore position, and confirm verify_fresh_caller_rewrites rejects it while accepting the unmodified fresh caller.",
+      "reason": "The tool-tier integration test compiles the Java reproducer and exercises verify_fresh_caller_rewrites directly on the emitted class directory.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "lib/README.md#tests"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "lib/README.md#tests",
+    "failure": "On 1ba1eedd73489a428a23bc40b72413ce578b6d87, replacing substituted-classes/a/Bill.class with a valid Java Bill.twice whose second call shifted from PC 44 to PC 43 (Math.max(base, 1L)) left verify_fresh_caller_rewrites returning Ok with sites [(8, 14), (25, 44)].",
+    "fixed": "verify_version_caller_sites requires every instruction PC to match the original method and indexes each expected site directly, rejecting the shifted-PC second call."
+  }
+}
