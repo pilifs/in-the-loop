@@ -1019,10 +1019,11 @@ class Send(unittest.TestCase):
     def test_changed_inputs_still_allow_contact_to_reconcile_the_same_round(self):
         item, task = self.held()
         self.reporting()
-        task.update(version=2, waitingFor=["stale-attempt"])
-        with patch.object(self.c, "started", return_value="batch"):
-            self.c.draft(self.actor, "grant", "question", item=item, seat="Ash-W", question="Have you stopped?")
-        self.c.draft(self.actor, "grant", "exception", item=item, reason="uncertain")
+        for waits in (["stale-attempt"], ["atlas/task/labels", "stale-attempt"], ["a"*40, "stale-attempt"]):
+            task.update(version=2, waitingFor=waits)
+            with self.subTest(waits=waits), patch.object(self.c, "started", return_value="batch"):
+                self.c.draft(self.actor, "grant", "question", item=item, seat="Ash-W", question="Have you stopped?")
+                self.c.draft(self.actor, "grant", "exception", item=item, reason="uncertain")
         for kind in ("start", "follow-up", "revision", "close"):
             with self.subTest(kind=kind), self.assertRaises(Problem):
                 self.c.assignment(self.view, item, kind)
@@ -1084,5 +1085,8 @@ class Send(unittest.TestCase):
             self.c.evidence.closed.return_value = {owners[0]}
             with self.assertRaisesRegex(Problem, "previous campaign round"):
                 self.c.assignment(self.view, next_item, "start")
+            other = self.queue.return_value["tasks"]["atlas/task/previous"]["attempts"][0]["work"]
+            with patch.dict(other, team="Birch"):
+                self.assertEqual(self.c.assignment(self.view, next_item, "start")[0]["team"], "Ash")
             self.c.evidence.closed.return_value = set(owners)
             self.assertEqual(self.c.assignment(self.view, next_item, "start")[0]["team"], "Ash")

@@ -21,7 +21,7 @@
   "cause": "An input change disallowed all contact with an attempt held by its original pair.",
   "miss": "missing scenario",
   "whyMissed": "The stale version trial stopped at the refused first read.",
-  "lesson": "Ask whether work stopped after invalidating an active input.",
+  "lesson": "Ask whether work stopped after changing an input or adding a prerequisite to an active assignment.",
   "guards": [
     {
       "selector": "factory/test_campaign_dispatch.py::Send.test_changed_inputs_still_allow_contact_to_reconcile_the_same_round",
@@ -41,5 +41,13 @@
     "failure": "Both the question and exception were refused.",
     "fixed": "The exact pair and advisor can still receive reconciliation messages."
   },
-  "fix": "170f3530a13a17e80625b9f348a2fefee92b3f55"
+  "fix": "170f3530a13a17e80625b9f348a2fefee92b3f55",
+  "sightings": [
+    {
+      "run": "jet-q108 queue prerequisite review",
+      "stage": "review",
+      "head": "b7ef037dd193f659e268142fcd28ac48e11f6d5b",
+      "evidence": "llm-dlc/loops/campaign-dispatch-results.md#stale"
+    }
+  ]
 }

@@ -134,11 +134,13 @@ def queued(view, item, opened, queue, *, asking):
     require(task["task"] == work["task"] and (asking or held["version"] == task["version"])
             and held["reason"] == opened["evidence"] and held["status"] != "withdrawn",
             "queue assignment changed")
-    waits = set(task["waitingFor"]) - {"unknown"}
+    waits = set(task["waitingFor"])
     if asking:
-        waits.discard(task["decision"])
-        waits.discard("stale-attempt")  # The original pair must still account for work taken.
-    require(not waits and (asking or not task["decision"]), "queue task blocked")
+        # A changed prerequisite can stop work, but the original pair
+        # must still be able to account for what it took.
+        require(waits.isdisjoint({"released-outside-queue", "withdrawn"}), "queue task blocked")
+    else:
+        require(waits <= {"unknown"} and not task["decision"], "queue task blocked")
     exceptions = queue["summary"]["exceptions"]
     require("released-queue-reservation" not in exceptions and not any(
         view["outstanding"].get(other) == work["team"] for other in exceptions), "queue reservation changed")

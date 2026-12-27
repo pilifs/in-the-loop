@@ -153,6 +153,13 @@ to the advisor. Both now work while the original attempt is held.
 The change still stops new work and a withdrawn attempt is no longer
 available for questions.
 
+At `b7ef037dd193`, adding a prerequisite while the pair worked still
+blocked the same contact. The queue listed both the missing task and
+the stale attempt. With the corrected check the manager could ask
+whether the pair had stopped and report the exception. A lost
+reservation or withdrawal still prevented contact. An unrelated
+pair's outstanding close also left this pair free to start.
+
 ## Pending
 
 An uncertain discovery needed a ruling before assignment. The manager
