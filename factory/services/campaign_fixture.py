@@ -78,6 +78,7 @@ class Journal(pairing.ReservationJournal):
         self.real = workspaces
         self._enrolled = False
         self._intake = None
+        self.messages = None  # The dispatcher's private store. Without it nobody can say what an earlier message asked for.
         env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top), XDG_STATE_HOME=str(top / "state"),
                    XDG_CACHE_HOME=str(top / "cache"), XDG_DATA_HOME=str(top / "data"), XDG_CONFIG_HOME=str(top / "config"),
                    ITL_ORIGINALS_HOME=str(top / "archive"), ITL_ORIGINALS_CACHE=str(top / "list-cache"),

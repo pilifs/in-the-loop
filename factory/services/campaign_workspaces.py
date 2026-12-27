@@ -59,9 +59,9 @@ class Branches:
                 "a private ref of the campaign is unreadable, a link or a folder")
         return said[2] if said else None
 
-    def inspect(self, campaign):
+    def inspect(self, campaign, *, changed=False):
         """The membership, the recorded branch and whether Git agrees with it."""
-        view = self.campaigns.inspect(campaign)
+        view = self.campaigns.inspect(campaign, changed=changed)
         branch, last, history = self._fold(campaign)
         require(branch, "the campaign has no branch yet")
         return dict(view, branch=dict(branch, decision=last, history=history, pinned=self._ref(campaign) == branch["head"]))
