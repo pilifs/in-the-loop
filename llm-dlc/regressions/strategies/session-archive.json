@@ -56,6 +56,19 @@
       "reason": "An access decision alone cannot show whether an adapter reads a different bucket, writes after revocation or leaks an earlier copy.",
       "alternative": "factory/test_session_archive.py::SessionArchive.test_append_reads_back_only_the_suffix_and_each_cut_still_restores",
       "shrink": "Vary one scope or decision on a made-up session, inspect attempts and try to restore the same bytes independently."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A compressed restore succeeds only when the destination accepts the complete gzip stream and the cut remains available.",
+      "tests": [
+        "factory/test_session_archive.py::SessionArchive.test_short_gzip_header_body_and_last_byte_fail_even_for_empty_input",
+        "factory/test_session_archive.py::SessionArchive.test_gzip_requires_a_real_count_and_preserves_output_errors",
+        "factory/test_session_archive.py::SessionArchive.test_failed_multiblock_restore_stops_the_sink_and_retries_into_a_fresh_one",
+        "factory/test_session_archive.py::SessionArchive.test_compressed_restore_checks_the_source_before_the_header_and_authority_after_close"
+      ],
+      "reason": "The compressor can count every input byte while the destination loses output. Run the actual gzip writer through close against controlled streams.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_append_reads_back_only_the_suffix_and_each_cut_still_restores",
+      "shrink": "Cut the stream one byte before the end of a gzip of empty input. Then restore into a fresh stream and decompress it."
     }
   ]
 }
