@@ -1,0 +1,41 @@
+{
+  "id": "esc-7655c3e77fa74111a0da2a9deeb089aa",
+  "date": "2026-12-26",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "featured proof",
+  "paths": [
+    "llm-dlc/site/copy.json"
+  ],
+  "head": "cdbcdf0c704fb67f3b37e209f4b684919df6f8c2",
+  "firstFailure": "16983aa3a22df4bf047206fe397daf5d1518ea6a",
+  "symptom": "The Jackson Core #1825 lead and summary assign all 12,264 orders to an installed pool. The total includes 252 orders with no pool.",
+  "evidence": "llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md#what-round-6-established",
+  "next": "When the feature changes, match its text to the selected assessment before replacing the check.",
+  "integrated": "16983aa3a22df4bf047206fe397daf5d1518ea6a",
+  "landedAtDetection": "yes",
+  "landingEvidence": "itl/changes/2026/12/jackson-recycler-feature-15aed50f3ec25b9e.md",
+  "invariant": "Each description ties its counts and endpoints to the same starting conditions as its evidence.",
+  "cause": "The total across three starting slots was used for the two occupied starts alone.",
+  "miss": "weak assertion",
+  "whyMissed": "The editorial check accepts any established claim on the change. It does not compare either description with the named assessment.",
+  "lesson": "Check each independently displayed field against both the occupied case and the empty control.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_viewer_coverage.py::Evidence.test_jackson_feature_distinguishes_installed_and_empty_starts",
+      "strategy": "unit",
+      "claim": "Both descriptions give the occupied and empty counts from the repaired Q13 and Q14 rows.",
+      "control": "Restoring just the original summary must fail even with the corrected lead.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "itl/changes/2026/12/jackson-recycler-feature-15aed50f3ec25b9e.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The original lead and summary each attributed 12,264 orders to an installed pool.",
+    "fixed": "Both give 12,012 occupied and 252 empty orders. Restoring the old summary fails only that field.",
+    "evidence": "itl/changes/2026/12/jackson-recycler-feature-15aed50f3ec25b9e.md"
+  }
+}
