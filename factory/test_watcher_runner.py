@@ -158,6 +158,33 @@ class Pilot(unittest.TestCase):
         self.assertEqual(lab.book.outstanding()[0]["kind"], "unknown-effect")
 
     @cost("tool")
+    def test_second_parent_line_does_not_drop_a_checkpoint(self):
+        lab = self.lab()
+        left = offer(lab, "ash")
+        right = lab.commit({"docs/right.md":"# Right\n"})
+        merged = lab.commit({"docs/ash.md":"# ash\n"}, parents=[right, left])
+        lab.offer("birch", merged, owned=[right, merged])
+        lab.delegate()
+        runner = Runner(lab)
+        runner.run()
+        self.assertEqual([pin["line"] for pin in runner.checkpoints()], [left, merged])
+
+    @cost("tool")
+    def test_deferred_sibling_waits_for_reconciliation_after_manual_inclusion(self):
+        lab = self.lab()
+        left = lab.commit({"docs/start.md":"# Changed\n"})
+        right = lab.commit({"docs/start.md":"# Another\n"})
+        lab.offer("ash", left, kind="managed")
+        lab.offer("birch", right)
+        lab.delegate()
+        runner = Runner(lab)
+        self.assertEqual(results(runner.run())["birch"]["state"], "deferred")
+        lab.manual(left)
+        self.assertEqual(results(runner.run())["birch"]["state"], "deferred")
+        self.assertEqual(lab.writer.ref(LINE), left)
+        self.assertEqual(len(lab.book.outstanding()), 1)
+
+    @cost("tool")
     def test_first_combined_failure_is_never_retried_for_a_pass(self):
         lab = self.lab()
         first, second = [offer(lab, name, "Same title") for name in ("ash", "birch")]

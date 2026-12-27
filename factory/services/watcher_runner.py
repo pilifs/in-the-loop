@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from time import monotonic
 
-from factory.base.refs import LINE, key, WriterError
+from factory.base.refs import JOURNAL, LINE, key, WriterError
 from factory.landing import watcher_exceptions as cases, writer_maintenance as locks, writer_workspace as workspace
 from factory.older.sync_commands.writer import check_owners
 from factory.rules import watcher_gates as rules
@@ -95,9 +95,13 @@ class Runner:
             require(paths, "unknown.scope")
             return paths
 
-        changed = paths_of(pin)
-        return all(i["kind"] != "unknown-effect" and changed.isdisjoint(paths_of(i["member"]))
-                   for i in outstanding)
+        try:
+            changed = paths_of(pin)
+            return all(i["kind"] != "unknown-effect" and changed.isdisjoint(paths_of(i["member"]))
+                       for i in outstanding)
+        except (WriterError, rules.Refusal):
+            # A bounded comparison cannot settle an open exception for already included work.
+            return False
 
     def _retire(self, row, reason):
         if row.get("request") and not row.get("answered") and not self.writer.record.answer_to(row["attempt"]):
@@ -340,6 +344,7 @@ class Runner:
                         row["state"] = "uncertain"
                         self._issue(row, "unknown-effect", "receipt.unknown")
                     else:
+                        self._retire(row, "writer.ended")
                         row.update(state="refused", reason="writer.ended")
                     continue
                 self._retire(row, "returned to manual owner")
@@ -371,8 +376,12 @@ class Runner:
                                receipt=row["receipt"], checked=row["seal"], authorized=False)
                     if pin not in pins:
                         pins.append(pin)
-            order = self.writer.call("rev-list", "--reverse", "--first-parent", self.writer.ref(LINE)).decode().split()
-            return sorted(pins, key=lambda pin:order.index(pin["line"]))
+            # A producer may have merged the old line as its second parent. Only the
+            # descriptor chain always has the previous admission as its first parent.
+            chain = self.writer.call("rev-list", "--reverse", "--first-parent", self.writer.ref(JOURNAL))
+            order = {oid: i for i,oid in enumerate(chain.decode().split())}
+            require(all(pin["receipt"] in order for pin in pins), "receipt.unreachable")
+            return sorted(pins, key=lambda pin: order[pin["receipt"]])
 
     def run(self):
         require(self.lab.isolated(), "fixture.required")
