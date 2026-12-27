@@ -44,8 +44,9 @@ It only suggests files that belong to the checkout. If `README.md` is something 
 outside, it says to ask you where the line should go.
 
 Run it again to see what is left. Python is not needed. Inspect a suggested run with
-`itl show`. A check from just before committing can support the change. If a required
-test covered unrelated code, leave it unlinked. The [first link](src/init/guide.md#make-the-first-link)
+`itl show`. Before linking it, identify which changed files it exercised. A check
+from just before committing can support the change. If it covered unrelated code
+or you can't tell what it checked, leave it unlinked. The [first link](src/init/guide.md#make-the-first-link)
 example uses `git grep` to check one thing after committing. The instructions at `HEAD`
 mention `.itl/README.md`. Link that invocation only if it helped with that commit.
 

@@ -187,7 +187,8 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
         let example = guide_check(file);
         steps.push(if check.is_some() { format!("If it didn't check this change, try this instead.\n     {example}") } else { example });
         let note = if jj { " Type HEAD as shown, it is jj's @-." } else { "" };
-        steps.push(format!("Link only a run that supported this commit. Use its invocation ID.{note}\n     \
+        steps.push(format!("Which changed files did this run exercise?\n     \
+                            Link only a run that supported this commit. Use its invocation ID.{note}\n     \
                             itl link --invocation INVOCATION HEAD"));
     }
 
