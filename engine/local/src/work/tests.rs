@@ -310,38 +310,6 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
 }
 
 #[test]
-fn an_audit_names_whole_rows_of_another_journal_and_still_misses_what_only_they_know() {
-    let (temp, other) = (Temp::new(), Temp::new());
-    let (shared, others) = (temp.journal(), other.journal());
-    for request in &script()[..6] { shared.apply(request, 0).unwrap(); }
-    let good = shared.audit().unwrap();
-    let swap = || {
-        fs::remove_dir_all(rows_of(&shared)).unwrap();
-        folder(&rows_of(&shared));
-        for file in fs::read_dir(rows_of(&others)).unwrap().map(|file| file.unwrap()) { fs::copy(file.path(), rows_of(&shared).join(file.file_name())).unwrap(); }
-    };
-    let more: Vec<_> = more().collect();
-    for request in &more[..4] { others.apply(request, 0).unwrap(); }
-    swap();
-    assert!(matches!(shared.audit(), Err(Trouble::Rows(_))));
-    shared.rebuild().unwrap();
-    assert_eq!(shared.audit().unwrap(), good);
-    // One that cannot be read says nothing of the journal either.
-    shared.apply(&script()[6], 0).unwrap();
-    let (log, good) = (named(&rows_of(&shared), ".log").remove(0), shared.audit().unwrap());
-    fs::remove_file(&log).unwrap();
-    folder(&log);
-    assert!(matches!(shared.audit(), Err(Trouble::Rows(_))));
-    fs::remove_dir(&log).unwrap();
-    shared.rebuild().unwrap();
-    assert_eq!(shared.audit().unwrap(), good);
-    // No earlier copy comes back here. So if the rows know more, entries are gone, though all that is left is sound.
-    for request in &more[4..8] { others.apply(request, 0).unwrap(); }
-    swap();
-    assert!(matches!(shared.audit(), Err(Trouble::Missing)));
-}
-
-#[test]
 fn a_tip_that_lost_one_of_its_tables_is_noticed() {
     let temp = Temp::new();
     let shared = temp.journal();

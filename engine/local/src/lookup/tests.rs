@@ -310,23 +310,30 @@ fn damaged_or_missing_rows_never_hide_what_was_recorded() {
     });
 }
 
-// guards: esc-88ea0e86d0174e28a1a0aac997984c0d
+// guards: esc-88ea0e86d0174e28a1a0aac997984c0d esc-3bf18b0c90e34b2d99e3c2af45f4a7f6
 #[test]
 fn a_check_takes_no_rows_for_a_damaged_history_and_no_damaged_history_for_rows() {
     both(|temp, format| {
     let (dir, rows) = (temp.dir(), made::<Archive>(&temp.dir()));
-    let add = |dir: &Path, from: u64, size: u64| { writer(dir).append_with_head((from..from + size).map(session).collect()).unwrap(); };
-    for n in 0..3 { add(&dir, n, 1); }
+    for n in 10..13 { event(&dir, n).unwrap(); }
     let place = |name: &str| { let place = temp.0.join(name); folder(&place); place.join("s") };
-    let (kept, later, other) = (place("kept"), place("later"), place("other"));
+    let (kept, later, other, table) = (place("kept"), place("later"), place("other"), place("table"));
     copy(&dir, &kept);
+    // Whoever makes all rows again puts them in a table. Then no log has any of them.
+    copy(&dir, &table);
+    fs::remove_dir_all(made::<Archive>(&table)).unwrap();
+    drop(writer(&table));
+    assert_eq!(tables(&table).len(), 1);
     // Rows that know more, as if somebody had put an earlier copy of the history back.
     copy(&dir, &later);
-    for n in 3..6 { add(&later, n, 1); }
-    // Rows of another history. Their places are in the middle of a group here.
+    for n in 13..16 { event(&later, n).unwrap(); }
+    // Rows of another history. Their places are in the middle of a group here, or after the end.
     folder(&other);
     if format == 2 { upgrade(&other).unwrap(); }
-    for n in 0..3 { add(&other, 10 * n, 2); }
+    for n in 20..23 {
+        writer(&other).append_with_head(vec![session(n), session(10 + n)]).unwrap();
+        event(&other, 1000 + n).unwrap();
+    }
 
     let check = || crate::upkeep::check(&dir);
     let swap = |from: &Path| { fs::remove_dir_all(&rows).unwrap(); copy(&made::<Archive>(from), &rows); };
@@ -341,9 +348,18 @@ fn a_check_takes_no_rows_for_a_damaged_history_and_no_damaged_history_for_rows()
     let (events, whole) = (dir.join("events"), fs::read(dir.join("events")).unwrap());
     let mut damaged = whole.clone();
     damaged[tail::beginning(Archive::identity("s"), &Archive).unwrap().0.len() + 120] ^= 1;
-    let (tip, cases) = (rows.join("tip"), [("a later state", &later), ("another history", &other), ("a folder for its log", &kept)]);
-    for (n, (what, from)) in cases.into_iter().enumerate() {
-        let spoil = || { swap(from); if n == 2 { no_log(); } };
+    let flip = || for table in tables(&dir) { let mut bytes = fs::read(&table).unwrap(); bytes[0] ^= 1; fs::write(&table, bytes).unwrap(); };
+    let tip = rows.join("tip");
+    // Nothing about this one is damaged. Only a comparison tells that rows are missing.
+    let lose = || {
+        let mut base: serde_json::Value = rows::load(&tip).unwrap();
+        base["tables"] = serde_json::json!([]);
+        rows::save(&rows, "tip", &base).unwrap();
+    };
+    let cases: [(&str, &Path, &dyn Fn()); 5] = [("a later state", &later, &|| {}), ("another history", &other, &|| {}),
+        ("a folder for its log", &kept, &no_log), ("a damaged table", &table, &flip), ("a table less", &table, &lose)];
+    for (what, from, damage) in cases {
+        let spoil = || { swap(from); damage(); };
         spoil();
         assert_eq!(check().unwrap(), wrong, "{what}");
         assert!(!tip.exists(), "{what}");
@@ -355,7 +371,7 @@ fn a_check_takes_no_rows_for_a_damaged_history_and_no_damaged_history_for_rows()
         fs::write(&events, &damaged).unwrap();
         let said = |found: Result<bool>| found.unwrap_err().to_string();
         let why = said(Lookup::rows_agree(&dir));
-        assert!(tip.exists() && check().is_err(), "{what}");
+        assert!(tip.exists() && check().is_err() && tip.exists(), "{what}");
         swap(&kept);
         assert_eq!(why, said(Lookup::rows_agree(&dir)), "{what}");
         fs::write(&events, &whole).unwrap();

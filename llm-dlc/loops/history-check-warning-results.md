@@ -41,6 +41,6 @@ For sound histories the words stay as they were, since the assignment asks for t
 - **A check can blame sound records.** in-r and INK found this independently. If the lookup files are whole but belong to another
   history, the check can stop with “damaged journal: invalid frame length” and exit 2, though the records are sound. It then leaves the
   files where they are, and only the next write clears it. Questions such as `itl show` still get their answer. The fault is in the code
-  that verifies a history, which this round leaves alone. [Round ink-13](history-check-sound-records-results.md) repaired it.
+  that verifies a history, which this round leaves alone.
   [esc-88ea0e86d0174e28a1a0aac997984c0d](../regressions/esc-88ea0e86d0174e28a1a0aac997984c0d.json)
 - **`itl history --all`** drops the second line of its rows too. That line says how much `itl history pack --free` would remove.

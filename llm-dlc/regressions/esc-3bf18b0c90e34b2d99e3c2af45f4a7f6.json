@@ -1,0 +1,48 @@
+{
+  "id": "esc-3bf18b0c90e34b2d99e3c2af45f4a7f6",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "itl history",
+  "paths": [
+    "engine/local/src/past.rs",
+    "engine/local/src/lookup.rs"
+  ],
+  "symbols": [
+    "engine/local/src/past.rs::Past::mend",
+    "engine/local/src/lookup.rs::Lookup::rows_agree"
+  ],
+  "head": "d495c31a181d416a679d77ccdaaaa08d438dd65d",
+  "originalRun": "unknown",
+  "detectingRun": "ink-13, in-r",
+  "symptom": "A check of a made-up history with a damaged lookup table said that everything is there and unchanged, and removed the tip of the lookup files.",
+  "expected": "The check says that the files for faster lookups were wrong.",
+  "evidence": "llm-dlc/loops/history-check-sound-records-results.md#what-went-wrong",
+  "invariant": "A check reports what it found, also if it could repair it.",
+  "cause": "In the second format the check asks the lookup files where the payloads end. On damage that question makes all rows again, and the check then compared the new ones.",
+  "miss": "missing scenario",
+  "whyMissed": "No test checked a history whose rows are all in a damaged table.",
+  "lesson": "Look whether a check goes through code that repairs.",
+  "next": "Count rows that had to be made again as wrong.",
+  "related": [
+    "esc-88ea0e86d0174e28a1a0aac997984c0d"
+  ],
+  "guards": [
+    {
+      "selector": "engine/local/src/lib.rs::lookup::tests::a_check_takes_no_rows_for_a_damaged_history_and_no_damaged_history_for_rows",
+      "strategy": "unit",
+      "claim": "A damaged table with all rows is reported and set aside in both formats.",
+      "control": "The next check finds nothing wrong, and damaged records still fail.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/history-check-sound-records-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The answer says that the rows agree.",
+    "fixed": "The answer says that they were wrong.",
+    "evidence": "llm-dlc/loops/history-check-sound-records-results.md#how-it-was-checked"
+  }
+}

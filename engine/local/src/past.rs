@@ -534,12 +534,22 @@ impl<S: Subject> Open<S> {
         let journal = Rc::new(journal);
         let past = Past::load(dir, journal.clone(), beside.clone());
         drop(lock);
-        past.and_then(Past::follow).or_else(|why| {
-            // If the journal is damaged as well, that is what somebody has to know.
-            Past::<S>::replay(dir, journal, beside)?;
-            // If all of it is sound, only the rows can have named a wrong place in it, or their files cannot be read.
-            Err(match why { Trouble::Journal(why) => Trouble::Rows(why), Trouble::Io(e) => Trouble::Rows(e.to_string()), why => why })
-        })?.compare()
+        // If the journal is damaged as well, that is what somebody has to know.
+        past.and_then(Past::follow).or_else(|why| Past::<S>::replay(dir, journal, beside).and(Err(why)))?.compare()
+    }
+
+    /// Whether the rows are those that follow from the journal. An error is always about the journal.
+    pub(super) fn agree(dir: &Path, lock: Option<File>, journal: Captured, beside: S::Beside) -> rows::Result<bool> {
+        let journal = Rc::new(journal);
+        let past = Past::<S>::load(dir, journal.clone(), beside.clone());
+        drop(lock);
+        let agree = past.and_then(Past::follow).and_then(|past| {
+            // What this read had to make again would be compared with itself.
+            if past.mended.borrow().is_some() { return Ok(false); }
+            Ok(past.compare()?.1.is_none())
+        });
+        // Rows can name a wrong place, and reading there fails as if the journal was damaged. If all of it is sound, it was them.
+        agree.or_else(|_| Past::<S>::replay(dir, journal, beside).map(|_| false))
     }
 
     /// The bytes that add these events, and the head they make. See [Self::check].
