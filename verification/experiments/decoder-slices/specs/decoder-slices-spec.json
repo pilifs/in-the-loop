@@ -1,0 +1,104 @@
+{
+  "schema": "decoder-slices-spec/v1",
+  "specId": "two-byte-exhaustive-and-targeted-controls",
+  "description": "Exhaustive 1,179,648-case differential verification of jvmcontract's symbolic Engine::decode_bytes + Blaster::shift_cells + decode::decode/write against a pinned physical OpenJDK across StandardCharsets.UTF_8, US_ASCII, and ISO_8859_1 over all 65,536 ordered 2-byte buffers and all 6 legal (offset, length) pairs (including (2, 0)), plus strictly separated 4-byte malformed/truncated/supplementary/surrogate controls, StandardCharsets.UTF_16 engine-boundary refusal, and disposable Rust fault captures.",
+  "exhaustiveTwoByteDomain": {
+    "bufferLength": 2,
+    "orderedBuffersPerCharset": 65536,
+    "charsets": ["UTF_8", "US_ASCII", "ISO_8859_1"],
+    "legalSlices": [
+      [0, 0],
+      [0, 1],
+      [0, 2],
+      [1, 0],
+      [1, 1],
+      [2, 0]
+    ],
+    "comparisonsPerCharset": 393216,
+    "totalComparisons": 1179648,
+    "enumerationOrder": "lexicographic_buffer_offset_length",
+    "illegalSliceProbes": [
+      [-1, 0],
+      [0, -1],
+      [0, 3],
+      [1, 2],
+      [2, 1],
+      [3, 0],
+      [-2147483648, 0],
+      [0, 2147483647],
+      [2, 2147483647]
+    ]
+  },
+  "reviewerPredictions": {
+    "adviceId": "b541149483d2b680c026f21e470eef384027fd897107018cb8190582151e1200",
+    "topic": "q207-predictions",
+    "twoByteBoundaryExpectations": [
+      {"id": "utf8-c280-0-1", "charset": "UTF_8", "buffer": [194, 128], "offset": 0, "length": 1, "expectedUnits": [65533]},
+      {"id": "utf8-c280-0-2", "charset": "UTF_8", "buffer": [194, 128], "offset": 0, "length": 2, "expectedUnits": [128]},
+      {"id": "utf8-c280-1-1", "charset": "UTF_8", "buffer": [194, 128], "offset": 1, "length": 1, "expectedUnits": [65533]},
+      {"id": "utf8-c280-2-0", "charset": "UTF_8", "buffer": [194, 128], "offset": 2, "length": 0, "expectedUnits": []},
+      {"id": "utf8-4180-same-suffix-0-1", "charset": "UTF_8", "buffer": [65, 128], "offset": 0, "length": 1, "expectedUnits": [65]},
+      {"id": "utf8-dfbf-0-2", "charset": "UTF_8", "buffer": [223, 191], "offset": 0, "length": 2, "expectedUnits": [2047]},
+      {"id": "utf8-dfbf-0-1", "charset": "UTF_8", "buffer": [223, 191], "offset": 0, "length": 1, "expectedUnits": [65533]},
+      {"id": "utf8-dfbf-1-1", "charset": "UTF_8", "buffer": [223, 191], "offset": 1, "length": 1, "expectedUnits": [65533]},
+      {"id": "ascii-0080-0-2", "charset": "US_ASCII", "buffer": [0, 128], "offset": 0, "length": 2, "expectedUnits": [0, 65533]},
+      {"id": "ascii-0080-1-1", "charset": "US_ASCII", "buffer": [0, 128], "offset": 1, "length": 1, "expectedUnits": [65533]},
+      {"id": "latin1-0080-0-2", "charset": "ISO_8859_1", "buffer": [0, 128], "offset": 0, "length": 2, "expectedUnits": [0, 128]},
+      {"id": "latin1-0080-1-1", "charset": "ISO_8859_1", "buffer": [0, 128], "offset": 1, "length": 1, "expectedUnits": [128]}
+    ],
+    "plantedFaultPredictions": {
+      "overreadContinuationOutsideTruncatedSlice": {
+        "charset": "UTF_8",
+        "firstBuffer": [194, 128],
+        "firstOffset": 0,
+        "firstLength": 1,
+        "differingUnitIndex": 0,
+        "expectedUnit": 65533,
+        "faultUnit": 128,
+        "totalChangedCases": 1920,
+        "sameOutsideSuffixControl": {
+          "buffer": [65, 128],
+          "offset": 0,
+          "length": 1,
+          "unchangedUnits": [65]
+        }
+      },
+      "usAsciiHighBytesMappedToLatin1": {
+        "charset": "US_ASCII",
+        "firstBuffer": [0, 128],
+        "firstOffset": 0,
+        "firstLength": 2,
+        "differingUnitIndex": 1,
+        "expectedUnit": 65533,
+        "faultUnit": 128,
+        "totalChangedCases": 114688
+      }
+    }
+  },
+  "targetedLongerFourByteCases": [
+    {"caseId": "malformed-leading-continuation", "category": "malformed_continuation", "charset": "UTF_8", "buffer": [128, 65, 0, 0], "offset": 0, "length": 2, "expectedUnits": [65533, 65]},
+    {"caseId": "malformed-2byte-non-continuation", "category": "malformed_continuation", "charset": "UTF_8", "buffer": [195, 65, 0, 0], "offset": 0, "length": 2, "expectedUnits": [65533, 65]},
+    {"caseId": "malformed-3byte-partial-then-ascii", "category": "malformed_continuation", "charset": "UTF_8", "buffer": [226, 130, 65, 66], "offset": 0, "length": 3, "expectedUnits": [65533, 65]},
+    {"caseId": "malformed-overlong-2byte", "category": "malformed_continuation", "charset": "UTF_8", "buffer": [192, 128, 65, 0], "offset": 0, "length": 3, "expectedUnits": [65533, 65533, 65]},
+    {"caseId": "malformed-overlong-3byte", "category": "malformed_continuation", "charset": "UTF_8", "buffer": [224, 128, 175, 65], "offset": 0, "length": 4, "expectedUnits": [65533, 65533, 65533, 65]},
+    {"caseId": "malformed-above-u10ffff", "category": "malformed_continuation", "charset": "UTF_8", "buffer": [244, 144, 128, 128], "offset": 0, "length": 4, "expectedUnits": [65533, 65533, 65533, 65533]},
+    {"caseId": "truncated-2byte-with-outside-continuation", "category": "truncated_sequence", "charset": "UTF_8", "buffer": [195, 169, 0, 0], "offset": 0, "length": 1, "expectedUnits": [65533]},
+    {"caseId": "truncated-3byte-euro-prefix", "category": "truncated_sequence", "charset": "UTF_8", "buffer": [226, 130, 172, 65], "offset": 0, "length": 2, "expectedUnits": [65533]},
+    {"caseId": "complete-3byte-euro-shifted", "category": "truncated_sequence", "charset": "UTF_8", "buffer": [122, 226, 130, 172], "offset": 1, "length": 3, "expectedUnits": [8364]},
+    {"caseId": "truncated-4byte-supplementary-3of4", "category": "truncated_sequence", "charset": "UTF_8", "buffer": [240, 159, 140, 141], "offset": 0, "length": 3, "expectedUnits": [65533]},
+    {"caseId": "complete-supplementary-u10000-min", "category": "supplementary_character", "charset": "UTF_8", "buffer": [240, 144, 128, 128], "offset": 0, "length": 4, "expectedUnits": [55296, 56320]},
+    {"caseId": "complete-supplementary-u1f30d-globe", "category": "supplementary_character", "charset": "UTF_8", "buffer": [240, 159, 140, 141], "offset": 0, "length": 4, "expectedUnits": [55356, 57101]},
+    {"caseId": "complete-supplementary-u10ffff-max", "category": "supplementary_character", "charset": "UTF_8", "buffer": [244, 143, 191, 191], "offset": 0, "length": 4, "expectedUnits": [56319, 57343]},
+    {"caseId": "surrogate-ud800-single-malformed-group", "category": "surrogate_encoding", "charset": "UTF_8", "buffer": [237, 160, 128, 65], "offset": 0, "length": 3, "expectedUnits": [65533]},
+    {"caseId": "surrogate-ud800-followed-by-ascii", "category": "surrogate_encoding", "charset": "UTF_8", "buffer": [237, 160, 128, 65], "offset": 0, "length": 4, "expectedUnits": [65533, 65]},
+    {"caseId": "surrogate-udfff-single-malformed-group", "category": "surrogate_encoding", "charset": "UTF_8", "buffer": [237, 191, 191, 0], "offset": 0, "length": 3, "expectedUnits": [65533]},
+    {"caseId": "non-surrogate-ud7ff-bmp-boundary", "category": "surrogate_encoding", "charset": "UTF_8", "buffer": [237, 159, 191, 0], "offset": 0, "length": 3, "expectedUnits": [55295]},
+    {"caseId": "truncated-surrogate-2byte-prefix-then-ascii", "category": "surrogate_encoding", "charset": "UTF_8", "buffer": [237, 160, 65, 0], "offset": 0, "length": 3, "expectedUnits": [65533, 65]}
+  ],
+  "engineBoundaryRefusal": {
+    "charset": "UTF_16",
+    "method": "slice2Utf16",
+    "expectedVerdict": "Unverifiable",
+    "expectedProblemSubstring": "String with StandardCharsets.UTF_16 requires a UTF-16 decoder"
+  }
+}
