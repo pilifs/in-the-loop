@@ -2232,6 +2232,14 @@
       "summary": "Accept no contradictory record as a recovered Rust guard",
       "body": "in-r found receipts that still counted as a recovery. A retry with a second case counted if its plan had both. So did attempts whose counts or whose end contradicted their results.\n\nA Rust retry now has to have run exactly the one case, with or without a plan. In both attempts the counts, the exit and the termination have to agree, and the first one has to have failed by assertion. The checks for a match and for Python are the same as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "06778991b4b4eb51631c7209e26d86e43574724a71d30a7b95abe5035350771d"
+    },
+    {
+      "change_id": "rvrkzonlxkstkqpxzsxowrpzmskysyox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final repair in the record of the Rust retries",
+      "body": "The defect record now names e78c03be8b8f as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "06778991b4b4eb51631c7209e26d86e43574724a71d30a7b95abe5035350771d"
     }
   ],
   "logs": {
