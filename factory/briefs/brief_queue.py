@@ -1094,12 +1094,13 @@ def review_handover(root: Path, s: dict, folder: Path, session: str) -> dict:
     return _handover_record(session, s["reviewHandover"], threshold, measured)
 
 
-def run_state(root: Path, name: str) -> str:
+def run_state(root: Path, name: str, data: dict | None = None) -> str:
+    """For whoever looks: a state that can't be read counts as none. By the state DATA if the caller has read it."""
     run = single_run.Run(root, name)
-    data = run.read()
+    data = run.read() if data is None else data
     if not data.get("session"):
         return "none"
-    return "running" if run.running() else "stopped"
+    return "running" if run.running(data) else "stopped"
 
 
 def parked_domain_receipt(root: Path, entry: dict, name: str) -> str | None:

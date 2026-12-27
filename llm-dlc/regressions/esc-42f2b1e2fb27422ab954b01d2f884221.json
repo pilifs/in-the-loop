@@ -1,0 +1,89 @@
+{
+  "id": "esc-42f2b1e2fb27422ab954b01d2f884221",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Early setup",
+  "paths": [
+    "factory/briefs/early_dispatch.py",
+    "factory/briefs/machine_budget.py"
+  ],
+  "symbols": [
+    "factory/briefs/early_dispatch.py::_observed",
+    "factory/briefs/early_dispatch.py::_observe_jobs",
+    "factory/briefs/early_dispatch.py::_launch"
+  ],
+  "head": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "integrated": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "originalRun": "unknown",
+  "detectingRun": "lab-q83, after a reading of the code by the Product Advisor",
+  "symptom": "One failed read of a run's state blocked an early setup for good. It lost its place and its permit, without an open launch also the share of the machine of an agent at work, and the next brief's setup started.",
+  "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#what-a-failed-read-did",
+  "expected": "While the state can't be read, the setup keeps what it has and says why. The first look that can read it goes on.",
+  "cause": "The look read the state as for a display, where an unreadable file counts as no run, and read it again for the owner, for the end and for whether it is alive.",
+  "invariant": "A read that failed never counts as an answer when something is given back, blocked or started.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests of early setup replace the reader of the state, so no read could fail in them.",
+  "lesson": "Read once and strictly before a decision, and take everything from that read. Try it with the real reader and let each read fail.",
+  "strategy": "setup-reservation",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_setup_at_work_keeps_its_reservation_while_its_state_cannot_be_read",
+      "strategy": "deterministic test",
+      "claim": "A setup at work keeps its reservation, its permit and its state, with and without an open launch.",
+      "control": "The same look with a state that can be read goes on as before.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#the-tests-with-faults"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_waiting_setup_keeps_its_place_while_its_state_cannot_be_read",
+      "strategy": "deterministic test",
+      "claim": "A setup that waits for its jobs or for the watcher keeps its place and its permit, and no other setup starts.",
+      "control": "It goes on with the first look that can read the state.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#the-tests-with-faults"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_withdrawn_setup_drains_only_once_its_end_can_be_read",
+      "strategy": "deterministic test",
+      "claim": "A withdrawn setup gives its reservation back once, and only when its end can be read.",
+      "control": "With a readable end the reservation is given back and the next setup starts.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#the-tests-with-faults"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_read_that_fails_later_in_one_look_changes_nothing",
+      "strategy": "deterministic test",
+      "claim": "Whichever read of one look fails, the setup is neither blocked nor released.",
+      "control": "Each following look finds the setup as it was.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#the-tests-with-faults"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_launch_with_a_lost_answer_and_an_unread_state_is_neither_released_nor_repeated",
+      "strategy": "deterministic test",
+      "claim": "A launch with a lost answer keeps its one reservation and isn't started again.",
+      "control": "Once the state can be read, the setup counts as running.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#the-tests-with-faults"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the change taken back, all five guards fail.",
+    "fixed": "All five pass.",
+    "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#the-tests-with-faults"
+  },
+  "next": "Nothing is open. Three neighbouring defects have their own records.",
+  "fix": "23b2e27b75758141524245192136efa5711e30c9"
+}

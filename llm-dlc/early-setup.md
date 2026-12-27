@@ -120,8 +120,15 @@ Use `python3 llm-dlc/tools/brief_queue.py preparation` with these options.
 
 Changing the brief to `earlySetup=no` revokes its early job permit. Work already executing
 may need to finish before a new attempt. A failed job-queue read keeps the preparation active
-with its permit and slot intact and retries on the next poll instead of blocking it. An
-interrupted reservation with no confirmed
+with its permit and slot intact and retries on the next poll instead of blocking it.
+
+The same holds while the run's own state (`watch.json`) is there but can't be read. The preparation keeps its state,
+its reservation and its permit, `attention` names the file, and the first poll that can read it goes on. Until then
+`--skip`, `--retry` and the handoff are refused. For a new early setup, any run with such a state counts as one at work.
+The queue never changes the file. If it stays damaged, the user decides about it. Once it is gone, the
+preparation counts as one without a controller.
+
+An interrupted reservation with no confirmed
 controller requires inspection. Reconcile an ambiguous launch with the writer before retrying.
 Never launch a replacement by hand. A blocked handoff waits for the watcher when it reaches
 the front. A stale or cancelled handoff falls back to ordinary setup once drained.

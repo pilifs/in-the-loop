@@ -1,0 +1,32 @@
+{
+  "id": "esc-d6388db654734e61890097106335b333",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Early setup",
+  "paths": [
+    "factory/briefs/early_dispatch.py",
+    "factory/briefs/single_run.py"
+  ],
+  "symbols": [
+    "factory/briefs/early_dispatch.py::_observed",
+    "factory/briefs/single_run.py::_start"
+  ],
+  "head": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "integrated": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "originalRun": "unknown",
+  "detectingRun": "lab-q83",
+  "symptom": "In a made-up look between the reservation for a setup's next leg and the entry of that leg in the run's state, the new reservation was given back. The leg then worked without one.",
+  "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#three-more-defects-only-recorded",
+  "expected": "A reservation made for a new leg stays until that leg has ended.",
+  "cause": "The look sees the end of the leg before and gives back whatever is reserved under the run's name, without asking whether a newer launch is open.",
+  "invariant": "Only the end of the leg that a reservation was made for gives it back.",
+  "miss": "missing scenario",
+  "whyMissed": "No test looks at the queue while a leg is being started.",
+  "lesson": "Compare the leg that has ended with the one that holds the reservation.",
+  "guards": [],
+  "gap": "The window is short, from the writer's reservation to the first save of the new leg. In it a look still gives the reservation back.",
+  "owner": "Early setup maintainer",
+  "next": "The user decides whether the release rule may change. If so, keep the reservation while the writer has an open launch other than the one that the ended leg names.",
+  "settledBy": "A look between the two steps keeps the reservation, and a look after the end of the same leg still gives it back."
+}

@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T04:51:56.129Z",
-  "duration_seconds": 334510,
+  "ended": "2026-12-27T06:04:45.523Z",
+  "duration_seconds": 338879,
   "stats": {
-    "turns": 99,
-    "api_calls": 1802,
-    "tool_calls": 2409,
-    "tool_errors": 40,
+    "turns": 102,
+    "api_calls": 1861,
+    "tool_calls": 2495,
+    "tool_errors": 42,
     "compactions": 20,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3810,
-      "output_tokens": 2775847,
-      "cache_read_input_tokens": 552493121,
-      "cache_creation_input_tokens": 9616233
+      "input_tokens": 3938,
+      "output_tokens": 2878220,
+      "cache_read_input_tokens": 570367111,
+      "cache_creation_input_tokens": 9933595
     }
   },
   "tools": {
-    "Bash": 2357,
-    "TaskStop": 21,
-    "ToolSearch": 13,
+    "Bash": 2440,
+    "TaskStop": 23,
+    "ToolSearch": 14,
     "Read": 4,
     "Skill": 4,
     "Write": 4,
@@ -329,24 +329,24 @@
     {
       "index": 20,
       "started": "2026-12-27T03:40:38.790Z",
-      "ended": "2026-12-27T04:51:56.129Z",
-      "turns": 0,
-      "api_calls": 5,
+      "ended": "2026-12-27T06:04:45.523Z",
+      "turns": 3,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 10,
-        "output_tokens": 2436,
-        "cache_read_input_tokens": 340337,
-        "cache_creation_input_tokens": 62230
+        "input_tokens": 138,
+        "output_tokens": 104809,
+        "cache_read_input_tokens": 18214327,
+        "cache_creation_input_tokens": 379592
       },
-      "peak_context_tokens": 83781
+      "peak_context_tokens": 401143
     }
   ],
   "log": {
-    "sha256": "9f8af565af06b724981c62ec61c85c682b5d67f24029bc68f84d180de482880c",
-    "bytes": 21206759,
-    "lines": 19197,
+    "sha256": "64f8d4d59ed4fa966f6a1388a27c9bf0ba361d1cec79415cd00ca06e7227e089",
+    "bytes": 22159385,
+    "lines": 19812,
     "gzip_bytes": null,
-    "cutId": "4a53074ed820e52b577930cd8bd564eacde727a3643ee4d171da8e7fbbf6e0a8",
+    "cutId": "6eac4ef5f6f545b199053f3415188dacaefa989e19d9640345ae85cde0affe1c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1911,6 +1911,30 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261227-045445-resolve-5161bcdbb9e4-read-the-local-git: passed: 1 passed step(s) in 0.2s, peak 33.1 MiB (estimated 2m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "9f8af565af06b724981c62ec61c85c682b5d67f24029bc68f84d180de482880c"
+    },
+    {
+      "change_id": "qzwlyoyoovpvkowmwtypqmtotvvyqnrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep an early setup while its state can't be read",
+      "body": "An early setup holds a share of the machine, a place among the early setups and a permit for its jobs. The queue's look at it read the run's state the way a display does, where a file that can't be read counts as no run, and it read the file five to eight times. One failed read was enough to block the setup for good and to start the next brief's setup in its place. Without an open launch in the writer's ledger, the share of an agent at work was given back as well.\n\nA decision now takes everything from one strict read. If it fails, the setup stays exactly as it is, the reason stands in its attention, and the first look that can read the file goes on. That also holds for a withdrawn setup that is still ending, for a launch whose answer was lost, for --skip and --retry, and for the handoff at the brief's turn. A missing file is treated as before. Limits, permits, holds, ownership and the writer are unchanged, and the queue has no new field.\n\nThe older tests replace the reader of the state and could not notice this. The new ones use the real reader. Each of 18 parts taken back in a scratch copy makes at least one of them fail. The quick tests that the change reaches pass. Tests that take over 0.2 seconds haven't run, among them 28 older ones of early setup. Two neighbouring defects are recorded and not repaired.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "460b3c0a386a47cf0d7ba2500b3080a357927d5248f990662f0567a187c4bd76"
+    },
+    {
+      "change_id": "tokqvmlmyrqvknuyozpqrnzuunktspqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the read error at once after a lost launch",
+      "body": "When a launch's answer is lost and the run's state can't be read either, the setup kept its reservation, but its attention only spoke of an ambiguous launch until the next look. It now names the file that can't be read right away. The reviewer noticed it.\n\nThe record of the defect names the commit that repaired it. A third neighbouring defect, found by the reviewer, is recorded and not repaired: a state that vanishes during the handoff ends the queue's next step with an exception, without adopting anything. The results page counts the reads of one look exactly.\n\nEach of 19 parts of the repair taken back in a scratch copy makes at least one new test fail. Two of these tests were shortened, so that they stay in the quick run. The quick tests of the whole series pass. 29 older tests of early setup take over 0.2 seconds and haven't run, one more than the commit before says.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "58f61a72ec72f7eeff561db4badd41c5fc54879156026945bbe2cc7d541ae41a"
+    },
+    {
+      "change_id": "ronuzlrznkpyyyyplnyrnvslqpymlwqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct what the round says about its quick tests",
+      "body": "The commit before this one says that all quick tests of the series pass. That is wrong. One failed, test_active_source_survives_resolution_and_resubmission in jobs/test_setup_hardening.py. It watches a function that resubmit no longer uses since ebdb3f29ffb9, which was on the line before this round began. Nothing under jobs/ changed here, the test failed in another workspace too, and round spy-15 repairs it.\n\nThe results page now gives the result as it was, and names the 29 older tests of early setup that take over 0.2 seconds and haven't run. The series ran again on exactly this state, with the same single failure and all saved cases in agreement.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "64f8d4d59ed4fa966f6a1388a27c9bf0ba361d1cec79415cd00ca06e7227e089"
     }
   ],
   "logs": {
@@ -3405,6 +3429,33 @@
       "lines": 19197,
       "gzip_bytes": null,
       "cutId": "4a53074ed820e52b577930cd8bd564eacde727a3643ee4d171da8e7fbbf6e0a8",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "460b3c0a386a47cf0d7ba2500b3080a357927d5248f990662f0567a187c4bd76": {
+      "url": null,
+      "bytes": 21970836,
+      "lines": 19612,
+      "gzip_bytes": null,
+      "cutId": "13597dddb621f3c780598121c6070d9e2395e4c0d1c64c9bf0d7a146522e9611",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "58f61a72ec72f7eeff561db4badd41c5fc54879156026945bbe2cc7d541ae41a": {
+      "url": null,
+      "bytes": 22083777,
+      "lines": 19725,
+      "gzip_bytes": null,
+      "cutId": "005191a4562a5bc33725cf7f8bd107421a9cfd540abf23871e34964082fe36fc",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "64f8d4d59ed4fa966f6a1388a27c9bf0ba361d1cec79415cd00ca06e7227e089": {
+      "url": null,
+      "bytes": 22159385,
+      "lines": 19812,
+      "gzip_bytes": null,
+      "cutId": "6eac4ef5f6f545b199053f3415188dacaefa989e19d9640345ae85cde0affe1c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

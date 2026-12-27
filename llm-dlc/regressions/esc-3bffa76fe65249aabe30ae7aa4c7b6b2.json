@@ -1,0 +1,31 @@
+{
+  "id": "esc-3bffa76fe65249aabe30ae7aa4c7b6b2",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Brief queue",
+  "paths": [
+    "factory/briefs/brief_queue.py"
+  ],
+  "symbols": [
+    "factory/briefs/brief_queue.py::cmd_hold_entry",
+    "factory/briefs/brief_queue.py::give_back"
+  ],
+  "head": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "integrated": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "originalRun": "unknown",
+  "detectingRun": "lab-q83",
+  "symptom": "With the state of its agent's run cut off, a brief could be set aside with `hold NAME` while the agent was at work, and its share of the machine was given back.",
+  "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#three-more-defects-only-recorded",
+  "expected": "The command is refused as long as nobody can say whether the agent is at work.",
+  "cause": "The commands ask as for a display, where a state that can't be read counts as no run.",
+  "invariant": "A read that failed never counts as an answer when something is given back, blocked or started.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests of these commands replace the reader of the state or use whole files.",
+  "lesson": "A command that refuses while a run is at work has to refuse as well when nobody can tell.",
+  "guards": [],
+  "gap": "hold, move and remove still take an unreadable state for a run that isn't at work.",
+  "owner": "Brief queue maintainer",
+  "next": "Let the three commands and give_back read the state strictly and refuse with the name of the file.",
+  "settledBy": "With a cut off state all three commands are refused and the reservation stays. With a whole state of a stopped run they work as today."
+}

@@ -5,6 +5,7 @@ import contextlib
 import copy
 import hashlib
 import json
+from pathlib import Path
 import re
 import subprocess
 import uuid
@@ -31,6 +32,22 @@ class _QueueReadFailure:
 
     def __init__(self, error):
         self.error = error
+
+
+class _Unread(Problem):
+    """Nobody can say what a run is doing. Nothing is released, blocked or started because of it."""
+
+
+UNREAD = "its place is kept while "  # the reason follows: the run's state can't be read
+
+
+def _controller(api, root, run):
+    """A run's state and its record, from one read. A decision takes everything from it, since a second read can fail."""
+    try:
+        info = api.single_run.Run(root, run).read(strict=True)
+    except Problem as exc:
+        raise _Unread(str(exc)) from None
+    return api.run_state(root, run, info), info
 
 
 def _entry(data, name):
@@ -78,18 +95,17 @@ def _ready_files(folder, base, head, budget):
 def _receipt(api, root, entry, p, budget):
     """Match the ended controller, private revision, setup page and collector observations."""
     run = p["run"]
-    record = api.single_run.Run(root, run)
-    info = record.read()
+    state, info = _controller(api, root, run)
     if (not early.owns((info.get("queue") or {}).get("earlySetup"), p)
             or info.get("workspace") != p["workspace"] or not info.get("session")):
         raise Problem("the setup controller does not own this preparation")
-    end = api.run_end(root, run)
-    if (api.run_state(root, run) != "stopped" or not end.get("ended") or end["status"] != 0
+    end = api.run_end(root, run, info)
+    if (state != "stopped" or not end.get("ended") or end["status"] != 0
             or end.get("stopAsked") or end.get("signIn")):
         raise Problem("setup needs a successful, stopped leg")
-    if owed := api.single_run.unfinished_setup(record):
-        raise Problem(owed["owed"]["why"])
-    folder = record.folder
+    if owed := run_record.setup_record_owed(info, root):
+        raise Problem(owed["why"])
+    folder = Path(info.get("folder") or root)
     heads = api._review_parents(folder)
     if not heads or heads[0] == run_common.JJ_ROOT_COMMIT:
         raise Problem("the private setup workspace has no valid parent commit")
@@ -148,8 +164,14 @@ def _observe_run(budget, p, ended):
 def _observed(api, root, entry, budget, observations=None, *, data=None):
     p = entry["preparation"]
     run = p["run"]
-    state = api.run_state(root, run)
+    try:
+        state, info = _controller(api, root, run)
+    except _Unread as exc:
+        early.change(entry, p["state"], attention=UNREAD + str(exc))
+        return
     if p.get("draining"):
+        if (p.get("attention") or "").startswith(UNREAD):
+            early.change(entry, p["state"], attention=None)
         if state != "running" and not _unresolved(root, run):
             budget.release(run)
             early.change(entry, p["state"], draining=False)
@@ -166,7 +188,6 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
             # leave a reservation with no matching controller for the next look.
             raise Problem("interrupted reservation without a controller. Reconcile the launch before retry")
         raise Problem("setup controller is missing")
-    info = api.single_run.Run(root, run).read()
     if (not early.owns((info.get("queue") or {}).get("earlySetup"), p)
             or info.get("workspace") != p["workspace"]):
         raise Problem("different setup owner at the reserved run name")
@@ -179,7 +200,7 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
     if state == "running":
         early.change(entry, "running", jobs=[], attention=None, queueReadRetry=None)
         return
-    end = api.run_end(root, run)
+    end = api.run_end(root, run, info)
     if end.get("status") is None or not end.get("ended"):
         if _unresolved(root, run):
             early.change(entry, "reserved", attention="reconcile the ambiguous writer launch")
@@ -206,7 +227,7 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
         if view is None:
             return  # A decision was added during the look. Capture its evidence on the next poll.
         from factory.briefs import preparation_withheld
-        folder = api.single_run.Run(root, run).folder
+        folder = Path(info.get("folder") or root)
         head, = run_common.working_parents(folder)
         jobs = preparation_withheld.current(root, folder, head, p, view, jobs)
     if jobs.get("stuck"):
@@ -215,7 +236,7 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
     elif jobs.get("outstanding"):
         early.change(entry, "waiting", jobs=jobs["outstanding"], attention=None, queueReadRetry=None)
     else:
-        more = jobs.get("returnedSince") or api.single_run.unfinished_setup(api.single_run.Run(root, run))
+        more = jobs.get("returnedSince") or run_record.setup_record_owed(info, root)
         attention = f"single_run.py start {run}" if more else f"brief_queue.py next --finished {run}"
         early.change(entry, "stopped", jobs=[], attention=attention, legs=end["legs"], queueReadRetry=None)
 
@@ -226,9 +247,15 @@ def _run_name(name, generation):
 
 
 def _sessions(api, root, data):
-    """The phases with an agent at work now, and the preparations that keep a session's place."""
-    at_work = [stage for e in data["entries"] if e["state"] not in ("done", "removed")
-               for stage, run in e.get("runs", {}).items() if api.run_state(root, run) == "running"]
+    """The phases with an agent at work now, and the preparations that keep a session's place. A run whose state can't be
+    read may be at work. It counts, but not as a domain agent, so the place for one stays free."""
+    at_work = []
+    for stage, run in ((s, r) for e in data["entries"] if e["state"] not in ("done", "removed") for s, r in e.get("runs", {}).items()):
+        try:
+            if _controller(api, root, run)[0] == "running":
+                at_work.append(stage)
+        except _Unread:
+            at_work.append("unread")
     return at_work + ["setup" for e in store.everywhere(data) if early.occupies_slot(e) and not e["runs"].get("setup")]
 
 
@@ -273,8 +300,11 @@ def _reserved(api, root, data, e, budget, settings, live, limits, looked):
          "settings": {k: settings[k] for k in ("setup", "setupClient", "setupEffort")}, "prior": prior}
     if previous:
         preserve(root, previous["run"])
-    if api.run_state(root, run) != "none":
-        raise Problem("setup run name already in use")
+    try:
+        if _controller(api, root, run)[0] != "none":
+            raise Problem("setup run name already in use")
+    except _Unread as exc:
+        return str(exc)
     if why := budget.reserve(run, "setup", early=True, leave_for_domain=spare, seen=looked["budget"]):
         return why
     store.update_entry(e, preparation=p)
@@ -305,10 +335,14 @@ def _observe_jobs(api, root, snapshot, budget):
     by_end = {}
     for entry in store.everywhere(snapshot):
         p = entry.get("preparation") or {}
-        if p.get("state") not in early.BUSY or api.run_state(root, p["run"]) != "stopped":
+        if p.get("state") not in early.BUSY:
             continue
         run = p["run"]
-        if ended := api.run_end(root, run).get("ended"):
+        try:
+            state, info = _controller(api, root, run)
+        except _Unread:
+            continue  # The look below keeps its place and says why.
+        if state == "stopped" and (ended := api.run_end(root, run, info).get("ended")):
             by_end[run, ended] = _observe_run(budget, p, ended)
     return by_end
 
@@ -383,14 +417,18 @@ def _launch(api, root, candidate, budget):
     except ERRORS as exc:
         # A transport failure can follow a successful launch. Keep its exact
         # reservation until the next look can recover the controller or writer intent.
-        ambiguous = api.run_state(root, run) == "running" or _unresolved(root, run)
+        attention = "reconcile the ambiguous writer launch"
+        try:
+            ambiguous = _controller(api, root, run)[0] == "running" or _unresolved(root, run)
+        except _Unread as unread:
+            ambiguous, attention = True, UNREAD + str(unread)
         if not ambiguous:
             budget.release(run)
         with api.locked(root) as current:
             e = _entry(current, candidate["name"])
             if e and e.get("preparation", {}).get("run") == run and e["preparation"]["state"] == "reserved":
                 if ambiguous:
-                    early.change(e, "reserved", attention="reconcile the ambiguous writer launch")
+                    early.change(e, "reserved", attention=attention)
                 else:
                     _block(e, exc)
         return {"run": run, "blocked": str(exc)}
@@ -479,12 +517,14 @@ def take(api, root, data, e):
         receipt = _receipt(api, root, e, p, machine_budget.HostBudget(root))
         if receipt != p["receipt"]:
             raise Problem("setup evidence changed after preparation")
+        _, record = _controller(api, root, p["run"])
+    except _Unread as exc:
+        return {"waitingFor": p["run"], "next": str(exc)}
     except machine_budget.QueueReadError as exc:
         return {"waitingFor": p["run"], "next": f"{exc}. Retry once the job queue is readable"}
     except ERRORS as exc:
         _block(e, exc)
         return {"waitingFor": p["run"], "next": f"{exc}. Inspect preparation before retrying or skipping it"}
-    record = api.single_run.Run(root, p["run"]).read()
     # Publish ownership before the writer sees the landing. An edit, hold or
     # reorder during receipt checks wins. The next look selects afresh.
     proposed = copy.deepcopy(data)
@@ -568,8 +608,8 @@ def configure(api, root, data, args):
         e = _entry(data, name)
         if not e or not (p := e.get("preparation")) or e["runs"] or e["state"] != "queued":
             raise Problem("name a queued preparation before its handoff")
-        if (p.get("draining") or api.run_state(root, p["run"]) == "running"
-                or p["state"] == "reserved" or _unresolved(root, p["run"])):
+        state, info = _controller(api, root, p["run"])
+        if p.get("draining") or state == "running" or p["state"] == "reserved" or _unresolved(root, p["run"]):
             raise Problem(f"wait for {p['run']} to stop before changing its preparation")
         if args.skip:
             if not (args.reason or "").strip():
@@ -583,12 +623,8 @@ def configure(api, root, data, args):
                 raise Problem("release the dead-lettered entry before retrying its preparation")
             if p["state"] not in ("blocked", "cancelled", "stale") or not early.enabled(e):
                 raise Problem("retry an enabled, inactive or blocked preparation")
-            owned = False
-            if p["state"] == "blocked" and api.run_state(root, p["run"]) == "stopped":
-                info = api.single_run.Run(root, p["run"]).read()
-                owned = (early.owns((info.get("queue") or {}).get("earlySetup"), p)
-                         and info.get("workspace") == p["workspace"])
-            if owned:
+            if (p["state"] == "blocked" and state == "stopped" and info.get("workspace") == p["workspace"]
+                    and early.owns((info.get("queue") or {}).get("earlySetup"), p)):
                 if p.get("jobs"):
                     early.change(e, "waiting", reason=None, blockedAt=None, queueReadRetry=None, attention=None)
                 else:
