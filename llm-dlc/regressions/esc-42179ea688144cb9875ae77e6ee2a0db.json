@@ -20,8 +20,24 @@
   "miss": "missing integration",
   "whyMissed": "The individual examples use different writer interfaces. A passing transfer with a generic byte stream does not exercise the protected handle.",
   "lesson": "Compare the mixed occurrence example against the integrated protected source whenever that interface changes.",
-  "owner": "Session occurrence example maintainer",
-  "gap": "The integrated Q172 example stops before its archive readback. The independent Q106 consumer cannot settle that example.",
-  "next": "Update the occurrence example and exercise the actual protected writer and context manager in its own round.",
-  "settledBy": "The original mixed occurrence example restores the bound occurrence and still rejects unauthorized reads."
+  "strategy": "session-occurrences",
+  "next": "Keep the mixed example and the write-fence guard together when the source interface changes.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Local.test_example_transfers_only_the_accepted_occurrence_under_the_write_fence",
+      "strategy": "unit",
+      "claim": "The example rechecks the owner at the pointer write and restores one authorized occurrence under its exact accepted binding.",
+      "control": "Append another boundary after acceptance. The selected cut receives the sole verified receipt and the later cut remains unauthorized.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#protected-archive-handoff"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "At 36a0c52bb1d7 the new guard fails in the plain planner on ArchiveSource.seek.",
+    "fixed": "The unchanged guard observes the owner check inside the pointer write, the exact binding and one verified receipt.",
+    "evidence": "factory/session-occurrences.md#protected-archive-handoff"
+  }
 }

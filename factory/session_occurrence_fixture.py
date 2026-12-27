@@ -14,7 +14,7 @@ from unittest.mock import patch
 from factory.base.refs import LINE, key
 from factory.landing import session_inventory
 from factory.older import sync
-from factory.services import session_archive as archive, session_archive_store as stores
+from factory.services import session_archive as archive, session_archive_source, session_archive_store as stores
 from factory.services import session_capture as capture, session_commits, session_events as events
 from factory.services import session_occurrences as evidence, session_redaction as redaction
 from factory.services import session_release as release, session_release_delivery as delivery
@@ -214,10 +214,11 @@ class Scene:
         def authority():
             return archive.Authority(self.owner.journal.read().view, {target["descriptor"]: "ordinary"},
                                      lambda _: False, lambda _: False)
-        writer = archive.Writer(layout, origin, origin.reader, origin.writer, authority)
+        writer = session_archive_source.Writer(layout, origin, origin.reader, origin.writer, authority)
         lease = writer.claim(90)
-        source = self.select().archive_source(self.book, request, authority, layout.sessions)
-        result = writer.perform(request, source, lease, attempt=capture.opaque(), receipt=capture.opaque(), occurred=capture.now())
+        with self.select().archive_source(self.book, request, authority, layout.sessions) as source:
+            result = writer.perform(request, source, lease, attempt=capture.opaque(), receipt=capture.opaque(),
+                                    occurred=capture.now())
         self.prefix = self.owner.journal.append(*result, expect=self.prefix.head)
         self.select()
         reader = archive.Reader(layout, origin, origin.reader, authority)

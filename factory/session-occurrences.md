@@ -173,3 +173,25 @@ failed with its original module and passed with the revised projection.
 |---|---|
 | A separately approved new edition with unchanged bytes collided with an older hold and prevented all history reads. | Withhold both at the common address and retain the separate decisions and revision links. Removing the older approval or making it private cannot lift the veto. |
 | An independently pinned supplement without a holds section or provider census looked complete. | Omit each section in turn. Require a gap even though explicitly empty sections are valid. |
+
+## Protected archive handoff
+
+The [integration failure](../llm-dlc/loops/age-q106-results.md#existing-reader-example)
+came from passing a protected source to the plain byte-stream writer. The example
+now gives the handle to the [protected writer](services/session_archive_source.py).
+It checks the exact grant before opening a cursor and checks the owner again at
+the conditional write. The handle closes before the journal records the receipt.
+
+On 27 December 2026 the [quick guard](test_session_occurrences.py)
+`Local.test_example_transfers_only_the_accepted_occurrence_under_the_write_fence`
+ran against the unchanged example at `36a0c52bb1d7`. It alone failed among
+20 selected cases when the planner called `seek` on the handle. The same 20
+passed after the example changed. The guard appends a later boundary after
+acceptance, observes the owner check inside the pointer write and requires one
+receipt under the earlier binding. The later boundary stays unauthorized.
+
+The [disposable example](session_occurrence_fixture.py) also passed with local
+Git and ITL. One of eight occurrences had a verified archive receipt and seven
+lacked permission. A fresh reader restored the exact accepted occurrence after
+reopening custody. The repeated request added no second receipt. The correction
+left 13 occurrences and the withdrawal invalidated the cached answer.

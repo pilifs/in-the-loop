@@ -8,6 +8,16 @@
   "blocker": "A v1 journal omits the retained edges, original input inventory and the independent current authority. A replay of that journal alone would assume the missing evidence. An invented protected population and changed authority exercise the joins. The separate disposable producer exercise checks Git, ITL, archive readback and the release selector.",
   "claims": [
     {
+      "strategy": "real boundary",
+      "claim": "The example transfers the authorized primary through the protected writer and restores that exact occurrence.",
+      "tests": [
+        "factory/test_session_occurrences.py::Local.test_example_transfers_only_the_accepted_occurrence_under_the_write_fence"
+      ],
+      "reason": "Replay of the accepted binding alone cannot observe the owner check inside the conditional pointer write.",
+      "alternative": "factory/test_session_occurrences.py::Occurrences.test_release_and_archive_never_drop_a_retained_member",
+      "shrink": "Use a disposable directory and the local journal and Git stand-ins. Advance the stream after acceptance and watch the owner fence during the write."
+    },
+    {
       "strategy": "deterministic test",
       "claim": "Keep the original accepted pins alongside every retained occurrence and its exact parent.",
       "reason": "A hand-counted revision has four members, two primary. Reopening repeats the comparison. This unit case assumes the Git receipt checked in the separate producer exercise.",

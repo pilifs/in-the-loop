@@ -551,6 +551,42 @@ class Local(unittest.TestCase):
         self.put("quiet.jsonl", line("silent"))
         self.quiet = self.observe()["quiet", "main"]
 
+    # guards: esc-42179ea688144cb9875ae77e6ee2a0db
+    def test_example_transfers_only_the_accepted_occurrence_under_the_write_fence(self):
+        from factory import session_occurrence_fixture as example
+        from factory.test_session_archive import layout
+
+        with patch.object(example, "Checkout", return_value=SimpleNamespace(book=self.book)):
+            case = example.Scene(self.owner, self.state)
+        self.expected = case.expected
+        seen = case.observe()
+        case.first, case.first_child = seen[example.ALPHA, "main"], seen[example.ALPHA, "child"]
+        case.quiet, case.beta = seen["alpha", "main"], seen[example.BETA, "main"]
+        case.revision = self.commit([(case.beta, None)], producer=example.BETA)["candidate"]
+        self.append(case.neighbor, "after acceptance")
+        case.tail = case.observe()[example.BETA, "main"]
+        case.prefix = self.journal.read()
+        bound = case.prefix.view.required(case.revision)["binding"]
+
+        with example.stores.rehearsal(layout()) as origin, patch.object(self.owner, "guard", wraps=self.owner.guard) as guard:
+            def observe_fence(phase, verb, kind):
+                if (verb, kind) == ("PUT", "current"):
+                    if phase == "before":
+                        guard.reset_mock()
+                    else:
+                        guard.assert_called()
+            origin.hook = observe_fence
+            case.archive(layout(), origin)
+            self.assertEqual(origin.counts["PUT current"], 1)
+            self.assertEqual(origin.counts["PUT receipts"], 1)
+
+        view = self.journal.read().view
+        grant = view.events[view.permissions[case.beta, "ordinary"]]["data"]
+        self.assertEqual(grant["binding"], bound)
+        self.assertEqual(view.status(case.beta, "ordinary"), "verified")
+        self.assertEqual(view.status(case.tail, "ordinary"), "unauthorized")
+        self.assertEqual(len(view.receipts), 1)
+
     def test_a_rewrite_keeps_every_member_with_its_parent(self):
         self.rewrite()
         reader = self.open()
