@@ -1861,6 +1861,29 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/checker-builds/compare.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/checker-builds-c60a223fe1d913e7.md",
+    "verification/experiments/checker-builds/README.md"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/concurrency-proof-library/commission.py",
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
@@ -4462,9 +4485,10 @@
    "pages": [
     "itl/changes/2026/12/compare-merged-proof-answers-b3cdf61558b6cc27.md",
     "itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md",
+    "verification/experiments/checker-builds/README.md",
     "verification/experiments/merged-proofs/README.md"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [],
    "recordsCount": 0
   },
@@ -4546,7 +4570,7 @@
    "class": "supported campaign replay",
    "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
-   "jobs": 142,
+   "jobs": 147,
    "lastJob": "20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566",
    "lastJobStatus": "passed",
    "lastWorkedAt": "ffe23750de76185b22dee0ae4c3c1d71dee4c82e",
@@ -4559,14 +4583,14 @@
    ],
    "code": [],
    "pages": [
+    "lib/tests/costs.json",
     "llm-dlc/regressions/esc-9bf6183f0053486bad3b53e1a9b6d3e4.json",
     "llm-dlc/regressions/esc-e2cf521361904f8189960d6c0ee8f175.json",
     "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json",
     "llm-dlc/regressions/strategies/job-declared-inputs.json",
-    "llm-dlc/regressions/strategies/pinned-commit-from-mirror.json",
-    "verification/experiments/older-proofs-again/batch.json"
+    "llm-dlc/regressions/strategies/pinned-commit-from-mirror.json"
    ],
-   "pagesCount": 10,
+   "pagesCount": 11,
    "records": [
     "llm-dlc/loops/recheck-experiments-results.md",
     "verification/findings.md"
@@ -7933,6 +7957,7 @@
     "llm-dlc/tools/run_common.py",
     "verification/blind-caller/collector.py",
     "verification/capture.py",
+    "verification/experiments/checker-builds/compare.py",
     "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/java-pr-proof-transfer-20/publish.py",
@@ -12454,12 +12479,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 456,
+  "of": 457,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 20,
-   "supported campaign replay": 299,
+   "supported campaign replay": 300,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
