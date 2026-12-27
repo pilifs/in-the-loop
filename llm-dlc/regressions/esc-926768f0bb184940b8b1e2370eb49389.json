@@ -13,6 +13,15 @@
     "jobs/pipeline.py"
   ],
   "symptom": "A nudge for the side commit ran without a revision. The checkout had advanced to a documentation change, so it recorded no jobs.",
+  "sightings": [
+    {
+      "run": "tec-q187 review",
+      "stage": "review",
+      "head": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+      "symptom": "The first report gave only the second control, where the checkout had advanced to an unrelated job.",
+      "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff"
+    }
+  ],
   "next": "Resolve the committed revision once and give that Git ID to the pipeline.",
   "expected": "A direct nudge records the jobs in the commit that prompted it even if the checkout points elsewhere.",
   "cause": "The helper discarded the revision after checking the diff. The pipeline then chose the latest commit.",

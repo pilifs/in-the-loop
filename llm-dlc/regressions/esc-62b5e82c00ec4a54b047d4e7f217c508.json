@@ -9,12 +9,22 @@
   "head": "366dec4bdbcbec7433720ce580255a7ecc03ef8a",
   "fix": "9474252106ce1dbc71dff23aea691fc4edd38365",
   "paths": [
+    "jobs/schema/result.schema.json",
     "verification/README.md",
     "jobs/README.md",
     "jobs/job_times.py",
     "jobs/pipeline.py"
   ],
   "symptom": "The guide promised an announcement by sync.py commit. The configured writer returned without calling the direct helper. The keeper nudged independently for waiting work.",
+  "sightings": [
+    {
+      "run": "tec-q187 review",
+      "stage": "review",
+      "head": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+      "symptom": "The result schema still described sync.py commit as the source of every nudge.",
+      "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff"
+    }
+  ],
   "next": "Distinguish the direct commit, writer and keeper paths and explain when the announcement can be absent.",
   "expected": "The guidance identifies who can nudge and when a per-job observation can be missing.",
   "cause": "The direct commit route was described as universal even after the writer route acquired an earlier return.",

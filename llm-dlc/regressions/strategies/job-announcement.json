@@ -11,6 +11,17 @@
   "claims": [
     {
       "strategy": "real boundary",
+      "claim": "An initial job is new to an empty line and a range cannot stand in for a single commit.",
+      "tests": [
+        "jobs/test_job_announcements.py::Announcements.test_a_range_cannot_announce_part_of_a_comparison",
+        "jobs/test_job_announcements.py::Announcements.test_an_initial_job_is_new_to_the_empty_line"
+      ],
+      "reason": "Only Git distinguishes a comparison without a header from a commit without parents.",
+      "shrink": "Use a root with one job and a side commit with at least two changed paths.",
+      "alternative": "jobs/test_job_announcements.py::Announcements.test_compare_merges_only_to_the_line_and_count_each_new_id_once"
+    },
+    {
+      "strategy": "real boundary",
       "claim": "A two-parent or three-parent merge lists exactly the IDs first entering the line.",
       "tests": [
         "jobs/test_job_announcements.py::Announcements.test_compare_merges_only_to_the_line_and_count_each_new_id_once"

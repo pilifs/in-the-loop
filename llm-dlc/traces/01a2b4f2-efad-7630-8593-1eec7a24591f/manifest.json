@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T19:43:55.278Z",
-  "duration_seconds": 68033,
+  "ended": "2026-12-27T19:58:15.247Z",
+  "duration_seconds": 68893,
   "stats": {
     "turns": 16,
-    "api_calls": 906,
-    "tool_calls": 1647,
-    "tool_errors": 30,
+    "api_calls": 959,
+    "tool_calls": 1757,
+    "tool_errors": 33,
     "compactions": 1,
     "peak_context_tokens": 548623,
     "usage": {
-      "input_tokens": 2048921,
-      "output_tokens": 290261,
-      "cache_read_input_tokens": 245670584,
+      "input_tokens": 2075977,
+      "output_tokens": 302999,
+      "cache_read_input_tokens": 269111505,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 890,
-    "Bash": 687,
-    "apply_patch": 70
+    "exec": 943,
+    "Bash": 740,
+    "apply_patch": 74
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -55,6 +55,7 @@
     "~/code/in-the-loop-tec/jobs/README.md",
     "~/code/in-the-loop-tec/jobs/job_times.py",
     "~/code/in-the-loop-tec/jobs/pipeline.py",
+    "~/code/in-the-loop-tec/jobs/schema/result.schema.json",
     "~/code/in-the-loop-tec/jobs/script_inventory.py",
     "~/code/in-the-loop-tec/jobs/test_job_announcements.py",
     "~/code/in-the-loop-tec/jobs/test_script_inventory.py",
@@ -62,6 +63,8 @@
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4a9d792d29ce4bbcb385272810604b22.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4b1af724bf2c4d84861168bd93d84250.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-5c25b7daf0f04e03901f41b19d60fac3.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-62b5e82c00ec4a54b047d4e7f217c508.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
@@ -100,24 +103,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:13.058Z",
-      "ended": "2026-12-27T19:43:55.278Z",
+      "ended": "2026-12-27T19:58:15.247Z",
       "turns": 3,
-      "api_calls": 454,
+      "api_calls": 507,
       "usage": {
-        "input_tokens": 752884,
-        "output_tokens": 136682,
-        "cache_read_input_tokens": 106092877,
+        "input_tokens": 779940,
+        "output_tokens": 149420,
+        "cache_read_input_tokens": 129533798,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 428367
+      "peak_context_tokens": 454949
     }
   ],
   "log": {
-    "sha256": "5b410ef05f9ef61620fa035885b399213d59bef2badb08fe0552025eb3973ac5",
-    "bytes": 8564155,
-    "lines": 7294,
+    "sha256": "1b5300f48b4d9993522083c257e5e6db9ce50b08dc7854ae1ea781010f27fce8",
+    "bytes": 8858751,
+    "lines": 7731,
     "gzip_bytes": null,
-    "cutId": "fac29fb831a2dc9b1e0fd1acd521a099028fb5eb9186128b9ec108e9bead562b",
+    "cutId": "e8893557154c16385cf777464b4878c42a7fa267ba9f946e2500b678a0955726",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -322,6 +325,14 @@
       "summary": "Link the job announcement records to the verified correction",
       "body": "The merge, named revision and guide controls matched the correction on the disposable histories. All 29 checks reached by these references passed and the 236 saved replays agreed.",
       "log_sha256": "5b410ef05f9ef61620fa035885b399213d59bef2badb08fe0552025eb3973ac5"
+    },
+    {
+      "change_id": "qtzmnotnklqztlxtxtqwymuvqnwxvmmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count initial jobs and require a single announcement commit",
+      "body": "Compare an initial commit with the empty tree, as the nudge trigger does. Resolve an explicit revision before reading the parent header so a range cannot yield partial announcements. Correct the result field description and distinguish the two earlier observations of a superseded checkout tip.\n\nThe new root and range cases failed on the first handoff and passed after the correction. Only announcedAt.description changed in the schema. All 283 quick targets passed with 2,946 executions, 15 skips and 236 matching saved replays. The time filter omitted 2,435 slower tests.",
+      "log_sha256": "1b5300f48b4d9993522083c257e5e6db9ce50b08dc7854ae1ea781010f27fce8"
     }
   ],
   "logs": {
@@ -520,6 +531,15 @@
       "lines": 7294,
       "gzip_bytes": null,
       "cutId": "fac29fb831a2dc9b1e0fd1acd521a099028fb5eb9186128b9ec108e9bead562b",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "1b5300f48b4d9993522083c257e5e6db9ce50b08dc7854ae1ea781010f27fce8": {
+      "url": null,
+      "bytes": 8858751,
+      "lines": 7731,
+      "gzip_bytes": null,
+      "cutId": "e8893557154c16385cf777464b4878c42a7fa267ba9f946e2500b678a0955726",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

@@ -287,6 +287,7 @@ rescans the queue when it notices the change. A runner using a different state d
 still find the job at startup or on a periodic poll (`cmd_run`).
 
 For the per-job record, `announced_jobs` counts added and modified job files in an ordinary commit.
+The initial commit is compared with an empty tree. A revision range selects no jobs.
 For a merge it counts job IDs new to the first parent's line, once each across flat and dated paths.
 The revision selects only the announcements. The runner still rescans its queue.
 Without `--rev`, the nudge uses the checkout's latest commit (`default_rev`, normally jj's `@-`,

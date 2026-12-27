@@ -12,7 +12,8 @@ runner lookup replaced. No job is submitted or run.
 | Second layout of a job already on the line | Merge listed nothing | Existing ID excluded, new ID counted once across layouts |
 | Documentation-only merge | No announcement | No announcement |
 | Direct helper given a clean merge | No nudge | Two new IDs recorded |
-| Direct helper given an older side change | Recorded the later checkout's unrelated job | Recorded all three jobs of the named change |
+| Direct helper given an older side change after a documentation commit | Recorded no jobs | Recorded all three jobs of the named change |
+| Same request after an unrelated job changed | Recorded the unrelated job | Recorded all three jobs of the named change |
 
 The [commit command](../../factory/older/sync_commands/commit.py) returned through
 the stand-in writer without a direct nudge. The [keeper](../../factory/briefs/queue_keeping.py)
@@ -23,3 +24,15 @@ every announcement to the commit command. It now distinguishes these routes.
 The [timing record](../../jobs/README.md#what-its-result-says) still keeps the
 first announcement. A nudge without a revision still uses the latest commit here.
 It may miss an earlier job even though a runner scanning the queue can find it.
+
+## Review of the first handoff
+
+At `d637d9407c8c` the initial commit triggered a nudge but
+listed no jobs. A two-dot range returned two of three paths because the first
+occupied the place of the parent header. The result schema still attributed
+the nudge to the commit command. The first table also omitted the earlier
+documentation-only control. Both checkout positions are recorded above.
+
+The revised checks expect the initial job, no IDs for a range and the full set
+for a single side commit. The schema describes the independent keeper nudge.
+Only its description changed.

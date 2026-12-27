@@ -3355,8 +3355,11 @@ def job_moment(state_dir, job_id, event, known=None, /, **fields) -> None:
 def announced_jobs(rev=None) -> list[str]:
     """An ordinary commit's added and modified jobs, or the IDs a merge brings to its first parent."""
     try:
-        commit = default_rev() if rev is None else rev
-        said = git("diff-tree", "--diff-merges=first-parent", "--format=%P", "--name-only", "-r",
+        # A range is a two-tree comparison. It would have no parent header.
+        commit = default_rev() if rev is None else commit_id(rev)
+        if not commit:
+            return []
+        said = git("diff-tree", "--root", "--diff-merges=first-parent", "--format=%P", "--name-only", "-r",
                    "--diff-filter=AM", "--end-of-options", commit, "--", JOBS + "/")
         header, _, paths = said.stdout.partition("\n")
         parents = header.split()

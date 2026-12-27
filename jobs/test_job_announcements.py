@@ -1,6 +1,7 @@
 """Announcement only. The Git trees contain invented files and no runnable job."""
 from contextlib import redirect_stdout
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -45,8 +46,8 @@ class Announcements(unittest.TestCase):
             records.append(entry + "\n")
             return mark
 
-        base = tree("base", [], {"readme": "base"})
         path = pipeline.layout.job_rel
+        base = tree("base", [], {"readme": "base", path("initial"): "{}"})
         line = tree("line", [base], {path("old"): "{}", path("common"): "{}"})
         docs = tree("docs", [base], {"guide": "text"})
         incoming = {path("flat"): "{}", path("20261227-dated", "shards"): "{}"}
@@ -72,6 +73,20 @@ class Announcements(unittest.TestCase):
         for name in ("land", "octopus", "duplicates"):
             with self.subTest(name):
                 self.assertEqual(pipeline.announced_jobs(name), ["20261227-dated", "flat"])
+
+    # guards: esc-4b1af724bf2c4d84861168bd93d84250
+    @cost("tool")
+    def test_a_range_cannot_announce_part_of_a_comparison(self):
+        self.history()
+        self.assertEqual(pipeline.announced_jobs("base..side"), [])
+        self.assertEqual(pipeline.announced_jobs("side"), ["20261227-dated", "common", "flat"])
+
+    # guards: esc-5c25b7daf0f04e03901f41b19d60fac3
+    @cost("tool")
+    def test_an_initial_job_is_new_to_the_empty_line(self):
+        self.history()
+        self.assertEqual(pipeline.announced_jobs("base"), ["initial"])
+        self.assertEqual(pipeline.announced_jobs("docs"), [])
 
     def direct(self, branch):
         """Capture the helper's CLI and run it against a private state folder without any runner lookup."""
@@ -126,6 +141,9 @@ class Announcements(unittest.TestCase):
         section = (ROOT / "verification/README.md").read_text().split("**Who learns of a new job, and when.**")[1].split("\n## ")[0]
         self.assertIn("writer_commit.py", section)
         self.assertIn("queue_keeping.py", section)
+        schema = json.loads((ROOT / "jobs/schema/result.schema.json").read_text())
+        timing = schema["properties"]["timing"]["properties"]["queue"]["properties"]
+        self.assertIn("keeper", timing["announcedAt"]["description"])
 
 
 if __name__ == "__main__":
