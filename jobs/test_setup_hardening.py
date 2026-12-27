@@ -145,12 +145,12 @@ class Hardening(unittest.TestCase):
             self.assertEqual(job["source"]["revision"], "b" * 40)
             args = argparse.Namespace(id=job["id"], revision=None, drop=[], cpus=None, memory="3G", duration=None,
                                       memory_limit=None, timeout=None, disk=None, estimate_notes=None)
-            for name, refresh, source in (("20261227-000001-kept", False, job["source"]), ("20261227-000002-refreshed", True, None)):
+            for name, refresh, source in (("20261227-000001-kept", False, {"source": job["source"]}), ("20261227-000002-refreshed", True, {})):
                 args.refresh_source = refresh
                 with patch.object(pipeline, "new_id", return_value=name):      # two in one second would get one name
                     pipeline.cmd_resubmit(args)
                 new = json.loads(pipeline.layout.find_job(self.root, name).read_bytes())
-                self.assertEqual((new["supersedes"], new.get("source")), (job["id"], source))
+                self.assertEqual({word: new[word] for word in ("id", "supersedes", "source") if word in new}, {"id": name, "supersedes": job["id"], **source})
 
     def test_java_release_identity(self):
         for version, normalized, feature in [("1.8.0_512", "1.8.0_512", 8), ("8u512-b07", "1.8.0_512-b07", 8),

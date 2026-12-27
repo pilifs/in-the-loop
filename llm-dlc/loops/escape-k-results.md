@@ -380,8 +380,9 @@ The test now reads each new job from its file, whichever function writes it, and
 the job that `resolve` really writes is the one that is submitted again. Most of its time went into loading `jsonschema` and into
 disk syncs. Without them it is quick enough for the quick run.
 
-In a copy of the code the commit got lost in ten ways, and the test failed each time. In one of them the job in memory was right and only
-the file lacked the commit. The old test couldn't have seen that. Two other ways to write the same file leave it passing.
+Twelve faults went one at a time into a copy of the code, such as a lost, a wrong or a kept commit, and the test noticed each. In one
+of them the job in memory was right and only the file lacked the commit. The old test couldn't have seen that. Two other ways to write
+the same file leave it passing.
 
 Four more tests replace `pipeline.write_json`. They cut off `submit --manifest` or collect what `resolve` writes, and both still use it.
 
