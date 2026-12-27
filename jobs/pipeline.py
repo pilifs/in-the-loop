@@ -31,7 +31,7 @@ $VERIFY_MACHINE_CONFIG; read by every checkout and workspace on the machine), th
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager, nullcontext, suppress
 import copy
 import datetime as dt
 import difflib
@@ -4059,12 +4059,17 @@ def cmd_resolve(args):
             skipped.append({"key": key, "why": "the resolution job would not be valid: " + "; ".join(wrong[:3])})
             continue
         target = layout.new_job(ROOT, job["id"])
+        published = ordered({"$schema": schema_ref(target, "job.schema.json", True), **job})
+        attempt = None if args.dry_run else begin_submission(published)
+        with nullcontext() if args.dry_run else submission_lock():
+            if layout.find_job(ROOT, job["id"]):
+                skipped.append({"key": key, "why": f"job {job['id']} already exists. A name is made of the second and the title: resolve it again in the next second"})
+                continue
+            if not args.dry_run:
+                if here is None:
+                    write_json(path, operation)
+                write_json(target, published)
         if not args.dry_run:
-            published = ordered({"$schema": schema_ref(target, "job.schema.json", True), **job})
-            attempt = begin_submission(published)
-            if here is None:
-                write_json(path, operation)
-            write_json(target, published)
             job_moment(config["runner"]["state_dir"], job["id"], "written", by="resolve")
             observe_submission(published, "write", attempt=attempt)
         written.append({"key": key, "job": job["id"], "path": target.relative_to(ROOT).as_posix(),
@@ -6811,6 +6816,12 @@ def submitted_by(args, at, before=None):
     return submitted
 
 
+def submission_lock():
+    """One command at a time writes new jobs into this checkout. `new_id` gives two jobs with one title in one second the
+    same name, so whoever writes under such a name looks under this lock whether a job has it already."""
+    return batch.immutable.publication_lock(ROOT / "verification/.state/submission")
+
+
 def register_storage_needs(runner, job):
     router = storage.Router.from_runner(runner)
     if router:
@@ -6916,8 +6927,6 @@ def unfound_commands(steps: list, path: str | None = None) -> list[tuple[int, st
 
 
 def cmd_submit(args):
-    from contextlib import nullcontext
-
     if args.manifest:
         return cmd_submit_manifest(args)
     if args.from_file:
@@ -7096,8 +7105,7 @@ def cmd_submit(args):
         p = plan(job, config)
     attempt = None if args.dry_run else begin_submission(job)
     # Check for conflicts before publishing any operations. Keep the job last so a visible request has its inputs.
-    lock = batch.immutable.publication_lock(ROOT / "verification/.state/submission")
-    with nullcontext() if args.dry_run else lock:
+    with nullcontext() if args.dry_run else submission_lock():
         existing = path.exists()
         if existing and not immutable_id and not args.force:
             sys.exit(f"{path.relative_to(ROOT)} exists")
@@ -7200,21 +7208,23 @@ def cmd_resubmit(args):
         job["$schema"] = schema_ref(path, "job.schema.json", is_v2(job))
     attempt = begin_submission(job, resubmit=True)
     followed = False
-    if "batch" in job:
-        def publish():
-            if layout.find_job(ROOT, job["id"]):
-                sys.exit(f"Job {job['id']} already exists. Retry the resubmission with a new timestamp.")
-            write_requests(lost)
-            batch.immutable.publish(path, (json.dumps(job, indent=2, ensure_ascii=False) + "\n").encode())
 
+    def publish():
+        with submission_lock():
+            if layout.find_job(ROOT, job["id"]):
+                sys.exit(f"Job {job['id']} already exists, and nothing was written. A name is made of the second and the title: "
+                         f"resubmit {args.id} again in the next second.")
+            write_requests(lost)
+            batch.immutable.publish(path, json_bytes(job))
+
+    if "batch" in job:
         try:
             followed = batch.follow(ROOT, sys.modules[__name__], old, job["id"],
                                     "resubmitted: the same work, with other resources or at another time", publish=publish)
         except (batch.Problem, ValueError, KeyError, TypeError) as exc:
             sys.exit(f"Cannot resubmit {args.id}: {exc}")
     else:
-        write_requests(lost)
-        write_json(path, job)
+        publish()
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
     observe_submission(job, "resubmit", followed=followed if "batch" in job else None, attempt=attempt)
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +

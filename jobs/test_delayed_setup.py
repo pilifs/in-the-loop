@@ -12,10 +12,12 @@ readiness blocking its consumer with the outcome's name until the cause is put r
 
 import argparse
 import contextlib
+import datetime
 import functools
 import hashlib
 import http.server
 import io
+import itertools
 import json
 import os
 import shutil
@@ -76,6 +78,17 @@ class APersonsAnswer(unittest.TestCase):
         self.assertEqual((at_terminal, with_each, without), (True, [False] * len(marks), [False] * 3))
 
 
+THEIRS = "the job of another command"
+
+
+@contextlib.contextmanager
+def written_meanwhile(path):
+    """The lock of whoever writes a job, taken just after another command wrote its own to PATH."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(THEIRS)
+    yield
+
+
 class RequestFiles(unittest.TestCase):
     """What may lie in a request's file, in this working copy and at the commits of the jobs that ask for it. Commits and view
     are made up, so that no process runs. `AnAdmission` reads real ones."""
@@ -125,6 +138,7 @@ class RequestFiles(unittest.TestCase):
                 "readiness": [{"key": key, "state": "waiting", "unanswered": True, "wantedBy": ids[name], "resolvers": []} for name, (_, key, _) in requests.items()]}
         texts = lambda: [path.read_text() for _, _, path in requests.values()]
         for held in (*self.DAMAGED, json.dumps(self.request("another")[0])):
+            shutil.rmtree(self.root / "verification/jobs", ignore_errors=True)      # the last round's jobs have the names of this second too
             for name, (operation, _, path) in requests.items():
                 path.write_text(json.dumps({**operation, "title": f"The {name} one in other words"}))
                 self.commits.update({(commit, path.relative_to(self.root).as_posix()): json.dumps(operation) for commit in (older, newer)})
@@ -142,6 +156,35 @@ class RequestFiles(unittest.TestCase):
                     self.assertEqual((runs_on, here.read_text()), ([older, newer], held))
                     self.assertIn("is not the operation of that key", said["skipped"][0]["why"])
 
+    # guards: esc-03c6c817a5aa47cd9826945ac1eac90f
+    def test_an_answer_never_takes_the_file_of_another_job(self):
+        """Two commands that answered one request in the same second wrote one file, and both said that the job was theirs. An ordinary
+        job with such a title was lost in the same way. A preview promised the job all the same."""
+        requests = {name: self.request(name) for name in ("taken", "free")}
+        taken, free = (key for _, key, _ in requests.values())
+        self.commits = {("a" * 40, path.relative_to(self.root).as_posix()): json.dumps(operation) for operation, _, path in requests.values()}
+        view = {"snapshot": {"queueHeads": []}, "jobs": [{"id": "20261226-000000-asks", "state": "waiting", "source": "a" * 40}],
+                "readiness": [{"key": key, "state": "waiting", "unanswered": True, "wantedBy": ["20261226-000000-asks"], "resolvers": []} for key in (taken, free)]}
+        self.enterContext(mock.patch.object(self.pipeline, "view_of", return_value=view))
+        self.enterContext(mock.patch.object(self.pipeline, "now", return_value=datetime.datetime(2026, 12, 27, tzinfo=datetime.timezone.utc)))
+
+        def resolve(*args):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(self.pipeline.main(["resolve", "--json", *args]), 0)
+            said = json.loads(out.getvalue())
+            return {row["key"]: row["path"] for row in said["written"]}, {row["key"]: row["why"] for row in said["skipped"]}
+        both, _ = resolve("--dry-run")
+        theirs = self.root / both[taken]
+        with mock.patch.object(self.pipeline.batch.immutable, "publication_lock", lambda _: written_meanwhile(theirs)):
+            wrote, skipped = resolve()
+        self.assertEqual((wrote, list(skipped), theirs.read_text()), ({free: both[free]}, [taken], THEIRS))
+        self.assertIn(f"{theirs.stem} already exists", skipped[taken])
+        self.assertEqual([path.exists() for _, _, path in requests.values()], [False, True])      # nothing of a refused answer is written
+        (self.root / both[free]).unlink()
+        self.assertEqual(resolve("--dry-run"), (wrote, skipped))
+        theirs.unlink()
+        self.assertEqual(resolve(), (both, {}))
+
 
 class SubmittedAgain(unittest.TestCase):
     """`resubmit` with an ordinary job that asks for two requests, a row of a batch, and a resolution job that asks for one and resolves another
@@ -152,6 +195,7 @@ class SubmittedAgain(unittest.TestCase):
         written, named, later, numbers = "a" * 40, "c" * 40, "b" * 40, iter(range(10, 60))
         commit = lambda *args, **_: argparse.Namespace(stdout=written if args[0] == "log" and "/jobs/" in args[-1] else later)
         self.enterContext(mock.patch.object(self.pipeline, "git", commit))
+        self.named = self.pipeline.new_id
         self.enterContext(mock.patch.object(self.pipeline, "new_id", lambda *_: f"20261227-0000{next(numbers)}-again"))
         self.enterContext(mock.patch.object(os, "fsync"))      # nothing here is about a power cut
         four, seven = {"door": {"pins": [{"path": "g/a/1/a-1.pom", "sha256": "ab" * 32}]}}, {"expectExit": 1}      # by the level of the job format that they need
@@ -223,6 +267,36 @@ class SubmittedAgain(unittest.TestCase):
         self.assertEqual({told: job["format"] for told, (job, _) in levels.items()}, {"no level": 4, "level 7": 7, "level 7, dropped": 4})
         self.assertNotIn("was missing", " ".join(said for _, said in levels.values()))
         self.assertFalse(self.path("job").exists())
+
+    # guards: esc-b53e581f89734bd5be5160aa37231cc0
+    def test_a_job_that_is_submitted_again_never_takes_the_file_of_another_one(self):
+        """The new name is the second and the title. Of two jobs with one title in one second, the first was lost without a word."""
+        files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        self.enterContext(mock.patch.object(self.pipeline, "new_id", self.named))
+        for second, (first, then) in enumerate(itertools.product(self.old, repeat=2)):
+            at = datetime.datetime(2026, 12, 27, 0, 0, second, tzinfo=datetime.timezone.utc)
+            with self.subTest(first=first, then=then), mock.patch.object(self.pipeline, "now", return_value=at):
+                new = self.again(self.old[first])[0]["id"]
+                for request in (self.root / readiness.FOLDER).iterdir():
+                    request.unlink()                       # a job that is refused brings no lost request along either
+                before = files()
+                for job in (self.old[then], new):          # the new job is asked for again in the same second too
+                    with self.assertRaisesRegex(SystemExit, f"{new} already exists"):
+                        self.again(job)
+                    self.assertEqual(files(), before)
+
+    # guards: esc-b53e581f89734bd5be5160aa37231cc0
+    def test_a_job_that_another_command_writes_while_this_one_waits_for_its_turn_stays_too(self):
+        theirs = self.root / "verification/jobs/20261227-000000-made-up.json"
+        self.enterContext(mock.patch.object(self.pipeline, "new_id", return_value=theirs.stem))
+        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        for name, job in self.old.items():
+            with self.subTest(job=name), mock.patch.object(self.pipeline.batch.immutable, "publication_lock", lambda _: written_meanwhile(theirs)):
+                with self.assertRaisesRegex(SystemExit, f"{theirs.stem} already exists"):
+                    self.again(job)
+                self.assertEqual(theirs.read_text(), THEIRS)
+                theirs.unlink()
+                self.assertEqual({path: path.read_bytes() for path in before if path.is_file()}, before)
 
 
 class AnAdmission(unittest.TestCase):

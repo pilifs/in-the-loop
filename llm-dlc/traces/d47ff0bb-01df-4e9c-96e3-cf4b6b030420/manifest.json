@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T00:57:11.962Z",
-  "duration_seconds": 320487,
+  "ended": "2026-12-27T05:06:13.330Z",
+  "duration_seconds": 335428,
   "stats": {
     "turns": 83,
-    "api_calls": 1681,
-    "tool_calls": 2296,
+    "api_calls": 1709,
+    "tool_calls": 2334,
     "tool_errors": 26,
     "compactions": 19,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3552,
-      "output_tokens": 3000576,
-      "cache_read_input_tokens": 546285814,
-      "cache_creation_input_tokens": 9579984
+      "input_tokens": 3610,
+      "output_tokens": 3042518,
+      "cache_read_input_tokens": 550602181,
+      "cache_creation_input_tokens": 9784838
     }
   },
   "tools": {
-    "Bash": 2220,
+    "Bash": 2258,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -325,24 +325,24 @@
     {
       "index": 19,
       "started": "2026-12-26T20:35:21.440Z",
-      "ended": "2026-12-27T00:57:11.962Z",
+      "ended": "2026-12-27T05:06:13.330Z",
       "turns": 0,
-      "api_calls": 4,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 1589,
-        "cache_read_input_tokens": 232764,
-        "cache_creation_input_tokens": 51118
+        "input_tokens": 66,
+        "output_tokens": 43531,
+        "cache_read_input_tokens": 4549131,
+        "cache_creation_input_tokens": 255972
       },
-      "peak_context_tokens": 72669
+      "peak_context_tokens": 226405
     }
   ],
   "log": {
-    "sha256": "d7513b348e74b348a75f1abe1b001a283deda3b828a9cf84ae5f083227543240",
-    "bytes": 22210111,
-    "lines": 18262,
+    "sha256": "2e99480673f5e4cd394eac328503219d6353b0868370478a69d64aa2e4ae7ab6",
+    "bytes": 22664255,
+    "lines": 18525,
     "gzip_bytes": null,
-    "cutId": "241be8bd5233addfe6371b5ca41e796d5a7041274289e790df524586e5bc5c88",
+    "cutId": "5bb79e1aa94260d48edea324c7020afaf9de7f820932af75b867e0aad5e955d7",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2050,6 +2050,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "d7513b348e74b348a75f1abe1b001a283deda3b828a9cf84ae5f083227543240"
+    },
+    {
+      "change_id": "wzwpsrpmrklqxtvskquzywmzrrpntvoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a taken name for every job that is submitted again",
+      "body": "A new job is named after the second and its title. resubmit looked whether the name was taken only for a row of a batch, so of two jobs with one title in the same second the first was lost without a word. resolve did the same with the jobs that answer readiness requests.\n\nBoth now look under the lock that submit already takes and write nothing if a job has the name. resubmit says to try again in the next second. resolve skips that request, also in its preview, and goes on with the others.\n\nThree new quick tests fail on the old code and pass with the repair. Fourteen deliberate faults are noticed. Eight simultaneous processes in a throwaway repository lost seven of eight jobs before and none now. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2e99480673f5e4cd394eac328503219d6353b0868370478a69d64aa2e4ae7ab6"
     }
   ],
   "logs": {
@@ -3490,6 +3498,15 @@
       "lines": 18262,
       "gzip_bytes": null,
       "cutId": "241be8bd5233addfe6371b5ca41e796d5a7041274289e790df524586e5bc5c88",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "2e99480673f5e4cd394eac328503219d6353b0868370478a69d64aa2e4ae7ab6": {
+      "url": null,
+      "bytes": 22664255,
+      "lines": 18525,
+      "gzip_bytes": null,
+      "cutId": "5bb79e1aa94260d48edea324c7020afaf9de7f820932af75b867e0aad5e955d7",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
