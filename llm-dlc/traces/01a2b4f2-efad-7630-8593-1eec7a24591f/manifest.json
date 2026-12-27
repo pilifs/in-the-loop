@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T23:04:57.232Z",
-  "duration_seconds": 80095,
+  "ended": "2026-12-27T23:06:07.202Z",
+  "duration_seconds": 80165,
   "stats": {
     "turns": 19,
-    "api_calls": 1515,
-    "tool_calls": 2918,
+    "api_calls": 1524,
+    "tool_calls": 2937,
     "tool_errors": 46,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2556023,
-      "output_tokens": 471044,
-      "cache_read_input_tokens": 419693844,
+      "input_tokens": 2558574,
+      "output_tokens": 471728,
+      "cache_read_input_tokens": 423192886,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1494,
-    "Bash": 1295,
-    "apply_patch": 128,
+    "exec": 1503,
+    "Bash": 1304,
+    "apply_patch": 129,
     "wait": 1
   },
   "files_touched": [
@@ -143,24 +143,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T23:04:57.232Z",
+      "ended": "2026-12-27T23:06:07.202Z",
       "turns": 1,
-      "api_calls": 478,
+      "api_calls": 487,
       "usage": {
-        "input_tokens": 384417,
-        "output_tokens": 130324,
-        "cache_read_input_tokens": 112258686,
+        "input_tokens": 386968,
+        "output_tokens": 131008,
+        "cache_read_input_tokens": 115757728,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 387667
+      "peak_context_tokens": 390104
     }
   ],
   "log": {
-    "sha256": "53d980ea465247342d584816d36855352f140367efc59861b25b00bf60b54997",
-    "bytes": 13534501,
-    "lines": 12303,
+    "sha256": "182a160adf4fbe9b2b70c10ff4a8f8ad6d3c080c877aaa0d76da6773eba80bd3",
+    "bytes": 13574429,
+    "lines": 12381,
     "gzip_bytes": null,
-    "cutId": "a8911d18c7e17340f15b0050dc541d5ba90268ffa702d3538cb29175f3f36ef8",
+    "cutId": "e59803147a6b35566a171b2c7820c6cc67d8a22ec7a339e48d94e0e39dbc5102",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -453,6 +453,14 @@
       "summary": "Read stopped windows without requiring delivery permission",
       "body": "The delivery roster correctly rejects stopped dispatch and stale workspace bindings. The private history view needs to explain those facts. Compare the recorded assignment, ownership and workspace directly while preserving the distinction between a confirmed close and a missing assignment.\n\nA disposable two-pair replacement excluded the seat with a changed home. The operator could still inspect the window after a stop, with delivery refused. The new regression failed on the first handoff. Quick run d72621b7445a4f5083a3a1ca1010e6b7 passed 299 targets and all 240 replays. Slower tests and automatic suites containing them stayed out.",
       "log_sha256": "53d980ea465247342d584816d36855352f140367efc59861b25b00bf60b54997"
+    },
+    {
+      "change_id": "qmlsywovotktukyvrrxvuoptvnxwnvxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the historical recipient check to its verified correction",
+      "body": "Retain the first handoff and name the revision that stopped applying the delivery roster to the impact view. Quick series cd200a8ce6a1487494f7d647b6af1506 passed 299 targets and 240 saved replays. Slower tests stayed out, including the three suites with automatic high cases.",
+      "log_sha256": "182a160adf4fbe9b2b70c10ff4a8f8ad6d3c080c877aaa0d76da6773eba80bd3"
     }
   ],
   "logs": {
@@ -750,6 +758,15 @@
       "lines": 12303,
       "gzip_bytes": null,
       "cutId": "a8911d18c7e17340f15b0050dc541d5ba90268ffa702d3538cb29175f3f36ef8",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "182a160adf4fbe9b2b70c10ff4a8f8ad6d3c080c877aaa0d76da6773eba80bd3": {
+      "url": null,
+      "bytes": 13574429,
+      "lines": 12381,
+      "gzip_bytes": null,
+      "cutId": "e59803147a6b35566a171b2c7820c6cc67d8a22ec7a339e48d94e0e39dbc5102",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
