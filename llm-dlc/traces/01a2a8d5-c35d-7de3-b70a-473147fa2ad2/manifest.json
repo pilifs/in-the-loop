@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T06:10:05.056Z",
-  "duration_seconds": 204383,
+  "ended": "2026-12-27T06:10:52.869Z",
+  "duration_seconds": 204431,
   "stats": {
     "turns": 34,
-    "api_calls": 3058,
-    "tool_calls": 5459,
+    "api_calls": 3063,
+    "tool_calls": 5466,
     "tool_errors": 89,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5128665,
-      "output_tokens": 1268888,
-      "cache_read_input_tokens": 876568215,
+      "input_tokens": 5130951,
+      "output_tokens": 1269493,
+      "cache_read_input_tokens": 879182058,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3009,
-    "Bash": 2373,
+    "exec": 3014,
+    "Bash": 2375,
     "apply_patch": 66,
     "send_message_to_user_async": 4,
     "wait": 4,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T06:10:05.056Z",
+      "ended": "2026-12-27T06:10:52.869Z",
       "turns": 3,
-      "api_calls": 484,
+      "api_calls": 489,
       "usage": {
-        "input_tokens": 801435,
-        "output_tokens": 188210,
-        "cache_read_input_tokens": 150047158,
+        "input_tokens": 803721,
+        "output_tokens": 188815,
+        "cache_read_input_tokens": 152661001,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 521891
+      "peak_context_tokens": 524133
     }
   ],
   "log": {
-    "sha256": "88fa48dbfcf921622a57aab8111f48022a33a91a0852d2a2e60a863ad953f109",
-    "bytes": 30994734,
-    "lines": 24700,
+    "sha256": "278549fe6b22783660d5995e3a062e866395e88d2729cfa4debfe2ba3be7d44f",
+    "bytes": 31014877,
+    "lines": 24738,
     "gzip_bytes": null,
-    "cutId": "b85c20b809c3d1239fd1b8b793bd7a3f4019e9a1dd545e7cf79ab7a0bc9c834c",
+    "cutId": "b148a0dd0fb0bab3e3c382a2d095adb58b380ef9ae2357f0e0406ea8bf9cf589",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1110,6 +1110,14 @@
       "summary": "Scope close retries to their original pair after withdrawal",
       "body": "Use only this pair's receipt states for a fresh request after withdrawal. An actual takeover of a pending automatic selection still checks every earlier delivery through the write. Remember the first partial-close notice to avoid waking the advisor about its own response.\n\nBoth controls failed on 591d78e00749. The corrected exercises covered three approval paths and both waits. Quick run bc906b09944b4c5e8befd3e53fde2dec passed 2,480 checks and 218 replays.",
       "log_sha256": "88fa48dbfcf921622a57aab8111f48022a33a91a0852d2a2e60a863ad953f109"
+    },
+    {
+      "change_id": "mypuwruqzlxuvrlovyvtqlrqkxvsovnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the separate close and quiet wait checks to their repair",
+      "body": "Record 9938904ff899e1a82ae9c9cfff334513148b2af7 for the withdrawn section and one-time advisor response. Their historical checks passed in bc906b09944b4c5e8befd3e53fde2dec. Run 320dd463286a4b748f1d99f0c8dede3f passed 28 checks and 218 replays for the two records.",
+      "log_sha256": "278549fe6b22783660d5995e3a062e866395e88d2729cfa4debfe2ba3be7d44f"
     }
   ],
   "logs": {
@@ -2064,6 +2072,15 @@
       "lines": 24700,
       "gzip_bytes": null,
       "cutId": "b85c20b809c3d1239fd1b8b793bd7a3f4019e9a1dd545e7cf79ab7a0bc9c834c",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "278549fe6b22783660d5995e3a062e866395e88d2729cfa4debfe2ba3be7d44f": {
+      "url": null,
+      "bytes": 31014877,
+      "lines": 24738,
+      "gzip_bytes": null,
+      "cutId": "b148a0dd0fb0bab3e3c382a2d095adb58b380ef9ae2357f0e0406ea8bf9cf589",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
