@@ -301,15 +301,24 @@ def parents(root: Path, base: str | None = None) -> list[str]:
         ["jj", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'], cwd=root, text=True).split()
 
 
+def run_pages(root: Path, changed: set[Path]) -> list[Path]:
+    """The changed pages of runs: reports, and the tables and records beside them under any name. A guide there has its own
+    check, and nobody edits the queue's copies of briefs."""
+    pages = {p for p in changed if p.parent == root / "llm-dlc/loops" and p.suffix == ".md" and p.is_file()}
+    if others := {p for p in pages if not is_report(root, p)}:
+        pages -= others & {*guides(root), *(root / name for name in retired.queue_copies(root))}
+    return sorted(pages)
+
+
 def broken_in_reports(root: Path, changed: set[Path], base: str | None = None) -> tuple[int, list[str]]:
-    """How many reports of runs changed, and the links they gained that lead nowhere. A report describes its own time, so an earlier link
+    """How many pages of runs changed, and the links they gained that lead nowhere. Such a page describes its own time, so an earlier link
     may be dead by now. In a merge, what either side had already isn't new."""
-    pages = sorted(p for p in changed if is_report(root, p) and p.is_file())
+    pages = run_pages(root, changed)
     if not pages:
         return 0, []
     jj, known = lambda *args: subprocess.check_output(["jj", "--ignore-working-copy", "file", *args], cwd=root, text=True), {p: set() for p in pages}
     for revision in parents(root, base):
-        listed = set(jj("list", "-r", revision, 'root-glob:"llm-dlc/loops/*-results.md"').splitlines())
+        listed = set(jj("list", "-r", revision, 'root-glob:"llm-dlc/loops/*.md"').splitlines())
         for page in pages:
             if (name := page.relative_to(root).as_posix()) in listed:
                 known[page] |= {target for _, target in links(jj("show", "-r", revision, f'root-file:"{name}"'))}
@@ -341,7 +350,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--changed", action="store_true",
                       help="check changed pages and incoming links, including source line ranges, against each parent of @. "
-                           "In the report of a run, check the links that it gained")
+                           "In a page of a run in llm-dlc/loops, check the links that it gained")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
                       help="list headings or open a guide section, a finding by number (verification/findings.md#vf-137), example tag, approach, "
@@ -373,5 +382,5 @@ def main():
     prompts, manual = prompt_errors(ROOT), root_manual(ROOT)
     for error in manual + errors + prompts:
         print(error)
-    print(f"{len(pages)} guides" + (f" and {reports} changed report(s)" if reports else "") + f" scanned, {len(errors)} unresolved links, {len(prompts)} prompt errors")
+    print(f"{len(pages)} guides" + (f" and {reports} changed page(s) of runs" if reports else "") + f" scanned, {len(errors)} unresolved links, {len(prompts)} prompt errors")
     return int(bool(manual or errors or prompts))

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T02:19:01.878Z",
-  "duration_seconds": 448112,
+  "ended": "2026-12-27T05:47:49.141Z",
+  "duration_seconds": 460640,
   "stats": {
     "turns": 155,
-    "api_calls": 2661,
-    "tool_calls": 4133,
+    "api_calls": 2679,
+    "tool_calls": 4161,
     "tool_errors": 62,
-    "compactions": 41,
+    "compactions": 42,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5628,
-      "output_tokens": 4667309,
-      "cache_read_input_tokens": 776526106,
-      "cache_creation_input_tokens": 19307274
+      "input_tokens": 5666,
+      "output_tokens": 4693676,
+      "cache_read_input_tokens": 779215502,
+      "cache_creation_input_tokens": 19462483
     }
   },
   "tools": {
-    "Bash": 4020,
+    "Bash": 4048,
     "Read": 30,
     "Write": 23,
     "TaskStop": 17,
@@ -644,24 +644,38 @@
     {
       "index": 41,
       "started": "2026-12-26T20:25:52.061Z",
-      "ended": "2026-12-27T02:19:01.878Z",
+      "ended": "2026-12-27T02:25:07.179Z",
       "turns": 2,
-      "api_calls": 43,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 44158,
-        "cache_read_input_tokens": 7935082,
-        "cache_creation_input_tokens": 293666
+        "input_tokens": 104,
+        "output_tokens": 45539,
+        "cache_read_input_tokens": 8929160,
+        "cache_creation_input_tokens": 296612
       },
-      "peak_context_tokens": 247418
+      "peak_context_tokens": 250364
+    },
+    {
+      "index": 42,
+      "started": "2026-12-27T03:20:38.184Z",
+      "ended": "2026-12-27T05:47:49.141Z",
+      "turns": 0,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 24986,
+        "cache_read_input_tokens": 1695318,
+        "cache_creation_input_tokens": 152263
+      },
+      "peak_context_tokens": 173814
     }
   ],
   "log": {
-    "sha256": "4bb69cc4e10e7110da9782f63c71edda0b173d8ca1c58db146a9a8fff56fe385",
-    "bytes": 41953528,
-    "lines": 32050,
+    "sha256": "35d8a9f0057eafab93c9e5921c18ef5dca718556b14c6123e7fa07a48426b106",
+    "bytes": 42211994,
+    "lines": 32277,
     "gzip_bytes": null,
-    "cutId": "987697bbee4762cbc576325810d4ff2fc9c7d0204a80f618a16ffcfde50feff9",
+    "cutId": "085f5959cda157bb580878a681b42553e431063303d2a2ade362d3149b6501af",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2164,6 +2178,14 @@
       "summary": "Job results · 7 passed",
       "body": "Outputs applied for 7 of the 7 job(s). 20261223-225600-older-example-proofs-337-dd8b9ea8: passed: 1 passed step(s) in 54.1s, peak 229.6 MiB (estimated 9m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-231000-older-answers-beside-286-2-18c6c903: passed: 2 passed step(s) in 1m00s, peak 671.0 MiB (estimated 15m00s, 4.0 GiB); 4 output file(s) changed; signals: jvmcontract:fails×1 Applied 4 output(s). 20261223-231000-older-answers-beside-287-2-c946914b: passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2 Applied 4 output(s). 20261223-231000-older-answers-beside-289-2-6f47c072: passed: 2 passed step(s) in 36.5s, peak 145.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261223-231000-older-answers-beside-290-2-963d2fd2: passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44: passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56: passed: 1 passed step(s) in 14.6s, peak 130.7 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). Collected by the shared verification keeper.",
       "log_sha256": "4bb69cc4e10e7110da9782f63c71edda0b173d8ca1c58db146a9a8fff56fe385"
+    },
+    {
+      "change_id": "mrqltswrsrqpmlptymxqttzsqtssowxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the links that any page of a run gains",
+      "body": "doc_links.py --changed and --from held only pages called NAME-results.md responsible for a link they gained that leads nowhere. A table such as merged-proof-answers.md was skipped, so 42 links to provisional findings landed there on 26 December without a word.\n\nEvery changed page directly in llm-dlc/loops now answers for the links it gained, compared with each parent or with the given revision as before. Maintained guides and templates keep their own check, and the queue's copies of briefs, which nobody edits, are left out by the classification that retired.py already has. What --read opens stays the same. Links that a page had before don't count.\n\nVerified with a quick test on made-up pages (it fails on the code before and without each of the rules) and with the whole command on a throwaway jj repository, before and after. Read back over the commits since 1 December, the wider check would have named those 42 links and no other.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "35d8a9f0057eafab93c9e5921c18ef5dca718556b14c6123e7fa07a48426b106"
     }
   ],
   "logs": {
@@ -3361,6 +3383,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "97c0d2df87e6e248de949f33a9208d0e43849384262b5e4fadd06210580300e2",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "35d8a9f0057eafab93c9e5921c18ef5dca718556b14c6123e7fa07a48426b106": {
+      "url": null,
+      "bytes": 42211994,
+      "lines": 32277,
+      "gzip_bytes": null,
+      "cutId": "085f5959cda157bb580878a681b42553e431063303d2a2ade362d3149b6501af",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
