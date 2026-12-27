@@ -125,6 +125,15 @@
       "tests": [
         "factory/test_dispatch_standing.py::ClosingAttempt.test_final_lookup_cannot_count_as_an_unknown_client_result"
       ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingUpgrade.test_existing_blanket_close_without_a_reservation_excludes_a_second_notice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close recorded before shared reservations cannot result in a second notice after an upgrade.",
+      "reason": "Use an older decision with no reservation and a completed receipt. The same recipients on an earlier unrelated start do not consume the close.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingUpgrade.test_existing_blanket_close_without_a_reservation_excludes_a_second_notice"
+      ],
       "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
     }
   ]

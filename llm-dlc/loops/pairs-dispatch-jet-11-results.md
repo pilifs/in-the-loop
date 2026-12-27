@@ -68,3 +68,41 @@ reservation to pending. A timeout raised by the queue call still consumes
 the attempt. With both permission types the isolated exercise closed a seat
 in each of the two gaps. The client received zero calls for that seat, the
 other member could still read, and a ten-minute clock advance found no stop.
+
+## Two rounds in a disposable journal
+
+The first round began under a signed list. A seven-minute advance of the
+clock delayed review. A new reader in the same invented session collected
+the original start again, simulating recovery after compaction. The advisor
+scheduled the close with a landing condition. The reviewer independently
+closed after the simulated landing. The worker alone received the notice.
+
+A request without a qualifying source could not start the second round.
+A separate structured start under a blanket window did so once. After
+another delayed review and reader restart, release waited for the landing.
+The worker closed first. One relay went to the reviewer, with no extra
+notice on a second relay attempt. The reader showed only the fixed close.
+The exercises used stand-ins for the clients and the writer line.
+
+Two three-way races between a signed list, blanket window and personal
+chat approval each produced one decision and one offer to the open seat.
+An indivisible message with one superseded review remained unsigned. With
+separate numbered messages in one group, the unaffected close was delivered.
+The personal path still allowed a person to settle the round with the
+superseded report.
+
+## Existing approvals during an upgrade
+
+An older blanket approval did not have the new cross-route reservation.
+In a disposable journal the archive built from `47b13563627e` signed a
+close. The reviewer closed independently. After upgrading, the worker
+read and acknowledged that close. On `ed1171b724a9`, a separate standing
+request still made a second queue call for that assignment. The signed
+records themselves were intact.
+
+The historical guard also allowed the second reservation on that revision.
+The corrected code checks the original assignments' delivery history before
+a first reservation. The repeated request stopped after one queue call. The
+control changed the prior message to an unrelated assignment and still
+allowed a close. Both archive versions recognized an existing read. Old
+readers cannot enforce the reduced audience, so do not mix running versions.

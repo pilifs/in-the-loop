@@ -5,7 +5,7 @@ from engine.python import itl_work as itl
 from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
-from factory.rules.pair_dispatch import require
+from factory.rules.pair_dispatch import decode, require
 from . import dispatch_line as line, dispatch_list as lists
 from .pair_dispatch import guards, roster, slot, still_current
 
@@ -169,29 +169,51 @@ def retired(work, m, seat):
             and pairing.session(event["actor"]) == "pairs/session/" + seat["owner"])
 
 
+def reusable(d, state, prior):
+    event = d.work.show(prior)["event"]
+    old = decode(d.vault.read(event["data"]["manifest"]))
+    commands = d.work.ask(*({"show": s["delivery"]} for s in old["recipients"]
+                            if s["name"] in state.members))["answers"]
+    states = [row["command"]["state"] for row in commands]
+    require(states and all(s in ("pending", "withdrawn") for s in states),
+            "a close was already offered or its outcome is uncertain · check receipts")
+    ended = old["expires"] <= d.clock() or d.work.value(slot(old["draft"]))[0] != prior
+    if "standing" in old:
+        ended |= d.work.value(lists.GRANT)[0] != old["standing"]["grant"] or old["standing"]["until"] <= d.clock()
+    if "blanket" in old:
+        from .dispatch_blanket import GRANT
+        ended |= d.work.value(GRANT)[0] != old["blanket"]["grant"] or old["blanket"]["until"] <= d.clock()
+    if "chat" in old:
+        from .dispatch_permission import PERMISSION
+        ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()
+    require(ended or all(s == "withdrawn" for s in states), "a close is pending · check dispatch overview")
+
+
+def earlier_closes(d, state, seats):
+    """Before shared reservations, a numbered close left only its delivery commands."""
+    seen = set()
+    for seat in seats:
+        member = seat["assignment"]
+        since = d.work.show(member)["seq"]
+        for row in d.work.events(kind="DispatchDelivery", owner=seat["owner"], after=since):
+            data = row["event"]["data"]
+            if data["batch"] in seen:
+                continue
+            seen.add(data["batch"])
+            old = decode(d.vault.read(data["manifest"]))
+            if old["scope"] != d.scope:
+                continue
+            if any(state.members.get(s["name"]) == s["assignment"]
+                   for people, _, _ in sections(old) for s in people):
+                yield data["batch"]
+
+
 def claim(d, state, batch, name=None):
     """Share the existing standing reservation with blanket and personal group approvals."""
     name = name or state.reservation
     prior, generation = d.work.value(name)
     if prior:
-        from factory.rules.pair_dispatch import decode
-        event = d.work.show(prior)["event"]
-        old = decode(d.vault.read(event["data"]["manifest"]))
-        commands = d.work.ask(*({"show": s["delivery"]} for s in old["recipients"]
-                                if s["name"] in state.members))["answers"]
-        states = [row["command"]["state"] for row in commands]
-        require(states and all(s in ("pending", "withdrawn") for s in states),
-                "a close was already offered or its outcome is uncertain · check receipts")
-        ended = old["expires"] <= d.clock() or d.work.value(slot(old["draft"]))[0] != prior
-        if "standing" in old:
-            ended |= d.work.value(lists.GRANT)[0] != old["standing"]["grant"] or old["standing"]["until"] <= d.clock()
-        if "blanket" in old:
-            from .dispatch_blanket import GRANT
-            ended |= d.work.value(GRANT)[0] != old["blanket"]["grant"] or old["blanket"]["until"] <= d.clock()
-        if "chat" in old:
-            from .dispatch_permission import PERMISSION
-            ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()
-        require(ended or all(s == "withdrawn" for s in states), "a close is pending · check dispatch overview")
+        reusable(d, state, prior)
     return itl.put(name, batch, generation)
 
 
@@ -200,6 +222,10 @@ def reserve(d, m, batch):
     for state in current(d, m, landed="standing" not in m):
         if not state.remaining:
             raise Finished(state.describe())
+        if not d.work.value(state.reservation)[0]:
+            people = [s for s in m["recipients"] if s["name"] in state.members]
+            for prior in earlier_closes(d, state, people):
+                reusable(d, state, prior)
         changes.extend(state.checks)
         changes.extend(claim(d, state, batch, k) for k in state.reservations)
     return changes

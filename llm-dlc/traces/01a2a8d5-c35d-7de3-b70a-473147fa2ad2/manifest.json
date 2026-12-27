@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T05:23:26.787Z",
-  "duration_seconds": 201585,
+  "ended": "2026-12-27T05:28:06.787Z",
+  "duration_seconds": 201865,
   "stats": {
     "turns": 34,
-    "api_calls": 2918,
-    "tool_calls": 5219,
-    "tool_errors": 86,
+    "api_calls": 2935,
+    "tool_calls": 5248,
+    "tool_errors": 87,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5021825,
-      "output_tokens": 1210038,
-      "cache_read_input_tokens": 810465577,
+      "input_tokens": 5036736,
+      "output_tokens": 1219992,
+      "cache_read_input_tokens": 817675746,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2869,
-    "Bash": 2279,
+    "exec": 2886,
+    "Bash": 2291,
     "apply_patch": 60,
     "send_message_to_user_async": 4,
     "wait": 4,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T05:23:26.787Z",
+      "ended": "2026-12-27T05:28:06.787Z",
       "turns": 3,
-      "api_calls": 344,
+      "api_calls": 361,
       "usage": {
-        "input_tokens": 694595,
-        "output_tokens": 129360,
-        "cache_read_input_tokens": 83944520,
+        "input_tokens": 709506,
+        "output_tokens": 139314,
+        "cache_read_input_tokens": 91154689,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 416560
+      "peak_context_tokens": 431304
     }
   ],
   "log": {
-    "sha256": "4249f875becded4250c6b03ce9933d04440080a294d15ccc50ed4cc832e2207a",
-    "bytes": 30091500,
-    "lines": 23517,
+    "sha256": "6ba08c567519f20ae1520407015a84a3d14db2ff4c76a84e4126989f71deab22",
+    "bytes": 30211257,
+    "lines": 23666,
     "gzip_bytes": null,
-    "cutId": "8d8232794812689c5fbcc725f043c6f31df5c202990d86c40461c48fb364d44d",
+    "cutId": "cf1c4a31313dda8bcfe36612ad6e4bf8a641e7de3d41d05b6c4dc6d9cfb3529b",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1046,6 +1046,14 @@
       "summary": "Release a Pairs attempt refused before the client starts",
       "body": "Give back the reserved attempt when a local check fails before returning the notice or invoking the queue client. A timeout, an actual unknown result or a lost reply still cannot be retried. Protect any concurrent read with the command state and reservation generation.\n\nThe four historical local refusals failed on 47b13563627e and passed after the change. Disposable journals on both routes observed no client call or false stop. Quick run 5d87f6627c384761b6d7ca7d2babac20 passed 2,497 checks and 218 replays.",
       "log_sha256": "4249f875becded4250c6b03ce9933d04440080a294d15ccc50ed4cc832e2207a"
+    },
+    {
+      "change_id": "tyvrkwktplmkstqpqpympnrsyzkutxsx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Honor earlier close approvals across a dispatcher upgrade",
+      "body": "Check delivery history for the exact assignment before its first shared reservation. This covers a previously offered or pending close from an older signed group. Document final report retention, recovery after a superseded report and separate numbered messages for unrelated teams.\n\nThe historical check reproduced a duplicate on ed1171b724a9. A disposable upgrade used a jet-10 archive, repeated the close under the list and observed one queue call. Quick run d86462dfda744662bd7546e10ce003e1 passed 2,479 checks and 218 replays. Documentation and inventory lint passed.",
+      "log_sha256": "6ba08c567519f20ae1520407015a84a3d14db2ff4c76a84e4126989f71deab22"
     }
   ],
   "logs": {
@@ -1928,6 +1936,15 @@
       "lines": 23517,
       "gzip_bytes": null,
       "cutId": "8d8232794812689c5fbcc725f043c6f31df5c202990d86c40461c48fb364d44d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "6ba08c567519f20ae1520407015a84a3d14db2ff4c76a84e4126989f71deab22": {
+      "url": null,
+      "bytes": 30211257,
+      "lines": 23666,
+      "gzip_bytes": null,
+      "cutId": "cf1c4a31313dda8bcfe36612ad6e4bf8a641e7de3d41d05b6c4dc6d9cfb3529b",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

@@ -551,7 +551,8 @@ Attach instructions only as frozen pages.
 
 For a close, for example, replace the section with the following object once
 the review and landing are recorded. A next start uses a fresh group and a new
-round. Never infer a landing from the text of a report.
+round. Never infer a landing from the text of a report. See also
+[when one member has closed](#finish-a-round-when-one-member-has-closed).
 
 ```json
 {"members":["Birch-W","Birch-R"],"category":"close","sensitive":"no",
@@ -589,6 +590,76 @@ holds remain visible. Verify old work with `dispatch show B1` and `dispatch hold
 Earlier selections cannot send. An unsigned message from that activation
 needs a fresh draft. If evidence is incomplete, even a partial list of holds
 is insufficient to proceed with a landing.
+
+### Finish a round when one member has closed
+
+**Worker and reviewer.** Once you have reported `handoff` or `reviewed`, keep
+that status through the landing, sync and close. Do not post `working closing`.
+The dispatcher checks the latest report before closure, so another status
+supersedes your evidence. If you reported waiting, testing or blocked, first
+settle the cause. Only if your earlier result still stands, repeat your own
+final status with its original phase, full base, revision and report before
+you close. Otherwise leave the blocker visible. A closed seat cannot restore
+a missing final report. See [review and handoff](#review-and-handoff).
+
+**Actions advisor.** Read the review and check the exact landing first.
+The wait names the remaining seat, the round and the reason. Check
+`dispatch show today` for standing work or `dispatch show blanket` for the
+window. Both original seats must be in the same permission. A question
+needs two active members. Use a close to finish a reviewed round.
+
+- Under a [standing list](#schedule-a-signed-entry), run `dispatch send FILE`
+  with the ordinary close request, for example
+  `{"list":"L1","kind":"close","team":"birch","round":"birch-q1"}`.
+  You can schedule it while the landing is pending. The dispatcher adds
+  the handed-over revision to any `after.landed` conditions.
+- Under a [blanket approval](#use-a-time-limited-blanket-approval), use
+  `dispatch group FILE` with both original seats of each pair. Put
+  unrelated closes in **different numbered messages** within that group.
+  Replace the names, windows, deadlines and round IDs in this example.
+
+```json
+{
+  "windows": {"Birch-W": 41, "Birch-R": 42, "Oak-W": 43, "Oak-R": 44},
+  "messages": [
+    {
+      "seats": ["Birch-W", "Birch-R"], "expires": "2027-01-02T08:00:00Z",
+      "message": "Close birch-q1.", "everybody": "Keep your workspaces.",
+      "sections": [{"members": ["Birch-W", "Birch-R"], "category": "close",
+        "reference": {"team": "birch", "round": "birch-q1"},
+        "sensitive": "no", "text": "Check the landing, sync and close."}]
+    },
+    {
+      "seats": ["Oak-W", "Oak-R"], "expires": "2027-01-02T08:00:00Z",
+      "message": "Close oak-q2.", "everybody": "Keep your workspaces.",
+      "sections": [{"members": ["Oak-W", "Oak-R"], "category": "close",
+        "reference": {"team": "oak", "round": "oak-q2"},
+        "sensitive": "no", "text": "Check the landing, sync and close."}]
+    }
+  ]
+}
+```
+
+For group 18 run `dispatch release 18-all`. A refusal for 18-1 leaves 18-2
+eligible. A refusal within one numbered message prevents its release as a
+whole. If the landing is pending, wait for it and release the remaining
+number under the same valid window. A close delivers only the fixed
+instruction for that round. Keep attachments and new work out of it.
+
+**Who gets the notice.** Both seats remain in the signed decision. Only
+the original members still open can receive a new close. With both closed
+there is nothing to send. Each member checks the landing, syncs, settles
+advice and closes their own assignment. Every start needs separate authority.
+
+A new report, even with the same revision, invalidates a scheduled close.
+If the review still matches, inspect the old batch with `dispatch status BATCH`.
+Only if no notice has been attempted can you withdraw the whole untouched
+section and schedule a fresh close. Use `dispatch withdraw BATCH --section 1`
+for a standing close or `dispatch withdraw 18-1 --section 1` for a numbered
+close. Never repeat a possibly delivered notice. If the remaining member
+has moved or the review has been superseded, stop automatic delivery and
+leave the decision with the person. An ordinary personal close does not
+remove a hold or waive review.
 
 ### Sign a standing work list
 
@@ -643,7 +714,8 @@ Use one JSON object per file. Each example below is a separate request.
   on the line. Before a close, read the review report. The state `reviewed`
   records that the review finished and can still accompany a negative verdict.
   The close uses the pair's own handoff. The advisor cannot supply
-  replacement instructions or a different revision. The reader separates a short
+  replacement instructions or a different revision. A [one-sided close](#finish-a-round-when-one-member-has-closed)
+  keeps both assignments but only reaches the member still open. The reader separates a short
   file overlap note from the work the person signed.
 - Each request may also include `"after":{"landed":["FULL_COMMIT_ID"]}`. The
   [same landing checks](#wait-for-a-landing-before-offering-a-notice) apply to every

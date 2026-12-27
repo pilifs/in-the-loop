@@ -43,7 +43,11 @@ def work_list(desk, actor, file):
 @command("dispatch send", CHANGE)
 @participant
 def send(desk, actor, file):
-    """Schedule a listed start, landed close or question. Show any ordinary approval still needed."""
+    """Schedule a listed start, landed close or question. Show any ordinary approval still needed.
+
+    For a close, name the team and round. Only members still open get a
+    notice. A question requires two active members. A close never starts work.
+    """
     from ..services.dispatch_standing import send as schedule
     lines, data = schedule(desk, actor, file)
     return Answer(lines, dict(data, lines=lines), whole=True)
@@ -52,7 +56,11 @@ def send(desk, actor, file):
 @command("dispatch group", CHANGE)
 @participant
 def group(desk, actor, file, *, single=False):
-    """Freeze a refresh of messages and windows or add one separate --single message."""
+    """Freeze a refresh of messages and windows or add one separate --single message.
+
+    Give each unrelated close its own numbered message. For a blanket
+    close name both original seats. Only members still open receive it.
+    """
     from ..services.dispatch_groups import listing, submit
     number = submit(desk.d, actor, file, single=single)
     lines = listing(desk.d, number)
@@ -202,7 +210,8 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
     read messages awaiting confirmation. Other recipients can wait up to
     300 seconds for unread messages. The Claude actions advisor can
     wait up to eight hours. With --landings it offers notices and reports
-    new handoffs, reviews and closures under standing permission.
+    new handoffs, reviews and closures under standing permission. Under
+    either automatic permission, a partial close names the remaining seat.
     """
     if landings:
         if draft or group:

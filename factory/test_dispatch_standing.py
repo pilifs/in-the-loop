@@ -530,6 +530,7 @@ class Closing(unittest.TestCase):
             data = dict(batch="batch", owner=s["owner"], manifest=key(self.m), route=s["route"])
             event = dict(kind="DispatchDelivery", item="dispatch/" + delivery_id, data=data)
             self.rows[delivery_id] = dict(command=dict(state="pending", generation=1, selected=True), event=event)
+        self.rows.update({r["event"]["id"]: r for r in self.assignments})
         self.d.work.events.side_effect = self.records
         self.d.work.show.side_effect = self.rows.get
         self.desk = delivery.Deliveries(self.d)
@@ -540,6 +541,8 @@ class Closing(unittest.TestCase):
         self.binding = pairing.active
 
     def records(self, *, kind, **kwargs):
+        if kind == "DispatchDelivery":
+            return iter(())
         if kind == "PairAssigned":
             return iter(self.assignments)
         self.assertEqual(kind, "PairHandoff")
@@ -794,3 +797,29 @@ class ClosingAttempt(unittest.TestCase):
         desk.d.programs.queue.assert_called_once()
         desk.finish.assert_called_once_with(key(1), "unknown")
         desk.work.apply.assert_not_called()
+
+
+class ClosingUpgrade(unittest.TestCase):
+    # guards: esc-e87a237ca2964b1d9b44ee170c30c96b
+    def test_existing_blanket_close_without_a_reservation_excludes_a_second_notice(self):
+        from factory.services import dispatch_close as closing
+        d = Mock(scope="scope")
+        d.clock.return_value = 300
+        seat = dict(assignment=key(1), owner=key("owner"), name="W", team="oak", round="red", delivery=key(4))
+        m = dict(scope="scope", draft=key(2), recipients=[seat], blanket=dict(grant="previous", until=500),
+                 group=dict(requests=[dict(category="close", reference=dict(team="oak", round="red"))],
+                            checked=dict(sections=[dict(review=key("review"), revision="b"*40)])),
+                 sections=[dict(members=["W"])], expires=400)
+        d.work.value.return_value = (None, 0)
+        observed = dict(seq=5, event=dict(id=seat["delivery"], data=dict(batch=key("batch"), manifest=key(m))))
+        d.work.events.return_value = [observed]
+        d.vault.read.return_value = canonical(m)
+        d.work.show.return_value = dict(seq=2, event=dict(data=dict(manifest=key(m))))
+        d.work.ask.return_value = dict(answers=[dict(command=dict(state="completed"))])
+        first = closing.State("oak", "red", "b"*40, key("review"), {"W": seat["assignment"]}, frozenset(), ())
+        with patch.object(closing, "current", return_value=[first]):
+            with self.assertRaisesRegex(Problem, "already offered"):
+                closing.reserve(d, m, "other")
+            m["group"]["requests"][0]["category"] = "defect"
+            d.vault.read.return_value = canonical(m)
+            self.assertTrue(closing.reserve(d, m, "other"))
