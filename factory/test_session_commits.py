@@ -436,13 +436,13 @@ class Recovery(CommitFixture):
         writer = archive.Writer(layout, origin, origin.reader, origin.writer, current)
         lease = writer.claim(30)
         self.main.unlink()
-        source = self.book.archive_source(request["id"], current, where)
-        ack = writer.perform(request["id"], source, lease, attempt=capture.opaque(), receipt=capture.opaque(),
-                             occurred=capture.now())
+        with self.book.archive_source(request["id"], current, where) as source:
+            ack = writer.perform(request["id"], source, lease, attempt=capture.opaque(), receipt=capture.opaque(),
+                                 occurred=capture.now())
         prefix = self.owner.journal.append(*ack, expect=prefix.head)
         output = BytesIO()
         writer.restore(request["id"], output)
-        self.assertEqual(output.getvalue(), source.getvalue())
+        self.assertEqual((output.tell(), sha256(output.getvalue()).hexdigest()), (seal.length, seal.digest))
         with self.assertRaises(events.Gap):
             self.book.archive_source(request["id"], current, where)
         self.assertFalse(list(self.book.recover().view.effects()))
