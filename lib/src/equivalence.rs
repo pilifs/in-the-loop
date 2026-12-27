@@ -1015,6 +1015,110 @@ fn fields_in(cp: &ClassPath, name: &str, within: &mut Vec<String>, framed: bool)
     Ok(Ok(harness::Fields { class: name.to_string(), fields }))
 }
 
+/// A JVM can faithfully reproduce a linkage failure of the harness itself. Check
+/// the complete descriptors emitted for the previous version, including its
+/// fields, constructors and setup calls. A program may throw its own linkage
+/// error, so an exception name or message is not evidence of a broken harness.
+fn copied_member_gap(harness: &harness::Harness, versions: &crate::relocate::Previous) -> Result<Option<String>, Error> {
+    use crate::classfile::{ClassFile, Constant};
+    for bytes in [&harness.bytes, &harness.probe] {
+        let class = ClassFile::parse(bytes)?;
+        for (i, entry) in class.pool.entries().iter().enumerate() {
+            if !matches!(entry, Constant::FieldRef { .. } | Constant::MethodRef { .. } | Constant::InterfaceMethodRef { .. }) {
+                continue;
+            }
+            let member = class.pool.member(i as u16)?;
+            if versions.original(&member.owner).is_none() {
+                continue;
+            }
+            let expected = crate::relocate::rename(&member.descriptor, &versions.relocated, &versions.prefix);
+            if expected != member.descriptor {
+                return Ok(Some(format!("the comparison refers to {}.{} with descriptor {}, but the previous version needs {expected}",
+                    member.owner.replace('/', "."), member.name, member.descriptor)));
+            }
+        }
+    }
+    Ok(None)
+}
+
+/// Final JDK classes whose equality is by value, even with an unknown runtime result.
+fn fixed_value_class(class: &str) -> bool {
+    matches!(class, "java/lang/String" | "java/lang/Boolean" | "java/lang/Byte" | "java/lang/Character" |
+        "java/lang/Short" | "java/lang/Integer" | "java/lang/Long" | "java/lang/Float" | "java/lang/Double")
+}
+
+/// Objects.equals on two separate copies of an application class can fail on
+/// an unchanged program. A JDK container may also hide such a pair. Accept a
+/// replay of this observation only for known values independent of the copies.
+fn equality_gap(before: &witness::ReferenceOutcome, after: &witness::ReferenceOutcome) -> Option<String> {
+    use witness::ReferenceOutcome::{Instance, NullOrThrew, Unknown};
+    match (before, after) {
+        (Unknown, _) | (_, Unknown) => Some("the replay could not establish the runtime types of the results compared by equals".into()),
+        (NullOrThrew, _) | (_, NullOrThrew) => None,
+        (Instance(a), Instance(b)) => [a, b].into_iter().find_map(|class| match class.as_str() {
+            name if fixed_value_class(name) || matches!(name, "java/math/BigInteger" | "java/math/BigDecimal") => None,
+            _ => Some(format!("the comparison of {} by equals can distinguish the separate class copies even for an unchanged method",
+                class.replace('/', "."))),
+        }),
+    }
+}
+
+#[cfg(test)]
+mod comparison_tests {
+    use super::*;
+
+    #[test]
+    fn generated_members_use_the_previous_types_in_their_whole_descriptor() {
+        use crate::classfile::writer::ClassWriter;
+        let versions = crate::relocate::Previous {
+            prefix: "before".to_string(),
+            relocated: ["q/M", "q/Color"].map(String::from).into(),
+            ..Default::default()
+        };
+        let layout = harness::Layout::plain(&[], &[]);
+        let original = harness::generate("q/M", "size", &layout, &Type::Int, None, 8, None).unwrap();
+        for (member, descriptor) in [
+            ("<init>", "(Lq/Color;)V"), ("setup", "(I[Lq/Color;)V"), ("color", "()Lq/Color;"),
+            ("field", "Lq/Color;"), ("interface", "(Lq/Color;)I"),
+        ] {
+            let emit = |descriptor: &str| {
+                let mut writer = ClassWriter::new(harness::CLASS);
+                match member {
+                    "field" => writer.pool.field_ref("before/q/M", member, descriptor),
+                    "interface" => writer.pool.interface_method_ref("before/q/M", member, descriptor),
+                    _ => writer.pool.method_ref("before/q/M", member, descriptor),
+                };
+                writer.to_bytes()
+            };
+            for probe in [false, true] {
+                let mut h = original.clone();
+                let bytes = |h: &mut harness::Harness, data| if probe { h.probe = data } else { h.bytes = data };
+                bytes(&mut h, emit(descriptor));
+                let problem = copied_member_gap(&h, &versions).unwrap().unwrap();
+                assert!(problem.contains(member) && problem.contains("Lbefore/q/Color;"), "{problem}");
+                bytes(&mut h, emit(&descriptor.replace("Lq/", "Lbefore/q/")));
+                assert!(copied_member_gap(&h, &versions).unwrap().is_none());
+            }
+        }
+    }
+
+    #[test]
+    fn an_unknown_or_nested_reference_is_not_an_equality_witness() {
+        use witness::ReferenceOutcome::{Instance, NullOrThrew, Unknown};
+        let number = Instance("java/lang/Integer".into());
+        assert!(equality_gap(&number, &number).is_none());
+        for name in ["java/lang/StringBuilder", "java/util/Optional", "java/util/HashMap", "java/util/Collections$SingletonList", "q/Net", "[Lq/Net;"] {
+            let object = Instance(name.into());
+            assert!(equality_gap(&object, &number).is_some());
+            assert!(equality_gap(&number, &object).is_some());
+            assert!(equality_gap(&object, &NullOrThrew).is_none());
+            assert!(equality_gap(&NullOrThrew, &object).is_none());
+        }
+        assert!(equality_gap(&Unknown, &NullOrThrew).is_some());
+        assert!(equality_gap(&number, &Unknown).is_some());
+    }
+}
+
 /// Whether a regression witness is run on a JVM as well as in the interpreter (step H4): where it has an object made
 /// by its constructor among its inputs, a result compared field by field, or the versions differ on it in a field
 /// of an object or an identity relation. A witness of primitives, arrays and records of primitive components alone
@@ -1865,11 +1969,25 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         });
     }
 
+    // Abstract classes and enums have no cross-version field or accessor
+    // observation here. Even a correctly linked call could compare two copies.
+    let uses_equals = results_agree_when.is_none() && matches!(&descriptor.ret, Type::Object(name) if !fixed_value_class(name))
+        && layout.result.0.is_none() && layout.result_fields.0.is_none();
+    if uses_equals {
+        if let Type::Object(name) = &before_descriptor.ret {
+            if relocated.contains(name) {
+                return refuse(&mut out, line, format!("the result type {} has a separate copy in each version and no field or accessor comparison", name.replace('/', ".")));
+            }
+        }
+    }
     // 3. The statement, as a harness JBMC can check.
     let harness = match harness::generate(&class_internal, &method_name, &layout, &descriptor.ret, options.unchanged_unless.as_deref(), options.max_array_length, previous.as_ref()) {
         Ok(h) => h,
         Err(e) => return refuse(&mut out, line, e.to_string()),
     };
+    if let Some(reason) = copied_member_gap(&harness, &versions)? {
+        return refuse(&mut out, line, reason);
+    }
     let harness_dir = work.join("harness");
     std::fs::create_dir_all(&harness_dir)?;
     std::fs::write(harness_dir.join(format!("{}.class", harness::CLASS)), &harness.bytes)?;
@@ -2190,25 +2308,22 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         _ => None,
     };
     let replay_on = |replay_cp: &ClassPath, arguments: &[Argument]| -> Replays {
-        let after = witness::replay_in(replay_cp, &layout, None, &class_internal, &method_name, &method.descriptor, &descriptor, arguments);
+        let (after, after_ref) = witness::replay_with_reference(replay_cp, &layout, None, &class_internal, &method_name, &method.descriptor, &descriptor, arguments);
         let after_text = format!("{}{}", after.with_leftovers(params, arguments), after.identities(&identity_pairs));
         let after_compared = after.compared(params, arguments, &iff_pairs);
         let mut before_compared = String::new();
-        let (before, before_text) = match map_arguments(arguments) {
+        let (before, before_text, before_ref) = match map_arguments(arguments) {
             Ok(mapped) => {
                 // With the previous version's arguments as expressions, each is a primitive or an array; otherwise
                 // the previous version's records are built from the same components.
-                let replayed = if harness.before_args.is_some() {
-                    witness::replay_in(replay_cp, &before_layout, Some("before"), &before_owner, &before_method_name, &before_relocated, &before_descriptor, &mapped)
-                } else {
-                    witness::replay_in(replay_cp, &layout, Some("before"), &before_owner, &before_method_name, &before_relocated, &before_descriptor, &mapped)
-                };
+                let inputs = if harness.before_args.is_some() { &before_layout } else { &layout };
+                let (replayed, reference) = witness::replay_with_reference(replay_cp, inputs, Some("before"), &before_owner, &before_method_name, &before_relocated, &before_descriptor, &mapped);
                 let text = if harness.before_args.is_some() { replayed.with_leftovers(before_params, &mapped) } else { replayed.with_leftovers(params, &mapped) };
                 let text = format!("{text}{}", replayed.identities(&identity_pairs));
                 before_compared = if harness.before_args.is_some() { text.clone() } else { replayed.compared(params, &mapped, &iff_pairs) };
-                (Some(replayed), text)
+                (Some(replayed), text, reference)
             }
-            Err(e) => (None, format!("<could not replay: the previous version's arguments could not be computed: {e}>")),
+            Err(e) => (None, format!("<could not replay: the previous version's arguments could not be computed: {e}>"), witness::ReferenceOutcome::Unknown),
         };
         // Under a correspondence the two are compared through its equations; otherwise as they read.
         let same = if harness.before_args.is_some() { before_text == after_text } else { before_compared == after_compared } && !before_text.starts_with("<could not replay");
@@ -2258,6 +2373,20 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                 r.agree = false;
                 r.relation_note = Some(r.relation_note.into_iter().chain(field_notes.iter().cloned()).collect::<Vec<_>>().join("; "));
             }
+            if uses_equals {
+                if let Some(reason) = equality_gap(&before_ref, &after_ref) {
+                    // An independently observed write or exception can still
+                    // refute the claim. Remove only the ungrounded observation.
+                    r.differs.retain(|d| d != "result");
+                    if r.differs.is_empty() {
+                        r.gap = Some(reason);
+                    } else {
+                        r.agree = false;
+                        let note = format!("the result is not used as evidence because {reason}");
+                        r.relation_note = Some(r.relation_note.into_iter().chain([note]).collect::<Vec<_>>().join("; "));
+                    }
+                }
+            }
             r
         };
         // A side that returned: a primitive or array value, or a record (null or not).
@@ -2278,7 +2407,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                     if !agree && !differs.iter().any(|d| d == "result") {
                         differs.push("result".into());
                     }
-                    return finish(Replays { before: before_text, after: after_text, agree, relation_note: note, differs });
+                    return finish(Replays { before: before_text, after: after_text, agree, relation_note: note, differs, gap: None });
                 }
                 if let Some(cp) = &relation_cp {
                     // Over objects, the relation reads each result's field paths as the replay left them; whether
@@ -2307,7 +2436,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                     if note.is_some() {
                         differs.push("result".into());
                     }
-                    return finish(Replays { before: before_text, after: after_text, agree: holds && note.is_none(), relation_note: note, differs });
+                    return finish(Replays { before: before_text, after: after_text, agree: holds && note.is_none(), relation_note: note, differs, gap: None });
                 }
                 let (mut locals, mut arrays) = locals_of(params, arguments);
                 locals.resize(usize::from(r.previous.max(r.result).max(r.slots_end)) + 2, Value::Int(0));
@@ -2337,7 +2466,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         if relation_note.is_some() && !differs.iter().any(|d| d == "result") {
             differs.push("result".into());
         }
-        finish(Replays { before: before_text, after: after_text, agree, relation_note, differs })
+        finish(Replays { before: before_text, after: after_text, agree, relation_note, differs, gap: None })
     };
     let replay_both = |arguments: &[Argument]| -> Result<Replays, Error> {
         Ok(replay_on(replay_cp.as_ref().map_err(Clone::clone)?, arguments))
@@ -2357,7 +2486,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             while let Some(result) = run_stages(&cp, &if round == 0 { "-shared".to_string() } else { format!("-shared-{round}") }, "shared", &mut runs, &mut jbmc_notes)? {
                 let names: Vec<String> = stubbed.iter().map(|&i| shared_names[i].clone()).collect();
                 let found = if result.verdict == Verdict::Violation { Some(result.arguments(&flat_types)?) } else { None };
-                let Some(found) = (match found { Some(a) if replay_both(&a)?.agree => Some(a), _ => None }) else {
+                let Some(found) = (match found { Some(a) if !replay_both(&a)?.disagrees() => Some(a), _ => None }) else {
                     shared_used = names;
                     last = Some(result);
                     break;
@@ -2368,7 +2497,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                 let blamed = match answers {
                     Some(answers) => shared::spurious(&shared_after_cp, &subset, &answers, &work.join(format!("shared-replay-{round}")), &mut |entry| {
                         let entries = [entry, redirected.as_path(), options.after.as_path(), before_dir.as_path()];
-                        witness::classpath(entries.into_iter().chain(options.classpath.iter().map(PathBuf::as_path))).map(|c| !replay_on(&replay_config(c), &found).agree).unwrap_or(true)
+                        witness::classpath(entries.into_iter().chain(options.classpath.iter().map(PathBuf::as_path))).map(|c| replay_on(&replay_config(c), &found).disagrees()).unwrap_or(true)
                     })?,
                     None => None,
                 };
@@ -2457,7 +2586,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
         let found = refuting.arguments(&flat_types)?;
         let replays = replay_both(&found)?;
         let harness_cp = harness_classpath()?;
-        let reproduced = witness::fails_in_harness(&harness_cp, harness::CLASS, &flat_types, &found);
+        let reproduced = if replays.gap.is_some() { None } else { witness::fails_in_harness(&harness_cp, harness::CLASS, &flat_types, &found) };
         let (mut rendered, values) = witness::call_in(&method_name, &layout, &found);
         if harness.before_args.is_some() {
             if let Ok(mapped) = map_arguments(&found) {
@@ -2471,7 +2600,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             refuting.version,
             replays.before,
             replays.after,
-            crate::property::reproduced_words(reproduced)
+            replays.gap.as_deref().unwrap_or_else(|| crate::property::reproduced_words(reproduced))
         );
         let message = format!("{} cannot be verified: {p}", options.target);
         let _ = writeln!(out, "✗ {message}");
@@ -2557,7 +2686,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             let conditions = crate::jvm_witness::Conditions { charset: None, memory: last.native.as_ref().is_some_and(crate::bmc::Stats::assumes_memory) };
             let mut replays = replay_both(&found)?;
             let unreplayed = [(&replays.before, "the previous version"), (&replays.after, "the new version")].into_iter().find(|(t, _)| t.starts_with("<could not replay"));
-            replay = Some(Replay { by: "interpreter".into(), reproduced: !replays.agree && unreplayed.is_none() });
+            replay = Some(Replay { by: "interpreter".into(), reproduced: replays.disagrees() && unreplayed.is_none() });
             // A replay that could not run a version reproduces nothing: that outcome is unknown (O2, after VF-015's
             // step 4). Through a contract or not, the witness is the JVM's to decide.
             let through_contracts = unreplayed.and_then(|(t, _)| unconfirmed_through_contracts(&last, &witness::call_in(&method_name, &layout, &found).0, t));
@@ -2573,7 +2702,11 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
             let mut on_jvm: Option<String> = None;
             let mut on_jvm_too: Option<String> = None;
             let mut jvm_ran = false;
-            if let Some(p) = &unconfirmed {
+            // Running the same comparison on a JVM cannot settle equality across
+            // copies. Keep this refusal even when the interpreter lacked a value.
+            if let Some(reason) = replays.gap.take() {
+                unconfirmed = Some(reason);
+            } else if let Some(p) = &unconfirmed {
                 let mut entries = vec![harness_dir.clone(), options.after.clone(), before_dir.clone()];
                 entries.extend(options.classpath.iter().cloned());
                 let alone = layout.receiver.is_none() && layout.args.iter().all(|s| matches!(s, harness::Slot::Plain(_))) && harness.before_args.is_none() && method.is_static() && before_method.is_static();
@@ -2617,7 +2750,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                             results_agree_when.as_ref().map(|text| format!("the original results are not related by {text}"))
                         } else { None };
                         if relation_note.is_some() && !differs.iter().any(|d| d == "result") { differs.push("result".into()); }
-                        replays = Replays { before, after, agree: false, relation_note, differs };
+                        replays = Replays { before, after, agree: false, relation_note, differs, gap: None };
                         on_jvm = Some(run.jdk);
                         unconfirmed = None;
                     }
@@ -2676,7 +2809,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
                 // found's (O2): never a witness of another difference, a narrower constructor's say.
                 let same = |candidate: &[Argument]| {
                     let r = replay_on(replay_cp.as_ref().expect("first replay succeeded"), candidate);
-                    !r.agree && r.differs == replays.differs
+                    r.disagrees() && r.differs == replays.differs
                 };
                 let shrunk = witness::shrink_in_harness_keeping(&harness_cp, harness::CLASS, &flat_types, found.clone(), &layout.flags(), same);
                 shrink_runs = shrunk.runs;
@@ -2798,6 +2931,8 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
 struct Replays {
     before: String,
     after: String,
+    /// A comparison whose own class copies can supply the apparent difference.
+    gap: Option<String>,
     /// Whether the two outcomes agree: under a relation between the results, whether it holds.
     agree: bool,
     /// Why they do not, when a relation was given and both versions returned.
@@ -2805,6 +2940,12 @@ struct Replays {
     /// The observations the two differ in, by id ([`crate::spec::Observation::id`]); empty where the previous
     /// version's arguments are expressions, whose replays are not compared observation by observation.
     differs: Vec<String>,
+}
+
+impl Replays {
+    fn disagrees(&self) -> bool {
+        !self.agree && self.gap.is_none()
+    }
 }
 
 /// Copies the JDK classes in [`JDK_CLASSES`] out of the JDK image, for JBMC's class path.

@@ -1,0 +1,50 @@
+{
+  "id": "esc-7387364fea714c36ab2fdde645235316",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "stage": "review",
+  "component": "Java equivalence",
+  "paths": [
+    "lib/src/equivalence.rs",
+    "lib/src/harness/mod.rs",
+    "lib/tests/conformance.rs"
+  ],
+  "originalRun": "set-q126",
+  "detectingRun": "20261227-134400-q126-repair-objects-15b269bf",
+  "head": "9d02231f5648436dc85b066ba1f920ebc2692a6e",
+  "fix": "c4c3b7e75e73d821acabdb17b36fe98a44a13b7e",
+  "submitted": "9d02231f5648436dc85b066ba1f920ebc2692a6e",
+  "firstFailure": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "integrated": "2a28ffafe5fce7cad5f0f381d983c1f0ec7a1789",
+  "landedAtDetection": "yes",
+  "landingEvidence": "verification/findings.md#vf-217-the-java-checker-reports-differences-in-unchanged-methods",
+  "vf": "VF-217",
+  "symptom": "A generated call failed with NoSuchMethodError for an abstract result. The same failure was reported as a change for unchanged abstract and enum results.",
+  "invariant": "A generated call must address the relocated method before its outcome can count as evidence.",
+  "expected": "A generated call must address the relocated method before its outcome can count as evidence.",
+  "cause": "The previous class returns its own copy. The generated descriptor requested the other class.",
+  "lesson": "Check the exact call descriptor as well as the value a JVM returns.",
+  "evidence": "verification/findings.md#vf-217-the-java-checker-reports-differences-in-unchanged-methods",
+  "miss": "weak assertion",
+  "whyMissed": "The first review checked for a false verification and compared the JVM values. It did not require the reported difference to be the same observation.",
+  "next": "Preserve the unchanged and changed controls when extending how object results are compared.",
+  "guards": [
+    {
+      "selector": "lib/tests/conformance.rs::a_copied_class_cannot_supply_a_regression_witness",
+      "strategy": "tool",
+      "claim": "An unlinked call or the absence of a common observation leaves both abstract and enum result pairs unverifiable.",
+      "control": "The program can still throw its own NoSuchMethodError with a message naming the previous copy.",
+      "reason": "Offer a candidate at zero without trusting the solver to decide what the comparison observes.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/java-shortcuts/README.md#differences-caused-by-class-copies"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The unchanged and changed abstract and enum pairs all reported violation under the stand-in.",
+    "fixed": "An unlinked call or the absence of a common observation leaves both abstract and enum result pairs unverifiable. The program can still throw its own NoSuchMethodError with a message naming the previous copy.",
+    "evidence": "verification/java-shortcuts/README.md#differences-caused-by-class-copies"
+  }
+}

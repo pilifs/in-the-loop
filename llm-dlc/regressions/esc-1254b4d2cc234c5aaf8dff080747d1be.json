@@ -1,0 +1,50 @@
+{
+  "id": "esc-1254b4d2cc234c5aaf8dff080747d1be",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "stage": "review",
+  "component": "Java equivalence",
+  "paths": [
+    "lib/src/equivalence.rs",
+    "lib/src/witness.rs",
+    "lib/tests/conformance.rs"
+  ],
+  "originalRun": "set-q126",
+  "detectingRun": "20261227-134400-q126-repair-objects-15b269bf",
+  "head": "9d02231f5648436dc85b066ba1f920ebc2692a6e",
+  "fix": "c4c3b7e75e73d821acabdb17b36fe98a44a13b7e",
+  "submitted": "9d02231f5648436dc85b066ba1f920ebc2692a6e",
+  "firstFailure": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "integrated": "2a28ffafe5fce7cad5f0f381d983c1f0ec7a1789",
+  "landedAtDetection": "yes",
+  "landingEvidence": "verification/findings.md#vf-217-the-java-checker-reports-differences-in-unchanged-methods",
+  "vf": "VF-217",
+  "symptom": "An unchanged method returning an application instance as Object was reported as changed.",
+  "invariant": "A difference introduced only by copying an application class must not refute a comparison.",
+  "expected": "A difference introduced only by copying an application class must not refute a comparison.",
+  "cause": "Comparing class copies by equals or their displayed names can distinguish the two copies of an unchanged application class.",
+  "lesson": "Check unchanged builds when a comparison can dispatch through a type erased to Object.",
+  "evidence": "verification/findings.md#vf-217-the-java-checker-reports-differences-in-unchanged-methods",
+  "miss": "weak assertion",
+  "whyMissed": "The first review checked for a false verification and compared the JVM values. It did not require the reported difference to be the same observation.",
+  "next": "Preserve the unchanged and changed controls when extending how object results are compared.",
+  "guards": [
+    {
+      "selector": "lib/tests/conformance.rs::a_copied_class_cannot_supply_a_regression_witness",
+      "strategy": "tool",
+      "claim": "Two non-null application instances or containers compared by equals cannot supply the witness by their rendered names.",
+      "control": "Different strings, boxed integers, null versus an object and a thrown error versus a result remain differences.",
+      "reason": "Offer a candidate at zero without trusting the solver to decide what the comparison observes.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/java-shortcuts/README.md#differences-caused-by-class-copies"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The unchanged and changed Object pairs both reported violation under the stand-in.",
+    "fixed": "Two non-null application instances or containers compared by equals cannot supply the witness by their rendered names. Different strings, boxed integers, null versus an object and a thrown error versus a result remain differences.",
+    "evidence": "verification/java-shortcuts/README.md#differences-caused-by-class-copies"
+  }
+}

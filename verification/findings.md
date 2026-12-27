@@ -36,13 +36,24 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - A method declared to return [Object](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/outputs/verification/java-shortcuts/records/objects/ret-object/index.json)
   can return an application object. The check compares `before.q.Net` and `q.Net`
   as different classes. This alone can make an unchanged method look different.
+- The reviewer's stand-in tests on `29a581df1acb` also exposed the copies
+  inside `List.of(new Net(x))`. When only the JVM could compute an application
+  result, the report claimed a difference with `<an object>` on both sides.
+  Neither the container nor the JVM run removes the extra class copy.
 - These paths predate the [shortcut repair](#vf-216-the-java-checker-verified-five-claims-that-a-jvm-contradicts).
   Removing the identical exit for dynamic observations exposed them on unchanged
   methods too. Neither symptom establishes a change in the program or a false verification.
   Treat a reported difference on these paths as inconclusive until its cause is checked.
-- Searches of published loose results and 2,652 packed files and of 842 files from
-  109 earlier recheck jobs found no affected prior result. Private and held results
-  were outside those searches. Missing replay details can hide the cause.
+- The search of public results is incomplete. A text search of loose and packed
+  files identified about 416 records with readable counterexamples. Only the two
+  synthetic cases above showed this fault. About 265 other records named a
+  comparison but retained only its verdict, so the cause is unknown. A separate
+  review of earlier recheck jobs is in progress. The initial search of those jobs
+  had only verdicts. Private and held results were excluded.
+- The [quick regression](java-shortcuts/README.md#differences-caused-by-class-copies)
+  reproduced the problem on all six unchanged and changed comparisons using a
+  stand-in solver. The correction in `c4c3b7e75e73` refuses those comparisons, checks the generated
+  member descriptors and preserves differences caused by the program itself.
 - **Closes when**: The three unchanged pairs give no false difference. Their changed
   controls give no false verification or harness error presented as a witness.
   A linkage error thrown by the program itself remains observable.

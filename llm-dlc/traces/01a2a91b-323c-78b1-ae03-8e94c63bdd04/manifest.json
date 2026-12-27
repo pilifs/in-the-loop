@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T15:39:26.137Z",
-  "duration_seconds": 252470,
+  "ended": "2026-12-27T16:02:17.218Z",
+  "duration_seconds": 253841,
   "stats": {
     "turns": 32,
-    "api_calls": 2967,
-    "tool_calls": 5599,
-    "tool_errors": 64,
+    "api_calls": 3088,
+    "tool_calls": 5840,
+    "tool_errors": 66,
     "compactions": 7,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 5240839,
-      "output_tokens": 988200,
-      "cache_read_input_tokens": 794591945,
+      "input_tokens": 5338618,
+      "output_tokens": 1025783,
+      "cache_read_input_tokens": 830109276,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2884,
-    "Bash": 2478,
-    "apply_patch": 190,
+    "exec": 3005,
+    "Bash": 2585,
+    "apply_patch": 203,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -105,6 +105,7 @@
     "~/code/in-the-loop-set/lib/src/summary.rs",
     "~/code/in-the-loop-set/lib/src/witness.rs",
     "~/code/in-the-loop-set/lib/tests/claims.rs",
+    "~/code/in-the-loop-set/lib/tests/conformance.rs",
     "~/code/in-the-loop-set/lib/tests/dependencies.rs",
     "~/code/in-the-loop-set/lib/tests/interface_regression.rs",
     "~/code/in-the-loop-set/lib/tests/summaries.rs",
@@ -113,9 +114,11 @@
     "~/code/in-the-loop-set/llm-dlc/loops/job-recovery-set-5-results.md",
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-04167980bf0e4baeba4cc34a0bf9c079.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-1254b4d2cc234c5aaf8dff080747d1be.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-4e3f52b3a9a74edbba19be82deb6ffb7.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-512155c9e7ec4a70a7743bb2d97e3c15.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-564b3b140dbf4032b4ef85a71d441736.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-7387364fea714c36ab2fdde645235316.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-9f726b454c5541f1a2185a20a5ebab44.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-drain-reason.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-recovery.json",
@@ -257,24 +260,24 @@
     {
       "index": 7,
       "started": "2026-12-27T13:59:37.446Z",
-      "ended": "2026-12-27T15:39:26.137Z",
+      "ended": "2026-12-27T16:02:17.218Z",
       "turns": 0,
-      "api_calls": 247,
+      "api_calls": 368,
       "usage": {
-        "input_tokens": 231437,
-        "output_tokens": 59008,
-        "cache_read_input_tokens": 37458580,
+        "input_tokens": 329216,
+        "output_tokens": 96591,
+        "cache_read_input_tokens": 72975911,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 236129
+      "peak_context_tokens": 334015
     }
   ],
   "log": {
-    "sha256": "3783e3ac23d95eb91fa09d84fec82f15ba74ee329d87745281f225463d2e7afe",
-    "bytes": 28785405,
-    "lines": 23285,
+    "sha256": "f58d6032209cd5dea330e9401f8835c4f7b39e6a1926ddb12b142fd49b0c1392",
+    "bytes": 29701772,
+    "lines": 24246,
     "gzip_bytes": null,
-    "cutId": "22b7e4aff57f5c44325dd969b95bd1f86a2d324045551ffa1825db7d94c4c4bf",
+    "cutId": "c8bcdcfe0274c0625a75deebdc2def5c246f84679552aaff58b21e4c861e51c4",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -751,6 +754,22 @@
       "summary": "Record the VF-216 results and misleading Java comparisons",
       "body": "The approved batch refuted all five synthetic false claims in both trials. Two other reports mistook separate class copies or a failed generated call for a program difference. Record those cases in VF-NEW-java-relocated-result. Keep VF-216 open for the unresolved list replay and distinguish the array unit correction from the older job evidence.\n\nChecked the 24 published receipts, 110 outputs and 79 requests at 1374d043dd9c. The changed selection passed 29 tests and 233 replays. Guide links, test lint, retired names and the numbering preview passed. No earlier job ran again.",
       "log_sha256": "3783e3ac23d95eb91fa09d84fec82f15ba74ee329d87745281f225463d2e7afe"
+    },
+    {
+      "change_id": "mmylvwpouykxpuxokpsmyylrwkzxytku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep class copies from refuting Java equivalence",
+      "body": "Two comparisons in VF-217 exposed an error in the harness call and one in replay. Validate descriptors that refer to the previous build and refuse copied result types without a common observation. Use the runtime class to reject witnesses that depend on comparing the two copies or containers that may hold them. Preserve independent differences in input state, nulls, scalar values and exceptions thrown by the program.\n\nThe stand-in test reproduced all six erroneous reports on 29a581df1acb. It now distinguishes those cases from genuine changes. The selected 165 Rust unit and tool tests, 158 Python cases and 233 saved replays passed. Lint, guide links and retired names passed. No new proof job or inline probe. The finding records that earlier recheck labels alone cannot establish impact.",
+      "log_sha256": "a8b6fed6faeaee457458aa22233eed54c7f5ee79cad74f88fd713375719a17d3"
+    },
+    {
+      "change_id": "otsvuqnoloxrsqknrytwvxwluutrnrml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify the VF-217 search and link the two corrections",
+      "body": "Only records that preserve the actual counterexample let a reader assess a reported difference. Distinguish the reviewer's approximate count of those records from verdict-only records and the separate search of earlier rechecks. Record the exact revision that corrects both failures.\n\nThe series passed 158 quick Python checks, 233 saved replays and the guide and inventory checks. All 165 selected Rust checks passed on the unchanged code. The register shows no pending item for either updated record.",
+      "log_sha256": "f58d6032209cd5dea330e9401f8835c4f7b39e6a1926ddb12b142fd49b0c1392"
     }
   ],
   "logs": {
@@ -1228,6 +1247,24 @@
       "lines": 23285,
       "gzip_bytes": null,
       "cutId": "22b7e4aff57f5c44325dd969b95bd1f86a2d324045551ffa1825db7d94c4c4bf",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "a8b6fed6faeaee457458aa22233eed54c7f5ee79cad74f88fd713375719a17d3": {
+      "url": null,
+      "bytes": 29650081,
+      "lines": 24169,
+      "gzip_bytes": null,
+      "cutId": "3ac8bc9061ed613d56fc6d573b6468a1fb0fb1f382303c74d94c19c3c1dfc4f1",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "f58d6032209cd5dea330e9401f8835c4f7b39e6a1926ddb12b142fd49b0c1392": {
+      "url": null,
+      "bytes": 29701772,
+      "lines": 24246,
+      "gzip_bytes": null,
+      "cutId": "c8bcdcfe0274c0625a75deebdc2def5c246f84679552aaff58b21e4c861e51c4",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
