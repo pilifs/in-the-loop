@@ -1,0 +1,103 @@
+# Factory's disposable session rehearsal only. Never included in the shared landing declarations.
+schema = "itl-events/v1"
+
+[CutObserved]
+version = 1
+role = "input"
+says = "A collector saw a complete record boundary in one source generation"
+facts = { repo = "name", session = "name", stream = "name", generation = "number", source = "name", boundary = "number" }
+optional = { previous = "event" }
+
+[CutGap]
+version = 1
+role = "input"
+says = "The collector could not establish the next complete boundary"
+facts = { repo = "name", stream = "name", generation = "number", reason = ["missing", "unreadable", "incomplete"] }
+optional = { previous = "event" }
+
+[CutSealed]
+version = 1
+role = "outcome"
+says = "An immutable occurrence pins the rendered prefix and the effective policy snapshot"
+facts = { repo = "name", observation = "event", normalizer = "name", redaction = "name", decisions = "name", length = "number", digest = "digest" }
+
+[CutRevised]
+version = 1
+role = "outcome"
+says = "A new rendition of the same source boundary keeps the old occurrence and stream head intact"
+facts = { repo = "name", revises = "event", normalizer = "name", redaction = "name", decisions = "name", length = "number", digest = "digest" }
+
+[CutBindingPrepared]
+version = 1
+role = "decision"
+says = "One proposed Git revision requires these exact occurrences"
+[CutBindingPrepared.facts]
+repo = "name"
+attempt = "name"
+revision = "git"
+change = "name"
+[CutBindingPrepared.facts.pins.list]
+facts = { cut = "event", activity = "name", basis = ["unknown", "declared", "confirmed", "ambiguous"], authors = { list = "name" } }
+optional = { childOf = "event" }
+
+[CutGitObserved]
+version = 1
+role = "input"
+says = "A reader observed an immutable Git outcome independently of the preparation"
+facts = { repo = "name", attempt = "name", revision = "git", outcome = ["accepted", "satisfied", "refused"] }
+optional = { landing = "git", line = "git" }
+
+[CutBindingAccepted]
+version = 1
+role = "outcome"
+says = "The Git outcome and preparation agree on the attempt and revision"
+facts = { repo = "name", preparation = "event", outcome = "event" }
+
+[CutPermission]
+version = 1
+role = "decision"
+says = "A disposition names one immutable representation, purpose and destination"
+optional = { previous = "event" }
+[CutPermission.facts]
+repo = "name"
+binding = "event"
+allow = "flag"
+authority = "name"
+target = { facts = { cut = "event", access = ["raw", "ordinary", "public"], purpose = ["archive", "candidate", "read"], permission = "number", descriptor = "name", representation = "name", encoding = ["protected", "rendered", "release"], length = "number", digest = "digest", destination = "name", environment = "name", storeGeneration = "number", receiptFormat = ["legacy-v1", "v1"] } }
+
+[CutEffectRequested]
+version = 1
+role = "decision"
+says = "One idempotent operation requests the effect specified by a permission"
+facts = { repo = "name", decision = "event", descriptor = "name" }
+
+[CutEffectAttempted]
+version = 1
+role = "outcome"
+says = "One attempt was refused, failed or completed without proof"
+facts = { repo = "name", request = "event", descriptor = "name", result = ["refused", "failed", "performed"] }
+optional = { previous = "event" }
+
+[CutReceipt]
+version = 1
+role = "outcome"
+says = "Readback reports a result for the original operation, attempt and frozen target"
+[CutReceipt.facts]
+repo = "name"
+request = "event"
+attempt = "event"
+observed = ["verified", "absent", "mismatch"]
+target = { facts = { cut = "event", access = ["raw", "ordinary", "public"], purpose = ["archive", "candidate", "read"], permission = "number", descriptor = "name", representation = "name", encoding = ["protected", "rendered", "release"], length = "number", digest = "digest", destination = "name", environment = "name", storeGeneration = "number", receiptFormat = ["legacy-v1", "v1"] } }
+
+[CutCorrected]
+version = 1
+role = "decision"
+says = "An earlier readback no longer establishes a result"
+facts = { repo = "name", receipt = "event", reason = ["wrong-object", "wrong-destination", "invalid-proof"] }
+
+[CutWithdrawn]
+version = 1
+role = "decision"
+says = "Access to an occurrence is closed across destinations for this class"
+facts = { repo = "name", cut = "event", access = ["raw", "ordinary", "public"], permission = "number", authority = "name" }
+optional = { previous = "event" }
