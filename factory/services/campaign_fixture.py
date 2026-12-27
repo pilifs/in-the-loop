@@ -74,10 +74,10 @@ class Journal(pairing.ReservationJournal):
         self.base = setup("git", "rev-parse", "refs/heads/start").decode().strip()
         kinds = root / ".itl/events"
         kinds.mkdir(parents=True)
+        shutil.copy(Path(__file__).with_name("campaign-dispatch-events.toml"), kinds)
         for filename in ("pairs.toml", "pair-dispatch.toml"):
             shutil.copy(ROOT / ".itl/events" / filename, kinds)
-        for filename in ("campaign-events.toml", "campaign-dispatch-events.toml"):
-            shutil.copy(Path(__file__).with_name(filename), kinds)
+        shutil.copy(Path(__file__).with_name("campaign-events.toml"), kinds)
         setup("itl", "work", "init")
         setup("itl", "work", "kinds", "update", "--by", "service:campaign-fixture")
         super().__init__(root, by=itl.service("campaign-fixture"), run=run, timeout=5)

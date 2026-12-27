@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -22,7 +23,7 @@ from cost_tier import cost  # noqa: E402
 
 class Approval(unittest.TestCase):
     def setUp(self):
-        prior = fixture.proposal(Mock(root=Path("invented"), base="a"*40))
+        prior = fixture.proposal(SimpleNamespace(root=Path("invented"), base="a"*40))
         self.view = dict(membership.admission(prior, membership.DISPATCHER), head=key("head"),
                          state="active", control={}, eligible=True)
         self.work = {"atlas/task/index": dict(phase="index", goal="Review labels.", areas=["leaves"])}
@@ -128,7 +129,7 @@ class Approval(unittest.TestCase):
 
 class Send(unittest.TestCase):
     def setUp(self):
-        proposal = fixture.proposal(Mock(root=Path("invented"), base="a"*40))
+        proposal = fixture.proposal(SimpleNamespace(root=Path("invented"), base="a"*40))
         self.view = dict(membership.admission(proposal, membership.DISPATCHER), head=key("prior"))
         self.sample = fixture.example(self.view)
         self.item = self.sample["queue"]["item"]
