@@ -63,6 +63,29 @@ def line(root):
     return parents[0]
 
 
+class Line:
+    """Where a round starts and returns to: the canonical line. A rehearsal journal can name a campaign's private one."""
+    def __init__(self, root):
+        self.root = root
+
+    def tip(self):
+        return line(self.root)
+
+    def keeps(self, revision):
+        """Whether something other than this workspace holds a revision that isn't on the line, so a clean one may leave it."""
+        return False
+
+    def follow(self, partner, revision):
+        """Refuse a partner's revision that this round can't take. On the canonical line the partner's own report is enough."""
+
+
+def home(room, seat, assignment=None):
+    """The assignment decides, never the folder or a name. An ordinary journal has only the canonical line."""
+    if isinstance(room.work, seats.ReservationJournal):
+        return room.work.home(room.root, seat, assignment)
+    return Line(room.root)
+
+
 def available(root, workspace):
     if workspace == "default" or workspace.startswith(("prepare-", "watcher-merge-", "early-setup-")):
         raise Problem("use the assigned private workspace, outside integration and managed work")
@@ -70,10 +93,10 @@ def available(root, workspace):
         raise Problem("a managed run or queue owns this workspace")
 
 
-def ready(root, workspace):
+def ready(root, workspace, base=None):
     available(root, workspace)
-    before = inspect(root)
-    if before.dirty or not landing.is_ancestor(root, before.parent, line(root)):
+    before, base = inspect(root), base or Line(root)
+    if before.dirty or not (landing.is_ancestor(root, before.parent, base.tip()) or base.keeps(before.parent)):
         raise Problem("finish edits and integrate the previous assignment before changing domains")
     return before
 
@@ -152,7 +175,8 @@ def sync(room, *, draft=False, partner=None, revision=None):
         old, generation = room.work.value(moving)
         if old:
             return reconcile(room, me, guards, old, generation)
-        before, tip = inspect(root), line(root)
+        before, base = inspect(root), home(room, me.name, me.id)
+        tip = base.tip()
         target = tip
         sources = [me.id]
         if partner or revision:
@@ -166,6 +190,7 @@ def sync(room, *, draft=False, partner=None, revision=None):
             status = next(room.work.events(kind="PairHandoff", member=peer.id, newest=True, limit=1), None)
             if not status or status["event"]["data"].get("revision") != target:
                 raise Problem("partner has not reported that exact revision as current")
+            base.follow(peer.id, target)
             sources.append(status["event"]["id"])
             guards.extend([peer.guard, itl.check(keys={"kind": "PairHandoff", "member": peer.id}, after=status["seq"])])
             if jj(root, "log", "-r", f"{target} ~ (working_copies() | conflicts())",
@@ -176,7 +201,8 @@ def sync(room, *, draft=False, partner=None, revision=None):
         if before.parent == target:
             return dict(result="current", parent=target)
         if not landing.is_ancestor(root, before.parent, tip):
-            if not (partner and landing.is_ancestor(root, before.parent, target)) and not borrowed_parent(room.work, me, before):
+            if (not (partner and landing.is_ancestor(root, before.parent, target)) and not borrowed_parent(room.work, me, before)
+                    and (partner or before.dirty or not base.keeps(before.parent))):
                 raise Problem("the parent contains unlanded work, preserve it for the watcher")
         settled(room.progress(me.id))
         if before.dirty:
@@ -185,7 +211,7 @@ def sync(room, *, draft=False, partner=None, revision=None):
         facts = dict(member=me.id, before=before.revision, change=before.change, parent=before.parent,
                      target=target, draft=before.dirty)
         room.work.apply(*guards, room.record("PairMove", move, facts, sources), itl.put(moving, move, generation))
-        if not partner and line(root) != tip:
+        if not partner and base.tip() != tip:
             raise Problem("line moved before catch-up, run pairs sync to reconcile")
         # Test the original snapshot inside jj's own transaction. Advancing an
         # idle checkout uses the same jj new as landing.onto_line. An empty

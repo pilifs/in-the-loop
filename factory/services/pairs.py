@@ -103,8 +103,11 @@ class Pairs:
         return itl.record(identity, kind, 1, "pairs/" + identity, data, actor=self.actor, inputs=inputs,
                           consumers=[consumer] if consumer else None)
 
-    def join(self, name, role, team, round_, replace=None):
+    def join(self, name, role, team, round_, replace=None, *, campaign=None):
+        """CAMPAIGN names the one that reserved this participant. Only a rehearsal journal has any."""
         from . import pair_moves
+        if campaign and (replace or not isinstance(self.work, seats.ReservationJournal)):
+            raise Problem("no campaign rounds here, or not for a replaced session")
         if role not in seats.ROLES:
             raise Problem("role must be " + ", ".join(seats.ROLES))
         name, team, round_ = map(seats.word, (name, team, round_))
@@ -113,6 +116,7 @@ class Pairs:
         workspace = seats.location(self.root) if role in seats.EDITORS else None
         if workspace:
             data.update(workspace=workspace, folder=key(str(self.root)))
+        terms = self.work.campaign_round(self.root, self.actor, campaign, data) if campaign else None
         with seats.lock(self.common, workspace or "desk-" + name):
             active, owner = seats.active(name), address("owner", name)
             home = address("home", name)
@@ -138,20 +142,20 @@ class Pairs:
             elif self.work.show(identity):
                 raise Problem("that round is closed, give the new assignment a fresh round")
             elif workspace:
-                pair_moves.ready(self.root, workspace)
+                pair_moves.ready(self.root, workspace, terms or pair_moves.home(self, name))
             if not current and replace:
                 raise Problem("no current assignment to resume")
             wanted = [identity, session, name, data.get("folder", folder)]  # A read-only round keeps the home folder.
             if workspace:
                 wanted.append(name)
             writes = [itl.put(r["name"], value, r["generation"]) for r, value in zip(rows, wanted)]
-            checks = []
-            if isinstance(self.work, seats.ReservationJournal):
+            checks, bound = terms.settle(identity) if terms else ([], [])
+            if not terms and isinstance(self.work, seats.ReservationJournal):
                 place = dict(workspace=workspace, folder=data["folder"]) if workspace else {}
                 checks = self.work.ordinary_checks(seat=name, team=team, owner=session.split("/")[-1], **place)
             if role != "watcher":
                 seats.enroll_guard(self.common, self.root, session, workspace)
-            self.work.apply(*checks, self.record("PairAssigned", identity, data), *writes)
+            self.work.apply(*checks, self.record("PairAssigned", identity, data), *bound, *writes)
             return identity
 
     def progress(self, member):
@@ -211,7 +215,7 @@ class Pairs:
             if workspace:
                 if self.progress(me.id).get("state") in ("waiting", "testing", "blocked"):
                     raise Problem("reconcile outstanding work before closing")
-                pair_moves.ready(self.root, workspace)
+                pair_moves.ready(self.root, workspace, pair_moves.home(self, me.name, me.id))
             data = dict(member=me.id, state="closed", phase=me.data["round"])
             self.work.apply(*guards, itl.check(keys={"recipient": me.id}, after=now["seq"]),
                             self.record("PairHandoff", key(["closed", me.id]), data, [me.id]),

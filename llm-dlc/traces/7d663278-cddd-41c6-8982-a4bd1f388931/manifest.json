@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T07:01:44.490Z",
-  "duration_seconds": 465075,
+  "ended": "2026-12-27T09:30:02.156Z",
+  "duration_seconds": 473973,
   "stats": {
-    "turns": 159,
-    "api_calls": 2759,
-    "tool_calls": 4247,
-    "tool_errors": 63,
-    "compactions": 42,
+    "turns": 163,
+    "api_calls": 2822,
+    "tool_calls": 4322,
+    "tool_errors": 64,
+    "compactions": 43,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5838,
-      "output_tokens": 4800456,
-      "cache_read_input_tokens": 800858496,
-      "cache_creation_input_tokens": 19686189
+      "input_tokens": 5976,
+      "output_tokens": 4938033,
+      "cache_read_input_tokens": 820438454,
+      "cache_creation_input_tokens": 20479721
     }
   },
   "tools": {
-    "Bash": 4134,
+    "Bash": 4209,
     "Read": 30,
     "Write": 23,
     "TaskStop": 17,
@@ -658,24 +658,38 @@
     {
       "index": 42,
       "started": "2026-12-27T03:20:38.184Z",
-      "ended": "2026-12-27T07:01:44.490Z",
-      "turns": 4,
-      "api_calls": 94,
+      "ended": "2026-12-27T09:09:10.642Z",
+      "turns": 5,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 200,
-        "output_tokens": 131766,
-        "cache_read_input_tokens": 23338312,
-        "cache_creation_input_tokens": 375969
+        "input_tokens": 260,
+        "output_tokens": 209698,
+        "cache_read_input_tokens": 35432675,
+        "cache_creation_input_tokens": 928435
       },
-      "peak_context_tokens": 397520
+      "peak_context_tokens": 561524
+    },
+    {
+      "index": 43,
+      "started": "2026-12-27T09:09:11.684Z",
+      "ended": "2026-12-27T09:30:02.156Z",
+      "turns": 3,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 78,
+        "output_tokens": 59645,
+        "cache_read_input_tokens": 7485595,
+        "cache_creation_input_tokens": 241066
+      },
+      "peak_context_tokens": 262619
     }
   ],
   "log": {
-    "sha256": "ec8ed545075c48242bfb768a30411ed3f3b458e8a00e7d0a1ce12ce2e6c429b9",
-    "bytes": 42938258,
-    "lines": 32935,
+    "sha256": "248d7f9553ecd2a3be9bc107dfd451260f9d70902e1bffd3142c4bc80a3a7bb8",
+    "bytes": 43766354,
+    "lines": 33550,
     "gzip_bytes": null,
-    "cutId": "dd6a05a39baad2c9b321d45e7ec60d0b2bc0dd5e9777980d228b3db8b41fef5b",
+    "cutId": "a1389b6c132cae1e6caac4b47db05625f8ef89a670ec791e45501799a3936cd1",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2314,6 +2328,30 @@
       "summary": "Record that a failing log can end the commit hook",
       "body": "Found by the reviewer beside this change and reproduced with stand-ins. If an error follows a plain commit and the private log fails too, the hook answers and then ends with an uncaught exception. It is recorded for its own repair and not changed here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ec8ed545075c48242bfb768a30411ed3f3b458e8a00e7d0a1ce12ce2e6c429b9"
+    },
+    {
+      "change_id": "xzoupkwmmvnolyzoomnpsylynozrwpvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give each campaign a private head in isolated tests",
+      "body": "A campaign keeps a private branch and an integration workspace, so its pairs can finish several rounds on the accepted head while ordinary pairs follow the canonical line. The journal decides where the head is and a private Git ref pins it. If the two differ everybody stops until the manager reconciles the one recorded step.\n\nOnly the manager moves the head, from the decision they expect and by an acceptance receipt whose base the round really had. A merge may bring in nothing that the receipt doesn't name. Edits, conflicts and unpinned commits stay where they are, and reserved workspaces count as owned between rounds.\n\nAll of it accepts only the disposable journal of the campaign fixture. An ordinary journal always means the canonical line, as before. The membership check of CAM-01 now accepts rounds that the campaign itself recorded.\n\nVerified with the quick tests of the change and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a8b4b2d336f70b65d9f61e78648e9723839bdcbef5524ffc6b29b475db1b97ab"
+    },
+    {
+      "change_id": "sukqwymkvzsykquxspmqtxxtrnktqkyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse private campaign refs that point to another branch",
+      "body": "git update-ref follows a symbolic ref. A private head that only pointed to another branch would have moved that branch with it, and it looked pinned although the other one could move. Such a ref is refused now, and a move never goes through one. zi-r found this in review.\n\nThe scenarios on a real jj repository are registered as tool tests. Each first checks that it works in the disposable repository.\n\nVerified with the quick tests of the whole round and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "66877d56a549b6f54a766e67fd2cfda16760d924c00fdf1662359b85406ab2d6"
+    },
+    {
+      "change_id": "nkmpvvrsxsypkxpnyxsumsuzvokptruq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a private campaign ref by its exact name",
+      "body": "git for-each-ref also lists what lies below a name. A ref below the head could have been taken for the head itself. The name is compared now, and anything else is refused. zi-r found this in review.\n\nVerified with the quick tests of the whole round and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "248d7f9553ecd2a3be9bc107dfd451260f9d70902e1bffd3142c4bc80a3a7bb8"
     }
   ],
   "logs": {
@@ -3637,6 +3675,33 @@
       "lines": 32935,
       "gzip_bytes": null,
       "cutId": "dd6a05a39baad2c9b321d45e7ec60d0b2bc0dd5e9777980d228b3db8b41fef5b",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "a8b4b2d336f70b65d9f61e78648e9723839bdcbef5524ffc6b29b475db1b97ab": {
+      "url": null,
+      "bytes": 43697411,
+      "lines": 33466,
+      "gzip_bytes": null,
+      "cutId": "b3c11f097f143f8e53a7885e8087bea9422f86b5d34cd1f7c003937226bd0492",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "66877d56a549b6f54a766e67fd2cfda16760d924c00fdf1662359b85406ab2d6": {
+      "url": null,
+      "bytes": 43749482,
+      "lines": 33524,
+      "gzip_bytes": null,
+      "cutId": "a25d8d7857ce1d1263fec7a8c68c12def8f379134c41ec26e36589151f66d3e3",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "248d7f9553ecd2a3be9bc107dfd451260f9d70902e1bffd3142c4bc80a3a7bb8": {
+      "url": null,
+      "bytes": 43766354,
+      "lines": 33550,
+      "gzip_bytes": null,
+      "cutId": "a1389b6c132cae1e6caac4b47db05625f8ef89a670ec791e45501799a3936cd1",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

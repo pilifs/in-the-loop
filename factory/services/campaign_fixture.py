@@ -1,4 +1,4 @@
-"""Discardable CAM-01 repository and journal for campaign owners. No caller-selected checkout."""
+"""Discardable repository, workspaces and journal for campaign owners. No caller-selected checkout."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -11,9 +11,10 @@ import tempfile
 from engine.python import itl_work as itl
 from factory import ROOT
 from factory.base import pairing
+from factory.base.problem import Problem
 from factory.base.refs import key
-from factory.rules import campaigns as rules
-from . import campaigns
+from factory.rules import campaign_branches, campaigns as rules
+from . import campaign_workspaces, campaigns, pair_moves
 
 TEAMS = ("Ash", "Birch", "Cedar", "Elm", "Fir", "Oak", "Pine", "Rose", "Willow", "Yew")
 
@@ -25,7 +26,7 @@ def agent(name):
 def member(journal, team, role):
     pairing.word(team, "team")
     seat = team + ("-W" if role == "worker" else "-R")
-    return dict(seat=seat, role=role, team=team, workspace=seat, folder=key(str(journal.root / seat)),
+    return dict(seat=seat, role=role, team=team, workspace=seat, folder=key(str(getattr(journal, "homes", journal.root) / seat)),
                 owner=rules.owner(agent(seat)), assignment=key(["assignment", seat, team, "previous"]))
 
 
@@ -33,6 +34,21 @@ def proposal(journal, teams=TEAMS[:3], *, campaign="atlas", parent="Q801"):
     return dict(campaign=campaign, parent=parent, edition=1, frozen=key(["edition", campaign, 1]),
                 base=journal.base, manager=rules.owner(agent(campaign)),
                 members=[member(journal, t, r) for t in teams for r in pairing.EDITORS])
+
+
+def accepted(view, branch, round_, revision, *, attempt=1):
+    """An invented local acceptance of one contribution, in the shape that CAM-05 is to write. ROUND_ is a recorded campaign round."""
+    scope = {k: view[k] for k in campaign_branches.SCOPE}
+    return dict(scope, membership=view["head"], task=view["campaign"] + "/task/" + round_["team"], attempt=attempt, team=round_["team"],
+                round=round_["round"], phase="links", base=round_["base"], kind="local-acceptance", revision=revision,
+                review=key(["reviewed", revision]), checks=key(["checks", revision]))
+
+
+def rebased(view, branch, mainline, revision):
+    """An invented acceptance of a merge that brings a newer mainline base into the branch."""
+    scope = {k: view[k] for k in campaign_branches.SCOPE}
+    return dict(scope, membership=view["head"], kind="mainline-acceptance", expectedHead=branch["head"], mainline=mainline, revision=revision,
+                review=key(["reviewed", revision]), checks=key(["checks", revision]))
 
 
 def example(view):
@@ -52,12 +68,14 @@ def example(view):
 
 
 class Journal(pairing.ReservationJournal):
-    """The only campaign backend. Every command uses a new process and the same private state."""
-    def __init__(self):
+    """The only campaign backend. Every command uses a new process and the same private state. With WORKSPACES the
+    repository is also jj's, and each participant gets a real workspace beside it."""
+    def __init__(self, workspaces=False):
         self._temp = tempfile.TemporaryDirectory(prefix="campaign-")
         top = Path(self._temp.name).resolve()
-        root = self.root = top / "repository"
+        root = self.root = self.homes = top / "repository"
         root.mkdir()
+        self.real = workspaces
         env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top), XDG_STATE_HOME=str(top / "state"),
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
 
@@ -72,6 +90,14 @@ class Journal(pairing.ReservationJournal):
         setup("git", "fast-import", "--quiet", data=(
             b"commit refs/heads/start\ncommitter Trial <a@example.invalid> 1 +0000\ndata 5\nstart\n\ndone\n"))
         self.base = setup("git", "rev-parse", "refs/heads/start").decode().strip()
+        if workspaces:
+            self.homes = top / "homes"
+            self.homes.mkdir()
+            (top / "jj.toml").write_text('[user]\nname = "Trial"\nemail = "a@example.invalid"\n')
+            env["JJ_CONFIG"] = str(top / "jj.toml")
+            setup("jj", "git", "init", "--colocate")
+            setup("jj", "new", "start")
+        self.env = env
         kinds = root / ".itl/events"
         kinds.mkdir(parents=True)
         for filename in ("pairs.toml", "pair-dispatch.toml"):
@@ -86,7 +112,10 @@ class Journal(pairing.ReservationJournal):
         changes = []
         for m in proposal(self, teams)["members"]:
             name, ref = m["seat"], m["assignment"]
-            (self.root / name).mkdir()
+            if self.real:
+                pair_moves.jj(self.root, "workspace", "add", "--name", name, "-r", self.base, str(self.homes / name), snapshot=True)
+            else:
+                (self.root / name).mkdir()
             actor, closed = agent(name), key(["closed", ref])
             data = {k: m[k] for k in ("seat", "team", "workspace", "folder", "role")}
             session = pairing.session(actor)
@@ -99,6 +128,21 @@ class Journal(pairing.ReservationJournal):
                                    dict(member=ref, state="closed", phase="previous"), actor=actor, inputs=[ref]),
                         itl.put(pairing.active(name), None, 1)]
         self.apply(*changes)
+
+    def place(self, name):
+        """Where a workspace of this name belongs, and nowhere else. Without real workspaces there is no such place."""
+        if not self.real:
+            raise Problem("this rehearsal has no workspaces")
+        return self.homes / pairing.word(name, "workspace")
+
+    def home(self, root, seat, assignment=None):
+        return campaign_workspaces.home(self, root, seat, assignment)
+
+    def campaign_round(self, root, actor, campaign, data):
+        return campaign_workspaces.Round(self, root, actor, campaign, data)
+
+    def campaign_workspaces(self):
+        return campaign_workspaces.kept(self)
 
     def protect(self, view, parts=rules.PROTECTIONS):
         """Stand-ins only. These markers are bound to the selected edition and manager generation."""
@@ -121,6 +165,32 @@ class Journal(pairing.ReservationJournal):
                              dict(batch=batch, owner=owner, manifest=batch, route="queue"), actor=actor, inputs=[batch]),
                    itl.answer(delivery, "pending", states=["recorded"]))
         return delivery
+
+
+@contextmanager
+def isolated(journal):
+    """The workspace tools read the caller's environment. For this test they see only the disposable one."""
+    before = dict(os.environ)
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE"):
+        os.environ.pop(name, None)
+    os.environ.update({k: v for k, v in journal.env.items() if k != "PATH"})
+    try:
+        yield journal
+    finally:
+        os.environ.clear()
+        os.environ.update(before)
+
+
+@contextmanager
+def workshop(teams=TEAMS[:2]):
+    """CAM-03's setting. The canonical line is the parent of the default workspace, as in any repository without a writer."""
+    journal = Journal(workspaces=True)
+    try:
+        with isolated(journal):
+            journal.seed(teams)
+            yield journal
+    finally:
+        journal._temp.cleanup()
 
 
 @contextmanager
