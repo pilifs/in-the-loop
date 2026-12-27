@@ -12,32 +12,34 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:09:26Z",
-  "ended": "2026-12-27T12:47:56Z",
-  "duration_seconds": 16710,
+  "ended": "2026-12-27T14:43:47Z",
+  "duration_seconds": 23661,
   "stats": {
     "turns": 1,
-    "api_calls": 209,
-    "tool_calls": 295,
-    "tool_errors": 26,
+    "api_calls": 299,
+    "tool_calls": 391,
+    "tool_errors": 28,
     "compactions": 2,
     "peak_context_tokens": 511385,
     "usage": {
-      "input_tokens": 1383024,
-      "output_tokens": 470472,
-      "cache_read_input_tokens": 54257321,
+      "input_tokens": 2233402,
+      "output_tokens": 676664,
+      "cache_read_input_tokens": 82666161,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 120,
-    "Read": 106,
-    "Edit": 26,
-    "Write": 22,
-    "update_steps": 13,
-    "manage_task": 8
+    "Bash": 153,
+    "Read": 136,
+    "Edit": 47,
+    "Write": 28,
+    "update_steps": 17,
+    "manage_task": 10
   },
   "files_touched": [
     "verification/experiments/cycle-graph/CycleGraphEquiv.lean",
+    "verification/experiments/cycle-graph/README.md",
+    "verification/experiments/cycle-graph/check_cycle_graph.py",
     "verification/experiments/lean-trial-lean/CycleEncoding.lean",
     "verification/experiments/lean-trial-lean/ExportedBridge.lean",
     "verification/experiments/lean-trial-lean/README.md",
@@ -51,7 +53,11 @@
     "~/.cache/in-the-loop/q140-cycle-graph/bench_bdd.py",
     "~/.cache/in-the-loop/q140-cycle-graph/bench_cert.py",
     "~/.cache/in-the-loop/q140-cycle-graph/test_rec.py",
-    "~/.cache/in-the-loop/reports/lc-1-q114-L-C-1.md"
+    "~/.cache/in-the-loop/reports/lc-1-q114-L-C-1.md",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-interpretation.txt",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-trust.txt",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-disposable-model.txt",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-missing-condition.txt"
   ],
   "context_windows": [
     {
@@ -85,24 +91,24 @@
     {
       "index": 2,
       "started": "2026-12-27T12:44:56Z",
-      "ended": "2026-12-27T12:47:56Z",
+      "ended": "2026-12-27T14:43:47Z",
       "turns": 0,
-      "api_calls": 7,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 103100,
-        "output_tokens": 5092,
-        "cache_read_input_tokens": 371372,
+        "input_tokens": 953478,
+        "output_tokens": 211284,
+        "cache_read_input_tokens": 28780212,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 101046
+      "peak_context_tokens": 483780
     }
   ],
   "log": {
-    "sha256": "431f3894d1701fda0f400b66bef1bb3a0307795954c76000fe34718b7e5e3adf",
-    "bytes": 2896526,
-    "lines": 553,
+    "sha256": "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96",
+    "bytes": 3802369,
+    "lines": 777,
     "gzip_bytes": null,
-    "cutId": "a16c83e0edd71bd8c3c86e4cc1ad5c31935012d1470ab3cfc3f62cc30f35ad57",
+    "cutId": "3b68448697aca16459f7229b273f24019c2d288dddaaa8e56813d52a5bac1c63",
     "generation": 1,
     "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36"
   },
@@ -155,60 +161,77 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "431f3894d1701fda0f400b66bef1bb3a0307795954c76000fe34718b7e5e3adf"
+    },
+    {
+      "change_id": "nlsquupwnyqpqurxlsuyrnowtyqklmuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Connect Q114 saved cycle gate graphs to their universal 2^65 specification",
+      "body": "Add an isolated Lean 4.36.0 proof package and independent exhaustive 65-variable ROBDD checker under verification/experiments/cycle-graph/ consuming Q114's landed artifacts read-only. Prove under foundational-v1 (zero bv_decide, native_decide, or sorry) that both 803-entry saved Boolean gate graphs (offset = 0 and offset = i64::MAX zero-origin fallback) pass strict zero-default-repair well-formedness and the 4-condition cycle-interface check, satisfy two-way CircuitConditionsHold agreement and 64-bit CircuitReconstruct64 agreement across every unrestricted (c : BitVec 62, p : BitVec 2, r : BitVec 1) assignment bound to packInputBits (including p = 3 and the eight wrapping edge sums), and accept every x : BitVec 64 uniquely at witness62 x. Exercise interior 42 <-> 43 output-swap, 4-condition 42-rejection and p = 3 wrong-admission, 3-of-4 redundant-condition omission, malformed-graph, and valid commuted/reordered restored-graph controls under fresh disposable identities (verified via Inspect.lean) separately from stale digests. Verified via check_cycle_graph.py (--verify, --disposable-fresh-identities, --measure-repeats, --measure-warm), doc_links.py --changed, factory test escapes, and test_costs.py run --changed (18/18 suites, 226 replays).",
+      "log_sha256": "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96"
     }
   ],
   "logs": {
-    "bc879dbf071a59a2ac2bceb27733f832b478d61889729ebc3db9c2b26734ae2e": {
-      "url": null,
-      "bytes": 1888591,
-      "lines": 384,
+    "431f3894d1701fda0f400b66bef1bb3a0307795954c76000fe34718b7e5e3adf": {
+      "bytes": 2896526,
+      "lines": 553,
       "gzip_bytes": null,
-      "cutId": "4a497dad7f9c8127128a63858ac099a5757f46deb3790690f6ad7f8c2e1bf1ec",
-      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
-      "generation": 1
-    },
-    "8f5fe1095b86b0b4542b44ea25c5a6040e47d6c489c1d8d129c0497397ca26f5": {
       "url": null,
-      "bytes": 2130075,
-      "lines": 453,
-      "gzip_bytes": null,
-      "cutId": "2365ee05c6ad5e5f6dca838a3c8caf10b70d8e97be30cf254b804f5af83c4d29",
+      "cutId": "a16c83e0edd71bd8c3c86e4cc1ad5c31935012d1470ab3cfc3f62cc30f35ad57",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     },
     "7d6368be0de05de4fef096df6a104e7077aa8dc6dcdc1b76b65673b702d4e5ff": {
-      "url": null,
       "bytes": 2145607,
       "lines": 455,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "1408d888316926af388dbb6e6132fe1cd34d6ef2266110df7da3082040a3279c",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     },
-    "d69e41022af09ed3aac6f09187dc50e32a5c4f4c40dfe2c224461b36c4f4bcb9": {
-      "url": null,
-      "bytes": 2198203,
-      "lines": 470,
+    "8f5fe1095b86b0b4542b44ea25c5a6040e47d6c489c1d8d129c0497397ca26f5": {
+      "bytes": 2130075,
+      "lines": 453,
       "gzip_bytes": null,
-      "cutId": "8c446821268a3bf6d730881b38efd0a3d67a59641d3cae55cf480040b56c2c6d",
+      "url": null,
+      "cutId": "2365ee05c6ad5e5f6dca838a3c8caf10b70d8e97be30cf254b804f5af83c4d29",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     },
     "9699afcfac76e2a83bc9c158cb5dd8a9d9b4565bb3efad78edf0c6132d734a0f": {
-      "url": null,
       "bytes": 2475545,
       "lines": 519,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "0c8fd899193d717615e29100434e3a7e59c6feb3574e6a1f38a7686d9a6f68a1",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     },
-    "431f3894d1701fda0f400b66bef1bb3a0307795954c76000fe34718b7e5e3adf": {
-      "url": null,
-      "bytes": 2896526,
-      "lines": 553,
+    "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96": {
+      "bytes": 3802369,
+      "lines": 777,
       "gzip_bytes": null,
-      "cutId": "a16c83e0edd71bd8c3c86e4cc1ad5c31935012d1470ab3cfc3f62cc30f35ad57",
+      "url": null,
+      "cutId": "3b68448697aca16459f7229b273f24019c2d288dddaaa8e56813d52a5bac1c63",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    },
+    "bc879dbf071a59a2ac2bceb27733f832b478d61889729ebc3db9c2b26734ae2e": {
+      "bytes": 1888591,
+      "lines": 384,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4a497dad7f9c8127128a63858ac099a5757f46deb3790690f6ad7f8c2e1bf1ec",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    },
+    "d69e41022af09ed3aac6f09187dc50e32a5c4f4c40dfe2c224461b36c4f4bcb9": {
+      "bytes": 2198203,
+      "lines": 470,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8c446821268a3bf6d730881b38efd0a3d67a59641d3cae55cf480040b56c2c6d",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     }
