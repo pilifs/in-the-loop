@@ -3,12 +3,13 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from viewer_snapshot import snapshot_evidence as evidence
 from viewer_snapshot.snapshot_inventory import Audit
-from viewer_export import readers, wire
+from viewer_export import disclosure, ledger_reader, readers, wire
 import review_findings
 
 
@@ -45,10 +46,113 @@ KEY = "pr:github.com/acme/demo#7"
 def review(**fields):
     return dict(url="https://github.com/Acme/Demo/pull/7", state="reported",
                 schema="project-pr-review/v1", revisions={"parent": "a" * 40, "fix": "b" * 40},
-                claims=[{"id": "one", "statement": "Bounded", "sides": {}}], **fields)
+                claims=[{"id": "one", "statement": "Bounded", "sides": {}}]) | fields
 
 
 class Evidence(unittest.TestCase):
+    def test_reassessment_answers_stay_with_their_own_review_and_side(self):
+        first, later = PR + "first", PR + "again"
+        date = "2026-12-01T01:02:03.000Z"
+        old = dict(parent="a" * 40, fix="b" * 40)
+        new = dict(parent="c" * 40, fix="d" * 40)
+        matched = dict(kind=None, conclusion="matched")
+        sibling = dict(id="q2", role="Intent", statement="Same", sides={
+            "fix": dict(kind="formal proof", conclusion="established")})
+        original = dict(id="q1", role="Intent", statement="Earlier", sides=dict(parent=matched, fix=matched))
+        before = dict(path=first, summary="First", revisions=old, claims=[original, sibling])
+        for recorded, expected in [
+            (dict(parent=dict(outcome="matched"), fix=dict(outcome="matched")), dict(parent=matched, fix=matched)),
+            (dict(parent=dict(outcome="matched"), fix=dict(outcome="open")),
+             dict(parent=matched, fix=dict(kind=None, conclusion="open"))),
+            (dict(parent=dict(outcome="matched")), dict(parent=matched)),
+        ]:
+            claim = dict(id="q1", role="Intent", statement="Later", sides=recorded, verdict="established")
+            docs = {
+                first + "/review.json": review(summary="First", revisions=old, claims=[original, sibling]),
+                later + "/review.json": review(summary="Later", revisions=new, claims=[claim, sibling]),
+                PR + "runs/copy/review.json": review(claims=[claim]),
+                PR + "draft/review.json": review(state="submitted", claims=[claim]),
+                evidence.INDEX: {"examples": []},
+            }
+            after = dict(path=later, summary="Later", revisions=new, claims=[
+                dict(id="q1", role="Intent", statement="Later", sides=expected), sibling])
+            with self.subTest(source="snapshot", sides=recorded):
+                row = collect(docs).rows["change", KEY]["data"]
+                self.assertEqual(row["verifiedAt"], date)
+                self.assertEqual(row["reviews"], [before, after])
+                wire.validator().validate_element("change", row, forbid_dev_only=True)
+
+            with self.subTest(source="affected change", sides=recorded):
+                pin = Pin(docs)
+                paths = [later + "/review.json"]
+                self.assertIn("change", ledger_reader.classify_changed_paths(paths))
+                affected = readers.affected_change_ids_from_paths(pin, paths)
+                self.assertEqual(affected, {KEY})
+                rows, coverage, notes = readers.read_changes(pin, only_change_ids=affected,
+                                                            existing_verified_at={KEY: date})
+                self.assertEqual((coverage, notes), ("complete", []))
+                (key, row), = rows
+                self.assertEqual((key, row["verifiedAt"]), (KEY, date))
+                # Existing IDs skip date lookup. The path order here is the reverse of introduction order.
+                self.assertEqual(row["reviews"], [after, before])
+                wire.validator().validate_element("change", row, forbid_dev_only=True)
+
+    def test_only_recognized_side_outcomes_can_supply_an_absent_conclusion(self):
+        cases = [
+            (dict(conclusion=None, outcome="matched"), None),
+            (dict(conclusion="open", outcome="matched"), "open"),
+            (dict(conclusion="matched", outcome="open"), "matched"),
+            (dict(status="qualified"), None),
+            (dict(status="matched"), None),
+            (dict(outcome="withheld at routing", finiteVerdict="established"), None),
+            (dict(outcome="withheld at admission"), None),
+            (dict(outcome="unrecognized"), None),
+            (dict(outcome={"status": "matched"}), None),
+            (dict(outcome=None), None),
+        ]
+        cases += [(dict(outcome=word), word) for word in (
+            "matched", "unexpected difference", "matched on every replayed input", "refuted by original JVM",
+            "observed only", "established", "refuted", "open")]
+        claims = [dict(id=str(i), sides=dict(fix=dict(side, receipt="private.json", observed="detail")),
+                       outcome="matched", verdict="established") for i, (side, _) in enumerate(cases)]
+        pin = Pin({PR + "review.json": review(primaryOutcome="matched", claims=claims)})
+        rows, _, _ = readers.read_changes(pin)
+        projected = dict(rows)[KEY]["reviews"][0]
+        self.assertNotIn("primaryOutcome", projected)
+        self.assertEqual([claim["sides"] for claim in projected["claims"]],
+                         [dict(fix=dict(kind=None, conclusion=answer)) for _, answer in cases])
+
+    def test_reader_edit_alone_leaves_stored_changes_out_of_incremental_selection(self):
+        paths = ["llm-dlc/tools/viewer_export/readers.py"]
+        pin = Pin({PR + "review.json": review(claims=[dict(id="q1", sides=dict(fix=dict(outcome="matched")))])})
+        self.assertNotIn("change", ledger_reader.classify_changed_paths(paths))
+        self.assertEqual(readers.affected_change_ids_from_paths(pin, paths), set())
+        # A full reconciliation reads the change even if its ID is already in the store.
+        rows, _, _ = readers.read_changes(pin, existing_verified_at={KEY: "2026-12-01T01:02:03.000Z"})
+        self.assertEqual(dict(rows)[KEY]["reviews"][0]["claims"][0]["sides"]["fix"]["conclusion"], "matched")
+
+    def test_reassessment_reads_only_the_selected_tree_and_rechecks_disclosure(self):
+        view = dict(active=True, boundary="c" * 40, commit="d" * 40, paths={})
+        inputs = readers.SourceInputs(repo_root=Path("fixture"), git_sha=view["boundary"])
+        claim = dict(id="q1", sides=dict(parent=dict(outcome="matched"), fix=dict(outcome="withheld at routing")),
+                     priorRoutingEvidence=dict(sides=dict(fix=dict(outcome="matched"))))
+        pin = Pin({PR + "review.json": review(claims=[claim])})
+        pin.sha = view["commit"]
+
+        def selected_tree(repo, sha):
+            self.assertEqual((repo, sha), (inputs.repo_root, view["commit"]))
+            return pin
+
+        with (mock.patch.object(readers, "GitPinned", selected_tree), mock.patch.object(disclosure, "current") as guard):
+            guard.return_value.view.side_effect = [view, view, view, dict(view, active=False)]
+            bundle = readers.read_pinned_bundle(inputs, types=["change"])
+            self.assertEqual(bundle.git_sha, view["boundary"])
+            row, = bundle.rows
+            self.assertEqual(row["data"]["reviews"][0]["claims"][0]["sides"], {
+                "parent": dict(kind=None, conclusion="matched"), "fix": dict(kind=None, conclusion=None)})
+            with self.assertRaises(wire.AuthorityPausedError):
+                readers.read_pinned_bundle(inputs, types=["change"])
+
     def test_same_upstream_keeps_assessments_and_counts_claim_once(self):
         docs = {
             PR + "first/review.json": review(assessment="initial"),
@@ -111,7 +215,6 @@ class Evidence(unittest.TestCase):
         self.assertEqual(report["publicHistory"], [])
         self.assertEqual(report["citationsWithoutClassification"], [cited])
         self.assertEqual(report["stale"], [stale])
-        from unittest import mock
         import finding_confirmation
         with mock.patch.object(finding_confirmation, "PUBLIC_HISTORY", frozenset([stale])):
             historical = collect(docs).rows["issue", stale]["data"]

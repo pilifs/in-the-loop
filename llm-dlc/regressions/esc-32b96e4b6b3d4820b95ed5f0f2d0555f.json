@@ -1,0 +1,22 @@
+{
+  "id": "esc-32b96e4b6b3d4820b95ed5f0f2d0555f",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "automated checks",
+  "head": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "firstFailure": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "originalRun": "unknown",
+  "detectingRun": "Q81 invented two-review comparison before the reader change",
+  "paths": [
+    "llm-dlc/tools/viewer_export/readers.py",
+    "llm-dlc/tools/viewer_export/records_engine.py"
+  ],
+  "component": "Review order on an existing change",
+  "symptom": "An affected change can reverse two assessments and use the earlier summary for its title when path order differs from introduction order.",
+  "cause": "When every requested change has a stored verification date, read_changes skips the lookup that also supplies each review's sort date.",
+  "evidence": "llm-dlc/loops/oco-q81-results.md#review-order",
+  "owner": "Factory",
+  "gap": "The answer repair preserves both existing orderings. The effect on any published edition is unknown.",
+  "next": "Decide how to preserve review introduction dates when refreshing an existing change.",
+  "settledBy": "A snapshot and an update of the same existing change agree on review order and title when filenames sort opposite to dates, with verifiedAt preserved."
+}
