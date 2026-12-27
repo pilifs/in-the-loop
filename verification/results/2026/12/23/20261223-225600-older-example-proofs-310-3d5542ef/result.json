@@ -1,0 +1,640 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-225600-older-example-proofs-310-3d5542ef",
+  "title": "Decide 7 older tasks of example 310 again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m59s, peak 853.4 MiB (estimated 8m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×7",
+  "attention": [
+    "declared output verification/experiments/older-proofs-again/results/changed was not produced"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-225600-older-example-proofs-310-3d5542ef.json",
+    "sha256": "a3e50bda6920f7a1ed42b775f614015db26ae6f7449fec26a08ff1c476a57f42",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-225600-older-example-proofs-310-3d5542ef",
+      "title": "Decide 7 older tasks of example 310 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 310-threeten-complete-hours that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+      "case": "310",
+      "batch": {
+        "id": "older-example-proofs",
+        "row": "310",
+        "work": "3d5542efe897cfb0b9141ad6a90b4e7384d136898c80e3e9ea15edeebd673ba7"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T22:56:00+00:00"
+      },
+      "source": {
+        "revision": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        },
+        {
+          "readiness": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "8m",
+        "timeout": "24m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "TARGETS_GIT_MIRRORS": "/home/filip/.cache/in-the-loop/git-mirrors"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 310 clock-fix-observed,clock-fix-short-crossings,clock-parent-observed,clock-parent-short-crossings,reversal-fix-observed,reversal-parent-observed,same-day-observed 600"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/310.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/changed",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-225600-older-example-proofs-310-ee21a504"
+    }
+  },
+  "sourceCommit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+  "runnerRoles": {
+    "source": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "7336d9fb0dd1f62d1f11ded248d63bf46c702a39",
+        "digest": "b108197609ebf64c5d9d306b7837fe446e068dc3580879eb9e9611f006742478",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        },
+        {
+          "key": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-045445-resolve-5161bcdbb9e4-read-the-local-git",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "7336d9fb0dd1f62d1f11ded248d63bf46c702a39",
+        "digest": "b108197609ebf64c5d9d306b7837fe446e068dc3580879eb9e9611f006742478",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T05:17:41+00:00",
+  "finishedAt": "2026-12-27T05:20:16+00:00",
+  "wallSeconds": 155.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "2d56af483094432c828e777436e838f5",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 71061778432
+        }
+      ]
+    },
+    "code": {
+      "digest": "b108197609ebf64c5d9d306b7837fe446e068dc3580879eb9e9611f006742478",
+      "commit": "7336d9fb0dd1f62d1f11ded248d63bf46c702a39",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1440.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 894889984,
+    "wallSeconds": 119.4,
+    "cpuSeconds": 129.1,
+    "memoryOfEstimate": 0.42,
+    "durationOfEstimate": 0.25
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 310 clock-fix-observed,clock-fix-short-crossings,clock-parent-observed,clock-parent-short-crossings,reversal-fix-observed,reversal-parent-observed,same-day-observed 600",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 119.18486293801107,
+        "truncated": false
+      },
+      "timeoutSeconds": 1440.0,
+      "cancelled": false,
+      "wallSeconds": 119.386,
+      "cpuSeconds": 129.056,
+      "cpuThrottledSeconds": 0.992,
+      "peakMemoryBytes": 894889984,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 17,
+        "bytes": 1830,
+        "sha256": "151690fbf905dedc2a1e0543f86d3791984e75ed5f1f25f441bf221d0e95b04a",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:task-as-expected": 7
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 2,
+          "text": "310-threeten-complete-hours: task clock-fix-observed: established (completed; as expected), receipt receipts/clock-fix-observed/20261227T051817Z-d2523901/result.json",
+          "groups": [
+            "310",
+            "clock-fix-observed",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 4,
+          "text": "310-threeten-complete-hours: task clock-parent-observed: refuted (completed; as expected), receipt receipts/clock-parent-observed/20261227T051839Z-d56a6c45/result.json",
+          "groups": [
+            "310",
+            "clock-parent-observed",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 6,
+          "text": "310-threeten-complete-hours: task reversal-fix-observed: established (completed; as expected), receipt receipts/reversal-fix-observed/20261227T051900Z-19306a54/result.json",
+          "groups": [
+            "310",
+            "reversal-fix-observed",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 8,
+          "text": "310-threeten-complete-hours: task reversal-parent-observed: established (completed; as expected), receipt receipts/reversal-parent-observed/20261227T051911Z-645844c3/result.json",
+          "groups": [
+            "310",
+            "reversal-parent-observed",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 10,
+          "text": "310-threeten-complete-hours: task same-day-observed: established (completed; as expected), receipt receipts/same-day-observed/20261227T051915Z-bdc2453c/result.json",
+          "groups": [
+            "310",
+            "same-day-observed",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 13,
+          "text": "310-threeten-complete-hours: task clock-fix-short-crossings: established (completed; as expected), receipt receipts/clock-fix-short-crossings/20261227T051956Z-befd881e/result.json",
+          "groups": [
+            "310",
+            "clock-fix-short-crossings",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 15,
+          "text": "310-threeten-complete-hours: task clock-parent-short-crossings: refuted (completed; as expected), receipt receipts/clock-parent-short-crossings/20261227T052005Z-cc4e2795/result.json",
+          "groups": [
+            "310",
+            "clock-parent-short-crossings",
+            "refuted"
+          ]
+        }
+      ],
+      "tail": [
+        "310-threeten-complete-hours: running task clock-fix-observed (target route)",
+        "310-threeten-complete-hours: task clock-fix-observed: established (completed; as expected), receipt receipts/clock-fix-observed/20261227T051817Z-d2523901/result.json",
+        "310-threeten-complete-hours: running task clock-parent-observed (target route)",
+        "310-threeten-complete-hours: task clock-parent-observed: refuted (completed; as expected), receipt receipts/clock-parent-observed/20261227T051839Z-d56a6c45/result.json",
+        "310-threeten-complete-hours: running task reversal-fix-observed (target route)",
+        "310-threeten-complete-hours: task reversal-fix-observed: established (completed; as expected), receipt receipts/reversal-fix-observed/20261227T051900Z-19306a54/result.json",
+        "310-threeten-complete-hours: running task reversal-parent-observed (target route)",
+        "310-threeten-complete-hours: task reversal-parent-observed: established (completed; as expected), receipt receipts/reversal-parent-observed/20261227T051911Z-645844c3/result.json",
+        "310-threeten-complete-hours: running task same-day-observed (target route)",
+        "310-threeten-complete-hours: task same-day-observed: established (completed; as expected), receipt receipts/same-day-observed/20261227T051915Z-bdc2453c/result.json",
+        "",
+        "310-threeten-complete-hours: running task clock-fix-short-crossings (target route)",
+        "310-threeten-complete-hours: task clock-fix-short-crossings: established (completed; as expected), receipt receipts/clock-fix-short-crossings/20261227T051956Z-befd881e/result.json",
+        "310-threeten-complete-hours: running task clock-parent-short-crossings (target route)",
+        "310-threeten-complete-hours: task clock-parent-short-crossings: refuted (completed; as expected), receipt receipts/clock-parent-short-crossings/20261227T052005Z-cc4e2795/result.json",
+        "",
+        "310-threeten-complete-hours: 7 of 7 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/310.json",
+      "change": "added",
+      "bytes": 38735,
+      "sha256": "08c98caa710a3298121f334c83fe67bd0195c38c5b91fc4649b557b5793387e1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T05:23:58+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/310.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/310.json": null
+    },
+    "why": null,
+    "staged": "5636816ee800658aee47bf5152434fb389dde333c0814df04d5bf70764586686",
+    "disk": {
+      "resultBytes": 77824,
+      "retainedBytes": 4306284544
+    }
+  },
+  "attempt": {
+    "id": "20261223-225600-older-example-proofs-310-3d5542ef.001.809962",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-225600-older-example-proofs-310-3d5542ef/001-809962",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    },
+    {
+      "key": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/5161bcdbb9e40ed6",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/5161bcdbb9e40ed6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/5161bcdbb9e40ed6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-310-3d5542ef/20261223-225600-older-example-proofs-310-3d5542ef.001.809962/readiness/5161bcdbb9e40ed6/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T04:56:12+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-045445-resolve-5161bcdbb9e4-read-the-local-git",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3a161afa4a93a8d29bada729043fd6eddce51997/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 35.5,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/310.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-225600-older-example-proofs-310-3d5542ef.001.809962"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false,
+      "state": "missing",
+      "files": {},
+      "producer": "20261223-225600-older-example-proofs-310-3d5542ef.001.809962"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 282101.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 155.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 35.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 119.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 129.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 119.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T05:16:05+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T05:17:40+00:00",
+      "admittedAt": "2026-12-27T05:17:41+00:00",
+      "startedAt": "2026-12-27T05:17:41+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 96.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 7,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T052016Z-86975008952145b8",
+      "outputs": "20261227T052017Z-08848573265eb8bc",
+      "diff": "20261227T052017Z-180491682bb84438"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-225600-older-example-proofs-310-3d5542ef.001.809962",
+    "generation": "61a6d8a36214ff8ac2c5c892bb25a7b1",
+    "access": "ordinary",
+    "review": {
+      "members": 1580,
+      "bytes": 27395700,
+      "allocation": "59f318e7fa894c11972acad53f8b5352",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 175160860672,
+    "peakBytes": 4306259968,
+    "endBytes": 4306259968,
+    "retainedBytes": 4306259968,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4306239488,
+        "bytes": 4306239488,
+        "inodes": 160565
+      }
+    }
+  }
+}

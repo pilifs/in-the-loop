@@ -1,0 +1,1158 @@
+{
+ "example": "310-threeten-complete-hours",
+ "buildExit": 0,
+ "tasks": {
+  "clock-fix-observed": {
+   "before": {
+    "claimKey": "6ca649b8cb1ca55f",
+    "revisions": {
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == ((endTick - startTick) * 15) / 60",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T215155Z-bf2c3ceb",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "6ca649b8cb1ca55f",
+    "revisions": {
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == ((endTick - startTick) * 15) / 60",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T051817Z-d2523901",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 6.4
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "civil.Hours#completeHours(int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over startTick: int \u00d7 endTick: int in 6.0 s; loops unwound 32 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 5.9719866360000005,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 1514,
+       "merges": 1027,
+       "solver_calls": 3123,
+       "solving_seconds": 0.129817982,
+       "gates_evaluated": 90423,
+       "evaluating_seconds": 0.076890939,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 14066,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 3123,
+        "backing": 0,
+        "bitwuzla": 0,
+        "fallback": "bitwuzla",
+        "fallbackUsed": false
+       },
+       "variables": 549061,
+       "clauses": 1,
+       "seconds": 4.917906369,
+       "loading_seconds": 0.007269784,
+       "decoding_seconds": 0.00073016,
+       "encoding_seconds": 3.065665276,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+        "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.693,
+        "seconds": 4.918,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.007,
+         "lowering": 0.001,
+         "symbolic": 1.714,
+         "encoding": 3.066,
+         "solving": 0.13,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 549061,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 594.028,
+        "seconds": 0.009,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 26,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 6.025,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 4.927,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 1.097
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "fix": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    }
+   }
+  },
+  "clock-fix-short-crossings": {
+   "before": {
+    "claimKey": "5012658f2434b4bf",
+    "revisions": {
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 0",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T001851Z-e0f10b94",
+    "checker": "00ca68981da47627406428118b26f6a381805b4394e83b9aae1c1486e582cb9c"
+   },
+   "after": {
+    "claimKey": "5012658f2434b4bf",
+    "revisions": {
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 0",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T051956Z-befd881e",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.9
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-words",
+    "after": "bitwuzla-words"
+   },
+   "statistics": [
+    {
+     "target": "civil.Hours#completeHours(int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over startTick: int \u00d7 endTick: int in 0.5 s; loops unwound 32 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 0.531212926,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 16,
+       "merges": 0,
+       "solver_calls": 81,
+       "solving_seconds": 0.1858369,
+       "gates_evaluated": 280,
+       "evaluating_seconds": 0.00121543,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 156,
+       "variables": 3519,
+       "clauses": 1,
+       "seconds": 0.234412497,
+       "loading_seconds": 0.005964889,
+       "decoding_seconds": 0.000850161,
+       "encoding_seconds": 0.008036574,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+        "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.719,
+        "seconds": 0.234,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.006,
+         "lowering": 0.001,
+         "symbolic": 0.034,
+         "encoding": 0.008,
+         "solving": 0.186,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 3519,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.469,
+        "seconds": 0.014,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.0,
+         "solving": 0.005,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 121,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.603,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.248,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.355
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "fix": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    }
+   }
+  },
+  "clock-parent-observed": {
+   "before": {
+    "claimKey": "28248e72756510a9",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == ((endTick - startTick) * 15) / 60",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T215140Z-0e511497",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "28248e72756510a9",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == ((endTick - startTick) * 15) / 60",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T051839Z-d56a6c45",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 2.1
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "civil.Hours#completeHours(int, int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (Bitwuzla) in 1.5 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain startTick: int \u00d7 endTick: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 1.534866895,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 8,
+      "stage": "[-100000:100000]",
+      "native": {
+       "paths": 879,
+       "merges": 385,
+       "solver_calls": 1691,
+       "solving_seconds": 0.08557063,
+       "gates_evaluated": 24873,
+       "evaluating_seconds": 0.022531439,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 1086,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 1691,
+        "backing": 0,
+        "bitwuzla": 0,
+        "fallback": "bitwuzla",
+        "fallbackUsed": false
+       },
+       "variables": 63332,
+       "clauses": 1,
+       "seconds": 1.199824678,
+       "loading_seconds": 0.004953437,
+       "decoding_seconds": 0.000868004,
+       "encoding_seconds": 0.569775439,
+       "witness_seconds": 0.000759587,
+       "assumed": [
+        "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+        "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.718,
+        "seconds": 1.2,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.005,
+         "lowering": 0.001,
+         "symbolic": 0.538,
+         "encoding": 0.57,
+         "solving": 0.086,
+         "trace": 0.001,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 63332,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 1.727,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 1.2,
+       "replay": 0.007,
+       "jvm": 0.144,
+       "other": 0.376
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "parent": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    }
+   }
+  },
+  "clock-parent-short-crossings": {
+   "before": {
+    "claimKey": "0dc3a8669d0a01b2",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 0",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T001840Z-d3b45559",
+    "checker": "00ca68981da47627406428118b26f6a381805b4394e83b9aae1c1486e582cb9c"
+   },
+   "after": {
+    "claimKey": "0dc3a8669d0a01b2",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 0",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T052005Z-cc4e2795",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.7
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-words",
+    "after": "bitwuzla-words"
+   },
+   "statistics": [
+    {
+     "target": "civil.Hours#completeHours(int, int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (Bitwuzla) in 0.4 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain startTick: int \u00d7 endTick: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 0.416871415,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 8,
+      "stage": "[-100000:100000]",
+      "native": {
+       "paths": 16,
+       "merges": 0,
+       "solver_calls": 83,
+       "solving_seconds": 0.127490686,
+       "gates_evaluated": 260,
+       "evaluating_seconds": 0.000307221,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 140,
+       "variables": 2690,
+       "clauses": 1,
+       "seconds": 0.164889004,
+       "loading_seconds": 0.004594592,
+       "decoding_seconds": 0.000823716,
+       "encoding_seconds": 0.005040927,
+       "witness_seconds": 0.000369993,
+       "assumed": [
+        "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+        "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.755,
+        "seconds": 0.165,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.005,
+         "lowering": 0.001,
+         "symbolic": 0.027,
+         "encoding": 0.005,
+         "solving": 0.127,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2690,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.563,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.165,
+       "replay": 0.008,
+       "jvm": 0.096,
+       "other": 0.293
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "parent": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    }
+   }
+  },
+  "reversal-fix-observed": {
+   "before": {
+    "claimKey": "863ca5659df1ae5c",
+    "revisions": {
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == -civil.Hours.completeHours(endTick, startTick)",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T215237Z-03210604",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "863ca5659df1ae5c",
+    "revisions": {
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == -civil.Hours.completeHours(endTick, startTick)",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T051900Z-19306a54",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 11.0
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "civil.Hours#completeHours(int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over startTick: int \u00d7 endTick: int in 9.4 s; loops unwound 32 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 9.42807601,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 2122,
+       "merges": 1639,
+       "solver_calls": 5877,
+       "solving_seconds": 0.211670756,
+       "gates_evaluated": 1508941,
+       "evaluating_seconds": 1.258646522,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 16164,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 5877,
+        "backing": 0,
+        "bitwuzla": 0,
+        "fallback": "bitwuzla",
+        "fallbackUsed": false
+       },
+       "variables": 662303,
+       "clauses": 1,
+       "seconds": 8.273419092,
+       "loading_seconds": 0.005280193,
+       "decoding_seconds": 0.00080412,
+       "encoding_seconds": 3.997530335,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+        "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.646,
+        "seconds": 8.273,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.005,
+         "lowering": 0.001,
+         "symbolic": 4.058,
+         "encoding": 3.998,
+         "solving": 0.212,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 662303,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 590.57,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 26,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 10.669,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 8.281,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 2.388
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "fix": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    }
+   }
+  },
+  "reversal-parent-observed": {
+   "before": {
+    "claimKey": "9a6c8b5c2f2e3a4d",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == -civil.Hours.completeHours(endTick, startTick)",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T215215Z-3b0014cb",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "9a6c8b5c2f2e3a4d",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == -civil.Hours.completeHours(endTick, startTick)",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T051911Z-645844c3",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 4.0
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "civil.Hours#completeHours(int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over startTick: int \u00d7 endTick: int in 3.0 s; loops unwound 32 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 3.003871214,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 1540,
+       "merges": 1063,
+       "solver_calls": 3493,
+       "solving_seconds": 0.086104955,
+       "gates_evaluated": 103493,
+       "evaluating_seconds": 0.081919187,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 4589,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 3493,
+        "backing": 0,
+        "bitwuzla": 0,
+        "fallback": "bitwuzla",
+        "fallbackUsed": false
+       },
+       "variables": 224636,
+       "clauses": 1,
+       "seconds": 2.564642854,
+       "loading_seconds": 0.004804514,
+       "decoding_seconds": 0.000963816,
+       "encoding_seconds": 1.055429966,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+        "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.777,
+        "seconds": 2.565,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.005,
+         "lowering": 0.001,
+         "symbolic": 1.417,
+         "encoding": 1.055,
+         "solving": 0.086,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 224636,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 596.996,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.006,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 26,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 3.755,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 2.573,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 1.182
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "parent": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    }
+   }
+  },
+  "same-day-observed": {
+   "before": {
+    "claimKey": "ad4176676f61654f",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261120T215307Z-e4c9c400",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "ad4176676f61654f",
+    "revisions": {
+     "parent": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+     "fix": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "attempt": "20261227T051915Z-bdc2453c",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 40.1
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "civil.Hours#completeHours(int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over startTick: int \u00d7 endTick: int in 38.5 s; loops unwound 32 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 38.524511227,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 845,
+       "merges": 340,
+       "solver_calls": 2773,
+       "solving_seconds": 33.027666101,
+       "gates_evaluated": 34033,
+       "evaluating_seconds": 0.049552333,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 984,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 0,
+        "backing": 2773,
+        "bitwuzla": 2773,
+        "fallback": "bitwuzla",
+        "fallbackUsed": true,
+        "limitReached": "nodes"
+       },
+       "variables": 56690,
+       "clauses": 1,
+       "seconds": 37.907491272,
+       "loading_seconds": 0.007931753,
+       "decoding_seconds": 0.00132266,
+       "encoding_seconds": 0.816931871,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+        "the class initializer of before.org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the previous version's class path, where it is org.threeten.bp.chrono.Chronology, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+        "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.612,
+        "seconds": 37.907,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.008,
+         "lowering": 0.001,
+         "symbolic": 4.054,
+         "encoding": 0.817,
+         "solving": 33.028,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 56690,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 561.475,
+        "seconds": 0.432,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.417,
+         "solving": 0.008,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 203,
+         "clauses": 1
+        }
+       }
+      ]
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
+     }
+    }
+   ],
+   "mirrors": {
+    "parent": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    },
+    "fix": {
+     "fetchedFrom": "local-mirror:threetenbp.git",
+     "mirror": {
+      "name": "threetenbp.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
+      "origin": "https://github.com/ThreeTen/threetenbp.git",
+      "of": "https://github.com/ThreeTen/threetenbp"
+     }
+    }
+   }
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

@@ -1,0 +1,782 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/311.json
+@@ -0,0 +1,779 @@
++{
++ "example": "311-commons-lang-utf16-search",
++ "buildExit": 0,
++ "tasks": {
++  "absent-fix": {
++   "before": {
++    "claimKey": "463c8d1ecf11b3c0",
++    "revisions": {
++     "fix": "bdd674f7c64dbc2c8ff043ee995fcd9f6f59a13b"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == -1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T002356Z-2d091533",
++    "checker": "b96d93d918896ce1abbd0ebc22e65f6523ad8184a88d724f5cf152fc24b1fec4"
++   },
++   "after": {
++    "claimKey": "463c8d1ecf11b3c0",
++    "revisions": {
++     "fix": "bdd674f7c64dbc2c8ff043ee995fcd9f6f59a13b"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == -1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T051817Z-da923727",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.4
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "utfgrid.Search#last(int, int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over encoding: int \u00d7 needle: int in 0.1 s; loops unwound 12 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.058980639,
++      "properties": 1,
++      "unwind": 12,
++      "max_array_length": 6,
++      "stage": null,
++      "native": {
++       "paths": 125,
++       "merges": 0,
++       "solver_calls": 179,
++       "conflicts": 179,
++       "inputs_tried": 58,
++       "calls_tried": 143,
++       "calls_drawn": 7,
++       "solving_seconds": 0.018025895,
++       "gates_evaluated": 15026,
++       "evaluating_seconds": 0.001279173,
++       "divisions": 3,
++       "divisions_built": 3,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 2902,
++       "clauses": 9611,
++       "seconds": 0.049859272,
++       "loading_seconds": 0.001947101,
++       "decoding_seconds": 0.000185466,
++       "encoding_seconds": 0.004665252,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.05,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.002,
++         "lowering": 0.0,
++         "symbolic": 0.025,
++         "encoding": 0.005,
++         "solving": 0.018,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 2902,
++         "clauses": 9611
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.941,
++        "seconds": 0.007,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.006,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 277,
++         "clauses": 637
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 1.162,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.057,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 1.105
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "fix": {
++     "fetchedFrom": "local-mirror:commons-lang.git",
++     "mirror": {
++      "name": "commons-lang.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
++      "origin": "https://github.com/apache/commons-lang.git",
++      "of": "https://github.com/apache/commons-lang"
++     }
++    }
++   }
++  },
++  "absent-parent": {
++   "before": {
++    "claimKey": "463c8d1ecf11b3c0",
++    "revisions": {
++     "parent": "2d2e68560fb001c7fa8f8d6f7475f3b800acd995"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == -1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T002355Z-63593802",
++    "checker": "b96d93d918896ce1abbd0ebc22e65f6523ad8184a88d724f5cf152fc24b1fec4"
++   },
++   "after": {
++    "claimKey": "463c8d1ecf11b3c0",
++    "revisions": {
++     "parent": "2d2e68560fb001c7fa8f8d6f7475f3b800acd995"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == -1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T051835Z-d1104f9e",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.9
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "utfgrid.Search#last(int, int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over encoding: int \u00d7 needle: int in 0.1 s; loops unwound 12 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.056026038,
++      "properties": 1,
++      "unwind": 12,
++      "max_array_length": 6,
++      "stage": null,
++      "native": {
++       "paths": 125,
++       "merges": 0,
++       "solver_calls": 179,
++       "conflicts": 179,
++       "inputs_tried": 58,
++       "calls_tried": 143,
++       "calls_drawn": 7,
++       "solving_seconds": 0.017172606,
++       "gates_evaluated": 15026,
++       "evaluating_seconds": 0.001347801,
++       "divisions": 3,
++       "divisions_built": 3,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 2902,
++       "clauses": 9611,
++       "seconds": 0.053348346,
++       "loading_seconds": 0.003416669,
++       "decoding_seconds": 0.000154138,
++       "encoding_seconds": 0.005476155,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.053,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.003,
++         "lowering": 0.0,
++         "symbolic": 0.027,
++         "encoding": 0.005,
++         "solving": 0.017,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 2902,
++         "clauses": 9611
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.944,
++        "seconds": 0.008,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.007,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 277,
++         "clauses": 637
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 1.627,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.061,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 1.566
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "parent": {
++     "fetchedFrom": "local-mirror:commons-lang.git",
++     "mirror": {
++      "name": "commons-lang.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
++      "origin": "https://github.com/apache/commons-lang.git",
++      "of": "https://github.com/apache/commons-lang"
++     }
++    }
++   }
++  },
++  "last-match-fix": {
++   "before": {
++    "claimKey": "4fe4f53da8e3b3a8",
++    "revisions": {
++     "fix": "bdd674f7c64dbc2c8ff043ee995fcd9f6f59a13b"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == utfgrid.Search.expected(encoding, needle)",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T002349Z-6f7122a0",
++    "checker": "b96d93d918896ce1abbd0ebc22e65f6523ad8184a88d724f5cf152fc24b1fec4"
++   },
++   "after": {
++    "claimKey": "4fe4f53da8e3b3a8",
++    "revisions": {
++     "fix": "bdd674f7c64dbc2c8ff043ee995fcd9f6f59a13b"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == utfgrid.Search.expected(encoding, needle)",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T051855Z-61056d7d",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.7
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "utfgrid.Search#last(int, int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over encoding: int \u00d7 needle: int in 0.0 s; loops unwound 12 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.039319034,
++      "properties": 1,
++      "unwind": 12,
++      "max_array_length": 6,
++      "stage": null,
++      "native": {
++       "paths": 164,
++       "merges": 0,
++       "solver_calls": 4,
++       "conflicts": 7,
++       "inputs_tried": 160,
++       "calls_tried": 607,
++       "solving_seconds": 4.4994e-05,
++       "gates_evaluated": 237,
++       "evaluating_seconds": 0.000394038,
++       "divisions": 3,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 171,
++       "clauses": 334,
++       "seconds": 0.038225202,
++       "loading_seconds": 0.00167461,
++       "decoding_seconds": 0.000175969,
++       "encoding_seconds": 0.002474779,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.038,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.002,
++         "lowering": 0.0,
++         "symbolic": 0.034,
++         "encoding": 0.002,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 171,
++         "clauses": 334
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.961,
++        "seconds": 0.007,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.006,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 247,
++         "clauses": 547
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 1.459,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.045,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 1.413
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "fix": {
++     "fetchedFrom": "local-mirror:commons-lang.git",
++     "mirror": {
++      "name": "commons-lang.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
++      "origin": "https://github.com/apache/commons-lang.git",
++      "of": "https://github.com/apache/commons-lang"
++     }
++    }
++   }
++  },
++  "last-match-parent": {
++   "before": {
++    "claimKey": "4fe4f53da8e3b3a8",
++    "revisions": {
++     "parent": "2d2e68560fb001c7fa8f8d6f7475f3b800acd995"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == utfgrid.Search.expected(encoding, needle)",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T002343Z-1f7d505f",
++    "checker": "b96d93d918896ce1abbd0ebc22e65f6523ad8184a88d724f5cf152fc24b1fec4"
++   },
++   "after": {
++    "claimKey": "4fe4f53da8e3b3a8",
++    "revisions": {
++     "parent": "2d2e68560fb001c7fa8f8d6f7475f3b800acd995"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == utfgrid.Search.expected(encoding, needle)",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T051857Z-6bdc9d1d",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.7
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "utfgrid.Search#last(int, int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter and run on a JVM (JDK 21.0.13), where the harness fails on it too; domain encoding: int \u00d7 needle: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.01785116,
++      "properties": 1,
++      "unwind": 12,
++      "max_array_length": 6,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 6,
++       "merges": 0,
++       "solver_calls": 4,
++       "conflicts": 7,
++       "inputs_tried": 160,
++       "calls_tried": 14,
++       "solving_seconds": 4.0707e-05,
++       "gates_evaluated": 237,
++       "evaluating_seconds": 4.1134e-05,
++       "divisions": 1,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 171,
++       "clauses": 334,
++       "seconds": 0.01695015,
++       "loading_seconds": 0.001863467,
++       "decoding_seconds": 0.000159579,
++       "encoding_seconds": 0.000275712,
++       "witness_seconds": 1.6723e-05
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.017,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.002,
++         "lowering": 0.0,
++         "symbolic": 0.015,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 171,
++         "clauses": 334
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 1.444,
++       "setup": 0.0,
++       "harness": 0.001,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.017,
++       "replay": 0.015,
++       "jvm": 0.097,
++       "other": 1.314
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "parent": {
++     "fetchedFrom": "local-mirror:commons-lang.git",
++     "mirror": {
++      "name": "commons-lang.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
++      "origin": "https://github.com/apache/commons-lang.git",
++      "of": "https://github.com/apache/commons-lang"
++     }
++    }
++   }
++  },
++  "single-unit": {
++   "before": {
++    "claimKey": "b8040405bad6d92d",
++    "revisions": {
++     "parent": "2d2e68560fb001c7fa8f8d6f7475f3b800acd995",
++     "fix": "bdd674f7c64dbc2c8ff043ee995fcd9f6f59a13b"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "attempt": "20261120T002356Z-e472bb13",
++    "checker": "b96d93d918896ce1abbd0ebc22e65f6523ad8184a88d724f5cf152fc24b1fec4"
++   },
++   "after": {
++    "claimKey": "b8040405bad6d92d",
++    "revisions": {
++     "parent": "2d2e68560fb001c7fa8f8d6f7475f3b800acd995",
++     "fix": "bdd674f7c64dbc2c8ff043ee995fcd9f6f59a13b"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "attempt": "20261227T051900Z-a680a137",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 2.2
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "utfgrid.Search#last(int, int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over encoding: int \u00d7 needle: int in 0.1 s; loops unwound 12 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.055645394,
++      "properties": 1,
++      "unwind": 12,
++      "max_array_length": 6,
++      "stage": null,
++      "native": {
++       "paths": 125,
++       "merges": 0,
++       "solver_calls": 5,
++       "conflicts": 8,
++       "inputs_tried": 120,
++       "calls_tried": 159,
++       "solving_seconds": 5.6375e-05,
++       "gates_evaluated": 268,
++       "evaluating_seconds": 0.000148658,
++       "divisions": 3,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 204,
++       "clauses": 427,
++       "seconds": 0.053572867,
++       "loading_seconds": 0.002631093,
++       "decoding_seconds": 0.000236284,
++       "encoding_seconds": 0.009117712,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 600.0,
++        "seconds": 0.054,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.003,
++         "lowering": 0.0,
++         "symbolic": 0.042,
++         "encoding": 0.009,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 204,
++         "clauses": 427
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.944,
++        "seconds": 0.008,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.007,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 278,
++         "clauses": 640
++        }
++       }
++      ]
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "parent": {
++     "fetchedFrom": "local-mirror:commons-lang.git",
++     "mirror": {
++      "name": "commons-lang.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
++      "origin": "https://github.com/apache/commons-lang.git",
++      "of": "https://github.com/apache/commons-lang"
++     }
++    },
++    "fix": {
++     "fetchedFrom": "local-mirror:commons-lang.git",
++     "mirror": {
++      "name": "commons-lang.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-lang.git",
++      "origin": "https://github.com/apache/commons-lang.git",
++      "of": "https://github.com/apache/commons-lang"
++     }
++    }
++   }
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}

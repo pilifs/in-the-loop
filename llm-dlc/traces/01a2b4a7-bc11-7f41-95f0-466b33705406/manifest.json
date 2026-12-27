@@ -12,31 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2026-12-27T01:10:02.643Z",
-  "duration_seconds": 4371,
+  "ended": "2026-12-27T05:23:40.648Z",
+  "duration_seconds": 19589,
   "stats": {
-    "turns": 3,
-    "api_calls": 137,
-    "tool_calls": 250,
-    "tool_errors": 2,
+    "turns": 5,
+    "api_calls": 206,
+    "tool_calls": 370,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 242917,
+    "peak_context_tokens": 335197,
     "usage": {
-      "input_tokens": 234704,
-      "output_tokens": 44758,
-      "cache_read_input_tokens": 22232759,
+      "input_tokens": 327685,
+      "output_tokens": 73271,
+      "cache_read_input_tokens": 42792327,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 134,
-    "Bash": 99,
-    "apply_patch": 17
+    "exec": 201,
+    "Bash": 146,
+    "apply_patch": 23
   },
   "files_touched": [
     "engine/cli/README.md",
+    "engine/cli/src/init.rs",
+    "engine/cli/src/init/guide.md",
     "engine/cli/src/main.rs",
     "engine/cli/src/provenance/collaboration/display.rs",
+    "engine/cli/tests/adoption.rs",
     "engine/cli/tests/agents.rs",
     "llm-dlc/loops/commit-link-coverage-results.md",
     "llm-dlc/regressions/esc-11171aed74c64b30bce648eb74e966ed.json",
@@ -46,24 +49,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:11.558Z",
-      "ended": "2026-12-27T01:10:02.643Z",
-      "turns": 3,
-      "api_calls": 137,
+      "ended": "2026-12-27T05:23:40.648Z",
+      "turns": 5,
+      "api_calls": 206,
       "usage": {
-        "input_tokens": 234704,
-        "output_tokens": 44758,
-        "cache_read_input_tokens": 22232759,
+        "input_tokens": 327685,
+        "output_tokens": 73271,
+        "cache_read_input_tokens": 42792327,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242917
+      "peak_context_tokens": 335197
     }
   ],
   "log": {
-    "sha256": "1487be9884c65410112d3dd44f915164ebe6c33f79151307ef3e59914e966382",
-    "bytes": 1847730,
-    "lines": 1063,
+    "sha256": "a0a176c7570ae222aacb38066f6a1f5c8699d43919b2bf26c86bbd08d7faddf6",
+    "bytes": 2587976,
+    "lines": 1610,
     "gzip_bytes": null,
-    "cutId": "3a0e7fab49ed60620aeb988b00dc0076cf35520d5bcffbb5a10766c93e486e1e",
+    "cutId": "e269e2553f129e975d3d6ab27dfbc39155d9ff4c78fd471603cf8f24e23a9b17",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -108,6 +111,14 @@
       "summary": "Release portion 3 of the older proofs",
       "body": "VF-055, at the user's word: the 15 Maven rows on 93f934a892f7, at the user's word of 27 December, with row 287 of portion 2 noted as no answer. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1487be9884c65410112d3dd44f915164ebe6c33f79151307ef3e59914e966382"
+    },
+    {
+      "change_id": "ymsqknprxqltnzrlwvmxznkosvnzyrvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261223-225600-older-example-proofs-310-3d5542ef: passed: 1 passed step(s) in 1m59s, peak 853.4 MiB (estimated 8m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×7 Applied 1 output(s). 20261223-225600-older-example-proofs-311-f435ff23: passed: 1 passed step(s) in 46.4s, peak 337.8 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×5 Applied 1 output(s). 20261223-225600-older-example-proofs-315-659c2a57: passed: 1 passed step(s) in 42.0s, peak 256.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×6 Applied 1 output(s). 20261223-225600-older-example-proofs-320-a7a040dd: passed: 1 passed step(s) in 41.5s, peak 322.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×6 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "a0a176c7570ae222aacb38066f6a1f5c8699d43919b2bf26c86bbd08d7faddf6"
     }
   ],
   "logs": {
@@ -144,6 +155,15 @@
       "lines": 1063,
       "gzip_bytes": null,
       "cutId": "3a0e7fab49ed60620aeb988b00dc0076cf35520d5bcffbb5a10766c93e486e1e",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "a0a176c7570ae222aacb38066f6a1f5c8699d43919b2bf26c86bbd08d7faddf6": {
+      "url": null,
+      "bytes": 2587976,
+      "lines": 1610,
+      "gzip_bytes": null,
+      "cutId": "e269e2553f129e975d3d6ab27dfbc39155d9ff4c78fd471603cf8f24e23a9b17",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }
