@@ -575,6 +575,29 @@ class Changed(unittest.TestCase):
             self.assertEqual(set(tc.changed_selection(root, doc, [path])[1]), briefing, path)
         self.assertFalse(tc.changed_selection(root, doc, ["factory/contracts/pairs_board_v1/check.py"])[1])
 
+        # Keep both readers on the roster. Only the provider follows individual
+        # calls to example(), even after deletion or a change of reference.
+        provider = "factory/test_pair_briefing_provider.py"
+        doc["python"].append({"file": provider})
+        folder = "factory/contracts/pairs_briefing_v1/examples/"
+        name = "01-briefing" + ".json"
+        sample = root / folder / name
+        sample.parent.mkdir(parents=True)
+        sample.write_bytes(b"{}")
+        (root / provider).write_text('label = "other"\nreply = example("01-briefing")\n')
+
+        def chosen(path):
+            return set(tc.changed_selection(root, doc, [path])[1])
+
+        self.assertEqual(chosen(folder + name), briefing | {provider})
+        self.assertEqual(chosen(folder + "other.json"), briefing)
+        self.assertNotIn(provider, chosen("other/" + name))
+        sample.unlink()
+        self.assertEqual(chosen(folder + name), briefing | {provider})
+        (root / provider).write_text('reply = example("other")\n')
+        self.assertEqual(chosen(folder + name), briefing)
+        self.assertEqual(chosen(folder + "other.json"), briefing | {provider})
+
     def test_engine_members_have_their_own_cargo_run_and_required_targets(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         for path in ("engine/Cargo.toml", "engine/src/lib.rs", "engine/tests/event_engine.rs",
