@@ -89,7 +89,8 @@ restricted. Never publish it or rebuild a missing preparation from a newer sessi
 
 The fixture proves restart from saved local records within one disposable environment. It
 does not establish live collector coverage, host-loss recovery, distributed locking or
-performance on real histories. The [bounded journal limits](session-events.md#backup-and-limits)
+performance on real histories. A separate, equally disposable [owner facility](session-owner.md)
+reopens this state in a fresh process, fences a former owner and restores a snapshot. The [bounded journal limits](session-events.md#backup-and-limits)
 apply. Verify private storage durability, the reader's handling of retained occurrences, the
 real maker mapping, all releases and recovery before considering any activation. The current
 writer remains responsible for every live commit.

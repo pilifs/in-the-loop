@@ -12,32 +12,37 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T13:16:45.124Z",
-  "duration_seconds": 151251,
+  "ended": "2026-12-27T14:35:02.848Z",
+  "duration_seconds": 155949,
   "stats": {
-    "turns": 58,
-    "api_calls": 1867,
-    "tool_calls": 1848,
-    "tool_errors": 18,
-    "compactions": 9,
-    "peak_context_tokens": 565933,
+    "turns": 59,
+    "api_calls": 1965,
+    "tool_calls": 1945,
+    "tool_errors": 19,
+    "compactions": 10,
+    "peak_context_tokens": 566784,
     "usage": {
-      "input_tokens": 3938,
-      "output_tokens": 2037354,
-      "cache_read_input_tokens": 590352374,
-      "cache_creation_input_tokens": 4791967
+      "input_tokens": 4140,
+      "output_tokens": 2239457,
+      "cache_read_input_tokens": 623879234,
+      "cache_creation_input_tokens": 5570427
     }
   },
   "tools": {
-    "Bash": 1769,
-    "SendMessage": 37,
-    "Read": 24,
-    "Write": 13,
-    "ToolSearch": 3,
+    "Bash": 1853,
+    "SendMessage": 40,
+    "Read": 27,
+    "Write": 17,
+    "ToolSearch": 5,
     "Edit": 1,
-    "ListAgents": 1
+    "ListAgents": 1,
+    "TaskStop": 1
   },
   "files_touched": [
+    "factory/services/session_owner.py",
+    "factory/session-owner.md",
+    "factory/session_owner_fixture.py",
+    "factory/test_session_owner.py",
     "llm-dlc/loops/escape-j-results.md",
     "llm-dlc/regressions/strategies/job-declared-inputs.json",
     "~/.cache/in-the-loop/prf-4-prf/portion.py",
@@ -181,24 +186,38 @@
     {
       "index": 9,
       "started": "2026-12-27T09:14:41.181Z",
-      "ended": "2026-12-27T13:16:45.124Z",
-      "turns": 10,
-      "api_calls": 203,
+      "ended": "2026-12-27T13:42:12.294Z",
+      "turns": 11,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 460,
-        "output_tokens": 235390,
-        "cache_read_input_tokens": 66948391,
-        "cache_creation_input_tokens": 488102
+        "input_tokens": 514,
+        "output_tokens": 252399,
+        "cache_read_input_tokens": 79614057,
+        "cache_creation_input_tokens": 543974
       },
-      "peak_context_tokens": 510912
+      "peak_context_tokens": 566784
+    },
+    {
+      "index": 10,
+      "started": "2026-12-27T13:42:14.172Z",
+      "ended": "2026-12-27T14:35:02.848Z",
+      "turns": 0,
+      "api_calls": 74,
+      "usage": {
+        "input_tokens": 148,
+        "output_tokens": 185094,
+        "cache_read_input_tokens": 20861194,
+        "cache_creation_input_tokens": 722588
+      },
+      "peak_context_tokens": 404056
     }
   ],
   "log": {
-    "sha256": "5a5c8ffee29e5aa012a6739b59fdb911d3310d2be453fc4f67d677e24ebb8884",
-    "bytes": 12708565,
-    "lines": 14047,
+    "sha256": "5f21d09af6eb8043e41d296d7dca10d01cbf933dce20bb112f8936b2af83099d",
+    "bytes": 13527256,
+    "lines": 14798,
     "gzip_bytes": null,
-    "cutId": "0d3b0e92e4cd69a18c0dddfa2e157340ddc875ad15699153864060ea6c373df9",
+    "cutId": "7facdf3ba8f62cb701e7d6eaf41a3bf66a3a50f076e9f9c036fb5408e78029f6",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -811,6 +830,14 @@
       "summary": "Record the user's decision on the repeat's open answers by name",
       "body": "Round Q74 (VF-055). The results page of the recheck of older proofs has a section 'What the user decided' with every case by name: the twelve proofs of rows 339 and 347 count with the charset sentence noted, the ten refutations of rows 345 and 347 at another counterexample are noted because a real JVM reproduced each, row 339's three refutations are noted by the earlier rule, and the seven proofs of row 345 are still open, since the user's words (as window 0 reported them) name rows 339 and 347 only. The page also says that PRF's and pr-r's counts of the repeat agree, where it still said that pr-r counts apart, and what pr-r's review of the charset check found.\n\nThe escape record esc-54f6257861de4aa69fc057253bd26ef3 has its repair (335d06002571), its guard and what the repaired comparison says of the saved records. VF-055 has a dated note. No code changes in this commit; quick run 421bfc7b0aac4174a7560ddb0321cca2 on the commit before it was clean, and the page's links are checked.",
       "log_sha256": "5a5c8ffee29e5aa012a6739b59fdb911d3310d2be453fc4f67d677e24ebb8884"
+    },
+    {
+      "change_id": "wskpvoslytvvoxnpzrtvovqrzxzvosul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen, fence and snapshot a disposable session owner (off)",
+      "body": "Round prf-q174 (Q174). A new module, factory/services/session_owner.py, lets a fresh process continue the commit rehearsal's capture from what is on disk: the ITL journal, the Git writer and the private custody. Creation and reopening are separate entries. Reopening creates no table, journal or database, checks the place, the owner's row, the journal and the policy history, and takes the next owner generation. The reopened state is paused until establish() has held custody against the journal, verified every sealed cut and rebuilt the running hash of each original. Triggers on each owner's own connection compare the generation inside every write, so a former owner fails in the database; a lock file per generation shows a live holder, and a lease with a term can run out. checkpoint() declares a boundary under the fence and copies while capture goes on (SQLite backup, itl work backup, the segment stores, git bundle); an increment names its predecessor; restore() takes the chain under names its keeper holds and leaves the place empty if it stops.\n\nNothing selects it: no command, setting, hook or live journal. session_capture.py gets two small hooks (the custody tables as one constant, and where the sources are opened) and Providers a keyword for folders that exist; the existing Captures and Commits behave as before. session_commits.py, session_journal.py and session_events.py are not touched. The guide is factory/session-owner.md, with the restart and catch-up procedure, each refusal and what an operator does about it, the measured scratch and the limits.\n\nVerified with 24 tool-tier tests in factory/test_session_owner.py on made-up data in an isolated scratch: independent processes killed by SIGKILL at eleven fault points and reopened, a second process that stands still, snapshots taken during appends and restored after the whole state was removed. 31 planted faults: 30 caught, one redundant check has no test of its own and the guide says so. Quick run 9e053ff1bfcf402c859b5013c6fb4c33 clean (4 files, 53 tests, 229 replays). One existing slower test ran once by name (Recovery.test_recover_a_merge_and_all_parents_after_the_producer_is_gone, passed); the other 19 of factory/test_session_commits.py and all other slower tests have not run.",
+      "log_sha256": "5f21d09af6eb8043e41d296d7dca10d01cbf933dce20bb112f8936b2af83099d"
     }
   ],
   "logs": {
@@ -1378,6 +1405,15 @@
       "lines": 14047,
       "gzip_bytes": null,
       "cutId": "0d3b0e92e4cd69a18c0dddfa2e157340ddc875ad15699153864060ea6c373df9",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "5f21d09af6eb8043e41d296d7dca10d01cbf933dce20bb112f8936b2af83099d": {
+      "url": null,
+      "bytes": 13527256,
+      "lines": 14798,
+      "gzip_bytes": null,
+      "cutId": "7facdf3ba8f62cb701e7d6eaf41a3bf66a3a50f076e9f9c036fb5408e78029f6",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

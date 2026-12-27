@@ -1,0 +1,99 @@
+{
+  "id": "session-owner",
+  "behavior": "Can a fresh process reopen the disposable session owner's protected state, fence a former owner, account for every acknowledged effect and continue capture, also from a snapshot taken during appends?",
+  "paths": [
+    "factory/services/session_owner.py",
+    "factory/session_owner_fixture.py"
+  ],
+  "blocker": "No replay: the facility is off and has no caller but its tests, so no real run has a record of it. The first replay can be saved when Q106 rehearses the move with it. Until then the claims rest on made-up processes that are killed and restarted, and on thirty-one planted faults.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A fresh process continues capture from what is on disk: the reopened state is paused, a landing Git made is projected without a request or an admission, and only the new bytes of a source are read.",
+      "tests": [
+        "factory/test_session_owner.py::Restarts.test_a_fresh_process_continues_capture_and_projects_a_landing_without_asking_git_again"
+      ],
+      "reason": "Three independent processes of the made-up fixture. The second and third have nothing of the first but its files.",
+      "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A process killed around the journal write, the preparation, the binding, the request, the admission, the outcome and the join leaves one cut, one preparation and one landing, each under its original identity.",
+      "tests": [
+        "factory/test_session_owner.py::Restarts.test_a_kill_on_either_side_of_the_journal_write_leaves_each_cut_once",
+        "factory/test_session_owner.py::Restarts.test_a_kill_before_the_binding_leaves_no_preparation_and_nothing_to_ask_git",
+        "factory/test_session_owner.py::Restarts.test_a_kill_after_the_binding_or_the_request_leaves_one_preparation_under_its_own_attempt",
+        "factory/test_session_owner.py::Restarts.test_a_kill_around_admission_outcome_and_join_leaves_one_landing"
+      ],
+      "reason": "Each process ends by SIGKILL at one of eleven fault points of the existing code, and the next one reopens. Calls to the writer's request and admit are counted in every process.",
+      "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reopening refuses wrong, missing, truncated or mixed state with a code and creates neither a database nor a journal; a refused attempt takes no generation; a lost segment is a missing cut by name.",
+      "tests": [
+        "factory/test_session_owner.py::Refusals.test_reopening_refuses_wrong_missing_truncated_or_mixed_state_and_creates_nothing",
+        "factory/test_session_owner.py::Refusals.test_a_lost_segment_is_a_missing_old_cut_by_name_and_is_never_returned",
+        "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+      ],
+      "reason": "Fourteen refusals on one made-up owner, each undone before the next, and the state opens at the end.",
+      "alternative": "factory/test_session_owner.py::Restarts.test_a_fresh_process_continues_capture_and_projects_a_landing_without_asking_git_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the current generation changes custody or reaches Git: a live owner is not displaced by accident, a former one fails in the database and inside the writer's lock, a lease that ran out stops its holder, and two reopeners never both win.",
+      "tests": [
+        "factory/test_session_owner.py::Fence.test_a_live_owner_is_not_displaced_by_accident_and_a_former_one_can_change_nothing",
+        "factory/test_session_owner.py::Fence.test_two_processes_that_reopen_at_once_do_not_both_get_the_next_generation",
+        "factory/test_session_owner.py::Fence.test_a_lease_that_ran_out_stops_its_holder_and_lets_the_next_owner_in",
+        "factory/test_session_owner.py::Fence.test_the_owner_is_asked_again_inside_the_writers_lock_before_the_line_moves",
+        "factory/test_session_owner.py::Restarts.test_a_process_that_stood_still_is_passed_on_purpose_and_can_change_nothing_when_it_goes_on"
+      ],
+      "reason": "Two owners with their own connections and lock descriptors in one process behave as two processes do for SQLite and flock; one test uses a real second process that stands still.",
+      "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A recovery read changes nothing, a new policy does not send old work, and an earlier refusal and the warning of a missed original outlive the process.",
+      "tests": [
+        "factory/test_session_owner.py::Fence.test_a_recovery_read_changes_nothing_and_a_new_policy_does_not_send_old_work",
+        "factory/test_session_owner.py::Fence.test_an_earlier_refusal_and_a_warning_of_a_missed_original_outlive_the_process"
+      ],
+      "reason": "The custody file's digest and the journal's length are compared around the read.",
+      "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A snapshot taken while capture appends restores in a fresh process: everything through its boundary is back byte for byte, later events are named, an increment recovers them, a landing acknowledged after the boundary is taken back once, and a torn, renamed, reordered, changed or mixed snapshot restores nothing.",
+      "tests": [
+        "factory/test_session_owner.py::Restarts.test_a_snapshot_taken_during_appends_restores_in_a_fresh_process_and_names_what_came_later",
+        "factory/test_session_owner.py::Restarts.test_a_snapshot_whose_maker_was_killed_has_no_name_and_the_next_one_is_whole",
+        "factory/test_session_owner.py::Snapshots.test_a_landing_acknowledged_after_the_boundary_is_taken_back_under_its_own_identity",
+        "factory/test_session_owner.py::Snapshots.test_an_accepted_loss_keeps_its_stream_from_being_captured_and_the_others_go_on",
+        "factory/test_session_owner.py::Snapshots.test_a_snapshot_put_together_from_two_moments_restores_nothing_and_leaves_the_place_empty",
+        "factory/test_session_owner.py::Snapshots.test_a_chain_is_restored_only_under_the_kept_names_and_in_its_order",
+        "factory/test_session_owner.py::Snapshots.test_a_copy_that_lacks_a_sealed_cut_gets_no_name_and_a_changed_one_restores_nothing"
+      ],
+      "reason": "The whole protected state and the checkout are removed before each restore, and the restoring process is a new one in the process tests.",
+      "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The same mutable source comes back longer or edited inside, and earlier versions are returned exactly when the producer is gone.",
+      "tests": [
+        "factory/test_session_owner.py::Restarts.test_the_same_source_comes_back_longer_or_edited_inside_and_old_versions_outlive_the_producer"
+      ],
+      "reason": "Four processes. The expected bytes are rendered independently in the test.",
+      "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A waiting transfer gets its bytes only from the established current owner under the current policy.",
+      "tests": [
+        "factory/test_session_owner.py::Transfers.test_a_waiting_transfer_gets_its_bytes_only_from_the_established_current_owner"
+      ],
+      "reason": "A stand-in for the archive service: its journal facts are written by hand and nothing is sent.",
+      "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+    }
+  ]
+}

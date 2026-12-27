@@ -53,6 +53,19 @@ class Scanner(redactor.Redactor):
         return self.records.render(text)
 
 
+TABLES = """
+            CREATE TABLE names (subject TEXT PRIMARY KEY, alias TEXT UNIQUE NOT NULL);
+            CREATE TABLE active (session TEXT PRIMARY KEY, observed REAL NOT NULL);
+            CREATE TABLE inputs (name TEXT PRIMARY KEY, session TEXT, role TEXT, size INTEGER, digest TEXT, cut TEXT);
+            CREATE TABLE originals (name TEXT, size INTEGER, digest TEXT, prior INTEGER, suffix BLOB,
+                                    PRIMARY KEY(name,digest));
+            CREATE TABLE owed (name TEXT, size INTEGER, digest TEXT, PRIMARY KEY(name,digest));
+            CREATE TABLE sealed (cut TEXT PRIMARY KEY, name TEXT, descriptor TEXT UNIQUE,
+                                 session TEXT, stream TEXT, seal TEXT, scanner TEXT, generation INTEGER);
+            CREATE TABLE outbox (id TEXT PRIMARY KEY, event TEXT NOT NULL, sent INTEGER DEFAULT 0);
+"""
+
+
 @dataclass(frozen=True, repr=False)
 class Frozen:
     """Names stay private. Only authorized main sessions appear in the rehearsal's Git trailers."""
@@ -69,26 +82,24 @@ class Captures:
         self.repo, self.journal = journal.repo, journal
         self.current = current
         self.top, self.workspace = top, top / "checkout"
-        self.providers = Providers(top / "producer", self.workspace, excluded=excluded)
+        self.providers = self._sources(top / "producer", excluded)
         self.store = capture_store.CaptureStore(top / "archive/trace-cuts")
         self.checkpoints = capture_store.CaptureStore(top / "offline-segments")
         self.lock = RLock()
         self.work = Counter()
         self._prefixes = {}
         self.fault = lambda where: None
-        self.db = sqlite3.connect(top / "custody.sqlite", check_same_thread=False)
-        self.db.row_factory = sqlite3.Row
-        self.db.executescript("""
-            CREATE TABLE names (subject TEXT PRIMARY KEY, alias TEXT UNIQUE NOT NULL);
-            CREATE TABLE active (session TEXT PRIMARY KEY, observed REAL NOT NULL);
-            CREATE TABLE inputs (name TEXT PRIMARY KEY, session TEXT, role TEXT, size INTEGER, digest TEXT, cut TEXT);
-            CREATE TABLE originals (name TEXT, size INTEGER, digest TEXT, prior INTEGER, suffix BLOB,
-                                    PRIMARY KEY(name,digest));
-            CREATE TABLE owed (name TEXT, size INTEGER, digest TEXT, PRIMARY KEY(name,digest));
-            CREATE TABLE sealed (cut TEXT PRIMARY KEY, name TEXT, descriptor TEXT UNIQUE,
-                                 session TEXT, stream TEXT, seal TEXT, scanner TEXT, generation INTEGER);
-            CREATE TABLE outbox (id TEXT PRIMARY KEY, event TEXT NOT NULL, sent INTEGER DEFAULT 0);
-        """)
+        self.db = self._custody(top / "custody.sqlite")
+
+    def _sources(self, root, excluded):
+        return Providers(root, self.workspace, excluded=excluded)
+
+    def _custody(self, path):
+        """Initial creation only. A [reopening owner](session_owner.py) supplies its own checked connection."""
+        db = sqlite3.connect(path, check_same_thread=False)
+        db.row_factory = sqlite3.Row
+        db.executescript(TABLES)
+        return db
 
     def alias(self, *subject):
         identity = encoded(subject)
