@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cost_tier import cost
 from factory.base.refs import key
 from factory.script_dark_example import START, TOOL
+from factory.script_sample_example import threshold
 from factory.services import script_dark as dark, script_dark_render as render, script_sample as sample
 from factory.services.script_dark_fixture import fixture
 
@@ -33,36 +34,11 @@ def cold(f, selection, packets):
 
 
 class Counting(unittest.TestCase):
-    def history(self, n, prospective, dates):
-        # A synthetic control at the comparison boundary. No Git, clearance or real renderer.
-        counts = dict(changed=0, unchanged=0, lateInputs=0, retries=0, recovered=0, sameCode=0)
-        state = dict(totals=counts, trees={}, groups={}, after=False, windows=0, gaps=[], open={},
-                     scans=0, verified=0, end=dict(records=0))
-        history = [(i, f"2026-12-{1 + i % dates:02d}") for i in range(n)] + [(0, "2026-12-01")]
-        cutoff = key(history[:n - prospective])
-        for number, (i, day) in enumerate(history):
-            # A wall date changes the synthetic history, never the input group.
-            if key(history[:number]) == cutoff:
-                state["after"] = True
-            group = key(["paths-modes-blobs", i, "classifier", "renderer"])
-            files = {path: str(i).encode() for path in dark.PATHS}
-            fact = {p:dark.digest(value) for p, value in files.items()}
-            self.assertTrue(sample._pair(state, key([number, day]), group, files, dict(files), fact))
-            counts["sameCode"] += 1
-            counts["changed" if i % 2 else "unchanged"] += 1
-            if number == 1:
-                counts.update(lateInputs=1, retries=1, recovered=1)
-            state["windows"] += 1
-            state["verified"] += 1
-            state["scans"] += 1
-            state["end"]["records"] += 6
-        return sample._report(state)
-
     def test_threshold_uses_the_first_observation_and_never_the_calendar(self):
         for n, prospective, enough in [(99,30,False), (100,29,False), (100,30,True)]:
             with self.subTest(n=n, prospective=prospective):
-                one = self.history(n, prospective, 1)
-                self.assertEqual(one, self.history(n, prospective, 12))
+                one = threshold(n, prospective, 1)
+                self.assertEqual(one, threshold(n, prospective, 12))
                 self.assertEqual(one["synthetic"], dict(distinct=n, afterCut=prospective,
                                  beforeCut=n - prospective, meetsCounts=enough, passes=enough))
                 self.assertEqual(one["observations"]["repeatedInputs"], 1)
@@ -111,6 +87,41 @@ class Counting(unittest.TestCase):
         self.assertEqual(len(reads), dark.LIMIT + 1)
         self.assertEqual(len(set(reads)), len(reads))
         self.assertEqual(sample1.report(key(part))["records"], dark.LIMIT + 1)
+
+    def test_producer_envelope_is_independently_pinned_and_one_to_one(self):
+        attempts = [dict(request="one", ordinal=1, state="waiting"),
+                    dict(request="one", ordinal=2, state="done", event="published", seal={"tree":"tree"})]
+        edition = {"loaded":"producer"}
+        rows = [dict(attempts[0], producer=edition, settlement="retry"),
+                dict(attempts[1], producer=edition, settlement="done", input="input", tree="tree",
+                     submission="submission", descriptor="receipt")]
+        window = SimpleNamespace(published={"published"}, end={"edition":edition},
+                                 ledger={"published":{"input":"input", "cause":"submission"}},
+                                 accepted={"submission":{"descriptor":"receipt"}})
+        interval = dict(end={}, attempts=attempts)
+        interval["end"]["chain"] = dark.interval_key(interval)
+        packet = dict(form=1, interval=interval, observations=rows, gaps=[])
+        pin = key(packet)
+        sample._observed(window, *sample._packet("q211", packet, pin))
+        for bad in (dict(packet, source="real"), dict(packet, gaps=["storage-full"]),
+                    dict(packet, observations=rows[1:]), dict(packet, form=True)):
+            with self.assertRaises(dark.Gap):
+                sample._packet("q211", bad, key(bad))
+        for field in rows[1]:
+            changed = dict(packet, observations=[rows[0], dict(rows[1], **{field:"other"})])
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(dark.Gap, "wrong-evidence-pin"):
+                    sample._packet("q211", changed, pin)
+                with self.assertRaisesRegex(dark.Gap, "observation-differs"):
+                    sample._observed(window, *sample._packet("q211", changed, key(changed)))
+
+    def test_missing_evidence_blocks_even_a_numerically_sufficient_sample(self):
+        groups = [dict(matched=True, after=i >= 70) for i in range(100)]
+        progress = sample._progress(groups, False)
+        self.assertTrue(progress["meetsCounts"])
+        self.assertFalse(progress["passes"])
+        groups[-1]["matched"] = False
+        self.assertEqual(sample._progress(groups, True)["afterCut"], 29)
 
     def test_unavailable_checkpoint_or_input_permission_never_falls_back(self):
         for bad in (None, b"", b"changed"):

@@ -120,10 +120,88 @@ snapshot with the original full cause, submission, descriptor, admitted objects,
 both paths and digests, independently attested running code and the corresponding
 ITL prefix. Attempt-level observations are additionally needed to report tries.
 
-All rendered observations here are synthetic same-code controls. Zero real,
-prospective or qualifying inputs and zero active dates are established. A later
-removal decision would need separate approval and the proposed minimum of 100
-distinct real inputs across seven active UTC dates, including 30 prospective
-inputs after freezing the candidate, changed and unchanged outputs, recovery
-and no unaccounted cases or differences. Factory's existing qualification and
-ordinary writer remain unchanged.
+All rendered observations here are synthetic same-code controls. No real
+or prospective input has been established. The current minimum is **100
+distinct real script inputs, including 30 first observed prospectively after
+the candidate was frozen**. There is no minimum number of days. One day
+can suffice. Changed and unchanged publications, recovery and every
+unaccounted case still matter. Only Filip can approve retiring the writer.
+The earlier exercise and its measured results remain in the history.
+
+## Resume a bounded comparison
+
+Use the same isolated command above. On its final line substitute
+`python3 -B -m factory.script_sample_example` for the one-shot example.
+It rebuilds from the beginning and requires a byte-identical final
+checkpoint. It accepts no path to an existing writer, archive, database
+or journal.
+
+The [example](script_sample_example.py) exercises
+[the reader](services/script_sample.py). Each input is a bounded, closed
+landing interval and a digest kept separately by the fixture producer.
+Choose cuts after the landing decision and its request have been recorded.
+Script deliveries may still be waiting. Each page of ITL events has at most
+five rows. Each stream can advance by at most 512 rows per interval. The
+envelope and the checkpoint each have an 8 MiB limit. A full checkpoint
+stops the comparison. Keep the old boundary and disclose the limit.
+
+1. Keep a `Selection` independent of the submitted bytes. It identifies the
+   disposable repository, the full candidate ID, the digest of the last
+   packet before the freeze and the producer. Use `BEGIN` only for an
+   independently established cut before the very first observation. A
+   missing cut blocks a complete result.
+2. Start `Sample(selection)`. For each separately pinned packet call
+   `sample.append(fixture, packet, pin)`. The `q193` adapter accepts the
+   original interval. The `q211` adapter requires the entire companion
+   envelope under its external digest. The lease rows must agree with
+   requests, actual attempts, loaded edition, render input, submission,
+   receipt, publication and settlement. A reported capture gap stops intake.
+3. Keep the private bytes from `raw, receipt = sample.checkpoint()` outside
+   Git. Retain the latest receipt and selected final packet pin independently.
+   Never establish either by hashing unknown bytes on arrival. Write new
+   bytes before replacing the last known good receipt. Keep the previous
+   checkpoint until the new one has been checked.
+4. Call `Sample.reopen(selection, raw, receipt)` before appending the next
+   interval. A stale candidate, different implementation, changed source,
+   missing checkpoint or broken chain requires recovery from an independently
+   verified boundary or an explicit cold replay. Start a new sample to replay
+   the original ordered packets. Never turn a missing file into a fresh
+   sample at the next packet.
+5. Use `sample.report(last_pin)` to require the selected endpoint.
+   `verifiedThrough` counts the leading windows whose evidence has settled.
+   `windows` also includes inspected windows beyond a gap. The earliest
+   discrepancy stays visible. `sample.work()` reports the starting window,
+   intervals consumed, publication scans and checkpoint size for this read.
+
+The [interval reader](services/script_windows.py) checks the next record
+parent, line, admission journal and both ITL cursors. It retains identity
+indexes, settled delivery digests, incomplete requests and the outcome for
+each input group. It reads the new Git records and compares every new
+publication, even a repeat. Acknowledging the earlier publication does not
+scan that tree again. A differing repeat invalidates its whole group.
+The ledger's cumulative delivery snapshot and checkpoint indexes still
+grow with the sample.
+
+## Read the result
+
+The saved decisions, caller-only controls and synthetic publications are
+separate. An input first observed before the cut stays in that group across
+retries and later appearances. `meetsCounts` checks just the two numbers.
+A gap, an unresolved delivery or an unknown cut prevents `passes` even
+when the numbers suffice. `synthetic` is a diagnostic. Only the private
+fixture adapters exist. Real and prospective counts stay zero, and
+`authorized` stays false. The one-date and twelve-date controls exercise
+the file-pair counting step with invented inputs at 99/30, 100/29 and
+100/30. Only the last meets both numbers. They make no claim about the
+cost of rendering 100 actual trees.
+
+A future real intake needs separate clearance for one frozen repository
+and contiguous range. The independent record must identify the producer,
+the repository and both ITL generations, the immutable Git objects, each
+ordered envelope digest and the selected end. It must bind the candidate
+and producer edition to the cut before prospective capture starts. Include
+prior observations needed to rule out a repeat. Require explicit authority
+to read that material in isolation. Until those conditions are met, stop at
+the fixture. No file label, timestamp, replay date or self-supplied approval
+can establish a real source. No collection, existing qualification or
+release authority changes here.

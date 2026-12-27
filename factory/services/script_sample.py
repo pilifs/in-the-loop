@@ -32,6 +32,40 @@ class Selection:
         return key([FORM, "fixture", self.producer, self.repository, full_sha(self.candidate), self.cut, dark.edition(), code])
 
 
+def _packet(producer, packet, pin):
+    """Select the decoder from the independent source, never a label supplied with the bytes."""
+    if producer == "q193":
+        dark.verify_pin(packet, pin)
+        return packet, None
+    require(len(encoded(packet)) <= BUDGET and key(packet) == pin, "wrong-evidence-pin")
+    require(set(packet) == {"form", "interval", "observations", "gaps"}
+            and type(packet["form"]) is int and packet["form"] == 1, "unsupported-evidence")
+    require(packet["gaps"] == [], "producer-incomplete")
+    interval = packet["interval"]
+    dark.verify_pin(interval, key(interval))  # The external digest covered the entire envelope.
+    rows = packet["observations"]
+    require(type(rows) is list and len(rows) == len(interval["attempts"]), "observation-count")
+    return interval, rows
+
+
+def _observed(window, interval, observations):
+    """Require one companion per actual lease. Do not infer a missing lease from a final try count."""
+    for attempt, row in zip(interval["attempts"], observations, strict=True):
+        state = attempt["state"]
+        require(state in ("waiting", "done"), "unresolved-producer-attempt")
+        expected = dict(request=attempt["request"], ordinal=attempt["ordinal"], state=state,
+                        producer=window.end["edition"], settlement="retry" if state == "waiting" else "done")
+        if state == "done":
+            event = attempt["event"]
+            require(event in window.published and event in window.ledger, "unlinked-observation")
+            fact = window.ledger[event]
+            submission = fact["cause"]
+            receipt = window.accepted[submission]
+            expected.update(input=fact["input"], tree=attempt["seal"]["tree"], submission=submission,
+                            descriptor=receipt["descriptor"], event=event, seal=attempt["seal"])
+        require(encoded(row) == encoded(expected), "observation-differs")
+
+
 def _empty(selection):
     return dict(binding=selection.binding(), end=None, latest=None, windows=0, verified=0,
                 after=selection.cut == BEGIN, open={}, deliveries={}, lines={}, seen={},
@@ -77,13 +111,17 @@ def _compare(state, window):
         state["verified"] = state["windows"]
 
 
-def _report(state):
-    matched = [entry for entry in state["groups"].values() if entry["matched"]]
+def _progress(groups, complete):
+    """Apply the same two minima to each population. A gap blocks the result at any size."""
+    matched = [entry for entry in groups if entry["matched"]]
     distinct = len(matched)
     prospective = sum(row["after"] for row in matched)
-    groups = len(state["groups"])
-    counts = dict(state["totals"], matched=distinct, differing=groups - distinct,
-                  repeatedInputs=state["totals"]["sameCode"] - groups)
+    arithmetic = distinct >= 100 and prospective >= 30
+    return dict(distinct=distinct, beforeCut=distinct - prospective, afterCut=prospective,
+                meetsCounts=arithmetic, passes=complete and arithmetic)
+
+
+def _report(state):
     gaps = sorted(state["gaps"])
     blockers = []
     if gaps:
@@ -93,16 +131,20 @@ def _report(state):
     if not state["after"]:
         blockers.append("candidate-cut-unseen")
     complete = not blockers
+    synthetic = _progress(state["groups"].values(), complete)
+    # No cleared source exists. Neither a payload nor a caller-supplied switch selects one.
+    real = _progress((), False)
+    groups = len(state["groups"])
+    counts = dict(state["totals"], matched=synthetic["distinct"], differing=groups - synthetic["distinct"],
+                  repeatedInputs=state["totals"]["sameCode"] - groups)
     coverage = {k:counts[k] for k in ("changed", "unchanged", "lateInputs", "retries", "recovered")}
-    arithmetic = distinct >= 100 and prospective >= 30
     return dict(source="fixture", windows=state["windows"], verifiedThrough=state["verified"],
-                records=state["end"]["records"], scans=state["scans"], observations=counts,
-                earliest=gaps[0] if gaps else None, gaps=len(gaps), complete=complete,
-                synthetic=dict(distinct=distinct, beforeCut=distinct - prospective, afterCut=prospective,
-                               meetsCounts=arithmetic, passes=complete and arithmetic and all(coverage.values())),
-                coverage=coverage, historicalOutputs=0, realInputs=0, prospectiveInputs=0,
-                blockers=blockers + ["no-cleared-source", "need-100-real", "need-30-prospective",
-                                     "real-coverage-missing", "approval-required"],
+                records=state["end"]["records"], scans=state["scans"], distinctTrees=len(state["trees"]),
+                observations=counts, earliest=gaps[0] if gaps else None, gaps=len(gaps), complete=complete,
+                synthetic=synthetic, coverage=coverage, historicalOutputs=0, realInputs=real["distinct"],
+                prospectiveInputs=real["afterCut"], historicalInputs=real["beforeCut"],
+                remaining=dict(real=100 - real["distinct"], prospective=30 - real["afterCut"]),
+                blockers=blockers + ["no-cleared-source", "real-coverage-missing", "approval-required"],
                 authorized=False)
 
 
@@ -147,18 +189,17 @@ class Sample:
         self._state()
         return self._raw, self._pin
 
-    def append(self, fixture, interval, pin):
-        """The Q193 fixture producer supplies a separate expected interval digest."""
+    def append(self, fixture, packet, pin):
+        """The producer supplies an independent digest of the entire packet."""
         try:
-            require(self.selection.producer == "q193", "wrong-source")
-            dark.verify_pin(interval, pin)
-            return self._advance(fixture, interval, pin)
+            interval, observations = _packet(self.selection.producer, packet, pin)
+            return self._advance(fixture, interval, pin, observations)
         except Gap:
             raise
         except (KeyError, TypeError, AttributeError, IndexError, ValueError, OverflowError, OSError, RuntimeError, SystemExit):
             raise Gap("interval-unreadable") from None
 
-    def _advance(self, fixture, interval, pin):
+    def _advance(self, fixture, interval, pin, observations):
         state = self._state()
         end = interval["end"]
         require(fixture.lab.isolated() and fixture.git.root == fixture.lab.root
@@ -170,9 +211,12 @@ class Sample:
         dark.successor(interval, state["end"])
         state["windows"] += 1
         window = script_windows.Window(fixture.git, interval, state).verify(interval)
+        if observations is not None:
+            _observed(window, interval, observations)
         _compare(state, window)
         state["after"] |= pin == self.selection.cut
         state.update(end=end, latest=pin)
+        require(state["binding"] == self.selection.binding(), "code-changed")
         self._install(state)
         return True
 
@@ -180,7 +224,7 @@ class Sample:
         """Require the independently selected last packet, including after a restart."""
         state = self._state()
         require(state["windows"] > 0 and state["latest"] == latest, "selection-incomplete")
-        return _report(state)
+        return dict(_report(state), producer=self.selection.producer)
 
     def work(self):
         state = self._state()

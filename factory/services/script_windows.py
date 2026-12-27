@@ -77,6 +77,8 @@ class Window(dark._Pass):
                 row.update(page=self.mirror[event], fact=fact, receipt=self.accepted[fact["cause"]])
         if len(self.outputs) > prior:
             _, b, c, tree, files = self.outputs[-1]
+            if b in self.seen.get("control", {}) or c in self.seen.get("control", {}):
+                self.gap(at, "not-caller-only")
             if "page" in old:
                 # Acknowledgment of the same durable publication. Its link was rechecked above.
                 self.counts["unchanged" if b == c else "changed"] -= 1

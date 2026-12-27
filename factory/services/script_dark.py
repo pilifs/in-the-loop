@@ -514,7 +514,7 @@ class _Pass:
                     gaps=[dict(record=n,reason=why) for n,why in gaps],
                     complete=not gaps and not self.counts["pending"] and not self.counts["unacknowledged"] and not self.counts["differing"]
                     and len(self.outputs) == self.counts["sameCode"],
-                    historicalOutputs=0, realInputs=0, prospectiveInputs=0, activeUtcDates=0, authorized=False)
+                    historicalOutputs=0, realInputs=0, prospectiveInputs=0, authorized=False)
 
 
 def inspect(fixture, series):
