@@ -148,6 +148,22 @@
       "log_sha256": "1f9adebae3b67954f8aeaf595f70d2ae3dd478af6ce749f9cba7afad600b99fc"
     },
     {
+      "change_id": "nopkrlxyyqokrlxpvmzlpqzuqvysosvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain what a recorded job announcement establishes",
+      "body": "Distinguish the direct checkout nudge from the configured writer path and the keeper's separate startup and nudge decisions. Describe the revision that supplies job IDs, discovery on a poll, and why a missing announcement differs from a recorded one with no active runner. Keep the correction in the jobs guide.\n\nChecked source paths, an invented Git history and clock readings, 15 targeted quick tests, 61 tests selected by the guide change and 226 saved replays. The link check found no errors across 207 guides. Slower tests were left out.",
+      "log_sha256": "463816d41c18610c4efdfc093b69584f7876c6f1862d8b66fdc0135f644d27b7"
+    },
+    {
+      "change_id": "mrtnuwmvwlrurxkuzymkwpssswymtzvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish the queue rescan from the job timing record",
+      "body": "Name the functions responsible for the writer return, nudge, scan and timing fields so the references stay useful after code moves. Explain how the marker in the runner's state directory can trigger a rescan even if the latest commit names no job.\n\nA disposable Git history with a stand-in runner check confirmed that a documentation-only commit still caused a marker update with no job observation. The full quick series passed 61 tests and matched 226 replays. The changed-link check passed for all 207 guides.",
+      "log_sha256": "85f81c61ce1faa235e8a75eb0c5d4adf9d511d0bdb4699fca2b42d5bb90272f9"
+    },
+    {
       "change_id": "xnyxstulxurqqwvsqmnvrnqumsznwvsr",
       "commit_id": null,
       "immutable": false,
@@ -175,12 +191,48 @@
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     },
+    "1f9adebae3b67954f8aeaf595f70d2ae3dd478af6ce749f9cba7afad600b99fc": {
+      "bytes": 3758697,
+      "lines": 2358,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f8b7782aa827bf1539d9331db6433342cdf56ba20c5fbb0d96dc2abcaa7efc0f",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "2e9e0b9d14b734409777299ae72e38b12f692c20ebfee0bd33a7ccb9f2c15ea0": {
+      "bytes": 4623313,
+      "lines": 3152,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "26a64695ae5f87be07dbb38ed06857f778ae9b5772bccac312327437af3e6452",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "463816d41c18610c4efdfc093b69584f7876c6f1862d8b66fdc0135f644d27b7": {
+      "bytes": 4412549,
+      "lines": 2829,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "25f563f05a42bfc06bbcff2f8e22146e480aa5addd86a0ccfb3a2c763f4e6f72",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
     "6254de0a567b0e21f0e89b2ba65e614f75cc47244ce80c170c6c21e5fb7aa9c2": {
       "bytes": 2493236,
       "lines": 1493,
       "gzip_bytes": null,
       "url": null,
       "cutId": "13d76f1db2541037bbff92f945a0dca23e1fb9f508e8732df10611c7534781d5",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "85f81c61ce1faa235e8a75eb0c5d4adf9d511d0bdb4699fca2b42d5bb90272f9": {
+      "bytes": 4544309,
+      "lines": 3016,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "40f328411eb3ca2fbf278896028ec35b01a19d890f590c514d444fa2d5cd7bba",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     },
@@ -208,24 +260,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8a305a00532d2fdc63bf67e0df68e0e62631f3a97bbbd35227c4a74058314224",
-      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
-      "generation": 1
-    },
-    "1f9adebae3b67954f8aeaf595f70d2ae3dd478af6ce749f9cba7afad600b99fc": {
-      "url": null,
-      "bytes": 3758697,
-      "lines": 2358,
-      "gzip_bytes": null,
-      "cutId": "f8b7782aa827bf1539d9331db6433342cdf56ba20c5fbb0d96dc2abcaa7efc0f",
-      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
-      "generation": 1
-    },
-    "2e9e0b9d14b734409777299ae72e38b12f692c20ebfee0bd33a7ccb9f2c15ea0": {
-      "url": null,
-      "bytes": 4623313,
-      "lines": 3152,
-      "gzip_bytes": null,
-      "cutId": "26a64695ae5f87be07dbb38ed06857f778ae9b5772bccac312327437af3e6452",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }
