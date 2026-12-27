@@ -34,6 +34,8 @@ Everything between the pairs stays with the manager until the combined return go
 6. **Filip has signed the grant** for this campaign, these pairs, these tasks and at most 24 hours. The [limits](../campaign-dispatch.md#proposed-operator-approval)
    are 60 messages about work, 40 closes, 8 exchanges with the parent, 3 starts for each pair and 12 discoveries. Nothing renews itself.
 
+7. **The queue is connected.** Right after the grant and before the first assignment the dispatcher connects it to the [recorded receipts](../campaign-receipts.md). From then on it hears of messages and work only from the records, and nobody can enter them by hand.
+
 ## While it runs
 
 | To know | Read |
@@ -65,6 +67,8 @@ seats. Reviews that come in are kept. Ordinary work and other campaigns go on.
 
 ## The end
 
+A round ends when each of the two closes it. The message only asks for it. As long as one round is open whose work is done, the pair gets no next task, and the campaign can't finish.
+
 Each contribution names the one receipt. What is still open is listed by name. The dispatcher closes the campaign and then gives back each pair as a whole, once both have closed their rounds.
 After that they can take ordinary work. An abandoned campaign ends without a receipt. Its holds, open deliveries and open tasks stay, and each has to be settled or cleared before a pair is given back.
 After the last pair, retire the integration workspace. The private branch and everything it accepted stay readable.
@@ -75,8 +79,7 @@ The [results page](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#ca
 
 - **A revoked grant stops the messages, and not the return.** In the rehearsal the return landed after the revocation. New tasks stop only where the [planning intake](../planning-dispatch.md) is enrolled. Until that is decided, pause the campaign first and then revoke the grant.
 - If a contribution with a good review doesn't fit the others, no message can ask its pair for a correction.
-- After a contribution was accepted, the rehearsed versions couldn't close the pair's round by message, and the pair got no second task. Q146 connects this and hasn't been rehearsed with the others.
-- In the rehearsal the queue heard of each delivery from the rehearsal itself. Without Q146 an operator would have to do that by hand.
+- Everything was rehearsed with invented members. How long people wait for each other isn't known.
 
 **Activation is a decision of its own.** It needs these gaps closed, the whole rehearsal shown on one version of the line, real sessions and keys, an installed
 command, and the archive and cleanup told about the private branch. None of that follows from a good rehearsal, and none of it has been prepared.

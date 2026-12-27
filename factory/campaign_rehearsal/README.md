@@ -43,12 +43,12 @@ The invented runs show nothing about the Factory. Their merges, conflicts and ch
 ## Run the scenarios
 
 ```sh
-python3 lib/tools/experiment.py -- python3 -B -m factory.services.campaign_rehearsal_runs FOLDER closure   # up to a minute each, only throwaway folders
+python3 lib/tools/experiment.py -- python3 -B -m factory.services.campaign_rehearsal_runs FOLDER closure   # only throwaway folders
 python3 -m factory.campaign_rehearsal results FOLDER
 ```
 
 [campaign_rehearsal_runs.py](../services/campaign_rehearsal_runs.py) has one script for each scenario. It begins with an empty journal and ends with a file for `results`. Commit first: a run with
-changed files of the rehearsal names them as a gap, and one with changed parts doesn't start.
+changed files of the rehearsal names them as a gap, and one with changed parts doesn't start. Most take less than half a minute. `three-pairs` and `five-pairs` take 50 seconds on a quiet machine and 90 on a busy one, and work over a minute belongs in the job queue.
 
 `place` in campaign_rehearsal_lab.py holds one journal with a real private workspace for each seat, the queue, the messages with an invented key, the private integration and a writer with its own line.
 `Camp` has one method for each step of a participant, `Pair` the same for an ordinary pair, and `Record` keeps what the parts wrote. Some things no part records, such as where a branch really stands in Git,
@@ -59,15 +59,16 @@ The queue hears of deliveries and of the work from [Q146](../campaign-receipts.m
 records and name it as a stand-in, whether the run says so or not. Such a run doesn't count as a demonstration.
 
 `reader.read` turns the records into facts. It believes no summary that it can work out itself: it recomputes the result of each check from its parts and the digest of each assignment,
-and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. An ordinary message is free text, so the reader
+and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. Every record has to come from whoever may write it, name its own document and belong to the state of the campaign at that moment.
+What the reader doesn't compare is listed as `OPEN` in the [test file](../test_campaign_rehearsal.py), and a test changes each field once to keep that list complete. An ordinary message is free text, so the reader
 can't say what it asked for. No record names the work of an ordinary round either, so the rehearsal names each round after its work.
 
 [records](records) has what the parts wrote in five of the runs and in three shorter sequences of single steps. The tests read them, and change one thing in them at a time.
 
 A contribution can be reviewed during a pause only if the queue had it in review before. Otherwise the two reports of the pair are kept, and the review follows after the pause.
 
-**A paused campaign merges nothing.** It assigns, releases, accepts, closes and gives back nothing either. Consolidation stops new assignments and messages too, so the
-rounds are closed before it, or by the pairs themselves. In `final-admission`, the private branch stays at its last
+**A paused campaign merges nothing.** It assigns, releases, accepts, closes and gives back nothing either. Consolidation stops new assignments and messages too, so both
+of each pair close their round before it. In `final-admission`, the private branch stays at its last
 passing head while a trial against a newer line fails. A reader records the refused `head` with the trial revision in `after`, the new
 `mainline` and the `affected` task. The failed check names that trial. Only the dispatcher can reopen the return. The `campaign` fact
 that returns to `active` names the `repair` task, the `trial` and the settled `submission`. The disposition must be `refused` or explicitly

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T16:06:01.812Z",
-  "duration_seconds": 374956,
+  "ended": "2026-12-27T16:25:59.596Z",
+  "duration_seconds": 376153,
   "stats": {
-    "turns": 117,
-    "api_calls": 2391,
-    "tool_calls": 3126,
+    "turns": 118,
+    "api_calls": 2424,
+    "tool_calls": 3161,
     "tool_errors": 48,
     "compactions": 26,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5044,
-      "output_tokens": 3967880,
-      "cache_read_input_tokens": 761338746,
-      "cache_creation_input_tokens": 14052389
+      "input_tokens": 5112,
+      "output_tokens": 4040870,
+      "cache_read_input_tokens": 773971114,
+      "cache_creation_input_tokens": 14188234
     }
   },
   "tools": {
-    "Bash": 3067,
+    "Bash": 3102,
     "TaskStop": 23,
     "ToolSearch": 15,
     "Write": 7,
@@ -416,24 +416,24 @@
     {
       "index": 26,
       "started": "2026-12-27T15:39:11.442Z",
-      "ended": "2026-12-27T16:06:01.812Z",
-      "turns": 1,
-      "api_calls": 43,
+      "ended": "2026-12-27T16:25:59.596Z",
+      "turns": 2,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 68721,
-        "cache_read_input_tokens": 9423741,
-        "cache_creation_input_tokens": 295781
+        "input_tokens": 156,
+        "output_tokens": 141711,
+        "cache_read_input_tokens": 22056109,
+        "cache_creation_input_tokens": 431626
       },
-      "peak_context_tokens": 317332
+      "peak_context_tokens": 453177
     }
   ],
   "log": {
-    "sha256": "cf5c3fad8aa9b472da28024d6967df4b2e9ad5b9c9a927aeffa8148a26442ea1",
-    "bytes": 29454989,
-    "lines": 24980,
+    "sha256": "dc05cedc2cfd26b27589abc272b2ae5fd67878c68e649b8af822e069a3847b13",
+    "bytes": 29835741,
+    "lines": 25259,
     "gzip_bytes": null,
-    "cutId": "88ab6b79bad05df320154d850d71396523cb5c565eea6c208d17dc5601887ade",
+    "cutId": "8fa70bc7d61be57388a865bbca42550f07c91248bbf1ae8c3e99d49238e9fefe",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2246,6 +2246,14 @@
       "summary": "Tie each queue step in the rehearsal to its own records",
       "body": "la-r changed records of a real run one at a time. The queue could count a mere delivery as work, or name another campaign's connection, and the run still counted as a demonstration. The reader now works out for each step which records of the assignment make it true. It compares the list and its order, the version of the task and the digest, and it checks the connection itself. All steps of the twelve runs on 0ec0334e6485 agree with it.\n\nThe judge accepted a next task, and the end of a campaign, while a finished round of the pair was still open. The dispatcher of the campaign refuses both. This was on the line since the first edition and is recorded as esc-b7b0da44a49a4190b1d6a64681db49f6. Two invented runs broke the rule and are corrected. The nineteen real records keep it.\n\nTwo mistakes of the second joint rehearsal are repaired. The script of selective-review didn't close its last two rounds, so the campaign couldn't finish. The reader didn't repeat at the start of the work what a task needs, so three-pairs lacked one observation. The kept records were refreshed. In 0ec0334e6485 three of them had new records beside the revisions of older parts, and a test now asks for a revision of every part.\n\nChecked with the quick series 19546842c21148dcb7210247aea2d321, 54 targets and 567 tests, clean. Its time filter left out 11 guard entries in the rehearsal's own test file. 47 cuts, one for each new condition and earlier ones, were each noticed by a test. The joint rehearsal has to run again on this revision. No slow test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cf5c3fad8aa9b472da28024d6967df4b2e9ad5b9c9a927aeffa8148a26442ea1"
+    },
+    {
+      "change_id": "quppolmotyoxunnowpnkmkuvsnprzssq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare every field of the rehearsal's records and report Q146",
+      "body": "The joint rehearsal ran again on e64a7bfae095 with Q146, in throwaway folders with invented members. Nine of eleven scenarios count as a demonstration, with 78 of 81 observations. In five-pairs no message can ask for a correction. In selective-review the return lands although its grant was revoked, which needs a decision of Filip. The results page, the operator guide and the README say so, and the first run keeps its own revision.\n\nla-r then found changed copies of a real run that still counted: a message under another grant, a round closed under another name, a reviewer who joins as a worker. So each field of a real run was changed once. The reader now checks for every record who wrote it, the document it names and the state of the campaign, and it compares what two parts record about the same thing. What it doesn't compare is listed with a reason, and a test fails for any other field. All twelve runs give the same facts with it, so they didn't run again.\n\nBoth defects of the judge about open rounds have a small guard on real records, which stays in the quick selection. Checked with the quick series 9a732c230b424f3a9fa93137122f4919, 54 targets and 577 tests, clean. The time filter left out 11 guard entries. la-r repeated seven runs and judged all twelve again. No slow test, proof or job ran. three-pairs and five-pairs took about 90 seconds each on a busy machine.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dc05cedc2cfd26b27589abc272b2ae5fd67878c68e649b8af822e069a3847b13"
     }
   ],
   "logs": {
@@ -3956,6 +3964,15 @@
       "lines": 24980,
       "gzip_bytes": null,
       "cutId": "88ab6b79bad05df320154d850d71396523cb5c565eea6c208d17dc5601887ade",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "dc05cedc2cfd26b27589abc272b2ae5fd67878c68e649b8af822e069a3847b13": {
+      "url": null,
+      "bytes": 29835741,
+      "lines": 25259,
+      "gzip_bytes": null,
+      "cutId": "8fa70bc7d61be57388a865bbca42550f07c91248bbf1ae8c3e99d49238e9fefe",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

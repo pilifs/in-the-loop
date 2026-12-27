@@ -25,6 +25,16 @@
   "strategy": "campaign-rehearsal",
   "guards": [
     {
+      "selector": "factory/test_campaign_rehearsal.py::Reading.test_a_finished_round_is_closed_by_the_seat_itself_before_anything_new",
+      "strategy": "deterministic test",
+      "claim": "In a real run a seat that has read the closing message and doesn't close still has its round.",
+      "control": "The same run with the close is accepted.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146"
+      }
+    },
+    {
       "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
       "strategy": "deterministic test",
       "claim": "If the last seat reads that its round is over and doesn't close it, the run doesn't show that every round is closed.",

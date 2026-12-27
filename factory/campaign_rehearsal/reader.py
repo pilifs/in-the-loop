@@ -21,16 +21,21 @@ RECEIPTS = "campaign-receipts"  # who tells the queue what the records of the me
 SEEN = ("Ref", "Line", "Ran", "Outcomes", "Kept", "Decisions", "Answer", "Grant", "Trouble", "Begins", "Cannot", "Refused")  # the kinds of the rehearsal itself
 # What needs no fact, because another record says the same or it changes nothing that the judge asks about.
 QUIET = {
-    "CampaignBranch": {"open", "advance", "incorporate", "keep", "retire"},                     # `Ref` shows where the branch stands
     "CampaignDecision": {"settle", "reopen"},                                                   # the queue and the integration say what these are about
-    "CampaignQueueEntry": {"priority", "accept", "finish", "review", "branch", "line", "correction", "restore", "adopt"},
-    "CampaignIntegration": {"line"},
 }
 RECEIPT = ("submission", "attempt", "before", "after", "candidate", "descriptor")  # what the evidence of an acceptance says
 SILENT = ("PairMove", "PairMoveChecked", "DispatchDraft", "LandingRecordStarted")
 CHAINED = ("CampaignBranch", "CampaignDecision", "CampaignQueueEntry")  # each names the one before it, and the first one the admission
 
 
+# Who may write what. Of everything else the facts say who it was, and the judge decides.
+MANAGER = {"CampaignBranch": {"open", "advance", "incorporate"}, "CampaignDecision": {"open"}, "CampaignIntegration": {"trial", "advance", "freeze"},
+           "CampaignQueueEntry": {"commission", "plan", "depend", "discover", "assign", "block", "resume", "accept", "reconcile", "correction", "finish"}}
+OTHERS = {DISPATCHER: {"CampaignDecision": {"hold", "clear", "release", "reopen"}, "CampaignIntegration": {"start", "reopen"}, "CampaignQueueEntry": {"reopen"}},
+          "campaign-queue-fixture": {"CampaignQueueEntry": {"branch", "review", "input", "ruling"}}}  # Q111 writes the first two, and the rehearsal the others in Filip's place
+# These come together with a decision about the campaign, or with two, and name the state before it.
+BEHIND = {"commission": 1, "assign": 1, "accept": 1, "reconcile": 1, "reopen": 1, "finish": 2}
+MESSAGE = "campaign/dispatch/v1/"  # the names of messages and receipts begin with it
 GIVES = ("start", "follow-up")  # the messages that give out an assignment
 HEARD = dict(unknown="delivery", sent="delivery", received="delivery", active="activity") | {"in-review": "activity"}  # what the queue calls each step of an assignment
 READ = {"read", "acknowledged"}
@@ -97,9 +102,17 @@ class Campaign:
         self.private, self.landed = set(), {}    # its own revisions, and where the line stands after each accepted return
         self.sent, self.accepts = {}, {}         # the attempt of each return as it was sent, and the writer's receipt for it
         self.open = None                         # what is left, once somebody has looked
+        self.decided, self.tried = {}, None                         # the last decision about it, and the trial of the last step
+        self.answers, self.reopened = {}, (None, {})                # what the writer said last about each return, and the last reopening
+        self.states, self.moves, self.taken = [], [], set()         # all of them, those about its branch, and the reviews whose contribution got onto the branch
+        self.inside = set()                                         # every contribution in the branch, also an older version of one
         self.connected, self.grant, self.begun = False, None, None  # whether the queue hears from Q146, the grant that counts now, and the start of the private integration
         self.versions, self.version, self.placed = {}, {}, {}       # how often the input of a task has changed, and by assignment, as of which version and where it was given out
         self.trails, self.heard, self.closes, self.joined = {}, {}, {}, set()  # by assignment: its records in their order, how many steps the queue has heard of, who has joined and closed
+
+    def stands(self, back=0):
+        """The last decision about the branch, or one before it."""
+        return self.moves[-1 - back] if len(self.moves) > back else dict(id=None, data={})
 
     def owner(self, seat):
         return next(owner for owner, one in self.seats.items() if one == seat)
@@ -112,7 +125,7 @@ class Reader:
         self.people, self.rounds, self.handed = {}, {}, {}  # which seat an owner has, each round that a seat joined, each report
         self.signed = {}                                    # the parts of each approved ordinary message: for whom, and which landings it waits for
         self.at_work, self.begun = {}, False                # the ordinary round that a seat is in now. What was there before the story begins is no part of it
-        self.last = {}
+        self.last, self.names, self.sent = {}, {}, {}       # the last record of each chain, one name for each session, and the last message of each kind to somebody
         self.asked, self.returns = {}, {}                   # what the writer was asked for, and which freeze belongs to a submission
         self.landed, self.turned = {}, {}                   # who has moved the line to where, with the writer's own words for it, and the record that refused an attempt
 
@@ -134,6 +147,8 @@ class Reader:
             if kind in CHAINED:
                 self.chained(source)
             need((kind in SEEN) == (source["actor"].get("id") == OWN), f"{kind} comes from somebody else")
+            if kind not in SEEN:
+                self.belongs(source)
             if action in QUIET.get(kind, ()) or kind in SILENT:
                 continue
             if not hasattr(type(self), kind):
@@ -145,6 +160,28 @@ class Reader:
                 need(found == dict(by=subject, before=campaign.freezes[subject]["base"], attempt=campaign.sent[subject], landing=campaign.accepts[subject]["descriptor"]),
                      f"{name} counts as landed, and the writer's record is about something else")
         return self.facts
+
+    def belongs(self, one):
+        """What every record has to say, whatever it is about: who wrote it, the document it names, and the state of the campaign as of which it was written."""
+        kind, data, actor, action = one["kind"], one["data"], one["actor"], one["data"].get("action")
+        if owner := actor.get("owner"):
+            need(self.names.setdefault(owner, actor["id"]) == actor["id"], f"one session has two names, {self.names[owner]} and {actor['id']}")
+        if "document" in data and "doc" in one:
+            need(key({name: value for name, value in one["doc"].items() if name != "said"}) == data["document"], f"the document of a {kind} is another one than it names")
+        campaign = self.campaigns.get(data.get("campaign"))
+        if not campaign or kind == "CampaignAdmitted":
+            return
+        need(data.get("generation", campaign.generation) == campaign.generation, f"a {kind} of {campaign.name} is from the time of another manager")
+        if "membership" in data:
+            need(data["membership"] == campaign.states[-1 - (BEHIND.get(action, 0) if kind == "CampaignQueueEntry" else 0)], f"a {kind} of {campaign.name} belongs to an earlier state of the campaign")
+        if action in MANAGER.get(kind, ()):
+            self.by_manager(one)
+        for name, writes in OTHERS.items():
+            need(action not in writes.get(kind, ()) or actor.get("id") == name, f"the {action} of {campaign.name} is by {actor.get('id')}")
+        if kind == "CampaignDecision":
+            need(action != "settle" or DISPATCHER == actor.get("id") or actor.get("owner") == campaign.manager, f"the settle of {campaign.name} is by {actor.get('id')}")
+            campaign.states.append(one["id"])
+            campaign.decided = data
 
     def chained(self, one):
         """Also a record that needs no fact has to be there."""
@@ -161,6 +198,7 @@ class Reader:
         data = one["data"]
         campaign = self.campaigns[data["campaign"]] = Campaign(data["campaign"], data)
         campaign.admitted = one["id"]
+        campaign.states.append(one["id"])
         wanted = next((later["data"]["required"] for later in self.sources if later["kind"] == "CampaignQueueEntry" and later["data"]["campaign"] == campaign.name
                        and later["data"]["action"] == "commission"), None)
         if wanted is not None:  # the admission has only their digest
@@ -207,11 +245,16 @@ class Reader:
     def CampaignDispatch(self, one):
         self.batches[one["id"]] = one["doc"]
         self.by_sender(one, one["doc"])
-        if said := one["doc"]["assignment"]:
-            self.fits(said, work := self.work(said["campaign"], said["team"], said["round"]), "a message")
-            if one["doc"]["operation"] in GIVES:
-                need(work["item"] not in self.campaigns[said["campaign"]].trails, f"{said['round']} is given out by two messages")
-                self.campaigns[said["campaign"]].trails[work["item"]] = [(place(one), None, "message", one["doc"]["operation"])]
+        doc, campaign = one["doc"], self.campaigns[one["data"]["campaign"]]
+        need(one["data"]["operation"] == doc["operation"] and campaign.grant and one["data"]["grant"] == doc["grant"] == campaign.grant["id"], f"a message of {campaign.name} says something else than its text, or goes out under another grant")
+        if said := doc["assignment"]:
+            self.fits(said, work := self.work(campaign.name, said["team"], said["round"]), "a message")
+            need(doc["arguments"]["item"] == work["item"] and doc["recipients"] == [member for member in campaign.people if member["team"] == work["team"]], f"a message about {said['round']} names another assignment or other people")
+            if doc["operation"] in GIVES:
+                need(work["item"] not in campaign.trails, f"{said['round']} is given out by two messages")
+                campaign.trails[work["item"]] = [(place(one), None, "message", doc["operation"])]
+            if doc["operation"] == "close":
+                need(doc["arguments"]["after"]["local"] in campaign.taken and campaign.reviews[doc["arguments"]["after"]["local"]]["work"] is work, f"a message closes {said['round']}, whose contribution isn't on the branch")
 
     def by_sender(self, one, doc):
         need(one["actor"].get("owner") == doc["sender"], f"a {one['kind']} comes from somebody else than it says")
@@ -223,18 +266,28 @@ class Reader:
         need(one["actor"].get("owner") == campaign.manager, f"a {one['kind']} of {campaign.name} isn't by its manager")
 
     def CampaignDelivery(self, one):
-        doc = self.batches[one["data"]["batch"]]
+        data, doc = one["data"], self.batches[one["data"]["batch"]]
         self.by_sender(one, doc)
+        campaign = self.campaigns[data["campaign"]]
+        need(not doc["assignment"] or campaign.seats.get(data["owner"]) in campaign.teams[doc["assignment"]["team"]].values(), f"a message of {campaign.name} goes to somebody else")
+        self.addressed(one, data, doc, campaign)
         if work := doc["assignment"]:  # the others go to the parent and give nobody work
-            campaign, owner = self.campaigns[work["campaign"]], one["data"]["owner"]
-            need(campaign.seats.get(owner) in campaign.teams[work["team"]].values(), f"a message about {work['round']} goes to somebody else")
+            owner = data["owner"]
             self.deliveries[one["id"]] = dict(owner=owner, sender=campaign.manager), dict(id=one["id"], owner=campaign.name, to=campaign.seats[owner], what=doc["operation"], about=short(work["task"]),
                                                                 generation=work["generation"], session=campaign.count.get(work["team"], 1))
             if doc["operation"] in GIVES:
                 self.carries[one["id"]] = campaign, self.work(campaign.name, work["team"], work["round"])["item"], self.role(campaign, work["team"], campaign.seats[owner])
                 self.trace(one, *self.carries[one["id"]], "delivery", "pending")
 
+    def addressed(self, one, data, doc, campaign):
+        """A message to one seat, or the replacement of one that was withdrawn. Its name says which. Only a replacement may go out under a later grant."""
+        before, slot = data.get("previous"), (data["batch"], data["owner"])
+        need(data["document"] == key(doc) and campaign.grant and data["grant"] == (campaign.grant["id"] if before else doc["grant"]), f"a CampaignDelivery of {campaign.name} has another text or grant than its message")
+        need(self.sent.get(slot) == before and one["id"] == key([MESSAGE, "retry", *slot, before, data["grant"]] if before else [MESSAGE, *slot]), "a message is sent twice, or replaces another one than it says")
+        self.sent[slot] = one["id"]
+
     def CampaignReceipt(self, one):
+        need(one["id"] == key([MESSAGE, one["data"]["delivery"], one["data"]["result"]]), "a receipt has the name of another one")
         self.received(one)
         if carried := self.carries.get(one["data"]["delivery"]):
             self.trace(one, *carried, "delivery", one["data"]["result"])
@@ -250,8 +303,8 @@ class Reader:
         campaign = self.campaigns.get(data["campaign"])
         need(campaign and one["actor"].get("id") == DISPATCHER and one["id"] == key([one["kind"], data]), "a queue is connected by somebody who can't, or to nothing")
         need(not campaign.connected and not campaign.work, f"the queue of {campaign.name} is connected twice, or after its first assignment")
-        need(campaign.grant and (data["grant"], data["membership"], data["queue"], data["integration"]) == (
-             campaign.grant["id"], self.last.get(("CampaignDecision", campaign.name), campaign.admitted), self.last.get(("CampaignQueueEntry", campaign.name)), campaign.begun),
+        need(campaign.grant and (data["grant"], data["queue"], data["integration"]) == (
+             campaign.grant["id"], self.last.get(("CampaignQueueEntry", campaign.name)), campaign.begun),
              f"the queue of {campaign.name} is connected to something else than its own records")
         campaign.connected = True
 
@@ -357,6 +410,10 @@ class Reader:
         data, joined = one["data"], self.rounds.get(one["data"]["member"], {})
         campaign, work = self.campaigns[data["campaign"]], self.work(data["campaign"], data["team"], data["round"])
         need(all(joined.get(name) == data[name] for name in ("seat", "team", "round")) and campaign.seats.get(joined["owner"]) == data["seat"], f"{data['seat']} isn't who joined {data['round']}")
+        member = next(one for one in campaign.people if one["owner"] == joined["owner"])
+        need(one["actor"].get("owner") == joined["owner"], f"somebody else says that {data['seat']} joins {data['round']}")
+        need(all(joined.get(name) == member[name] for name in ("role", "folder", "workspace")), f"{data['seat']} joins {data['round']} in another role or place than the campaign admitted")
+        need((data["base"], data["branch"], one["id"]) == (work["base"], campaign.stands()["id"], key(["campaign-round", data["member"]])), f"{data['seat']} joins {data['round']} on something else than it was given")
         self.members[data["member"]] = dict(data, work=work)
         role = self.role(campaign, data["team"], data["seat"])
         campaign.joined.add((work["item"], role))
@@ -369,6 +426,9 @@ class Reader:
         self.handed[one["id"]] = one
         round_ = self.rounds.get(data["member"])
         need(round_ and round_["owner"] == one["actor"].get("owner"), "a report by somebody who isn't in that round")
+        if state not in ("working", "waiting", "testing", "blocked", "incomplete", "handoff", "reviewed", "closed"):
+            raise Unknown(f"nobody reads the report {state}")
+        need(state != "closed" or (data["phase"], one["id"]) == (round_["round"], key(["closed", data["member"]])), f"{round_['seat']} closes {round_['round']} under another name")
         if found := self.members.get(data["member"]):
             self.reported(one, found)
             if state == "closed":
@@ -380,6 +440,8 @@ class Reader:
         elif self.story and state == "reviewed":  # the text of the report says yes or no, its record doesn't
             if (verdict := one["doc"]["text"].strip()) not in ("yes", "no"):
                 raise Unknown(f"nobody can tell what the review of {round_['round']} says")
+            given = [row["data"] for row in self.handed.values() if row["data"]["state"] == "handoff" and (by := self.rounds[row["data"]["member"]])["team"] == round_["team"] and by["round"] == round_["round"]]
+            need(given and all(given[-1][name] == data[name] for name in ("revision", "base")), f"the review of {round_['round']} is about something else than was handed over")
             self.tell(one, "review", owner=round_["round"], task=about(round_["round"]), revision=data["revision"], base=data["base"], verdict=verdict)
             if verdict == "yes":
                 self.tell(one, "task", owner=round_["round"], task=round_["round"], state="reviewed", pair=round_["team"], revision=data["revision"], base=data["base"])
@@ -393,6 +455,14 @@ class Reader:
             campaign.closes[work["item"], role] = place(one)
         if data["state"] not in ("handoff", "reviewed") or by_hand and data.get("report") and data.get("base") == work["base"] and data.get("revision") not in (None, work["base"]):
             self.trace(one, campaign, work["item"], role, "work" if by_hand else "report", data["state"] if by_hand else None)
+
+    def CampaignBranch(self, one):
+        """What was decided about the branch. The integration says why, and `Ref` where the branch really stands."""
+        campaign, action = self.campaigns[one["data"]["campaign"]], one["data"]["action"]
+        if action not in MANAGER["CampaignBranch"]:
+            raise Unknown(f"nobody reads the branch's {action}")
+        need((action == "open") == (not campaign.moves) and (campaign.moves or one["data"]["head"] == campaign.tip), f"the branch of {campaign.name} begins somewhere else than the campaign")
+        campaign.moves.append(one)
 
     # Q110, the tasks.
 
@@ -452,13 +522,22 @@ class Reader:
             self.tell(one, "task", owner=campaign.name, task=short(data["task"]), state="blocked", pair=holder, why=data["issue"], by=self.who(campaign, one["actor"]))
             self.tell(one, "question", id=data["reason"], owner=campaign.name, about=short(data["task"]), state="open")
         elif action in ("resume", "ruling"):
-            need(data["decision"] in campaign.asked, "an answer to no question")
+            need(campaign.asked.get(data["decision"]) == short(data["task"]), "an answer to no question")
+            if data.get("answer") not in (None, "retain"):
+                raise Unknown(f"nobody reads the answer {data['answer']}")
             self.tell(one, "question", id=data["decision"], owner=campaign.name, about=campaign.asked[data["decision"]], state="answered", by=PERSON if action == "ruling" else "manager")
         elif action == "reconcile":
             work = next((work for work in campaign.work.values() if work["item"] == data["item"]), None)
             need(work, "the queue takes back what nobody has given out")
+            need((campaign.decided["action"], campaign.decided.get("item"), campaign.decided["evidence"], data["task"]) == ("settle", work["item"], data["reason"], work["task"]), "the queue takes back something else than was decided")
             self.tell(one, "task", owner=campaign.name, task=short(work["task"]), state="superseded", pair=work["team"], why="the assignment is taken back", by=self.who(campaign, one["actor"]))
+        elif action in ("review", "accept", "correction", "branch", "finish"):
+            self.follows(data, campaign, action)
         elif action == "reopen":
+            same = {name: data[name] for name in ("task", "team", "trial", "failure", "mainline", "expectedBase", "disposition")}
+            need((campaign.decided["action"], campaign.decided["evidence"], data["reason"], data["tip"]) == ("reopen", campaign.reopened[0], campaign.reopened[0], campaign.tip)
+                 and all(campaign.decided[name] == campaign.reopened[1][name] == value for name, value in same.items()), "the queue reopens something else than was decided")
+            campaign.inside.discard(key(campaign.accepted.get(short(data["task"]))))  # it is still in the branch, and doesn't count any more
             campaign.versions[short(data["task"])] = campaign.versions.get(short(data["task"]), 1) + 1  # Q111 says what is reopened, and why
         elif action == "input":
             for task in sorted(self.changed(campaign, short(data["task"])), key=lambda task: (task != short(data["task"]), task)):
@@ -466,6 +545,24 @@ class Reader:
                 self.tell(one, "task", owner=campaign.name, task=task, state="superseded", why="its input changed" if task == short(data["task"]) else "it needs what changed", by=self.who(campaign, one["actor"]))
         elif action != "commission":
             raise Unknown(f"nobody reads the queue's {action}")
+
+    @staticmethod
+    def follows(data, campaign, action):
+        """The queue repeats what the integration has recorded, so it needs no fact. But it has to say the same."""
+        if action == "branch":
+            need((data["tip"], set(data["included"]), data["reason"]) == (campaign.tip, campaign.inside, campaign.tried), f"the queue of {campaign.name} has another branch than the integration")
+        elif action == "finish":
+            need((campaign.decided["action"], campaign.decided["evidence"]) == ("consolidate", data["reason"]), f"the queue of {campaign.name} finishes without the decision")
+        else:
+            work = next((work for work in campaign.work.values() if (work["task"], work["item"]) == (data["task"], data["item"])), None)
+            need(work, f"the queue has the {action} of something that nobody has given out")
+            if action == "review":
+                review = campaign.reviews.get(data["review"])
+                local = campaign.accepted.get(short(work["task"]), {})
+                need(review and review["work"] is work and (review["revision"], review["criteria"], local.get("review"), local.get("checks"), campaign.tried) == (data["revision"], data["criteria"], data["review"], data["checks"], data["reason"]), "the queue has another review than the integration")
+            if action == "accept":
+                local = campaign.accepted.get(short(work["task"]))
+                need(local and local["round"] == work["round"] and (campaign.decided["action"], campaign.decided.get("item"), campaign.decided["evidence"]) == ("settle", work["item"], data["reason"]), "the queue accepts something else than the integration")
 
     @staticmethod
     def changed(campaign, task):
@@ -504,23 +601,25 @@ class Reader:
             need(joined and joined["work"] is work and joined["seat"] == seats[role], f"the {role} has another round")
             need(report["data"]["member"] == said["member"] and report["data"]["state"] == said["state"] == state
                  and report["actor"].get("owner") == said["owner"] == campaign.owner(seats[role]), f"the report isn't by the {role}")
-            need(all(report["data"][name] == said[name] == wanted for name, wanted in (("revision", doc["revision"]), ("base", work["base"]))), f"the report of the {role} is about something else")
+            need(all(report["data"][name] == said[name] == wanted for name, wanted in (("revision", doc["revision"]), ("base", work["base"]), ("phase", work["phase"]))), f"the report of the {role} is about something else")
+            need(all(said[name] == work[name] for name in ("team", "round", "generation")) and said["seq"] == report["seq"], f"the report of the {role} belongs to another assignment")
         need(one["actor"].get("owner") == campaign.owner(seats["reviewer"]), "the review isn't by the reviewer of the pair")
         return work
 
     def CampaignIntegration(self, one):
         campaign, doc, action = self.campaigns[one["data"]["campaign"]], one["doc"], one["data"]["action"]
         name = campaign.name
-        now = self.last.get(("CampaignDecision", name), campaign.admitted)
-        need(one["data"]["membership"] == now, f"the integration's {action} belongs to an earlier state of the campaign")
-        if action in ("trial", "advance", "freeze"):
-            self.by_manager(one)
+        need(one["data"]["branch"] == campaign.stands(action == "advance")["id"], f"the integration's {action} is about another state of the branch")
+        if action in ("trial", "freeze"):
+            need(doc["queue"] == self.last.get(("CampaignQueueEntry", name)), f"the integration's {action} is about another state of the queue")
+        if action == "writer":
+            need(doc["evidence"] == key(doc["said"]), "the words of the writer are others than the record names")
         if action == "start":
             campaign.reviewer, campaign.begun = doc["reviewer"], one["id"]
         elif action == "review":
             work = self.reviewed(one, campaign, doc)
             task = short(work["task"])
-            campaign.reviews[one["id"]] = dict(work=work, revision=doc["revision"])
+            campaign.reviews[one["id"]] = dict(work=work, revision=doc["revision"], criteria=doc["criteria"])
             campaign.private.add(doc["revision"])
             self.tell(one, "review", owner=name, task=task, revision=doc["revision"], base=work["base"], verdict="yes" if doc["positive"] is True else "no")
             if doc["positive"] is True:
@@ -546,6 +645,7 @@ class Reader:
             need(frozen := campaign.freezes.get(doc["subject"]), "an answer about no return")
             need(one["actor"].get("id") == WRITER, "the answer about a return isn't by the writer")
             said, why = doc["said"], None
+            campaign.answers[doc["subject"]] = doc["result"], one["id"]
             if doc["result"] == "unknown":
                 need(said == admission.attempt(said) and (said["freeze"], said["expectedBase"], said["revision"]) == (doc["subject"], frozen["base"], frozen["candidate"]), "something else was sent than the frozen return")
                 self.returns[said["submission"]], campaign.sent[doc["subject"]] = doc["subject"], key(said)
@@ -562,6 +662,10 @@ class Reader:
                       contains=sorted(row["revision"] for row in frozen["members"].values()), why=why if doc["result"] == "refused" else None)
         elif action == "reopen":
             need(doc["trial"] in campaign.trials and doc["freeze"] in campaign.freezes, "a reopening after nothing")
+            trial, frozen = campaign.trials[doc["trial"]], campaign.freezes[doc["freeze"]]
+            need((doc["mainline"], doc["failure"], [doc["task"]], doc["expectedBase"], (doc["disposition"], doc["writer"])) == (trial["line"], trial["result"], trial["affected"], frozen["base"], campaign.answers.get(doc["freeze"])),
+                 "a reopening says something else than its trial and its return")
+            campaign.reopened = key({name: value for name, value in doc.items() if name != "control"}), doc
             campaign.state = "active"
             self.tell(one, "campaign", owner=name, state="active", by=self.who(campaign, one["actor"]), repair=short(doc["task"]), submission=doc["freeze"], trial=campaign.trials[doc["trial"]]["candidate"])
         else:
@@ -599,17 +703,22 @@ class Reader:
             self.fits(local, {name: value for name, value in work.items() if name != "item"}, "an acceptance")
             need((local["review"], local["revision"], local["checks"]) == (trial["review"], trial["source"], key(trial["checks"])), "an acceptance goes back to another review or check")
             campaign.accepted[short(local["task"])] = local
+            campaign.taken.add(trial["review"])
+            campaign.inside.add(key(local))
         need(doc["receipt"] == (key(local) if local else None), "the receipt of a step is another one")
         need(doc["members"] == campaign.people, "a step names other members than the campaign has")
-        said = doc["accepted"]
-        if trial["operation"] == "child":
+        said, moved = doc["accepted"], campaign.stands()["data"]
+        child = trial["operation"] == "child"
+        if child:
             need(said == local, "a step accepts something else than its contribution")
         else:
             need(all(said[name] == value for name, value in campaign.terms.items()) and (said["manager"], said["generation"]) == (campaign.manager, campaign.generation)
                  and (said["mainline"], said["revision"], said["expectedHead"], said["checks"]) == (trial["line"], doc["after"], doc["before"], key(trial["checks"]))
                  and said["membership"] == one["data"]["membership"], "a step accepts another line than its trial")
             need(campaign.verdicts.get(said["review"]) == (doc["trial"], True), "a step takes in a line without its positive review")
-        campaign.tip = doc["after"]
+        need((moved.get("action"), moved.get("head"), moved.get("evidence"), moved.get("revision"), moved.get("mainline")) == ("advance" if child else "incorporate", doc["after"], key(said), local["revision"] if child else None, None if child else trial["line"]),
+             "the branch has moved for something else than this step")
+        campaign.tip, campaign.tried = doc["after"], doc["trial"]
         campaign.private.add(doc["after"])
         campaign.step = dict(id=one["id"], before=doc["before"], after=doc["after"], adds=[trial["source"]] if trial["review"] else [])
         campaign.moving = dict(line=trial["line"] if trial["operation"] != "child" else None, local=local)
@@ -628,6 +737,7 @@ class Reader:
             campaign = next(campaign for campaign in self.campaigns.values() if frozen in campaign.freezes)
             doc, order = campaign.freezes[frozen], list(campaign.freezes)
             need((data.get("attempt"), data["before"], data["candidate"]) == (campaign.sent[frozen], doc["base"], doc["candidate"]), "the writer was asked for something else than the return that was sent")
+            need(one["doc"]["asked"] == doc["candidate"] and {row["revision"] for row in doc["members"].values()} <= set(one["doc"]["contains"]), "Git finds something else in the request than was frozen")
             earlier = campaign.sent.get(order[order.index(frozen) - 1]) if order.index(frozen) else None
             need(data.get("replaces") == earlier and one["inputs"] == ([self.turned[earlier]] if earlier in self.turned else []), "the request doesn't name the attempt that it replaces")
 
@@ -712,7 +822,7 @@ class Reader:
     def Answer(self, one):
         data = one["data"]
         campaign = self.campaigns[data["campaign"]]
-        need(found := campaign.freezes.get(data["subject"]), "an answer about no return")
+        need(found := campaign.freezes.get(data["subject"]), "somebody asks about a return that was never frozen")
         if data["result"] == "accepted":  # the answer and both of the writer's names for the receipt show exactly what was accepted before
             need(was := campaign.accepts.get(data["subject"]), "an answer about a return that nobody has accepted")
             need(data["said"] == data["own"] == data["parent"] == was, "the writer answers with another receipt than before")
