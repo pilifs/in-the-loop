@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T04:57:35.431Z",
-  "duration_seconds": 188180,
+  "ended": "2026-12-27T05:10:11.259Z",
+  "duration_seconds": 188936,
   "stats": {
     "turns": 26,
-    "api_calls": 2038,
-    "tool_calls": 3430,
-    "tool_errors": 47,
+    "api_calls": 2110,
+    "tool_calls": 3557,
+    "tool_errors": 49,
     "compactions": 4,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 3114304,
-      "output_tokens": 617342,
-      "cache_read_input_tokens": 588228561,
+      "input_tokens": 3182808,
+      "output_tokens": 641956,
+      "cache_read_input_tokens": 622080816,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1672,
-    "Bash": 1503,
+    "exec": 1739,
+    "Bash": 1557,
     "wait": 99,
     "send_message": 65,
-    "followup_task": 60,
-    "apply_patch": 13,
+    "followup_task": 63,
+    "apply_patch": 16,
     "send_message_to_user_async": 6,
     "list_agents": 4,
     "sleep": 4,
@@ -43,6 +43,7 @@
   },
   "files_touched": [
     "~/code/in-the-loop-sha/factory/landing/change_log.py",
+    "~/code/in-the-loop-sha/lib/README.md",
     "~/code/in-the-loop-sha/lib/src/bmc/class_tables.rs",
     "~/code/in-the-loop-sha/lib/src/bmc/default_charset.rs",
     "~/code/in-the-loop-sha/lib/src/bmc/mod.rs",
@@ -51,6 +52,7 @@
     "~/code/in-the-loop-sha/lib/src/jimage.rs",
     "~/code/in-the-loop-sha/lib/tests/claims.rs",
     "~/code/in-the-loop-sha/lib/tests/conformance.rs",
+    "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/CharsetTransport.java",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/ClassTableChecks.java",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/Defaults.java",
     "~/code/in-the-loop-sha/llm-dlc/tools/test_change_log.py",
@@ -116,24 +118,24 @@
     {
       "index": 4,
       "started": "2026-12-26T15:24:48.521Z",
-      "ended": "2026-12-27T04:57:35.431Z",
+      "ended": "2026-12-27T05:10:11.259Z",
       "turns": 9,
-      "api_calls": 399,
+      "api_calls": 471,
       "usage": {
-        "input_tokens": 584576,
-        "output_tokens": 108546,
-        "cache_read_input_tokens": 98835219,
+        "input_tokens": 653080,
+        "output_tokens": 133160,
+        "cache_read_input_tokens": 132687474,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 434327
+      "peak_context_tokens": 499564
     }
   ],
   "log": {
-    "sha256": "758a56ef79c09a86ba60f5dc26b020bc871f42f3a140e23d80a1102ec3019cc2",
-    "bytes": 21319618,
-    "lines": 15852,
+    "sha256": "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b",
+    "bytes": 21913271,
+    "lines": 16425,
     "gzip_bytes": null,
-    "cutId": "d13678ef710afb89b8c994c2c7f9352f67e5437fd56d160d72bf7427d3101bcf",
+    "cutId": "0887e74d9e3a1ede7d8ef3aa4bc63bf9ff4eb1a23d35d4694ad378ec7b94f72c",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -602,6 +604,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261227-045445-resolve-5161bcdbb9e4-read-the-local-git: passed: 1 passed step(s) in 0.2s, peak 33.1 MiB (estimated 2m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "758a56ef79c09a86ba60f5dc26b020bc871f42f3a140e23d80a1102ec3019cc2"
+    },
+    {
+      "change_id": "llnrzqqurmszrrzposvzswxyrotoxxyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry the default charset into virtual reader methods",
+      "body": "Let a concrete application receiver take the opaque default as its sole Charset argument. Require public application bytecode at dispatch and execute the selected override normally. Its side effects and exceptions remain visible, and using the default to decode bytes or to track byte positions still stops the check.\n\nDirect checks recovered all eight answers of example 339. Both versions also matched their expected outcomes on all 60 JVM defaults. For 345 and 347 the previously blocked first selectors and the known failing selectors agreed with earlier answers. The charset, image and unrelated opaque-reference controls, 96 quick Python tests and 218 replays passed.",
+      "log_sha256": "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b"
     }
   ],
   "logs": {
@@ -629,6 +639,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "74ef4ac2731b4bce7cb00891e87510fdcaedcfb62f4d3bc3a9e08d6f90fdcfe8",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b": {
+      "bytes": 21913271,
+      "lines": 16425,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0887e74d9e3a1ede7d8ef3aa4bc63bf9ff4eb1a23d35d4694ad378ec7b94f72c",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "124f27f235b5034e3c3aae3d86c927d89fa9b84186b8eec1f50a8747533c533d": {
+      "bytes": 21301508,
+      "lines": 15833,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2fdd96a846d9eb598c240a2bd2e179106926a1575ef9ad8735e7d47e6b3768f3",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     },
@@ -773,6 +801,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "4aebaebb78c225f3270cfae2e8547126774a9c65c93a9cd06ac82328d44c3218",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "758a56ef79c09a86ba60f5dc26b020bc871f42f3a140e23d80a1102ec3019cc2": {
+      "bytes": 21319618,
+      "lines": 15852,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d13678ef710afb89b8c994c2c7f9352f67e5437fd56d160d72bf7427d3101bcf",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     },
@@ -965,6 +1002,15 @@
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     },
+    "e0e9de485afa1eb097e263d688d787197cf3397fc9f48ac87c4f6c34452bdd24": {
+      "bytes": 21204362,
+      "lines": 15718,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6484a8d0afd822bcedb2db980187438af3303be44490b5aab89b6e9c3a2068c7",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
     "e52865fc1cbb09a58bc1872dd5be44be069608eef87c70553d6bb0e054629480": {
       "bytes": 8650894,
       "lines": 5834,
@@ -989,33 +1035,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ea00f584de31166c70b6d97a3965c33b1e47f8c5f3952b2079a9c8a4a458a189",
-      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
-      "generation": 1
-    },
-    "e0e9de485afa1eb097e263d688d787197cf3397fc9f48ac87c4f6c34452bdd24": {
-      "url": null,
-      "bytes": 21204362,
-      "lines": 15718,
-      "gzip_bytes": null,
-      "cutId": "6484a8d0afd822bcedb2db980187438af3303be44490b5aab89b6e9c3a2068c7",
-      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
-      "generation": 1
-    },
-    "124f27f235b5034e3c3aae3d86c927d89fa9b84186b8eec1f50a8747533c533d": {
-      "url": null,
-      "bytes": 21301508,
-      "lines": 15833,
-      "gzip_bytes": null,
-      "cutId": "2fdd96a846d9eb598c240a2bd2e179106926a1575ef9ad8735e7d47e6b3768f3",
-      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
-      "generation": 1
-    },
-    "758a56ef79c09a86ba60f5dc26b020bc871f42f3a140e23d80a1102ec3019cc2": {
-      "url": null,
-      "bytes": 21319618,
-      "lines": 15852,
-      "gzip_bytes": null,
-      "cutId": "d13678ef710afb89b8c994c2c7f9352f67e5437fd56d160d72bf7427d3101bcf",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

@@ -34,6 +34,26 @@ fn fresh_encoder(cf: &ClassFile, ops: &[Insn]) -> bool {
 }
 
 impl Engine<'_> {
+    // The caller has identified the top argument as the JVM's default charset.
+    // Check both ends of the virtual call, then leave the operands in place.
+    // Ordinary dispatch must run the override, even when it consumes the charset.
+    fn virtual_charset_argument(&self, path: &Path, frame: &Frame, index: u16) -> bool {
+        let [rest @ .., Val::R(Some(receiver)), _] = frame.stack.as_slice() else { return false };
+        if rest.iter().any(|v| matches!(v, Val::Unobserved(_))) { return false; }
+        let Ok(member) = frame.class.pool.member(index) else { return false };
+        if !member.descriptor.starts_with("(Ljava/nio/charset/Charset;)") { return false; }
+        let object = &path.objects[*receiver];
+        if !object.bytecode_new || object.assumed || object.unknown || object.lambda.is_some()
+            || !self.cp.is_application(&object.class) || !self.cp.is_subtype(&object.class, &member.owner) { return false; }
+        let Ok(Some(owner)) = self.cp.application(&member.owner) else { return false };
+        if owner.is_interface() || !owner.method(&member.name, &member.descriptor)
+            .is_some_and(|m| m.is_public() && !m.is_static()) { return false; }
+        self.cp.checker_method(&object.class, &member.name, &member.descriptor).is_some_and(|(cf, m)| {
+            self.cp.is_application(&cf.name) && !cf.is_interface() && m.is_public() && !m.is_static()
+                && !m.is_native() && !m.is_abstract() && m.code.is_some()
+        })
+    }
+
     pub(super) fn startup_charset_step(&mut self, path: &mut Path, insn: &Insn) -> Option<Action> {
         if !matches!(insn, Insn::Return(Some(Kind::Ref)) | Insn::Goto(_) |
             Insn::IfNonNull(_) | Insn::IfNull(_) | Insn::InvokeVirtual(_)) { return None; }
@@ -59,6 +79,7 @@ impl Engine<'_> {
                 Action::Carry
             }
             Insn::Goto(_) => Action::Carry,
+            Insn::InvokeVirtual(i) if charset && self.virtual_charset_argument(path, frame, *i) => Action::Carry,
             // The standard provider returns a charset or the JVM falls back to UTF-8.
             Insn::IfNonNull(target) | Insn::IfNull(target) if charset => {
                 self.pop(path).ok()?;
