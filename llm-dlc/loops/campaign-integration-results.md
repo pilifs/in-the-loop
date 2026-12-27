@@ -112,3 +112,22 @@ Recover an interrupted automatic merge only when its parents and untouched tree 
 
 A check exception escaped the trial and check output could strand the integration workspace.
 Record check exceptions as unavailable and isolate any output from the integration workspace.
+
+## Rehearsal with a pause and a second line change
+
+At `110c19c085e40b1888d6656984f49f2f6967e257`, the manager lost the reply
+after the Work transaction but before the pin moved. The dispatcher paused
+the campaign. A reopened manager and the dispatcher both tried recovery.
+Neither moved the ref. The queue refused to release dependencies. Cedar,
+an unrelated ordinary pair, received a pending delivery command in the
+disposable journal. No message left the fixture.
+
+After authorized resume the manager rechecked the original named checks and
+completed the one pending pin. Two retries gave the same advance event
+`e79939b6b93b` (prefix). A later writer refusal arrived during a second
+pause and stayed recorded. The dispatcher could reopen only after resumption
+and renewed evidence. The failed additive base change affected Ash alone.
+A two-commit correction passed against a further descendant. The final
+combined candidate `ae8f01ae522c5d08ae2be1d1717e3d78f08c919c` kept the
+same Birch receipt and needed another positive verdict. Neither the
+manager nor a queue settlement moved the disposable canonical line.
