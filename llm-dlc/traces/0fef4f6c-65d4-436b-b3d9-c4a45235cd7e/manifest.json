@@ -2000,6 +2000,14 @@
       "summary": "Register the campaign rehearsal's tests as tool tests",
       "body": "la-r found after the handoff of 2ac213b02fae that all 16 new tests were registered as if they stayed in the test process, although their class setup starts Git and Python. The estimate reads the calls in the test file and doesn't follow them into the module under test. That is intended and unchanged.\n\nThe fixture now asks Git whether the new repository is one of its own, which is a useful check and shows the process. 15 tests are tool tests, and the two that need no repository stay in process. A new test compares the estimate with what the fixtures do. It fails if the question to Git is taken out again. The record is esc-9a0f71b9579745b9bf2e10b001edd77b, and the round has a results page.\n\nThe quick series over the whole round passed, 10 of 10 test files with 218 replays and the new guard. The tests over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8933ee14cfb30dbbdc4a64e8ebf06122318185e0b4c45b0adb4045bfe2144168"
+    },
+    {
+      "change_id": "pqlywnvsrvywnltmprvtvkslyxmymyvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the wrong test tier",
+      "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b names the commit that repaired it. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8933ee14cfb30dbbdc4a64e8ebf06122318185e0b4c45b0adb4045bfe2144168"
     }
   ],
   "logs": {
