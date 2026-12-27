@@ -2328,6 +2328,12 @@ fn the_default_charset_is_not_a_constant() {
         let answer = run(&options(c, &format!("claims.Defaults#{method}"), 8, method));
         assert_eq!(answer.verdict, Verdict::Unverifiable, "{method}: {}", answer.output);
     }
+    // Other images still cannot construct an opaque default encoder.
+    let version = Command::new("java").arg("-version").output().unwrap();
+    if !String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9") {
+        let answer = run(&options(c, "claims.Defaults#replaced", 8, "unqualified-encoder"));
+        assert_eq!(answer.verdict, Verdict::Unverifiable, "{}", answer.output);
+    }
     for method in ["kept", "named", "given"] {
         proved(c, &format!("claims.Defaults#{method}"), 8);
     }
@@ -2341,6 +2347,56 @@ fn the_default_charset_is_not_a_constant() {
             assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
             let said = String::from_utf8_lossy(&jvm.stdout);
             assert_eq!(said.split_whitespace().collect::<Vec<_>>(), [want; 11], "{encoding}: {jvm:?}");
+        }
+    }
+}
+
+/// A fresh default encoder can be stored and then replaced, irrespective of the startup charset.
+#[test]
+fn the_default_encoder_can_be_replaced_but_not_inspected() {
+    jvmcontract::tool_tier!();
+    if !temurin_21::here("the_default_encoder_can_be_replaced_but_not_inspected") { return; }
+    let c = classes_or_fail(true).unwrap();
+    for method in [
+        "different", "passedOn", "charsetType", "charsetCast", "charsetClass", "encoderType", "encoderCast", "encoderClass",
+        "maximum", "average", "questionMark", "illegalByte", "canEncode", "encode", "flush", "reset", "owner", "fallback",
+        "encoderString", "encoderEqual", "encoderHash", "encoderSame", "malformedNull", "unmappableNull", "malformedMaybe", "unmappableMaybe",
+        "unnamedRead", "fallbackRead", "malformedDuringSetup", "unmappableDuringSetup", "reconfigure",
+    ] {
+        let answer = run(&options(c, &format!("claims.Defaults#{method}"), 8, method));
+        assert_eq!(answer.verdict, Verdict::Unverifiable, "{method}: {}", answer.output);
+        if matches!(method, "illegalByte" | "questionMark" | "owner" | "reconfigure") {
+            assert!(answer.output.contains("encoder of the JVM's default charset"), "{method}: {}", answer.output);
+        }
+    }
+    let replaced = run(&options(c, "claims.Defaults#replaced", 8, "default-replaced"));
+    assert_eq!(replaced.verdict, Verdict::Verified, "{}", replaced.output);
+    assert!(replaced.stated.unwrap().assumptions.iter().any(|a| a.text.contains("all startup charset choices")));
+    let all = Command::new("java").args(["--limit-modules", "java.base", "-cp"]).arg(c)
+        .args(["claims.Defaults", "all"]).output().unwrap();
+    assert!(all.status.success(), "{all:?}");
+    assert_eq!(String::from_utf8_lossy(&all.stdout).trim(), "60");
+    let other = run(&options(c, "claims.Defaults#unrelated", 8, "default-unrelated"));
+    assert_eq!(other.verdict, Verdict::Unverifiable, "{}", other.output);
+    assert!(other.output.contains("zone offset"), "{}", other.output);
+    let mut change = options(c, "claims.Defaults$Existing#change", 8, "default-frame");
+    change.writes = Some(vec!["this.count".into()]);
+    let framed = run(&change);
+    assert_eq!(framed.verdict, Verdict::Unverifiable, "{}", framed.output);
+    assert!(framed.output.contains("encoder of the JVM's default charset"), "{}", framed.output);
+    if cfg!(target_os = "linux") {
+        // UTF-8 and ASCII agree on both replacement checks. Each of these other defaults breaks one.
+        for (encoding, replacements) in [
+            ("UTF-8", "UTF-8 true true"), ("COMPAT", "US-ASCII true true"),
+            ("ISO-8859-1", "ISO-8859-1 false true"), ("UTF-16LE", "UTF-16LE true false"),
+        ] {
+            let jvm = Command::new("java").env("LC_ALL", "C").arg(format!("-Dfile.encoding={encoding}"))
+                .arg("-cp").arg(c).args(["claims.Defaults", "profile"]).output().unwrap();
+            assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+            let said = String::from_utf8_lossy(&jvm.stdout);
+            let mut want = [if encoding == "UTF-8" { "true" } else { "false" }; 11];
+            if encoding == "UTF-16LE" { want[8] = "true"; } // é is two bytes here too
+            assert_eq!(said.lines().collect::<Vec<_>>(), [want.join(" ").as_str(), replacements], "{encoding}: {jvm:?}");
         }
     }
 }

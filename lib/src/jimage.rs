@@ -66,6 +66,25 @@ static SHARED: Mutex<Vec<Index>> = Mutex::new(Vec::new());
 const SHARED_KEPT: usize = 4;
 
 impl JImage {
+    /// The Temurin 21.0.13+9 image whose standard provider and all its
+    /// encoders are covered by the default-encoder rule. Bind the contents
+    /// of the open image, not just its index or the release string.
+    pub(crate) fn default_encoder_image(&self) -> bool {
+        use crate::file_cache::Key;
+        static CHECKED: Mutex<Option<Key>> = Mutex::new(None);
+        let mut file = self.file.borrow_mut();
+        let Some(key) = Key::of(&file, &self.modules) else { return false };
+        if file.metadata().map(|m| m.len()).ok() != Some(142_521_986) { return false; }
+        let mut checked = CHECKED.lock().unwrap_or_else(|e| e.into_inner());
+        if checked.as_ref() == Some(&key) { return true; }
+        if file.rewind().is_err()
+            || crate::digest::sha256_reader(&mut *file).ok().as_deref() !=
+                Some("a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c")
+            || Key::of(&file, &self.modules).as_ref() != Some(&key) { return false; }
+        *checked = Some(key);
+        true
+    }
+
     /// Bind a bootstrap miss to the complete module index and the implementation of the lookup.
     /// These are Class.class, the JNI library and HotSpot from the exercised Temurin 17.0.10+7
     /// Linux image. The Java wrapper delegates to forName0 on an ordinary launch without a

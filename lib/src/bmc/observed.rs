@@ -91,10 +91,15 @@ impl Engine<'_> {
     }
 
     /// Java locals and application fields can carry an unavailable reference without examining it.
-    /// All other uses stop before dispatch, even a null test or an identity comparison. In particular
+    /// Only the selected JVM's startup charset has additional transport rules. In particular
     /// a constructor receiving the value runs its selected application bytecode, including exceptions,
     /// and so does a static method of the application.
     pub(super) fn transport_unobserved(&mut self, path: &mut Path, class: &ClassFile, insn: &Insn, reason: &str) -> Option<Step> {
+        match self.startup_charset_step(path, insn) {
+            Some(default_charset::Action::Carry) => return None,
+            Some(default_charset::Action::Execute(step)) => return Some(step),
+            None => {}
+        }
         let stack = &path.frames.last()?.stack;
         match insn {
             Insn::Load(..) | Insn::Store(Kind::Ref, _) | Insn::Nop | Insn::Pop | Insn::Dup | Insn::Swap => return None,

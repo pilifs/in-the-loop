@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T01:31:28.021Z",
-  "duration_seconds": 175812,
+  "ended": "2026-12-27T02:23:10.268Z",
+  "duration_seconds": 178915,
   "stats": {
-    "turns": 23,
-    "api_calls": 1916,
-    "tool_calls": 3221,
-    "tool_errors": 46,
+    "turns": 24,
+    "api_calls": 2021,
+    "tool_calls": 3400,
+    "tool_errors": 47,
     "compactions": 4,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 2991343,
-      "output_tokens": 578521,
-      "cache_read_input_tokens": 541035518,
+      "input_tokens": 3104404,
+      "output_tokens": 614447,
+      "cache_read_input_tokens": 580928832,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1558,
-    "Bash": 1419,
+    "exec": 1657,
+    "Bash": 1488,
     "wait": 99,
-    "send_message": 63,
-    "followup_task": 57,
-    "apply_patch": 7,
+    "send_message": 65,
+    "followup_task": 60,
+    "apply_patch": 13,
     "send_message_to_user_async": 6,
     "list_agents": 4,
     "sleep": 4,
@@ -44,8 +44,15 @@
   "files_touched": [
     "~/code/in-the-loop-sha/factory/landing/change_log.py",
     "~/code/in-the-loop-sha/lib/src/bmc/class_tables.rs",
+    "~/code/in-the-loop-sha/lib/src/bmc/default_charset.rs",
+    "~/code/in-the-loop-sha/lib/src/bmc/mod.rs",
+    "~/code/in-the-loop-sha/lib/src/bmc/observed.rs",
+    "~/code/in-the-loop-sha/lib/src/bmc/runtime.rs",
+    "~/code/in-the-loop-sha/lib/src/jimage.rs",
+    "~/code/in-the-loop-sha/lib/tests/claims.rs",
     "~/code/in-the-loop-sha/lib/tests/conformance.rs",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/ClassTableChecks.java",
+    "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/Defaults.java",
     "~/code/in-the-loop-sha/llm-dlc/tools/test_change_log.py",
     "~/code/in-the-loop-sha/verification/findings.md"
   ],
@@ -109,24 +116,24 @@
     {
       "index": 4,
       "started": "2026-12-26T15:24:48.521Z",
-      "ended": "2026-12-27T01:31:28.021Z",
-      "turns": 6,
-      "api_calls": 277,
+      "ended": "2026-12-27T02:23:10.268Z",
+      "turns": 7,
+      "api_calls": 382,
       "usage": {
-        "input_tokens": 461615,
-        "output_tokens": 69725,
-        "cache_read_input_tokens": 51642176,
+        "input_tokens": 574676,
+        "output_tokens": 105651,
+        "cache_read_input_tokens": 91535490,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332484
+      "peak_context_tokens": 424459
     }
   ],
   "log": {
-    "sha256": "794dd4e629d8227f0de61bd5d5ec047dad53f3891ec176e2614e0df8ec5856ed",
-    "bytes": 20387028,
-    "lines": 14879,
+    "sha256": "e0e9de485afa1eb097e263d688d787197cf3397fc9f48ac87c4f6c34452bdd24",
+    "bytes": 21204362,
+    "lines": 15718,
     "gzip_bytes": null,
-    "cutId": "ac8ab68e4f5f50874006733cb65b46219513706666197eaabebd1b1ffb486f0d",
+    "cutId": "6484a8d0afd822bcedb2db980187438af3303be44490b5aab89b6e9c3a2068c7",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -539,6 +546,14 @@
       "summary": "older-example-proofs · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s). 20261223-225600-older-example-proofs-371-abe31808: passed: 1 passed step(s) in 7.1s, peak 144.6 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×2 Applied 1 output(s). 20261223-225600-older-example-proofs-373-881c57a2: passed: 1 passed step(s) in 12.4s, peak 187.0 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×3 Applied 1 output(s). 20261223-225600-older-example-proofs-375-6664f5f3: passed: 1 passed step(s) in 12.6s, peak 154.7 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "794dd4e629d8227f0de61bd5d5ec047dad53f3891ec176e2614e0df8ec5856ed"
+    },
+    {
+      "change_id": "psoqmstmuorpmktlkvmxynrttopyzvzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the JVM's startup encoder opaque until replacement",
+      "body": "Allow a builder to return the actual default charset and configure a fresh encoder with both REPLACE actions on the pinned Temurin 21 image. The checker covers every charset the standard provider can select and states the normal selection premise. Inspecting the opaque encoder or reconfiguring an existing one still stops the proof.\n\nUnder the original strict guards, L1/34 through L1/36 gave complete non-vacuous proofs. L1/37 was refuted and the JVM repeated the counterexample with all 60 defaults. Charset, frame, unrelated opaque reference and image controls passed, along with 123 quick Python checks and 215 saved replays. The registered repeat was not submitted.",
+      "log_sha256": "e0e9de485afa1eb097e263d688d787197cf3397fc9f48ac87c4f6c34452bdd24"
     }
   ],
   "logs": {
@@ -926,6 +941,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ea00f584de31166c70b6d97a3965c33b1e47f8c5f3952b2079a9c8a4a458a189",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "e0e9de485afa1eb097e263d688d787197cf3397fc9f48ac87c4f6c34452bdd24": {
+      "url": null,
+      "bytes": 21204362,
+      "lines": 15718,
+      "gzip_bytes": null,
+      "cutId": "6484a8d0afd822bcedb2db980187438af3303be44490b5aab89b6e9c3a2068c7",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
