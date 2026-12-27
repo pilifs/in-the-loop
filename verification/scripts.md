@@ -27,7 +27,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `experiments/merged-proofs/test_compare.py` | experiments | none | none | 2 page(s), such as `itl/changes/2026/12/compare-merged-proof-answers-b3cdf61558b6cc27.md` |
 | `experiments/merged-proofs/test_held.py` | experiments | none | none | 2 page(s), such as `itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md` |
 | `experiments/merged-proofs/test_prepare.py` | experiments | none | none | 4 page(s), such as `itl/changes/2026/12/compare-merged-proof-answers-d1da7f8e189e0ead.md`; 1 run record(s), such as `llm-dlc/loops/merged-proof-answers.md` |
-| `experiments/older-proofs-again/test_again.py` | experiments | none | none | 8 page(s), such as `itl/changes/2026/12/recheck-full-assumptions-9306aafac535f013.md` |
+| `experiments/older-proofs-again/test_again.py` | experiments | none | none | 9 page(s), such as `itl/changes/2026/12/recheck-full-assumptions-9306aafac535f013.md` |
 | `experiments/proof-01-arithmetic/test_measure.py` | experiments | none | none | 2 page(s), such as `lib/tests/costs.json` |
 | `experiments/proof-03-stateful-io/test_stateful_io.py` | experiments | none | none | 4 page(s), such as `itl/changes/2026/12/counters-that-move-together-37a7dc7f9817852f.md` |
 | `experiments/proof-follow-ups/test_stripe_stream.py` | experiments | none | none | 1 page(s), such as `lib/tests/costs.json`; 1 run record(s), such as `llm-dlc/loops/12c-proof-follow-ups-3.md` |
