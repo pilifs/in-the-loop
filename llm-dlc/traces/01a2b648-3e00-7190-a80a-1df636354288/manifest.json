@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b648-3e00-7190-a80a-1df636354288",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are lc-r-1, the reviewer of team lc-1. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-1-1. There is no work for you yet, so stop after joining. Work co",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-27T08:09:59.641Z",
+  "ended": "2026-12-27T23:31:05.113Z",
+  "duration_seconds": 55265,
+  "stats": {
+    "turns": 8,
+    "api_calls": 426,
+    "tool_calls": 879,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 439731,
+    "usage": {
+      "input_tokens": 1229378,
+      "output_tokens": 84217,
+      "cache_read_input_tokens": 112081358,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 461,
+    "exec": 416,
+    "wait": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:09:59.641Z",
+      "ended": "2026-12-27T23:31:05.113Z",
+      "turns": 8,
+      "api_calls": 426,
+      "usage": {
+        "input_tokens": 1229378,
+        "output_tokens": 84217,
+        "cache_read_input_tokens": 112081358,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 439731
+    }
+  ],
+  "log": {
+    "sha256": "bc3d3c570b03e3cc439d6846f58732ccd32139d54424c8adc65c7803a873d665",
+    "bytes": 3859253,
+    "lines": 3253,
+    "gzip_bytes": null,
+    "cutId": "1f4aad70e8d9d728ad070879dc1901a641e27a9e282d2e2220165c0f8bec23e1",
+    "generation": 1,
+    "stream": "01a2b648-3e00-7190-a80a-1df636354288"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lslkksqvksyxoqvmurwqnnlxktksrxuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief pairs-adoption",
+      "body": "Admit revision 1 of pairs-adoption with its frozen plan and queue decision.",
+      "log_sha256": "bc3d3c570b03e3cc439d6846f58732ccd32139d54424c8adc65c7803a873d665"
+    }
+  ],
+  "logs": {
+    "bc3d3c570b03e3cc439d6846f58732ccd32139d54424c8adc65c7803a873d665": {
+      "url": null,
+      "bytes": 3859253,
+      "lines": 3253,
+      "gzip_bytes": null,
+      "cutId": "1f4aad70e8d9d728ad070879dc1901a641e27a9e282d2e2220165c0f8bec23e1",
+      "stream": "01a2b648-3e00-7190-a80a-1df636354288",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

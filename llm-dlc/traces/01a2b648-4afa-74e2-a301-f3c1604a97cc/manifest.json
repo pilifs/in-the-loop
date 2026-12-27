@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b648-4afa-74e2-a301-f3c1604a97cc",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are lc-r-3, the reviewer of team lc-3. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-3-1. There is no work for you yet, so stop after joining. Work co",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-27T08:12:05.204Z",
+  "ended": "2026-12-27T23:33:31.059Z",
+  "duration_seconds": 55286,
+  "stats": {
+    "turns": 6,
+    "api_calls": 408,
+    "tool_calls": 817,
+    "tool_errors": 11,
+    "compactions": 0,
+    "peak_context_tokens": 378611,
+    "usage": {
+      "input_tokens": 703829,
+      "output_tokens": 81298,
+      "cache_read_input_tokens": 92955904,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 415,
+    "exec": 396,
+    "wait": 4,
+    "send_message_to_user_async": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:12:05.204Z",
+      "ended": "2026-12-27T23:33:31.059Z",
+      "turns": 6,
+      "api_calls": 408,
+      "usage": {
+        "input_tokens": 703829,
+        "output_tokens": 81298,
+        "cache_read_input_tokens": 92955904,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 378611
+    }
+  ],
+  "log": {
+    "sha256": "cc09634262e713553b73b3d5a8094be0c21ff066f87ccf7724ac9afcc3b3c397",
+    "bytes": 3460370,
+    "lines": 3147,
+    "gzip_bytes": null,
+    "cutId": "9981cad385cd2e074da8b87bc89e46f068d4c3b721a8427f047d57889d49ea0e",
+    "generation": 1,
+    "stream": "01a2b648-4afa-74e2-a301-f3c1604a97cc"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lslkksqvksyxoqvmurwqnnlxktksrxuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief pairs-adoption",
+      "body": "Admit revision 1 of pairs-adoption with its frozen plan and queue decision.",
+      "log_sha256": "cc09634262e713553b73b3d5a8094be0c21ff066f87ccf7724ac9afcc3b3c397"
+    }
+  ],
+  "logs": {
+    "cc09634262e713553b73b3d5a8094be0c21ff066f87ccf7724ac9afcc3b3c397": {
+      "url": null,
+      "bytes": 3460370,
+      "lines": 3147,
+      "gzip_bytes": null,
+      "cutId": "9981cad385cd2e074da8b87bc89e46f068d4c3b721a8427f047d57889d49ea0e",
+      "stream": "01a2b648-4afa-74e2-a301-f3c1604a97cc",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

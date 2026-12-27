@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-27T12:30:51Z",
-  "duration_seconds": 236864,
+  "ended": "2026-12-27T23:34:57Z",
+  "duration_seconds": 276710,
   "stats": {
-    "turns": 30,
-    "api_calls": 1306,
-    "tool_calls": 1873,
-    "tool_errors": 63,
-    "compactions": 9,
-    "peak_context_tokens": 510923,
+    "turns": 32,
+    "api_calls": 2000,
+    "tool_calls": 2810,
+    "tool_errors": 89,
+    "compactions": 13,
+    "peak_context_tokens": 511456,
     "usage": {
-      "input_tokens": 12094391,
-      "output_tokens": 1416445,
-      "cache_read_input_tokens": 357117738,
+      "input_tokens": 15224517,
+      "output_tokens": 2002724,
+      "cache_read_input_tokens": 551373973,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1010,
-    "Read": 540,
-    "update_steps": 111,
-    "Edit": 84,
-    "manage_task": 68,
-    "Write": 54,
+    "Bash": 1503,
+    "Read": 797,
+    "manage_task": 163,
+    "update_steps": 150,
+    "Write": 99,
+    "Edit": 92,
     "schedule": 6
   },
   "files_touched": [
@@ -46,7 +46,11 @@
     "~/.cache/in-the-loop/ax-r-review-tmp/probe_axe3.py",
     "~/.cache/in-the-loop/ax-r-review-tmp/probe_c3.py",
     "~/.cache/in-the-loop/ax-r-review-tmp/probe_q86.py",
+    "~/.cache/in-the-loop/ax-r-review-tmp/q164-final/verify.py",
+    "~/.cache/in-the-loop/ax-r-review-tmp/q164-s1/probes.py",
+    "~/.cache/in-the-loop/ax-r-review-tmp/q164-s1/probes2.py",
     "~/.cache/in-the-loop/ax-r-review-tmp/verify_final.py",
+    "~/.cache/in-the-loop/axr-q168-probe.py",
     "~/.cache/in-the-loop/reports/axe-1-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-2-ax-r-ack.txt",
     "~/.cache/in-the-loop/reports/axe-2-ax-r-handoff-review.txt",
@@ -68,6 +72,47 @@
     "~/.cache/in-the-loop/reports/axe-q103-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-q121-ax-r-note-1.md",
     "~/.cache/in-the-loop/reports/axe-q121-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q164-ax-r-design.md",
+    "~/.cache/in-the-loop/reports/axe-q164-ax-r-handoff-finding.md",
+    "~/.cache/in-the-loop/reports/axe-q164-ax-r-s1.md",
+    "~/.cache/in-the-loop/reports/axe-q164-ax-r-setup.md",
+    "~/.cache/in-the-loop/reports/axe-q164-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q168-ax-r-cleared.md",
+    "~/.cache/in-the-loop/reports/axe-q168-ax-r-draft1.md",
+    "~/.cache/in-the-loop/reports/axe-q168-ax-r-plan.md",
+    "~/.cache/in-the-loop/reports/axe-q168-ax-r-s1.md",
+    "~/.cache/in-the-loop/reports/axe-q168-ax-r-s2.md",
+    "~/.cache/in-the-loop/reports/axe-q168-ax-r-setup.md",
+    "~/.cache/in-the-loop/reports/axe-q168-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q171-ax-r-cleared.md",
+    "~/.cache/in-the-loop/reports/axe-q171-ax-r-design.md",
+    "~/.cache/in-the-loop/reports/axe-q171-ax-r-draft1.md",
+    "~/.cache/in-the-loop/reports/axe-q171-ax-r-s1.md",
+    "~/.cache/in-the-loop/reports/axe-q171-ax-r-s2.md",
+    "~/.cache/in-the-loop/reports/axe-q171-ax-r-setup.md",
+    "~/.cache/in-the-loop/reports/axe-q171-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q193-ax-r-cleared.md",
+    "~/.cache/in-the-loop/reports/axe-q193-ax-r-draft1.md",
+    "~/.cache/in-the-loop/reports/axe-q193-ax-r-joint.md",
+    "~/.cache/in-the-loop/reports/axe-q193-ax-r-s1.md",
+    "~/.cache/in-the-loop/reports/axe-q193-ax-r-s2.md",
+    "~/.cache/in-the-loop/reports/axe-q193-ax-r-setup.md",
+    "~/.cache/in-the-loop/reports/axe-q193-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q212-ax-r-cleared.md",
+    "~/.cache/in-the-loop/reports/axe-q212-ax-r-s2.md",
+    "~/.cache/in-the-loop/reports/axe-q212-ax-r-s2fix.md",
+    "~/.cache/in-the-loop/reports/axe-q212-ax-r-setup.md",
+    "~/.cache/in-the-loop/reports/axe-q212-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q233-ax-r-cleared.md",
+    "~/.cache/in-the-loop/reports/axe-q233-ax-r-s1.md",
+    "~/.cache/in-the-loop/reports/axe-q233-ax-r-setup.md",
+    "~/.cache/in-the-loop/reports/axe-q233-ax-r.md",
+    "~/.cache/in-the-loop/reports/axe-q236-ax-r-cleared.md",
+    "~/.cache/in-the-loop/reports/axe-q236-ax-r-guard-feedback.md",
+    "~/.cache/in-the-loop/reports/axe-q236-ax-r-s1.md",
+    "~/.cache/in-the-loop/reports/axe-q236-ax-r-s2.md",
+    "~/.cache/in-the-loop/reports/axe-q236-ax-r-setup.md",
+    "~/.cache/in-the-loop/reports/axe-q236-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-q85-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-q86-ax-r.md",
     "~/.cache/in-the-loop/reports/tests-1-ax-r-ack.txt",
@@ -261,24 +306,80 @@
     {
       "index": 9,
       "started": "2026-12-27T11:19:28Z",
-      "ended": "2026-12-27T12:30:51Z",
+      "ended": "2026-12-27T13:22:40Z",
       "turns": 0,
-      "api_calls": 138,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 573852,
-        "output_tokens": 130610,
-        "cache_read_input_tokens": 34777004,
+        "input_tokens": 713628,
+        "output_tokens": 159517,
+        "cache_read_input_tokens": 52102662,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 407355
+      "peak_context_tokens": 493264
+    },
+    {
+      "index": 10,
+      "started": "2026-12-27T13:22:41Z",
+      "ended": "2026-12-27T15:03:30Z",
+      "turns": 0,
+      "api_calls": 193,
+      "usage": {
+        "input_tokens": 722091,
+        "output_tokens": 202154,
+        "cache_read_input_tokens": 55502899,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510419
+    },
+    {
+      "index": 11,
+      "started": "2026-12-27T15:03:30Z",
+      "ended": "2026-12-27T19:54:41Z",
+      "turns": 1,
+      "api_calls": 154,
+      "usage": {
+        "input_tokens": 1128384,
+        "output_tokens": 113214,
+        "cache_read_input_tokens": 42473432,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511456
+    },
+    {
+      "index": 12,
+      "started": "2026-12-27T19:54:41Z",
+      "ended": "2026-12-27T22:44:50Z",
+      "turns": 1,
+      "api_calls": 211,
+      "usage": {
+        "input_tokens": 735260,
+        "output_tokens": 149369,
+        "cache_read_input_tokens": 61961968,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 508473
+    },
+    {
+      "index": 13,
+      "started": "2026-12-27T22:44:50Z",
+      "ended": "2026-12-27T23:34:57Z",
+      "turns": 0,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 404615,
+        "output_tokens": 92635,
+        "cache_read_input_tokens": 16992278,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 304406
     }
   ],
   "log": {
-    "sha256": "2db6e09a6169497b01a67406ecc165933ad46810cbac0ef02121d91ee8d87c65",
-    "bytes": 11860854,
-    "lines": 3564,
+    "sha256": "c63a651710e7a97c9525abb3f1590a8aaa85d34191bd0feccc0e7cc46e565b3f",
+    "bytes": 17178562,
+    "lines": 5448,
     "gzip_bytes": null,
-    "cutId": "285bdbaf8e3346974343d06ae414a38665efe63644384c3b837e3eb7d303ff13",
+    "cutId": "67fccc2cba1a85c92bfffb27602ea1a2e8aad9ca615bea45f602dfbbf9334122",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -827,6 +928,14 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "2db6e09a6169497b01a67406ecc165933ad46810cbac0ef02121d91ee8d87c65"
+    },
+    {
+      "change_id": "lslkksqvksyxoqvmurwqnnlxktksrxuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief pairs-adoption",
+      "body": "Admit revision 1 of pairs-adoption with its frozen plan and queue decision.",
+      "log_sha256": "c63a651710e7a97c9525abb3f1590a8aaa85d34191bd0feccc0e7cc46e565b3f"
     }
   ],
   "logs": {
@@ -1268,6 +1377,15 @@
       "lines": 3564,
       "gzip_bytes": null,
       "cutId": "285bdbaf8e3346974343d06ae414a38665efe63644384c3b837e3eb7d303ff13",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "c63a651710e7a97c9525abb3f1590a8aaa85d34191bd0feccc0e7cc46e565b3f": {
+      "url": null,
+      "bytes": 17178562,
+      "lines": 5448,
+      "gzip_bytes": null,
+      "cutId": "67fccc2cba1a85c92bfffb27602ea1a2e8aad9ca615bea45f602dfbbf9334122",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }
