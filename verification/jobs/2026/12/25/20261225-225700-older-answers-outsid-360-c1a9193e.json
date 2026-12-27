@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-225700-older-answers-outsid-360-c1a9193e",
+  "title": "Decide 8 older tasks of example 360 again (stored)",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 360-javaparser-postorder-root that only an older checker has decided and whose answers are kept outside its receipts (stored), with the current one, and compares each answer with the stored one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ],
+    "examples": [
+      "360"
+    ]
+  },
+  "expected": "every answer is the same as the stored one, every decided task leaves the checker's statistics, and the script exits 0",
+  "case": "360",
+  "batch": {
+    "id": "older-answers-outside-receipts",
+    "row": "360",
+    "work": "c1a9193ec509732b3e058c8ce7e59f438961c4823d3c4013cf0c4d322a686e74"
+  },
+  "submitted": {
+    "by": "the recheck of older proofs",
+    "at": "2026-12-25T22:57:00+00:00"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "13m",
+    "timeout": "39m"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py stored 360 180"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/stored/360.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/stored/changed",
+      "required": false
+    }
+  ]
+}
