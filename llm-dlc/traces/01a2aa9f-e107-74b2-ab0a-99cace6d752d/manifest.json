@@ -12,40 +12,42 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T00:56:37.479Z",
-  "duration_seconds": 173722,
+  "ended": "2026-12-27T01:23:50.044Z",
+  "duration_seconds": 175354,
   "stats": {
-    "turns": 22,
-    "api_calls": 1861,
-    "tool_calls": 3123,
+    "turns": 23,
+    "api_calls": 1907,
+    "tool_calls": 3203,
     "tool_errors": 46,
     "compactions": 4,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 2914742,
-      "output_tokens": 561581,
-      "cache_read_input_tokens": 524515483,
+      "input_tokens": 2984064,
+      "output_tokens": 575915,
+      "cache_read_input_tokens": 538082129,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1510,
-    "Bash": 1374,
+    "exec": 1550,
+    "Bash": 1409,
     "wait": 99,
     "send_message": 63,
-    "followup_task": 54,
-    "apply_patch": 6,
+    "followup_task": 57,
+    "apply_patch": 7,
     "send_message_to_user_async": 6,
     "list_agents": 4,
     "sleep": 4,
-    "spawn_agent": 3
+    "spawn_agent": 3,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "~/code/in-the-loop-sha/factory/landing/change_log.py",
     "~/code/in-the-loop-sha/lib/src/bmc/class_tables.rs",
     "~/code/in-the-loop-sha/lib/tests/conformance.rs",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/ClassTableChecks.java",
-    "~/code/in-the-loop-sha/llm-dlc/tools/test_change_log.py"
+    "~/code/in-the-loop-sha/llm-dlc/tools/test_change_log.py",
+    "~/code/in-the-loop-sha/verification/findings.md"
   ],
   "context_windows": [
     {
@@ -107,24 +109,24 @@
     {
       "index": 4,
       "started": "2026-12-26T15:24:48.521Z",
-      "ended": "2026-12-27T00:56:37.479Z",
-      "turns": 5,
-      "api_calls": 222,
+      "ended": "2026-12-27T01:23:50.044Z",
+      "turns": 6,
+      "api_calls": 268,
       "usage": {
-        "input_tokens": 385014,
-        "output_tokens": 52785,
-        "cache_read_input_tokens": 35122141,
+        "input_tokens": 454336,
+        "output_tokens": 67119,
+        "cache_read_input_tokens": 48688787,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 260817
+      "peak_context_tokens": 325245
     }
   ],
   "log": {
-    "sha256": "49b1f6ae4e677ebec6e1568f6c1950efb9eb481359429879f4b016b21a5e9b05",
-    "bytes": 19738972,
-    "lines": 14455,
+    "sha256": "c4855ca677e78fdfa1a415d8cd557a38fc05599daf413c744a59cb86ed7eb68b",
+    "bytes": 20305847,
+    "lines": 14812,
     "gzip_bytes": null,
-    "cutId": "ddddd5d98ffed4cf06ffb25f21ecfe4ec05703699c86c0bc73c14e3e760de684",
+    "cutId": "db2cc5a90794c90fa8365a474380e3d67734b9f25435b698784227c3fa82c240",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -497,6 +499,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "49b1f6ae4e677ebec6e1568f6c1950efb9eb481359429879f4b016b21a5e9b05"
+    },
+    {
+      "change_id": "opqmwppwyltlkxuylqymlzowqrvxqxwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain why the L1 stream proof stops at the default charset",
+      "body": "Trace VF-212 to the first encoder constructed by the pinned Commons IO builder. Its getter returns the startup choice before the caller can replace it. The proof remains open because the first encoder can only be discarded after its observable effects and exceptional exits are accounted for.\n\nChecked the pinned bytecode and a builder control with different JVM defaults. The native checker refused the charset-dependent answers. The existing charset guard, 28 quick checks, 215 replays and the link check passed. No change to the checker or the registered claim.",
+      "log_sha256": "c4855ca677e78fdfa1a415d8cd557a38fc05599daf413c744a59cb86ed7eb68b"
     }
   ],
   "logs": {
@@ -866,6 +876,15 @@
       "lines": 14455,
       "gzip_bytes": null,
       "cutId": "ddddd5d98ffed4cf06ffb25f21ecfe4ec05703699c86c0bc73c14e3e760de684",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "c4855ca677e78fdfa1a415d8cd557a38fc05599daf413c744a59cb86ed7eb68b": {
+      "url": null,
+      "bytes": 20305847,
+      "lines": 14812,
+      "gzip_bytes": null,
+      "cutId": "db2cc5a90794c90fa8365a474380e3d67734b9f25435b698784227c3fa82c240",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
