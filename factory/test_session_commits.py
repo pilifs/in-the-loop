@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.places import scratch
+from factory.base.refs import LINE, WriterError
 from factory.services import session_capture as capture
 from factory.services import dark_box, session_events as events, session_journal, session_redaction as redaction
 from capture_store import ProviderPrefix
@@ -45,6 +47,7 @@ class Fixture(unittest.TestCase):
         top = Path(self.enterContext(scratch("fixture-")))
         env = session_journal._environment(top)
         env.update(ITL=dark_box.program(), ITL_UNDER_TEST="1")
+        env["PATH"] += os.pathsep + str(Path(shutil.which("jj")).parent)
         self.enterContext(patch.dict(os.environ, env, clear=True))
         script = Path(__file__).resolve().parents[1] / "llm-dlc/tools/artifacts.py"
         listing = subprocess.check_output([sys.executable, str(script), "list", "--json"], cwd=top, timeout=5)
@@ -99,15 +102,19 @@ class ProviderCuts(Fixture):
     def test_antigravity_child_and_disappearing_child(self):
         with closing(sqlite3.connect(self.clients.agy / "conversation_summaries.db")) as db:
             db.execute("CREATE TABLE conversation_summaries(conversation_id, workspace_uris, parent_conversation_id)")
-            for n in (1, 2):
-                db.execute("INSERT INTO conversation_summaries VALUES(?,?,?)",
-                           (identifier(n), json.dumps([self.owner.workspace.as_uri()]), identifier(1) if n == 2 else None))
+            db.execute("CREATE TABLE conversation_parents(conversation_id, parent_id)")
+            for n in (1, 2, 3):
+                if n == 3:
+                    db.execute("INSERT INTO conversation_parents VALUES(?,?)", (identifier(n), identifier(1)))
+                else:
+                    db.execute("INSERT INTO conversation_summaries VALUES(?,?,?)",
+                               (identifier(n), json.dumps([self.owner.workspace.as_uri()]), identifier(1) if n == 2 else None))
                 logs = self.clients.agy / "brain" / identifier(n) / ".system_generated/logs"
                 path = put(logs / "transcript_full.jsonl",
                            line(step_index=0, type="USER_INPUT", source="USER_EXPLICIT", content="sample"))
             db.commit()
         sealed = self.owner.reconcile(producer=identifier(1))
-        self.assertCountEqual([s.role for s in sealed], ["main", "child"])
+        self.assertCountEqual([s.role for s in sealed], ["main", "child", "child"])
         path.unlink()
         with self.assertRaises(events.Gap):
             self.owner.reconcile(producer=identifier(1))
@@ -126,6 +133,8 @@ class ProviderCuts(Fixture):
         self.assertEqual((next_cut.generation, next_cut.previous), (2, original.cut))
         self.assertNotEqual(next_cut.digest, original.digest)
         self.main.write_bytes(b"{")
+        with self.assertRaisesRegex(events.Gap, "truncated"):
+            self.owner.reconcile()
         child.unlink()
         self.assertEqual(self.owner.coverage(), {"missing": 1, "truncated": 1})
         with self.assertRaises(events.Gap):
@@ -154,6 +163,19 @@ class ProviderCuts(Fixture):
             self.owner.authorize(revised.seal.cut, capture.Scanner(self.state.policy))
 
     @cost("tool")
+    def test_a_failed_batch_never_leaves_an_earlier_observation_for_redelivery(self):
+        moved = replace(self.state, policy=replace(self.state.policy, edition=capture.opaque()))
+        with patch.object(self.owner, "current", side_effect=[self.state, moved]), self.assertRaises(events.Gap):
+            self.owner.reconcile()
+        self.child().write_bytes(b"{")
+        with self.assertRaisesRegex(events.Gap, "complete"):
+            self.owner.reconcile(producer="alpha")
+        self.owner.flush()
+        for table in ("outbox", "sealed", "inputs"):
+            self.assertEqual(self.owner.db.execute(f"SELECT count(*) FROM {table}").fetchone()[0], 0)
+        self.assertEqual(self.owner.journal.read().seq, 0)
+
+    @cost("tool")
     def test_delivery_survives_either_side_of_the_journal_write(self):
         for n, point in enumerate(("before-journal", "after-journal"), 1):
             self.main.write_bytes(self.main.read_bytes() + say(point))
@@ -178,3 +200,107 @@ class ProviderCuts(Fixture):
         self.assertEqual([s.session for s in self.owner.reconcile()], ["alpha"])
         with self.assertRaises(events.Gap):
             self.owner.reconcile(producer="offline")
+
+
+class CommitFixture(Fixture):
+    def setUp(self):
+        super().setUp()
+        from factory.session_commit_fixture import Checkout, environment
+        self.enterContext(patch.dict(os.environ, environment(self.owner), clear=True))
+        script = Path(__file__).resolve().parents[1] / "llm-dlc/tools/artifacts.py"
+        empty = subprocess.check_output([sys.executable, str(script), "list", "--json"], cwd=self.owner.top, timeout=5)
+        self.assertTrue(json.loads(empty) == [])
+        self.shop = Checkout(self.owner)
+        self.git, self.book = self.shop.authority, self.shop.book
+
+    def paths(self, revision):
+        return self.git.call("ls-tree", "-r", "--name-only", revision).decode().splitlines()
+
+    def plain(self, changes=None, **options):
+        snapshot = self.shop.snapshot(changes or {"a": b"edit\n"})
+        return self.book.prepare(snapshot, "alpha", **options)
+
+
+class Preparation(CommitFixture):
+    @cost("tool")
+    def test_private_selection_survives_a_later_edit_and_does_not_grant_publication(self):
+        beta = put(self.clients.claude / "beta.jsonl", say("second"))
+        self.child()
+        self.owner.prompt("beta")
+        snapshot = self.shop.snapshot({"a": b"original\n", "b": b"held\n"})
+        (self.shop.root / "a").write_bytes(b"later\n")
+        request = self.book.prepare(snapshot, "alpha", only=["a"], private=True)
+        rev = request["candidate"]
+        self.assertEqual(self.paths(rev), ["a", "handwritten.md"])
+        self.assertEqual(self.git.call("show", rev + ":a"), b"original\n")
+        self.assertEqual((self.shop.root / "a").read_bytes(), b"later\n")
+        self.assertEqual(self.git.ref(LINE), self.shop.base)
+        details = self.book.details(rev)
+        self.assertEqual(details["maker"], "alpha")
+        self.assertEqual([x[0] for x in details["links"]], ["alpha", "beta"])
+        self.assertEqual(len(details["pins"]), 3)
+        view = self.owner.journal.read().view
+        self.assertFalse(view.bindings or view.permissions)
+        self.assertNotIn("alpha", json.dumps(view.events))
+        self.assertNotIn("beta", json.dumps(view.events))
+        with self.assertRaises(events.Gap):
+            self.book.admit(request["attempt"])
+        beta.unlink()
+        self.assertEqual(self.book.request(request["attempt"]), request)
+
+    @cost("tool")
+    def test_a_plain_commit_needs_the_child_and_protected_maker_evidence(self):
+        self.child()
+        request = self.plain()
+        revision = request["candidate"]
+        detail = self.book.details(revision)
+        self.assertEqual(self.paths(revision), ["a", "handwritten.md"])
+        self.assertEqual(detail["origin"]["snapshot"], detail["origin"]["source"])
+        self.assertEqual(detail["maker"], "alpha")
+        child = next(p["cut"] for p in detail["pins"] if "childOf" in p)
+        self.owner.db.execute("DELETE FROM sealed WHERE cut=?", (child,))
+        self.owner.db.commit()
+        answer, _ = self.book.admit(request["attempt"])
+        self.assertEqual(answer["state"], "blocked")
+        self.assertEqual(self.git.ref(LINE), self.shop.base)
+        self.assertFalse(self.owner.journal.read().view.bindings)
+
+    @cost("tool")
+    def test_rewrite_retains_both_exact_occurrences_and_refuses_an_unbound_trailer(self):
+        first = self.plain(private=True)
+        one = first["candidate"]
+        description = self.git.call("show", "-s", "--format=%B", one).decode()
+        self.main.write_bytes(self.main.read_bytes() + say("second"))
+        with self.assertRaises(WriterError):
+            self.plain({"a": b"rewrite"}, message=description)
+        second = self.plain({"a": b"rewrite"}, message=description, carry=one)
+        detail = self.book.details(second["candidate"])
+        self.assertEqual(len(detail["links"]), 2)
+        self.assertEqual(detail["retained"], self.book.details(one)["pins"])
+        self.assertEqual(self.book.admit(second["attempt"])[0]["evidence"]["integrity"]["bindings"], 2)
+        self.assertFalse(self.git.ancestor(one, second["candidate"]))
+
+    @cost("tool")
+    def test_a_missed_original_warns_without_reversing_git_and_a_retry_does_not_duplicate(self):
+        with self.interrupt("original", OSError):
+            request = self.plain()
+            with patch.object(sys, "stderr") as log:
+                log.write.side_effect = OSError
+                accepted, warnings = self.book.admit(request["attempt"])
+        self.assertEqual((accepted["state"], len(warnings)), ("accepted", 1))
+        self.assertIn("NOT archived", warnings[0])
+        self.assertEqual(self.owner.coverage()["owed"], 1)
+        self.main.write_bytes(self.main.read_bytes() + say("continued"))
+        prior, warnings = self.book.admit(request["attempt"])
+        self.assertEqual(prior["descriptor"], accepted["descriptor"])
+        self.assertFalse(warnings)
+        self.assertEqual(self.owner.coverage(), {"changed": 1})
+
+    @cost("tool")
+    def test_admission_keeps_file_and_policy_checks(self):
+        request = self.plain({".env": b"only a fixture\n"})
+        self.assertEqual(self.book.admit(request["attempt"])[0]["state"], "blocked")
+        request = self.plain()
+        self.state = replace(self.state, policy=replace(self.state.policy, edition=capture.opaque()))
+        self.assertEqual(self.book.admit(request["attempt"])[0]["state"], "blocked")
+        self.assertEqual(self.git.ref(LINE), self.shop.base)

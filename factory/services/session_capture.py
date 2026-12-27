@@ -70,7 +70,7 @@ class Captures:
         self.current = current
         self.top, self.workspace = top, top / "checkout"
         self.providers = Providers(top / "producer", self.workspace, excluded=excluded)
-        self.store = capture_store.CaptureStore(top / "segments")
+        self.store = capture_store.CaptureStore(top / "archive/trace-cuts")
         self.checkpoints = capture_store.CaptureStore(top / "offline-segments")
         self.lock = RLock()
         self.work = Counter()
@@ -158,12 +158,32 @@ class Captures:
                     counts["truncated"] += 1
                 elif sha256(raw).hexdigest() != old["digest"]:
                     counts["changed"] += 1
+                elif not old["cut"] and not item.restricted:
+                    counts["incomplete"] += 1
                 elif not self._covered(name, old["digest"]):
                     counts["unverified"] += 1
                 else:
                     counts["covered"] += 1
             counts["owed"] = self.db.execute("SELECT count(*) FROM owed").fetchone()[0]
             return +counts
+
+    def retry_originals(self):
+        """Retry only an exact missing version. Later bytes cannot discharge an older obligation."""
+        with self.lock:
+            owed = list(self.db.execute("SELECT * FROM owed"))
+            if not owed:
+                return
+            found = self.providers.list()
+            for row in owed:
+                item = found.get(row["name"])
+                if item:
+                    try:
+                        with item.path.open("rb") as src:
+                            raw = src.read(row["size"])
+                        if sha256(raw).hexdigest() == row["digest"]:
+                            self._raw(row["name"], raw)
+                    except OSError:
+                        continue
 
     def _save(self, name, item, cut, state, scanner):
         """Map a native immutable descriptor to one journal occurrence, including after a cold start."""
@@ -295,28 +315,40 @@ class Captures:
                 for old in self.db.execute("SELECT name, session FROM inputs WHERE role='child'"):
                     require(old["session"] not in active or old["name"] in found, "missing required child")
             frozen = {k: stamp(s.path) for k, s in found.items()}
-            results = []
+            staged = []
             for name, item in sorted(found.items()):
                 cut = native = seal = None
                 if not item.restricted:
-                    cut, native = self._render(item.path, item.session, name, scanner)
+                    with self.db:
+                        stream = self.alias("stream", name)
+                    cut, native = self._render(item.path, item.session, stream, scanner)
                 digest = self._original(name, item, frozen[name], native)
                 require(stamp(item.path) == frozen[name], "producer moved")
-                with self.db:
+                old = self.db.execute("SELECT size,cut,role FROM inputs WHERE name=?", (name,)).fetchone()
+                require(not old or old["role"] == item.role, "provider changed role")
+                require(not old or frozen[name][2] >= old["size"], "truncated provider source")
+                if not item.restricted and (producer is not None or old and old["cut"]):
+                    require(cut["sourceEnd"], "no complete provider record")
+                staged.append((name, item, digest, cut, native))
+
+            # Private source custody is independent. The complete batch of shared facts and
+            # coverage positions must pass both fences before any of it can reach the outbox.
+            results = []
+            with self.db:
+                for name, item, digest, cut, native in staged:
+                    seal = None
                     if cut and cut["sourceEnd"]:
                         seal = self._save(name, item, cut, native, scanner)
                         self._allowed(seal, state)
                         results.append(Frozen(name, item.session, item.role, seal))
                     self.db.execute("INSERT OR REPLACE INTO inputs VALUES(?,?,?,?,?,?)",
                                     (name, item.session, item.role, frozen[name][2], digest, seal and seal.cut))
-                if not seal and producer is not None and not item.restricted:
-                    raise events.Gap("no complete provider record")
-            again = self.providers.list()
-            if producer is not None:
-                again = {k: s for k, s in again.items() if s.session in active}
-            require(found == again and all(stamp(s.path) == frozen[k] for k, s in again.items()),
-                    "capture membership or input changed")
-            require(self._state() == state, "authority moved during capture")
+                again = self.providers.list()
+                if producer is not None:
+                    again = {k: s for k, s in again.items() if s.session in active}
+                require(found == again and all(stamp(s.path) == frozen[k] for k, s in again.items()),
+                        "capture membership or input changed")
+                require(self._state() == state, "authority moved during capture")
             self.work.update(scans=scanner.work.scanned, scannedBytes=scanner.work.scanned_bytes)
             self.flush()
             self.work["waitNs"] = int((time.monotonic() - started) * 1e9)

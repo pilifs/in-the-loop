@@ -34,7 +34,7 @@ class Providers:
     """Only a new producer directory created by the caller's disposable rehearsal."""
 
     def __init__(self, root, workspace, *, excluded=()):
-        self.root, self.workspace = root, workspace
+        self.root, self.workspace = root, workspace.resolve()
         self.excluded = frozenset(excluded)
         self.claude = root / "claude/projects" / re.sub("[^A-Za-z0-9]", "-", str(workspace))
         self.codex = root / "codex/sessions"
@@ -64,7 +64,7 @@ class Providers:
             if parent or not any(self._ours(agy._uri_to_path(p)) for p in json.loads(folders or "[]")):
                 continue
             yield agy.transcript_for(sid, self.agy), sid, "main"
-            children = {c for c, _, p in rows if p == sid} or {c for c, p in links if p == sid}
+            children = {c for c, _, p in rows if p == sid} | {c for c, p in links if p == sid}
             for child in sorted(children):
                 yield agy.transcript_for(child, self.agy), sid, "child"
 
@@ -87,8 +87,8 @@ class Providers:
             add(path, "claude", sid, "main")
             for _, child in agy.subagent_files(path, sid):
                 add(child, "claude", sid, "child")
-        for path in sorted(self.claude.glob("*/tool-results/**/*")):
-            if path.is_file():
+        for path in sorted(self.claude.glob("*/**/tool-results/**/*")):
+            if path.is_file() and len(path.relative_to(self.claude).parts) >= 3:
                 add(path, "claude", path.relative_to(self.claude).parts[0], "tool-output")
         for path in sorted(self.codex.glob("*/*/*/rollout-*.jsonl")):
             stamp(path)

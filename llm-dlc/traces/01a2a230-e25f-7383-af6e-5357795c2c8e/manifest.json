@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T11:29:21.483Z",
-  "duration_seconds": 353461,
+  "ended": "2026-12-27T11:39:03.896Z",
+  "duration_seconds": 354043,
   "stats": {
     "turns": 45,
-    "api_calls": 6107,
-    "tool_calls": 12511,
+    "api_calls": 6151,
+    "tool_calls": 12604,
     "tool_errors": 155,
     "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7524048,
-      "output_tokens": 1906953,
-      "cache_read_input_tokens": 1718130471,
+      "input_tokens": 7568672,
+      "output_tokens": 1928472,
+      "cache_read_input_tokens": 1730717434,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6024,
-    "exec": 5846,
-    "apply_patch": 433,
+    "Bash": 6064,
+    "exec": 5890,
+    "apply_patch": 442,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -266,6 +266,7 @@
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
     "~/code/in-the-loop-u33-keeper/factory/landing/session_capture.py",
     "~/code/in-the-loop-u33-keeper/factory/landing/session_sources.py",
+    "~/code/in-the-loop-u33-keeper/factory/landing/writer_commit.py",
     "~/code/in-the-loop-u33-keeper/factory/landing/writer_workspace.py",
     "~/code/in-the-loop-u33-keeper/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-u33-keeper/factory/operational/README.md",
@@ -274,9 +275,13 @@
     "~/code/in-the-loop-u33-keeper/factory/operational/test_store.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session-events.toml",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_capture.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_commits.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_events.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_journal.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_sources.py",
     "~/code/in-the-loop-u33-keeper/factory/session-events.md",
+    "~/code/in-the-loop-u33-keeper/factory/session_commit_fixture.py",
     "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py",
@@ -528,24 +533,24 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T11:29:21.483Z",
+      "ended": "2026-12-27T11:39:03.896Z",
       "turns": 4,
-      "api_calls": 246,
+      "api_calls": 290,
       "usage": {
-        "input_tokens": 409533,
-        "output_tokens": 59416,
-        "cache_read_input_tokens": 33833298,
+        "input_tokens": 454157,
+        "output_tokens": 80935,
+        "cache_read_input_tokens": 46420261,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 261420
+      "peak_context_tokens": 305738
     }
   ],
   "log": {
-    "sha256": "0fa0df9f100792d0c2f60ea5952765bc8c89da6cfaa1eec454137f6640af8d5f",
-    "bytes": 57292701,
-    "lines": 49808,
+    "sha256": "05dd1e750cf12395f9abfe577a36139a46f8d352f5f334d46dcb231c5ed8dbbc",
+    "bytes": 57717583,
+    "lines": 50185,
     "gzip_bytes": null,
-    "cutId": "42cf05aa2e24cfdd2ba58e9097481a2db35af34e8a3948b4d452960fcdf15fe1",
+    "cutId": "6653d6fca20ba9541d665793f293e3ff278d448238cbfc1ab836912b49d8b81d",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1638,6 +1643,14 @@
       "summary": "Reconcile synthetic provider files into durable session cuts",
       "body": "Build the isolated capture part of the session commit rehearsal. Use the native segment store, effective redaction decisions and disposable ITL journal. Keep raw originals, helpers, tool results and offline checkpoints outside shared facts. Verify exact prefixes and redeliver interrupted observations. Quick run 0664b4d37a6f4db2b874c3800381327b passed 35 tests and 226 replays. No live hookup or publication.",
       "log_sha256": "0fa0df9f100792d0c2f60ea5952765bc8c89da6cfaa1eec454137f6640af8d5f"
+    },
+    {
+      "change_id": "qsttsyovwoqlolznqymvovymvulvvpmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin exact activity to disposable writer candidates outside Git",
+      "body": "Reuse writer preparation with an explicit rehearsal callback. No production caller selects it. Store exact per-candidate session and child pins independently of private maker evidence. Verify the frozen selection, off-tree custody and policy using the writer checks. Keep Q94 warnings and receipt retries. Rejected observations now leave no events, truncated inputs remain visible, and both Antigravity child indexes contribute. Quick run 33fa4778e6f64bd987022b9b3c8202a3 passed 250 targets and 226 replays.",
+      "log_sha256": "05dd1e750cf12395f9abfe577a36139a46f8d352f5f334d46dcb231c5ed8dbbc"
     }
   ],
   "logs": {
@@ -2763,6 +2776,15 @@
       "lines": 49808,
       "gzip_bytes": null,
       "cutId": "42cf05aa2e24cfdd2ba58e9097481a2db35af34e8a3948b4d452960fcdf15fe1",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "05dd1e750cf12395f9abfe577a36139a46f8d352f5f334d46dcb231c5ed8dbbc": {
+      "url": null,
+      "bytes": 57717583,
+      "lines": 50185,
+      "gzip_bytes": null,
+      "cutId": "6653d6fca20ba9541d665793f293e3ff278d448238cbfc1ab836912b49d8b81d",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
