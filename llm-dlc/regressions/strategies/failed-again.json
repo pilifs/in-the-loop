@@ -1,0 +1,41 @@
+{
+  "id": "failed-again",
+  "behavior": "Did the second run exercise each Python test that failed on the first attempt?",
+  "paths": ["factory/commands/tests.py", "lib/tools/failed_again.py", "lib/tools/guard_evidence.py"],
+  "blocker": "The comparison must follow the right receipt references and refuse indirect or mismatched files. A replay of resolved outcomes would assume that step. Actual attempts are private.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Swap two cases at equal totals. A namesake elsewhere cannot satisfy the exact target, and an absent case differs from an omitted target.",
+      "tests": ["lib/tools/test_failed_again.py::Failures.test_equal_totals_same_target_and_a_namesake_elsewhere"],
+      "reason": "The known contents of both invented selections give opposite answers with identical counts. A single observed run misses that distinction.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_only_a_complete_first_attempt_of_the_exact_case_and_target_counts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preserve the first error and retry on each side alongside evidence of a different tree or profile.",
+      "tests": ["lib/tools/test_failed_again.py::Failures.test_both_attempts_survive_a_retry_changed_tree_and_tier"],
+      "reason": "Change one attempt or profile at a time, including a lost retry. The fixture cannot say which assertions ran.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_persistent_failure_is_not_a_successful_retry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Retain independent cases and distinguish unknown coverage from an observed run without failures.",
+      "tests": [
+        "lib/tools/test_failed_again.py::Failures.test_lost_or_conflicting_evidence_cannot_hide_a_neighbor",
+        "lib/tools/test_failed_again.py::Failures.test_unidentified_failures_unsupported_targets_and_quiet_control",
+        "lib/tools/test_failed_again.py::Failures.test_short_answer_counts_gaps_and_full_output_preserves_identities"
+      ],
+      "reason": "Missing attempts, contradictions, partial fixture failures and a long answer need independent controls. A short clean run alone covers none of them.",
+      "alternative": "lib/tools/test_failed_again.py::Failures.test_equal_totals_same_target_and_a_namesake_elsewhere"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only two distinct named receipts and their direct structured attempts are read. Uncertain order stays visible.",
+      "tests": ["lib/tools/test_failed_again.py::Failures.test_order_ids_and_the_private_read_boundary"],
+      "reason": "An in-memory observation would assume that a symlink was refused before reading and no investigation was written.",
+      "shrink": "Use just two temporary run folders, one direct first attempt and one indirect second attempt.",
+      "alternative": "lib/tools/test_failed_again.py::Failures.test_lost_or_conflicting_evidence_cannot_hide_a_neighbor"
+    }
+  ]
+}

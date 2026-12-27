@@ -10,6 +10,68 @@ from ..run import CHANGE, NO, START, WRONG, Answer, Refused, command
 RUNNER = "lib/tools/test_costs.py"
 
 
+@command("test", group=True)
+def test_commands():
+    """Find test evidence, check guards or run quick tests. See test --help."""
+    from ..run import TABLE, listing
+
+    entries = [item for name, item in TABLE.items() if name.startswith("test ")]
+    return Answer(listing(entries), [item.use for item in entries])
+
+
+@command("test failures")
+def failures(original: "ORIGINAL", later: "LATER"):
+    """Follow each first-attempt Python failure or error into a second saved run.
+
+    Give two distinct run IDs, earlier first. Compares exact targets, cases and recorded
+    profiles. --full shows every attempt and gap, --json the structured comparison.
+    Exit 1 flags incomplete or contradictory evidence or uncertain order. Exit 0 can
+    include failed or absent tests. This starts nothing and clears no investigation."""
+    try:
+        data = load("failed_again").compare(original, later)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    rows = data["failures"]
+    totals = Counter(r["outcome"] for r in rows)
+    gaps = [f"{side} · {issue}" for side in ("original", "later") for issue in data[side]["issues"]]
+    unsupported = sorted(set(data["original"]["unsupported"] + data["later"]["unsupported"]))
+    if data["chronology"] != "later":
+        gaps.insert(0, "check run order")
+    if "conflicting" in totals:
+        gaps.append("conflicting attempts")
+    counts = " · ".join(f"{n} {status}" for status, n in totals.items())
+    order = "as given" if data["chronology"] == "later" else data["chronology"]
+    lines = [f"Python failures and errors identified on attempt 1  {len(rows)} · evidence gaps {len(gaps)}",
+             f"Run order {order} · recorded trees {data['trees']} · changed profiles {sum(r['profiles'] == 'different' for r in rows)}"]
+    for side in ("original", "later"):
+        run = data[side]
+        tree = run.get("tree") or "unknown"
+        if run.get("endTree") != run.get("tree"):
+            tree += " → " + (run.get("endTree") or "unknown")
+        lines.append(f"{side}  {run['id']}  tree {tree}" + ("" if run.get("verified") else " (unverified)"))
+    if unsupported:
+        lines.append("Outside Python comparison  " + ", ".join(unsupported))
+    if counts:
+        lines.append("Second run  " + counts)
+    if rows:
+        lines.append("Names and results alone cannot establish unchanged assertions, conditions or a repair.")
+    lines.extend(gaps)
+
+    def attempts(parts):
+        def describe(part):
+            profile = part["profile"]
+            tier = profile.get("TEST_COST", "?")
+            if profile.get("JVMCONTRACT_TEST_TIER", tier) != tier:
+                tier += " / JVM " + profile["JVMCONTRACT_TEST_TIER"]
+            heard = " (observed " + ", ".join(part["observed"]) + ")" if part.get("observed") else ""
+            return f"#{part['number']} {part['status']}{heard} [{tier}]"
+        return ", ".join(map(describe, parts))
+
+    for row in rows:
+        lines.append(f"{row['target']}::{row['name']}  {attempts(row['original'])} → {attempts(row['later'])}")
+    return Answer(lines, data, code=NO if gaps else 0)
+
+
 @command("test escapes")
 def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = None, patterns=False,
             search: "TEXT" = None, needs_work=False):

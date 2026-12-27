@@ -1,0 +1,38 @@
+{
+  "id": "esc-c3348f006621432db59cad210dc23844",
+  "paths": [
+    "lib/tools/failed_again.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "head": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "submitted": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "firstFailure": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "originalRun": "eff-q90",
+  "detectingRun": "eff-q90 review",
+  "component": "test failures",
+  "symptom": "A first failure in the second run was reported as case absent when a retry ran a different method.",
+  "invariant": "An omitted retry cannot establish absence from the first attempt.",
+  "lesson": "Compare a retry of the same method with a retry of another method.",
+  "miss": "missing scenario",
+  "evidence": "itl/changes/2026/12/failed-again-831df255166e07d6.md",
+  "next": "Compare a retry of the same method with a retry of another method.",
+  "strategy": "failed-again",
+  "guards": [
+    {
+      "selector": "lib/tools/test_failed_again.py::Failures.test_both_attempts_survive_a_retry_changed_tree_and_tier",
+      "claim": "An omitted retry cannot establish absence from the first attempt.",
+      "control": "Compare a retry of the same method with a retry of another method.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "itl/changes/2026/12/failed-again-831df255166e07d6.md"
+      }
+    }
+  ],
+  "differential": {
+    "failure": "case absent",
+    "fixed": "conflicting"
+  },
+  "fix": "fd2ebb3255261a167d24ae7965046f6311a4efc6"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "esc-8f5a84d9e91c4146adbe535ce4ecb5ea",
+  "paths": [
+    "lib/tools/failed_again.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "head": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "submitted": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "firstFailure": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "originalRun": "eff-q90",
+  "detectingRun": "eff-q90 review",
+  "component": "test failures",
+  "symptom": "A second run starting just after the first was called later even though the earlier receipt lacked elapsed time.",
+  "invariant": "Start order alone cannot exclude overlap.",
+  "lesson": "Omit the earlier duration and compare with a measured zero.",
+  "miss": "missing scenario",
+  "evidence": "itl/changes/2026/12/failed-again-831df255166e07d6.md",
+  "next": "Omit the earlier duration and compare with a measured zero.",
+  "strategy": "failed-again",
+  "guards": [
+    {
+      "selector": "lib/tools/test_failed_again.py::Failures.test_order_ids_and_the_private_read_boundary",
+      "claim": "Start order alone cannot exclude overlap.",
+      "control": "Omit the earlier duration and compare with a measured zero.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "itl/changes/2026/12/failed-again-831df255166e07d6.md"
+      }
+    }
+  ],
+  "differential": {
+    "failure": "later",
+    "fixed": "uncertain"
+  },
+  "fix": "fd2ebb3255261a167d24ae7965046f6311a4efc6"
+}
