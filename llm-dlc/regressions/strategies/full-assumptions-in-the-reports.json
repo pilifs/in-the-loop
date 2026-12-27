@@ -36,12 +36,30 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "A refutation that states another assumption than the stored one is only noted, under a name of its own, if both saved records are refutations by the same counterexample and both say a JVM reproduced it. A proof, another input or outcome, a replay in the interpreter, a replay that didn't reproduce, and a record without a replay or a counterexample stay a difference that fails the run.",
+      "claim": "A refutation that states another assumption than the stored one is only noted, under a name of its own, if its saved record says that a real JVM reproduced its counterexample, whatever the stored counterexample was; both counterexamples are named. A proof, a replay in the interpreter, a replay that didn't reproduce, and a new record without a replay or a counterexample stay a difference that fails the run.",
       "tests": [
-        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_refutation_under_another_assumption_is_only_noted_if_both_runs_have_the_same_counterexample_from_a_jvm"
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_refutation_under_another_assumption_is_only_noted_if_a_real_jvm_reproduced_its_counterexample"
       ],
-      "reason": "The accepted case and 17 refused ones on made-up checks, and both outcomes through the tool's own run of a task. The real case, row 286-2, is in the record, compared by the same function.",
+      "reason": "The accepted cases (the same counterexample, another one, a stored record without a JVM replay) and 11 refused ones on made-up checks, and three outcomes through the tool's own run of a task. The real cases are on the results page, compared by the same function.",
       "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_report_keeps_what_each_new_proof_assumes_in_full_and_another_assumption_fails_an_example_row"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A proof may state the one named sentence beside its stored list only for the tasks the user named (twelve, in rows 339 and 347): it is listed under addedAssumptions and never called the same. Another task, another sentence, another kind or basis, a second difference, a sentence in place of a stored one and a refutation stay a difference.",
+      "tests": [
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_proof_may_state_one_named_sentence_beside_its_stored_list_only_where_the_user_allowed_it"
+      ],
+      "reason": "The table of named tasks is asserted by its counts, and seven refused cases each break one condition. Whether the sentence is true of the JDK is not this test's: window 0 and pr-r checked it against the pinned image.",
+      "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_report_keeps_what_each_new_proof_assumes_in_full_and_another_assumption_fails_an_example_row"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A refuted selector task is held against the stored refuting case whatever value each stopped at, so a refutation under another assumption is shown as one.",
+      "tests": [
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_refuted_selector_task_is_held_against_the_stored_refutation_whatever_value_each_stopped_at"
+      ],
+      "reason": "Four made-up runs through the tool's own selectors command. The repaired comparison was also run over the saved records of rows 345 and 347.",
+      "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_selector_task_keeps_each_list_its_cases_state_once_and_another_assumption_in_one_case_fails_it"
     }
   ]
 }

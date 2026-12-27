@@ -27,8 +27,9 @@ waited for. Portions 0 to 6 are below, [the later ones](#the-later-portions-7-to
 **Seven of those rows ran once more** on 27 December, on a later checker
 ([the repeat](#the-repeat-of-seven-rows)). Of the 41 answers above that were not the stored ones, 39 were asked
 again: 37 came back with the stored verdict and 2 again without an answer (row 316). Row 287's two were not in the
-repeat. None turned into its opposite. 29 answers of the repeat wait for the user: they state one assumption that
-the stored answers don't.
+repeat. None turned into its opposite. 29 answers of the repeat state one assumption that the stored answers
+don't. The user decided 22 of them on the same day ([what the user decided](#what-the-user-decided)); the seven
+proofs of row 345 still wait.
 
 ## The portions
 
@@ -313,7 +314,8 @@ No case is open after the user's two decisions. Each of the two is named by itse
 
 Round Q74. Rows 316, 326, 338 and 339, the selector tasks of 345 and 347, and the experiment statements of 370
 ran once more on `8c98ae9397b0345b5a5cad0102a477eb71872728`, released by window 0 at 12:15 UTC on 27 December. Row
-326 alone had 120 seconds for the checker. This is PRF's count from the jobs' own reports; pr-r counts apart.
+326 alone had 120 seconds for the checker. PRF and pr-r counted apart, from the jobs' own reports, and agree in
+every number and every report's checksum.
 
 **No verdict turned into its opposite, and no proof is contradicted by a JVM.** Of 96 answers asked, 94 have the
 stored verdict and 2 have none.
@@ -351,8 +353,8 @@ stored verdict and 2 have none.
 The stored answers, of 20 and 21 November, state nothing of the charset: their checker took every default charset
 to be UTF-8 without saying so, which is why these tasks got no answer in portions 3 and 7. Today's checker
 answers them again and names what it rests on. It states the sentence only for the JDK image that it has checked
-by size and SHA-256. It is none of the accepted cases, so the jobs of rows 339, 345 and 347 failed under
-`otherAssumptions`, and **the user decides**. Until then these answers are neither the stored ones nor noted.
+by size and SHA-256. It was none of the accepted cases, so the jobs of rows 339, 345 and 347 failed under
+`otherAssumptions`, and the user had to decide ([what the user decided](#what-the-user-decided)).
 
 - **19 proofs.** Row 339: `count-fix`, `fields-fix`, `labels-fix`, `start-one-fix`, `start-one-parent`. Rows 345
   and 347, seven each: `count-fix-fix`, `count-parent-fix`, `page-fix-fix`, `positive-fix-fix`,
@@ -372,18 +374,50 @@ by size and SHA-256. It is none of the accepted cases, so the jobs of rows 339, 
 Window 0 checked the sentence against the pinned JDK on the same day, by its source and by starting a JVM for each
 charset of java.base and for other start values: it holds. PRF confirmed the JDK image's digest and read
 `Charset.defaultCharset()` in that JDK's source, which asks only the JDK's own provider and takes UTF-8 otherwise.
-That check is outside the repository (`~/.cache/in-the-loop/reports/q74/charset-check/`) and decides nothing.
+pr-r reviewed the check and compared the image's own bytecode with that source. It names two limits: the checker
+pins the JDK's class image only, not its native libraries, and lack of memory is not covered. The check is outside
+the repository (`~/.cache/in-the-loop/reports/q74/charset-check/`) and decided nothing by itself.
 
-**A gap in the recheck tool,** found in this count and not repaired: a selector task that is refuted at another
-value than the stored one has no stored case of that value, so `again.py` lists it under
-`nothingStoredAssumptions` and not as differing. The ten refutations above were found by reading both records
-(`esc-54f6257861de4aa69fc057253bd26ef3`).
+**A gap in the recheck tool,** found in this count: a selector task that is refuted at another value than the
+stored one had no stored case of that value, so `again.py` listed it under `nothingStoredAssumptions` and not as
+differing. The ten refutations above were found by reading both records
+(`esc-54f6257861de4aa69fc057253bd26ef3`). It is repaired since, see below.
+
+### What the user decided
+
+On 27 December, as window 0 reported their words: "Q74: yes to both. The twelve proofs of rows 339 and 347 count,
+with the charset sentence noted, for this one sentence only. A refutation that a real JVM reproduced may be noted
+whatever its assumptions and counterexample. List each case by name."
+
+| Answers | Decision | Each by name |
+|---|---|---|
+| 12 proofs | count, with the charset sentence noted | 339: `count-fix`, `fields-fix`, `labels-fix`, `start-one-fix`, `start-one-parent`. 347: `count-fix-fix`, `count-parent-fix`, `page-fix-fix`, `positive-fix-fix`, `positive-fix-parent`, `positive-parent-fix`, `positive-parent-parent` |
+| 10 refutations at another counterexample | noted: a real JVM reproduced each | 345 and 347, five each: `count-fix-parent`, `count-parent-parent`, `page-fix-parent`, `page-parent-parent` (stored at value 6 in row 345 and 14 in row 347, now at 2), `page-parent-fix` (stored at 6 and 14, now at 4) |
+| 3 refutations at the same counterexample | noted, by the user's earlier rule | 339: `count-parent`, `fields-parent`, `labels-parent` (`code=20`) |
+| **7 proofs** | **still open** | 345: `count-fix-fix`, `count-parent-fix`, `page-fix-fix`, `positive-fix-fix`, `positive-fix-parent`, `positive-parent-fix`, `positive-parent-parent` |
+
+- **Row 345's seven proofs** state the same sentence as row 347's, but the user's words name rows 339 and 347
+  only. Nobody extends the decision; window 0 has asked the user. Until then they are neither the stored answers
+  nor noted.
+- **None of the noted answers is called "the same".** Each is an answer with the stored verdict under one stated
+  assumption more.
+- **The tool follows the decision.** A proof of one of the twelve named tasks may state exactly this sentence
+  beside its stored list and is listed under `addedAssumptions` (`ADDED` in `again.py`); any other task, sentence
+  or second difference still fails the job. A refutation under another assumption is listed under
+  `refutedUnderOtherAssumptions` when its saved record says a real JVM reproduced its counterexample, with the
+  stored and the new counterexample named. A refuted selector task is now held against the stored refuting case
+  whatever value each stopped at, which repairs the gap above.
+- **Run over the saved records of the three rows, the changed tool says:** 339, five proofs with the sentence
+  noted and three refutations noted. 347, seven proofs noted, five refutations noted with another counterexample
+  than the stored one, four tasks with the stored list. 345, seven proofs that differ, five refutations noted,
+  four tasks with the stored list. No job has run with it.
 
 ## What stays open
 
-- **29 answers of the repeat wait for the user's decision** on the charset sentence: 19 proofs and 10
-  refutations at another counterexample ([the new assumption](#the-new-assumption)). The jobs of rows 316, 339,
-  345 and 347 failed, so their reports are in the jobs' result folders under `outputs/` and not applied.
+- **Seven proofs of row 345 wait for the user's decision** on the charset sentence
+  ([what the user decided](#what-the-user-decided)). The jobs of rows 316, 339, 345 and 347 failed, so their
+  reports are in the jobs' result folders under `outputs/` and not applied: 339's and 347's failed for answers
+  that the user has accepted since.
 - **Row 316's `rows-fix` and `rows-parent` and row 287** still have no answer on today's checker.
 - **Eight rows had to run again** after the portions: 287 and 326 (the time limit), 339, 345, 347 and 316 (the
   default charset), 338 (the receipt), 370 (with the repaired tool). Seven of them have, see above; row 287 has not.
