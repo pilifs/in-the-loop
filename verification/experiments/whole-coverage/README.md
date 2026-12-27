@@ -128,18 +128,22 @@ For every signed 64-bit millisecond timestamp `x : BitVec 64` (`x.toInt ∈ [-2^
   - On a host shell with `systemd-run --user --scope` (`MemoryMax=4G`, `MemorySwapMax=0`), running
     `--run-scoped-rust-probe` builds a disposable `dev`-profile binary (`CARGO_PROFILE_DEV_DEBUG=0`,
     never `--profile test-fast`) and confirms the live `Whole#upToTwelve` (`assume = "true"`)
-    two-frame trace and 5,744-entry gate table on `80ac408df4819dea8a1f0b61a4467a0d070371af`.
+    two-frame trace, empty singleton-guard bypass (`assume = "millis == -1"`), and byte-for-byte
+    5,744-entry gate table on `80ac408df4819dea8a1f0b61a4467a0d070371af` (`verified_live_4g_scoped_dev_probe`:
+    build `74.23 s` / `2,249,960 KiB` peak RSS, `export-dag` `0.047 s`, `caller` `0.149 s`).
 - **How `Whole.upToTwelve` Selects Its Shape:**
   1. In [`Whole.java`](../../../lib/tests/fixtures/arithmetic/Whole.java) lines 4–7,
      `Whole.part(long millis)` computes `seconds = Math.floorDiv(millis, 1000L)`,
-     `day = Math.floorDiv(seconds, 86400L)`, and `(seconds - day * 86400) / 7000`, giving `day`
-     the two-unit `Source` `units = [Unit(1000, 0, []), Unit(86400, 0, [])]` (`before = 0`).
-  2. When dividing `seconds - 86400 * day` (`k = -86400`) by `by = 7000`, `quotients::cycles_in`
-     ([`lib/src/bmc/quotients.rs`](../../../lib/src/bmc/quotients.rs)) selects cycle size
-     `by / gcd(|k|, by) = 7000 / gcd(86400, 7000) = 7000 / 200 = 35` and `zero = rest.constant().div_euclid(k) = 106751991168`.
+     `day = Math.floorDiv(seconds, 86400L)`, and `(seconds - day * 86400) / 7000`, giving the
+     shifted quotient word the two-unit `Source` `units = [Unit(1000, 0, []), Unit(86400, 0, [])]`
+     with `of.before = 106751991168`.
+  2. When dividing `seconds - 86400 * day` (`k = -86400`, `rest.constant = 1200`) by `by = 7000`,
+     `quotients::cycles_in` ([`lib/src/bmc/quotients.rs`](../../../lib/src/bmc/quotients.rs))
+     selects cycle size `by / gcd(|k|, by) = 7000 / gcd(86400, 7000) = 7000 / 200 = 35` and
+     `zero = 0` (via the `on.b().multiplied(x)` branch).
   3. `Engine::in_cycles` ([`lib/src/bmc/cycles.rs`](../../../lib/src/bmc/cycles.rs)) computes
-     `offset = -zero - of.before = -106751991168` (in Rust, not as a Java literal) with
-     `units = [Unit(1000, 0, []), Unit(86400, 0, [])]`.
+     `offset = -zero - of.before = -0 - 106751991168 = -106751991168` (in Rust, not as a Java
+     literal) with `units = [Unit(1000, 0, []), Unit(86400, 0, [])]`.
 - **Why `native.cycles = [3024000000]` Alone Cannot Identify the Shape:**
   `Input::cycle` ([`lib/src/bmc/cycles.rs`](../../../lib/src/bmc/cycles.rs)) multiplies
   `35 * 1000 * 86400 = 3,024,000,000`. Reversing the unit list to

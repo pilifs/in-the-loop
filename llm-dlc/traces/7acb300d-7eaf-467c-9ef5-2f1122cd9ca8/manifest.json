@@ -12,26 +12,26 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T19:43:16Z",
-  "duration_seconds": 41564,
+  "ended": "2026-12-27T19:49:08Z",
+  "duration_seconds": 41916,
   "stats": {
     "turns": 2,
-    "api_calls": 602,
-    "tool_calls": 872,
+    "api_calls": 612,
+    "tool_calls": 880,
     "tool_errors": 30,
     "compactions": 5,
     "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 4156474,
-      "output_tokens": 1230913,
-      "cache_read_input_tokens": 158601421,
+      "input_tokens": 4189134,
+      "output_tokens": 1242065,
+      "cache_read_input_tokens": 161854437,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 327,
-    "Read": 310,
-    "Edit": 116,
+    "Bash": 333,
+    "Read": 311,
+    "Edit": 117,
     "Write": 68,
     "update_steps": 29,
     "manage_task": 22
@@ -156,24 +156,24 @@
     {
       "index": 5,
       "started": "2026-12-27T19:08:34Z",
-      "ended": "2026-12-27T19:43:16Z",
+      "ended": "2026-12-27T19:49:08Z",
       "turns": 0,
-      "api_calls": 75,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 379759,
-        "output_tokens": 89783,
-        "cache_read_input_tokens": 14401225,
+        "input_tokens": 412419,
+        "output_tokens": 100935,
+        "cache_read_input_tokens": 17654241,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 316688
+      "peak_context_tokens": 336401
     }
   ],
   "log": {
-    "sha256": "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82",
-    "bytes": 7530374,
-    "lines": 1612,
+    "sha256": "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b",
+    "bytes": 7579615,
+    "lines": 1633,
     "gzip_bytes": null,
-    "cutId": "4a53fa8d238bf8ebc1e6493576fd85d9f48450664b2f9dd55ee51c505d43933d",
+    "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -282,6 +282,14 @@
       "summary": "Fix singleton cycles serde omission check and Whole caller docs",
       "body": "Use .get('cycles', []) in live probe validation for empty Stats::cycles (omitted under skip_serializing_if), validate assume and assert on both caller runs, test omitted vs explicit empty cycles in test_11, and align README.md with Whole.part ((seconds - day * 86400) / 7000), quotients::cycles_in (7000 / gcd(86400, 7000) = 35), Engine::in_cycles (-zero - of.before), Input::cycle, exact most = 12,987,981,108,678,272,023, and 4 GiB systemd-run scope.",
       "log_sha256": "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82"
+    },
+    {
+      "change_id": "orwmkkplokzzwukqzmnlqylnotxpqlxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify zero=0 and of.before=106751991168 in Whole caller route docs",
+      "body": "Document exact intermediate values in quotients::cycles_in (k=-86400, by=7000, rest.constant=1200, zero=0 via multiplied(x), of.before=106751991168) feeding Engine::in_cycles offset = -0 - 106751991168, and note 4 GiB-scoped host live-probe costs.",
+      "log_sha256": "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b"
     }
   ],
   "logs": {
@@ -390,6 +398,15 @@
       "lines": 1612,
       "gzip_bytes": null,
       "cutId": "4a53fa8d238bf8ebc1e6493576fd85d9f48450664b2f9dd55ee51c505d43933d",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b": {
+      "url": null,
+      "bytes": 7579615,
+      "lines": 1633,
+      "gzip_bytes": null,
+      "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
