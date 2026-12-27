@@ -1,0 +1,611 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/318.json
+@@ -0,0 +1,608 @@
++{
++ "example": "318-bounded-queue-histories",
++ "buildExit": 0,
++ "tasks": {
++  "contents-evict": {
++   "before": {
++    "claimKey": "5f4d3004149c082d",
++    "revisions": {
++     "evict": "037f1a948b5dc28d5aa63fcaeb9a6e8ba3bdee34"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T030134Z-12f69504",
++    "checker": "b943dd2ce2d336c69fcdbb2daa20fff3d22e76a9f90351cf9f74ef09583bc0a5"
++   },
++   "after": {
++    "claimKey": "5f4d3004149c082d",
++    "revisions": {
++     "evict": "037f1a948b5dc28d5aa63fcaeb9a6e8ba3bdee34"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T002733Z-4ad1f0ac",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.2
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "queuegrid.Projection#contents(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (Bitwuzla) in 0.0 s searching inputs in [0:20] as contents(code=16), shrunk to the input above in 9 interpreter runs, replayed in the interpreter; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.012600631,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 10,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 4,
++       "merges": 0,
++       "solver_calls": 19,
++       "solving_seconds": 0.000152874,
++       "gates_evaluated": 351,
++       "evaluating_seconds": 0.000141575,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 104,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 19,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 2872,
++       "clauses": 1,
++       "seconds": 0.011730539,
++       "loading_seconds": 0.000238928,
++       "decoding_seconds": 0.000283191,
++       "encoding_seconds": 0.00288085,
++       "witness_seconds": 1.1943e-05
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 60.0,
++        "seconds": 0.012,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.003,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 2872,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.053,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.012,
++       "replay": 0.01,
++       "jvm": 0.0,
++       "other": 0.031
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "contents-reject": {
++   "before": {
++    "claimKey": "5f4d3004149c082d",
++    "revisions": {
++     "reject": "24701e2a6742048b8adffd450d3da91dd8d55d88"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T030133Z-ae022f0d",
++    "checker": "b943dd2ce2d336c69fcdbb2daa20fff3d22e76a9f90351cf9f74ef09583bc0a5"
++   },
++   "after": {
++    "claimKey": "5f4d3004149c082d",
++    "revisions": {
++     "reject": "24701e2a6742048b8adffd450d3da91dd8d55d88"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T002737Z-81e5af43",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.2
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "queuegrid.Projection#contents(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.0 s; loops unwound 16 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.019278811,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 10,
++      "stage": null,
++      "native": {
++       "paths": 32,
++       "merges": 0,
++       "solver_calls": 110,
++       "solving_seconds": 0.000581592,
++       "gates_evaluated": 2625,
++       "evaluating_seconds": 0.001087523,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 145,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 110,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 3997,
++       "clauses": 1,
++       "seconds": 0.018069131,
++       "loading_seconds": 0.000140414,
++       "decoding_seconds": 0.000314382,
++       "encoding_seconds": 0.007525982,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 60.0,
++        "seconds": 0.018,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.01,
++         "encoding": 0.008,
++         "solving": 0.001,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 3997,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 59.981,
++        "seconds": 0.004,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.004,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 12,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.049,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.022,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.026
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "history-evict": {
++   "before": {
++    "claimKey": "f3d3b70d1ca5e34f",
++    "revisions": {
++     "evict": "037f1a948b5dc28d5aa63fcaeb9a6e8ba3bdee34"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T030131Z-467bd917",
++    "checker": "b943dd2ce2d336c69fcdbb2daa20fff3d22e76a9f90351cf9f74ef09583bc0a5"
++   },
++   "after": {
++    "claimKey": "f3d3b70d1ca5e34f",
++    "revisions": {
++     "evict": "037f1a948b5dc28d5aa63fcaeb9a6e8ba3bdee34"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T002740Z-1742ca4d",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.2
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "queuegrid.Projection#history(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (Bitwuzla) in 0.0 s searching inputs in [0:20] as history(code=16), shrunk to the input above in 14 interpreter runs, replayed in the interpreter; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.017985905,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 10,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 4,
++       "merges": 0,
++       "solver_calls": 19,
++       "solving_seconds": 0.000174039,
++       "gates_evaluated": 445,
++       "evaluating_seconds": 0.000301365,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 125,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 19,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 3544,
++       "clauses": 1,
++       "seconds": 0.016412453,
++       "loading_seconds": 0.000287869,
++       "decoding_seconds": 0.000379863,
++       "encoding_seconds": 0.006419649,
++       "witness_seconds": 6.0243e-05
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 60.0,
++        "seconds": 0.016,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.009,
++         "encoding": 0.006,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 3544,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.062,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.016,
++       "replay": 0.01,
++       "jvm": 0.0,
++       "other": 0.035
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "history-reject": {
++   "before": {
++    "claimKey": "f3d3b70d1ca5e34f",
++    "revisions": {
++     "reject": "24701e2a6742048b8adffd450d3da91dd8d55d88"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T030128Z-f3987814",
++    "checker": "b943dd2ce2d336c69fcdbb2daa20fff3d22e76a9f90351cf9f74ef09583bc0a5"
++   },
++   "after": {
++    "claimKey": "f3d3b70d1ca5e34f",
++    "revisions": {
++     "reject": "24701e2a6742048b8adffd450d3da91dd8d55d88"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T002741Z-145f0a8b",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.3
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "queuegrid.Projection#history(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.0 s; loops unwound 16 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.033239784,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 10,
++      "stage": null,
++      "native": {
++       "paths": 32,
++       "merges": 0,
++       "solver_calls": 110,
++       "solving_seconds": 0.001038305,
++       "gates_evaluated": 3512,
++       "evaluating_seconds": 0.002086538,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 184,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 110,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 4563,
++       "clauses": 1,
++       "seconds": 0.027224258,
++       "loading_seconds": 0.000161623,
++       "decoding_seconds": 0.000342794,
++       "encoding_seconds": 0.009999893,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 60.0,
++        "seconds": 0.027,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.016,
++         "encoding": 0.01,
++         "solving": 0.001,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 4563,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 59.967,
++        "seconds": 0.05,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.049,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 12,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.138,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.077,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.061
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}

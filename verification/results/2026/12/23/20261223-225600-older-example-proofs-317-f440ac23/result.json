@@ -1,0 +1,641 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-225600-older-example-proofs-317-f440ac23",
+  "title": "Decide 9 older tasks of example 317 again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 12.1s, peak 166.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×9",
+  "attention": [
+    "declared output verification/experiments/older-proofs-again/results/changed was not produced"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-225600-older-example-proofs-317-f440ac23.json",
+    "sha256": "3887680b8f759367e50dbbd56906aca8e14dea013fe96d00f3a5292bc5c4bde6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-225600-older-example-proofs-317-f440ac23",
+      "title": "Decide 9 older tasks of example 317 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 317-theatre-seat-matrix that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+      "case": "317",
+      "batch": {
+        "id": "older-example-proofs",
+        "row": "317",
+        "work": "f440ac23df4dda4369ecc4d32708ed88e6d3a41e2d89ba77d1e170315edbf4c7"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T22:56:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 317 cells-matrix,cells-separate,cells-shared,identity-matrix,identity-separate,identity-shared,shape-matrix,shape-separate,shape-shared 60"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/317.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/changed",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-225600-older-example-proofs-317-ce8b8d58"
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "f92b5d2c0d30d5680eea7bba1ce6ceb78a6efb73",
+        "digest": "4f21f4b1d7df8800a38ed75bbcf35b081e7ac764e0573b77018701c08a2ebfbf",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "f92b5d2c0d30d5680eea7bba1ce6ceb78a6efb73",
+        "digest": "4f21f4b1d7df8800a38ed75bbcf35b081e7ac764e0573b77018701c08a2ebfbf",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T00:27:13+00:00",
+  "finishedAt": "2026-12-27T00:27:44+00:00",
+  "wallSeconds": 31.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "b4e6ebac4154413085a0be1d1e191048",
+      "sequence": 7,
+      "active": [
+        5,
+        6
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 5,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 6,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 75146256384
+        }
+      ]
+    },
+    "code": {
+      "digest": "4f21f4b1d7df8800a38ed75bbcf35b081e7ac764e0573b77018701c08a2ebfbf",
+      "commit": "f92b5d2c0d30d5680eea7bba1ce6ceb78a6efb73",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 174387200,
+    "wallSeconds": 12.1,
+    "cpuSeconds": 18.3,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 317 cells-matrix,cells-separate,cells-shared,identity-matrix,identity-separate,identity-shared,shape-matrix,shape-separate,shape-shared 60",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 11.860129632987082,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 12.076,
+      "cpuSeconds": 18.257,
+      "cpuThrottledSeconds": 0.803,
+      "peakMemoryBytes": 174387200,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 20,
+        "bytes": 2036,
+        "sha256": "b7b950e3113e2fcbb7d2965bb1a1862029dee2706c2929ac35b75e3afc68eeee",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:task-as-expected": 9
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 2,
+          "text": "317-theatre-seat-matrix: task cells-matrix: established (completed; as expected), receipt receipts/cells-matrix/20261227T002733Z-4b67dcd1/result.json",
+          "groups": [
+            "317",
+            "cells-matrix",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 4,
+          "text": "317-theatre-seat-matrix: task cells-separate: established (completed; as expected), receipt receipts/cells-separate/20261227T002736Z-94b88926/result.json",
+          "groups": [
+            "317",
+            "cells-separate",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 6,
+          "text": "317-theatre-seat-matrix: task cells-shared: refuted (completed; as expected), receipt receipts/cells-shared/20261227T002739Z-27318e50/result.json",
+          "groups": [
+            "317",
+            "cells-shared",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 8,
+          "text": "317-theatre-seat-matrix: task identity-matrix: established (completed; as expected), receipt receipts/identity-matrix/20261227T002742Z-69ed247b/result.json",
+          "groups": [
+            "317",
+            "identity-matrix",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 10,
+          "text": "317-theatre-seat-matrix: task identity-separate: established (completed; as expected), receipt receipts/identity-separate/20261227T002742Z-b4cccc2a/result.json",
+          "groups": [
+            "317",
+            "identity-separate",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 12,
+          "text": "317-theatre-seat-matrix: task identity-shared: refuted (completed; as expected), receipt receipts/identity-shared/20261227T002743Z-0c73b4cb/result.json",
+          "groups": [
+            "317",
+            "identity-shared",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 14,
+          "text": "317-theatre-seat-matrix: task shape-matrix: established (completed; as expected), receipt receipts/shape-matrix/20261227T002743Z-cc977a51/result.json",
+          "groups": [
+            "317",
+            "shape-matrix",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 16,
+          "text": "317-theatre-seat-matrix: task shape-separate: established (completed; as expected), receipt receipts/shape-separate/20261227T002744Z-12097ea2/result.json",
+          "groups": [
+            "317",
+            "shape-separate",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 18,
+          "text": "317-theatre-seat-matrix: task shape-shared: established (completed; as expected), receipt receipts/shape-shared/20261227T002744Z-60d9a7df/result.json",
+          "groups": [
+            "317",
+            "shape-shared",
+            "established"
+          ]
+        }
+      ],
+      "tail": [
+        "317-theatre-seat-matrix: running task cells-matrix (target route)",
+        "317-theatre-seat-matrix: task cells-matrix: established (completed; as expected), receipt receipts/cells-matrix/20261227T002733Z-4b67dcd1/result.json",
+        "317-theatre-seat-matrix: running task cells-separate (target route)",
+        "317-theatre-seat-matrix: task cells-separate: established (completed; as expected), receipt receipts/cells-separate/20261227T002736Z-94b88926/result.json",
+        "317-theatre-seat-matrix: running task cells-shared (target route)",
+        "317-theatre-seat-matrix: task cells-shared: refuted (completed; as expected), receipt receipts/cells-shared/20261227T002739Z-27318e50/result.json",
+        "317-theatre-seat-matrix: running task identity-matrix (target route)",
+        "317-theatre-seat-matrix: task identity-matrix: established (completed; as expected), receipt receipts/identity-matrix/20261227T002742Z-69ed247b/result.json",
+        "317-theatre-seat-matrix: running task identity-separate (target route)",
+        "317-theatre-seat-matrix: task identity-separate: established (completed; as expected), receipt receipts/identity-separate/20261227T002742Z-b4cccc2a/result.json",
+        "317-theatre-seat-matrix: running task identity-shared (target route)",
+        "317-theatre-seat-matrix: task identity-shared: refuted (completed; as expected), receipt receipts/identity-shared/20261227T002743Z-0c73b4cb/result.json",
+        "317-theatre-seat-matrix: running task shape-matrix (target route)",
+        "317-theatre-seat-matrix: task shape-matrix: established (completed; as expected), receipt receipts/shape-matrix/20261227T002743Z-cc977a51/result.json",
+        "317-theatre-seat-matrix: running task shape-separate (target route)",
+        "317-theatre-seat-matrix: task shape-separate: established (completed; as expected), receipt receipts/shape-separate/20261227T002744Z-12097ea2/result.json",
+        "317-theatre-seat-matrix: running task shape-shared (target route)",
+        "317-theatre-seat-matrix: task shape-shared: established (completed; as expected), receipt receipts/shape-shared/20261227T002744Z-60d9a7df/result.json",
+        "",
+        "317-theatre-seat-matrix: 9 of 9 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/317.json",
+      "change": "added",
+      "bytes": 36563,
+      "sha256": "b51cbc66f6293f2af0ae2693075b1e8c69a8a7ea9d8c914e01e4f72b3fc4aa8f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T00:33:37+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/317.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/317.json": null
+    },
+    "why": null,
+    "staged": "95e1c73fb8b8f41afbe6209bfbeb2c4f75235e98f4a74ab9fc877838fb0081d0",
+    "disk": {
+      "resultBytes": 77824,
+      "retainedBytes": 4271165440
+    }
+  },
+  "attempt": {
+    "id": "20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-225600-older-example-proofs-317-f440ac23/001-3d61c6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-317-f440ac23/20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-317-f440ac23/20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-317-f440ac23/20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-317-f440ac23/20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 19.0,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/317.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false,
+      "state": "missing",
+      "files": {},
+      "producer": "20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 264673.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 31.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 12.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 18.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 12.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T00:26:26+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T00:27:13+00:00",
+      "admittedAt": "2026-12-27T00:27:13+00:00",
+      "startedAt": "2026-12-27T00:27:13+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 47.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 9,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T002744Z-988884acd425a2b2",
+      "outputs": "20261227T002745Z-04588601203c8f0e",
+      "diff": "20261227T002745Z-097260026fafe49f"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-225600-older-example-proofs-317-f440ac23.001.3d61c6",
+    "generation": "dfb6b234d1d8e1246b4f84c27280d674",
+    "access": "ordinary",
+    "review": {
+      "members": 369,
+      "bytes": 2944665,
+      "allocation": "9a9236d98003c636e52f0b04e17af064",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 191242653696,
+    "peakBytes": 4271140864,
+    "endBytes": 4271140864,
+    "retainedBytes": 4271140864,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4271120384,
+        "bytes": 4271120384,
+        "inodes": 158659
+      }
+    }
+  }
+}
