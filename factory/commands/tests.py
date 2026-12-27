@@ -76,7 +76,7 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
     Give one or more esc- IDs and a Git commit. --full shows every condition and selector.
     This read-only report returns 1 for a missing record, no guards or any missing match.
     A match alone leaves confirmation to the owner. No tests or replays run."""
-    ids = dict.fromkeys((record, *others))
+    ids = (record, *others)
     if not all(map(load("escapes").ID.fullmatch, ids)):
         raise Refused("give exact esc- record IDs", WRONG)
     try:
@@ -88,8 +88,8 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
     pending = [r["id"] for r in rows if not r.get("missing") and r["followUp"]["needs"]]
     without = [r["id"] for r in rows if not r.get("missing") and not any(g["linked"] for g in r["guards"])]
     counts = Counter(g["execution"] for r in rows for g in r["guards"])
-    matched = not missing and not without and set(counts) == {"matched"}
-    data.update(needsWork=pending, missing=missing, withoutGuards=without, executions=counts, allMatched=matched)
+    matched = not data.get("problem") and not missing and not without and set(counts) == {"matched"}
+    data.update(needsWork=pending, missing=missing, withoutGuards=without, executions=dict(counts), allMatched=matched)
     results = " · ".join(f"{n} {outcome}" for outcome, n in counts.items())
     lines = [f"Run {run}  revision {data.get('revision', rev)}",
              f"Current register  {len(pending)} need work · {len(missing)} missing · {len(without)} without linked guards",

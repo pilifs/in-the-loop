@@ -30,7 +30,8 @@ its own match. Use `--full` for every condition and selector or `--json` for the
 Read `followUp` and `demonstrated` as in the current register's `--needs-work` view. Read `execution`
 as in [the exact guard check](#link-a-guard) for that record and selector. A broken link can prevent
 verification of that record. A changed definition affects the selectors that depend on it. A missing
-receipt or uncovered tree gives no guard a match. Exit 0 means every requested record had guards and
+receipt or uncovered tree gives no guard a match. The summary and JSON `problem` field show a shared
+receipt failure even if none of the records has a guard. Exit 0 means every requested record had guards and
 all matched. Missing records, records without guards and incomplete matches return 1.
 Even a match cannot establish authorization or which branch inside a test ran. The owner still checks
 the recorded condition and supplies confirmation. This command starts no test or replay, including for VF-150.

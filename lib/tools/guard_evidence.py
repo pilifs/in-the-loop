@@ -135,20 +135,33 @@ def _in_tier(link, profile):
     return profile.get("TEST_COST" if link["kind"] == "python" else "JVMCONTRACT_TEST_TIER") in (("unit", "tool") if tier == "unit" else (tier,))
 
 
-def assess(folder, doc, link, tree, root):
-    """A summary, a build, a namesake in a different target or a proxy proves nothing here."""
+def _coverage(folder, doc, tree, root):
+    """Return a shared execution status and reason when the receipt cannot cover any selector."""
     try:
         if doc["schema"] != "test-run/v1" or doc["id"] != folder.name:
-            return "unavailable"
+            return "unavailable", "run receipt has the wrong schema or run ID"
         if doc.get("result") not in ("clean-pass", "verified-retry", "failed/incomplete"):
-            return "incomplete"
+            return "incomplete", "run result incomplete"
         if doc.get("treeVerified") is not True or not all(re.fullmatch("[0-9a-f]{40,64}", doc.get(k, "")) for k in ("tree", "endTree")):
-            return "incomplete"
+            return "incomplete", "run tree unverified"
         if not all(default_run.covers(doc["tree"], other, root) for other in (tree, doc["endTree"])):
-            return "stale tree"
+            return "stale tree", "run does not cover the revision and end tree"
+    except (KeyError, TypeError, ValueError, AttributeError, OSError):
+        return "unavailable", "run receipt unavailable"
+    return None, None
+
+
+def _execution(folder, doc, link):
+    try:
         return _case(doc, link) if link["kind"] == "replay" else _attempt(folder, doc, link)
     except (KeyError, TypeError, ValueError, AttributeError, OSError):
         return "unavailable"
+
+
+def assess(folder, doc, link, tree, root):
+    """A summary, a build, a namesake in a different target or a proxy proves nothing here."""
+    status, _ = _coverage(folder, doc, tree, root)
+    return status or _execution(folder, doc, link)
 
 
 def planned(root, changed, inventory, reached, runs, replays):
@@ -238,7 +251,7 @@ def compare(root, ids, run, rev, anchors):
     """Join current follow-up and one receipt. Scope metadata checks to each record as in verify(escape=...)."""
     register = {r["id"]: r for r in escapes.records(root)}
     records, links = [], []
-    for key in ids:
+    for key in dict.fromkeys(ids):
         if key not in register:
             records.append(dict(id=key, missing=True, guards=[]))
             continue
@@ -265,11 +278,12 @@ def compare(root, ids, run, rev, anchors):
         folder, doc = _receipt(run)
     except (ValueError, OSError) as error:
         return dict(data, problem=str(error))
-    if not doc:
-        data["problem"] = "run receipt unavailable"
+    status, problem = _coverage(folder, doc, tree, root)
+    if problem:
+        data["problem"] = problem
     for link in links:
         if "problem" not in link:
-            link["execution"] = assess(folder, doc, link, tree, root)
+            link["execution"] = status or _execution(folder, doc, link)
     return data
 
 

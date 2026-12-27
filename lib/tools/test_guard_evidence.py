@@ -120,6 +120,19 @@ class Guards(unittest.TestCase):
         cases = [dict(name="test_example.Example.test_" + name, status="passed") for name in names]
         self.attempt(planned=[c["name"] for c in cases], cases=cases, executed=len(cases), profile={"TEST_COST": "tool"})
 
+    def another_target(self):
+        file = "test_other.py"
+        (self.root / file).write_text(f"class Example(unittest.TestCase):\n    # guards: {self.key}\n    def test_read(self): pass\n")
+        for path, field, item in (
+            ("lib/tests/costs.json", "python", dict(file=file, name=self.name, tier="unit")),
+            (f"llm-dlc/regressions/{self.key}.json", "guards", dict(selector=file + "::" + self.name)),
+        ):
+            doc = json.loads((self.root / path).read_bytes())
+            doc[field].append(item)
+            self.write(path, doc)
+        self.doc["selected"].append(file)
+        return file, "test_other." + self.name
+
     def test_every_requested_guard_must_match_and_execution_is_separate_from_demonstration(self):
         by_case = tests.escapes("replay:demo:one").data
         self.assertEqual([r["id"] for r in by_case["records"]], [self.key])
@@ -201,7 +214,10 @@ class Guards(unittest.TestCase):
         self.passed("read", "first", "second")
         self.doc["tree"] = self.tree
         # Exercise the real definition and tier comparisons against an invented Git tree.
-        saved = {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        def snapshot():
+            return {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+        saved = snapshot()
 
         def git(root, *args):
             commit = args[-1] == self.rev + "^{commit}"
@@ -232,7 +248,9 @@ class Guards(unittest.TestCase):
             self.assertEqual(partial.data["executions"], {"matched": 3, "unavailable": 1})
             self.assertIn("guard definition unavailable", cli.render(partial))
         with patch.object(evidence.default_run, "_out", return_value="read.py"), patch.dict(self.doc, endTree="d" * 40):
-            self.assertEqual(self.compare(*keys).data["executions"], {"stale tree": 4})
+            stale = self.compare(*keys)
+            self.assertEqual(stale.data["executions"], {"stale tree": 4})
+            self.assertIn("problem", stale.data)
         with patch.dict(self.doc, treeVerified=False):
             self.assertEqual(self.compare(*keys).data["executions"], {"incomplete": 4})
         missing = self.compare(*keys, run="d" * 32)
@@ -244,6 +262,14 @@ class Guards(unittest.TestCase):
             self.assertEqual(refused.data["needsWork"], list(keys))
             self.assertEqual(refused.data["problem"], "revision unavailable")
 
+        file, name = self.another_target()
+        self.attempt(file=file, planned=[name], cases=[dict(name=name, status="passed")])
+        saved = snapshot()
+        saved[file] += b"\n"
+        bad, other = self.compare(*keys).data["records"]
+        self.assertEqual([g["execution"] for g in bad["guards"]], ["matched", "matched", "unavailable"])
+        self.assertEqual([g["execution"] for g in other["guards"]], ["matched", "matched"])
+
     # guards: esc-298578a76ffb41e1a799a7988159e74d
     def test_a_persistent_failure_is_not_a_successful_retry(self):
         failed = dict(exit=1, failed=1, cases=[dict(name=self.exact, status="failed")])
@@ -254,18 +280,9 @@ class Guards(unittest.TestCase):
         self.assertEqual(self.query().data["guards"][0]["execution"], "retry-only")
 
         keys = self.shared_guards()
-        file = "test_retry.py"
-        (self.root / file).write_text(f"class Example(unittest.TestCase):\n    # guards: {self.key}\n    def test_read(self): pass\n")
-        for path, field, item in (
-            ("lib/tests/costs.json", "python", dict(file=file, name=self.name, tier="unit")),
-            (f"llm-dlc/regressions/{self.key}.json", "guards", dict(selector=file + "::" + self.name)),
-        ):
-            doc = json.loads((self.root / path).read_bytes())
-            doc[field].append(item)
-            self.write(path, doc)
-        self.doc.update(result="verified-retry", attempts=[], selected=[self.path, file])
+        file, name = self.another_target()
+        self.doc.update(result="verified-retry", attempts=[])
         self.attempt()
-        name = "test_retry." + self.name
         self.attempt(file=file, planned=[name], exit=1, failed=1, cases=[dict(name=name, status="failed")])
         self.attempt(2, file=file, planned=[name], cases=[dict(name=name, status="passed")])
         mixed = self.compare(*keys)
@@ -431,6 +448,16 @@ class Guards(unittest.TestCase):
         with self.assertRaises(tests.Refused):
             tests.compare(self.selector, run=self.run, rev=self.rev)
         self.assertEqual((self.root / path).read_bytes(), json.dumps(record).encode())
+
+        # Even a comparison with no usable guards must report shared receipt problems.
+        with patch.object(evidence.default_run, "_out", return_value="read.py"):
+            for change in (dict(tree="d"*40), dict(treeVerified=False), dict(result=""), dict(schema="old"), dict(id="other")):
+                with self.subTest(change), patch.dict(self.doc, change):
+                    empty = self.compare(none)
+                    self.assertIn("problem", empty.data)
+                    self.assertIn(empty.data["problem"], cli.render(empty))
+        repeated = evidence.compare(self.root, [none, none], self.run, self.rev, None)
+        self.assertEqual([r["id"] for r in repeated["records"]], [none])
 
 
 if __name__ == "__main__":
