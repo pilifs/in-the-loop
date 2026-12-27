@@ -61,7 +61,10 @@ impl<'a> Pair<'a> {
     }
 
     pub fn status(&self, who: &str, state: &str, phase: &str, base: &str, head: &str) -> String {
-        let member = self.member(who);
+        self.report(who, self.member(who), state, phase, base, head)
+    }
+
+    pub fn report(&self, who: &str, member: &str, state: &str, phase: &str, base: &str, head: &str) -> String {
         let hash = digest(json!([member,state,phase,base,head]));
         let id = &hash[..32];
         self.emit(who, "PairHandoff", id, &[member], json!({

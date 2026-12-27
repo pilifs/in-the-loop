@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T23:15:07.752Z",
-  "duration_seconds": 254032,
+  "ended": "2026-12-27T23:37:06.136Z",
+  "duration_seconds": 255350,
   "stats": {
     "turns": 44,
-    "api_calls": 3173,
-    "tool_calls": 5638,
-    "tool_errors": 70,
-    "compactions": 6,
+    "api_calls": 3247,
+    "tool_calls": 5789,
+    "tool_errors": 71,
+    "compactions": 7,
     "peak_context_tokens": 549868,
     "usage": {
-      "input_tokens": 4720163,
-      "output_tokens": 969514,
-      "cache_read_input_tokens": 942701579,
+      "input_tokens": 4859252,
+      "output_tokens": 997275,
+      "cache_read_input_tokens": 963799010,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2726,
-    "Bash": 2598,
+    "exec": 2799,
+    "Bash": 2672,
     "wait": 103,
     "followup_task": 76,
     "send_message": 75,
-    "apply_patch": 38,
+    "apply_patch": 42,
     "send_message_to_user_async": 8,
     "list_agents": 5,
     "sleep": 4,
@@ -43,6 +43,12 @@
   },
   "files_touched": [
     "~/code/in-the-loop-sha/engine/cli/README.md",
+    "~/code/in-the-loop-sha/engine/cli/src/main.rs",
+    "~/code/in-the-loop-sha/engine/cli/src/provenance/collaboration.rs",
+    "~/code/in-the-loop-sha/engine/cli/src/provenance/collaboration/display.rs",
+    "~/code/in-the-loop-sha/engine/cli/src/provenance/live/replay.rs",
+    "~/code/in-the-loop-sha/engine/cli/tests/agents.rs",
+    "~/code/in-the-loop-sha/engine/cli/tests/agents/collaboration.rs",
     "~/code/in-the-loop-sha/engine/python/inference.md",
     "~/code/in-the-loop-sha/engine/python/itl_catalog.py",
     "~/code/in-the-loop-sha/engine/python/itl_catalog_render.py",
@@ -155,24 +161,38 @@
     {
       "index": 6,
       "started": "2026-12-27T17:43:05.934Z",
-      "ended": "2026-12-27T23:15:07.752Z",
+      "ended": "2026-12-27T23:31:05.567Z",
       "turns": 8,
-      "api_calls": 483,
+      "api_calls": 519,
       "usage": {
-        "input_tokens": 627463,
-        "output_tokens": 144196,
-        "cache_read_input_tokens": 148885237,
+        "input_tokens": 679057,
+        "output_tokens": 161140,
+        "cache_read_input_tokens": 167323644,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 498345
+      "peak_context_tokens": 549770
+    },
+    {
+      "index": 7,
+      "started": "2026-12-27T23:31:05.585Z",
+      "ended": "2026-12-27T23:37:06.136Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 87495,
+        "output_tokens": 10817,
+        "cache_read_input_tokens": 2659024,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 90410
     }
   ],
   "log": {
-    "sha256": "59b262952618cdb32c823e85c0bc932370b0c125fbe8ca0fcf3d78b8552c58cd",
-    "bytes": 31804485,
-    "lines": 24726,
+    "sha256": "da4f37380f9cad0e8a89c2b0bed8f4a57661ed648ae0cfff1dc0ecb751ecdaf5",
+    "bytes": 32779515,
+    "lines": 25287,
     "gzip_bytes": null,
-    "cutId": "e559cf240001303214bb051b513ee2ed112ae2342cde190726905fab4f51c183",
+    "cutId": "7f5a88c789643aeae4ce4ed892b32cfdb600dc08f271d4a34cbb479cc7a49db0",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -793,6 +813,14 @@
       "summary": "Read several named cases after one replay of each saved answer",
       "body": "Add repeatable --case-id to questions verify and compare, including upstream comparisons. Keep up to 32 requests in first-occurrence order and mark unknown cases without losing their neighbors. Reuse the verified readings and sources without printing the rest of the roster. Retain the existing --case and explicit disclosure paths.\n\nChecked received and local readings against single-case results, replay counts, citations, gaps, missing and one-sided cases, wrong pins and an edited unrequested record. The focused run passed 202 tests, the changed run passed 558 and 240 saved replays agreed.",
       "log_sha256": "59b262952618cdb32c823e85c0bc932370b0c125fbe8ca0fcf3d78b8552c58cd"
+    },
+    {
+      "change_id": "tvwuovtzupklvvtskuvywznsxykumzmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare a current handoff with a pinned commit review",
+      "body": "Add itl why REV --review-since REPORT with optional --pin and --json. Reuse v2 replay to verify the original report, then check the current reading independently. Compare exact Git ranges, keep other merge parents separate, and reopen the current scope if the history does not connect. Surface assignment, advice and activity references without opening private reports.\n\nOn isolated fixtures the changed quick selection passed 521 checks and 240 replays. It covers later reports, a replacement reviewer, a separate merge resolution, equal-tree rewrites, withdrawal and a bad pin. The inventory and guide links also passed. Slower selections were left out apart from the authorized automatic whole suites.",
+      "log_sha256": "da4f37380f9cad0e8a89c2b0bed8f4a57661ed648ae0cfff1dc0ecb751ecdaf5"
     }
   ],
   "logs": {
@@ -1378,6 +1406,15 @@
       "lines": 24726,
       "gzip_bytes": null,
       "cutId": "e559cf240001303214bb051b513ee2ed112ae2342cde190726905fab4f51c183",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "da4f37380f9cad0e8a89c2b0bed8f4a57661ed648ae0cfff1dc0ecb751ecdaf5": {
+      "url": null,
+      "bytes": 32779515,
+      "lines": 25287,
+      "gzip_bytes": null,
+      "cutId": "7f5a88c789643aeae4ce4ed892b32cfdb600dc08f271d4a34cbb479cc7a49db0",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

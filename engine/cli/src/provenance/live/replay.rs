@@ -47,39 +47,45 @@ fn check(root: &Path, report: &Value, pins: Pins, commit: Option<&Oid>) -> Resul
     Ok(())
 }
 
-fn replay(root: &Path, revision: &str, path: &str, tools: bool, text: bool, job: bool) -> Result<i32> {
-    let commit = if job { None } else { Some(Oid::try_from(revision.to_owned())?) };
+// Both --as-of and --review-since check the same bounded bytes, receipt,
+// journal boundaries and withdrawals. Only the latter takes its old ID
+// from the report itself, independently of the new command-line target.
+fn verified(root: &Path, revision: Option<&str>, path: &str, tools: bool, text: bool,
+            job: bool, expected: Option<&str>) -> Result<Option<Value>> {
     let bytes = crate::capture::read_bounded(Path::new(path), MAX)?;
     let mut report: Value = serde_json::from_slice(&bytes)?;
     let subject = if job { "job" } else { "commit" };
-    if report["schema"] != SCHEMA || report[subject] != revision || tools && report["tools"] != true {
+    if report["schema"] != SCHEMA || revision.is_some_and(|id| report[subject] != id) || tools && report["tools"] != true {
         return Err("expected a matching itl-provenance/v2 snapshot for this subject".into());
     }
+    let commit = if job { None } else {
+        Some(Oid::try_from(report["commit"].as_str().ok_or("expected a commit report")?.to_owned())?)
+    };
     let seal = report.as_object_mut().and_then(|row| row.remove("digest")).ok_or("missing report digest")?;
     let canonical = serde_json::to_vec(&report)?;
     if seal != sha256_hex(&canonical) { return Err("saved report differs from its digest".into()); }
+    if expected.is_some_and(|digest| seal != digest) { return Err("saved report pin mismatch".into()); }
     let pins: Pins = serde_json::from_value(report["snapshot"].clone())?;
     if !((2..=RULES).contains(&pins.rules) || pins.rules == 1 && !text) || pins.repository != cache::repository(root)? { return Err("different repository or rules".into()); }
     // Resolve no source from an unattested snapshot. In particular, only
     // registered stream IDs can select paths under this repository.
     if !cache::attest(root, &canonical, false)? {
         eprintln!("itl: private snapshot receipt unavailable");
-        return Ok(3);
+        return Ok(None);
     }
     if let Err(why) = check(root, &report, pins, commit.as_ref()) {
         eprintln!("itl: cannot reproduce saved boundary ({why})");
-        return Ok(3);
+        return Ok(None);
     }
     report["digest"] = seal;
-    if text { display::print(&report, &mut crate::inference::stdout())?; }
-    else { writeln!(crate::inference::stdout(), "{report}")?; }
-    Ok(0)
+    Ok(Some(report))
 }
 
 pub(crate) fn run(args: &[&str]) -> Result<i32> {
     let (mut rev, mut tools, mut json, mut saved) = (None, false, false, None);
     let mut text = false;
     let mut job = None;
+    let (mut since, mut pin, mut structured) = (None, None, false);
     let mut args = args.iter().copied();
     while let Some(arg) = args.next() {
         match arg {
@@ -88,10 +94,27 @@ pub(crate) fn run(args: &[&str]) -> Result<i32> {
             "--collaboration" if !text => text = true,
             "--tools" if !tools => tools = true,
             "--as-of" if saved.is_none() => saved = Some(args.next().ok_or("missing saved report")?),
+            "--review-since" if since.is_none() => since = Some(args.next().ok_or("missing saved review report")?),
+            "--pin" if pin.is_none() => pin = Some(args.next().ok_or("missing report digest")?),
+            "--json" if !structured => structured = true,
             word if !word.starts_with('-') && rev.is_none() => rev = Some(word),
             _ => return Err("expected why [REV] --json=v2 [--tools] or why FULL_OID --as-of REPORT".into()),
         }
     }
+    if let Some(path) = since {
+        if rev.is_none() || job.is_some() || saved.is_some() || tools || text || json {
+            return Err("expected why REV --review-since REPORT [--pin DIGEST] [--json]".into());
+        }
+        let at = super::locate(rev)?;
+        let Some(old) = verified(&at.root, None, path, false, true, false, pin)? else { return Ok(3); };
+        let current = live(&at, false).map_err(|_| "current target unavailable, reopen its full scope")?;
+        let delta = super::collaboration::since::compare(&at.root, &old, &current)?;
+        let mut out = crate::inference::stdout();
+        if structured { writeln!(out, "{delta}")?; }
+        else { display::since(&delta, &mut out)?; }
+        return Ok(0);
+    }
+    if pin.is_some() || structured { return Err("use --pin and --json with --review-since REPORT".into()); }
     if let Some(name) = job {
         if rev.is_some() || tools || name.len() > 255 || !name.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
             || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) {
@@ -103,7 +126,11 @@ pub(crate) fn run(args: &[&str]) -> Result<i32> {
     let at = super::locate(job.is_none().then_some(rev.unwrap_or("HEAD")))?;
     let root = &at.root;
     if let Some(path) = saved {
-        return replay(root, job.or(rev).ok_or("replay requires a full commit ID")?, path, tools, text, job.is_some());
+        let id = job.or(rev).ok_or("replay requires a full commit ID")?;
+        let Some(report) = verified(root, Some(id), path, tools, text, job.is_some(), None)? else { return Ok(3); };
+        if text { display::print(&report, &mut crate::inference::stdout())?; }
+        else { writeln!(crate::inference::stdout(), "{report}")?; }
+        return Ok(0);
     }
     let mut report = match job { Some(name) => super::workers::job(&at, name)?, None => live(&at, tools)? };
     if text { display::print(&report, &mut crate::inference::stdout())?; return Ok(0); }

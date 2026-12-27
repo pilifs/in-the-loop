@@ -1003,7 +1003,8 @@ fn pinned_provenance_checks_repository_and_withdrawals_across_worktrees() {
     let saved = machine.path("answer.json");
     let replay = |repo: &Path| machine.itl(repo, &["why", &commit, "--as-of", saved.to_str().unwrap()]);
     let withheld = || {
-        for refused in [replay(&a), machine.itl(&a, &["why", &commit, "--collaboration", "--as-of", saved.to_str().unwrap()])] {
+        for refused in [replay(&a), machine.itl(&a, &["why", &commit, "--collaboration", "--as-of", saved.to_str().unwrap()]),
+                        machine.itl(&b, &["why", &commit, "--review-since", saved.to_str().unwrap(), "--json"])] {
             assert_eq!(refused.status.code(), Some(3));
             assert!(refused.stdout.is_empty() && String::from_utf8_lossy(&refused.stderr).contains("withheld"));
         }
@@ -2012,6 +2013,14 @@ fn a_later_review_closes_only_the_added_range_and_the_earlier_answer_stays_pinne
     let path = m.path("prior.json");
     fs::write(&path, &raw).unwrap();
     let later = p.status(REVIEWER, "reviewed", "two", &first, &last);
+    let since = m.json(&p.repo, &["why",&last,"--review-since",path.to_str().unwrap(),"--json"]);
+    assert_eq!(since["relation"], "same");
+    assert_eq!(since["added"], json!([]));
+    assert_eq!(since["uncovered"], json!([]));
+    assert_eq!(since["new_review_events"], json!([later]));
+    assert_eq!(since["newly_covered"], json!(std::collections::BTreeSet::from([&fix,&last])));
+    assert_eq!(since["current"]["advice"], before["advice"]);
+    assert!(!since.to_string().contains(&held));
     let now = p.why(&last);
     assert_eq!(now["reviews"][1]["event"], later);
     assert_eq!(now["reviews"][1]["base"], first);
@@ -2027,6 +2036,69 @@ fn a_later_review_closes_only_the_added_range_and_the_earlier_answer_stays_pinne
 }
 
 #[test]
+fn review_since_separates_new_commits_from_reports_and_preserves_each_assignment() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use collaboration::*;
+    let m = machine();
+    let p = Pair::new(&m);
+    let one = p.commit(&[&p.base], "original");
+    let two = p.commit(&[&one], "next");
+    p.status(WORKER,"handoff","one",&p.base,&one);
+    let original = p.status(REVIEWER,"reviewed","one",&p.base,&one);
+    let raw = m.read(&p.repo,&["why",&one,"--json=v2"]);
+    let saved: Value = serde_json::from_str(&raw).unwrap();
+    let path = m.path("private.json");
+    let file = path.to_str().unwrap();
+    fs::write(file, &raw).unwrap();
+    let delta = |head: &str| m.json(&p.repo,&["why",head,"--review-since",file,"--pin",saved["digest"].as_str().unwrap(),"--json"]);
+    let same = delta(&one);
+    assert_eq!(same["schema"], "itl-review-since/v1");
+    assert_eq!(same["relation"], "same");
+    assert_eq!(same["before"],same["current"]);
+    for field in ["added","newly_covered","uncovered","unverified","new_review_events"] {
+        assert_eq!(same[field], json!([]), "{field}");
+    }
+    p.status(WORKER,"handoff","two",&one,&two);
+    let blocked = p.status(REVIEWER,"blocked","two",&one,&two);
+    p.decision("change",&two,&two,"adopt",true);
+    let open = delta(&two);
+    assert_eq!(open["relation"],"descendant");
+    for field in ["added","uncovered","newly_uncovered"] { assert_eq!(open[field], json!([two])); }
+    assert_eq!(open["before"]["scope"][0]["events"],json!([original]));
+    assert_eq!(open["new_activity_events"],json!([blocked]));
+    assert_eq!(open["new_advice_events"][0], p.why(&two)["advice"][0]["event"]);
+    assert!(open["new_advice_events"][0].is_string());
+    let shown = m.read(&p.repo,&["why",&two,"--review-since",file]);
+    assert!(shown.contains(&format!("Review missing (1)  {two}")) && !shown.contains("private-"), "{shown}");
+    let seat = p.join("Next","reviewer","private-replacement","day-1");
+    let result = p.report("private-replacement",&seat,"reviewed","two",&one,&two);
+    let covered = delta(&two);
+    assert_eq!(covered["new_review_events"],json!([result]));
+    assert_eq!(covered["newly_covered"],json!([two]));
+    assert_eq!(covered["uncovered"], json!([]));
+    assert_eq!(covered["current"]["reviews"],p.why(&two)["reviews"]);
+    let reports = &covered["current"]["reviews"];
+    assert_eq!(reports[0]["assignment"],p.reviewer);
+    assert_eq!(reports[1]["assignment"],seat);
+    assert_eq!(reports[1]["reviewer"],"Next");
+    assert_eq!(reports[1]["phase"],"two");
+    assert_eq!(reports[1]["base"],one);
+    assert_eq!(reports[1]["head"],two);
+    assert_eq!(delta(&one)["current"]["scope"],same["before"]["scope"]);
+    assert_eq!(m.read(&p.repo,&["why",&one,"--as-of",file]),raw);
+    assert_eq!(fs::read_to_string(file).unwrap(),raw);
+    for refused in [
+        m.itl(&p.repo,&["why",&two,"--review-since",file,"--pin",&"0".repeat(64)]),
+        m.itl(&p.repo,&["why","--review-since",file]),
+        m.itl(&p.repo,&["why",&two,"--review-since",file,"--as-of",file]),
+        m.itl(&m.repository("foreign-review"),&["why","HEAD","--review-since",file]),
+    ] {
+        assert_eq!(refused.status.code(),Some(2));
+        assert!(refused.stdout.is_empty());
+    }
+}
+
+#[test]
 fn a_rewrite_needs_its_own_range_and_the_reviewers_own_report() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     use collaboration::*;
@@ -2036,7 +2108,16 @@ fn a_rewrite_needs_its_own_range_and_the_reviewers_own_report() {
     let new = p.commit(&[&p.base], "same patch");
     p.status(WORKER,"handoff","one",&p.base,&old);
     p.status(REVIEWER,"reviewed","one",&p.base,&old);
+    let saved = m.path("old.json");
+    fs::write(&saved, p.why(&old).to_string()).unwrap();
     p.status(WORKER,"handoff","one",&p.base,&new);
+    for head in [&new, &p.commit(&[], "other root"), &p.base] {
+        let delta = m.json(&p.repo,&["why",head,"--review-since",saved.to_str().unwrap(),"--json"]);
+        assert_eq!(delta["relation"],"reopen");
+        assert_eq!(delta["uncovered"],json!([head]));
+        assert!(delta["newly_covered"].is_null());
+    }
+    assert!(m.read(&p.repo,&["why",&new,"--review-since",saved.to_str().unwrap()]).contains("Reopen the full current change"));
     let answer = p.why(&new);
     assert_eq!(answer["coverage"]["review"], "not on record");
     assert_eq!(answer["reviews"], json!([]));
@@ -2054,6 +2135,9 @@ fn a_rewrite_needs_its_own_range_and_the_reviewers_own_report() {
     assert_eq!(incomplete["reviews"], json!([]));
     assert_eq!(incomplete["coverage"]["review"], "unverified");
     assert_eq!(incomplete["review_activity"][0]["state"], "blocked");
+    let delta = m.json(&p.repo,&["why",&new,"--review-since",saved.to_str().unwrap(),"--json"]);
+    assert_eq!(delta["unverified"],json!([new]));
+    assert_eq!(delta["uncovered"],json!([]));
     p.status(REVIEWER,"reviewed","one",&p.base,&new);
     assert_eq!(p.why(&new)["reviews"].as_array().unwrap().len(),1);
 }
@@ -2071,6 +2155,9 @@ fn a_reviewed_incoming_change_does_not_certify_a_recorded_merge_resolution() {
     let merged = p.commit(&[&other,&resolution], "generated");
     p.status(WORKER,"handoff","work",&p.base,&incoming);
     p.status(REVIEWER,"reviewed","work",&p.base,&incoming);
+    let saved = m.path("incoming.json");
+    fs::write(&saved, p.why(&incoming).to_string()).unwrap();
+    let since = || m.json(&p.repo,&["why",&merged,"--review-since",saved.to_str().unwrap(),"--json"]);
     let start = p.commit(&[], &json!({"schema":"itl-landing-record/v1","version":1,"kind":"LandingRecordStarted",
         "actor":{"kind":"unknown"},"inputs":[],"data":{"landing":p.base,"line":p.base}}).to_string());
     let requested = p.commit(&[&start], &json!({"schema":"itl-landing-record/v1","version":1,"kind":"LandingRequested",
@@ -2087,7 +2174,19 @@ fn a_reviewed_incoming_change_does_not_certify_a_recorded_merge_resolution() {
     let text = m.collaboration(&p.repo, &result);
     assert!(text.contains("recorded merge resolution") && text.contains("incoming change"), "{text}");
     assert!(text.contains("Review status  not on record") && text.contains("Maker      not on record"));
-    p.status(REVIEWER,"reviewed","resolve",&line,&resolution);
+    let open = since();
+    assert_eq!(open["added"],json!([resolution,merged]));
+    assert_eq!(open["joined"],json!([line,other]));
+    assert_eq!(open["uncovered"],json!(std::collections::BTreeSet::from([&resolution,&merged])));
+    let later = p.status(REVIEWER,"reviewed","resolve",&line,&resolution);
+    let delta = since();
+    assert_eq!(delta["uncovered"],json!([merged]));
+    assert_eq!(delta["newly_covered"],json!([resolution]));
+    let scope = &delta["current"]["scope"];
+    assert_eq!(scope[0]["merge"],"writer-generated");
+    let found = scope.as_array().unwrap().iter().find(|c| c["commit"] == resolution).unwrap();
+    assert_eq!(found["merge"],"recorded-resolution");
+    assert_eq!(found["events"],json!([later]));
     let result = p.why(&merged);
     assert_eq!(result["coverage"]["review"],"not on record");
     let covered = result["merges"].as_array().unwrap().iter().find(|r| r["commit"] == resolution).unwrap();

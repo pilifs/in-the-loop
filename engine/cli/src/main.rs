@@ -169,6 +169,8 @@ const HELP: &str = "itl  ·  local agent history
   itl why [REV] --json=v2 [--tools]  Pin writer, shared and private provenance in one report
   itl why --job ID [--json=v2]     Show verified worker submissions of a returned job
   itl why FULL_ID --as-of REPORT    Replay a saved v2 answer in this repository
+  itl why REV --review-since REPORT [--pin DIGEST] [--json]
+                                    Compare recorded review ranges with a saved v2 report
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
   itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
@@ -444,7 +446,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 [rev, "--changed"] if !rev.starts_with('-') => (*rev, Search::Changed),
                 ["--file", path] => ("HEAD", Search::File(path)),
                 [rev, "--file", path] if !rev.starts_with('-') => (*rev, Search::File(path)),
-                args if args.iter().any(|word| matches!(*word, "--json=v2" | "--as-of" | "--collaboration" | "--job")) => {
+                args if args.iter().any(|word| matches!(*word, "--json=v2" | "--as-of" | "--collaboration" | "--job" | "--review-since")) => {
                     if selection.historical() { return Err("use --as-of for v2 provenance".into()); }
                     return provenance::live::run(args);
                 }

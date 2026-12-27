@@ -289,6 +289,49 @@ fn submissions(report: &Value, out: &mut impl Write) -> Result<()> {
     Ok(())
 }
 
+pub(crate) fn since(delta: &Value, out: &mut impl Write) -> Result<()> {
+    for (key, label) in [("before", "Saved"), ("current", "Current")] {
+        let side = &delta[key];
+        let reviews = rows(&side["reviews"]);
+        writeln!(out, "{label:<8} {}  ·  {}  ·  {} review reports",
+            oid(&side["commit"]), status(&side["review"]), reviews.len())?;
+        for r in reviews.iter().rev().take(2) {
+            writeln!(out, "  {}  ·  {}/{}/{}  ·  event {}  ·  {}..{}", name(&r["reviewer"]),
+                name(&r["team"]), name(&r["round"]), name(&r["phase"]), short(&r["event"]),
+                oid(&r["base"]), oid(&r["head"]))?;
+        }
+    }
+    match delta["relation"].as_str() {
+        Some("same") => writeln!(out, "Same commit. No new commits.")?,
+        Some("descendant") => writeln!(out, "{} added commits  ·  {} joined through other parents",
+            rows(&delta["added"]).len(), rows(&delta["joined"]).len())?,
+        _ => writeln!(out, "Reopen the full current change. No verified path from the saved commit (rewrite, sibling or unavailable history).")?,
+    }
+    writeln!(out, "Newly visible  {} completed reviews  ·  {} activity events  ·  {} advice decisions",
+        rows(&delta["new_review_events"]).len(), rows(&delta["new_activity_events"]).len(),
+        rows(&delta["new_advice_events"]).len())?;
+    for (key, label) in [("unverified","Verify coverage"), ("uncovered","Review missing"),
+                         ("newly_uncovered","Newly uncovered"), ("newly_covered","Newly covered")] {
+        if delta[key].is_null() { continue; }
+        let ids = rows(&delta[key]);
+        write!(out, "{label} ({})", ids.len())?;
+        for commit in ids.iter().take(4) { write!(out, "  {}", oid(commit))?; }
+        writeln!(out)?;
+    }
+    let now = &delta["current"];
+    let merges = rows(&now["scope"]).iter().filter(|row| row["merge"].is_string()).collect::<Vec<_>>();
+    for row in merges.iter().take(3) {
+        let events = rows(&row["events"]).iter().take(2).map(short).collect::<Vec<_>>();
+        writeln!(out, "Merge  {}  ·  {}  ·  {}  {}", oid(&row["commit"]), name(&row["merge"]),
+            name(&row["state"]), events.join(", "))?;
+    }
+    let gaps = rows(&now["gaps"]);
+    writeln!(out, "{} merges  ·  {} current evidence gaps", merges.len(), gaps.len())?;
+    for gap in gaps.iter().take(3) { writeln!(out, "  {}  ·  {}", name(&gap["scope"]), name(&gap["reason"]))?; }
+    writeln!(out, "Use --json for all IDs and ranges. Review records establish neither approval nor writer inclusion.")?;
+    Ok(())
+}
+
 pub(crate) fn print(report: &Value, out: &mut impl Write) -> Result<()> {
     if report["job"].is_string() { return submissions(report, out); }
     writeln!(out, "{}  ·  collaboration", oid(&report["commit"]))?;
