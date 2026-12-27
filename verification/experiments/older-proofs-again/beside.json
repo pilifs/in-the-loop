@@ -93,8 +93,13 @@
    "override": {
     "steps": [
      {
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 286 verification/.work-286/older-answers-beside-the-route/jars",
+      "cwd": "."
+     },
+     {
       "name": "vulnerable-protected-state-mutation at the frozen bound 8 (5.3.18): the refutation, alone",
-      "run": "python3 examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/proofs/prove.py vulnerable-protected-state-mutation --timeout 1700 --work verification/.work-286/older-answers-beside-the-route",
+      "run": "python3 examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/proofs/prove.py vulnerable-protected-state-mutation --timeout 1700 --work verification/.work-286/older-answers-beside-the-route --jars verification/.work-286/older-answers-beside-the-route/jars",
       "cwd": "."
      }
     ],
@@ -115,6 +120,25 @@
      "memory": "4G",
      "duration": "15m",
      "timeout": "1h30m"
+    },
+    "links": {
+     "findings": [
+      "VF-055"
+     ]
+    },
+    "source": {
+     "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+    },
+    "needs": [
+     {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+     }
+    ],
+    "environment": {
+     "network": "none",
+     "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+     }
     }
    }
   },
@@ -177,8 +201,13 @@
    "override": {
     "steps": [
      {
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 287 verification/.work-287/older-answers-beside-the-route/jars",
+      "cwd": "."
+     },
+     {
       "name": "287 preservation at its frozen bounds",
-      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py preservation --timeout 3600 --work verification/.work-287/older-answers-beside-the-route",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py preservation --timeout 3600 --work verification/.work-287/older-answers-beside-the-route --jars verification/.work-287/older-answers-beside-the-route/jars",
       "cwd": "."
      }
     ],
@@ -199,6 +228,25 @@
      "memory": "6G",
      "duration": "10m",
      "timeout": "2h"
+    },
+    "links": {
+     "findings": [
+      "VF-055"
+     ]
+    },
+    "source": {
+     "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+    },
+    "needs": [
+     {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+     }
+    ],
+    "environment": {
+     "network": "none",
+     "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+     }
     }
    }
   },
@@ -211,8 +259,13 @@
    "override": {
     "steps": [
      {
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 288 verification/.work-288/older-answers-beside-the-route/jars",
+      "cwd": "."
+     },
+     {
       "name": "fixed-security at the frozen bound",
-      "run": "python3 examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/proofs/prove.py fixed-security --timeout 3300 --work verification/.work-288/older-answers-beside-the-route",
+      "run": "python3 examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/proofs/prove.py fixed-security --timeout 3300 --work verification/.work-288/older-answers-beside-the-route --jars verification/.work-288/older-answers-beside-the-route/jars",
       "cwd": "."
      }
     ],
@@ -234,6 +287,25 @@
      "memory": "4G",
      "duration": "25m",
      "timeout": "1h30m"
+    },
+    "links": {
+     "findings": [
+      "VF-055"
+     ]
+    },
+    "source": {
+     "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+    },
+    "needs": [
+     {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+     }
+    ],
+    "environment": {
+     "network": "none",
+     "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+     }
     }
    }
   },
@@ -299,8 +371,13 @@
    "override": {
     "steps": [
      {
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 289 verification/.work-289/older-answers-beside-the-route/jars",
+      "cwd": "."
+     },
+     {
       "name": "289 preservation at its frozen bounds",
-      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py preservation --timeout 1800 --work verification/.work-289/older-answers-beside-the-route",
+      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py preservation --timeout 1800 --work verification/.work-289/older-answers-beside-the-route --jars verification/.work-289/older-answers-beside-the-route/jars",
       "cwd": "."
      }
     ],
@@ -321,6 +398,25 @@
      "memory": "4G",
      "duration": "10m",
      "timeout": "1h"
+    },
+    "links": {
+     "findings": [
+      "VF-055"
+     ]
+    },
+    "source": {
+     "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+    },
+    "needs": [
+     {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+     }
+    ],
+    "environment": {
+     "network": "none",
+     "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+     }
     }
    }
   },
@@ -383,8 +479,13 @@
    "override": {
     "steps": [
      {
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 290 verification/.work-290/older-answers-beside-the-route/jars",
+      "cwd": "."
+     },
+     {
       "name": "290 preservation at its frozen bounds",
-      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py preservation --timeout 1800 --work verification/.work-290/older-answers-beside-the-route",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py preservation --timeout 1800 --work verification/.work-290/older-answers-beside-the-route --jars verification/.work-290/older-answers-beside-the-route/jars",
       "cwd": "."
      }
     ],
@@ -405,6 +506,25 @@
      "memory": "4G",
      "duration": "10m",
      "timeout": "1h"
+    },
+    "links": {
+     "findings": [
+      "VF-055"
+     ]
+    },
+    "source": {
+     "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+    },
+    "needs": [
+     {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+     }
+    ],
+    "environment": {
+     "network": "none",
+     "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+     }
     }
    }
   },

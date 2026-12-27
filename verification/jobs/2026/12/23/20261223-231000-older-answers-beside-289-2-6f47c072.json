@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-289-2-6f47c072",
+  "title": "Decide the answers of 289-spring-security-cve-2022-22978-regex-request-matcher-bypass beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261119-155814-foundation-requalification-of-289-preser once more with the current checker. Its answers count for 289-spring-security-cve-2022-22978-regex-request-matcher-bypass and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "289-2",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "289-2",
+    "work": "6f47c07266531061ff6b2b5f736874764126ca37b69b1bd58848200ec1323883"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "patch",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "10m",
+    "timeout": "1h"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 289 verification/.work-289/older-answers-beside-the-route/jars",
+      "cwd": "."
+    },
+    {
+      "name": "289 preservation at its frozen bounds",
+      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py preservation --timeout 1800 --work verification/.work-289/older-answers-beside-the-route --jars verification/.work-289/older-answers-beside-the-route/jars",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-289/older-answers-beside-the-route/preservation/outcome.json",
+    "verification/.work-289/older-answers-beside-the-route/preservation/evidence.json",
+    "verification/.work-289/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+  ],
+  "supersedes": "20261223-231000-older-answers-beside-289-2-9d103a33"
+}

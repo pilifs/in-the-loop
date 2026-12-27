@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-287-2-c946914b",
+  "title": "Decide the answers of 287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72 beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261119-155814-foundation-requalification-of-287-preser once more with the current checker. Its answers count for 287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72 and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "287-2",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "287-2",
+    "work": "c946914b72081742aedc5e23891a3291e2ef1c143f2a063037cdfa187b7f0c31"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "6G",
+    "duration": "10m",
+    "timeout": "2h"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 287 verification/.work-287/older-answers-beside-the-route/jars",
+      "cwd": "."
+    },
+    {
+      "name": "287 preservation at its frozen bounds",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py preservation --timeout 3600 --work verification/.work-287/older-answers-beside-the-route --jars verification/.work-287/older-answers-beside-the-route/jars",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json",
+    "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json",
+    "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt",
+    "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+  ],
+  "supersedes": "20261223-231000-older-answers-beside-287-2-8666a844"
+}
