@@ -1,0 +1,917 @@
+{
+  "schema": "q202-conditional-gates-results/v1",
+  "recipeId": "jvmcontract-conditional-gates/v1",
+  "recipePath": "verification/experiments/conditional-gates/conditional-gates.lean-recipe.json",
+  "recipeSha256": "9a80b1bf2abe238fd51b44839ac345f733486ad24ec0d745f871adadc7ba7398",
+  "leanToolchain": {
+    "id": "tool:lean-4.36.0",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "tree": {
+      "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+      "files": 18261,
+      "bytes": 3216410722
+    },
+    "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+  },
+  "policy": "foundational-v1",
+  "upstreamAndLibPins": {
+    "pinnedFiles": {
+      "verification/experiments/lean-trial-lean/CycleEncoding.lean": {
+        "sha256": "9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50",
+        "gitBlobSha1": "2a55c670b3c6a8562755c25504ba83ff0cbd23a4",
+        "pinnedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c"
+      },
+      "verification/experiments/lean-trial-lean/ExportedBridge.lean": {
+        "sha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+        "gitBlobSha1": "f089cf78839678b4a06713d432b1ab7087888691",
+        "pinnedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c"
+      },
+      "verification/experiments/lean-trial-lean/cycle-encoding.lean-recipe.json": {
+        "sha256": "e38909f6b0929f30a33c7cf0e4034e96bac05f87f088c61027a9aedf9a98190e",
+        "gitBlobSha1": "890e7db2447feb6d81448d9166d263c3fd9eecfd",
+        "pinnedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c"
+      },
+      "verification/experiments/cycle-graph/CycleGraphEquiv.lean": {
+        "sha256": "88c0ab0ad7df1b6f139fd785eb611ad9e935076065d764805b8198c36bff5c33",
+        "gitBlobSha1": "d4d1aa313ed999a44dfef1b51d17230f5f69bb7b",
+        "pinnedCommit": "bd3242dbc0909adbdff1d3e9b07095a70b960f11"
+      },
+      "verification/experiments/cycle-graph/cycle-graph.lean-recipe.json": {
+        "sha256": "eff973b21da76916482f0c60e1b8e42d1a5113f31f633f5822f3e6ef6181b537",
+        "gitBlobSha1": "bcf83fea3d5e426dd5d39b74a7e30a762c45424f",
+        "pinnedCommit": "bd3242dbc0909adbdff1d3e9b07095a70b960f11"
+      },
+      "verification/experiments/gate-clauses/GateClauseEquiv.lean": {
+        "sha256": "63fc29b0d93ba5b9355f31d4bbf68774b8bd0b7da7a37bb0b3abd6005b146ac0",
+        "gitBlobSha1": "fbf2f436b638358c82c56c857f7c73ff1dd18990",
+        "pinnedCommit": "fd3593f38147c9eb4de6058ac2499fa7d4c5819d"
+      },
+      "verification/experiments/gate-clauses/ExpectedQ117Clauses.lean": {
+        "sha256": "fd6a45b8707579e811845b3ad68c07fa4a308409fb2b47d016c313831d519edd",
+        "gitBlobSha1": "53c1c64b651e745b0dd6439b767b5e8a56b278de",
+        "pinnedCommit": "fd3593f38147c9eb4de6058ac2499fa7d4c5819d"
+      },
+      "verification/experiments/gate-clauses/gate-clauses.lean-recipe.json": {
+        "sha256": "e47c67f05ec9d162ff18cd93a1c793052a700d4fe02c195f099cf5e03b00c1c4",
+        "gitBlobSha1": "c968a9c7db1c5ab008e30c1c6fe392d0c5f1743a",
+        "pinnedCommit": "fd3593f38147c9eb4de6058ac2499fa7d4c5819d"
+      },
+      "lib/Cargo.toml": {
+        "sha256": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+        "gitBlobSha1": "018c659ce0c6def549a42530518f46f3280970cd",
+        "pinnedCommit": "eb72fc253703d5b186808db1ec855a6724e834a2"
+      },
+      "lib/Cargo.lock": {
+        "sha256": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+        "gitBlobSha1": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "pinnedCommit": "eb72fc253703d5b186808db1ec855a6724e834a2"
+      },
+      "lib/src/bmc/bits.rs": {
+        "sha256": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+        "gitBlobSha1": "75ac4c9585d3ceedfafe48d4c6625674b8a2e699",
+        "pinnedCommit": "eb72fc253703d5b186808db1ec855a6724e834a2"
+      },
+      "lib/src/bmc/sums.rs": {
+        "sha256": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965",
+        "gitBlobSha1": "0e9e2e3227cc2cdf458f68cc05987ea4f30225b1",
+        "pinnedCommit": "eb72fc253703d5b186808db1ec855a6724e834a2"
+      },
+      "lib/src/bmc/sat.rs": {
+        "sha256": "6571dd14199be11df4ac4dc77c05163ebf8801f7a77c522632d9839ac0bf8245",
+        "gitBlobSha1": "dea4c8b33031047373c57c31be17483e028aea6c",
+        "pinnedCommit": "eb72fc253703d5b186808db1ec855a6724e834a2"
+      },
+      "lib/src/bmc/transcript.rs": {
+        "sha256": "196abb0c7c5a6392486bb8c3d0f312be0fe63aa7b74819a196665abcfa165a71",
+        "gitBlobSha1": "e03978f5d4c20da72c7b2f546452fba099988a25",
+        "pinnedCommit": "eb72fc253703d5b186808db1ec855a6724e834a2"
+      },
+      "lib/lean/foundational-v1.json": {
+        "sha256": "1f90f4d442ccf2e4450f6b10d07eec296995b7139c8765d9bec8ae968738521f",
+        "gitBlobSha1": "55f4d22b1b233785f093dd9ba9ec74c95f41c6fb",
+        "pinnedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c"
+      },
+      "lib/lean/Inspect.lean": {
+        "sha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706",
+        "gitBlobSha1": "bce9c639a94402123b2fdbf8e734f79e0058f314",
+        "pinnedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c"
+      },
+      "lib/lean/toolchain.json": {
+        "sha256": "9f7950c8eabae71b3a9ba267e0602af94483fc2bf05599f93d56d13c75378d95",
+        "gitBlobSha1": "0320971e03e514187dd8b7382da57edd84612911",
+        "pinnedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c"
+      }
+    },
+    "libTree": {
+      "fileCount": 275,
+      "totalBytes": 7600812,
+      "manifestSha256": "d63ee75ca5da6549b3ee617ce1ac923808d66957263404f3c91961987e310e9e"
+    },
+    "dirtyCopyControls": {
+      "dirty_q114_cycle_encoding": {
+        "rejected": true,
+        "reason": "SHA-256 mismatch on verification/experiments/lean-trial-lean/CycleEncoding.lean: observed 2271ea0afc11314e67b8f38a7c1307af438ff6e7d5bf700755b817980ead5fdd, expected 9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50"
+      },
+      "dirty_q140_cycle_graph": {
+        "rejected": true,
+        "reason": "SHA-256 mismatch on verification/experiments/cycle-graph/CycleGraphEquiv.lean: observed a80fab9fdf8f3fe81859a4aadb594e688837cfc04bc0f4a02b921dc3fcf09562, expected 88c0ab0ad7df1b6f139fd785eb611ad9e935076065d764805b8198c36bff5c33"
+      },
+      "dirty_q178_gate_clauses": {
+        "rejected": true,
+        "reason": "SHA-256 mismatch on verification/experiments/gate-clauses/GateClauseEquiv.lean: observed 221035fd820ae6f2697af2a9580ded22d8cee7f5b4cc55508c8ca4c749df8ac7, expected 63fc29b0d93ba5b9355f31d4bbf68774b8bd0b7da7a37bb0b3abd6005b146ac0"
+      },
+      "dirty_lib_bits_rs": {
+        "rejected": true,
+        "reason": "SHA-256 mismatch on lib/src/bmc/bits.rs: observed fb210dce345f94902e7cc9fa30dc087840aae32753187d691ba1376faa063dd8, expected ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc"
+      }
+    }
+  },
+  "capturesAndRoundTrip": {
+    "condUpdate32": {
+      "jsonSha256": "99b10a065d4f6eeeee7d99ee5911c304fe287ea17fd9a85b80cebf7708bc5778",
+      "rawDimacsSha256": "6ce4db201a52ee6aac3641518db57d157271f91dd1cf418b07a13e220948afa9",
+      "rawDimacsBytes": 8647,
+      "rawTranscriptSha256": "cdd63b552b53ee793f1274c6c4e5bcb1d522055ca0e89b56224505d45ba3a5f6",
+      "clauseCount": 666,
+      "gateCounts": {
+        "and": 95,
+        "ite": 32,
+        "totalGates": 190,
+        "xor": 63
+      },
+      "foldingTelemetry": {
+        "booleanIdentityIteFolded": true,
+        "booleanNegationIteFolded": true,
+        "constantFalseSelectorFoldedToElse": true,
+        "constantTrueSelectorFoldedToThen": true,
+        "equalBranchesFoldedToArm": true,
+        "extraClausesFromFolds": 0,
+        "extraVariablesFromFolds": 0,
+        "repeatedAdderHashConsed": true,
+        "repeatedIteBitsHashConsed": true
+      },
+      "leanRoundTripIdentical": true
+    },
+    "negGuardSelect16": {
+      "jsonSha256": "ee497eb76b9bf0529a2b9d65273d7f70cf8bfd0eeb7560359737149ca3c336f3",
+      "rawDimacsSha256": "05d30252226344e4239bbed757e219bdd376318a4fee4b64d9e992711568715f",
+      "rawDimacsBytes": 3513,
+      "rawTranscriptSha256": "4bf169a118046253ea12e1cba0f57a672a4856a391750f7dcb94033df4c0c645",
+      "clauseCount": 292,
+      "gateCounts": {
+        "and": 33,
+        "ite": 16,
+        "totalGates": 81,
+        "xor": 32
+      },
+      "foldingTelemetry": {
+        "constantFalseSelectorFolded": true,
+        "equalBranchesWithNegatedGuardFolded": true,
+        "extraClausesFromFolds": 0,
+        "extraVariablesFromFolds": 0,
+        "repeatedNegatedGuardIteHashConsed": true,
+        "sharedAndSubexpressionHashConsed": true,
+        "sharedXorSubexpressionHashConsed": true
+      },
+      "leanRoundTripIdentical": true
+    },
+    "rawByteNegativeControls": {
+      "missing_trailing_lf": {
+        "rejected": true,
+        "reason": "missing trailing LF in raw DIMACS bytes"
+      },
+      "crlf_line_endings": {
+        "rejected": true,
+        "reason": "CRLF line endings are rejected in raw DIMACS check"
+      },
+      "comment_line_injected": {
+        "rejected": true,
+        "reason": "unexpected non-clause line 1: 'c extra'"
+      },
+      "double_space_padding": {
+        "rejected": true,
+        "reason": "non-canonical spacing on line 1: '1  0'"
+      }
+    }
+  },
+  "robddVerificationAndSemanticControls": {
+    "condUpdate32Robdd": {
+      "inputWidth": 66,
+      "outputWidth": 32,
+      "nodeCount": 13888,
+      "allEquivalent": true,
+      "assumedAllEquivalent": true,
+      "hasLiveObservableIte": true
+    },
+    "negGuardSelect16Robdd": {
+      "inputWidth": 50,
+      "outputWidth": 16,
+      "nodeCount": 616,
+      "allEquivalent": true,
+      "assumedAllEquivalent": true,
+      "hasLiveObservableIte": true
+    },
+    "malformedGraphRefusalControls": {
+      "aliased_input_vars": {
+        "rejected": true,
+        "reason": "conflicting/aliased input variable 2 at bit 1"
+      },
+      "override_fixed_true_1": {
+        "rejected": true,
+        "reason": "input bit 0 overrides fixed true variable 1"
+      },
+      "gate_redefines_input": {
+        "rejected": true,
+        "reason": "gate #0 redefines already-bound variable 2"
+      },
+      "forward_gate_reference": {
+        "rejected": true,
+        "reason": "gate #0 (var 5) has forward/undefined operand 9"
+      },
+      "incomplete_requested_outputs": {
+        "rejected": true,
+        "reason": "incomplete/mismatched outputs length 1 != requested w=2"
+      },
+      "undefined_gap_output_literal": {
+        "rejected": true,
+        "reason": "undefined output literal 7"
+      }
+    },
+    "semanticWitnessControls": {
+      "swappedIteArm": {
+        "caseId": "cond-update-32",
+        "mutatedGate": 226,
+        "detected": true,
+        "outputMismatchBit": 0,
+        "witness": {
+          "packedInputsHex": "0x100000000",
+          "inputBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "clausesSatisfiedBySigma": true,
+          "clauseOutputWord": 1,
+          "graphOutputWord": 0,
+          "clauseGuardBits": [
+            0,
+            1,
+            0
+          ],
+          "graphGuardBits": [
+            0,
+            1,
+            0
+          ],
+          "slackVariablesUsed": {}
+        }
+      },
+      "wrongSelectorPolarity": {
+        "caseId": "neg-guard-select-16",
+        "mutatedGate": 117,
+        "detected": true,
+        "outputMismatchBit": 0,
+        "witness": {
+          "packedInputsHex": "0x0",
+          "inputBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "clausesSatisfiedBySigma": true,
+          "clauseOutputWord": 1,
+          "graphOutputWord": 0,
+          "clauseGuardBits": [
+            1,
+            1
+          ],
+          "graphGuardBits": [
+            1,
+            1
+          ],
+          "slackVariablesUsed": {}
+        }
+      },
+      "weakenedIteDefinition": {
+        "caseId": "neg-guard-select-16",
+        "mutatedGate": 117,
+        "preservedAll2Pow50IntendedInputs": true,
+        "slackVariableCount": 1,
+        "detected": true,
+        "outputMismatchBit": 0,
+        "witness": {
+          "packedInputsHex": "0x100010000",
+          "inputBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "clausesSatisfiedBySigma": true,
+          "clauseOutputWord": 0,
+          "graphOutputWord": 1,
+          "clauseGuardBits": [
+            1,
+            1
+          ],
+          "graphGuardBits": [
+            1,
+            1
+          ],
+          "slackVariablesUsed": {
+            "117": false
+          }
+        }
+      },
+      "strongerIteClauseExcludingIntendedInput": {
+        "caseId": "cond-update-32",
+        "mutatedGate": 226,
+        "detected": true,
+        "witness": {
+          "packedInputsHex": "0x10000000000000000",
+          "inputBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "clausesSatisfiedBySigma": false,
+          "clauseOutputWord": 0,
+          "graphOutputWord": 0,
+          "clauseGuardBits": [
+            1,
+            1,
+            0
+          ],
+          "graphGuardBits": [
+            1,
+            1,
+            0
+          ],
+          "slackVariablesUsed": {}
+        }
+      },
+      "harmlessClauseAndLiteralReorder": {
+        "caseId": "cond-update-32",
+        "syntaxChanged": true,
+        "allEquivalent": true
+      },
+      "nonMonotoneSparseNoncontiguousRenaming": {
+        "caseId": "neg-guard-select-16",
+        "syntaxChanged": true,
+        "allEquivalent": true
+      },
+      "unfoldedVsFoldedGates": {
+        "caseId": "neg-guard-select-16",
+        "allEquivalent": true
+      }
+    }
+  },
+  "leanKernelCheck": {
+    "wallSeconds": 62.9505,
+    "peakKiB": 1612540,
+    "modelId": "1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424",
+    "registrationSha256": "225feac30075f65ce8dffe97e87455a133883c07e0464949a44df1fe7bb267d3",
+    "control": {
+      "module": "ConditionalGates",
+      "proposition": "GateClauseEquiv.evalCnf (fun v => v == CycleEncoding.PosIdx.xH) (ConditionalGates.condGateClauses (CycleEncoding.PosIdx.xO (CycleEncoding.PosIdx.xO CycleEncoding.PosIdx.xH)) (ConditionalGates.CondGateOp.iteGate (CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH) (CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH) (CycleEncoding.DagLit.neg CycleEncoding.PosIdx.xH))) = true",
+      "status": "false proposition rejected"
+    },
+    "declarations": [
+      {
+        "name": "ConditionalGates.cond_gate_templates_sound_and_complete",
+        "module": "ConditionalGates",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalGates.conditional_graph_clauses_characterize",
+        "module": "ConditionalGates",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalGates.assumed_clauses_characterize_remaining_inputs",
+        "module": "ConditionalGates",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalGates.ite_and_gate_folding_preserves_semantics",
+        "module": "ConditionalGates",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalGates.reorder_and_renaming_preserve_semantics",
+        "module": "ConditionalGates",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalGates.malformed_conditional_graphs_rejected_without_default_repair",
+        "module": "ConditionalGates",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalApplications.condUpdate32_clauses_characterize_all_2pow66_inputs",
+        "module": "ConditionalApplications",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalApplications.negGuardSelect16_clauses_characterize_all_2pow50_inputs",
+        "module": "ConditionalApplications",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalApplications.control_swapped_arm_and_wrong_polarity",
+        "module": "ConditionalApplications",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalApplications.control_weakened_ite_and_stronger_clause",
+        "module": "ConditionalApplications",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ConditionalApplications.control_harmless_reorder_and_sparse_renaming",
+        "module": "ConditionalApplications",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ExpectedConditionalDimacs.captured_streams_match_emitted_dimacs",
+        "module": "ExpectedConditionalDimacs",
+        "status": "checked",
+        "dependencies": {}
+      }
+    ]
+  },
+  "leanTrustNegativeControls": {
+    "omitted_registered_declaration": {
+      "rejected": true,
+      "reason": "conditional-gates.lean-recipe.json differs from build_recipe(); run --generate to refresh"
+    },
+    "stale_module_sha256": {
+      "rejected": true,
+      "run": "missing inputs",
+      "firstBlocker": "recover CycleEncoding.lean at SHA-256 0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "wrong_theorem_statement": {
+      "rejected": true,
+      "status": "mismatched statement"
+    },
+    "sorryAx_proof_hole": {
+      "rejected": true,
+      "status": "additional dependency",
+      "dependencies": {
+        "sorryAx": "proof hole"
+      }
+    },
+    "native_decide_ofReduceBool": {
+      "rejected": true,
+      "status": "additional dependency",
+      "dependencies": {
+        "Mini.thm_native._native.native_decide.ax_1_1": "native evaluation"
+      }
+    },
+    "tautological_control_proposition": {
+      "rejected": true,
+      "controlStatus": "unresolved",
+      "firstBlocker": "negative control did not decide its registered proposition false; see control.stdout"
+    },
+    "mismatched_results_identity_rejected": {
+      "stale_model_id": {
+        "rejected": true,
+        "reason": "stored results.json belongs to a different model/registration/recipe (stored modelId='0000000000000000000000000000000000000000000000000000000000000000', registrationSha256='225feac30075f65ce8dffe97e87455a133883c07e0464949a44df1fe7bb267d3', recipeSha256='9a80b1bf2abe238fd51b44839ac345f733486ad24ec0d745f871adadc7ba7398'; current modelId='1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424', registrationSha256='225feac30075f65ce8dffe97e87455a133883c07e0464949a44df1fe7bb267d3', recipeSha256='9a80b1bf2abe238fd51b44839ac345f733486ad24ec0d745f871adadc7ba7398'); rerun --generate to reset measurements"
+      },
+      "stale_registration_sha256": {
+        "rejected": true,
+        "reason": "stored results.json belongs to a different model/registration/recipe (stored modelId='1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424', registrationSha256='0000000000000000000000000000000000000000000000000000000000000000', recipeSha256='9a80b1bf2abe238fd51b44839ac345f733486ad24ec0d745f871adadc7ba7398'; current modelId='1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424', registrationSha256='225feac30075f65ce8dffe97e87455a133883c07e0464949a44df1fe7bb267d3', recipeSha256='9a80b1bf2abe238fd51b44839ac345f733486ad24ec0d745f871adadc7ba7398'); rerun --generate to reset measurements"
+      },
+      "stale_recipe_sha256": {
+        "rejected": true,
+        "reason": "stored results.json belongs to a different model/registration/recipe (stored modelId='1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424', registrationSha256='225feac30075f65ce8dffe97e87455a133883c07e0464949a44df1fe7bb267d3', recipeSha256='0000000000000000000000000000000000000000000000000000000000000000'; current modelId='1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424', registrationSha256='225feac30075f65ce8dffe97e87455a133883c07e0464949a44df1fe7bb267d3', recipeSha256='9a80b1bf2abe238fd51b44839ac345f733486ad24ec0d745f871adadc7ba7398'); rerun --generate to reset measurements"
+      }
+    }
+  },
+  "costs": {
+    "pythonRobddAndControlsWallSeconds": 0.2258,
+    "freshFullKernelCheckSeconds": 56.7326,
+    "freshFullKernelCheckPeakKiB": 1606152,
+    "repeatFullKernelCheckSeconds": 62.9505,
+    "repeatFullKernelCheckPeakKiB": 1612540,
+    "warmInspection": {
+      "precompileAllModulesSeconds": 51.9517,
+      "warmInspectWallSeconds": 10.2961,
+      "warmInspectPeakKiB": 1607184,
+      "inspectedDeclarationCount": 12
+    }
+  },
+  "disposableFreshIdentityProbe": {
+    "wallSeconds": 23.8264,
+    "freshLayoutSpec": {
+      "inputWidth": 5,
+      "outputWidth": 2,
+      "inputVars": [
+        13,
+        5,
+        29,
+        3,
+        19
+      ],
+      "gates": [
+        [
+          41,
+          "and",
+          3,
+          -19
+        ],
+        [
+          7,
+          "xor",
+          13,
+          -29
+        ],
+        [
+          53,
+          "ite",
+          -41,
+          7,
+          5
+        ],
+        [
+          11,
+          "ite",
+          41,
+          -5,
+          29
+        ]
+      ],
+      "outputs": [
+        53,
+        11
+      ],
+      "guards": [
+        -41,
+        13
+      ],
+      "assumptions": [
+        -41,
+        13
+      ]
+    },
+    "result": {
+      "validConditionalGraph": true,
+      "validAssumptions": true,
+      "inputWidth": 5,
+      "outputWidth": 2,
+      "inputVars": [
+        13,
+        5,
+        29,
+        3,
+        19
+      ],
+      "gateCount": 4,
+      "clauseCount": 16,
+      "hasLiveObservableIte": true,
+      "definingClausesRobdd": {
+        "nodeCount": 34,
+        "slackVariableCount": 0,
+        "allEquivalent": true,
+        "domainWitness": null,
+        "outputMismatchBit": null,
+        "outputWitness": null,
+        "guardMismatchIndex": null,
+        "guardWitness": null
+      },
+      "assumedClausesRobdd": {
+        "nodeCount": 37,
+        "allEquivalent": true,
+        "domainWitness": null,
+        "outputWitness": null
+      },
+      "leanKernelApplication": {
+        "status": "checked",
+        "wallSeconds": 23.8168,
+        "customModuleSha256": "ddfe15c4ef80cc561ce76ea885a6ace5bd65dba525b52c47918c918edcd389fa",
+        "modelId": "93036dd8aa0691ad148165dcd822c1417ac142a0aa219c17ade78c5702969569",
+        "declarations": [
+          {
+            "name": "CustomLayoutApp.custom_layout_clauses_characterize",
+            "module": "CustomLayoutApp",
+            "type": "validConditionalGraph 5 2 customGraph = true ∧ validAssumptions customGraph customAssumptions = true ∧ hasLiveObservableIte customGraph = true ∧ (∀ (inputs : BitVec 5), ∃ (outBits : List Bool) (outWord : BitVec 2) (guardBits : List Bool), evalOutputsStrict 2 customGraph inputs = some (outBits, outWord) ∧ evalGuardsStrict customGraph inputs = some guardBits ∧ (∃ (σ : Valuation), ValuationBindsInputBits customGraph.inputVars σ inputs ∧ evalCnf σ (definingStream customGraph) = true) ∧ (∀ (σ : Valuation), ValuationBindsInputBits customGraph.inputVars σ inputs → evalCnf σ (definingStream customGraph) = true → evalBitsVal 2 σ customGraph.outputs = outWord ∧ customGraph.guards.map (evalLit σ) = guardBits) ∧ ((∃ (σ : Valuation), ValuationBindsInputBits customGraph.inputVars σ inputs ∧ evalCnf σ (assumedStream customGraph customAssumptions) = true) ↔ evalAssumptionsStrict customGraph inputs customAssumptions = some true))",
+            "status": "checked",
+            "dependencies": {
+              "Classical.choice": "foundational",
+              "Quot.sound": "foundational",
+              "propext": "foundational"
+            }
+          }
+        ],
+        "control": {
+          "module": "ConditionalGates",
+          "proposition": "GateClauseEquiv.evalCnf (fun v => v == CycleEncoding.PosIdx.xH) (ConditionalGates.condGateClauses (CycleEncoding.PosIdx.xO (CycleEncoding.PosIdx.xO CycleEncoding.PosIdx.xH)) (ConditionalGates.CondGateOp.iteGate (CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH) (CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH) (CycleEncoding.DagLit.neg CycleEncoding.PosIdx.xH))) = true",
+          "status": "false proposition rejected"
+        }
+      }
+    },
+    "boundModelId": "1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424",
+    "boundRegistrationSha256": "225feac30075f65ce8dffe97e87455a133883c07e0464949a44df1fe7bb267d3",
+    "boundRecipeSha256": "9a80b1bf2abe238fd51b44839ac345f733486ad24ec0d745f871adadc7ba7398"
+  },
+  "readOnlyCaptureReplay": {
+    "status": "ok",
+    "mode": "replay-check",
+    "compareDir": "/home/filip/code/in-the-loop-lc-1/verification/experiments/conditional-gates/captures",
+    "stagedLibTree": {
+      "fileCount": 275,
+      "totalBytes": 7600812,
+      "manifestSha256": "d63ee75ca5da6549b3ee617ce1ac923808d66957263404f3c91961987e310e9e"
+    },
+    "buildWallSeconds": 0.0,
+    "buildPeakKiB": 0,
+    "comparisons": {
+      "cond-update-32": {
+        "circuitIdentical": true,
+        "rawDimacsBytesIdentical": true,
+        "rawDimacsByteCount": 8647,
+        "rawDimacsSha256": "6ce4db201a52ee6aac3641518db57d157271f91dd1cf418b07a13e220948afa9",
+        "rawTranscriptSha256": "cdd63b552b53ee793f1274c6c4e5bcb1d522055ca0e89b56224505d45ba3a5f6",
+        "provenancePinsIdentical": true
+      },
+      "neg-guard-select-16": {
+        "circuitIdentical": true,
+        "rawDimacsBytesIdentical": true,
+        "rawDimacsByteCount": 3513,
+        "rawDimacsSha256": "05d30252226344e4239bbed757e219bdd376318a4fee4b64d9e992711568715f",
+        "rawTranscriptSha256": "4bf169a118046253ea12e1cba0f57a672a4856a391750f7dcb94033df4c0c645",
+        "provenancePinsIdentical": true
+      }
+    }
+  }
+}

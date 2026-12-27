@@ -1,0 +1,226 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "jvmcontract-conditional-gates/v1",
+  "algorithm": "jvmcontract-blaster-conditional-gates",
+  "property": "Reusable clause-characterization, exact assumed-input filtering, folding/sharing, variable-renaming, and malformed-graph refusal theorems for finite topologically well-formed Boolean conditional gate graphs (signed AND, XOR, ITE, arbitrary widths, and noncontiguous variable IDs), applied to two real non-cycle Blaster Boolean captures (32-bit conditional update over 2^66 inputs and 16-bit negated-guard shared-subexpression selection over 2^50 inputs) with ordered raw DIMACS stream equality and semantic-witness controls",
+  "parameters": {
+    "trueLit": 1,
+    "inputAliasPolicy": "refused_in_inputVars_modeled_in_signed_literal_operands_outputs_guards_assumptions",
+    "applications": {
+      "condUpdate32": {
+        "inputBits": 66,
+        "outputBits": 32,
+        "guardCount": 3,
+        "maxVar": 257,
+        "gateCounts": {
+          "and": 95,
+          "xor": 63,
+          "ite": 32,
+          "total": 190
+        },
+        "emittedClauseCount": 666,
+        "rawDimacsBytes": 8647,
+        "rawDimacsSha256": "6ce4db201a52ee6aac3641518db57d157271f91dd1cf418b07a13e220948afa9"
+      },
+      "negGuardSelect16": {
+        "inputBits": 50,
+        "outputBits": 16,
+        "guardCount": 2,
+        "maxVar": 132,
+        "gateCounts": {
+          "and": 33,
+          "xor": 32,
+          "ite": 16,
+          "total": 81
+        },
+        "emittedClauseCount": 292,
+        "rawDimacsBytes": 3513,
+        "rawDimacsSha256": "05d30252226344e4239bbed757e219bdd376318a4fee4b64d9e992711568715f"
+      }
+    },
+    "stagedLibManifestSha256": "d63ee75ca5da6549b3ee617ce1ac923808d66957263404f3c91961987e310e9e",
+    "q114LandedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c",
+    "q140LandedCommit": "bd3242dbc0909adbdff1d3e9b07095a70b960f11",
+    "q178LandedCommit": "fd3593f38147c9eb4de6058ac2499fa7d4c5819d",
+    "assignedBaseCommit": "eb72fc253703d5b186808db1ec855a6724e834a2"
+  },
+  "modules": [
+    {
+      "name": "CycleEncoding",
+      "source": "verification/experiments/lean-trial-lean/CycleEncoding.lean",
+      "sha256": "9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50",
+      "imports": [],
+      "open": [
+        "CycleEncoding"
+      ]
+    },
+    {
+      "name": "CycleGraphEquiv",
+      "imports": [
+        "CycleEncoding"
+      ],
+      "open": [
+        "CycleEncoding",
+        "CycleGraphEquiv"
+      ],
+      "sha256": "1ef20bf6c8d8a663589f4856751678c1382f1e9e38cd914208aec9b298c1d24d",
+      "generator": {
+        "program": "verification/experiments/conditional-gates/extract_q178_reusable.py",
+        "arguments": [
+          "--module",
+          "CycleGraphEquiv"
+        ],
+        "template": "q140-cycle-graph/reusable-idxtrie-core",
+        "inputs": {
+          "verification/experiments/conditional-gates/extract_q178_reusable.py": "98b50d1d68e3333448fa7adac32bab82f8ed27e71e2daa73c5d5d9d706c6114b",
+          "verification/experiments/cycle-graph/CycleGraphEquiv.lean": "88c0ab0ad7df1b6f139fd785eb611ad9e935076065d764805b8198c36bff5c33"
+        }
+      }
+    },
+    {
+      "name": "GateClauseEquiv",
+      "imports": [
+        "CycleEncoding",
+        "CycleGraphEquiv"
+      ],
+      "open": [
+        "CycleEncoding",
+        "CycleGraphEquiv",
+        "GateClauseEquiv"
+      ],
+      "sha256": "b529e227185f2015db0c88880f75214fbf2174f07e34fa497caf2df8b0ddfe1d",
+      "generator": {
+        "program": "verification/experiments/conditional-gates/extract_q178_reusable.py",
+        "arguments": [
+          "--module",
+          "GateClauseEquiv"
+        ],
+        "template": "q178-gate-clauses/reusable-tseitin-core",
+        "inputs": {
+          "verification/experiments/conditional-gates/extract_q178_reusable.py": "98b50d1d68e3333448fa7adac32bab82f8ed27e71e2daa73c5d5d9d706c6114b",
+          "verification/experiments/gate-clauses/GateClauseEquiv.lean": "63fc29b0d93ba5b9355f31d4bbf68774b8bd0b7da7a37bb0b3abd6005b146ac0"
+        }
+      }
+    },
+    {
+      "name": "ConditionalGates",
+      "source": "verification/experiments/conditional-gates/ConditionalGates.lean",
+      "sha256": "a81639a7f8af27e3d9a81d220bb117b72a61b9fe3419a687fedb75f9b663bdee",
+      "imports": [
+        "CycleEncoding",
+        "CycleGraphEquiv",
+        "GateClauseEquiv"
+      ],
+      "open": [
+        "CycleEncoding",
+        "CycleGraphEquiv",
+        "GateClauseEquiv",
+        "ConditionalGates"
+      ]
+    },
+    {
+      "name": "ConditionalApplications",
+      "source": "verification/experiments/conditional-gates/ConditionalApplications.lean",
+      "sha256": "a8cf1f6afe1f40afcdc6e8389eb668cf8896ae06d31a324b354f503d44f5b630",
+      "imports": [
+        "CycleEncoding",
+        "CycleGraphEquiv",
+        "GateClauseEquiv",
+        "ConditionalGates"
+      ],
+      "open": [
+        "CycleEncoding",
+        "GateClauseEquiv",
+        "ConditionalGates",
+        "ConditionalApplications"
+      ]
+    },
+    {
+      "name": "ExpectedConditionalDimacs",
+      "source": "verification/experiments/conditional-gates/ExpectedConditionalDimacs.lean",
+      "sha256": "1b7b99d1d6e212e340d633ffb0aff18ddd36d41ef4664a223b9493bdf86b96ec",
+      "imports": [
+        "CycleEncoding",
+        "CycleGraphEquiv",
+        "GateClauseEquiv",
+        "ConditionalGates",
+        "ConditionalApplications"
+      ],
+      "open": [
+        "CycleEncoding",
+        "GateClauseEquiv",
+        "ConditionalGates",
+        "ConditionalApplications",
+        "ExpectedConditionalDimacs"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "ConditionalGates.cond_gate_templates_sound_and_complete",
+      "module": "ConditionalGates",
+      "type": "∀ (σ : Valuation) (v : PosIdx) (c a b : DagLit), (evalClause σ trueUnitClause = true ↔ σ .xH = true) ∧ (evalCnf σ (condGateClauses v (.andGate a b)) = true ↔ σ v = (evalLit σ a && evalLit σ b)) ∧ (evalCnf σ (condGateClauses v (.xorGate a b)) = true ↔ σ v = xor (evalLit σ a) (evalLit σ b)) ∧ (evalCnf σ (condGateClauses v (.iteGate c a b)) = true ↔ σ v = (if evalLit σ c then evalLit σ a else evalLit σ b))"
+    },
+    {
+      "name": "ConditionalGates.conditional_graph_clauses_characterize",
+      "module": "ConditionalGates",
+      "type": "∀ (n w : Nat) (G : ConditionalGraph), validConditionalGraph n w G = true → ∀ (inputs : BitVec n), ∃ (outBits : List Bool) (outWord : BitVec w) (guardBits : List Bool), evalOutputsStrict w G inputs = some (outBits, outWord) ∧ evalGuardsStrict G inputs = some guardBits ∧ outBits.length = w ∧ (∃ (σ : Valuation), ValuationBindsInputBits G.inputVars σ inputs ∧ evalCnf σ (definingStream G) = true) ∧ (∀ (σ : Valuation), ValuationBindsInputBits G.inputVars σ inputs → evalCnf σ (definingStream G) = true → σ .xH = true ∧ G.outputs.map (evalLit σ) = outBits ∧ evalBitsVal w σ G.outputs = outWord ∧ G.guards.map (evalLit σ) = guardBits ∧ G.guards.all (evalLit σ) = guardBits.all (· == true))"
+    },
+    {
+      "name": "ConditionalGates.assumed_clauses_characterize_remaining_inputs",
+      "module": "ConditionalGates",
+      "type": "∀ (n w : Nat) (G : ConditionalGraph) (assumptions : List DagLit), validConditionalGraph n w G = true → validAssumptions G assumptions = true → ∀ (inputs : BitVec n), ((∃ (σ : Valuation), ValuationBindsInputBits G.inputVars σ inputs ∧ evalCnf σ (assumedStream G assumptions) = true) ↔ evalAssumptionsStrict G inputs assumptions = some true) ∧ (∀ (σ : Valuation), ValuationBindsInputBits G.inputVars σ inputs → evalCnf σ (assumedStream G assumptions) = true → evalOutputsStrict w G inputs = some (G.outputs.map (evalLit σ), evalBitsVal w σ G.outputs) ∧ evalGuardsStrict G inputs = some (G.guards.map (evalLit σ)))"
+    },
+    {
+      "name": "ConditionalGates.ite_and_gate_folding_preserves_semantics",
+      "module": "ConditionalGates",
+      "type": "∀ (σ : Valuation), σ .xH = true → ∀ (vOrig vDup : PosIdx) (c a b : DagLit) (op : CondGateOp), ((if evalLit σ trueLit then evalLit σ a else evalLit σ b) = evalLit σ a) ∧ ((if evalLit σ falseLit then evalLit σ a else evalLit σ b) = evalLit σ b) ∧ ((if evalLit σ c then evalLit σ a else evalLit σ a) = evalLit σ a) ∧ ((if evalLit σ (negLit c) then evalLit σ a else evalLit σ b) = (if evalLit σ c then evalLit σ b else evalLit σ a)) ∧ ((if evalLit σ c then evalLit σ trueLit else evalLit σ falseLit) = evalLit σ c) ∧ ((if evalLit σ c then evalLit σ falseLit else evalLit σ trueLit) = evalLit σ (negLit c)) ∧ ((evalLit σ trueLit && evalLit σ a) = evalLit σ a) ∧ ((evalLit σ falseLit && evalLit σ a) = evalLit σ falseLit) ∧ ((evalLit σ a && evalLit σ a) = evalLit σ a) ∧ (xor (evalLit σ falseLit) (evalLit σ a) = evalLit σ a) ∧ (xor (evalLit σ a) (evalLit σ a) = evalLit σ falseLit) ∧ (evalCnf σ (condGateClauses vOrig op) = true → evalCnf σ (condGateClauses vDup op) = true → ∀ (lits : List DagLit), (lits.map (substFoldedVar vDup (.pos vOrig))).map (evalLit σ) = lits.map (evalLit σ))"
+    },
+    {
+      "name": "ConditionalGates.reorder_and_renaming_preserve_semantics",
+      "module": "ConditionalGates",
+      "type": "∀ (n w : Nat) (G : ConditionalGraph) (assumptions : List DagLit) (ρ : PosIdx → PosIdx), ρ .xH = .xH → (∀ u v, ρ u = ρ v → u = v) → (∀ (σ : Valuation), evalCnf σ (reverseStreamAndClauses (definingStream G)) = evalCnf σ (definingStream G)) ∧ validConditionalGraph n w (renameGraph ρ G) = validConditionalGraph n w G ∧ (∀ (inputs : BitVec n), evalOutputsStrict w (renameGraph ρ G) inputs = evalOutputsStrict w G inputs ∧ evalGuardsStrict (renameGraph ρ G) inputs = evalGuardsStrict G inputs ∧ evalAssumptionsStrict (renameGraph ρ G) inputs (assumptions.map (renameLit ρ)) = evalAssumptionsStrict G inputs assumptions) ∧ (∀ (σ : Valuation), evalCnf σ (definingStream (renameGraph ρ G)) = evalCnf (fun v => σ (ρ v)) (definingStream G))"
+    },
+    {
+      "name": "ConditionalGates.malformed_conditional_graphs_rejected_without_default_repair",
+      "module": "ConditionalGates",
+      "type": "∀ (v u wVar : PosIdx), PosIdx.xH ≠ v → PosIdx.xH ≠ u → PosIdx.xH ≠ wVar → v ≠ u → v ≠ wVar → u ≠ wVar → ∀ (b1 : BitVec 1) (b2 : BitVec 2), validConditionalGraph 2 1 (malformedAliasedInputsGraph v) = false ∧ evalGraphStrict (malformedAliasedInputsGraph v) b2 = none ∧ validConditionalGraph 1 1 malformedTrueInputGraph = false ∧ evalGraphStrict malformedTrueInputGraph b1 = none ∧ validConditionalGraph 1 1 (malformedGateRedefinesInputGraph v) = false ∧ evalGraphStrict (malformedGateRedefinesInputGraph v) b1 = none ∧ validConditionalGraph 1 1 (malformedForwardRefGraph v u wVar) = false ∧ evalGraphStrict (malformedForwardRefGraph v u wVar) b1 = none ∧ validConditionalGraph 1 2 (malformedIncompleteOutputsGraph v) = false ∧ evalOutputsStrict 2 (malformedIncompleteOutputsGraph v) b1 = none ∧ validConditionalGraph 1 1 (malformedUndefinedGapOutputGraph v wVar) = false ∧ evalOutputsStrict 1 (malformedUndefinedGapOutputGraph v wVar) b1 = none"
+    },
+    {
+      "name": "ConditionalApplications.condUpdate32_clauses_characterize_all_2pow66_inputs",
+      "module": "ConditionalApplications",
+      "type": "validConditionalGraph 66 32 condUpdate32Graph = true ∧ validAssumptions condUpdate32Graph condUpdate32Graph.guards = true ∧ hasLiveObservableIte condUpdate32Graph = true ∧ (definingStream condUpdate32Graph).length = 666 ∧ (∀ (x delta : BitVec 32) (en freeze : BitVec 1), let in66 := packCondUpdate66 x delta en freeze; (∃ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ in66 ∧ evalCnf σ (definingStream condUpdate32Graph) = true) ∧ (∀ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ in66 → evalCnf σ (definingStream condUpdate32Graph) = true → evalBitsVal 32 σ condUpdate32Graph.outputs = specCondUpdate32 x delta en freeze ∧ condUpdate32Graph.guards.map (evalLit σ) = specCondUpdate32Guards x en freeze) ∧ ((∃ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ in66 ∧ evalCnf σ (assumedStream condUpdate32Graph condUpdate32Graph.guards) = true) ↔ (en = 1#1 ∧ freeze = 0#1 ∧ x.slt 0#32 = true)) ∧ (∀ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ in66 → evalCnf σ (assumedStream condUpdate32Graph condUpdate32Graph.guards) = true → evalBitsVal 32 σ condUpdate32Graph.outputs = x + delta)) ∧ evalOutputsStrict 32 condUpdate32Graph (packCondUpdate66 10#32 25#32 0#1 0#1) = some (bvToBoolList 10#32, 10#32) ∧ evalOutputsStrict 32 condUpdate32Graph (packCondUpdate66 10#32 25#32 1#1 0#1) = some (bvToBoolList 35#32, 35#32)"
+    },
+    {
+      "name": "ConditionalApplications.negGuardSelect16_clauses_characterize_all_2pow50_inputs",
+      "module": "ConditionalApplications",
+      "type": "validConditionalGraph 50 16 negGuardSelect16Graph = true ∧ validAssumptions negGuardSelect16Graph negGuardSelect16Graph.guards = true ∧ hasLiveObservableIte negGuardSelect16Graph = true ∧ (definingStream negGuardSelect16Graph).length = 292 ∧ (∀ (a b mask : BitVec 16) (sel inhibit : BitVec 1), let in50 := packNegGuard50 a b mask sel inhibit; (∃ (σ : Valuation), ValuationBindsInputBits negGuardSelect16Graph.inputVars σ in50 ∧ evalCnf σ (definingStream negGuardSelect16Graph) = true) ∧ (∀ (σ : Valuation), ValuationBindsInputBits negGuardSelect16Graph.inputVars σ in50 → evalCnf σ (definingStream negGuardSelect16Graph) = true → evalBitsVal 16 σ negGuardSelect16Graph.outputs = specNegGuardSelect16 a b mask sel inhibit ∧ negGuardSelect16Graph.guards.map (evalLit σ) = specNegGuardSelect16Guards b sel inhibit) ∧ ((∃ (σ : Valuation), ValuationBindsInputBits negGuardSelect16Graph.inputVars σ in50 ∧ evalCnf σ (assumedStream negGuardSelect16Graph negGuardSelect16Graph.guards) = true) ↔ ((!(sel == 1#1 && inhibit == 0#1)) = true ∧ b.slt 0#16 = false)) ∧ (∀ (σ : Valuation), ValuationBindsInputBits negGuardSelect16Graph.inputVars σ in50 → evalCnf σ (assumedStream negGuardSelect16Graph negGuardSelect16Graph.guards) = true → evalBitsVal 16 σ negGuardSelect16Graph.outputs = a ^^^ ((a ^^^ b) &&& mask))) ∧ evalOutputsStrict 16 negGuardSelect16Graph (packNegGuard50 0#16 0#16 0#16 0#1 0#1) = some (bvToBoolList 0#16, 0#16) ∧ evalOutputsStrict 16 negGuardSelect16Graph (packNegGuard50 0#16 0#16 0#16 1#1 0#1) = some (bvToBoolList 0xFFFF#16, 0xFFFF#16)"
+    },
+    {
+      "name": "ConditionalApplications.control_swapped_arm_and_wrong_polarity",
+      "module": "ConditionalApplications",
+      "type": "validConditionalGraph 66 32 swappedArmCondUpdate32Graph = true ∧ (let wIn1 := packCondUpdate66 0#32 1#32 1#1 0#1; (∃ (σ : Valuation), ValuationBindsInputBits swappedArmCondUpdate32Graph.inputVars σ wIn1 ∧ evalCnf σ (definingStream swappedArmCondUpdate32Graph) = true ∧ evalBitsVal 32 σ swappedArmCondUpdate32Graph.outputs = 0#32) ∧ (∀ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ wIn1 → evalCnf σ (definingStream condUpdate32Graph) = true → evalBitsVal 32 σ condUpdate32Graph.outputs = 1#32)) ∧ validConditionalGraph 50 16 wrongPolarityNegGuard16Graph = true ∧ (let wIn2 := packNegGuard50 0#16 0#16 0#16 0#1 0#1; (∃ (σ : Valuation), ValuationBindsInputBits wrongPolarityNegGuard16Graph.inputVars σ wIn2 ∧ evalCnf σ (definingStream wrongPolarityNegGuard16Graph) = true ∧ evalBitsVal 16 σ wrongPolarityNegGuard16Graph.outputs = 1#16) ∧ (∀ (σ : Valuation), ValuationBindsInputBits negGuardSelect16Graph.inputVars σ wIn2 → evalCnf σ (definingStream negGuardSelect16Graph) = true → evalBitsVal 16 σ negGuardSelect16Graph.outputs = 0#16))"
+    },
+    {
+      "name": "ConditionalApplications.control_weakened_ite_and_stronger_clause",
+      "module": "ConditionalApplications",
+      "type": "weakenedIteNegGuard16Stream.length = 292 ∧ (∀ (a b mask : BitVec 16) (sel inhibit : BitVec 1), ∃ (σ : Valuation), ValuationBindsInputBits negGuardSelect16Graph.inputVars σ (packNegGuard50 a b mask sel inhibit) ∧ evalCnf σ weakenedIteNegGuard16Stream = true) ∧ (let wWeak := packNegGuard50 1#16 1#16 1#16 0#1 0#1; (∃ (σ : Valuation), ValuationBindsInputBits negGuardSelect16Graph.inputVars σ wWeak ∧ evalCnf σ (weakenedIteNegGuard16Stream ++ condUnitClauses negGuardSelect16Graph.guards) = true ∧ evalBitsVal 16 σ negGuardSelect16Graph.outputs = 0#16) ∧ specNegGuardSelect16 1#16 1#16 1#16 0#1 0#1 = 1#16) ∧ strongerClauseCondUpdate32Stream.length = 666 ∧ (let wKeep := packCondUpdate66 1#32 0#32 1#1 0#1; ∃ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ wKeep ∧ evalCnf σ strongerClauseCondUpdate32Stream = true ∧ evalBitsVal 32 σ condUpdate32Graph.outputs = 1#32) ∧ (let wExcl := packCondUpdate66 0#32 0#32 1#1 0#1; (∃ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ wExcl ∧ evalCnf σ (definingStream condUpdate32Graph) = true ∧ evalBitsVal 32 σ condUpdate32Graph.outputs = 0#32) ∧ (∀ (σ : Valuation), ValuationBindsInputBits condUpdate32Graph.inputVars σ wExcl → evalCnf σ strongerClauseCondUpdate32Stream = false))"
+    },
+    {
+      "name": "ConditionalApplications.control_harmless_reorder_and_sparse_renaming",
+      "module": "ConditionalApplications",
+      "type": "reverseStreamAndClauses (definingStream condUpdate32Graph) ≠ definingStream condUpdate32Graph ∧ (∀ (σ : Valuation), evalCnf σ (reverseStreamAndClauses (definingStream condUpdate32Graph)) = evalCnf σ (definingStream condUpdate32Graph)) ∧ sparseRenamedNegGuard16Graph ≠ negGuardSelect16Graph ∧ validConditionalGraph 50 16 sparseRenamedNegGuard16Graph = true ∧ (∀ (a b mask : BitVec 16) (sel inhibit : BitVec 1), let in50 := packNegGuard50 a b mask sel inhibit; (∃ (σ : Valuation), ValuationBindsInputBits sparseRenamedNegGuard16Graph.inputVars σ in50 ∧ evalCnf σ (definingStream sparseRenamedNegGuard16Graph) = true) ∧ (∀ (σ : Valuation), ValuationBindsInputBits sparseRenamedNegGuard16Graph.inputVars σ in50 → evalCnf σ (definingStream sparseRenamedNegGuard16Graph) = true → evalBitsVal 16 σ sparseRenamedNegGuard16Graph.outputs = specNegGuardSelect16 a b mask sel inhibit))"
+    },
+    {
+      "name": "ExpectedConditionalDimacs.captured_streams_match_emitted_dimacs",
+      "module": "ExpectedConditionalDimacs",
+      "type": "(definingStream condUpdate32Graph).map (fun cl => cl.map dagLitToInt) = expectedCondUpdate32Clauses ∧ (definingStream negGuardSelect16Graph).map (fun cl => cl.map dagLitToInt) = expectedNegGuardSelect16Clauses"
+    }
+  ],
+  "control": {
+    "module": "ConditionalGates",
+    "proposition": "GateClauseEquiv.evalCnf (fun v => v == CycleEncoding.PosIdx.xH) (ConditionalGates.condGateClauses (CycleEncoding.PosIdx.xO (CycleEncoding.PosIdx.xO CycleEncoding.PosIdx.xH)) (ConditionalGates.CondGateOp.iteGate (CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH) (CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH) (CycleEncoding.DagLit.neg CycleEncoding.PosIdx.xH))) = true"
+  }
+}

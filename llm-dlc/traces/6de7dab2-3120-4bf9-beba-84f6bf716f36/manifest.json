@@ -12,31 +12,38 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:09:26Z",
-  "ended": "2026-12-27T18:48:17Z",
-  "duration_seconds": 38331,
+  "ended": "2026-12-27T22:24:43Z",
+  "duration_seconds": 51317,
   "stats": {
-    "turns": 1,
-    "api_calls": 452,
-    "tool_calls": 594,
-    "tool_errors": 34,
-    "compactions": 4,
-    "peak_context_tokens": 511385,
+    "turns": 2,
+    "api_calls": 662,
+    "tool_calls": 839,
+    "tool_errors": 39,
+    "compactions": 6,
+    "peak_context_tokens": 512286,
     "usage": {
-      "input_tokens": 3857902,
-      "output_tokens": 1015248,
-      "cache_read_input_tokens": 123315814,
+      "input_tokens": 5319845,
+      "output_tokens": 1399758,
+      "cache_read_input_tokens": 181079476,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 237,
-    "Bash": 214,
-    "Edit": 61,
-    "Write": 36,
-    "update_steps": 25,
-    "manage_task": 21
+    "Read": 346,
+    "Bash": 280,
+    "Edit": 88,
+    "Write": 48,
+    "manage_task": 40,
+    "update_steps": 37
   },
   "files_touched": [
+    "verification/experiments/conditional-gates/ConditionalApplications.lean",
+    "verification/experiments/conditional-gates/ConditionalGates.lean",
+    "verification/experiments/conditional-gates/ExpectedConditionalDimacs.lean",
+    "verification/experiments/conditional-gates/README.md",
+    "verification/experiments/conditional-gates/capture_conditional_gates.py",
+    "verification/experiments/conditional-gates/check_conditional_gates.py",
+    "verification/experiments/conditional-gates/extract_q178_reusable.py",
     "verification/experiments/cycle-graph/CycleGraphEquiv.lean",
     "verification/experiments/cycle-graph/README.md",
     "verification/experiments/cycle-graph/check_cycle_graph.py",
@@ -47,6 +54,10 @@
     "verification/experiments/lean-trial-lean/ExportedBridge.lean",
     "verification/experiments/lean-trial-lean/README.md",
     "verification/experiments/lean-trial-lean/check_trial.py",
+    "~/.cache/in-the-loop/conditional-gates-q202/adopt-measurements.txt",
+    "~/.cache/in-the-loop/conditional-gates-q202/emit_applications.py",
+    "~/.cache/in-the-loop/conditional-gates-q202/sample-layout-mutated.json",
+    "~/.cache/in-the-loop/conditional-gates-q202/sample-layout.json",
     "~/.cache/in-the-loop/gate-clauses-q178/decide-ordered-stream.txt",
     "~/.cache/in-the-loop/gate-clauses-q178/decide-raw-bytes.txt",
     "~/.cache/in-the-loop/gate-clauses-q178/decide-saved-scope.txt",
@@ -65,7 +76,8 @@
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-interpretation.txt",
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-trust.txt",
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-disposable-model.txt",
-    "~/.cache/in-the-loop/reports/lc-1-q140-decide-missing-condition.txt"
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-missing-condition.txt",
+    "~/.cache/in-the-loop/reports/lc-1-q178-L-C-1.md"
   ],
   "context_windows": [
     {
@@ -127,24 +139,52 @@
     {
       "index": 4,
       "started": "2026-12-27T17:54:55Z",
-      "ended": "2026-12-27T18:48:17Z",
+      "ended": "2026-12-27T20:20:45Z",
       "turns": 0,
-      "api_calls": 96,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 480509,
-        "output_tokens": 110151,
-        "cache_read_input_tokens": 23708148,
+        "input_tokens": 665012,
+        "output_tokens": 166859,
+        "cache_read_input_tokens": 40904753,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 365330
+      "peak_context_tokens": 512286
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T20:20:45Z",
+      "ended": "2026-12-27T21:51:39Z",
+      "turns": 1,
+      "api_calls": 100,
+      "usage": {
+        "input_tokens": 960666,
+        "output_tokens": 282283,
+        "cache_read_input_tokens": 29883376,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 507971
+    },
+    {
+      "index": 6,
+      "started": "2026-12-27T21:51:39Z",
+      "ended": "2026-12-27T22:24:43Z",
+      "turns": 0,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 316774,
+        "output_tokens": 45519,
+        "cache_read_input_tokens": 10683681,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 235723
     }
   ],
   "log": {
-    "sha256": "d46f983f6116c89c05ed3594f264b7483b9892c86cddd470c4749fb2e3388016",
-    "bytes": 6077754,
-    "lines": 1168,
+    "sha256": "9c9aacc240c9855cca3eeca419003bc8a8ed8b406558cf0407ab474d52fad1b3",
+    "bytes": 8370286,
+    "lines": 1680,
     "gzip_bytes": null,
-    "cutId": "2b8f0dfdbd4f9a4230aa7ba88945a897e92b6f9452f19808ccfb189f929e5e11",
+    "cutId": "7b6e647a4b9d21ef2f5ca76584c6f07fc412064e01fbce78598d0845bae01b27",
     "generation": 1,
     "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36"
   },
@@ -213,6 +253,14 @@
       "summary": "Prove universal 2^65 gate-graph semantics of Q117 eager solver clauses",
       "body": "Add verification/experiments/gate-clauses/ (GateClauseEquiv.lean, ExpectedQ117Clauses.lean, gate-clauses.lean-recipe.json, check_gate_clauses.py, results.json, README.md) extending Q140 (bd3242dbc090) to Q117's 2,515-clause eager Tseitin stream (0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede) while keeping Q114, Q117, and Q140 read-only.\n\nProve inside Lean 4.36.0 under foundational-v1 (14 registered declarations, zero bv_decide, native_decide, or sorry) and verify via an independent 65-variable topological ROBDD clause evaluator with slack choice variables that for both saved Blaster::cycled circuits (offset = 0 direct and offset = i64::MAX zero-origin fallback) and all 2^65 assignments of (c : BitVec 62, p : BitVec 2, r : BitVec 1), a satisfying extension exists, every satisfying extension agrees with evalDag on all 4 signed conditions, all 64 output literals, and 64-bit partsBits64, admitted valuations connect uniquely to witness62, and both reconstructed streams match Q117's ordered 2,515-clause integer table and raw 33,329-byte DIMACS stream, with verified semantic-witness, raw-byte, attribution, and fresh-SHA-256 controls.",
       "log_sha256": "d46f983f6116c89c05ed3594f264b7483b9892c86cddd470c4749fb2e3388016"
+    },
+    {
+      "change_id": "ypmqynozowzuwtxpqnrnktrusxxzlkox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prove conditional gate clause semantics for arbitrary layouts",
+      "body": "Generalize Q178 (GateClauseEquiv) under verification/experiments/conditional-gates/ into a reusable Lean 4.36.0 theorem package (ConditionalGates.lean, foundational-v1, zero bv_decide/native_decide/sorry) for finite topologically well-formed Boolean conditional gate graphs with arbitrary input/output widths, explicit noncontiguous input-variable maps, fixed true literal +1, signed inputs to AND/XOR/ITE, caller-selected outputs and guards, exact remaining-input characterization under signed assumptions, folding/sharing and injective renaming preservation, and strict Option refusal of aliased inputs, .xH overrides, forward/gap references, and incomplete outputs.\n\nApply the same theorem to two non-cycle Rust Blaster Boolean captures (32-bit conditional update over 2^66 inputs with 666 emitted DIMACS clauses and 16-bit negated-guard shared-subexpression selection over 2^50 inputs with 292 emitted DIMACS clauses) in ConditionalApplications.lean and ExpectedConditionalDimacs.lean, register conditional-gates.lean-recipe.json (12 checked declarations, modelId 1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424), and provide check_conditional_gates.py (2^66/2^50 ROBDD + slack semantic-witness controls and --check-layout-json [--lean-check]) and capture_conditional_gates.py (--replay-check). Verified via cold/repeat/warm Lean 4.36.0 kernel probes, disposable fresh-identity and custom-layout checks, doc_links.py --changed, and test_costs.py run --changed (run a2fe10f9d29d4682a51f066b1c3a3246, 18/18 suites, 238 replays).",
+      "log_sha256": "9c9aacc240c9855cca3eeca419003bc8a8ed8b406558cf0407ab474d52fad1b3"
     }
   ],
   "logs": {
@@ -285,6 +333,15 @@
       "lines": 1168,
       "gzip_bytes": null,
       "cutId": "2b8f0dfdbd4f9a4230aa7ba88945a897e92b6f9452f19808ccfb189f929e5e11",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    },
+    "9c9aacc240c9855cca3eeca419003bc8a8ed8b406558cf0407ab474d52fad1b3": {
+      "url": null,
+      "bytes": 8370286,
+      "lines": 1680,
+      "gzip_bytes": null,
+      "cutId": "7b6e647a4b9d21ef2f5ca76584c6f07fc412064e01fbce78598d0845bae01b27",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     }
