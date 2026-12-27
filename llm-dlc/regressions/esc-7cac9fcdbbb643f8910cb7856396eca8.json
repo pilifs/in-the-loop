@@ -1,0 +1,45 @@
+{
+  "id": "esc-7cac9fcdbbb643f8910cb7856396eca8",
+  "paths": [
+    "factory/services/pair_finish.py",
+    "factory/test_pair_finish.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "head": "0e3481bda77cd1f1be8614d89ea51a989b0a19a5",
+  "firstFailure": "0e3481bda77cd1f1be8614d89ea51a989b0a19a5",
+  "submitted": "0e3481bda77cd1f1be8614d89ea51a989b0a19a5",
+  "component": "Pairs finish",
+  "symptom": "Finish reported ready with zero pending deliveries while four were pending on the admitted merge.",
+  "evidence": "llm-dlc/loops/pair-finish-results.md#first-review",
+  "next": "Check the receipt's admitted commit as well as the incoming revision before either effect.",
+  "strategy": "pair-finish",
+  "originalRun": "set-q245",
+  "detectingRun": "set-q245 review",
+  "expected": "Pending deliveries on the admitted merge must stop finish even if the incoming revision has none.",
+  "invariant": "Follow-up evidence covers the submitted revision and its admitted commit.",
+  "cause": "Only the handed-off revision was looked up in a ledger keyed by the admitted commit.",
+  "miss": "missing scenario",
+  "whyMissed": "The original merge test left the ledger empty for both commits.",
+  "lesson": "Attach a delivery to a different admitted commit and vary its completion independently.",
+  "guards": [
+    {
+      "selector": "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries",
+      "strategy": "unit",
+      "claim": "Pending deliveries on the admitted merge must stop finish even if the incoming revision has none.",
+      "control": "Mark the deliveries done. A direct admission with one pending delivery counts it once.",
+      "reason": "A status replay lacks the ledger keys. A disposable SQLite ledger checks both actual lookup keys and counts without a live writer.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-finish-results.md#first-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-finish-results.md#first-review",
+    "failure": "Ready with zero pending on the incoming ID.",
+    "fixed": "Stops with two pending on the merge and advances only after completion."
+  }
+}

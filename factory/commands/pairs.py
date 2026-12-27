@@ -332,6 +332,9 @@ def finish(room, assignment, revision, *, apply=False):
     lines = [f"{data['state']}  {revision}  workspace {data['workspace']}", data["message"]]
     if data.get("parent"):
         lines.append(f"Parent  {data['parent']}")
+    if data.get("followUpCommits"):
+        scope = "incoming revision only, indirect inclusion" if data["inclusion"] == "indirect" else "checked"
+        lines.append(f"Follow-up ({scope})  {' '.join(data['followUpCommits'])}  pending {data['pending']}")
     if data.get("reconciled"):
         lines.append("Reconciled the previous move. No new move started.")
     if data["closed"] and apply:

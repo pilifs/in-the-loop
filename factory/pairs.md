@@ -117,6 +117,8 @@ assignment. It checks both final reports for the same phase and range, including
 report immediately before closure, and checks writer inclusion and follow-up work separately.
 A matching report grants no approval. A report-only handoff, a campaign, uncertain evidence
 or work requiring judgment stays on the manual path.
+The follow-up check covers the incoming commit and the receipt's admitted commit, which can
+be a merge. For indirect inclusion there is no receipt, so only the incoming commit is checked.
 
 Exit 3 identifies an unmet check. For example, if your stop is missing, finish your own
 `pairs check stop --id ID --full` at the actual stopping point and decide the advice.

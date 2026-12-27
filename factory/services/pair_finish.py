@@ -54,11 +54,13 @@ def reports(cut, assignment, revision, moving):
     return worker, review
 
 
-def follow_up(root, revision):
+def follow_up(root, commits):
+    """Lookup uses the admitted commit. A direct landing can have the same ID twice."""
     try:
         path = evidence.LocalAuthority(root).directory / "events.sqlite"
         with Ledger(path, readonly=True) as ledger:
-            return ledger.lookup(commit=revision, deliveries=True)
+            ledger.db.execute("BEGIN")
+            return [delivery for commit in commits for delivery in ledger.lookup(commit=commit, deliveries=True)]
     except (sqlite3.Error, OSError, ValueError):
         raise Problem("Follow-up ledger unavailable. Check factory change show for this revision.") from None
 
@@ -159,9 +161,13 @@ class Finish:
                 and writer.results[0].state in pairs.INCLUDED,
                 "Writer has not confirmed inclusion. Check factory change show before finishing.")
         require(target is None or target == writer.line, "Line changed. Recheck before finishing.")
-        pending = [d for d in follow_up(room.root, self.revision) if d["state"] != "done"]
-        self.result.update(line=writer.line, inclusion=writer.results[0].state, pending=len(pending))
-        require(not pending, "Outstanding follow-up work. Check factory change show and finish manually.")
+        landing = writer.results[0]
+        commits = [self.revision]
+        if landing.after and landing.after != self.revision:
+            commits.append(landing.after)
+        pending = [d for d in follow_up(room.root, commits) if d["state"] != "done"]
+        self.result.update(line=writer.line, inclusion=landing.state, pending=len(pending), followUpCommits=commits)
+        require(not pending, "Outstanding follow-up work. Check factory change show for " + " and ".join(commits))
         authority = evidence.LocalAuthority(room.root)
         require(evidence.position(authority) == (writer.line, writer.journal)
                 and authority.mode().get("ref") == writer.control, "Writer moved. Recheck before finishing.")

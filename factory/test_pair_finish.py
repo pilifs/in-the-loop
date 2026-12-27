@@ -164,6 +164,8 @@ class Finish(unittest.TestCase):
         self.report(r)
         w.status("handoff", "phase", desk.REV, desk.BASE, self.file)
         self.assertIn("stop", self.finish()["message"])
+        w.boundary(*w.current(), "handoff", None)
+        self.assertIn("stop", self.finish()["message"])
         w.boundary(*w.current(), "stop", None)
         for stage in ("held", "inbox"):
             with patch.dict(self.work.queues, {pairs.address(stage, w.identity): [object()]}):
@@ -193,9 +195,32 @@ class Finish(unittest.TestCase):
         self.writer.receipt.return_value = dict(desk.receipt(), state="broken")
         self.assertFalse(self.finish()["closed"])
         self.writer.receipt.return_value = desk.receipt()
+        with patch.object(self.writer, "mode", return_value={"mode": "paused"}):
+            self.assertIn("Writer", self.finish()["message"])
         self.ledger.unlink()
         self.assertIn("ledger", self.finish()["message"])
         self.assertFalse(self.ledger.exists())
+        self.moves.assert_not_called()
+
+    # guards: esc-7cac9fcdbbb643f8910cb7856396eca8
+    def test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries(self):
+        with Ledger(self.ledger) as ledger:
+            ledger.insert_event(dict(id="merge", kind="CommitLanded", after=desk.MERGE), ["one", "two"])
+            self.assertFalse(ledger.lookup(commit=desk.REV, deliveries=True))
+        for apply in (False, True):
+            result = self.finish(apply=apply)
+            self.assertEqual((result["state"], result["pending"]), ("stopped", 2), result)
+            self.assertIn(desk.MERGE, result["message"])
+        self.moves.assert_not_called()
+        with Ledger(self.ledger) as ledger:
+            ledger.db.execute("UPDATE deliveries SET state='done' WHERE event='merge'")
+        self.assertEqual(self.finish(apply=False)["state"], "ready")
+        with Ledger(self.ledger) as ledger:
+            ledger.insert_event(dict(id="incoming", kind="CommitLanded", after=desk.REV), ["one"])
+        self.writer.receipt.return_value = dict(desk.receipt(), candidate=desk.REV, after=desk.REV,
+            evidence=dict(desk.receipt()["evidence"], candidate=desk.REV))
+        direct = self.finish()
+        self.assertEqual((direct["pending"], direct["followUpCommits"]), (1, [desk.REV]))
         self.moves.assert_not_called()
 
     def test_interruption_after_workspace_move_and_after_successful_close(self):
@@ -227,6 +252,13 @@ class Finish(unittest.TestCase):
         self.assertEqual((answer["workspace"], answer["closed"]), ("moved", False), answer)
         self.assertEqual(w.current()[0].id, w.identity)
         self.report(r)
+        advanced = "f"*40
+        def advance(root, *args):
+            self.writer.look.return_value = {desk.LINE: (advanced, None), desk.JOURNAL: (desk.DESCRIPTOR, dict(after=advanced))}
+            return self.files[root]
+        with patch.object(pair_moves, "ready", side_effect=advance):
+            self.assertIn("Line changed", self.finish()["message"])
+        self.writer.look.return_value = desk.authority().look.return_value
         original = w.work.apply
         def race(*changes, **kwargs):
             original(r.record("PairHandoff", "f"*32, dict(member=r.identity, state="working", phase="other"), [r.identity]))
