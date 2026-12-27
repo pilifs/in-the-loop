@@ -27,4 +27,14 @@ The worker judges the combined result. The reviewer verifies inclusion or the eq
 
 If the user says "quick tests only", start no slower test, not even a single one by its name. Run the quick tests of a file with `test run FILE`. Starting the file itself runs its slow ones too.
 
-Record `pairs status reviewed PHASE --base SHA --rev SHA --report FILE` as reviewer and `pairs status handoff PHASE --base SHA --rev SHA --report FILE` as worker. Use matching phases and full Git IDs. Give the watcher the exact candidate and submission through the authorized handoff. Run a stop check when the task finishes. After integration, verify `change show SHA`, run `pairs sync`, settle remaining advice and `pairs close`. Keep the same workspace for the next domain.
+**Worker.** At the end of the phase, run `pairs check handoff --id ID` on its own. Read and act on the result before handing off.
+
+- For each released note you can read, use `pairs decide` for every ID shown with it. Deferring to `stop` with a reason and a trigger counts as a decision. Leave all notes held for `stop` until then. Don't repeat the check to clear them.
+- If the check fails, stops early or shows `private note unavailable or changed`, [inspect the roster and inbox](../../../factory/pairs.md#what-survives-a-retry). Leave unreadable notes undecided and record any remaining gap in the report. Neither an incomplete read nor the message `No released advice.` grants approval.
+- If you retry the check, reuse its `--id` to keep the original cutoff. Later arrivals wait for the next eligible break.
+
+If advice changes the candidate, rerun the applicable checks, commit the new revision and update the report to match. Then run `pairs status handoff PHASE --base SHA --rev SHA --report FILE` for the revision you verified. [Watch the reviewer](#work-concurrently) for later advice.
+
+**Reviewer.** Record `pairs status reviewed PHASE --base SHA --rev SHA --report FILE`.
+
+Use matching phases and full Git IDs. Give the watcher the exact candidate and submission through the authorized handoff. Run a stop check when the task finishes. After integration, verify `change show SHA`, run `pairs sync`, settle remaining advice and `pairs close`. Keep the same workspace for the next domain.

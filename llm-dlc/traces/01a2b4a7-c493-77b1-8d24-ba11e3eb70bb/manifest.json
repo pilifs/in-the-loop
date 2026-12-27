@@ -72,6 +72,22 @@
       "log_sha256": "182a4b460abc27564b8cb8cb1fb8f64679e51fa0da3c3a756f071d6f8f57fafe"
     },
     {
+      "change_id": "upurlonsttwkpqlsrnzyzypmtnmktvqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read and decide Pairs advice before handing off a revision",
+      "body": "Running the phase check and reporting a revision together can offer a candidate before the worker has seen a correction. Put the existing check on its own in the worker instructions, with a decision for each released ID and verification and reporting for the resulting revision. Keep the original cutoff on retry and make missing advice visible.\n\nWalked through a correction, two decisions in one batch, a late arrival and an incomplete read with invented data. The guide link scan, 28 affected quick tests, 215 replays and 12 quick Pairs tests passed. Slower tests were left out.",
+      "log_sha256": "acc65bd2b7c76be74af4daf5f0608461d585afc5d03f80b62ce1a6a671f494de"
+    },
+    {
+      "change_id": "zplnozpnzrttnmmqmlvqtoslvrtlxkrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish unreadable advice from an empty Pairs check",
+      "body": "A check can print an ID even when its note cannot be read. Tell the worker to decide each readable offer, keep unreadable offers undecided and document the gap. Spell out when to commit a corrected revision and leave notes held for stop at that boundary.\n\nRechecked the four invented sequences after review. The guide scan, 28 affected quick tests, 215 replays and 12 quick Pairs tests passed. Slower tests were excluded.",
+      "log_sha256": "4e93f0985cf48defc24258118d3a97341269676428bb5e13e4473422493d0377"
+    },
+    {
       "change_id": "zyyoluomvtrkxksuuvoyuuvmlnvuvtlm",
       "commit_id": null,
       "immutable": false,
@@ -82,19 +98,37 @@
   ],
   "logs": {
     "182a4b460abc27564b8cb8cb1fb8f64679e51fa0da3c3a756f071d6f8f57fafe": {
-      "url": null,
       "bytes": 93452,
       "lines": 68,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "0489a3998865f5afaa9e9546632946ef7f37b275a2e2f330a19342a8db75cef9",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     },
-    "e8a9fcdacbec34f7d906bd663f0e61e114eb7ebdefa0eb57b4e2ae4bff47a249": {
+    "4e93f0985cf48defc24258118d3a97341269676428bb5e13e4473422493d0377": {
+      "bytes": 583080,
+      "lines": 514,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "c8c882530d4fec061e912cc8781b7084e8ccdb8c2314e12e2b52f2528bec3ea8",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "acc65bd2b7c76be74af4daf5f0608461d585afc5d03f80b62ce1a6a671f494de": {
+      "bytes": 374494,
+      "lines": 284,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f688765f0df05cb32ffe1375e78364111078aa0fb908adc9d9424697babcb7cf",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "e8a9fcdacbec34f7d906bd663f0e61e114eb7ebdefa0eb57b4e2ae4bff47a249": {
       "bytes": 644592,
       "lines": 589,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "6af4cfaaafd9c7289bdd4915476b75ad4c741a930479b618e009cbc0f33ec597",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
