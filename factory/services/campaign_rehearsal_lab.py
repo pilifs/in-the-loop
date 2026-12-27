@@ -266,7 +266,7 @@ class Camp:
         self.record.catch_up()
 
     def replace(self, name):
-        """Another manager during a pause, with new protections. The old grant ends first, and a new one can be signed only after the pause. Returns the former manager and their grant."""
+        """Replace the manager during a pause. The new manager needs a new grant before resumption. Return the former manager and their grant."""
         former = self.manager, self.grant
         self.revoke()
         self.manager = lab.agent(name)

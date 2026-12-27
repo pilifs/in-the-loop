@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.problem import Problem
@@ -1517,6 +1517,56 @@ class Reading(unittest.TestCase):
             self.assertEqual(len(evidence.simulated([dict(kind="CampaignQueueEntry", data=dict(action=action), actor=dict(id=who))])), found_)
 
 
+class Renewal(unittest.TestCase):
+    """Run the scripts with disposable participants. No journal, writer or saved recording."""
+
+    def setUp(self):
+        runs = campaign_rehearsal_runs
+        self.record = Mock()
+        self.record.catch_up.return_value = []
+        self.camp = self.enterContext(patch.object(runs, "Camp")).return_value
+        for name in ("Pair", "ordinary", "land", "merge"):
+            self.enterContext(patch.object(runs, name))
+        runs.land.return_value = None
+        self.camp.try_out.return_value = ("trial", "passed")
+        self.camp.submit.return_value = "accepted"
+
+    # guards: esc-4dab657ab9234125a27d79b060b01123
+    def test_replace_the_manager_before_resuming_with_a_new_grant(self):
+        self.camp.replace.return_value = ("former", "old")
+        campaign_rehearsal_runs.closure(self.record)
+        self.assertEqual(self.camp.method_calls[:5], [
+            call.decide("pause"), call.replace("reed"), call.permit(), call.decide("resume"), call.start("Birch", "birch-1")])
+
+    # guards: esc-4dab657ab9234125a27d79b060b01123
+    def test_resume_after_renewing_the_spent_grant_before_sending(self):
+        c = self.camp
+        c.assign.side_effect = ("kilometres", "legend", "legend")
+        c.issue.return_value = ("worker", "reviewer")
+        c.held = {"kilometres": {"item": "first"}, "legend": {"item": "second"}}
+        campaign_rehearsal_runs.interrupted_manager(self.record)
+        c.assert_has_calls([call.revoke(), call.permit(), call.decide("resume"), call.send("start", item="second")])
+
+    # guards: esc-4dab657ab9234125a27d79b060b01123
+    def test_revoked_return_is_unsent_and_the_new_freeze_is_reviewed(self):
+        c = self.camp
+        c.start.side_effect = ("legend", "title", "signpost", "legend", "signpost")
+        c.tasks = {task: task for task in ("legend", "signpost", "title")}
+        c.freeze.side_effect = ("before", "after")
+        c.changing.return_value.side_effect = Problem("expected one nonempty commission")
+        c.admission.submit.side_effect = Problem("campaign inactive or held")
+        c.settle.return_value = "never-sent"
+        would = c.returned.return_value = dict(kind="submit", result="accepted", id="before")
+        c.refused.side_effect = lambda *args: campaign_rehearsal_lab.Record.refused(self.record, *args, campaign="harbour")
+        campaign_rehearsal_runs.selective_review(self.record)
+        c.assert_has_calls([call.approve("before"), call.revoke(), call.returned("before")])
+        c.admission.submit.assert_called_once_with(campaign_rehearsal_runs.WRITER, "before")
+        self.record.add.assert_called_with("Refused", dict(campaign="harbour", by="the watcher",
+                                                          why="campaign inactive or held", would=[would]))
+        self.assertEqual(c.method_calls[-6:], [call.settle("before"), call.permit(), call.decide("resume"),
+                                              call.freeze(), call.approve("after"), call.submit("after")])
+
+
 class Words(unittest.TestCase):
     """What needs no repository."""
 
@@ -1654,7 +1704,8 @@ class Words(unittest.TestCase):
     # guards: esc-9a0f71b9579745b9bf2e10b001edd77b
     def test_the_tests_on_a_repository_are_seen_to_start_a_process(self):
         rows = cost_inventory.python_tests(files=[Path(__file__).resolve()])
-        self.assertEqual({(row["name"].split(".")[0], *row["calls"]) for row in rows}, {("Objective", "process"), ("Judge", "process"), ("Reading",), ("Words",)})
+        self.assertEqual({(row["name"].split(".")[0], *row["calls"]) for row in rows},
+                         {("Objective", "process"), ("Judge", "process"), ("Reading",), ("Renewal",), ("Words",)})
 
     # guards: esc-9a0f71b9579745b9bf2e10b001edd77b
     def test_no_repository_is_made_if_only_tests_in_process_are_wanted(self):

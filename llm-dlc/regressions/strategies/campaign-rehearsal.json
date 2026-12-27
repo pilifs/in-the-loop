@@ -14,6 +14,17 @@
   "blocker": "A whole scenario on the real parts takes up to a minute, so no quick test runs one. What the parts wrote in four of the runs and in three sequences of single steps is kept and read again by the tests. It isn't a saved replay case, because the parts themselves don't run again.",
   "claims": [
     {
+      "strategy": "deterministic test",
+      "claim": "After a revocation the rehearsal renews permission before resuming, and a refused return needs a new freeze and review.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Renewal.test_replace_the_manager_before_resuming_with_a_new_grant",
+        "factory/test_campaign_rehearsal.py::Renewal.test_resume_after_renewing_the_spent_grant_before_sending",
+        "factory/test_campaign_rehearsal.py::Renewal.test_revoked_return_is_unsent_and_the_new_freeze_is_reviewed"
+      ],
+      "alternative": "factory/test_campaign_revocation.py::Revocation.test_reissue_and_dispatcher_resume_are_separate_steps",
+      "reason": "A saved run contains decisions made by earlier scripts. Drive the current scripts with an unsent refusal and two freeze IDs. This checks which return is submitted after renewal without exercising the writer."
+    },
+    {
       "strategy": "real boundary",
       "claim": "Git merges two contributions that are right alone and wrong together, refuses two others, and a repair that leaves a contribution out fails.",
       "tests": [

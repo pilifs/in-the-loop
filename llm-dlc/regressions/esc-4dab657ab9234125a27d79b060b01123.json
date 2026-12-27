@@ -1,0 +1,65 @@
+{
+  "id": "esc-4dab657ab9234125a27d79b060b01123",
+  "date": "2026-12-27",
+  "classification": "new requirement",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/services/campaign_rehearsal_runs.py",
+    "factory/test_campaign_rehearsal.py"
+  ],
+  "head": "7a10b226cdd69505d7bbdd82141513c50c0604ed",
+  "originalRun": "lab-q113-e2",
+  "detectingRun": "mat-q177 review and fac-2",
+  "symptom": "After revocation the rehearsal tried to resume without a grant, sent work while still paused or stopped at a refused return.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-revocation.md#the-new-permission-rule",
+  "expected": "Renew permission before the dispatcher resumes. A refused return needs a fresh freeze and verdict after resumption.",
+  "invariant": "Issuing a new grant and ending the pause are separate decisions in that order.",
+  "cause": "Q177 made revocation pause the campaign and required current permission for resumption. Three earlier scripts still assumed the former contract.",
+  "miss": "missing integration",
+  "whyMissed": "The earlier rehearsal preceded the revocation rule. The component checks exercised its decisions without driving these three scripts.",
+  "lesson": "Check the next action after the grant as well as the refusal that came before it.",
+  "next": "Keep the three order checks when the rehearsal is next run with all parts.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Renewal.test_replace_the_manager_before_resuming_with_a_new_grant",
+      "strategy": "unit",
+      "claim": "The replacement manager gets permission before resumption.",
+      "control": "Contrast replacement followed by resume with replacement followed by renewal then resume.",
+      "reason": "Drive the actual scenario with invented collaborators and check its order without writing a run.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-revocation.md#the-new-permission-rule"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Renewal.test_resume_after_renewing_the_spent_grant_before_sending",
+      "strategy": "unit",
+      "claim": "The spent grant is renewed and the dispatcher resumes before sending more work.",
+      "control": "Follow the revoked budget through the first send on the renewed grant.",
+      "reason": "Drive the actual scenario with invented collaborators and check its order without writing a run.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-revocation.md#the-new-permission-rule"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Renewal.test_revoked_return_is_unsent_and_the_new_freeze_is_reviewed",
+      "strategy": "unit",
+      "claim": "A refused return is settled as never sent and a fresh review precedes submission.",
+      "control": "Refuse the old submission before a send. Only the new reviewed freeze can be accepted.",
+      "reason": "Drive the actual scenario with invented collaborators and check its order without writing a run.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-revocation.md#the-new-permission-rule"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-revocation.md#the-new-permission-rule",
+    "failure": "After revocation the rehearsal tried to resume without a grant, sent work while still paused or stopped at a refused return.",
+    "fixed": "Renew permission before the dispatcher resumes. A refused return needs a fresh freeze and verdict after resumption."
+  }
+}

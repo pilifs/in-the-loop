@@ -122,6 +122,7 @@ def interrupted_manager(r):
     r.refused(MANAGER, "message limit reached", draft, c.message("Cedar-W", "start", other, session=2), campaign="harbour")
     c.revoke()
     c.permit()
+    c.decide("resume")
     c.send("start", item=c.held[other]["item"])
     c.begin("Cedar", "cedar-2", other)
     trial, _ = c.try_out(c.hand(other, CAMPAIGN[other]))
@@ -212,8 +213,8 @@ def closure(r):
     c = Camp(r, "harbour", "Q900", ("Birch", "Cedar"), ("kilometres", "legend"))
     c.decide("pause")
     former, old = c.replace("reed")
-    c.decide("resume")
     c.permit()
+    c.decide("resume")
     for task in (c.start("Birch", "birch-1"), c.start("Cedar", "cedar-1")):
         merge(c, task)
         c.close(task)
@@ -377,7 +378,12 @@ def selective_review(r):
     last = frozen(c)
     r.trouble("the grant is revoked before the return")
     c.revoke()
-    c.submit(last)
+    c.refused("the watcher", "campaign inactive or held", partial(c.admission.submit, WRITER, last), c.returned(last))
+    assert c.settle(last) == "never-sent"
+    c.permit()
+    c.decide("resume")
+    renewed = frozen(c)
+    assert c.submit(renewed) == "accepted"
 
 
 def pause_at_work(r):
