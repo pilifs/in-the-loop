@@ -86,6 +86,73 @@ class Evidence(unittest.TestCase):
         prompts["text"] = json.dumps([dict(title="Question", text="[insert here]")])
         self.assertTrue(policy.editorial(doc, lookup)[1])
 
+    # guards: esc-7655c3e77fa74111a0da2a9deeb089aa
+    def test_jackson_feature_distinguishes_installed_and_empty_starts(self):
+        doc = json.loads((ROOT / policy.COPY).read_bytes())
+        slot, = (s for s in doc["copy"] if (s["page"], s["slot"]) == ("home", "featured"))
+        feature = json.loads(slot["text"])
+        self.assertEqual(feature["changeId"], "pr:github.com/fasterxml/jackson-core#1825")
+
+        # Other established claims on this change cover different intervals.
+        fix = "c89e614a44f956ca870b391eadf5072185860074"
+        assessment = (ROOT / "verification/projects/fasterxml/jackson-core/1825"
+                      / f"a32eb36d3241d012afadad84e6dc083d2a92549f-{fix}"
+                      / "assessments/pool-link-coverage-6")
+        review = json.loads((assessment / "review.json").read_bytes())
+        self.assertEqual(review["revisions"]["fix"], fix)
+        claims = {claim["id"]: claim for claim in review["claims"]}
+        questions = {q["id"]: q for q in review["qualifiedQuestions"]}
+        receipt = "runs/20261207-065001-pr-jackson-core-1825-review-ca2f0c2f/callback-entry.json"
+        cases = json.loads((assessment / receipt).read_bytes())["coverage"]["cases"]
+
+        def coverage(qid, slots, entries):
+            self.assertIn(qid, claims.keys())
+            self.assertIn(qid, questions.keys())
+            self.assertEqual(claims[qid]["implementationSides"], ["fix"])
+            side = claims[qid]["sides"]["fix"]
+            self.assertEqual(side["conclusion"], "established", qid)
+            self.assertEqual(side["receipt"], receipt)
+            self.assertEqual(questions[qid]["sides"]["fix"]["outcome"], "established", qid)
+            row = side["conditionalCoverage"]
+            self.assertEqual(row, questions[qid]["conditionalCoverage"])
+            self.assertEqual(row["initialSlots"], slots)
+            self.assertEqual(row["entriesAtEndpoint"], entries)
+            self.assertEqual(row["maxEntriesAtAnyPrefix"], entries)
+            for count in ("completePaths", "prefixes"):
+                self.assertEqual(row[count], sum(cases[slot][count] for slot in slots))
+            return row
+
+        occupied = coverage("q13", ["A", "B"], 1)
+        empty = coverage("q14", ["empty"], 0)
+        total = occupied["completePaths"] + empty["completePaths"]
+        prefixes = occupied["prefixes"] + empty["prefixes"]
+        # Each surface can show just one of these two fields.
+        for field in ("lead", "summary"):
+            with self.subTest(field=field):
+                text = feature[field]
+                self.assertIn("With a pool installed, exactly one caller reached the pool’s callback in each of "
+                              f"{occupied['completePaths']:,} completed instruction orders.", text)
+                self.assertIn(f"With no pool, both returned silently in all {empty['completePaths']:,} orders.",
+                              text)
+                self.assertIn("repaired", text)
+                self.assertNotIn(f"{total:,}", text)
+
+        self.assertIn(fix[:12], feature["steps"][0]["detail"])
+        verify = feature["steps"][2]
+        self.assertIn(f"{total:,} completed orders across all three starts", verify["detail"])
+        self.assertIn(f"{cases['A']['completePaths']:,} orders with pool A, "
+                      f"{cases['B']['completePaths']:,} with pool B and "
+                      f"{empty['completePaths']:,} with no pool", verify["body"])
+        self.assertIn(f"{prefixes:,} prefixes across all three starts", verify["body"])
+        heading = "Two repaired releases through typed callback entry"
+        self.assertIn(f"## {heading}", (assessment / "review.md").read_text().splitlines())
+        for reference in (assessment.name, "Q13", "Q14", heading):
+            self.assertIn(reference, feature["steps"][3]["body"])
+        for side in ("parent", "fix"):
+            self.assertEqual(claims["q12"]["sides"][side]["conclusion"], "open")
+        self.assertIn("Q12 remains open on both the parent and repaired revisions", feature["scopeBody"])
+        self.assertIn("next two borrowers", feature["scopeBody"])
+
     def test_pending_coverage_survives_restart_until_all_destinations_ack(self):
         with tempfile.TemporaryDirectory() as td:
             root, epoch = Path(td), wire.new_epoch()
