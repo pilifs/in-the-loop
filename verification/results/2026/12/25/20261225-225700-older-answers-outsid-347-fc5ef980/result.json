@@ -1,0 +1,1058 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-225700-older-answers-outsid-347-fc5ef980",
+  "title": "Decide 16 older tasks of example 347 again (selectors)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 54.5s, peak 223.2 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed",
+  "attention": [
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-225700-older-answers-outsid-347-fc5ef980.json",
+    "sha256": "a1f4e2e39f28df24eed174ddbf3684d71402289e83573cdd65e8c781a8a62ce0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-225700-older-answers-outsid-347-fc5ef980",
+      "title": "Decide 16 older tasks of example 347 again (selectors)",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 347-importer-four-byte-field that only an older checker has decided and whose answers are kept outside its receipts (selectors), with the current one, and compares each answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "347"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided task leaves the checker's statistics, and the script exits 0",
+      "case": "347",
+      "batch": {
+        "id": "older-answers-outside-receipts",
+        "row": "347",
+        "work": "fc5ef980672cb33a0b4a831462a955951120e5e7634a67fec6b9f59c404e9ba4"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T22:57:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "30m",
+        "timeout": "90m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py selectors 347"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/selectors/347.json",
+        "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:00:51+00:00",
+  "finishedAt": "2026-12-27T04:02:30+00:00",
+  "wallSeconds": 99.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 33,
+      "active": [
+        31,
+        32
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 31,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 32,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 71932100608
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 234090496,
+    "wallSeconds": 54.5,
+    "cpuSeconds": 86.2,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py selectors 347",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 54.320395150978584,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 54.522,
+      "cpuSeconds": 86.187,
+      "cpuThrottledSeconds": 3.369,
+      "peakMemoryBytes": 234090496,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 22,
+        "bytes": 1104,
+        "sha256": "4257dfe03982696d0b2a28bf118ac7b77c98e4fafee1f0a7f09c5f422c8a6021",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "bytes-fix-fix established, 32/32 admitted selectors",
+        "count-fix-fix open, 1/32 admitted selectors",
+        "page-fix-fix open, 1/32 admitted selectors",
+        "positive-fix-fix open, 1/8 admitted selectors",
+        "",
+        "bytes-fix-parent established, 32/32 admitted selectors",
+        "count-fix-parent open, 1/32 admitted selectors",
+        "page-fix-parent open, 1/32 admitted selectors",
+        "positive-fix-parent open, 1/8 admitted selectors",
+        "",
+        "bytes-parent-fix refuted, 1/32 admitted selectors",
+        "count-parent-fix open, 1/32 admitted selectors",
+        "page-parent-fix open, 1/32 admitted selectors",
+        "positive-parent-fix open, 1/8 admitted selectors",
+        "",
+        "bytes-parent-parent refuted, 1/32 admitted selectors",
+        "count-parent-parent open, 1/32 admitted selectors",
+        "page-parent-parent open, 1/32 admitted selectors",
+        "positive-parent-parent open, 1/8 admitted selectors",
+        "",
+        "build.py exited 1",
+        "347-importer-four-byte-field: 4 of 16 verdicts are the same; changed or missing: count-fix-fix, count-fix-parent, count-parent-fix, count-parent-parent, page-fix-fix, page-fix-parent, page-parent-fix, page-parent-parent, positive-fix-fix, positive-fix-parent, positive-parent-fix, positive-parent-par"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347.json",
+      "change": "added",
+      "bytes": 28299,
+      "sha256": "f158b22f6507dcb1519eb16b4a1efe9962af52af342c6a7e354196588f7d1b9c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/85429ee860e1bfa7971c/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1398,
+      "sha256": "1a47893b198a72ca34ae85a3fc5b79dd01201379f602e49dd2105229677cfad4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/85429ee860e1bfa7971c/cases.tar.gz",
+      "change": "added",
+      "bytes": 5402,
+      "sha256": "19de370e44e68c97c2f4323a58553db20a2cc5cfe187bc6850798c226f8f2bfb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/b760793f64ebd599a0ce/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "0e6e8ce56722a65f5eae46cd0a8143f862d086493c848979539e5053236b6632",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/b760793f64ebd599a0ce/cases.tar.gz",
+      "change": "added",
+      "bytes": 5522,
+      "sha256": "5331387cffc28ed3c9fafa9912e53364057f58de228b331f9ea4ae28ab3cfe89",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/dac074de54e78206fafc/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "1d054b8ff9f51018eb5da766a45e3d61d48b48d8a00074efee267a299fe26b33",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/dac074de54e78206fafc/cases.tar.gz",
+      "change": "added",
+      "bytes": 5283,
+      "sha256": "e3a07e81364508e8305b3e97e6bd03d69e08b396cb03efe8c6788382437c6ca3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/bytes-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/bytes-fix-fix/result.json",
+      "change": "added",
+      "bytes": 24629,
+      "sha256": "d3517c05a0a62327da4a4839c3c5509646f2532e8dbf91c54d9c2f9dba12faab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/count-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/count-fix-fix/result.json",
+      "change": "added",
+      "bytes": 5966,
+      "sha256": "f55feb777120f9440af96e09b5de0042b055b7760b4b54fa51e98827fa49df30",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/page-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/page-fix-fix/result.json",
+      "change": "added",
+      "bytes": 5961,
+      "sha256": "b40d07c2c5d9bb3a956281453d7c86ea121cfab6c27639aea2079716b6d326d0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/positive-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "eb43928f063872d1acffb38f715b9b24246a09cc163c21bbb7e35e480d328d0b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/positive-fix-fix/result.json",
+      "change": "added",
+      "bytes": 5802,
+      "sha256": "bd6c1b6be7c4527e25725b7d22573f2bdfec05ac6c5e5e24a802bf83f288b150",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/ba146f733687bace7c3d/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1398,
+      "sha256": "1a47893b198a72ca34ae85a3fc5b79dd01201379f602e49dd2105229677cfad4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/ba146f733687bace7c3d/cases.tar.gz",
+      "change": "added",
+      "bytes": 5565,
+      "sha256": "5b86177e0ea66ba4810558f3aa2565748ddb539892a17d930bf376a3fe0bc227",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/be63ef95d47104f47cc0/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "0e6e8ce56722a65f5eae46cd0a8143f862d086493c848979539e5053236b6632",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/be63ef95d47104f47cc0/cases.tar.gz",
+      "change": "added",
+      "bytes": 5485,
+      "sha256": "009f55cc9ac65a8bb3a4e344cd6a48ba65ccbc0419a1640d9ca3fe290899a295",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/c7e1eaa6d2c7c212a219/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "1d054b8ff9f51018eb5da766a45e3d61d48b48d8a00074efee267a299fe26b33",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/c7e1eaa6d2c7c212a219/cases.tar.gz",
+      "change": "added",
+      "bytes": 5315,
+      "sha256": "af6047f811c827bf8e8f1a6ef36aa2beb421ad7fcc54476cf25de03c457096be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/bytes-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/bytes-fix-parent/result.json",
+      "change": "added",
+      "bytes": 24660,
+      "sha256": "6ee8c6e797745da0dd141bff7fc7fb0fb93d316015d511d669814a8082c9fb19",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/count-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/count-fix-parent/result.json",
+      "change": "added",
+      "bytes": 5992,
+      "sha256": "960eed63feeea9c2fe703d8f3302bbd5c1ab55b56db2c33f07d1fc0012ad1df8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/page-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/page-fix-parent/result.json",
+      "change": "added",
+      "bytes": 5988,
+      "sha256": "ddc657566d98fa3ee8a90bf4275bd1042b42e02c49f22adacfdb2cd55520e68a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/positive-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "eb43928f063872d1acffb38f715b9b24246a09cc163c21bbb7e35e480d328d0b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/positive-fix-parent/result.json",
+      "change": "added",
+      "bytes": 5832,
+      "sha256": "b37fddffa57eb288fddd57a7a15ec73799665d77c8a3c0870a877bdc70c0b865",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/5c09d51e2cf8d582477a/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "1d054b8ff9f51018eb5da766a45e3d61d48b48d8a00074efee267a299fe26b33",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/5c09d51e2cf8d582477a/cases.tar.gz",
+      "change": "added",
+      "bytes": 6737,
+      "sha256": "a93ab89524088e5f8714b9275d1f8b00c98c1e11657b21e7773448e23dd03ffa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/f345bac56d96f5c6c918/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "0e6e8ce56722a65f5eae46cd0a8143f862d086493c848979539e5053236b6632",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/f345bac56d96f5c6c918/cases.tar.gz",
+      "change": "added",
+      "bytes": 5352,
+      "sha256": "173f72363e5280a8d029f9f0e404a88139002df63fe7e96c4fd3f2c9726a94eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/fcf26d337471cb2bd074/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1398,
+      "sha256": "1a47893b198a72ca34ae85a3fc5b79dd01201379f602e49dd2105229677cfad4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/fcf26d337471cb2bd074/cases.tar.gz",
+      "change": "added",
+      "bytes": 5307,
+      "sha256": "3f57d00382f7ea811a9381f6f19bf1fd8d416adeaf42b9735ca45e043c1e5e5b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/bytes-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/bytes-parent-fix/result.json",
+      "change": "added",
+      "bytes": 7149,
+      "sha256": "812a52d1aecab7d068a027f484dde93e7e567ccb8725c34606cd299cf65d6196",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/count-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/count-parent-fix/result.json",
+      "change": "added",
+      "bytes": 5996,
+      "sha256": "79f95092f3d9cc026ce0bcb137206d0d5f1a8008d0ab70f5f6f7aec49254bf51",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/page-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/page-parent-fix/result.json",
+      "change": "added",
+      "bytes": 5987,
+      "sha256": "cfd69827e9354c5e15b3060d56bf52d7394cdbe4a43b89502c663a4d401b965e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/positive-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "eb43928f063872d1acffb38f715b9b24246a09cc163c21bbb7e35e480d328d0b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/positive-parent-fix/result.json",
+      "change": "added",
+      "bytes": 5831,
+      "sha256": "42a58e166f07b68deedf999861a17e30e9eaa39b8a8bc1e889cf1d9c82dac7a5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/a2ae81da8431936fb0e8/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "0e6e8ce56722a65f5eae46cd0a8143f862d086493c848979539e5053236b6632",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/a2ae81da8431936fb0e8/cases.tar.gz",
+      "change": "added",
+      "bytes": 5399,
+      "sha256": "9d7ac176916c0824aca1f314eda7ae77908c0ca8b2a72da2cb5b23ce57a6bc53",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/c85a23517e4ab926f1c2/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1398,
+      "sha256": "1a47893b198a72ca34ae85a3fc5b79dd01201379f602e49dd2105229677cfad4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/c85a23517e4ab926f1c2/cases.tar.gz",
+      "change": "added",
+      "bytes": 5338,
+      "sha256": "1a6cdd6320fa67039302431820bcb46cdfd3255343c0294f2740b10c8743e975",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/f442b99168a0573e17eb/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1399,
+      "sha256": "1d054b8ff9f51018eb5da766a45e3d61d48b48d8a00074efee267a299fe26b33",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/f442b99168a0573e17eb/cases.tar.gz",
+      "change": "added",
+      "bytes": 6735,
+      "sha256": "69239c3003cff00330894cb81c9bec1afaecc5d42ef9347d904861705fabab69",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/bytes-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/bytes-parent-parent/result.json",
+      "change": "added",
+      "bytes": 7182,
+      "sha256": "dacd00c4f42d9493bd1ba75b3820a194287f38366c962ddbcbb1d61885a7833f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/count-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/count-parent-parent/result.json",
+      "change": "added",
+      "bytes": 6022,
+      "sha256": "04cbac9e04e9b761ee9276689bb4d8a0fdd7da4d9474160add9cd84d9fbb4228",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/page-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/page-parent-parent/result.json",
+      "change": "added",
+      "bytes": 6017,
+      "sha256": "b7d88c9ca8d8503ef36ba88bea2d800a6be342c8b2b30423f0013a1cc3c6cc21",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/positive-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 1325,
+      "sha256": "eb43928f063872d1acffb38f715b9b24246a09cc163c21bbb7e35e480d328d0b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/positive-parent-parent/result.json",
+      "change": "added",
+      "bytes": 5861,
+      "sha256": "a9fe6cdc2c2da23d87ee69eedd5e26051b4c7d46f73efb41550ae0e2bab6c2a8",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:19:30+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/selectors/347.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/85429ee860e1bfa7971c/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/85429ee860e1bfa7971c/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/b760793f64ebd599a0ce/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/b760793f64ebd599a0ce/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/dac074de54e78206fafc/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/dac074de54e78206fafc/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/bytes-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/bytes-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/count-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/count-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/page-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/page-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/positive-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/positive-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/ba146f733687bace7c3d/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/ba146f733687bace7c3d/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/be63ef95d47104f47cc0/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/be63ef95d47104f47cc0/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/c7e1eaa6d2c7c212a219/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/c7e1eaa6d2c7c212a219/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/bytes-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/bytes-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/count-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/count-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/page-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/page-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/positive-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/positive-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/5c09d51e2cf8d582477a/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/5c09d51e2cf8d582477a/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/f345bac56d96f5c6c918/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/f345bac56d96f5c6c918/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/fcf26d337471cb2bd074/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/fcf26d337471cb2bd074/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/bytes-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/bytes-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/count-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/count-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/page-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/page-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/positive-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/positive-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/a2ae81da8431936fb0e8/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/a2ae81da8431936fb0e8/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/c85a23517e4ab926f1c2/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/c85a23517e4ab926f1c2/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/f442b99168a0573e17eb/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/f442b99168a0573e17eb/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/bytes-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/bytes-parent-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/count-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/count-parent-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/page-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/page-parent-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/positive-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/positive-parent-parent/result.json"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/selectors/347.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/85429ee860e1bfa7971c/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/85429ee860e1bfa7971c/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/b760793f64ebd599a0ce/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/b760793f64ebd599a0ce/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/dac074de54e78206fafc/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/calls/dac074de54e78206fafc/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/bytes-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/bytes-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/count-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/count-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/page-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/page-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/positive-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-fix/20261227T040137Z-165d7781/tasks/positive-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/ba146f733687bace7c3d/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/ba146f733687bace7c3d/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/be63ef95d47104f47cc0/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/be63ef95d47104f47cc0/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/c7e1eaa6d2c7c212a219/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/calls/c7e1eaa6d2c7c212a219/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/bytes-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/bytes-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/count-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/count-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/page-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/page-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/positive-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/fix-parent/20261227T040150Z-1a191d50/tasks/positive-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/5c09d51e2cf8d582477a/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/5c09d51e2cf8d582477a/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/f345bac56d96f5c6c918/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/f345bac56d96f5c6c918/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/fcf26d337471cb2bd074/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/calls/fcf26d337471cb2bd074/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/bytes-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/bytes-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/count-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/count-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/page-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/page-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/positive-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-fix/20261227T040203Z-8abcd1ba/tasks/positive-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/a2ae81da8431936fb0e8/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/a2ae81da8431936fb0e8/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/c85a23517e4ab926f1c2/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/c85a23517e4ab926f1c2/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/f442b99168a0573e17eb/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/calls/f442b99168a0573e17eb/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/bytes-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/bytes-parent-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/count-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/count-parent-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/page-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/page-parent-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/positive-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field/parent-parent/20261227T040216Z-edd69563/tasks/positive-parent-parent/result.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "0ede6dc3d3399d0db73343864d4d3ac98f51e0d007f7afec1b8c68a8de5db724",
+    "disk": {
+      "resultBytes": 876544,
+      "retainedBytes": 4269969408
+    }
+  },
+  "attempt": {
+    "id": "20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-225700-older-answers-outsid-347-fc5ef980/001-d58a95",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-347-fc5ef980/20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-347-fc5ef980/20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-347-fc5ef980/20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-347-fc5ef980/20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 43.0,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 56
+      },
+      "producer": "20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 104631.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 99.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 43.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 54.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 86.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 54.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T03:59:34+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:00:50+00:00",
+      "admittedAt": "2026-12-27T04:00:51+00:00",
+      "startedAt": "2026-12-27T04:00:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 77.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T040231Z-024586222e9b5cef",
+      "outputs": "20261227T040231Z-63638645fded79c1",
+      "diff": "20261227T040231Z-7378573022981e2e",
+      "workdir": "20261227T041107Z-454036e9119f47df"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-225700-older-answers-outsid-347-fc5ef980.001.d58a95",
+    "generation": "06b853beac622897665e239dd2109911",
+    "access": "ordinary",
+    "review": {
+      "members": 124,
+      "bytes": 1828185,
+      "allocation": "248970fe9424172d6ffffed2f95cf02a",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177895501824,
+    "peakBytes": 4273811456,
+    "endBytes": 4269928448,
+    "retainedBytes": 4269928448,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4273790976,
+        "bytes": 4269907968,
+        "inodes": 158439
+      }
+    }
+  }
+}
