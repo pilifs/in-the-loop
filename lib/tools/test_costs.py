@@ -1341,6 +1341,20 @@ PAIRS_TESTS = {"factory/test_pairs_provider.py",
 PAIRS_BRIEFING_INPUT = re.compile(r"factory/contracts/pairs_briefing_v1(?:/.*|[.]sha256)")
 
 
+def _briefing_examples(source):
+    """The provider test's example(stem) reads under wire.HERE, including a possible deleted input."""
+    import ast
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return []
+    return [f"factory/contracts/pairs_briefing_v1/examples/{call.args[0].value}.json"
+            for call in ast.walk(tree) if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Name) and call.func.id == "example"
+            and len(call.args) == 1 and isinstance(call.args[0], ast.Constant)
+            and isinstance(call.args[0].value, str)]
+
+
 def changed_selection(root, doc, changed):
     """What the change in CHANGED (repository paths) reaches: (`cargo test` arguments or None, the Python test files
     with why each). A Python test file is chosen when it changed itself, imports a changed module, also through other
@@ -1424,6 +1438,8 @@ def changed_selection(root, doc, changed):
         else:
             direct = [test] + [m for m in _direct(test, modules, cache, real) if m.name not in SHARED]
             own = _strings(test, cache)
+            samples = (_facts(cache).of(test, "briefing examples", _briefing_examples)
+                       if briefing_input and rel == "factory/test_pair_briefing_provider.py" else ())
             text = "\n".join(_strings(f, cache) for f in dict.fromkeys(direct))
             lower = text.lower() if cases else ""
             # A test that reads every case names the cases' folder whole (`ROOT / "verification/projects"`), never one
@@ -1437,6 +1453,9 @@ def changed_selection(root, doc, changed):
                     if every and c.endswith(".py"):
                         why = f"it reads every case's Python files ({CASES}), and {c} is one"
                         break
+                elif c in samples:
+                    why = f"it reads the briefing example {c}"
+                    break
                 elif _names(c, own, text):
                     why = f"it names {c}"
                     break

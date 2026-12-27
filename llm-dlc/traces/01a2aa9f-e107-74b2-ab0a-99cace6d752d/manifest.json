@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T21:49:01.838Z",
-  "duration_seconds": 248866,
+  "ended": "2026-12-27T22:36:19.303Z",
+  "duration_seconds": 251704,
   "stats": {
-    "turns": 41,
-    "api_calls": 2995,
-    "tool_calls": 5290,
-    "tool_errors": 65,
+    "turns": 44,
+    "api_calls": 3097,
+    "tool_calls": 5483,
+    "tool_errors": 69,
     "compactions": 6,
     "peak_context_tokens": 549868,
     "usage": {
-      "input_tokens": 4601544,
-      "output_tokens": 925729,
-      "cache_read_input_tokens": 864531761,
+      "input_tokens": 4666551,
+      "output_tokens": 947777,
+      "cache_read_input_tokens": 906904020,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2551,
-    "Bash": 2437,
+    "exec": 2650,
+    "Bash": 2529,
     "wait": 103,
     "followup_task": 76,
     "send_message": 75,
-    "apply_patch": 26,
+    "apply_patch": 28,
     "send_message_to_user_async": 8,
     "list_agents": 5,
     "sleep": 4,
@@ -62,6 +62,8 @@
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/CharsetTransport.java",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/ClassTableChecks.java",
     "~/code/in-the-loop-sha/lib/tests/fixtures/claims/claims/Defaults.java",
+    "~/code/in-the-loop-sha/lib/tools/test_costs.py",
+    "~/code/in-the-loop-sha/lib/tools/test_test_costs.py",
     "~/code/in-the-loop-sha/llm-dlc/tools/test_change_log.py",
     "~/code/in-the-loop-sha/verification/findings.md"
   ],
@@ -153,24 +155,24 @@
     {
       "index": 6,
       "started": "2026-12-27T17:43:05.934Z",
-      "ended": "2026-12-27T21:49:01.838Z",
-      "turns": 5,
-      "api_calls": 305,
+      "ended": "2026-12-27T22:36:19.303Z",
+      "turns": 8,
+      "api_calls": 407,
       "usage": {
-        "input_tokens": 508844,
-        "output_tokens": 100411,
-        "cache_read_input_tokens": 70715419,
+        "input_tokens": 573851,
+        "output_tokens": 122459,
+        "cache_read_input_tokens": 113087678,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 380664
+      "peak_context_tokens": 444883
     }
   ],
   "log": {
-    "sha256": "3d5e940782179e98e6358dbf701622a0194b1b2dbbf4fea8adc8787dcdf4b1a5",
-    "bytes": 30693932,
-    "lines": 23338,
+    "sha256": "84d06c4884a6e1e56043fb048858e1716d1dfcdf736a1edd801196eb54658257",
+    "bytes": 31304789,
+    "lines": 24128,
     "gzip_bytes": null,
-    "cutId": "682f00398b456a654bcbf1fa405e0766a3e4de83d23b55a1150bc73c01d6fd39",
+    "cutId": "eb0e80acd4a8573f2fb58d1d0436886fa1c4b0aa7a57f0fcb757201a6ecae15d",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -775,6 +777,14 @@
       "summary": "Explain unresolved choice measurements in ordered comparisons",
       "body": "Show a short hint when both participants supplied a reading but at least one lacks a usable whole choice. Explain when a dedicated label field answers the question and when the original source is needed. Preserve reasons, classifications and saved-answer verification.\n\nAn isolated comparison across nine fixtures and three measures preserved every result. The earlier answer still verifies with its original pin. A fresh save differs only in the renderer digest. All 201 focused tests, 557 quick checks of the change and 239 saved replays passed.",
       "log_sha256": "3d5e940782179e98e6358dbf701622a0194b1b2dbbf4fea8adc8787dcdf4b1a5"
+    },
+    {
+      "change_id": "xkrrxlupmlwnuywrqqnsyomvrlsvzrsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select the briefing provider test for its referenced examples",
+      "body": "The provider builds paths from literal calls to example(). Recognize those calls for that test alone and match the full path under the briefing examples directory. A bare filename in the test would select unrelated files sharing a basename. Keep the existing contract selection, the reader and its inputs unchanged.\n\nChecked all 13 calls across five fixtures. Individual edits and removals select both readers, an unused neighbor and an unrelated namesake add no provider, and a disposable redirect follows the new reference. All 41 focused checks and 240 replays passed. The changed run hit temporary path limits in two other suites. Their ten quick checks passed on a shorter isolated path.",
+      "log_sha256": "84d06c4884a6e1e56043fb048858e1716d1dfcdf736a1edd801196eb54658257"
     }
   ],
   "logs": {
@@ -1342,6 +1352,15 @@
       "lines": 23338,
       "gzip_bytes": null,
       "cutId": "682f00398b456a654bcbf1fa405e0766a3e4de83d23b55a1150bc73c01d6fd39",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "84d06c4884a6e1e56043fb048858e1716d1dfcdf736a1edd801196eb54658257": {
+      "url": null,
+      "bytes": 31304789,
+      "lines": 24128,
+      "gzip_bytes": null,
+      "cutId": "eb0e80acd4a8573f2fb58d1d0436886fa1c4b0aa7a57f0fcb757201a6ecae15d",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
