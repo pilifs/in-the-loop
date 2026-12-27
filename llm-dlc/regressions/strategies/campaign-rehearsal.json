@@ -8,9 +8,10 @@
     "factory/campaign_rehearsal/examples.py",
     "factory/campaign_rehearsal/evidence.py",
     "factory/campaign_rehearsal/reader.py",
-    "factory/services/campaign_rehearsal_lab.py"
+    "factory/services/campaign_rehearsal_lab.py",
+    "factory/services/campaign_rehearsal_runs.py"
   ],
-  "blocker": "No campaign has run as a whole, so no scenario can be replayed. The records of three sequences of single steps through Q107 to Q111 are replayed. The scenarios run once Q112 is on the line, and their first real run becomes the replay.",
+  "blocker": "A whole scenario on the real parts takes up to a minute, so no quick test runs one. What the parts wrote in four of the runs and in three sequences of single steps is kept and read again by the tests. It isn't a saved replay case, because the parts themselves don't run again.",
   "claims": [
     {
       "strategy": "real boundary",
@@ -103,12 +104,12 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "The judge has nothing against what the real parts Q107 to Q111 recorded, except for the two changes that no writer has accepted, and it refuses each call that they refused.",
+      "claim": "The judge has nothing against what the real parts Q107 to Q112 and ordinary Pairs recorded in seven kept runs, and it refuses each call that they refused.",
       "tests": [
         "factory/test_campaign_rehearsal.py::Reading.test_the_judge_has_nothing_against_what_the_real_parts_did"
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_invented_good_runs_are_shown_and_an_empty_one_never_is",
-      "reason": "The records are real ones of the parts, in a throwaway folder with invented members. They hold single steps and no scenario, and they show the parts as they were at the revisions named in the files."
+      "reason": "The records are real ones of the parts, in a throwaway folder with invented members. They show the parts as they were at the revisions named in the files. The run with a revoked grant, against which the judge has something, isn't among them."
     },
     {
       "strategy": "deterministic test",
@@ -130,6 +131,34 @@
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Reading.test_the_judge_has_nothing_against_what_the_real_parts_did",
       "reason": "The sequences themselves take about a minute, so no quick test runs them. Their records are kept, and the command repeats them."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Each of the eight faults that the assignment names is also noticed in what the real parts wrote, when one fact changes. Without the change nothing is wrong.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Reading.test_one_changed_fact_is_enough_for_each_named_fault_in_what_the_real_parts_wrote"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_one_changed_fact_is_enough_for_each_fault_that_the_assignment_names",
+      "reason": "An invented run is told as the judge expects it. The records of the parts come in their own order and with their own names."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A run that the parts can't finish yet says what is missing, and an answer that is told twice is no second question.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Reading.test_the_kept_runs_show_what_the_real_parts_can_do_and_name_the_rest"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
+      "reason": "The records are those of real runs, so the result can't have been written to please the judge. What another version of the parts would write isn't part of it."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A scenario runs only by its name and on parts that are all committed, and its result says which files of the rehearsal weren't.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Words.test_a_scenario_runs_only_by_its_name_and_on_parts_that_are_all_there",
+        "factory/test_campaign_rehearsal.py::Words.test_a_run_says_which_files_of_the_rehearsal_were_not_committed"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Words.test_no_sequence_is_kept_of_parts_that_have_been_changed_here",
+      "reason": "Both are decided before anything runs, so nothing has to run for it."
     }
   ]
 }

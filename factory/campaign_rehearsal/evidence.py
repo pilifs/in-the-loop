@@ -17,8 +17,10 @@ PARTS = {  # the files without which a part isn't there
     "Q109": ("factory/rules/campaign_branches.py", "factory/services/campaign_workspaces.py"),
     "Q110": ("factory/rules/campaign_queue.py", "factory/services/campaign_queue.py"),
     "Q111": ("factory/rules/campaign_integration.py", "factory/services/campaign_integration.py", "factory/services/campaign_trials.py"),
-    "Q112": (),  # its files aren't known yet. Without them no run counts
+    "Q112": ("factory/rules/campaign_admission.py", "factory/services/campaign_admission.py", "factory/landing/campaign_line.py"),
 }
+
+OWN = ("factory/campaign_rehearsal", "factory/services/campaign_rehearsal_lab.py", "factory/services/campaign_rehearsal_runs.py")  # the rehearsal itself
 
 READER = reader.read  # sources -> facts, each with the `ref` of its source
 
@@ -44,11 +46,23 @@ def versions(root=ROOT, line="HEAD"):
     return found
 
 
+def changed_here(root=ROOT):
+    """The files of the rehearsal itself that aren't committed as they are. A run with one of these can't be repeated from its revision. Without Git, all of them."""
+    said = git(root, "status", "--porcelain", "--untracked-files=all", "--", *OWN)
+    return [*OWN] if said is None else [line.strip().rpartition(" ")[2] for line in said.splitlines() if "/records/" not in line]
+
+
 def known(part, revision, ran, root=ROOT):
     """Whether this part stood at this revision in the tree that RAN, and the history of this checkout has that tree. The checkout may be newer."""
     if any(not isinstance(one, str) or not re.fullmatch("[0-9a-f]{40}", one) for one in (revision, ran)) or git(root, "merge-base", "--is-ancestor", ran, "HEAD") is None:
         return False
     return bool(PARTS[part] and git(root, "log", "-1", "--format=%H", ran, "--", *PARTS[part]) == revision)
+
+
+def simulated(sources):
+    """What the records themselves show to be simulated: the queue has heard of a delivery or of work from the fixture and not from a part."""
+    told = [one for one in sources if one.get("kind") == "CampaignQueueEntry" and one["data"].get("action") in ("delivery", "activity") and one["actor"].get("id") == "campaign-queue-fixture"]
+    return ["the connection from the messages to the queue"] if told else []
 
 
 def doubts(facts, sources):
@@ -60,9 +74,10 @@ def doubts(facts, sources):
         out.append("two of the kept records have the same name, or one has none")
     if lost := sum(bool(fact.get("ref")) and fact["ref"] not in ids for fact in told):
         out.append(f"{lost} facts name a record that isn't kept with the run")
-    # The journal numbers its records. The rehearsal names its own after their place in the list.
-    numbers = [one.get("seq") for one in sources if not str(one.get("id")).startswith("seen-")]
-    if numbers != [(numbers[0] or 0) + at for at in range(len(numbers))] or any(one["id"] != f"seen-{at}" for at, one in enumerate(sources) if str(one.get("id")).startswith("seen-")):
+    # The journal numbers its records, and so does the rehearsal those of the writer. It names its own after their place in the list.
+    numbers, writer = ([one[name] for one in sources if name in one and not str(one.get("id")).startswith("seen-")] for name in ("seq", "nth"))
+    if (any(row != [row[0] + at for at in range(len(row))] for row in (numbers, writer) if row) or writer[:1] not in ([], [1])
+            or any(one["id"] != f"seen-{at}" if str(one.get("id")).startswith("seen-") else ("seq" in one) == ("nth" in one) for at, one in enumerate(sources))):
         out.append("the kept records aren't complete or not in their order")
     if not sources:
         return [*out, "no records are kept with the run"]
