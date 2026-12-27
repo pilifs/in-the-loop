@@ -1,0 +1,45 @@
+{
+  "id": "campaign-rehearsal",
+  "behavior": "Would the campaign rehearsal notice a run that went wrong, and are its small repositories what the scenarios say?",
+  "paths": [
+    "factory/campaign_rehearsal/objective.py",
+    "factory/campaign_rehearsal/facts.py",
+    "factory/campaign_rehearsal/scenarios.py",
+    "factory/campaign_rehearsal/examples.py"
+  ],
+  "blocker": "No campaign exists, so no real run can be replayed. The scenarios run once Q107 to Q112 are on the line. Their first real run becomes the replay.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Git merges two contributions that are right alone and wrong together, refuses two others, and a repair that leaves a contribution out fails.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Objective.test_two_right_parts_are_wrong_together_and_git_does_not_say_so",
+        "factory/test_campaign_rehearsal.py::Objective.test_two_changes_of_one_line_conflict_and_a_task_needs_the_one_before_it",
+        "factory/test_campaign_rehearsal.py::Objective.test_a_repair_that_leaves_a_contribution_out_does_not_pass"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Objective.test_each_contribution_is_right_by_itself",
+      "reason": "Whether a merge is clean and whether the result works is decided by Git and Python, not by the story.",
+      "shrink": "One small repository in a temporary folder and one merge for each case."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Each observation of each scenario and each general rule notices at least one run that was spoiled in exactly this place.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
+        "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+        "factory/test_campaign_rehearsal.py::Judge.test_the_scenario_says_who_takes_part_and_not_the_run"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_invented_good_runs_are_shown_and_an_empty_one_never_is",
+      "reason": "A judge that accepts everything also accepts the good runs. The test fails for a rule that no spoiled run reaches. A finite table can't show that no other wrong run is accepted. The first real run is also read by hand."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An invented run, a stand-in or a fact without a source never counts as a demonstration.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Judge.test_only_the_six_real_parts_together_count_as_a_demonstration"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_command_shows_a_scenario_and_judges_a_file",
+      "reason": "One condition is taken away at a time. Whether a reader names the right source can only be checked once there is one."
+    }
+  ]
+}

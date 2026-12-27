@@ -89,6 +89,9 @@ continues to read its live providers and does not depend on the store.
 
 ## Interactive pairs
 
+[The campaign rehearsal](campaign_rehearsal/README.md) has the scenarios, the small repositories and the judge
+for several pairs that return one reviewed change. No campaign exists yet and nothing in it is live.
+
 Use [the synthetic briefing rehearsal](pair-briefing.md) to maintain invented
 advisor records and read their projection with `python3 factory pairs briefing`.
 This terminal exercise is separate from the live board and grants no new access.

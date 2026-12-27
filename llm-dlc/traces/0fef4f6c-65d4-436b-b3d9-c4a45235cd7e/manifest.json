@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T06:24:24.772Z",
-  "duration_seconds": 340058,
+  "ended": "2026-12-27T08:28:41.122Z",
+  "duration_seconds": 347515,
   "stats": {
-    "turns": 103,
-    "api_calls": 1873,
-    "tool_calls": 2505,
+    "turns": 104,
+    "api_calls": 1920,
+    "tool_calls": 2567,
     "tool_errors": 42,
-    "compactions": 20,
+    "compactions": 21,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3966,
-      "output_tokens": 2886280,
-      "cache_read_input_tokens": 575296956,
-      "cache_creation_input_tokens": 9951852
+      "input_tokens": 4064,
+      "output_tokens": 3081204,
+      "cache_read_input_tokens": 590014152,
+      "cache_creation_input_tokens": 10786644
     }
   },
   "tools": {
-    "Bash": 2450,
+    "Bash": 2509,
     "TaskStop": 23,
     "ToolSearch": 14,
+    "Write": 7,
     "Read": 4,
     "Skill": 4,
-    "Write": 4,
     "ListAgents": 3,
     "SendMessage": 2,
     "AskUserQuestion": 1
@@ -43,7 +43,10 @@
     "lib/tools/code_units.py",
     "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/LAB-lab-1-handoff.md",
     "~/.cache/in-the-loop/reports/plan-brief-setup-2026-12-23.md",
-    "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-setup-work.md"
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-setup-work.md",
+    "~/code/in-the-loop-lab-turn-test/factory/campaign_rehearsal/examples.py",
+    "~/code/in-the-loop-lab-turn-test/factory/campaign_rehearsal/facts.py",
+    "~/code/in-the-loop-lab-turn-test/factory/campaign_rehearsal/scenarios.py"
   ],
   "context_windows": [
     {
@@ -329,24 +332,38 @@
     {
       "index": 20,
       "started": "2026-12-27T03:40:38.790Z",
-      "ended": "2026-12-27T06:24:24.772Z",
+      "ended": "2026-12-27T08:12:19.203Z",
       "turns": 4,
-      "api_calls": 76,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 112869,
-        "cache_read_input_tokens": 23144172,
-        "cache_creation_input_tokens": 397849
+        "input_tokens": 198,
+        "output_tokens": 200431,
+        "cache_read_input_tokens": 30118331,
+        "cache_creation_input_tokens": 942376
       },
-      "peak_context_tokens": 419400
+      "peak_context_tokens": 566078
+    },
+    {
+      "index": 21,
+      "started": "2026-12-27T08:12:20.527Z",
+      "ended": "2026-12-27T08:28:41.122Z",
+      "turns": 1,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 107362,
+        "cache_read_input_tokens": 7743037,
+        "cache_creation_input_tokens": 290265
+      },
+      "peak_context_tokens": 311816
     }
   ],
   "log": {
-    "sha256": "de73fb0221f312399de2de30721474e6a198811740668739299f40b96b8fff74",
-    "bytes": 22230348,
-    "lines": 19900,
+    "sha256": "10f92714045aa042c2411d6ebe88d32f1625967c966bcaeb653b0cb496eadc34",
+    "bytes": 23089636,
+    "lines": 20408,
     "gzip_bytes": null,
-    "cutId": "631da3c018f6a5bd075ca545540458e82daa2e50f0cd7905a62c88cc183e6015",
+    "cutId": "07cb31bc4331c1632e588798046234c48200a689ca9fff6c79fdd3449e13ada1",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1967,6 +1984,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "de73fb0221f312399de2de30721474e6a198811740668739299f40b96b8fff74"
+    },
+    {
+      "change_id": "kskosrvyssmnvwwoyxzsslvpqsknqttk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the scenarios for the campaign rehearsal",
+      "body": "A campaign lets two to five pairs return one reviewed change. Before that is built, this change writes down what a rehearsal of it has to show. It is the first part of Q113. No scenario has run, and nothing here can start a campaign, send a message or move a line.\n\nfactory/campaign_rehearsal/ holds a tiny program with contributions that really conflict, or merge cleanly and are wrong together, eight scenarios and the same objective under ordinary Pairs, and a judge. The judge reads neutral facts and answers shown, broken or no evidence. Who takes part and what they deliver comes from the scenario and not from the run. A kept result counts as a demonstration only if the six real parts ran together and each fact names its source. The names come from the page of Q107, because its contract isn't reviewed yet. They stand in one place in facts.py.\n\nChecked with 16 new quick tests. Every observation and every general rule has at least one spoiled run that it has to notice, and a rule without one fails the test. The quick series passed, 10 of 10 test files, and 218 replays agree. An earlier series had found that the job queue asks for every package folder in factory/, so the folder has no __init__.py, like the contracts. The tests over 0.2 seconds haven't run. The stand-in writer and the throwaway journal have not been tried with these files.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "10f92714045aa042c2411d6ebe88d32f1625967c966bcaeb653b0cb496eadc34"
     }
   ],
   "logs": {
@@ -3506,6 +3531,15 @@
       "lines": 19900,
       "gzip_bytes": null,
       "cutId": "631da3c018f6a5bd075ca545540458e82daa2e50f0cd7905a62c88cc183e6015",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "10f92714045aa042c2411d6ebe88d32f1625967c966bcaeb653b0cb496eadc34": {
+      "url": null,
+      "bytes": 23089636,
+      "lines": 20408,
+      "gzip_bytes": null,
+      "cutId": "07cb31bc4331c1632e588798046234c48200a689ca9fff6c79fdd3449e13ada1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
