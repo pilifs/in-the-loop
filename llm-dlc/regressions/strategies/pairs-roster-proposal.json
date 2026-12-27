@@ -1,0 +1,35 @@
+{
+  "id": "pairs-roster-proposal",
+  "behavior": "Would this inactive board roster preserve the display and permit boundaries?",
+  "paths": [
+    "factory/proposals/board-roster.json",
+    "factory/operational/test_pairs_roster_proposal.py"
+  ],
+  "blocker": "The proposed mapping is deliberately absent from the runtime. A saved public board omits the source names, owner bindings and private permit needed to compare these editions. Use invented histories and fixture grants only.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The proposed labels are restricted to exact verified pairs and bounded round names. All other wire facts keep their meaning.",
+      "tests": [
+        "factory/operational/test_pairs_roster_proposal.py::Names.test_one_frozen_mapping_keeps_every_legacy_pair_and_only_the_proposed_additions",
+        "factory/operational/test_pairs_roster_proposal.py::Names.test_both_roles_old_and_new_numbers_and_tokens_reuse_keep_all_nonlabel_facts",
+        "factory/operational/test_pairs_roster_proposal.py::Names.test_unbound_and_mixed_spellings_stay_opaque_even_in_reverse",
+        "factory/operational/test_pairs_roster_proposal.py::Names.test_exact_prefix_ascii_suffix_and_no_free_form_projection",
+        "factory/operational/test_pairs_roster_proposal.py::Names.test_current_report_and_boundary_do_not_establish_liveness",
+        "factory/operational/test_pairs_roster_proposal.py::Names.test_round_and_wire_limits_survive_the_proposal"
+      ],
+      "reason": "Compare the proposed literals to the active table and the frozen spellings. Require equal documents after removing just the label differences. These cases cannot exercise renewal or confirm unbound teams.",
+      "alternative": "factory/operational/test_pairs_roster_proposal.py::Renewal.test_old_grant_stays_valid_but_each_switch_needs_a_new_grant_and_epoch"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Reading the proposal preserves current access. Switching the digest and returning each require a fresh permit and publication.",
+      "tests": [
+        "factory/operational/test_pairs_roster_proposal.py::Renewal.test_old_grant_stays_valid_but_each_switch_needs_a_new_grant_and_epoch"
+      ],
+      "reason": "A pure label example cannot observe installation, grant stamp, publication epoch or the refusal of an earlier stored snapshot.",
+      "alternative": "factory/operational/test_pairs_roster_proposal.py::Names.test_one_frozen_mapping_keeps_every_legacy_pair_and_only_the_proposed_additions",
+      "shrink": "One local fixture store, a constant scope, three fixture grants and the same invented round. Disable external tools and keep the viewer disconnected."
+    }
+  ]
+}
