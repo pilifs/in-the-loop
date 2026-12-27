@@ -1,0 +1,50 @@
+{
+  "id": "esc-c0625d9e987f46a0a1687a5f14bc41a3",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Native comparison cache",
+  "paths": [
+    "lib/tests/dependencies.rs"
+  ],
+  "symbols": [
+    "lib/tests/dependencies.rs::a_cached_proof_over_a_null_dependency_is_never_reused_once_the_target_reaches_it"
+  ],
+  "originalRun": "102fe6cd3f0f499c9c82e054a6e66e4e",
+  "detectingRun": "0c4d78667c124346a8bc86a0c6c7e9c3",
+  "head": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "submitted": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "firstFailure": "2c58fc3330d5d6b57fcbefb869ba14daa99d5dec",
+  "landedAtDetection": "no",
+  "landingEvidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review",
+  "vf": "VF-216",
+  "expected": "The native cache must decline dynamic observations and keep distinguishing ordinary constructors.",
+  "symptom": "The exact Timer rerun had no cache hit. The test required an exact hit.",
+  "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review",
+  "invariant": "The native cache must decline dynamic observations and keep distinguishing ordinary constructors.",
+  "cause": "The observed receiver can dispatch through its interface field. The check applies even when construction supplies null.",
+  "miss": "test left out",
+  "whyMissed": "The handoff included only the new Rust tests and the quick Python selection. Filtering out older proof work also left out this tool test.",
+  "next": "Keep the primitive control beside the excluded interface case when changing cache eligibility.",
+  "guards": [
+    {
+      "selector": "lib/tests/dependencies.rs::a_cached_proof_over_a_null_dependency_is_never_reused_once_the_target_reaches_it",
+      "strategy": "tool",
+      "claim": "An interface field prevents reuse and the identical exit even when always null. Reaching the dependency is refused.",
+      "control": "A primitive-only receiver hits on a rerun and misses after only a constructor edit.",
+      "reason": "A miss alone could mean that the cache is broken for all receivers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 2c58fc3330d5. The exact Timer rerun had no cache hit. The test required an exact hit.",
+    "fixed": "The revised tool test passes with the same checker. The native cache must decline dynamic observations and keep distinguishing ordinary constructors.",
+    "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
+  },
+  "lesson": "Pair each newly excluded claim with a cacheable one to keep key invalidation under test.",
+  "fix": "8b23c030f419ac0cb40b6acab734fd2e7346e80d"
+}

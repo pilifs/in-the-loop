@@ -1,0 +1,42 @@
+{
+  "id": "esc-512155c9e7ec4a70a7743bb2d97e3c15",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Equivalence harness generation",
+  "paths": ["lib/src/harness/mod.rs", "lib/src/shortcut_tests.rs"],
+  "head": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "submitted": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "firstFailure": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "originalRun": "set-q126",
+  "detectingRun": "20261227-134400-q126-repair-objects-15b269bf",
+  "vf": "VF-216",
+  "symptom": "Generating a comparison for the Net[] result of ret-array stopped at an unreachable reference comparison with exit 101.",
+  "evidence": "verification/java-shortcuts/README.md#arrays-of-references",
+  "expected": "A request to compare a result array of references ends with an explanation of the unsupported type.",
+  "invariant": "The primitive element loop must receive only primitive elements.",
+  "cause": "On the base revision generation already preceded the identical exit. The loop passed each reference to a primitive comparison that cannot handle it.",
+  "miss": "missing scenario",
+  "whyMissed": "The array tests generated primitive comparisons. The check for object arrays asked the planner and the cache without generating the comparison.",
+  "lesson": "Exercise harness generation at the same type boundaries as planning and cache eligibility.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::harness::tests::generates_an_equivalence_harness_over_arrays",
+      "strategy": "unit",
+      "claim": "Reference and nested arrays are refused by type as results and parameters.",
+      "control": "Primitive arrays still produce a harness that compares elements.",
+      "reason": "The planner alone cannot detect a failure that happens before planning.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/java-shortcuts/README.md#arrays-of-references"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 640fe8577ee3 with only the additional unit assertions, harness generation panicked on the first q.Net[] comparison.",
+    "fixed": "The same test passes with an explicit refusal for reference elements and a successful primitive control.",
+    "evidence": "verification/java-shortcuts/README.md#arrays-of-references"
+  },
+  "next": "Keep comparisons of reference elements unsupported until their observations are specified and checked."
+}

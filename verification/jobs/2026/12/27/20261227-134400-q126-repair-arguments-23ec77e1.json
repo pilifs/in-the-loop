@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261227-134400-q126-repair-arguments-23ec77e1",
+  "title": "Check VF-216 on arguments with jbmc",
+  "description": "One of 24 authorized repair jobs. Never resubmit it, whatever its result. Compare new JVM observations for zero-float, zero-to-int, zero-deeper against 3 distinct checker requests. Each request is isolated except for the explicit cache control. A primary case requires a refutation, and neighboring cases must refuse or refute. Inspect explicit refusals and control outcomes in each index and evidence bundle before drawing conclusions. No existing proof or example is an input.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:jbmc"
+    ],
+    "project": [
+      "java-shortcuts"
+    ]
+  },
+  "case": "arguments",
+  "batch": {
+    "id": "q126-repair",
+    "row": "arguments",
+    "work": "23ec77e166855ad712111d70774dc4f5367a867ef3bc33273b85aaee4080919a"
+  },
+  "submitted": {
+    "by": "set-q126",
+    "at": "2026-12-27T13:44:00+00:00"
+  },
+  "source": {
+    "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196"
+  },
+  "requires": [
+    "python3",
+    "timeout",
+    "java",
+    "javac",
+    "javap",
+    "jvmcontract",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "3G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m",
+    "disk": "1G",
+    "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "compare",
+      "phase": "proof",
+      "timeout": "9m",
+      "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/repair.py --job arguments"
+    }
+  ],
+  "outputs": [
+    "verification/java-shortcuts/records/arguments/zero-float/index.json",
+    "verification/java-shortcuts/records/arguments/zero-float/evidence.tar.gz",
+    "verification/java-shortcuts/records/arguments/zero-to-int/index.json",
+    "verification/java-shortcuts/records/arguments/zero-to-int/evidence.tar.gz",
+    "verification/java-shortcuts/records/arguments/zero-deeper/index.json",
+    "verification/java-shortcuts/records/arguments/zero-deeper/evidence.tar.gz"
+  ]
+}

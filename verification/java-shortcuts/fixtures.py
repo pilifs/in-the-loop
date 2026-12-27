@@ -123,11 +123,13 @@ def write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
-def jvm(case, *, controls=True):
+def jvm(case, *, controls=True, program=source, driver=observer, witnesses=None, package="obs"):
     record = dict(case=case, tools=tools("java", "javac"), builds={}, observations={})
     inputs = [CASES[case]]
     if case in ("bad", "jdk"):
         inputs.append(2)
+    if witnesses is not None:
+        inputs = witnesses
     sides = ["before"]
     if case != "setter":
         sides.append("after")
@@ -136,8 +138,8 @@ def jvm(case, *, controls=True):
             if case in ("bad", "inverse", "init"):
                 sides.append("control")
     for side in sides:
-        src, out = Path("src", side, "obs"), Path("classes", side)
-        for name, text in source(case, side).items():
+        src, out = Path("src", side, package), Path("classes", side)
+        for name, text in program(case, side).items():
             write(src / (name + ".java"), text)
         out.mkdir(parents=True)
         args = [*COMPILE, "-classpath", str(out), "-d", str(out), *map(str, sorted(src.glob("*.java")))]
@@ -146,11 +148,11 @@ def jvm(case, *, controls=True):
         record["builds"][side] = dict(command=args, classes={p.name: digest(p) for p in classes},
                                       sources={p.name: digest(p) for p in sorted(src.glob("*.java"))})
         disassembled = run(["javap", "-J-Xmx192m", "-v", "-p", "-c", "-classpath", str(out),
-                            *["obs." + p.stem for p in classes]])
+                            *[package + "." + p.stem for p in classes]])
         write(Path("disassembly", side + ".txt"), disassembled.replace(str(Path.cwd()), ".") + "\n")
     if "same" in sides and record["builds"]["same"]["classes"] != record["builds"]["before"]["classes"]:
         raise ValueError("unchanged builds disagree")
-    write(Path("driver/Witness.java"), observer(case))
+    write(Path("driver/Witness.java"), driver(case))
     run([*COMPILE, "-classpath", "classes/before", "-d", "driver", "driver/Witness.java"])
     for side in sides:
         observations = {}
@@ -158,12 +160,12 @@ def jvm(case, *, controls=True):
             args = ["java", *LIMITS]
             if case == "init":
                 args.append(f"-Xlog:class+init=info:file=init-{side}.log")
-            args += ["-classpath", "driver" + os.pathsep + "classes/" + side, "obs.Witness", str(x)]
+            args += ["-classpath", "driver" + os.pathsep + "classes/" + side, package + ".Witness", str(x)]
             observations[str(x)] = dict(command=args, output=run(args))
         record["observations"][side] = observations
     if case == "setter":
         for name, fields in (("level", "this.level"), ("both", "this.level, this.locked")):
-            write(Path(name + ".contract"), f"obs.Account#setLevel\n  writes: {fields}\n  assert: this.level == v\n")
+            write(Path(name + ".contract"), f"{package}.Account#setLevel\n  writes: {fields}\n  assert: this.level == v\n")
     record["inputs"] = {str(f): digest(f) for f in sorted(Path(".").rglob("*"))
                         if f.is_file() and f.suffix in (".class", ".contract", ".java")}
     write(Path("jvm.json"), json.dumps(record, indent=2) + "\n")

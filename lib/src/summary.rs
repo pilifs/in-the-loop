@@ -160,6 +160,37 @@ pub fn effect_writes(cp: &ClassPath, signature: &EffectSignature, writes: &[Stri
     Ok(out)
 }
 
+/// A proof on freshly constructed objects does not establish a frame on an arbitrary caller's heap.
+/// For a straight sequence of parameter stores the bytecode itself establishes the stronger fact:
+/// for every initial state the stub writes exactly the same values to the same fields in the same
+/// order. This includes aliased inputs. The existing call guard checks classes and null arguments.
+/// Any extra instruction, conditional assignment or unaccounted field keeps the actual method.
+pub(crate) fn direct_stores(cp: &ClassPath, signature: &EffectSignature, writes: &[crate::bmc::EffectWrite]) -> bool {
+    use crate::classfile::{flags, Insn, Kind};
+    let Some((class, method)) = cp.find_method(&signature.class, &signature.name, &signature.descriptor) else { return false };
+    let Some(code) = method.code.as_ref() else { return false };
+    if signature.ret != Type::Void || method.access & flags::SYNCHRONIZED != 0 || !code.exception_table.is_empty() {
+        return false;
+    }
+    let Ok(ops) = code.instructions() else { return false };
+    let Some(((_, Insn::Return(None)), body)) = ops.split_last() else { return false };
+    body.len() == 3 * writes.len() && body.chunks_exact(3).zip(writes).all(|(ops, write)| {
+        let [(_, Insn::Load(Kind::Ref, receiver)), (_, Insn::Load(kind, arg)), (_, Insn::PutField(index))] = ops else { return false };
+        let Ok(field) = class.pool.member(*index) else { return false };
+        let Some(param) = signature.params.iter().find(|p| p.slot + 1 == *arg) else { return false };
+        let expected = match param.ty {
+            Type::Long => Kind::Long,
+            Type::Float => Kind::Float,
+            Type::Double => Kind::Double,
+            Type::Object(_) => Kind::Ref,
+            _ => Kind::Int,
+        };
+        *kind == expected && param.ty.descriptor() == write.descriptor
+            && write.object == usize::from(*receiver) && write.value == Some(usize::from(*arg))
+            && write.owner == field.owner && write.field == field.name && write.descriptor == field.descriptor
+    })
+}
+
 /// The top-level conjuncts of a Java boolean expression, each without the parentheses around it.
 fn conjuncts(expression: &str) -> Vec<String> {
     let (mut out, mut depth, mut quoted, mut start) = (Vec::new(), 0i32, None::<char>, 0);

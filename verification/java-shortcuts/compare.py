@@ -58,6 +58,9 @@ def check(name, arguments):
                 and result.returncode == (0 if verdict == "verified" else 1)):
             row.update(outcome=verdict, target=answer["target"], shared=answer.get("shared", []),
                        proof=answer.get("proof"), problem=answer.get("problem"))
+            if "--cache" in arguments:
+                row["cacheBypassed"] = next((line for line in answer["output"].splitlines()
+                                             if "outside the cached method closures" in line), None)
             write(folder / "answer.txt", answer["output"])
     except (ValueError, TypeError, KeyError):
         row["outcome"] = "invalid answer"
@@ -65,15 +68,16 @@ def check(name, arguments):
     return row
 
 
-def job(case, trial):
+def job(case, trial, *, directory="q126", build=jvm, plan=commands):
     if not all(os.environ.get(key) for key in ("VERIFY_JOB_ID", "VERIFY_SOURCE_COMMIT", "JVMCONTRACT_LIB_TREE", "JVMCONTRACT")):
         raise SystemExit("requires the queue's verification adapter")
-    out = Path("q126").resolve()
+    out = Path(directory).resolve()
     evidence = out / "evidence"
     evidence.mkdir(parents=True)
     os.chdir(evidence)
-    witness = jvm(case, controls=trial == "a")
-    versions = tools("jvmcontract", *([] if case == "setter" else ["jbmc"]))
+    witness = build(case, controls=trial == "a")
+    requests = list(plan(case, trial))
+    versions = tools("jvmcontract", *(["jbmc"] if any("jbmc" in args for _, args in requests) else []))
     if versions["jvmcontract"]["sha256"] != digest(Path(os.environ["JVMCONTRACT"])):
         raise SystemExit("wrong checker on PATH")
     # Bind the checker's JDK without disclosing a host-specific installation path.
@@ -82,7 +86,7 @@ def job(case, trial):
                               for part in ("bin/java", "release")} if home else None)
     record = dict(job=os.environ["VERIFY_JOB_ID"], revision=os.environ["VERIFY_SOURCE_COMMIT"],
                   libTree=os.environ["JVMCONTRACT_LIB_TREE"], tools=versions, trial=trial, jvm=witness, checks={})
-    for name, args in commands(case, trial):
+    for name, args in requests:
         record["checks"][name] = check(name, args)
     with tarfile.open(out / "evidence.tar.gz", "w:gz") as bundle:
         for path in sorted(Path(".").rglob("*")):
@@ -94,6 +98,7 @@ def job(case, trial):
     write(out / "index.json", json.dumps(record, indent=2) + "\n")
     if any(r["outcome"] in ("invalid answer", "no answer") for r in record["checks"].values()):
         raise SystemExit("incomplete checker evidence")
+    return record
 
 
 if __name__ == "__main__":

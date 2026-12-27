@@ -1108,6 +1108,7 @@ public class Mutual {
 }
 "#;
 
+// guards: esc-aa2d670ce84347dd87035d7b3a34f92c
 #[test]
 fn a_helper_s_proof_never_rests_on_the_proof_it_is_used_in() {
     jvmcontract::tool_tier!();
@@ -1115,17 +1116,8 @@ fn a_helper_s_proof_never_rests_on_the_proof_it_is_used_in() {
     let dir = empty_cache("mutual");
     let outcome = check_target(&before, &after, &dir, "mutual-f", "h.Mutual#f");
     assert_eq!(outcome.verdict, jvmcontract::Verdict::Verified, "{}", outcome.output);
-    let assumed = callee_assumptions(&outcome);
-    assert_eq!(assumed.len(), 1, "g's proof is reused in f's: {assumed:?}");
-    let key = ClaimKey(assumed[0].2.clone().unwrap());
-    // g's proof was made with f as written: f's proof is the one it is used in.
-    let (record, detail) = cache::lookup_detail(&dir, &key).unwrap().expect("g's proof is stored");
-    assert_eq!(record.outcome.verdict, Verdict::Verified);
-    let detail = detail.expect("its report");
-    let output = detail["output"].as_str().unwrap();
-    assert!(output.contains("note: Mutual.f, changed, stays as written in both versions: its proof would rest on the proof it is used in"), "{output}");
-    let rests: Vec<&Value> = detail["statement"]["assumptions"].as_array().unwrap().iter().filter(|a| a["kind"] == "callee").collect();
-    assert!(rests.is_empty(), "{rests:?}");
+    // The recursive closure itself rules out sharing. Neither side may assume g.
+    assert!(outcome.stated.is_some() && callee_assumptions(&outcome).is_empty() && outcome.shared.is_empty(), "{}", outcome.output);
 }
 
 // S5: refinement per callee. A counterexample JBMC finds with the shared callees as stubs that doesn't reproduce

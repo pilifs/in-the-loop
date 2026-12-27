@@ -100,6 +100,7 @@ const UNLESS: &str = "request != null && !(request.getMethod().equals(\"GET\") |
 /// preserved, as is one that reads a second accessor the previous version never called. Before, the check refused
 /// an interface parameter by name, and two closures could not be given at all. The previous version's libraries are
 /// relocated with it, those it names and no others, so the two tags, of two classes of one name, are each version's.
+// guards: esc-d6fcc492549d419a85b3508e2b5881c6
 #[test]
 fn a_fix_over_an_interface_parameter_is_preserved_outside_its_declared_change_across_two_closures() {
     jvmcontract::tool_tier!();
@@ -124,7 +125,8 @@ fn a_fix_over_an_interface_parameter_is_preserved_outside_its_declared_change_ac
     let refuted = equivalence::run(&options("undeclared", &bounded)).unwrap();
     assert_eq!(refuted.verdict, Verdict::Violation, "{}", refuted.output);
     assert!(refuted.output.contains("method(request=Request{getMethod()=\"\"})"), "{}", refuted.output);
-    assert!(refuted.output.contains("ImmutableTag{key=\"method\", value=\"\"}") && refuted.output.contains("ImmutableTag{key=\"method\", value=\"UNKNOWN\"}"), "{}", refuted.output);
+    assert!(refuted.output.contains("before: Tag{getKey()=\"method\", getValue()=\"\"}") &&
+        refuted.output.contains("after:  Tag{getKey()=\"method\", getValue()=\"UNKNOWN\"}"), "{}", refuted.output);
     assert!(refuted.replay.as_ref().is_some_and(|r| r.reproduced), "{}", refuted.output);
 
     let mut o = options("always-unknown", &next("always-unknown", ALWAYS_UNKNOWN));
@@ -192,6 +194,7 @@ fn whole_options(name: &str, before: &Path, after: &Path, target: &str) -> equiv
 /// is refused by name, since what that method answers would not be compared; so is a declared change that reads
 /// the given object beside an object made by its constructor, a previous method under another name, and an
 /// accessor the previous version's interface doesn't have.
+// guards: esc-d6fcc492549d419a85b3508e2b5881c6
 #[test]
 fn a_regression_check_over_an_interface_parameter_names_what_it_is_not_given() {
     jvmcontract::tool_tier!();
@@ -208,7 +211,10 @@ fn a_regression_check_over_an_interface_parameter_names_what_it_is_not_given() {
     o.unchanged_unless = Some(unless.into());
     let refuted = equivalence::run(&o).unwrap();
     assert_eq!(refuted.verdict, Verdict::Violation, "{}", refuted.output);
-    assert!(refuted.output.contains("method(request=null)") && refuted.output.contains("value=\"NONE\""), "{}", refuted.output);
+    assert!(refuted.output.contains("method(request=null)") &&
+        refuted.output.contains("before: Tag{getKey()=\"method\", getValue()=\"UNKNOWN\"}") &&
+        refuted.output.contains("after:  Tag{getKey()=\"method\", getValue()=\"NONE\"}"), "{}", refuted.output);
+    assert!(refuted.replay.as_ref().is_some_and(|r| r.reproduced), "{}", refuted.output);
     let mut o = whole_options("null-declared", &raw, &none, "app.Tags#method");
     o.unchanged_unless = Some(format!("request == null || {unless}"));
     let proved = equivalence::run(&o).unwrap();

@@ -1,0 +1,509 @@
+{
+  "exc-changed": {
+    "after": {
+      "H": "package q;\npublic class H {\n    public static int part(int x) { return 200 / x / 2; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.part(x); } catch (ArithmeticException e) { return 0; } }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    public static int part(int x) { return 100 / x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.part(x); } catch (ArithmeticException e) { return e.getMessage() == null ? 0 : 1; } }\n}\n"
+    },
+    "input": 0,
+    "new": "0",
+    "old": "1",
+    "single": false
+  },
+  "exc-deeper": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int x) { return H.square(x); }\n}\n"
+    },
+    "before": {
+      "Bad": "package q;\npublic class Bad extends IllegalStateException { public Bad() { } }\n",
+      "G": "package q;\npublic class G { static int sign(int x) { if (x < 0) throw new Bad(); return 1; } }\n",
+      "H": "package q;\npublic class H {\n    public static int square(int x) { return G.sign(x) * x * x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.square(x); } catch (Bad e) { return 0; } }\n}\n"
+    },
+    "input": -1,
+    "new": "throws q.Bad",
+    "old": "0",
+    "single": false
+  },
+  "exc-division": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.part(x); } catch (ArithmeticException e) { return 0; } }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    public static int part(int x) { return 100 / x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.part(x); } catch (ArithmeticException e) { return e.getMessage() == null ? 0 : 1; } }\n}\n"
+    },
+    "input": 0,
+    "new": "0",
+    "old": "1",
+    "single": false
+  },
+  "exc-message": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.square(x); } catch (IllegalArgumentException e) { return 0; } }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    public static int square(int x) { if (x < 0) throw new IllegalArgumentException(\"negative\"); return x * x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.square(x); } catch (IllegalArgumentException e) { return e.getMessage() == null ? 0 : 1; } }\n}\n"
+    },
+    "input": -1,
+    "new": "0",
+    "old": "1",
+    "single": false
+  },
+  "exc-overflow": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int x) { return H.down(x); }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    public static int down(int x) { return x == 0 ? 0 : down(x - 1) * 3 + x * x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.down(x); } catch (StackOverflowError e) { return 0; } }\n}\n"
+    },
+    "input": -1,
+    "new": "throws java.lang.StackOverflowError",
+    "old": "0",
+    "single": false
+  },
+  "exc-super": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int x) { return H.square(x); }\n}\n"
+    },
+    "before": {
+      "Bad": "package q;\npublic class Bad extends IllegalStateException { public Bad() { } }\n",
+      "H": "package q;\npublic class H {\n    public static int square(int x) { if (x < 0) throw new Bad(); return x * x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { try { return H.square(x); } catch (IllegalStateException e) { return e instanceof Bad ? 0 : 1; } }\n}\n"
+    },
+    "input": -1,
+    "new": "throws q.Bad",
+    "old": "0",
+    "single": false
+  },
+  "identical-fields": {
+    "after": {},
+    "before": {
+      "M": "package q;\npublic class M { public static Net m(int x) { return new Net(x * 7); } }\n",
+      "Net": "package q;\npublic class Net { public final int c; public Net(int c) { this.c = c; } }\n"
+    },
+    "input": 0,
+    "new": "0",
+    "old": "0",
+    "single": false
+  },
+  "identical-int": {
+    "after": {
+      "Other": "package q;\nclass Other { long b; }\n"
+    },
+    "before": {
+      "H": "package q;\npublic final class H { static int mix(int a, int b) { int s = a; for (int i = 0; i < 4; i++) s = s * 31 + b; return s; } }\n",
+      "M": "package q;\npublic class M { public static int m(int x) { return H.mix(x, 3) + 1; } }\n",
+      "Other": "package q;\nclass Other { int a; }\n"
+    },
+    "input": 0,
+    "new": "92353",
+    "old": "92353",
+    "single": false
+  },
+  "identical-string": {
+    "after": {},
+    "before": {
+      "M": "package q;\npublic class M { public static String m(int x) { return x > 0 ? \"a\" : \"b\"; } }\n"
+    },
+    "input": 0,
+    "new": "b",
+    "old": "b",
+    "single": false
+  },
+  "init-deeper": {
+    "after": {
+      "G": "package q;\npublic class G {\n    static { M.k = 2; }\n    static int one(int x) { return x; }\n}\n"
+    },
+    "before": {
+      "G": "package q;\npublic class G {\n    static { M.k = 1; }\n    static int one(int x) { return x; }\n}\n",
+      "H": "package q;\npublic class H {\n    public static int square(int x) { return G.one(x) * x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    public static int m(int x) { return H.square(x) + k; }\n}\n"
+    },
+    "input": 0,
+    "new": "2",
+    "old": "1",
+    "single": false
+  },
+  "init-iface": {
+    "after": {
+      "I": "package q;\npublic interface I { int X = M.set(2); default int d() { return 0; } }\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H implements I { public static int square(int x) { return x * x; } }\n",
+      "I": "package q;\npublic interface I { int X = M.set(1); default int d() { return 0; } }\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    static int set(int v) { k = v; return v; }\n    public static int m(int x) { return H.square(x) + k; }\n}\n"
+    },
+    "input": 0,
+    "new": "2",
+    "old": "1",
+    "single": false
+  },
+  "init-iface-deeper": {
+    "after": {
+      "I": "package q;\npublic interface I { int X = M.set(2); default int d() { return 0; } }\n"
+    },
+    "before": {
+      "G": "package q;\npublic class G implements I { static int one(int x) { return x; } }\n",
+      "H": "package q;\npublic class H {\n    public static int square(int x) { return G.one(x) * x; }\n}\n",
+      "I": "package q;\npublic interface I { int X = M.set(1); default int d() { return 0; } }\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    static int set(int v) { k = v; return v; }\n    public static int m(int x) { return H.square(x) + k; }\n}\n"
+    },
+    "input": 0,
+    "new": "2",
+    "old": "1",
+    "single": false
+  },
+  "init-iface-loop": {
+    "after": {
+      "Z": "package q;\npublic class Z { static int v; static { M.k = 2; v = 1; } }\n"
+    },
+    "before": {
+      "G": "package q;\npublic class G implements I { static int one(int x) { return x; } }\n",
+      "H": "package q;\npublic class H {\n    public static int square(int x) { int s = 0; for (int i = 0; i < 3; i++) s += G.one(x); return s; }\n}\n",
+      "I": "package q;\npublic interface I { int X = Z.v; default int d() { return 0; } }\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    static int set(int v) { k = v; return v; }\n    public static int m(int x) { return H.square(x) + k; }\n}\n",
+      "Z": "package q;\npublic class Z { static int v; static { M.k = 1; v = 1; } }\n"
+    },
+    "input": 0,
+    "new": "2",
+    "old": "1",
+    "single": false
+  },
+  "init-iface-order": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int k;\n    static int set(int v) { k = v; return v; }\n    public static int m(int x) { int y = H.square(x); return y + k; }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H implements I { public static int square(int x) { return x * x; } }\n",
+      "I": "package q;\npublic interface I { int X = M.set(1); default int d() { return 0; } }\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    static int set(int v) { k = v; return v; }\n    public static int m(int x) { int now = k; return H.square(x) + now; }\n}\n"
+    },
+    "input": 0,
+    "new": "1",
+    "old": "0",
+    "single": false
+  },
+  "init-instance": {
+    "after": {
+      "A": "package q;\npublic class A { public int r; public int rate(int x) { return r + 3 * G.one(x); } }\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    public static int m(int x) { int y = new A().rate(x); return y + k; }\n}\n"
+    },
+    "before": {
+      "A": "package q;\npublic class A { public int r; public int rate(int x) { return G.one(x) * 3 + r; } }\n",
+      "G": "package q;\npublic class G extends Top { static int one(int x) { return x; } }\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    public static int m(int x) { int now = k; return new A().rate(x) + now; }\n}\n",
+      "Top": "package q;\npublic class Top { static { M.k = 1; } }\n"
+    },
+    "input": 0,
+    "new": "1",
+    "old": "0",
+    "single": false
+  },
+  "init-order": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int k;\n    public static int m(int x) { int y = H.square(x); return y + k; }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    static { M.k = 1; }\n    public static int square(int x) { return x * x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    public static int m(int x) { int now = k; return H.square(x) + now; }\n}\n"
+    },
+    "input": 0,
+    "new": "1",
+    "old": "0",
+    "single": false
+  },
+  "init-super": {
+    "after": {
+      "Top": "package q;\npublic class Top {\n    static { M.k = 2; }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H extends Top { public static int square(int x) { return x * x; } }\n",
+      "M": "package q;\npublic class M {\n    public static int k;\n    public static int m(int x) { return H.square(x) + k; }\n}\n",
+      "Top": "package q;\npublic class Top {\n    static { M.k = 1; }\n}\n"
+    },
+    "input": 0,
+    "new": "2",
+    "old": "1",
+    "single": false
+  },
+  "init-throws": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int x) { return H.square(x); }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    static int bad = 1 / Integer.parseInt(\"0\");\n    public static int square(int x) { return x * x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int x) { return x * x; }\n}\n"
+    },
+    "input": 0,
+    "new": "throws java.lang.ExceptionInInitializerError",
+    "old": "0",
+    "single": false
+  },
+  "ret-array": {
+    "after": {
+      "Net": "package q;\npublic class Net { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return false; } }\n"
+    },
+    "before": {
+      "M": "package q;\npublic class M {\n    public static Net[] price(int c) { return new Net[] { new Net(c) }; }\n}\n",
+      "Net": "package q;\npublic class Net { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return o instanceof Net && ((Net) o).c == c; } }\n"
+    },
+    "input": 5,
+    "new": "false",
+    "old": "true",
+    "single": false
+  },
+  "ret-default": {
+    "after": {
+      "Price": "package q;\npublic interface Price { int cents(); default int tax() { return 3; } }\n"
+    },
+    "before": {
+      "M": "package q;\npublic class M {\n    public static Price price(int c) { return new Net(c); }\n}\n",
+      "Net": "package q;\npublic class Net implements Price {\n    public final int c;\n    public Net(int c) { this.c = c; }\n    public int cents() { return c + tax(); }\n}\n",
+      "Price": "package q;\npublic interface Price { int cents(); default int tax() { return 2; } }\n"
+    },
+    "input": 5,
+    "new": "8",
+    "old": "7",
+    "single": false
+  },
+  "ret-equals": {
+    "after": {
+      "Net": "package q;\npublic class Net extends Shape { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return false; } }\n"
+    },
+    "before": {
+      "M": "package q;\npublic class M {\n    public static Shape price(int c) { return new Net(c); }\n}\n",
+      "Net": "package q;\npublic class Net extends Shape { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return o instanceof Net && ((Net) o).c == c; } }\n",
+      "Shape": "package q;\npublic abstract class Shape { }\n"
+    },
+    "input": 5,
+    "new": "false",
+    "old": "true",
+    "single": false
+  },
+  "ret-helper": {
+    "after": {
+      "Rate": "package q;\npublic class Rate { static int of(int c) { return c + 1; } }\n"
+    },
+    "before": {
+      "M": "package q;\npublic class M {\n    public static Price price(int c) { return new Net(c); }\n}\n",
+      "Net": "package q;\npublic class Net implements Price {\n    public final int c;\n    public Net(int c) { this.c = c; }\n    public int cents() { return Rate.of(c); }\n}\n",
+      "Price": "package q;\npublic interface Price { int cents(); }\n",
+      "Rate": "package q;\npublic class Rate { static int of(int c) { return c; } }\n"
+    },
+    "input": 5,
+    "new": "6",
+    "old": "5",
+    "single": false
+  },
+  "ret-inherited": {
+    "after": {
+      "Base": "package q;\npublic abstract class Base implements Price {\n    public final int c;\n    public Base(int c) { this.c = c; }\n    public int cents() { return c + 1; }\n}\n"
+    },
+    "before": {
+      "Base": "package q;\npublic abstract class Base implements Price {\n    public final int c;\n    public Base(int c) { this.c = c; }\n    public int cents() { return c; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static Price price(int c) { return new Net(c); }\n}\n",
+      "Net": "package q;\npublic class Net extends Base { public Net(int c) { super(c); } }\n",
+      "Price": "package q;\npublic interface Price { int cents(); }\n"
+    },
+    "input": 5,
+    "new": "6",
+    "old": "5",
+    "single": false
+  },
+  "ret-list": {
+    "after": {
+      "Net": "package q;\npublic class Net { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return false; } }\n"
+    },
+    "before": {
+      "M": "package q;\npublic class M {\n    public static java.util.List<Net> price(int c) { return java.util.Collections.singletonList(new Net(c)); }\n}\n",
+      "Net": "package q;\npublic class Net { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return o instanceof Net && ((Net) o).c == c; } }\n"
+    },
+    "input": 5,
+    "new": "false",
+    "old": "true",
+    "single": false
+  },
+  "ret-nested": {
+    "after": {
+      "Net": "package q;\npublic class Net implements Price {\n    public final int c;\n    public Net(int c) { this.c = c; }\n    public int cents() { return c + 1; }\n}\n"
+    },
+    "before": {
+      "Box": "package q;\npublic final class Box { public final Price price; public Box(Price price) { this.price = price; } }\n",
+      "M": "package q;\npublic class M {\n    public static Box price(int c) { return new Box(new Net(c)); }\n}\n",
+      "Net": "package q;\npublic class Net implements Price {\n    public final int c;\n    public Net(int c) { this.c = c; }\n    public int cents() { return c; }\n}\n",
+      "Price": "package q;\npublic interface Price { int cents(); }\n"
+    },
+    "input": 5,
+    "new": "6",
+    "old": "5",
+    "single": false
+  },
+  "ret-object": {
+    "after": {
+      "Net": "package q;\npublic class Net { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return false; } }\n"
+    },
+    "before": {
+      "M": "package q;\npublic class M {\n    public static Object price(int c) { return new Net(c); }\n}\n",
+      "Net": "package q;\npublic class Net { public final int c; public Net(int c) { this.c = c; } public int hashCode() { return c; } public boolean equals(Object o) { return o instanceof Net && ((Net) o).c == c; } }\n"
+    },
+    "input": 5,
+    "new": "false",
+    "old": "true",
+    "single": false
+  },
+  "ret-static": {
+    "after": {
+      "Rate": "package q;\npublic class Rate { static int add; static { add = 2; } }\n"
+    },
+    "before": {
+      "M": "package q;\npublic class M {\n    public static Price price(int c) { return new Net(c); }\n}\n",
+      "Net": "package q;\npublic class Net implements Price {\n    public final int c;\n    public Net(int c) { this.c = c; }\n    public int cents() { return c + Rate.add; }\n}\n",
+      "Price": "package q;\npublic interface Price { int cents(); }\n",
+      "Rate": "package q;\npublic class Rate { static int add; static { add = 1; } }\n"
+    },
+    "input": 5,
+    "new": "7",
+    "old": "6",
+    "single": false
+  },
+  "set-argument": {
+    "after": {},
+    "before": {
+      "Account": "package q;\npublic class Account {\n    public int level;\n    public void setLevel(int v, Pen p) { level = v; p.ink = 0; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int v) { Account a = new Account(); Pen p = new Pen(); p.ink = 4; a.setLevel(v, p); return p.ink; }\n}\n",
+      "Pen": "package q;\npublic class Pen { public int ink; }\n"
+    },
+    "input": 5,
+    "new": "0",
+    "old": "0",
+    "single": true
+  },
+  "set-array": {
+    "after": {},
+    "before": {
+      "Account": "package q;\npublic class Account {\n    public int level;\n    public final int[] log = new int[1];\n    public void setLevel(int v) { level = v; log[0] = 0; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int v) { Account a = new Account(); a.log[0] = 9; a.setLevel(v); return a.log[0]; }\n}\n"
+    },
+    "input": 5,
+    "new": "0",
+    "old": "0",
+    "single": true
+  },
+  "set-keeps": {
+    "after": {},
+    "before": {
+      "Account": "package q;\npublic class Account {\n    public int level;\n    public boolean locked;\n    public void setLevel(int v) { if (v != 0) level = v; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int v) { Account a = new Account(); a.level = 7; a.setLevel(v); return a.level; }\n}\n"
+    },
+    "input": 0,
+    "new": "7",
+    "old": "7",
+    "single": true
+  },
+  "set-reads": {
+    "after": {},
+    "before": {
+      "Account": "package q;\npublic class Account {\n    public int level;\n    public boolean locked;\n    public void setLevel(int v) { level = v; if (locked) locked = false; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static boolean m(int v) { Account a = new Account(); a.locked = true; a.setLevel(v); return a.locked; }\n}\n"
+    },
+    "input": 5,
+    "new": "false",
+    "old": "false",
+    "single": true
+  },
+  "set-static": {
+    "after": {},
+    "before": {
+      "Account": "package q;\npublic class Account {\n    public static int count;\n    public int level;\n    public void setLevel(int v) { level = v; count = 0; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int v) { Account a = new Account(); Account.count = 3; a.setLevel(v); return Account.count; }\n}\n"
+    },
+    "input": 5,
+    "new": "0",
+    "old": "0",
+    "single": true
+  },
+  "set-super": {
+    "after": {},
+    "before": {
+      "Account": "package q;\npublic class Account extends Base {\n    public int level;\n    public void setLevel(int v) { level = v; open = false; }\n}\n",
+      "Base": "package q;\npublic class Base { public boolean open; }\n",
+      "M": "package q;\npublic class M {\n    public static boolean m(int v) { Account a = new Account(); a.open = true; a.setLevel(v); return a.open; }\n}\n"
+    },
+    "input": 5,
+    "new": "false",
+    "old": "false",
+    "single": true
+  },
+  "shared-division": {
+    "after": {
+      "M": "package q;\npublic final class M { public static long m(long t, long now, long p) { long c = B.after(t, now, p); return p - (now - c); } }\n"
+    },
+    "before": {
+      "B": "package q;\npublic final class B { static long after(long t, long now, long p) { return now - (now - t) % p; }\n  }\n",
+      "M": "package q;\npublic final class M { public static long m(long t, long now, long p) { return B.after(t, now, p) + p - now; } }\n"
+    },
+    "input": 0,
+    "new": "3",
+    "old": "3",
+    "single": false
+  },
+  "shared-loop": {
+    "after": {
+      "M": "package q;\npublic class M { public static int m(int x) { int r = H.mix(x, 4); return r + H.mix(x, 3); } }\n"
+    },
+    "before": {
+      "H": "package q;\npublic final class H { static int mix(int a, int b) { int s = a; for (int i = 0; i < 4; i++) s = s * 31 + b; return s; } }\n",
+      "M": "package q;\npublic class M { public static int m(int x) { return H.mix(x, 3) + H.mix(x, 4); } }\n"
+    },
+    "input": 0,
+    "new": "215488",
+    "old": "215488",
+    "single": false
+  },
+  "zero-deeper": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int n) { return H.side(1, 0.0 - n); }\n}\n"
+    },
+    "before": {
+      "G": "package q;\npublic class G { static double inverse(double x) { return 1.0 / x; } }\n",
+      "H": "package q;\npublic class H {\n    public static int side(int s, double x) { return G.inverse(s * x) > 0 ? 1 : 0; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int n) { return H.side(1, -(double) n); }\n}\n"
+    },
+    "input": 0,
+    "new": "1",
+    "old": "0",
+    "single": false
+  },
+  "zero-float": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static boolean m(int n) { return H.inverse(0.0f - n) > 0; }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    public static float inverse(float x) { return 1.0f / x; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static boolean m(int n) { return H.inverse(-(float) n) > 0; }\n}\n"
+    },
+    "input": 0,
+    "new": "true",
+    "old": "false",
+    "single": false
+  },
+  "zero-to-int": {
+    "after": {
+      "M": "package q;\npublic class M {\n    public static int m(int n) { return H.side(0.0 - n); }\n}\n"
+    },
+    "before": {
+      "H": "package q;\npublic class H {\n    public static int side(double x) { return 1.0 / x > 0 ? 1 : 0; }\n}\n",
+      "M": "package q;\npublic class M {\n    public static int m(int n) { return H.side(-(double) n); }\n}\n"
+    },
+    "input": 0,
+    "new": "1",
+    "old": "0",
+    "single": false
+  }
+}

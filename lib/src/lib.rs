@@ -90,6 +90,8 @@ pub mod relocate;
 pub mod reuse;
 pub mod sarif;
 pub mod shared;
+#[cfg(test)]
+mod shortcut_tests;
 pub mod shrink;
 pub mod stand_in;
 pub mod spec;

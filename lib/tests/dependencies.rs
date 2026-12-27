@@ -400,9 +400,10 @@ fn a_target_that_reaches_a_dependency_is_refused_by_name() {
     assert!(refused.problem.as_deref().unwrap_or_default().contains("the constructor takes a deps.Clock"), "{}", refused.output);
 }
 
-/// The cached evidence: a proof over the null clock is reused by its exact rerun; a build whose target now reaches
-/// the clock is refused before the lookup, never answered by the stored proof; and an edit of the constructor,
-/// which stores the clock, is another claim, proved again.
+/// Observing the receiver's interface field precludes reuse, even when the clock is always null.
+/// The target still cannot read it. With primitive fields only, the exact proof can be reused
+/// and an edit to the constructor alone must invalidate the cache.
+// guards: esc-c0625d9e987f46a0a1687a5f14bc41a3
 #[test]
 fn a_cached_proof_over_a_null_dependency_is_never_reused_once_the_target_reaches_it() {
     jvmcontract::tool_tier!();
@@ -410,28 +411,44 @@ fn a_cached_proof_over_a_null_dependency_is_never_reused_once_the_target_reaches
     let _ = std::fs::remove_dir_all(&cache);
     let before = timer("cache-before", "return t - start;", "");
     let after = timer("cache-after", "long d = t;\n        d -= start;\n        return d;", "");
-    let run = |name: &str, after: &Path| {
-        let mut o = options(name, &before, after, "deps.Timer#since");
+    let run = |name: &str, before: &Path, after: &Path| {
+        let mut o = options(name, before, after, "deps.Timer#since");
         o.cache = Some(cache.clone());
         equivalence::run(&o).unwrap()
     };
-    let cold = run("cache-cold", &after);
-    assert_eq!(cold.verdict, Verdict::Verified, "{}", cold.output);
-    assert!(cold.reuse.is_none(), "{:?}", cold.reuse);
-    let rerun = run("cache-rerun", &after);
-    assert_eq!(rerun.verdict, Verdict::Verified, "{}", rerun.output);
-    let Some(Reuse::Exact { key, .. }) = &rerun.reuse else { panic!("the exact rerun is the stored proof: {:?}", rerun.reuse) };
+    for (name, other) in [("cache-cold", &after), ("cache-rerun", &after), ("cache-same", &before)] {
+        let o = run(name, &before, other);
+        assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+        assert!(o.reuse.is_none() && o.output.contains("outside the cached method closures"), "{}", o.output);
+        assert!(!o.output.contains("nothing to prove"), "{}", o.output);
+    }
 
     let reaches = timer("cache-reaches", "long d = t;\n        d -= start;\n        return d + (clock == null ? 0 : 1);", "");
-    let o = run("cache-reaches", &reaches);
+    let o = run("cache-reaches", &before, &reaches);
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
     assert!(o.reuse.is_none() && o.problem.as_deref().unwrap_or_default().contains("reaches a dependency"), "{}", o.output);
 
-    let edited = compile("cache-edited", &[
-        ("deps/Clock.java", CLOCK.to_string()),
-        ("deps/Timer.java", "package deps;\npublic class Timer {\n    private final long start;\n    private final Clock clock;\n    public Timer(long start, Clock clock) { this.start = start; this.clock = null; }\n    long since(long t) {\n        long d = t;\n        d -= start;\n        return d;\n    }\n}\n".into()),
-    ]);
-    let o = run("cache-edited", &edited);
+    let plain = |name: &str, init: &str, body: &str| {
+        let source = format!("package deps;
+            public class Timer {{
+                private final long start, offset;
+                public Timer(long start) {{ {init} }}
+                long since(long t) {{ {body} }}
+            }}");
+        compile(name, &[("deps/Timer.java", source)])
+    };
+    let init = "this.start = start; this.offset = 0;";
+    let rewritten = "long d = t; d -= start; return d + offset;";
+    let before = plain("plain-before", init, "return t - start + offset;");
+    let after = plain("plain-after", init, rewritten);
+    let cold = run("plain-cold", &before, &after);
+    assert_eq!(cold.verdict, Verdict::Verified, "{}", cold.output);
+    assert!(cold.reuse.is_none(), "{:?}", cold.reuse);
+    let rerun = run("plain-rerun", &before, &after);
+    assert_eq!(rerun.verdict, Verdict::Verified, "{}", rerun.output);
+    let Some(Reuse::Exact { key, .. }) = &rerun.reuse else { panic!("the exact rerun is the stored proof: {}", rerun.output) };
+    let edited = plain("plain-edited", "this.offset = 0; this.start = start;", rewritten);
+    let o = run("plain-edited", &before, &edited);
     assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
     match &o.reuse {
         None => {}
