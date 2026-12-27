@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T12:31:57.049Z",
-  "duration_seconds": 362172,
+  "ended": "2026-12-27T12:34:46.767Z",
+  "duration_seconds": 362341,
   "stats": {
     "turns": 93,
-    "api_calls": 1869,
-    "tool_calls": 2518,
+    "api_calls": 1872,
+    "tool_calls": 2521,
     "tool_errors": 28,
     "compactions": 20,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3966,
-      "output_tokens": 3259445,
-      "cache_read_input_tokens": 605765436,
-      "cache_creation_input_tokens": 11660896
+      "input_tokens": 3972,
+      "output_tokens": 3265253,
+      "cache_read_input_tokens": 606726297,
+      "cache_creation_input_tokens": 11669117
     }
   },
   "tools": {
-    "Bash": 2442,
+    "Bash": 2445,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -339,24 +339,24 @@
     {
       "index": 20,
       "started": "2026-12-27T09:18:48.559Z",
-      "ended": "2026-12-27T12:31:57.049Z",
+      "ended": "2026-12-27T12:34:46.767Z",
       "turns": 1,
-      "api_calls": 50,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 106,
-        "output_tokens": 84776,
-        "cache_read_input_tokens": 10680442,
-        "cache_creation_input_tokens": 459525
+        "input_tokens": 112,
+        "output_tokens": 90584,
+        "cache_read_input_tokens": 11641303,
+        "cache_creation_input_tokens": 467746
       },
-      "peak_context_tokens": 317589
+      "peak_context_tokens": 325810
     }
   ],
   "log": {
-    "sha256": "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e",
-    "bytes": 24312554,
-    "lines": 19996,
+    "sha256": "ec8ad45c0956e7121e6d341c7be0d28d08318283c16a6ae44952045f6a1ce42a",
+    "bytes": 24341074,
+    "lines": 20023,
     "gzip_bytes": null,
-    "cutId": "83401e603fab54e7f3524114c1c5643e147ee598da1404231492a95a08373336",
+    "cutId": "884d4726d59790178ecac4dbb37dedffe06fc9c0bc96f7c9ea77d43b3726eb46",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2256,6 +2256,14 @@
       "summary": "Name the last repair in the record of the Rust retries",
       "body": "The defect record now names 2553e6b90a96 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e"
+    },
+    {
+      "change_id": "kopvytrutzqpvrvyqpzutvtpywvoksrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a Rust retry only from a whole record",
+      "body": "in-r found the last receipts that still counted as a recovery: no folder name, a command that is a string, a count that is no number, and two different values for the tier. The runner writes none of them. They stay unresolved now, as does an empty first command.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec8ad45c0956e7121e6d341c7be0d28d08318283c16a6ae44952045f6a1ce42a"
     }
   ],
   "logs": {
@@ -3849,6 +3857,15 @@
       "lines": 19996,
       "gzip_bytes": null,
       "cutId": "83401e603fab54e7f3524114c1c5643e147ee598da1404231492a95a08373336",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ec8ad45c0956e7121e6d341c7be0d28d08318283c16a6ae44952045f6a1ce42a": {
+      "url": null,
+      "bytes": 24341074,
+      "lines": 20023,
+      "gzip_bytes": null,
+      "cutId": "884d4726d59790178ecac4dbb37dedffe06fc9c0bc96f7c9ea77d43b3726eb46",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

@@ -325,7 +325,7 @@ class Guards(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), patch.object(evidence.run_evidence.subprocess, "run", start), \
                 patch.object(evidence.run_evidence, "tree_rss", return_value=0):
             journal = evidence.run_evidence.Run(self.root, "fixture", [], self.tree, {})
-            passed, cleared, suites = rust_test_run.run(["cargo", "test", "--test", "read"], {"JVMCONTRACT_TEST_TIER": "unit"}, self.root / "lib", 1, {},
+            passed, cleared, suites = rust_test_run.run(["cargo", "test", "--test", "read"], dict.fromkeys(("JVMCONTRACT_TEST_TIER", "TEST_COST"), "unit"), self.root / "lib", 1, {},
                                                         self.root, journal, True, "times.json", only_cases={"lib/tests/read.rs": [*first]} if only else None)
             journal.doc.update(treeVerified=True, endTree=self.tree)
             journal.finish(suites, [] if passed else ["cargo test"], cleared)
@@ -389,7 +389,7 @@ class Guards(unittest.TestCase):
             "another profile": dict(profile={**saved[reads]["profile"], "JVMCONTRACT_TEST_TIER": "tool"}), "another folder": dict(cwd="elsewhere"),
             "another plan": dict(planned=["writes"]), "a case too many": dict(cases=[passed("reads"), passed("closes")], executed=2),
             "a case too many in its plan as well": dict(cases=[passed("reads"), passed("closes")], executed=2, planned=["reads", "closes"]),
-            "other counts": dict(executed=2), "an end by a signal": dict(termination={"signal": 9}),
+            "other counts": dict(executed=2), "a count that is no number": dict(executed=True), "an end by a signal": dict(termination={"signal": 9}),
             "a third attempt": dict(number=3), "it was killed": dict(complete=False, exit=-9, failureKind="signal"), "it never ended": dict(complete=False, exit=None),
             "it ran out of time": dict(complete=False, exit=124), "it ended with an error": dict(exit=1, failureKind="incomplete"),
         }.items():
@@ -413,9 +413,12 @@ class Guards(unittest.TestCase):
             with self.subTest(what):
                 self.assertEqual(answers({first: change})[0], "incomplete")
         for what, change in (("no executable", lambda row: dict(command=["", *row["command"][1:]])), ("no name of one", lambda row: dict(command=[1, *row["command"][1:]])),
-                             ("no folder", lambda row: dict(cwd=None))):
+                             ("no command", lambda row: dict(command=row["command"][1:])), ("no folder", lambda row: dict(cwd=None)), ("a folder without a name", lambda row: dict(cwd="")),
+                             ("two tiers", lambda row: dict(profile=dict(JVMCONTRACT_TEST_TIER="tool", TEST_COST="unit")))):
             with self.subTest(what):
                 self.assertEqual(answers({log: change(saved[log]) for log in (first, reads, writes)}), ["incomplete"] * 2)
+        letters = {first: dict(command="z"), **{log: dict(command=["z", "--exact", saved[log]["case"]]) for log in (reads, writes)}}
+        self.assertEqual(answers(letters), ["incomplete"] * 2)
         both_named = {first: dict(command=[command[0], "--exact", "writes", "reads", "--show-output"])}
         self.assertEqual(answers(both_named), both)
         self.assertEqual(answers(refs=[reads, writes]), ["incomplete"] * 2)

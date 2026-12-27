@@ -128,8 +128,8 @@ def _repeats(first, row, name):
 
     The harness repeats each failed case alone and saves no plan for that. What it saves is the command: the one of the first
     attempt, in the same executable, with this case alone. The executable is known by its path only."""
-    command = first.get("command")
-    if not command or not command[0] or not all(isinstance(word, str) for word in (*command, first.get("cwd"))):
+    command, folder = first.get("command"), first.get("cwd")
+    if type(command) is not list or not all(isinstance(word, str) for word in (*command, folder)) or not (folder and command and command[0]):
         return False
     cut = command.index("--exact") if "--exact" in command else len(command)
     asked = [word for word in command[cut + 1:] if not word.startswith("--")]
@@ -137,12 +137,14 @@ def _repeats(first, row, name):
               and _ended(first, 101) and first.get("failureKind") == "assertion" and [c["status"] for c in first["cases"] if c["name"] == name] == ["failed"])
     passed = ((row["number"], row.get("case"), row.get("command")) == (2, name, [*command[:cut], "--exact", name])
               and row.get("planned") in (None, [name]) and [c["name"] for c in row["cases"]] == [name] and _ended(row, 0))
-    return failed and passed and all(row.get(k) == first[k] for k in ("cwd", "profile"))
+    # The runner gives both variables of a tier the same value (test_costs.run_tier).
+    return failed and passed and all(row.get(k) == first[k] for k in ("cwd", "profile")) and len(set(first["profile"].values())) == 1
 
 
 def _ended(row, code):
     """Whether everything in the record agrees that the attempt ended with CODE and these results."""
-    return row["exit"] == code and row.get("termination") == {"exit": code} and _counted(row)
+    whole = all(type(n) is int for n in (row["exit"], *map(row.get, run_evidence.counts([]))))
+    return whole and row["exit"] == code and row.get("termination") == {"exit": code} and _counted(row)
 
 
 def _counted(row):
