@@ -60,11 +60,14 @@ The same five contributions, once as a campaign and once under ordinary Pairs. T
 | Landings by the watcher | 1 | 6 |
 | States of the line on which the check of the whole failed | 0 | 2 |
 | Messages to a seat | 20: 10 to start and 10 to close. The 4 for the corrections couldn't be sent | 26 |
-| Decisions of a manager | 6, and 5 merges on the private branch | 0 |
-| Actions of the dispatcher | 9: admit, connect the queue, start, close, and give back five pairs | 0 |
+| Records of a manager's decisions | 6: five assignments and the end of the work. Beside them 7 trials, 5 merges on the private branch and 10 messages to a pair | 0 |
+| Records of the dispatcher's steps | 10: admit, start the campaign, start its private integration, connect the queue, close, and give back five pairs | 0 |
 | Reviews | 7 of contributions and 1 of the whole | 7 of contributions |
 | Contributions handed over again | 2 | 2 |
 | Checks of the whole after the first | 6 | 5, and only because the rehearsal ran them. Ordinary Pairs has none |
+
+The two rows with records count what the parts wrote down, not how often somebody has to act. The number 9 for the dispatcher, which `facts.counts` gives, is another measure: it counts the facts of the judge, takes the admission twice, as campaign and as seats, and
+has neither the start of the integration nor the connection.
 
 - **What disappears:** a signature for each message, five landings, and the states in which the line is wrong.
 - **What moves to the manager:** assigning, merging, trying the whole and asking for the return.
@@ -246,7 +249,7 @@ for each step which records of the assignment make it true and compares the list
 
 **Then every field was tried.** la-r went on and found a message under another grant, a round closed under the name of another one and a reviewer joining as a worker, all of them in a changed copy of a real run that still counted. So each field of each record in a real run was changed once,
 about 2,000 changes in `two-pairs`. The reader now checks for every record who wrote it, as of which state of the campaign, and whether it names its own document. Where two parts record the same thing, both have to say the same. What is still not compared stands in a list in the test file, by kind and with
-the reason, for example the text of an ordinary message or the folder of a workspace. A test changes each field once more and fails for any other one. All records of the twelve runs pass the stricter reader with the same facts.
+the reason, for example the text of an ordinary message or the folder of a workspace. A test changes each field once more and fails for any other one. The reader also doesn't check a signature, because the key is invented, and doesn't compare the landing record of ordinary work as it does for a return. All records of the twelve runs pass the stricter reader with the same facts.
 
 FAC found that the reader took every message of a campaign for one by its manager. The parent message comes from the advisor, and it can be read now. No run has sent one.
 
