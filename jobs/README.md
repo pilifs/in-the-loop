@@ -22,7 +22,7 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | [`archives.py`](archives.py) | an archive's identity at two levels, its bytes and its entries, and the level two records are bound at: what a receipt records for each JAR, and what a binding check compares when two builds of one revision differ in their bytes; and a long list of entries as a record of its own, named by its digest, with the receipt that names it ([`readiness.py`](readiness.py) `entries`, `slim`); [`test_archives.py`](test_archives.py), [`test_entry_lists.py`](test_entry_lists.py) |
 | [`readiness.py`](readiness.py) | setup a running case asks for: an operation, its resolution in rounds by running the task offline, the bundle and the receipt; [`workloads/resolution.py`](workloads/resolution.py) is the resolution job's adapter. [`test_readiness.py`](test_readiness.py) resolves a made-up nested build against a repository served on this machine, and [`test_delayed_setup.py`](test_delayed_setup.py) takes it through the pipeline with a runner at work |
 | [`batch.py`](batch.py) | a batch of jobs from one manifest: one ordinary job a row, ids the manifest alone decides, and the map from rows to jobs; [`test_batch.py`](test_batch.py) tests the map's rules in process, and [`test_fanout.py`](test_fanout.py) runs the 49 rows of [`fixtures/batch-49.json`](fixtures/batch-49.json) end to end |
-| [`script_inventory.py`](script_inventory.py) | Lists scripts under `verification/` and their classification in [the inventory](../verification/scripts.md). The [writer](../llm-dlc/tools/writer_projections.py) renders it after admission. [Look up all detected callers](#find-a-scripts-callers-at-one-commit) at a local commit. [Tests](test_script_inventory.py) check both routes. |
+| [`script_inventory.py`](script_inventory.py) | Lists scripts under `verification/` and their classification in [the inventory](../verification/scripts.md). The [writer](../llm-dlc/tools/writer_projections.py) renders it after admission. [Recover both files](#recover-both-script-inventory-files-at-one-commit) or [look up all detected callers](#find-a-scripts-callers-at-one-commit) at a local commit. [Tests](test_script_inventory.py) check both routes. |
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
 | [`sandbox.py`](sandbox.py) | runs a command where the network is demonstrably off, and records how that was shown |
@@ -65,6 +65,56 @@ or external callers. Exit 1 (`missing`) means the tree has no regular verificati
 Exit 2 (`incomplete`) gives the reason a commit or required input could not be read. The lookup
 omits symlinks, submodules, binary pages, session traces and the generated inventory itself.
 It cannot be combined with `--write`.
+
+## Recover both script inventory files at one commit
+
+For the same v1 files the writer renders, use a local revision and the running tool.
+The commit need not contain either generated file. From the repository root run
+
+```sh
+python3 jobs/script_inventory.py --at REV --pair
+```
+
+This writes one JSON object to standard output. Its `outputs` maps
+`verification/scripts.md` and `verification/scripts.json` to UTF-8 text, including
+the final newline. Its separate `provenance` gives the commit, root tree, input
+digest, schema, classifier and renderer identities, and each output's length and
+SHA-256. To display just the page omit `--pair`. For just the v1 JSON use
+`--json` in its place. All pinned modes refuse `--write`. The unpinned commands
+continue to use the checkout. This does not schedule or publish an inventory.
+
+A private consumer can use the same render directly. With `jobs` on the Python
+import path and `revision` supplied by the caller, use
+
+```python
+from pathlib import Path
+import script_inventory
+
+pair = script_inventory.inventory_at(Path("."), revision)
+evidence = pair.provenance()
+markdown = pair.outputs["verification/scripts.md"]
+catalog = pair.outputs["verification/scripts.json"]
+```
+
+Both values are exact bytes from one verified input. `pair.commit`, `pair.tree`,
+`pair.input_sha256`, `pair.classifier_sha256`, `pair.renderer_sha256` and the
+path-keyed `pair.digests` are available separately. Both routines live in
+`jobs/script_inventory.py` and use its SHA-256 at import. For `inputSha256` hash
+one compact ASCII JSON array `[path, mode, blobId]` and newline per selected regular
+input in Git tree order. The mode is the six-digit Git string. This includes
+candidate pages without matches and excludes ordinary generated output edits.
+Keep the code identities with that digest when comparing different renders.
+
+The reader resolves the commit once, checks the complete directory listing against
+its Git tree IDs, and verifies blob batches for results, job specifications and
+the remaining inputs. It never executes files from the selected tree. An
+unreadable input, a malformed job or result, a failed batch or a nonregular script
+which the writer would list raises `InventoryError`. The CLI exits 2 without either
+file. In particular, a symlink ending in `.py` under the script directory can
+appear in the writer's path listing. The pair reader reports that parity gap and
+never follows it. The [disposable comparison](test_script_inventory_commit.py)
+uses a read-only writer stand-in. Use the [full caller lookup](#find-a-scripts-callers-at-one-commit)
+for evidence beyond the six-item samples.
 
 ## What the pipeline owns, and what a workload owns
 
