@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T09:13:26Z",
-  "duration_seconds": 3594,
+  "ended": "2026-12-27T09:21:16Z",
+  "duration_seconds": 4064,
   "stats": {
     "turns": 1,
-    "api_calls": 106,
-    "tool_calls": 160,
+    "api_calls": 116,
+    "tool_calls": 170,
     "tool_errors": 8,
     "compactions": 1,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 779606,
-      "output_tokens": 243720,
-      "cache_read_input_tokens": 25040499,
+      "input_tokens": 818427,
+      "output_tokens": 257990,
+      "cache_read_input_tokens": 26923572,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 79,
-    "Bash": 50,
-    "Write": 13,
-    "Edit": 8,
-    "update_steps": 7,
+    "Bash": 56,
+    "Write": 14,
+    "Edit": 9,
+    "update_steps": 9,
     "manage_task": 3
   },
   "files_touched": [
@@ -44,7 +44,8 @@
     "verification/experiments/lean-trial-jvm/run_trial.py",
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason-2.txt",
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason-3.txt",
-    "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason.txt"
+    "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason.txt",
+    "~/.cache/in-the-loop/reports/lc-5-q118-L-C-5.md"
   ],
   "context_windows": [
     {
@@ -64,24 +65,24 @@
     {
       "index": 1,
       "started": "2026-12-27T09:00:07Z",
-      "ended": "2026-12-27T09:13:26Z",
+      "ended": "2026-12-27T09:21:16Z",
       "turns": 0,
-      "api_calls": 29,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 203511,
-        "output_tokens": 38184,
-        "cache_read_input_tokens": 3409739,
+        "input_tokens": 242332,
+        "output_tokens": 52454,
+        "cache_read_input_tokens": 5292812,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 177323
+      "peak_context_tokens": 199726
     }
   ],
   "log": {
-    "sha256": "de8d32dbc7748052ee6808eed1d71a6fd1f01fc4fb5e926b5ec68d9adbc159b2",
-    "bytes": 1857068,
-    "lines": 280,
+    "sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974",
+    "bytes": 1900062,
+    "lines": 303,
     "gzip_bytes": null,
-    "cutId": "3ec527e896d815b4d883e6411ac6b86e64be6f594734a77c229ba3c4e310222d",
+    "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -102,6 +103,14 @@
       "summary": "Clarify Q118 README probe counts, warm timing scope, and verify-only",
       "body": "Update verification/experiments/lean-trial-jvm/README.md per reviewer lc-r-5 checkpoint feedback: state the exact 27 native caller probes plus 2 CLI transcript invocations, clarify that 1.924 s measures the warm pair of direct requests while 54.843 s used cached Cargo dependencies after the initial cold build, note 1 - (5/6)^256 rounding vs exact certainty, and document that --verify-only checks locked source digests and live rustc/Java versions without recompiling .class files.",
       "log_sha256": "de8d32dbc7748052ee6808eed1d71a6fd1f01fc4fb5e926b5ec68d9adbc159b2"
+    },
+    {
+      "change_id": "mslxqzlmonkyvyvzkzwzppzqotywpsyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix Q118 README control row breakdown and (5/6)^256 mantissa",
+      "body": "Separate the 5 direct Rust control runs (4 * 451 + 256 = 2,060 rows) from the 1 synthetic contradictory TSV row (2,061 control observations total) and correct 1 - (5/6)^256 to ~ 1 - 5.37e-21 in verification/experiments/lean-trial-jvm/README.md.",
+      "log_sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974"
     }
   ],
   "logs": {
@@ -120,6 +129,15 @@
       "lines": 280,
       "gzip_bytes": null,
       "cutId": "3ec527e896d815b4d883e6411ac6b86e64be6f594734a77c229ba3c4e310222d",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974": {
+      "url": null,
+      "bytes": 1900062,
+      "lines": 303,
+      "gzip_bytes": null,
+      "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
