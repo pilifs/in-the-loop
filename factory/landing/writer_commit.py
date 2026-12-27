@@ -381,14 +381,18 @@ def beside_merge(root, snapshot, parents, own, only):
         return source, held
 
 
-def prepare(services, authority, snapshot, parents, paths, message, *, only=None):
+def prepare(services, authority, snapshot, parents, paths, message, *, only=None, session_cut=None):
     for parent in parents:
         authority.guard_candidate(parent, preparing=True)
     with preparation(authority.root, parents) as folder:
         take(folder, snapshot, paths)
         change = jj(folder, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=True)
         extra = companions(authority, snapshot, parents, paths, folder, only)
-        description, traced = manifests(services, authority, parents, folder, message, change)
+        if session_cut is None:
+            description, traced = manifests(services, authority, parents, folder, message, change)
+        else:
+            # The isolated session rehearsal pins evidence outside the candidate tree.
+            description, traced = session_cut(message), []
         traced.extend(extra)
         jj(folder, "describe", "-m", description, snapshot=True)
         candidate, conflict = jj(folder, "log", "--no-graph", "-r", "@", "-T", 'commit_id ++ " " ++ conflict', snapshot=True).split()

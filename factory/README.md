@@ -219,6 +219,7 @@ superseded rows and local results still awaiting collection. Check each job's st
 
 The [session-cut rehearsal](session-events.md) has its own disposable journal and event kinds.
 It can reconstruct a commit's exact pins without changing the landing comparison.
+The [commit rehearsal](session-commits.md) binds these cuts outside Git and recovers the writer's outcome.
 The [session redaction rehearsal](session-redaction.md) checks how those cuts can share
 record scans while keeping corrections, withdrawals and permissions separate.
 

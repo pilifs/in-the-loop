@@ -1,0 +1,54 @@
+{
+  "id": "esc-b18a6d3e22f34aa59e2ebd1bac89d118",
+  "strategy": "session-commit-cuts",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Isolated session commit recovery",
+  "paths": [
+    "factory/services/session_commits.py"
+  ],
+  "originalRun": "axe-q103",
+  "detectingRun": "axe-q103-review",
+  "head": "a4523b7022c9ff41966551e9f6d317701e538880",
+  "submitted": "a4523b7022c9ff41966551e9f6d317701e538880",
+  "firstFailure": "a4523b7022c9ff41966551e9f6d317701e538880",
+  "fix": "416e55ec12816bf91712abf805625b08422ea523",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-commits.md#recovery-checks",
+  "evidence": "factory/session-commits.md#recovery-checks",
+  "symptom": "Git accepted a merge with an ordinary pending or stale side parent but ITL recovery required a private parent and failed for the entire prefix.",
+  "expected": "Only admit a merge if every parent can be associated with its exact prepared pins.",
+  "invariant": "The same durable attempt evidence must justify merge membership at admission and at recovery.",
+  "cause": "Admission only checked the local refusal field while reconciliation required a private marker. Neither used one common writer-backed membership rule.",
+  "miss": "missing scenario",
+  "whyMissed": "The first merge exercised only private parents.",
+  "lesson": "Cross each merge-parent state with a real admission and a fresh reader.",
+  "next": "Exercise an ordinary open parent and a stale parent against the same admission and recovery rule.",
+  "guards": [
+    {
+      "selector": "factory/test_session_commits.py::Recovery.test_merge_uses_one_eligibility_rule_for_an_open_or_stale_parent",
+      "claim": "A reachable ordinary side preparation can be recovered from the accepted merge.",
+      "control": "The merge is accepted and all three pins are checked.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-commits.md#recovery-checks"
+      }
+    },
+    {
+      "selector": "factory/test_session_commits.py::Recovery.test_a_stale_parent_blocks_the_merge_before_its_refusal_reaches_itl",
+      "claim": "A Git refusal blocks an otherwise identical merge before reconciliation.",
+      "control": "The independent main revision stays reachable and is the only binding.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-commits.md#recovery-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Both merges were accepted but recovery stopped at the ordinary side parent. A prior refusal in Git did not stop the merge.",
+    "fixed": "An open parent and the two other revisions were bound once. A stale side branch blocked admission before the line moved.",
+    "evidence": "factory/session-commits.md#recovery-checks"
+  }
+}

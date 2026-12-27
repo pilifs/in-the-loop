@@ -1,0 +1,78 @@
+{
+  "id": "session-commit-cuts",
+  "behavior": "Can a disposable commit bind and recover its exact active session cuts without generating trace files?",
+  "paths": [
+    "factory/services/session_sources.py",
+    "factory/services/session_capture.py",
+    "factory/services/session_commits.py",
+    "factory/landing/writer_commit.py"
+  ],
+  "blocker": "A recorded decision omits the native prefixes, private custody and actual Git and ITL writes whose precise boundaries are under test.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Independent provider discovery detects gaps. It separates private helpers, offline checkpoints and co-active sessions.",
+      "tests": [
+        "factory/test_session_commits.py::ProviderCuts.test_census_ignores_hooks_and_keeps_helpers_and_outputs_private",
+        "factory/test_session_commits.py::ProviderCuts.test_antigravity_child_and_disappearing_child",
+        "factory/test_session_commits.py::ProviderCuts.test_offline_prefix_reads_only_its_explicit_record_and_never_enrolls"
+      ],
+      "reason": "A list of already discovered paths assumes the membership and workspace checks and cannot expose a missing child.",
+      "shrink": "Use one synthetic checkout with small native files and a disposable ITL journal.",
+      "alternative": "factory/test_session_redaction.py::Redaction.test_provider_prefixes_and_child_streams"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only a complete, verified provider boundary advances. A duplicate stays idempotent through journal interruption.",
+      "tests": [
+        "factory/test_session_commits.py::ProviderCuts.test_unhooked_child_is_required_and_an_interior_edit_rotates_the_generation",
+        "factory/test_session_commits.py::ProviderCuts.test_pending_tail_replay_resumption_and_new_policy_preserve_the_original",
+        "factory/test_session_commits.py::ProviderCuts.test_delivery_survives_either_side_of_the_journal_write",
+        "factory/test_session_commits.py::ProviderCuts.test_a_failed_batch_never_leaves_an_earlier_observation_for_redelivery"
+      ],
+      "reason": "A prior digest alone cannot detect an edit made without changing file size or timestamp, or prove that ITL recorded an interrupted write.",
+      "shrink": "Use two records and force interruption on each side of one local append.",
+      "alternative": "factory/test_session_events.py::SessionEvents.test_a_racing_seal_is_fenced_and_only_the_declared_fields_enter_itl"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Pin the complete activity and maker evidence to the frozen Git candidate. No extra tracked files or release grant. Missing custody stops admission. A missed original still warns and can be retried.",
+      "tests": [
+        "factory/test_session_commits.py::Preparation.test_private_selection_survives_a_later_edit_and_does_not_grant_publication",
+        "factory/test_session_commits.py::Preparation.test_a_plain_commit_needs_the_child_and_protected_maker_evidence",
+        "factory/test_session_commits.py::Preparation.test_rewrite_retains_both_exact_occurrences_and_refuses_an_unbound_trailer",
+        "factory/test_session_commits.py::Preparation.test_a_missed_original_warns_without_reversing_git_and_a_retry_does_not_duplicate",
+        "factory/test_session_commits.py::Preparation.test_admission_keeps_file_and_policy_checks"
+      ],
+      "reason": "A simulated Git tree or guard assumes file selection, the actual candidate and the writer's durable receipt.",
+      "shrink": "Use two small text paths and a fresh authority with a disposable directory archive.",
+      "alternative": "llm-dlc/tools/test_writer_commit.py::Archiving.test_a_commit_stands_when_archiving_fails_and_any_later_commit_catches_up"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A private preparation cannot count as landed until a Git outcome proves membership. Recovery after a lost reply binds every parent and joins each revision once.",
+      "tests": [
+        "factory/test_session_commits.py::Recovery.test_both_sides_of_preparation_leave_no_false_landing",
+        "factory/test_session_commits.py::Recovery.test_recover_a_merge_and_all_parents_after_the_producer_is_gone",
+        "factory/test_session_commits.py::Recovery.test_refused_retried_and_satisfied_are_not_three_landings",
+        "factory/test_session_commits.py::Recovery.test_merge_uses_one_eligibility_rule_for_an_open_or_stale_parent",
+        "factory/test_session_commits.py::Recovery.test_a_stale_parent_blocks_the_merge_before_its_refusal_reaches_itl",
+        "factory/test_session_commits.py::Recovery.test_policy_change_separates_unsent_work_from_a_lost_writer_reply",
+        "factory/test_session_commits.py::Recovery.test_policy_change_can_replay_a_recorded_request_but_cannot_authorize_it"
+      ],
+      "reason": "A simulated receipt would assume the atomic Git decision and the answers seen by a second reader.",
+      "shrink": "Use two synthetic parents and resume the same interrupted association at successive boundaries.",
+      "alternative": "factory/test_session_events.py::SessionEvents.test_recovery_joins_a_revision_once_and_does_not_choose_between_different_pins"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A separate grant and exact request recover the intended bytes through the archive. A verified receipt retires that request.",
+      "tests": [
+        "factory/test_session_commits.py::Recovery.test_only_a_separate_verified_archive_request_can_restore_this_occurrence"
+      ],
+      "reason": "A calculated digest cannot demonstrate an actual origin readback or rejection of a duplicate transfer.",
+      "shrink": "One disposable directory store, one occurrence, one request.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_append_reads_back_only_the_suffix_and_each_cut_still_restores"
+    }
+  ]
+}
