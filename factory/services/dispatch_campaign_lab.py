@@ -83,6 +83,7 @@ def rehearsal(teams=lab.TEAMS[:5]):
             d = Dispatch(work, Vault(top / "vault"), key(["campaign-trial", str(work.root)]), verifier)
             trial = Trial(dispatch_lab.Lab(d, top / "packet.json", actors, child), int(time.time()))
             d.clock = lambda: trial.now
+            work.messages = d.vault
             yield trial
 
 

@@ -1,0 +1,63 @@
+{
+  "id": "campaign-roster",
+  "behavior": "Which pair may join a campaign, and what remains possible when a seat changes?",
+  "blocker": "No campaign has taken in a real pair, so there is no recorded admission to ask again. The first preview on real records can save one.",
+  "paths": [
+    "factory/rules/campaign_roster.py",
+    "factory/services/campaign_roster.py",
+    "factory/rules/campaigns.py",
+    "factory/services/campaigns.py"
+  ],
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A message is settled only by the finished round that it names, or because nobody can open it any more.",
+      "tests": [
+        "factory/test_campaign_roster.py::Asked.test_each_kind_of_message_names_the_round_that_finishes_it",
+        "factory/test_campaign_roster.py::Asked.test_words_alone_name_no_round",
+        "factory/test_campaign_roster.py::Asked.test_only_a_finished_round_or_a_message_nobody_can_open_settles",
+        "factory/test_campaign_roster.py::Roster.test_finished_ordinary_work_is_settled",
+        "factory/test_campaign_roster.py::Roster.test_a_read_start_binds_until_both_partners_closed_that_round",
+        "factory/test_campaign_roster.py::Roster.test_the_close_must_come_after_the_reading",
+        "factory/test_campaign_roster.py::Roster.test_the_round_counts_only_with_the_pair_that_was_asked",
+        "factory/test_campaign_roster.py::Roster.test_an_unread_message_binds_while_somebody_can_still_open_it",
+        "factory/test_campaign_roster.py::Roster.test_a_message_that_names_no_round_or_cannot_be_read_needs_a_person"
+      ],
+      "reason": "An invented journal in memory reaches every state and order of records at no cost. It can't show which of them the real dispatcher writes.",
+      "alternative": "factory/test_campaign_roster.py::RoundTrip.test_two_busy_pairs_join_a_campaign_and_return_to_ordinary_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One changed fact stops only the pair it belongs to.",
+      "tests": [
+        "factory/test_campaign_roster.py::Roster.test_one_changed_fact_stops_only_its_own_pair",
+        "factory/test_campaign_roster.py::Roster.test_a_proposal_must_name_the_recorded_assignment",
+        "factory/test_campaign_roster.py::Roster.test_a_regrouped_partner_brings_the_earlier_pair_along",
+        "factory/test_campaign_roster.py::Roster.test_work_of_an_earlier_session_of_the_seat_still_counts"
+      ],
+      "reason": "Each case starts from the same finished pairs and changes one record.",
+      "alternative": "factory/test_campaign_roster.py::Uncertain.test_an_open_message_stops_only_the_pair_that_has_it"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Two pairs with real messages behind them join a campaign, return and join another one after a restart.",
+      "tests": [
+        "factory/test_campaign_roster.py::RoundTrip.test_two_busy_pairs_join_a_campaign_and_return_to_ordinary_work",
+        "factory/test_campaign_roster.py::Uncertain.test_an_open_message_stops_only_the_pair_that_has_it"
+      ],
+      "reason": "Only the real dispatcher and journal show what a message leaves behind.",
+      "alternative": "factory/test_campaign_roster.py::Roster.test_finished_ordinary_work_is_settled",
+      "shrink": "One message for both pairs per step. Two pairs are the smallest campaign."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "After a seat has changed, the dispatcher can stop, reconcile and release the others, and nobody gets the changed seat.",
+      "tests": [
+        "factory/test_campaign_roster.py::ChangedSeat.test_the_dispatcher_can_contain_a_campaign_whose_seat_has_changed"
+      ],
+      "reason": "The reservations are compared in the same journal step as the join, the message and the other campaign.",
+      "alternative": "factory/test_campaign_roster.py::Asked.test_containment_starts_nothing_and_gives_no_changed_seat_away",
+      "shrink": "One changed owner is enough."
+    }
+  ]
+}

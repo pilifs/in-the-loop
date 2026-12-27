@@ -53,7 +53,8 @@ class Admission:
         """CAM-01's writer protection. From here on the writer refuses everything private. Call it again after each release."""
         require(actor in (DISPATCHER, WRITER), "only the dispatcher or the canonical watcher reserves")
         with self.authority.admission_lock(), self.i.deciding():
-            view = self.i.branch.inspect(self.name)
+            view = self.i.branch.inspect(self.name, changed=True)  # An unchanged pair can still be let go after the end.
+            require(view["state"] in TERMINAL or not view["changed"], "a reserved seat has changed, contain the campaign first")
             line = self.authority.ref(LINE)
             require(line and line == pair_moves.line(self.work.root) and self.authority.ancestor(view["base"], line),
                     "the campaign and the writer have different lines")

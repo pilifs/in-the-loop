@@ -64,10 +64,44 @@ Admission checks the latest assignments and their confirmed closures, both direc
 of session and workspace ownership, pending moves, standing start and parent-Q
 reservations, and ordinary delivery commands. Each prior round's worker and reviewer
 still identify its standing reservation if the proposal regroups the seats.
-A non-withdrawn delivery for an owner
-is conservatively unresolved here. A receipt alone cannot show whether work was taken.
-Where an owner changed or the journal disagrees with its claims, stop and reconcile
-the evidence. Never repair a marker by hand or infer release from inactivity.
+Never repair a marker by hand or infer release from inactivity.
+
+### Take in a pair that has done ordinary work
+
+Each ordinary message to a session that has held one of the seats must be [settled](services/campaign_roster.py).
+What a message asked for comes from its signed text, so give the journal the dispatcher's private store
+with `journal.messages = dispatch.vault`. The [dispatch rehearsal](services/dispatch_campaign_lab.py) does that.
+Only the declared category and round count. The words of a message are never interpreted.
+
+| Message | Settled when |
+| --- | --- |
+| Withdrawn before anybody saw it | at once |
+| Not opened yet, in any state from pending to unknown | It is cancelled, or its recipient has gone on to a later assignment. Then nobody can open it any more. |
+| Not opened, a request to close | both partners closed that round |
+| Read, a start | Everybody it addresses joined exactly that round with the same session and role, and both partners closed it. The recipient closed after reading. |
+| Read, an answer, a question or a request to close | the same, for the round it was about |
+| Read, without a category or a round | **never by itself**, a person has to say what became of it |
+| Its text or the record of the reading is missing or doesn't fit | **never by itself** |
+
+An acknowledgment adds nothing to the reading, and its absence takes nothing away. An expiry settles nothing.
+A person can cancel an expired message that nobody opened. Both partners of each earlier round must have closed it too.
+A session that was replaced in the middle of a round has no close of its own, so that round needs a person as well.
+An unsettled message stops only a proposal that includes its pair.
+
+### Contain a campaign whose seat has changed
+
+If an owner, a workspace or an assignment no longer fits the admitted roster, `inspect` and all work of the campaign stop.
+`inspect(campaign, changed=True)` still shows the last verified state and names each difference under `changed`.
+That view is never eligible. With it only the dispatcher can go on, in this order.
+
+1. `pause`, `hold` or `abandon`.
+2. `settle` once the campaign is paused or has ended.
+3. After the end, `clear` holds and `release` the teams that have not changed.
+
+The changed team stays reserved. Neither its old nor its new session can join, no message can go to it
+and no other campaign can take it. When the records agree again, the ordinary release works.
+Otherwise a person has to decide.
+The task queue, the private head and the writer's reply use the strict view and wait until then.
 
 The [ITL transaction](../engine/work/README.md#what-a-caller-can-rely-on) compares the
 journal head read before these observations. It records the event, current pointer and
