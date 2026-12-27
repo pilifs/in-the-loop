@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-27T00:31:53Z",
-  "duration_seconds": 104452,
+  "ended": "2026-12-27T00:37:43Z",
+  "duration_seconds": 104802,
   "stats": {
     "turns": 12,
-    "api_calls": 875,
-    "tool_calls": 1452,
-    "tool_errors": 55,
+    "api_calls": 888,
+    "tool_calls": 1475,
+    "tool_errors": 58,
     "compactions": 7,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 6380035,
-      "output_tokens": 997360,
-      "cache_read_input_tokens": 249605071,
+      "input_tokens": 6438286,
+      "output_tokens": 1008075,
+      "cache_read_input_tokens": 253271922,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 801,
-    "Read": 455,
+    "Bash": 815,
+    "Read": 461,
     "manage_task": 99,
-    "Write": 57,
-    "Edit": 20,
+    "Write": 59,
+    "Edit": 21,
     "update_steps": 19,
     "schedule": 1
   },
@@ -42,6 +42,7 @@
     "~/.cache/in-the-loop/merge-q35-pr-r/run_sims.py",
     "~/.cache/in-the-loop/prf-4-pr-r/audit_all_batches.py",
     "~/.cache/in-the-loop/prf-4-pr-r/check_portion.py",
+    "~/.cache/in-the-loop/prf-4-pr-r/eval_portion.py",
     "~/.cache/in-the-loop/prf-4-pr-r/note-portion-0-line.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-portion-0.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-protocol.md",
@@ -73,6 +74,7 @@
     "~/.cache/in-the-loop/reports/prf-4-portions.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0-second.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0.md",
+    "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-1.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-repair.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-trial-197.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/draft-again-bugs.md",
@@ -193,24 +195,24 @@
     {
       "index": 7,
       "started": "2026-12-27T00:06:01Z",
-      "ended": "2026-12-27T00:31:53Z",
+      "ended": "2026-12-27T00:37:43Z",
       "turns": 0,
-      "api_calls": 53,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 312431,
-        "output_tokens": 52387,
-        "cache_read_input_tokens": 9484249,
+        "input_tokens": 370682,
+        "output_tokens": 63102,
+        "cache_read_input_tokens": 13151100,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 268199
+      "peak_context_tokens": 312095
     }
   ],
   "log": {
-    "sha256": "a40ec3913cce31987a79cdfbec400d8f262aae3e7d7fd26f4fca1ffb0d1e42c1",
-    "bytes": 10423928,
-    "lines": 2513,
+    "sha256": "35c18579c75655c465075ffe8f38d5f6657eb83c58ad263d87906931727f2f6c",
+    "bytes": 10571369,
+    "lines": 2550,
     "gzip_bytes": null,
-    "cutId": "d5ba2d5a3e3662747cb2feeb6a79805dc6d69a09be264b28e8dfe8649eb61b03",
+    "cutId": "01ca7622347f8b332dc5983c51ea7e776de04b3bd7960847dd7e2ee8bc19c763",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -415,6 +417,14 @@
       "summary": "older-example-proofs · 5 passed",
       "body": "Outputs applied for 5 of the 5 job(s). 20261223-225600-older-example-proofs-198-032770f2: passed: 1 passed step(s) in 21.4s, peak 164.5 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×17 Applied 1 output(s). 20261223-225600-older-example-proofs-314-7d868c55: passed: 1 passed step(s) in 11.9s, peak 160.4 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×3 Applied 1 output(s). 20261223-225600-older-example-proofs-317-f440ac23: passed: 1 passed step(s) in 12.1s, peak 166.3 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×9 Applied 1 output(s). 20261223-225600-older-example-proofs-318-13851fea: passed: 1 passed step(s) in 9.0s, peak 153.1 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). 20261223-225600-older-example-proofs-322-62a49324: passed: 1 passed step(s) in 12.4s, peak 172.9 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×9 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "a40ec3913cce31987a79cdfbec400d8f262aae3e7d7fd26f4fca1ffb0d1e42c1"
+    },
+    {
+      "change_id": "lprrnykqormvqzqywsnvyystkkvukwqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 2 of the older proofs on 93f934a892f7 (verification pending)",
+      "body": "VF-055: rows 197,312,198,314,317,318,322,287,323,324,325,330,331,332 of older-example-proofs run on 93f934a892f7a7c933c1d4b31ab5bb720fed867f, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-287-1c43efbe 20261223-225600-older-example-proofs-323-ff486b78 20261223-225600-older-example-proofs-324-cb5cbd32 20261223-225600-older-example-proofs-325-363da4b4 20261223-225600-older-example-proofs-330-568a7563 20261223-225600-older-example-proofs-331-5b12eefc 20261223-225600-older-example-proofs-332-0a4dc5dd\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "35c18579c75655c465075ffe8f38d5f6657eb83c58ad263d87906931727f2f6c"
     }
   ],
   "logs": {
@@ -604,6 +614,15 @@
       "lines": 2513,
       "gzip_bytes": null,
       "cutId": "d5ba2d5a3e3662747cb2feeb6a79805dc6d69a09be264b28e8dfe8649eb61b03",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "35c18579c75655c465075ffe8f38d5f6657eb83c58ad263d87906931727f2f6c": {
+      "url": null,
+      "bytes": 10571369,
+      "lines": 2550,
+      "gzip_bytes": null,
+      "cutId": "01ca7622347f8b332dc5983c51ea7e776de04b3bd7960847dd7e2ee8bc19c763",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }
