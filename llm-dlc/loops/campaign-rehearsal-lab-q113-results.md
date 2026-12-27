@@ -12,8 +12,8 @@ The judge took its expectations from the run, didn't tie a review to its owner, 
 
 ## Found after the handoff
 
-la-r found in `2ac213b02fae` that all 16 new tests were registered as if they stayed in the test process, although all of them start Git and Python
-through their class setup. The record is [esc-9a0f71b9579745b9bf2e10b001edd77b](../regressions/esc-9a0f71b9579745b9bf2e10b001edd77b.json).
+la-r found in `2ac213b02fae` that all 16 new tests were registered as if they stayed in the test process, although the class setup of
+all of them starts Git and the checks also started Python. The record is [esc-9a0f71b9579745b9bf2e10b001edd77b](../regressions/esc-9a0f71b9579745b9bf2e10b001edd77b.json).
 
 The estimate reads the calls in the test file and doesn't follow them into the module under test. That is intended and stays as it is.
 The fixture now asks Git itself whether the new repository is one of its own. That is a useful check, and the estimate sees it.

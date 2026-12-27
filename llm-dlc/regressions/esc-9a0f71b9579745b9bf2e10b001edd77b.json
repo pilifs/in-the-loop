@@ -12,7 +12,7 @@
   "firstFailure": "2ac213b02faed3ed4cdc05d70c8e76b84e6bb034",
   "originalRun": "44e44696e27648fb9ebe6324c23f98d6",
   "detectingRun": "lab-q113, la-r's reading of the handed over revision",
-  "symptom": "All 16 new tests were registered as if they stayed in the test process. All of them start Git and Python through their class setup.",
+  "symptom": "All 16 new tests were registered as if they stayed in the test process. The class setup of all of them starts Git, and the checks also started Python.",
   "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff",
   "expected": "A test that starts a process, also in its class setup, is registered as a tool test.",
   "cause": "The test file called the module under test, and that module starts the processes. The estimate reads only the calls that stand in the test file. That is intended.",

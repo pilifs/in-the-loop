@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T08:37:35.140Z",
-  "duration_seconds": 348049,
+  "ended": "2026-12-27T08:38:28.837Z",
+  "duration_seconds": 348103,
   "stats": {
     "turns": 108,
-    "api_calls": 1952,
-    "tool_calls": 2600,
+    "api_calls": 1954,
+    "tool_calls": 2603,
     "tool_errors": 42,
     "compactions": 21,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 4136,
-      "output_tokens": 3114628,
-      "cache_read_input_tokens": 601134949,
-      "cache_creation_input_tokens": 10860566
+      "input_tokens": 4140,
+      "output_tokens": 3118150,
+      "cache_read_input_tokens": 601908342,
+      "cache_creation_input_tokens": 10864008
     }
   },
   "tools": {
-    "Bash": 2542,
+    "Bash": 2545,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Write": 7,
@@ -346,24 +346,24 @@
     {
       "index": 21,
       "started": "2026-12-27T08:12:20.527Z",
-      "ended": "2026-12-27T08:37:35.140Z",
+      "ended": "2026-12-27T08:38:28.837Z",
       "turns": 5,
-      "api_calls": 64,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 140786,
-        "cache_read_input_tokens": 18863834,
-        "cache_creation_input_tokens": 364187
+        "input_tokens": 142,
+        "output_tokens": 144308,
+        "cache_read_input_tokens": 19637227,
+        "cache_creation_input_tokens": 367629
       },
-      "peak_context_tokens": 385738
+      "peak_context_tokens": 389180
     }
   ],
   "log": {
-    "sha256": "37720bac367cde63f625d2b94964a4d8772229d44f07dabd6b6c674e77d14734",
-    "bytes": 23346701,
-    "lines": 20686,
+    "sha256": "dce3650b1697ee887d8a10295b65130aede55e7c03d687d7be54b78806b74403",
+    "bytes": 23364267,
+    "lines": 20702,
     "gzip_bytes": null,
-    "cutId": "0e32c43ae56a90a6f73097b0ec3d9b444911407023176631345756088b4e928b",
+    "cutId": "609d689b22b929c987fbeda105c6013f6f2d70ce959d19f64691d1bd956a5985",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2032,6 +2032,14 @@
       "summary": "Make the setup of the rehearsal's tests quick enough",
       "body": "Four of the judge's tests had dropped out of the quick runs. A test's time includes its share of the class setup, and making the nine invented runs took 1.3 seconds. It takes 0.34 now.\n\nThe checks of the small invented program run in the test process instead of a new Python for each. The files of a commit are read once, and Git doesn't wait for the disk in these throwaway repositories. Merges, conflicts and ancestry still come from Git. The nine runs are the same as before, compared fact by fact.\n\nThe quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of esc-9a0f71b9579745b9bf2e10b001edd77b. The 76 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "37720bac367cde63f625d2b94964a4d8772229d44f07dabd6b6c674e77d14734"
+    },
+    {
+      "change_id": "zkrlplnsumwutmxsrrkvzxlztloslywr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say exactly what the rehearsal's tests started",
+      "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b and the results page of the round said that the class setup starts Git and Python. It starts Git, and the checks also started Python. Only the wording changes.\n\nThe quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of the record. The 74 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dce3650b1697ee887d8a10295b65130aede55e7c03d687d7be54b78806b74403"
     }
   ],
   "logs": {
@@ -3607,6 +3615,15 @@
       "lines": 20686,
       "gzip_bytes": null,
       "cutId": "0e32c43ae56a90a6f73097b0ec3d9b444911407023176631345756088b4e928b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "dce3650b1697ee887d8a10295b65130aede55e7c03d687d7be54b78806b74403": {
+      "url": null,
+      "bytes": 23364267,
+      "lines": 20702,
+      "gzip_bytes": null,
+      "cutId": "609d689b22b929c987fbeda105c6013f6f2d70ce959d19f64691d1bd956a5985",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
