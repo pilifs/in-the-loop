@@ -80,7 +80,7 @@ def run(services: Services, args: list[str]) -> int:
         if missed:
             print(f"the commit {at['change_id'][:12]} does NOT hold {services.operations.listed(missed)}, which had a change: it is still "
                   f"uncommitted in the working copy. Read the lines above for why", file=sys.stderr)
-    services.operations.nudge_queue(at["change_id"] if made else "@-")
+    services.operations.nudge_queue(at["change_id"])
     # The check that used to follow every commit, run here on what the commit left: the same one as
     # `sync.py check`, with its caches, so it rescans only what this commit added. The commit stands
     # either way; an error is fixed by a later commit, as before.

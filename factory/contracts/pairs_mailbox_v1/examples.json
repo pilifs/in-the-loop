@@ -1,0 +1,67 @@
+{
+  "schema": "pairs-mailbox-examples/1",
+  "people": {
+    "Maple-W": ["worker","Maple","atlas"],
+    "Maple-R": ["reviewer","Maple","atlas"],
+    "Maple-R2": ["reviewer","Maple","atlas"],
+    "Fir-W": ["worker","Fir","atlas"],
+    "Sketch": ["actions","Sketch","album"]
+  },
+  "notes": {
+    "first": ["Maple-W","Maple-R","shape","same","checkpoint"],
+    "second": ["Maple-R2","Maple-R","shape","same","checkpoint"],
+    "late": ["Maple-W","Maple-R","late","late","checkpoint"],
+    "replacement": ["Maple-W","Maple-R","late","changed","checkpoint"],
+    "dependency": ["Fir-W","Maple-R","interface","cross","handoff"],
+    "outside": ["Sketch","Maple-R","archive","outside","stop"],
+    "returned": ["Sketch","Maple-R","archived","outside","stop"]
+  },
+  "peer": [
+    ["observe",null,2,[],[]],
+    ["checkpoint","one",0,["first","second"],["PairBoundary","PairOffer","PairOffer"]],
+    ["late",null,1,["first","second"],[]],
+    ["checkpoint","one",1,["first","second"],[]],
+    ["handoff","two",0,["first","second","dependency","late"],["PairBoundary","PairOffer","PairOffer"]],
+    ["replacement",null,1,["first","second","dependency"],[]],
+    ["stop","three",0,["first","second","dependency","outside","replacement"],["PairBoundary","PairOffer","PairOffer"]],
+    ["decide-first",null,0,["second","dependency","outside","replacement"],["PairDecision"]],
+    ["decide-rest",null,0,[],["PairDecision","PairDecision","PairDecision","PairDecision"]]
+  ],
+  "mixed": [
+    ["before",1,[],[],[]],
+    ["landed",1,[],["unread"],[]],
+    ["withdrawn-line",1,[],[],[]],
+    ["landed",1,[],["unread"],[]],
+    ["checkpoint",0,["first"],["unread"],["PairBoundary","PairOffer"]],
+    ["read",0,["first"],["read"],["DispatchReceipt"]],
+    ["reread",0,["first"],["read"],[]],
+    ["ack",0,["first"],[],["DispatchReceipt"]],
+    ["decide",0,[],[],["PairDecision"]]
+  ],
+  "coverage": [
+    ["first","observed-match","h"],
+    ["new","unmatched","h2"],
+    ["rechecked","observed-match","h2"],
+    ["worker-closed","unknown",null]
+  ],
+  "pages": {
+    "limit": 2,
+    "initial": ["partner","hint","a","d","b","e"],
+    "next": ["p2","ready","b","d","e","f"],
+    "expected": [["partner","hint"],["d","b"],["e","p2"],["ready","f"]]
+  },
+  "availability": [
+    ["unavailable","partial",true],
+    ["unavailable","partial",false],
+    ["complete","complete",true]
+  ],
+  "ownership": {
+    "former": [null,[]],
+    "current": [["first"],[]]
+  },
+  "start": [
+    ["stop","end",[]],
+    ["after-stop","end",[]],
+    ["start","return",["returned"]]
+  ]
+}

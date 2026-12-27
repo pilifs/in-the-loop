@@ -1,0 +1,21 @@
+{
+  "id": "made-up/stale",
+  "why": "Invented file contents. Compare bytes only for real index paths. An output with the same name needs a separate consumer decision.",
+  "input": {
+    "rebuilt": {
+      "verification/results/index.json": "new root",
+      "verification/results/undated/index.json": "new day"
+    },
+    "saved": {
+      "verification/results/index.json": "old root",
+      "verification/results/2026/04/03/index.json": "old day"
+    },
+    "nested": ["verification/results/one/outputs/index.json"]
+  },
+  "answer": {
+    "missing": ["verification/results/undated/index.json"],
+    "obsolete": ["verification/results/2026/04/03/index.json"],
+    "changed": ["verification/results/index.json"],
+    "nested": ["verification/results/one/outputs/index.json"]
+  }
+}

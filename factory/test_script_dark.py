@@ -83,6 +83,16 @@ class Histories(unittest.TestCase):
         seen = check.inspect(f,lost)
         self.assertEqual([seen.counts[n] for n in ("pending","changed","unacknowledged")],[0,1,1])
         self.assertFalse(seen.report()["complete"])
+        # A copied completion without a new lease cannot acknowledge the lost reply.
+        packet, _ = f.freeze()
+        def forge(part):
+            fact = row(part,"ledger","ViewPublished")
+            request = next(r for r in part["ledger"] if r.get("handler") == check.HANDLER
+                           and r["kind"] == "ProjectionRequested")
+            delivery = part["deliveries"][check.HANDLER+":"+request["id"]]
+            delivery.update(state="done", detail={k:fact[k] for k in ("handler","requested","revision","files","input")})
+        bad = check.inspect(f,one(altered(packet,forge)))
+        self.assertIn("delivery-link",[why for _,why in bad.gaps])
         self.assertEqual(f.attempt(),"duplicate")
         second = f.freeze(series.end)
         interrupted = deepcopy(second[0])
@@ -229,3 +239,77 @@ class Histories(unittest.TestCase):
                 return answer
             with patch.object(work,"ask",broken), self.subTest(fault=fault), self.assertRaises(check.Gap):
                 check.page(work,packet["end"]["mirror"]["repository"])
+
+    @cost("tool")
+    def test_itl_consumes_the_actual_render_input_and_detects_one_wrong_file(self):
+        import script_inventory
+
+        f = self.example()
+        a = f.land(START)
+        b = f.land({"guide.md":"Read verification/tool.py.\n"})
+        f.attempt()
+        s = one(f.freeze())
+        before = f.sentinel()
+        real = consumer._project
+        with patch.object(consumer,"_project",wraps=real) as calls:
+            report = consumer.compare(f,s)
+            calls.assert_called_once_with(f.git,b,check._commit(f.git,b)[0],s.end["edition"])
+        self.assertTrue(report["complete"])
+        self.assertNotEqual(a,b)
+        self.assertEqual(report["observations"]["matched"],1)
+        self.assertEqual(report["realInputs"],0)
+        # Replacing the actual classifier is independently disallowed. Change one output
+        # on the way to the comparer, leaving the producer and its evidence intact.
+        with patch.object(script_inventory,"inventory_at"), self.assertRaisesRegex(check.Gap,"code-changed"):
+            consumer.compare(f,s)
+        def wrong(*args):
+            group, files = real(*args)
+            return group, {**files,check.PATHS[1]:b"# Wrong\n"}
+        with patch.object(consumer,"_project",side_effect=wrong):
+            bad = consumer.compare(f,s)
+        self.assertFalse(bad["complete"])
+        self.assertEqual((bad["observations"]["matched"],bad["observations"]["differing"]),(0,1))
+        self.assertEqual(bad["earliest"][1],"files-differ")
+        self.assertEqual(f.sentinel(),before)
+
+    @cost("tool")
+    def test_a_caller_only_control_is_never_an_old_publication(self):
+        f = self.example()
+        f.land(START)
+        f.attempt()
+        f.land({"guide.md":"Use verification/tool.py.\n"},caller=True)
+        s = one(f.freeze())
+        observed = consumer.compare(f,s)
+        self.assertTrue(observed["complete"])
+        counts = observed["observations"]
+        self.assertEqual([counts[n] for n in ("callerOnly","matched","positive","negative","distinctRequests")],
+                         [1,1,1,2,1])
+        command = f.git.command
+        def unavailable(*args,**kwargs):
+            if args[0] == "grep":
+                raise OSError("unavailable")
+            return command(*args,**kwargs)
+        with patch.object(f.git,"command",side_effect=unavailable):
+            self.assertEqual(consumer.compare(f,s)["earliest"][1],"caller-reference")
+        with self.assertRaisesRegex(check.Gap,"not-caller-only"):
+            consumer._caller(check.inspect(f,s),f.lab.base)
+
+    @cost("tool")
+    def test_equivalent_inputs_count_once_across_publications_and_equal_bytes_still_need_receipts(self):
+        f = self.example()
+        f.land(START)
+        f.attempt()
+        f.land({SCRIPT:"print(2)\n"})
+        f.land({SCRIPT:START[SCRIPT]})
+        f.attempt()
+        f.attempt()
+        s = one(f.freeze())
+        result = consumer.compare(f,s)
+        self.assertTrue(result["complete"])
+        counts = result["observations"]
+        self.assertEqual([counts[n] for n in ("distinctRequests","matched","changed","unchanged","repeatedInputs")],
+                         [3,1,1,2,2])
+        with patch.object(check,"_blobs",side_effect=check.Gap("missing-blob")):
+            missing = consumer.compare(f,s)
+        self.assertEqual(missing["observations"]["incomparable"],3)
+        self.assertFalse(missing["complete"])

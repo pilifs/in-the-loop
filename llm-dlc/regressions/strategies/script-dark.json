@@ -5,7 +5,8 @@
     "factory/services/script_dark.py",
     "factory/services/script_dark_fixture.py",
     "factory/test_script_dark.py",
-    "factory/services/script_dark_render.py"
+    "factory/services/script_dark_render.py",
+    "factory/script_dark_example.py"
   ],
   "blocker": "The bounded landing replays preserve decisions but lack the separate projection journal, actual render receipt and independent producer identity. They cannot establish byte parity.",
   "claims": [
@@ -42,6 +43,18 @@
       ],
       "reason": "Mutate one side at a time and replay the two saved decisions without opening a live writer.",
       "alternative": "factory/test_script_dark.py::Histories.test_extra_output_missing_request_and_wrong_parent_fail_independently"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the complete privately rendered pair at the actual input may match an admitted publication. Count equivalent inputs once.",
+      "tests": [
+        "factory/test_script_dark.py::Histories.test_itl_consumes_the_actual_render_input_and_detects_one_wrong_file",
+        "factory/test_script_dark.py::Histories.test_a_caller_only_control_is_never_an_old_publication",
+        "factory/test_script_dark.py::Histories.test_equivalent_inputs_count_once_across_publications_and_equal_bytes_still_need_receipts"
+      ],
+      "reason": "A saved receipt cannot prove the actual Q192 renderer consumed the right Git objects or that the unchanged writer request was satisfied.",
+      "shrink": "Use one script and one caller. Change or revert one source and vary one output in a separate control.",
+      "alternative": "factory/test_script_dark.py::Evidence.test_equal_hashes_alone_cannot_hide_a_missing_extra_or_changed_file"
     }
   ]
 }

@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T17:38:40Z",
-  "duration_seconds": 34088,
+  "ended": "2026-12-27T19:49:08Z",
+  "duration_seconds": 41916,
   "stats": {
     "turns": 2,
-    "api_calls": 457,
-    "tool_calls": 648,
-    "tool_errors": 24,
-    "compactions": 3,
+    "api_calls": 612,
+    "tool_calls": 880,
+    "tool_errors": 30,
+    "compactions": 5,
     "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 2740963,
-      "output_tokens": 843806,
-      "cache_read_input_tokens": 120138629,
+      "input_tokens": 4189134,
+      "output_tokens": 1242065,
+      "cache_read_input_tokens": 161854437,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 250,
-    "Read": 202,
-    "Edit": 104,
-    "Write": 61,
-    "update_steps": 18,
-    "manage_task": 13
+    "Bash": 333,
+    "Read": 311,
+    "Edit": 117,
+    "Write": 68,
+    "update_steps": 29,
+    "manage_task": 22
   },
   "files_touched": [
     "verification/experiments/lean-trial-kani/Cargo.toml",
@@ -51,6 +51,10 @@
     "verification/experiments/probe-admission/check_admission.py",
     "verification/experiments/probe-admission/probe_driver.rs",
     "verification/experiments/probe-admission/run_admission.py",
+    "verification/experiments/whole-coverage/README.md",
+    "verification/experiments/whole-coverage/WholeCoverage.lean",
+    "verification/experiments/whole-coverage/check_whole_coverage.py",
+    "verification/experiments/whole-coverage/whole_probe.rs",
     "~/.cache/in-the-loop/lc-2-q115-reasons/binding.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/cap-required.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/exact-repro.txt",
@@ -124,24 +128,52 @@
     {
       "index": 3,
       "started": "2026-12-27T14:55:50Z",
-      "ended": "2026-12-27T17:38:40Z",
+      "ended": "2026-12-27T18:26:57Z",
       "turns": 1,
-      "api_calls": 67,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 750076,
-        "output_tokens": 245431,
-        "cache_read_input_tokens": 17576942,
+        "input_tokens": 1291638,
+        "output_tokens": 272034,
+        "cache_read_input_tokens": 28572590,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 455665
+      "peak_context_tokens": 504256
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T18:27:07Z",
+      "ended": "2026-12-27T19:08:34Z",
+      "turns": 0,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 494190,
+        "output_tokens": 270721,
+        "cache_read_input_tokens": 13065919,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 483229
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T19:08:34Z",
+      "ended": "2026-12-27T19:49:08Z",
+      "turns": 0,
+      "api_calls": 85,
+      "usage": {
+        "input_tokens": 412419,
+        "output_tokens": 100935,
+        "cache_read_input_tokens": 17654241,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 336401
     }
   ],
   "log": {
-    "sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359",
-    "bytes": 5084328,
-    "lines": 1214,
+    "sha256": "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b",
+    "bytes": 7579615,
+    "lines": 1633,
     "gzip_bytes": null,
-    "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
+    "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -226,6 +258,38 @@
       "summary": "Withhold false-production-verdict promotion without JVM harness replay",
       "body": "Record target_class_sha256 and assertion_text in PropertyContextRecord and unconditionally withhold CONFIRMED_FALSE_PRODUCTION_VERDICT inside the input-relation diagnostic (returning UNSUPPORTED_OR_MISMATCHED_EVIDENCE / confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay when an external refutation receipt is supplied), because preserved input-relation analysis proves witness admission versus witness loss (SURPRISING_LOST_INPUT) whereas refuting an arbitrary --assert claim on production requires external real-JVM replay of the exact verified PropertyHarness.class and target .class bytes. Verified via check_admission.py (11 tests), doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
       "log_sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359"
+    },
+    {
+      "change_id": "loppxyuxlsqwuovmwllpwozmkvwtkvlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check all 2^64 signed timestamps in two-unit Whole encoding",
+      "body": "Add isolated Q181 verification package under verification/experiments/whole-coverage/ proving universal 2^64 signed millisecond coverage and 2^66 soundness/uniqueness for Whole.upToTwelve's two-unit Blaster::cycled representation (width=64, size=35, units=[1000, 86400], offset=-106751991168 falling back via scaled origin -9223372036915200000 < -2^63 to offset=0, part widths 33/6/17/10, 39/55-bit Blaster::fit, transient mul64(w2, 1000) -192 borrow on [MIN, MIN+807], and 65-bit sum_fits) in Lean 4.36.0 under foundational-v1 and verifying agreement across all 2^66 tuples on the 5,744-gate, 6-condition DAG via a zero-hint compositional consumer plus distinguishing controls. Verified with check_whole_coverage.py -v, doc_links.py --changed, escapes --changed, and test_costs.py run --changed (run f90e1d82791648088623b27d3a86aafe: 17/18 targets and 236/236 replays passed in sandbox; nested-bwrap test_workflow_replay.py left for host shell).",
+      "log_sha256": "e4b2718f64a32aa32ca627fdf5feea60e3f2614d7c3ad21b63ae902bb2ac9cb6"
+    },
+    {
+      "change_id": "srkstslwsxmrzzsllrttymslmmnqpqyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden Whole graph metadata validation and live-probe staging",
+      "body": "Validate full attribution, effectiveShape, stage widths, 2-frame trace, and summary against derived Whole#upToTwelve expectations, reject null/boolean/non-list gate and literal nodes cleanly under fresh digests, stage models/ and solvers/ in scratch crate copies, and validate Whole.class digest, verified non-vacuous caller verdicts, native.cycles, and full 2-frame requested/effective traces (with 11 unit tests passing).",
+      "log_sha256": "d6eabe56b21ecbb7450320d4e706a228ac7915c6e04a01dd5016597b580caf61"
+    },
+    {
+      "change_id": "zxyvwmpllszzmxxoptxwsorpktvwxquv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix singleton cycles serde omission check and Whole caller docs",
+      "body": "Use .get('cycles', []) in live probe validation for empty Stats::cycles (omitted under skip_serializing_if), validate assume and assert on both caller runs, test omitted vs explicit empty cycles in test_11, and align README.md with Whole.part ((seconds - day * 86400) / 7000), quotients::cycles_in (7000 / gcd(86400, 7000) = 35), Engine::in_cycles (-zero - of.before), Input::cycle, exact most = 12,987,981,108,678,272,023, and 4 GiB systemd-run scope.",
+      "log_sha256": "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82"
+    },
+    {
+      "change_id": "orwmkkplokzzwukqzmnlqylnotxpqlxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify zero=0 and of.before=106751991168 in Whole caller route docs",
+      "body": "Document exact intermediate values in quotients::cycles_in (k=-86400, by=7000, rest.constant=1200, zero=0 via multiplied(x), of.before=106751991168) feeding Engine::in_cycles offset = -0 - 106751991168, and note 4 GiB-scoped host live-probe costs.",
+      "log_sha256": "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b"
     }
   ],
   "logs": {
@@ -307,6 +371,42 @@
       "lines": 1214,
       "gzip_bytes": null,
       "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "e4b2718f64a32aa32ca627fdf5feea60e3f2614d7c3ad21b63ae902bb2ac9cb6": {
+      "url": null,
+      "bytes": 7172048,
+      "lines": 1514,
+      "gzip_bytes": null,
+      "cutId": "14d7c0a576135ed47ac6b63465819899538e963fc5afc6cbe4ec0e553a71fc24",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "d6eabe56b21ecbb7450320d4e706a228ac7915c6e04a01dd5016597b580caf61": {
+      "url": null,
+      "bytes": 7377206,
+      "lines": 1571,
+      "gzip_bytes": null,
+      "cutId": "5f9d94946212c703118360ac6eb758866fa5aa465755c7e847da9fae455a544b",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82": {
+      "url": null,
+      "bytes": 7530374,
+      "lines": 1612,
+      "gzip_bytes": null,
+      "cutId": "4a53fa8d238bf8ebc1e6493576fd85d9f48450664b2f9dd55ee51c505d43933d",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b": {
+      "url": null,
+      "bytes": 7579615,
+      "lines": 1633,
+      "gzip_bytes": null,
+      "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

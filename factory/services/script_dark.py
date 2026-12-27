@@ -4,8 +4,10 @@ from __future__ import annotations
 from copy import deepcopy
 from hashlib import sha256
 import json
+import marshal
 from pathlib import Path
 import re
+from types import CodeType
 
 from factory import ROOT
 from factory.base.refs import encoded, full_sha, key
@@ -33,9 +35,26 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def _runtime(code):
+    """Remove checkout paths and reference sharing before fingerprinting executable code."""
+    def portable(value):
+        if isinstance(value,CodeType):
+            return value.replace(co_filename="", co_consts=tuple(map(portable,value.co_consts)))
+        if isinstance(value,slice):  # Python 3.14 can emit slices as constants.
+            return ("slice", portable(value.start), portable(value.stop), portable(value.step))
+        if isinstance(value,tuple):
+            return ("tuple", tuple(map(portable,value)))
+        if isinstance(value,frozenset):
+            return ("frozenset", tuple(sorted(marshal.dumps(portable(v),2) for v in value)))
+        return value
+
+    # Marshal format 3+ can encode a constant differently while a caller holds a reference.
+    # Format 2 stores values without that process-local reference table. We never load them.
+    return digest(marshal.dumps(portable(code), 2))
+
+
 def edition():
     """Pin the executing implementation, separately from the tree being read."""
-    import cache_files
     import script_inventory
     import writer_projections
     from factory.rules import landings
@@ -51,7 +70,7 @@ def edition():
             for member, fn in members.items():
                 fn = getattr(fn,"__func__",fn)
                 if hasattr(fn,"__code__"):
-                    codes[name+"."+member] = cache_files.loaded_code(fn.__code__).hex()
+                    codes[name+"."+member] = _runtime(fn.__code__)
         return key([digest((ROOT/path).read_bytes()), codes])
 
     constants = [getattr(script_inventory,n) for n in ("SCHEMA","SHARED","ENTRY","RECORDS","CLASSES","RUN_RECORDS")]
@@ -406,9 +425,12 @@ class _Pass:
         require(seals == [attestation(request,fact,receipt,tree,self.end["edition"])], "producer-unverified")
         require(all(x["state"] != "duplicate" or x["repeats"] == key(payload) for x in attempts), "duplicate-payload")
         delivery = self.deliveries.get(HANDLER+":"+request["id"])
-        require(delivery and (delivery["state"] == "done" and delivery["detail"] == payload
-                or delivery["state"] in ("retry","leased","waiting","pending")
-                and attempts[-1]["state"] == "lost"), "delivery-link")
+        states = [x["state"] for x in attempts if x["state"] != "waiting"]
+        require(delivery and attempts and attempts[-1]["state"] != "waiting" and (
+                delivery["state"] == "done" and delivery["detail"] == payload
+                and states in (["done"], ["lost","duplicate"])
+                or delivery["state"] in ("retry","leased","waiting","pending") and states == ["lost"]),
+                "delivery-link")
         require(not self.end["replacements"], "replacement-ambiguous")
         if at > self.through:
             self.counts["incomparable"] += 1

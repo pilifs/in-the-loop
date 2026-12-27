@@ -1,0 +1,46 @@
+{
+  "id": "esc-5c25b7daf0f04e03901f41b19d60fac3",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Verification job announcements",
+  "originalRun": "tec-q187",
+  "detectingRun": "tec-q187",
+  "head": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+  "fix": "7a3b533f42f164a556559b07d774f43f5c04423a",
+  "firstFailure": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+  "submitted": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symptom": "A direct nudge for an initial commit saw a new job file but the pipeline recorded no announcement.",
+  "next": "Compare initial commits against the empty tree at both boundaries.",
+  "expected": "The first job on an empty line is announced.",
+  "cause": "The trigger asked for a root diff while the per-job lookup did not.",
+  "whyMissed": "The original history started with a documentation file.",
+  "lesson": "Include a job in the initial tree, before any parent exists.",
+  "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff",
+  "invariant": "The first job on an empty line is announced.",
+  "miss": "missing scenario",
+  "strategy": "job-announcement",
+  "owner": "Verification jobs",
+  "guards": [
+    {
+      "selector": "jobs/test_job_announcements.py::Announcements.test_an_initial_job_is_new_to_the_empty_line",
+      "claim": "Announce the job on a root commit.",
+      "control": "A documentation-only child announces nothing.",
+      "reason": "Only the initial commit has no parent to diff against.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff",
+    "failure": "A direct nudge for an initial commit saw a new job file but the pipeline recorded no announcement.",
+    "fixed": "The first job on an empty line is announced."
+  }
+}

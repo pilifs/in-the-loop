@@ -11,8 +11,8 @@ workspaces of the repository share (an agent writes and announces a job in its r
 admits it is the watcher's, in the default one):
 
     written     a command wrote the job's file (`submit`, a manifest's row, `resubmit`, `resolve`)
-    announced   a commit that holds the job was announced (`nudge`, which `sync.py commit` runs), with whether a
-                runner was at work to hear it, here or in another workspace
+    announced   the first `nudge` that identified this job, with whether a runner was at work to hear it,
+                here or in another workspace. A direct commit or the keeper can nudge.
     seen        a runner's look at the queue found it, the first time
     decided     the first time a runner said each state of it that is not a start (waiting, deferred, held, blocked,
                 invalid, unschedulable), with the reason it gave

@@ -1,0 +1,114 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "jvmcontract-cycled-64-whole-coverage/v1",
+  "algorithm": "jvmcontract-blaster-cycled",
+  "property": "Universal 2^64 signed millisecond coverage, 2^66 soundness and uniqueness, part/fit/65-bit sum_fits arithmetic width justification, penultimate w2*1000 modular intermediate characterization on [I64_MIN, I64_MIN + 807], unguarded scaled-origin negative-timestamp loss, wrong unit order [86400, 1000], and caller bypasses for Whole.upToTwelve's two-unit Blaster::cycled representation",
+  "parameters": {
+    "callerTarget": "Whole#upToTwelve",
+    "width": 64,
+    "cycleSize": 35,
+    "requestedOffset": -106751991168,
+    "effectiveOffset": 0,
+    "units": [
+      {
+        "size": 1000,
+        "constant": 0
+      },
+      {
+        "size": 86400,
+        "constant": 0
+      }
+    ],
+    "partBitWidths": {
+      "cycleBits": 33,
+      "posBits": 6,
+      "secBits": 17,
+      "msBits": 10,
+      "totalInputBits": 66
+    },
+    "fitTruncationWidths": {
+      "w1Bits": 39,
+      "w2Bits": 55
+    },
+    "sumFitsWidth": 65
+  },
+  "modules": [
+    {
+      "name": "WholeCoverage",
+      "source": "verification/experiments/whole-coverage/WholeCoverage.lean",
+      "sha256": "5cf2e21415d6cec1c4fa00bbf228dba9b03867d249784d979928f2886aabe2cc",
+      "imports": [],
+      "open": [
+        "WholeCoverage"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "WholeCoverage.whole_requested_fallback_and_circuit",
+      "module": "WholeCoverage",
+      "type": "specWholeRequested.endsLow = -106751991168 \u2227 specWholeRequested.endsHigh = 106751991167 \u2227 specWholeRequested.rawFirst = 0 \u2227 specWholeRequested.rawLast = 6100113781 \u2227 within64 specWholeRequested.rawFirst specWholeRequested.rawLast = true \u2227 specWholeRequested.scaledOrigin = -9223372036915200000 \u2227 within64 specWholeRequested.scaledOrigin specWholeRequested.scaledOrigin = false \u2227 specWholeRequested.termsCount = 4 \u2227 specWholeRequested.cycleProduct = WHOLE_CYCLE_PRODUCT \u2227 specWholeRequested.branch = BranchOutcome.fallbackZeroOrigin false true false \u2227 specWholeRequested.circuit = wholeZeroCircuit"
+    },
+    {
+      "name": "WholeCoverage.whole_offset0_direct_matches_fallback",
+      "module": "WholeCoverage",
+      "type": "specWholeOffset0.branch = BranchOutcome.ordinary \u2227 specWholeOffset0.scaledOrigin = 0 \u2227 specWholeOffset0.circuit = wholeZeroCircuit"
+    },
+    {
+      "name": "WholeCoverage.wrong_unit_order_has_same_product_but_different_circuit",
+      "module": "WholeCoverage",
+      "type": "specWrongUnitOrder.cycleProduct = specWholeRequested.cycleProduct \u2227 specWrongUnitOrder.cycleProduct = 3024000000 \u2227 specWrongUnitOrder.circuit.firstBound = wholeZeroCircuit.firstBound \u2227 specWrongUnitOrder.circuit.lastBound = wholeZeroCircuit.lastBound \u2227 specWrongUnitOrder.circuit.u1Bits = 10 \u2227 specWrongUnitOrder.circuit.u0Bits = 17 \u2227 specWrongUnitOrder.circuit.coeffU1 = 86400 \u2227 wholeZeroCircuit.coeffU1 = 1000 \u2227 specWrongUnitOrder.circuit \u2260 wholeZeroCircuit"
+    },
+    {
+      "name": "WholeCoverage.whole_caller_eligibility_and_bypasses",
+      "module": "WholeCoverage",
+      "type": "inCyclesAccepts 35 3024000000 (-106751991168) 0 0 false false false = true \u2227 inCyclesAccepts 35 3024000000 (-106751991168) 0 0 false true false = false \u2227 inCyclesAccepts 35 3024000000 (-106751991168) 0 0 true false false = false \u2227 quotientsWorthCycling I64_MIN I64_MAX 1000 86400 = true \u2227 quotientsWorthCycling (-1) (-1) 1000 86400 = false"
+    },
+    {
+      "name": "WholeCoverage.sumFits65_exact_no_wrap_over_all_parts",
+      "module": "WholeCoverage",
+      "type": "\u2200 (c : BitVec 33) (p : BitVec 6) (s : BitVec 17) (m : BitVec 10), let S : Int := 3024000000 * c.toInt + 86400000 * (p.toNat : Int) + 1000 * (s.toNat : Int) + (m.toNat : Int); (-18446744073709551616 \u2264 S \u2227 S \u2264 18446744073709551615) \u2227 (sumFitsTwoUnitsBV 65 0 3024000000 86400000 1000 1 (c.signExtend 64) (p.zeroExtend 64) (s.zeroExtend 64) (m.zeroExtend 64) = true \u2194 (I64_MIN \u2264 S \u2227 S \u2264 I64_MAX))"
+    },
+    {
+      "name": "WholeCoverage.fit_truncation_w1_39_and_w2_55_exact",
+      "module": "WholeCoverage",
+      "type": "\u2200 (c : BitVec 33) (p : BitVec 6) (s : BitVec 17), let w1 : BitVec 64 := (c.signExtend 64) * (35 : BitVec 64) + (p.zeroExtend 64); let w2 : BitVec 64 := w1 * (86400 : BitVec 64) + (s.zeroExtend 64); w1.toInt = 35 * c.toInt + (p.toNat : Int) \u2227 (w1.setWidth 39).signExtend 64 = w1 \u2227 w2.toInt = 86400 * (35 * c.toInt + (p.toNat : Int)) + (s.toNat : Int) \u2227 (w2.setWidth 55).signExtend 64 = w2"
+    },
+    {
+      "name": "WholeCoverage.whole_preserves_all_signed64",
+      "module": "WholeCoverage",
+      "type": "\u2200 (x : BitVec 64), let (c, p, s, m) := witnessWhole x; WholeConditionsHold c p s m = true \u2227 WholeReconstruct64 c p s m = x \u2227 (WholeReconstruct64 c p s m).toInt = 1000 * (86400 * (35 * (c.signExtend 64).toInt + (p.zeroExtend 64).toInt) + (s.zeroExtend 64).toInt) + (m.zeroExtend 64).toInt"
+    },
+    {
+      "name": "WholeCoverage.whole_intermediate_wrap_characterization",
+      "module": "WholeCoverage",
+      "type": "\u2200 (x : BitVec 64), let (c, p, s, m) := witnessWhole x; let c64 : BitVec 64 := c.signExtend 64; let p64 : BitVec 64 := p.zeroExtend 64; let s64 : BitVec 64 := s.zeroExtend 64; let m64 : BitVec 64 := m.zeroExtend 64; let w1 : BitVec 64 := c64 * (35 : BitVec 64) + p64; let w2 : BitVec 64 := w1 * (86400 : BitVec 64) + s64; (c64 * (35 : BitVec 64)).toInt = 35 * c64.toInt \u2227 w1.toInt = 35 * c64.toInt + p64.toInt \u2227 (w1 * (86400 : BitVec 64)).toInt = 86400 * w1.toInt \u2227 w2.toInt = 86400 * w1.toInt + s64.toInt \u2227 (if I64_MIN + 808 \u2264 x.toInt then (w2 * (1000 : BitVec 64)).toInt = 1000 * w2.toInt else c.toInt = -3050056891 \u2227 p.toNat = 17 \u2227 s.toNat = 60424 \u2227 192 \u2264 m.toNat \u2227 m.toNat \u2264 999 \u2227 w2.toInt = -9223372036854776 \u2227 1000 * w2.toInt = I64_MIN - 192 \u2227 (w2 * (1000 : BitVec 64)).toInt = I64_MAX - 191 \u2227 (w2 * (1000 : BitVec 64) + m64).toInt = 1000 * w2.toInt + m64.toInt)"
+    },
+    {
+      "name": "WholeCoverage.whole_sound_and_unique_over_all_66_bits",
+      "module": "WholeCoverage",
+      "type": "\u2200 (x : BitVec 64) (c : BitVec 33) (p : BitVec 6) (s : BitVec 17) (m : BitVec 10), ((WholeConditionsHold c p s m = true \u2227 WholeReconstruct64 c p s m = x) \u2194 (c, p, s, m) = witnessWhole x) \u2227 (WholeConditionsHold c p s m = true \u2192 (WholeReconstruct64 c p s m).toInt = 3024000000 * c.toInt + 86400000 * (p.toNat : Int) + 1000 * (s.toNat : Int) + (m.toNat : Int))"
+    },
+    {
+      "name": "WholeCoverage.whole_unguarded_mutant_loses_all_negatives_and_keeps_high_positives",
+      "module": "WholeCoverage",
+      "type": "specWholeUnguarded.branch = BranchOutcome.ordinary \u2227 specWholeUnguarded.circuit = unguardedWholeCircuit \u2227 TwoUnitConditionsHold unguardedWholeCircuit (0 : BitVec 34) (0 : BitVec 6) (0 : BitVec 17) (0 : BitVec 10) = true \u2227 TwoUnitReconstruct64 unguardedWholeCircuit (0 : BitVec 34) (0 : BitVec 6) (0 : BitVec 17) (0 : BitVec 10) = BitVec.ofInt 64 9223372036794351616 \u2227 TwoUnitConditionsHold unguardedWholeCircuit (0 : BitVec 34) (0 : BitVec 6) (BitVec.ofNat 17 60424) (BitVec.ofNat 10 191) = true \u2227 TwoUnitReconstruct64 unguardedWholeCircuit (0 : BitVec 34) (0 : BitVec 6) (BitVec.ofNat 17 60424) (BitVec.ofNat 10 191) = BitVec.ofInt 64 I64_MAX \u2227 (\u2200 (c : BitVec 34) (p : BitVec 6) (s : BitVec 17) (m : BitVec 10), TwoUnitConditionsHold unguardedWholeCircuit c p s m = true \u2192 9223372036794351616 \u2264 (TwoUnitReconstruct64 unguardedWholeCircuit c p s m).toInt)"
+    },
+    {
+      "name": "WholeCoverage.whole_rejected_edge_tuples",
+      "module": "WholeCoverage",
+      "type": "WholeConditionsHold (BitVec.ofInt 33 (-3050056891)) (BitVec.ofNat 6 17) (BitVec.ofNat 17 60424) (BitVec.ofNat 10 191) = false \u2227 WholeReconstruct64 (BitVec.ofInt 33 (-3050056891)) (BitVec.ofNat 6 17) (BitVec.ofNat 17 60424) (BitVec.ofNat 10 191) = BitVec.ofInt 64 I64_MAX \u2227 WholeConditionsHold (BitVec.ofInt 33 (-3050056891)) (BitVec.ofNat 6 17) (BitVec.ofNat 17 60424) (BitVec.ofNat 10 0) = false \u2227 WholeConditionsHold (BitVec.ofInt 33 3050056890) (BitVec.ofNat 6 17) (BitVec.ofNat 17 25975) (BitVec.ofNat 10 808) = false \u2227 WholeReconstruct64 (BitVec.ofInt 33 3050056890) (BitVec.ofNat 6 17) (BitVec.ofNat 17 25975) (BitVec.ofNat 10 808) = BitVec.ofInt 64 I64_MIN \u2227 WholeConditionsHold (BitVec.ofInt 33 (-3050056892)) 0 0 0 = false \u2227 WholeConditionsHold (BitVec.ofInt 33 3050056891) 0 0 0 = false \u2227 WholeConditionsHold 0 (BitVec.ofNat 6 35) 0 0 = false \u2227 WholeConditionsHold 0 0 (BitVec.ofNat 17 86400) 0 = false \u2227 WholeConditionsHold 0 0 0 (BitVec.ofNat 10 1000) = false"
+    },
+    {
+      "name": "WholeCoverage.whole_boundary_and_q118_points",
+      "module": "WholeCoverage",
+      "type": "checkWholePoint I64_MIN (-3050056891) 17 60424 192 = true \u2227 checkWholePoint (I64_MIN + 807) (-3050056891) 17 60424 999 = true \u2227 checkWholePoint (I64_MIN + 808) (-3050056891) 17 60425 0 = true \u2227 checkWholePoint (-3024000001) (-2) 34 86399 999 = true \u2227 checkWholePoint (-3024000000) (-1) 0 0 0 = true \u2227 checkWholePoint (-3023999999) (-1) 0 0 1 = true \u2227 checkWholePoint (-86400001) (-1) 33 86399 999 = true \u2227 checkWholePoint (-86400000) (-1) 34 0 0 = true \u2227 checkWholePoint (-86399999) (-1) 34 0 1 = true \u2227 checkWholePoint (-2400001) (-1) 34 83999 999 = true \u2227 checkWholePoint (-2400000) (-1) 34 84000 0 = true \u2227 checkWholePoint (-2399999) (-1) 34 84000 1 = true \u2227 checkWholePoint (-1001) (-1) 34 86398 999 = true \u2227 checkWholePoint (-1000) (-1) 34 86399 0 = true \u2227 checkWholePoint (-999) (-1) 34 86399 1 = true \u2227 checkWholePoint (-1) (-1) 34 86399 999 = true \u2227 checkWholePoint 0 0 0 0 0 = true \u2227 checkWholePoint 1 0 0 0 1 = true \u2227 checkWholePoint 999 0 0 0 999 = true \u2227 checkWholePoint 1000 0 0 1 0 = true \u2227 checkWholePoint 1001 0 0 1 1 = true \u2227 checkWholePoint 86399999 0 0 86399 999 = true \u2227 checkWholePoint 86400000 0 1 0 0 = true \u2227 checkWholePoint 86400001 0 1 0 1 = true \u2227 checkWholePoint 3023999999 0 34 86399 999 = true \u2227 checkWholePoint 3024000000 1 0 0 0 = true \u2227 checkWholePoint 3024000001 1 0 0 1 = true \u2227 checkWholePoint (I64_MAX - 1) 3050056890 17 25975 806 = true \u2227 checkWholePoint I64_MAX 3050056890 17 25975 807 = true"
+    }
+  ],
+  "control": {
+    "module": "WholeCoverage",
+    "proposition": "WholeCoverage.WholeConditionsHold (BitVec.ofInt 33 (-3050056891)) (BitVec.ofNat 6 17) (BitVec.ofNat 17 60424) (BitVec.ofNat 10 191) = true"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "esc-62f7419591de4d5e861b5610c1a15657",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Private examples catalog",
+  "paths": [
+    "examples/tools/catalog.py"
+  ],
+  "head": "a0249012607ea017d4a0a47e6755d5eb9edabfd3",
+  "submitted": "a0249012607ea017d4a0a47e6755d5eb9edabfd3",
+  "firstFailure": "a0249012607ea017d4a0a47e6755d5eb9edabfd3",
+  "symptom": "Private recovery rejected the ordinary renderer’s page link for a real-world example or a completed example without its own README. A link outside the table could mask the mismatch.",
+  "expected": "Check the link within each generated row. Only an unrun constructed example without a target or page falls back to its definition.",
+  "invariant": "Check the link within each generated row. Only an unrun constructed example without a target or page falls back to its definition.",
+  "cause": "The verifier inferred the link solely from page existence and searched the whole file.",
+  "miss": "missing scenario",
+  "whyMissed": "The only missing page in the comparison belonged to an unrun example.",
+  "lesson": "Vary page presence independently of result and target presence. Keep a matching link in the authored introduction as a negative control.",
+  "evidence": "examples/tools/catalog.md#comparison-boundaries",
+  "owner": "Examples catalog maintainers",
+  "gap": "The disposable comparison is opt-in and has no automatic guard in the normal suite.",
+  "next": "Run the boundaries comparison when the private reader changes and register a guard before adopting it for routine use.",
+  "settledBy": "A registered guard accepts reference output with both kinds of absent pages and rejects an incorrect table link even with a correct link elsewhere.",
+  "fix": "d4f7372a87fcf32cefb43bca49960b1be12b2954",
+  "differential": {
+    "kind": "historical",
+    "failure": "A completed example without a page produced a missing example link error.",
+    "fixed": "The ordinary README links match the index-only renderer and an authored decoy cannot hide a wrong table link.",
+    "evidence": "examples/tools/catalog.md#comparison-boundaries"
+  }
+}

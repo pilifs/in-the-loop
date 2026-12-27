@@ -45,16 +45,19 @@ def _caller(view, commit):
     import writer_projections
 
     git = view.git
-    require(commit in view.lines and commit not in view.requested
+    require(view.lines.get(commit,0) > 0 and commit not in view.requested
             and all(b != commit and c != commit for _,b,c,_,_ in view.outputs), "not-caller-only")
     tree, parents, _ = evidence._commit(git,commit)
     require(len(parents) == 1 and set(git.changes(parents[0],commit)).isdisjoint(PATHS),
             "caller-output-changed")
     _, private = _project(git,commit,tree,view.end["edition"])
-    with scratch("inventory-reference-") as root:
-        legacy = writer_projections.script_outputs(git,commit,Path(root))
+    try:
+        with scratch("inventory-reference-") as root:
+            legacy = writer_projections.script_outputs(git,commit,Path(root))
+    except (OSError, ValueError, RuntimeError, SystemExit):
+        raise Gap("caller-reference") from None
     require(legacy is not None and private == legacy, "caller-reference")
-    require(private != evidence._blobs(git,commit), "caller-no-change")
+    require(private != _admitted(git,commit), "caller-no-change")
 
 
 def _admitted(git, revision):

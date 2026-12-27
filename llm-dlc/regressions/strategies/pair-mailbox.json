@@ -1,0 +1,97 @@
+{
+  "id": "pair-mailbox",
+  "behavior": "Which messages can an ordinary worker or reviewer receive at this break?",
+  "paths": [
+    "factory/rules/pair_mailbox.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Preserve a waiting delivery across a status change and supersession, then signal an unavailable owner only once.",
+      "origin": "synthetic",
+      "rule": "factory/rules/pair_mailbox.py::page",
+      "tests": [
+        "replay:pair-mailbox:made-up/interleaved"
+      ],
+      "expected": "The first page shows the worker and hint. The pending delivery is still valid while the pending offer is gone. The new worker state and replacement follow in turn. An identical gap has no second effect."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the participant's actual circumstances can request release. Discovery and a quiet wait issue no read.",
+      "reason": "Compare the available points with Pairs and step the clock to a hard deadline. A fixed series of pages has no request or time dimension.",
+      "tests": [
+        "factory/test_pair_mailbox.py::Contract.test_only_a_real_boundary_can_check_and_only_collection_can_read",
+        "factory/test_pair_mailbox.py::Contract.test_old_state_does_not_mask_a_delivery_or_renew_a_quiet_wait"
+      ],
+      "alternative": "replay:pair-mailbox:made-up/interleaved"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A worker sees aggregate review coverage and each reviewer sees their exact current range.",
+      "reason": "Use the existing Q157 histories, including a closed seat, an earlier review and changed owners. A page replay does not decide which handoff is current.",
+      "tests": [
+        "factory/test_pair_mailbox.py::Contract.test_native_review_moves_to_the_new_range_and_clears_only_on_a_matching_report",
+        "factory/test_pair_mailbox.py::Contract.test_review_coverage_is_individual_and_a_new_owner_cannot_inherit_a_report"
+      ],
+      "alternative": "replay:pair-mailbox:made-up/interleaved"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Coalesce unchanged state while preserving current pending items, source gaps and ownership boundaries.",
+      "reason": "Change the held set without changing its size, vary owner generation and drop one source. The finite replay has only one owner and one page size.",
+      "tests": [
+        "factory/test_pair_mailbox.py::Contract.test_continuation_rechecks_pending_items_and_drains_both_sources",
+        "factory/test_pair_mailbox.py::Contract.test_missing_and_incomplete_sources_are_not_empty_or_authority"
+      ],
+      "alternative": "replay:pair-mailbox:made-up/interleaved"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Each offer is released at the recipient's native cutoff and needs its own decision.",
+      "reason": "Compare real held and offered IDs, exact event increments, multiple identical copies, a retry and a qualified start. Synthetic locators cannot prove what a journal committed.",
+      "tests": [
+        "factory/test_pair_mailbox.py::Native.test_breaks_preserve_cutoffs_audiences_equal_copies_and_decisions"
+      ],
+      "alternative": "replay:pair-mailbox:made-up/interleaved",
+      "shrink": "One disposable room per editor and a script of six notes plus a return after stopping."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A checkpoint and a conditional signed instruction can be ready together. A lost read reply leaves its original acknowledgment open.",
+      "reason": "A synthetic page cannot verify the Git condition or show whether the interruption left a signed read. Compare native receipts and owners on both sides of a disposable landing.",
+      "tests": [
+        "factory/test_pair_mailbox.py::Native.test_conditional_instruction_and_checkpoint_are_visible_together_but_settle_separately"
+      ],
+      "alternative": "replay:pair-mailbox:made-up/interleaved",
+      "shrink": "One signed section, one disposable Git line, two held notes and one interrupted reply."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The new holder of an assignment may recover its open advice but cannot take the old holder's signed instruction.",
+      "reason": "The collector must recheck a real ticket and both workspace bindings after discovery. A presentation replay cannot establish who may read.",
+      "tests": [
+        "factory/test_pair_mailbox.py::Native.test_ownership_change_between_discovery_and_use_invalidates_old_actions"
+      ],
+      "alternative": "replay:pair-mailbox:made-up/interleaved",
+      "shrink": "One offered note, one unread signed section and a single native reassignment."
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_pair_mailbox.py::Contract.test_worker_and_reviewer_stops_wake_only_the_current_partner"
+      ],
+      "claim": "Both editor roles must observe the current partner's stop and subsequent return.",
+      "alternative": "replay:pair-mailbox:made-up/interleaved",
+      "reason": "Compare both directions with a predecessor stop, an ordinary checkpoint and a later work report. The page replay starts after the round facts have been selected."
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_pair_mailbox.py::Contract.test_one_seat_can_be_complete_without_a_review"
+      ],
+      "claim": "A known single seat without a handoff has complete evidence even though there is no review pair.",
+      "alternative": "replay:pair-mailbox:made-up/interleaved",
+      "reason": "Compare an unpaired worker, each side closing and a handoff without a reviewer. The page replay starts after the round facts have been selected."
+    }
+  ]
+}
