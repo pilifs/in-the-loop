@@ -1,0 +1,305 @@
+{
+  "trial": "Q115 (lean/trial-kani)",
+  "reference_commit": "3452baff566016cbe55e4701094d2ba9606e7d02",
+  "workspace_head": "906e102609b9a99047f4e0d1cf0e24415ec2508b",
+  "inline_probe_budget": {
+    "timeout_seconds": 300,
+    "max_rss_mib": 4096.0,
+    "required_wrapper": "systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300",
+    "active_wrapper": "choom -n 500 -- timeout 300"
+  },
+  "tools": {
+    "cargo_kani": "Kani Rust Verifier 0.69.0 (cargo plugin)\nCBMC 6.11.0",
+    "project_rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "kani_rustc": "rustc 1.102.0-beta.1 (0330530c0 2026-12-21)"
+  },
+  "checks": {
+    "cargo_test_crosscheck": {
+      "status": "passed",
+      "elapsed_s": 1.102,
+      "peak_rss_mib": 99.48
+    },
+    "prove_explicit_endpoints_and_transcript_gate": {
+      "phase": "cold_first_build_and_solve",
+      "elapsed_s": 237.902,
+      "peak_rss_mib": 1749.77,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 232.34714,
+      "failed_checks": 0,
+      "total_checks": 3150,
+      "failed_descriptions": [],
+      "summary_note": "(29 unreachable)",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "prove_smaller_width_8_ordinary_and_fallback": {
+      "phase": "incremental_solve",
+      "elapsed_s": 188.738,
+      "peak_rss_mib": 1463.57,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 184.18239,
+      "failed_checks": 0,
+      "total_checks": 3067,
+      "failed_descriptions": [],
+      "summary_note": "(29 unreachable)",
+      "covers_satisfied": 5,
+      "covers_unsatisfiable": 0
+    },
+    "prove_ordinary_offset_zero": {
+      "phase": "incremental_solve",
+      "elapsed_s": 150.767,
+      "peak_rss_mib": 1139.02,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 145.55301,
+      "failed_checks": 0,
+      "total_checks": 3071,
+      "failed_descriptions": [],
+      "summary_note": "(29 unreachable)",
+      "covers_satisfied": 8,
+      "covers_unsatisfiable": 0
+    },
+    "prove_fallback_offset_i64_max": {
+      "phase": "incremental_solve",
+      "elapsed_s": 143.151,
+      "peak_rss_mib": 1180.96,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 137.7689,
+      "failed_checks": 0,
+      "total_checks": 3071,
+      "failed_descriptions": [],
+      "summary_note": "(29 unreachable)",
+      "covers_satisfied": 8,
+      "covers_unsatisfiable": 0
+    },
+    "prove_explicit_endpoints_and_transcript_gate_warm_repeat": {
+      "phase": "warm_repeat",
+      "elapsed_s": 236.59,
+      "peak_rss_mib": 1748.96,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 232.72931,
+      "failed_checks": 0,
+      "total_checks": 3150,
+      "failed_descriptions": [],
+      "summary_note": "(29 unreachable)",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "prove_ordinary_offset_zero_warm_repeat": {
+      "phase": "warm_repeat",
+      "elapsed_s": 137.818,
+      "peak_rss_mib": 1139.41,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 133.51483,
+      "failed_checks": 0,
+      "total_checks": 3071,
+      "failed_descriptions": [],
+      "summary_note": "(29 unreachable)",
+      "covers_satisfied": 8,
+      "covers_unsatisfiable": 0
+    }
+  },
+  "controls": {
+    "disposable_branch_identification": {
+      "ordinary_offset_0_counters": {
+        "entries": 1,
+        "fallbacks": 0
+      },
+      "fallback_offset_i64_max_counters": {
+        "entries": 2,
+        "fallbacks": 1
+      },
+      "elapsed_s": 166.456,
+      "peak_rss_mib": 1318.24,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 159.58725,
+      "failed_checks": 0,
+      "total_checks": 3063,
+      "failed_descriptions": [],
+      "summary_note": "(28 unreachable)",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "changed_digest_invalidation": {
+      "mutated_cycles_sha256": "cc71992e86bf7d3c6286542995fe0c5ad5dd16e4213533de8ccf7f2aeee5f74e",
+      "elapsed_s": 11.278,
+      "peak_rss_mib": 505.06,
+      "sums_wrap_change_detected": true,
+      "sums_wrap_check_elapsed_s": 12.418,
+      "sums_wrap_check_peak_rss_mib": 511.95,
+      "classification": "changed_source_digest",
+      "kani_verification_time_s": null,
+      "failed_checks": null,
+      "total_checks": null,
+      "failed_descriptions": [],
+      "summary_note": "",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "safeguard_removed_target_fails": {
+      "elapsed_s": 19.882,
+      "peak_rss_mib": 540.11,
+      "extracted_counterexample_x": 0,
+      "independent_arithmetic_check": {
+        "x": 0,
+        "witness_c": 0,
+        "witness_p": 0,
+        "witness_r": 0,
+        "moved_c_63bit": 0,
+        "mutated_first_bound": -4611686018427387904,
+        "mutated_last_bound": -1537228672809129302,
+        "witness_in_mutated_cycle_bounds": false,
+        "mutated_sum_at_moved_witness": -2,
+        "mutated_sum_fits_i64": true,
+        "mutated_reconstructed_i64": -2,
+        "all_conditions_hold_at_witness": false,
+        "reconstructs_x": false,
+        "target_claim_holds_at_witness": false,
+        "max_sum_over_entire_allowed_domain": -9223372036854775809,
+        "i64_min": -9223372036854775808,
+        "confirmed_no_alternative_exists": true
+      },
+      "independent_cause_checks": {
+        "x_eq_0_cycle_bound_violation": {
+          "x": 0,
+          "witness_c": 0,
+          "witness_p": 0,
+          "witness_r": 0,
+          "moved_c_63bit": 0,
+          "mutated_first_bound": -4611686018427387904,
+          "mutated_last_bound": -1537228672809129302,
+          "witness_in_mutated_cycle_bounds": false,
+          "mutated_sum_at_moved_witness": -2,
+          "mutated_sum_fits_i64": true,
+          "mutated_reconstructed_i64": -2,
+          "all_conditions_hold_at_witness": false,
+          "reconstructs_x": false,
+          "target_claim_holds_at_witness": false,
+          "max_sum_over_entire_allowed_domain": -9223372036854775809,
+          "i64_min": -9223372036854775808,
+          "confirmed_no_alternative_exists": true
+        },
+        "x_eq_i64_min_sum_fits_overflow": {
+          "x": -9223372036854775808,
+          "witness_c": -1537228672809129302,
+          "witness_p": 2,
+          "witness_r": 0,
+          "moved_c_63bit": -1537228672809129302,
+          "mutated_first_bound": -4611686018427387904,
+          "mutated_last_bound": -1537228672809129302,
+          "witness_in_mutated_cycle_bounds": true,
+          "mutated_sum_at_moved_witness": -9223372036854775810,
+          "mutated_sum_fits_i64": false,
+          "mutated_reconstructed_i64": 9223372036854775806,
+          "all_conditions_hold_at_witness": false,
+          "reconstructs_x": false,
+          "target_claim_holds_at_witness": false,
+          "max_sum_over_entire_allowed_domain": -9223372036854775809,
+          "i64_min": -9223372036854775808,
+          "confirmed_no_alternative_exists": true
+        }
+      },
+      "classification": "semantic_verification_failed",
+      "kani_verification_time_s": 14.385621,
+      "failed_checks": 1,
+      "total_checks": 3046,
+      "failed_descriptions": [
+        "\"target_claim: safeguard-removed cycled lost input\""
+      ],
+      "summary_note": "",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "safeguard_removed_no_alternative_encoding": {
+      "elapsed_s": 101.035,
+      "peak_rss_mib": 807.22,
+      "domain_loss_status": "confirmed (all 2^66 raw solver triples unsatisfied)",
+      "classification": "verification_successful",
+      "kani_verification_time_s": 96.269005,
+      "failed_checks": 0,
+      "total_checks": 2988,
+      "failed_descriptions": [],
+      "summary_note": "(28 unreachable)",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "safeguard_removed_offset_zero_survives": {
+      "elapsed_s": 103.97,
+      "peak_rss_mib": 809.57,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 100.10794,
+      "failed_checks": 0,
+      "total_checks": 3046,
+      "failed_descriptions": [],
+      "summary_note": "(29 unreachable)",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "deliberate_minus_one_exclusion": {
+      "elapsed_s": 24.756,
+      "peak_rss_mib": 538.76,
+      "extracted_counterexample_x": -1,
+      "classification": "semantic_verification_failed",
+      "kani_verification_time_s": 19.19009,
+      "failed_checks": 1,
+      "total_checks": 3046,
+      "failed_descriptions": [
+        "\"target_claim: minus-one exclusion lost input\""
+      ],
+      "summary_note": "",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "hidden_assume_caught_by_cover": {
+      "elapsed_s": 122.317,
+      "peak_rss_mib": 787.89,
+      "classification": "verification_successful",
+      "kani_verification_time_s": 116.67718,
+      "failed_checks": 0,
+      "total_checks": 3046,
+      "failed_descriptions": [],
+      "summary_note": "(30 unreachable)",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 2
+    },
+    "failed_build_classification": {
+      "elapsed_s": 2.761,
+      "peak_rss_mib": 181.09,
+      "classification": "failed_build",
+      "kani_verification_time_s": null,
+      "failed_checks": null,
+      "total_checks": null,
+      "failed_descriptions": [],
+      "summary_note": "",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    }
+  },
+  "blocker_reproducers": {
+    "hashmap_random_state_rustc_ice": {
+      "elapsed_s": 0.445,
+      "peak_rss_mib": 175.58,
+      "classification": "compiler_ice",
+      "kani_verification_time_s": null,
+      "failed_checks": null,
+      "total_checks": null,
+      "failed_descriptions": [],
+      "summary_note": "",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    },
+    "instant_now_clock_gettime_ffi": {
+      "elapsed_s": 6.622,
+      "peak_rss_mib": 371.23,
+      "classification": "unsupported_feature",
+      "kani_verification_time_s": 0.78928035,
+      "failed_checks": 1,
+      "total_checks": 146,
+      "failed_descriptions": [
+        "call to foreign \"C\" function `clock_gettime` is not currently supported by Kani. Please post your example at https://github.com/model-checking/kani/issues/2423"
+      ],
+      "summary_note": "(145 undetermined)",
+      "covers_satisfied": 0,
+      "covers_unsatisfiable": 0
+    }
+  }
+}
