@@ -37,3 +37,17 @@ Missing, duplicate or damaged attempts, a different plan, profile, command
 or sibling, a fixture error, an unstarted case and an unexplained exit all
 leave recovery unproved. The guard result alone never supplies operational
 confirmation. The two-run comparison and Rust reader are unchanged.
+
+## Review controls
+
+At `1034cd0592bd`, review exposed two other cases. The first reader
+assumed the unittest command ended with the module. The proof and timing
+profiles append `-k` and a method for each registration. Both profiles
+therefore lost a legitimate recovery. Separately, an object in place of
+the recovered-target list allowed a recovery on a malformed record.
+
+The [tests](../../lib/tools/test_named_tests.py) use the actual tier command
+builder and simulate the test processes. They now require the same filters
+on both attempts, covering each failure. Missing or conflicting filters
+leave the result unknown. Replacing only the recovered-target list with an
+object also withholds credit. Neither profile was executed on real tests.

@@ -64,8 +64,8 @@ class Named(unittest.TestCase):
         ends = {file: {f"{modules[file][2]}.Flow.test_{name}": words.split() for name, words in cases.items()} for file, cases in files}
 
         def start(argv, *, env, cwd, stdout, **_):
-            top = Path(cwd) / env["PYTHONPATH"].split(os.pathsep)[0] if timings is not None else Path(cwd)
-            cases = ends[(top / (argv[-1].replace(".", "/") + ".py")).relative_to(self.root).as_posix()]
+            top = Path(cwd) / env["PYTHONPATH"].split(os.pathsep)[0] if timings is not None or tier in ("proof", "timing") else Path(cwd)
+            cases = ends[(top / (argv[3].replace(".", "/") + ".py")).relative_to(self.root).as_posix()]
             only = set(filter(None, env.get("ITL_TESTS_ONLY", "").split("\n")))
             omitted = set(env.get("ITL_TESTS_LEFT_OUT", "").splitlines())
             cases = [dict(name=name, status=words.pop(0)) for name, words in cases.items()
@@ -77,6 +77,9 @@ class Named(unittest.TestCase):
 
         runs = [(file, [sys.executable, "-m", "unittest", module], dict(TEST_COST=tier, JVMCONTRACT_TEST_TIER=tier), top)
                 for file, (top, _, module) in modules.items()]
+        if tier in ("proof", "timing"):
+            inventory = json.loads((self.root / "lib/tests/costs.json").read_bytes())
+            runs = test_costs.tier_runs(tier, inventory, root=self.root, only="python")
         with contextlib.redirect_stdout(io.StringIO()), patch.object(run_evidence.subprocess, "run", start):
             if timings is not None:
                 return self.quick(modules, timings)
@@ -185,7 +188,26 @@ class Named(unittest.TestCase):
                 self.assertEqual(self.ask(run, *selectors),
                                  ["passed on retry" if ok else "failure" for ok in recovered] + ["unknown"])
 
-    # guards: esc-590ebfaf4cff4d2eb908a9bb67d65daa
+    # guards: esc-f5ca6b8ab53649f1b588597fde02a596
+    def test_shared_retries_use_the_tiers_own_method_filters(self):
+        for tier in ("proof", "timing"):
+            with self.subTest(tier=tier):
+                self.write("lib/tests/costs.json", json.dumps(dict(rust=[], python=[
+                    dict(file=FLOW, name=s.split("::")[1], tier=tier) for s in (READS, BASELINE)])))
+                self.commit()
+                run = self.ran((FLOW, dict(reads="failed passed", baseline="failed failed")), tier=tier)
+                self.assertEqual(self.ask(run, READS, BASELINE), ["passed on retry", "failure"])
+                paths = [self.change(run, FLOW, number) for number in (1, 2)]
+                rows = [json.loads(p.read_bytes()) for p in paths]
+                filters = ["-k", "Flow.test_reads", "-k", "Flow.test_baseline"]
+                self.assertEqual([row["command"][4:] for row in rows], [filters, filters])
+                for arguments in ((filters, filters[::-1]), (filters, filters[:2]), ([], []),
+                                  (filters[:-1], filters[:-1]), (filters[:2], filters[:2]), (["-q", "x"], ["-q", "x"])):
+                    for path, row, args in zip(paths, rows, arguments):
+                        path.write_text(json.dumps(dict(row, command=row["command"][:4] + args)))
+                    self.assertEqual(self.ask(run, READS), ["unknown"], arguments)
+
+    # guards: esc-590ebfaf4cff4d2eb908a9bb67d65daa esc-b16b8ace910743f09163e7fefdb7127d
     def test_conflicting_shared_retries_never_show_a_recovery(self):
         run = self.ran((FLOW, dict(reads="error passed", baseline="failed error", peer="passed")))
         folder = self.root / "runs" / run
@@ -199,6 +221,7 @@ class Named(unittest.TestCase):
             return guard_evidence.assess(folder, receipt, link, self.tree, self.root)
 
         self.assertEqual(check(), "retry-only")
+        self.assertEqual(check(dict(doc, recovered={})), "incomplete")
         self.assertNotIn(check(dict(doc, selected=[FLOW, FLOW])), ("retry-only", "matched"))
         self.assertNotIn(check(dict(doc, suites=[dict(doc["suites"][0], recoveredCases=[])])), ("retry-only", "matched"))
         for refs in ([first], [retry], [first, retry, retry], [first, first, retry], []):

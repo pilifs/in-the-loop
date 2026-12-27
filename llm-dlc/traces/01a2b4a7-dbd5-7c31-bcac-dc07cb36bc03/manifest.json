@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T23:44:53.798Z",
-  "duration_seconds": 85654,
+  "ended": "2026-12-27T23:55:50.816Z",
+  "duration_seconds": 86311,
   "stats": {
     "turns": 23,
-    "api_calls": 1232,
-    "tool_calls": 2277,
-    "tool_errors": 31,
+    "api_calls": 1263,
+    "tool_calls": 2344,
+    "tool_errors": 33,
     "compactions": 2,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2101054,
-      "output_tokens": 435755,
-      "cache_read_input_tokens": 342585144,
+      "input_tokens": 2118076,
+      "output_tokens": 443272,
+      "cache_read_input_tokens": 350157880,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1204,
-    "Bash": 971,
-    "apply_patch": 98,
+    "exec": 1235,
+    "Bash": 1002,
+    "apply_patch": 103,
     "wait": 4
   },
   "files_touched": [
@@ -71,6 +71,8 @@
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-2b8ddce4ddb44b7d96808e77552bd22b.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-590ebfaf4cff4d2eb908a9bb67d65daa.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-b16b8ace910743f09163e7fefdb7127d.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-f5ca6b8ab53649f1b588597fde02a596.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/job-waits.json",
@@ -114,24 +116,24 @@
     {
       "index": 2,
       "started": "2026-12-27T22:05:28.290Z",
-      "ended": "2026-12-27T23:44:53.798Z",
+      "ended": "2026-12-27T23:55:50.816Z",
       "turns": 3,
-      "api_calls": 172,
+      "api_calls": 203,
       "usage": {
-        "input_tokens": 397619,
-        "output_tokens": 50992,
-        "cache_read_input_tokens": 25956346,
+        "input_tokens": 414641,
+        "output_tokens": 58509,
+        "cache_read_input_tokens": 33529082,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 235676
+      "peak_context_tokens": 252445
     }
   ],
   "log": {
-    "sha256": "82b37b163d67ec0b6d6c2617c6b29faf56cde50da4868cfbcfe89b8a9839fbdb",
-    "bytes": 11155270,
-    "lines": 10050,
+    "sha256": "25bcbaeb6cd9999bfc651ca2ee2bf92947003a4bc69409e54edce64646a02237",
+    "bytes": 11330806,
+    "lines": 10298,
     "gzip_bytes": null,
-    "cutId": "9793ac57749901a199dc7d48ac75494b73742ad940fa6288cdbf27647f99485d",
+    "cutId": "7cdd78fd7016ea20f1a2df8e20c153e200d2e780c02b6eb762c58f025c998007",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -376,6 +378,14 @@
       "summary": "Recognize the Python method that recovered in a failed retry",
       "body": "Validate both attempts and the exact retry set against the writer before reporting retry-only for a recovered method. Preserve the failure of the file, the persistent mismatch and the absence of a clean first pass. Cover both orderings and conflicting evidence using the real writer with simulated results.\n\nThe new controls failed against acd0da2a3587 in bfa6fe61322642c6a7faa045c4b566e4. Quick run abccaab0321e46d591740247a2f7a026 passed 307 named targets and all 240 replays agreed separately. The changed preview stopped on a slower edited expectation. That method, three whole suites and other slower tests were omitted. Register and guide checks passed.",
       "log_sha256": "82b37b163d67ec0b6d6c2617c6b29faf56cde50da4868cfbcfe89b8a9839fbdb"
+    },
+    {
+      "change_id": "qzklozormwtnnomkmwrmvvpumorwwtyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate tier filters on shared Python retries",
+      "body": "The tier command builder appends method filters for proof and timing profiles. Accept matching filters that cover the retried failures. Refuse a malformed recovered-target list. Keep the first submitted head and both review findings in the regression records.\n\nBoth controls failed on 1034cd0592bd in run 54e74bc578ba4b208e198428f735775a. They passed after the correction. Isolated named quick run d91203e25dc04556979c6b960d9d1bb1 passed 307 targets, and 240 saved cases agreed separately. Register and guide checks passed. Edited slow Q132 expectation, three whole suites and other slower cases omitted.",
+      "log_sha256": "25bcbaeb6cd9999bfc651ca2ee2bf92947003a4bc69409e54edce64646a02237"
     }
   ],
   "logs": {
@@ -601,6 +611,15 @@
       "lines": 10050,
       "gzip_bytes": null,
       "cutId": "9793ac57749901a199dc7d48ac75494b73742ad940fa6288cdbf27647f99485d",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "25bcbaeb6cd9999bfc651ca2ee2bf92947003a4bc69409e54edce64646a02237": {
+      "url": null,
+      "bytes": 11330806,
+      "lines": 10298,
+      "gzip_bytes": null,
+      "cutId": "7cdd78fd7016ea20f1a2df8e20c153e200d2e780c02b6eb762c58f025c998007",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

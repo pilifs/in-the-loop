@@ -1,0 +1,46 @@
+{
+  "id": "esc-b16b8ace910743f09163e7fefdb7127d",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "1034cd0592bd9ba13da598754c18e2bb043e60f0",
+  "submitted": "1034cd0592bd9ba13da598754c18e2bb043e60f0",
+  "firstFailure": "1034cd0592bd9ba13da598754c18e2bb043e60f0",
+  "paths": [
+    "lib/tools/guard_evidence.py"
+  ],
+  "evidence": "llm-dlc/loops/python-retry-evidence-results.md#review-controls",
+  "classification": "escape",
+  "component": "test guards",
+  "originalRun": "abccaab0321e46d591740247a2f7a026",
+  "detectingRun": "Q254 independent review",
+  "invariant": "A malformed recovered-target list leaves a mixed recovery unproved.",
+  "related": [
+    "esc-590ebfaf4cff4d2eb908a9bb67d65daa"
+  ],
+  "strategy": "guard-verification",
+  "symptom": "An object in place of the list of recovered targets still allowed a mixed retry to count as retry-only.",
+  "next": "Check both target lists before using membership in the run summary.",
+  "expected": "A malformed recovered-target list leaves a mixed recovery unproved.",
+  "cause": "A membership test alone accepted a different container type.",
+  "miss": "missing scenario",
+  "whyMissed": "The fixture changed attempt facts and summary values but kept the target lists well formed.",
+  "lesson": "Change collection types as well as their contents in receipt controls.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/python-retry-evidence-results.md#review-controls",
+    "failure": "An object in place of the list of recovered targets still allowed a mixed retry to count as retry-only.",
+    "fixed": "A malformed recovered-target list leaves a mixed recovery unproved."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_named_tests.py::Named.test_conflicting_shared_retries_never_show_a_recovery",
+      "strategy": "unit",
+      "claim": "A malformed recovered-target list leaves a mixed recovery unproved.",
+      "control": "Keep the attempts intact and replace just the empty recovered list by an object.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/python-retry-evidence-results.md#review-controls"
+      }
+    }
+  ]
+}

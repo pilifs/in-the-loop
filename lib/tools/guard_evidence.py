@@ -141,7 +141,8 @@ def _mixed_retry(doc, link, first, retry):
     target, name = link["target"], link["name"]
     refs = [ref for ref in doc["attempts"] if ref["target"] == target]
     if (doc["result"] != "failed/incomplete" or doc["selected"].count(target) != 1
-            or not isinstance(doc["failed"], list) or doc["failed"].count(target) != 1 or target in doc["recovered"]
+            or not isinstance(doc["failed"], list) or doc["failed"].count(target) != 1
+            or not isinstance(doc["recovered"], list) or target in doc["recovered"]
             or [ref["number"] for ref in refs] != [1, 2] or any(type(ref["number"]) is not int for ref in refs)):
         return False
     profile = first["profile"]
@@ -152,10 +153,10 @@ def _mixed_retry(doc, link, first, retry):
     for attempt in (first, retry):
         command, cases = attempt["command"], attempt["cases"]
         names = [c["name"] for c in cases]
-        if (not isinstance(command, list) or len(command) != 4 or not all(isinstance(s, str) and s for s in command)
+        if (not isinstance(command, list) or len(command) < 4 or not all(isinstance(s, str) and s for s in command)
                 or command[:2] != first["command"][:2] or Path(command[1]).name != "unittest_evidence.py"
                 or Path(command[2]).parts[-3:] != (doc["id"], Path(attempt["log"]).parent.name, "cases.json")
-                or command[3] != module or attempt["case"] is not None):
+                or command[3] != module or command[4:] != first["command"][4:] or attempt["case"] is not None):
             return False
         if (attempt["complete"] is not True or attempt["unexecuted"] != [] or attempt["fixtureErrors"] != []
                 or not _ended(attempt, 1) or attempt["failureKind"] != ("test-error" if attempt["errors"] else "assertion")
@@ -166,6 +167,16 @@ def _mixed_retry(doc, link, first, retry):
     failed = run_evidence.failure_names(first)
     if (name not in failed or set(retry["planned"]) != failed or retry["leftOut"] is not True
             or not run_evidence.failure_names(retry)):
+        return False
+    # tier_runs names the tier's methods with -k. The retry further restricts that same command by environment.
+    filters = first["command"][4:]
+    if profile["TEST_COST"] in ("proof", "timing"):
+        import unittest_evidence
+
+        if (len(filters) % 2 or any(flag != "-k" for flag in filters[::2])
+                or not {unittest_evidence.name(n) for n in failed}.issubset(filters[1::2])):
+            return False
+    elif filters:
         return False
     # Check the writer's account against the observations, never the reverse.
     recovered = sorted(c["name"] for c in retry["cases"] if c["status"] == "passed")

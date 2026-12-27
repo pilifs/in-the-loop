@@ -1,0 +1,46 @@
+{
+  "id": "esc-f5ca6b8ab53649f1b588597fde02a596",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "1034cd0592bd9ba13da598754c18e2bb043e60f0",
+  "submitted": "1034cd0592bd9ba13da598754c18e2bb043e60f0",
+  "firstFailure": "1034cd0592bd9ba13da598754c18e2bb043e60f0",
+  "paths": [
+    "lib/tools/guard_evidence.py"
+  ],
+  "evidence": "llm-dlc/loops/python-retry-evidence-results.md#review-controls",
+  "classification": "escape",
+  "component": "test guards",
+  "originalRun": "abccaab0321e46d591740247a2f7a026",
+  "detectingRun": "Q254 independent review",
+  "invariant": "The recovered method is retry-only when both invocations use the same valid tier filters.",
+  "related": [
+    "esc-590ebfaf4cff4d2eb908a9bb67d65daa"
+  ],
+  "strategy": "guard-verification",
+  "symptom": "Valid shared Python retries with proof or timing method filters were incomplete even when the runner recorded a recovered case.",
+  "next": "Check the selector arguments that the tier builder actually passes on both attempts.",
+  "expected": "The recovered method is retry-only when both invocations use the same valid tier filters.",
+  "cause": "The command check assumed that the target module was always the last argument.",
+  "miss": "missing scenario",
+  "whyMissed": "The positive fixture used the default command without method filters.",
+  "lesson": "Use each tier's command builder when checking arguments in a receipt.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/python-retry-evidence-results.md#review-controls",
+    "failure": "Valid shared Python retries with proof or timing method filters were incomplete even when the runner recorded a recovered case.",
+    "fixed": "The recovered method is retry-only when both invocations use the same valid tier filters."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_named_tests.py::Named.test_shared_retries_use_the_tiers_own_method_filters",
+      "strategy": "unit",
+      "claim": "The recovered method is retry-only when both invocations use the same valid tier filters.",
+      "control": "Compare the proof and timing filters against a changed filter, malformed pairs, omitted arguments and a default-tier command.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/python-retry-evidence-results.md#review-controls"
+      }
+    }
+  ]
+}
