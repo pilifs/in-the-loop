@@ -19,7 +19,23 @@ Each recorded command is an *invocation*. A *session* groups the ones that belon
 - **Link once the commit is final.** Rewriting a commit gives it a new ID, and the link stays with the old one. With jj, `HEAD` is `@-`.
 - **A check runs on the files as they are.** If the checkout also held other unfinished edits, say so in the label.
 - **Look where it ran.** Each checkout has its own history.
-- **An exit status is not a verdict.** `Exit(0)` means the command succeeded, not that the change is right.
+- **Describe the result precisely.** Exit 0 says the command succeeded. Its label and starting commit cannot tell you which files it tested.
+
+## Make the first link
+
+Run the project's required checks. A check before committing can support the change.
+If it covered something else, leave it unlinked. For a small setup check, use the
+`git grep` example from `itl init` after committing. Check the file you edited at
+`HEAD`. Exit 0 for that command means the committed file mentions `.itl/README.md`.
+It says nothing about whether the settings work.
+
+Link only a run that helped with the commit. Use the invocation ID printed by
+`itl run` and check that `HEAD` still names the intended commit. A whole-session
+link also covers later runs in that session without singling any of them out.
+
+`Ready.` means setup is complete. Tell your teammate what you set up, what the
+command checked and which commit you linked. Include any unfinished edits that
+could have affected the result. Advancing `HEAD` leaves the link on its original commit.
 
 ## Record the agents that work here
 

@@ -12,31 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2026-12-27T01:10:02.643Z",
-  "duration_seconds": 4371,
+  "ended": "2026-12-27T05:17:43.480Z",
+  "duration_seconds": 19232,
   "stats": {
-    "turns": 3,
-    "api_calls": 137,
-    "tool_calls": 250,
-    "tool_errors": 2,
+    "turns": 5,
+    "api_calls": 191,
+    "tool_calls": 346,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 242917,
+    "peak_context_tokens": 325001,
     "usage": {
-      "input_tokens": 234704,
-      "output_tokens": 44758,
-      "cache_read_input_tokens": 22232759,
+      "input_tokens": 317344,
+      "output_tokens": 70560,
+      "cache_read_input_tokens": 37848469,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 134,
-    "Bash": 99,
-    "apply_patch": 17
+    "exec": 187,
+    "Bash": 136,
+    "apply_patch": 23
   },
   "files_touched": [
     "engine/cli/README.md",
+    "engine/cli/src/init.rs",
+    "engine/cli/src/init/guide.md",
     "engine/cli/src/main.rs",
     "engine/cli/src/provenance/collaboration/display.rs",
+    "engine/cli/tests/adoption.rs",
     "engine/cli/tests/agents.rs",
     "llm-dlc/loops/commit-link-coverage-results.md",
     "llm-dlc/regressions/esc-11171aed74c64b30bce648eb74e966ed.json",
@@ -46,24 +49,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:11.558Z",
-      "ended": "2026-12-27T01:10:02.643Z",
-      "turns": 3,
-      "api_calls": 137,
+      "ended": "2026-12-27T05:17:43.480Z",
+      "turns": 5,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 234704,
-        "output_tokens": 44758,
-        "cache_read_input_tokens": 22232759,
+        "input_tokens": 317344,
+        "output_tokens": 70560,
+        "cache_read_input_tokens": 37848469,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242917
+      "peak_context_tokens": 325001
     }
   ],
   "log": {
-    "sha256": "1487be9884c65410112d3dd44f915164ebe6c33f79151307ef3e59914e966382",
-    "bytes": 1847730,
-    "lines": 1063,
+    "sha256": "6254de0a567b0e21f0e89b2ba65e614f75cc47244ce80c170c6c21e5fb7aa9c2",
+    "bytes": 2493236,
+    "lines": 1493,
     "gzip_bytes": null,
-    "cutId": "3a0e7fab49ed60620aeb988b00dc0076cf35520d5bcffbb5a10766c93e486e1e",
+    "cutId": "13d76f1db2541037bbff92f945a0dca23e1fb9f508e8732df10611c7534781d5",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -108,6 +111,14 @@
       "summary": "Release portion 3 of the older proofs",
       "body": "VF-055, at the user's word: the 15 Maven rows on 93f934a892f7, at the user's word of 27 December, with row 287 of portion 2 noted as no answer. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1487be9884c65410112d3dd44f915164ebe6c33f79151307ef3e59914e966382"
+    },
+    {
+      "change_id": "mtvylmktkqyuwmrmoykrpluwrvvnzotw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain what a first link in itl init establishes",
+      "body": "Offer a small check of the guide reference in the committed instructions. Treat earlier zero exits as candidates to inspect, including legitimate pre-commit work. Keep the project’s required checks separate. Readiness now shows the start and current revisions and distinguishes the selected run’s direct links from its session’s targets without changing eligibility.\n\nExercised disposable Git and colocated jj projects with unfinished edits. The printed check distinguishes a committed reference from a local edit and works without Python. All 57 adoption cases passed in a quick run with 490 tests and 218 matching replays. Slower tests and the networked agent release test did not run.",
+      "log_sha256": "6254de0a567b0e21f0e89b2ba65e614f75cc47244ce80c170c6c21e5fb7aa9c2"
     }
   ],
   "logs": {
@@ -144,6 +155,15 @@
       "lines": 1063,
       "gzip_bytes": null,
       "cutId": "3a0e7fab49ed60620aeb988b00dc0076cf35520d5bcffbb5a10766c93e486e1e",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "6254de0a567b0e21f0e89b2ba65e614f75cc47244ce80c170c6c21e5fb7aa9c2": {
+      "url": null,
+      "bytes": 2493236,
+      "lines": 1493,
+      "gzip_bytes": null,
+      "cutId": "13d76f1db2541037bbff92f945a0dca23e1fb9f508e8732df10611c7534781d5",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }

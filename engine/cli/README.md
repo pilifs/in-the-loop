@@ -35,17 +35,26 @@ itl init
 ```
 
 It adds `.itl/README.md`, [a short guide](src/init/guide.md) to recording for the people and agents who work there,
-and `.itl/project.toml`. Then it lists what is left: point others to the guide, commit,
-record a quick check and link it to that commit. It names the branch, or jj if the checkout uses it.
+and `.itl/project.toml`. The checklist asks you to point others to the guide, run the
+project's required checks and commit just the setup. It names the branch, or jj if the checkout uses it.
 You decide which steps to take and what the files say. Existing files are kept, and nothing else is changed or committed.
 If one of the two files is a folder or a link, it stops and adds nothing.
 
 It only suggests files that belong to the checkout. If `README.md` is something else, for example a link to a file
 outside, it says to ask you where the line should go.
 
-Run it again to see what is left. Python is not needed.
-It offers to link a check that passed on the current commit or just before that commit was made.
-A link you already have still counts after later commits.
+Run it again to see what is left. Python is not needed. Inspect a suggested run with
+`itl show`. A check from just before committing can support the change. If a required
+test covered unrelated code, leave it unlinked. The [first link](src/init/guide.md#make-the-first-link)
+example uses `git grep` to check one thing after committing. The instructions at `HEAD`
+mention `.itl/README.md`. Link that invocation only if it helped with that commit.
+
+`Ready.` describes setup. It shows one recorded run with exit 0, its starting commit
+when known, and the current `HEAD`. Direct links single out that run. Whole-session
+links include later runs too. Each scope shows up to three target commits and the
+number of others. A link still counts after the branch advances. It supplies no
+test result for the new commit. Even with an unchanged `HEAD`, a command can see
+unfinished edits. Say what it actually checked when you report the result.
 
 A repository is one project by default, even a monorepo.
 [List projects in `.itl/project.toml`](#set-up-one-git-worktree) only if you want to split it.
