@@ -114,10 +114,11 @@ class PruneTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn(".env", out)
         self.assertIn("gitignored", out)
+        self.assertIn("Choose a recovery directory", out)
+        self.assertNotIn("--archive DIR", out)
         archive = Path(self.tmp.name) / "archive"
         code, out = self.prune("--archive", str(archive), "side")
         self.assertEqual(code, 2, out)  # it writes, so only with --delete
-        self.assertIn("--delete --archive DIR side", self.prune()[1])
         code, out = self.delete("--archive", str(archive), "side")
         self.assertEqual(code, 0, out)
         self.assertEqual((archive / "side" / ".env").read_text(), "TOKEN=made-up-value\n")
@@ -446,19 +447,21 @@ class OwnersInTheAudit(MadeUpQueue):
             self.spaces[name] = folder
         self.jj, self.rmtree, self.preserve = mock.Mock(return_value=""), mock.Mock(), mock.Mock()
 
-    def main(self, *args, answer=None):
+    def main(self, *args, answer=None, confirmation="delete", lost=False):
         """Its exit code and what it said. `answer` runs while it waits for the person's word."""
         def typed(prompt):
+            print(prompt, end="")
             answer()
-            return "delete"
+            return confirmation
         repo = mock.Mock(root=self.root, intos=["c" * 40], into="c" * 40, into_label="@-", **{"reachable.return_value": mock.MagicMock(
-            __contains__=lambda *_: True)})
+            __contains__=lambda *_: not lost), "default_has.return_value": False, "archive_has.return_value": False})
         found = [prune_workspaces.Workspace(name, folder, listed=True) for name, folder in self.spaces.items()]
         with mock.patch.multiple(prune_workspaces, Repo=lambda *_: repo, discover=lambda _: found, jj=self.jj, users=lambda _: [],
-                                 run=lambda *_, **__: str(self.root).encode(), person_at_terminal=lambda: True, ignored=lambda *_: set()), \
+                                 run=lambda *_, **__: str(self.root).encode(), person_at_terminal=lambda: True, ignored=lambda *_: set(),
+                                 sessions_dir=lambda _: None), \
                 mock.patch.object(prune_workspaces.shutil, "rmtree", self.rmtree), mock.patch("builtins.input", typed), \
                 mock.patch.dict(sys.modules, recording_archive=mock.Mock(preserve=self.preserve)), \
-                contextlib.redirect_stdout(io.StringIO()) as said:
+                contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(said):
             return prune_workspaces.main(list(args)), said.getvalue()
 
     def test_an_unknown_owner_keeps_every_workspace_out_of_the_suggestions(self):
@@ -498,6 +501,73 @@ class OwnersInTheAudit(MadeUpQueue):
 
     def forgotten(self):
         return [call.args[-1] for call in self.jj.call_args_list if call.args[1:3] == ("workspace", "forget")]
+
+    def test_an_audit_and_a_refused_recovery_destination_write_nothing(self):
+        self.write({"entries": []})
+        with contextlib.chdir(self.root):
+            before = set(self.root.parent.rglob("*"))
+            code, text = self.main("--into", "a revision", "one", lost=True)
+            self.assertEqual(code, 1)
+            self.assertIn("Choose a recovery directory", text)
+            self.assertIn("--into 'a revision'", text)
+            self.assertNotIn("--archive DIR", text)
+            self.assertNotIn("prune_workspaces.py --delete", text)
+            report = json.loads(self.main("--json", "one", lost=True)[1])
+            self.assertEqual((report["safeCount"], report["blockedCount"], report["deleteCommand"]), (0, 1, None))
+            self.assertEqual(report["workspaces"][0]["lostCount"], 1)
+            self.assertEqual(self.main("--archive", "unwritten", "one", lost=True)[0], 2)
+            for args in (("--archive", "DIR"), ("--archive=DIR",)):
+                code, text = self.main("--delete", *args, "one", lost=True)
+                self.assertEqual(code, 2)
+                self.assertIn("bare placeholder", text)
+            for path in (self.spaces["one"], self.spaces["one"] / "inside"):
+                code, text = self.main("--delete", "--archive", str(path), "one", "two", lost=True)
+                self.assertEqual(code, 2)
+                self.assertIn("outside", text)
+            self.assertEqual(set(self.root.parent.rglob("*")), before)
+        self.assertFalse(self.forgotten() or self.rmtree.called or self.preserve.called)
+
+    def test_recovery_destination_precedes_copy_and_declining_keeps_both_files(self):
+        self.write({"entries": []})
+        source = self.spaces["one"] / "file"
+        original = source.read_bytes()
+        copy = shutil.copy2
+        with contextlib.chdir(self.root):
+            for chosen in ("../recovery files", "./DIR"):
+                destination = Path(chosen).resolve()
+                saved = destination / "one/file"
+
+                def copying(src, dest):
+                    self.assertIn(f"Recovery destination  {destination}", sys.stdout.getvalue())
+                    self.assertEqual((src, dest), (source, saved))
+                    return copy(src, dest)
+
+                def deciding():
+                    said = sys.stdout.getvalue()
+                    self.assertIn(f"Already copied and verified 1 recovery file under {destination}", said)
+                    self.assertIn("Copies remain if you decline", said)
+                    self.assertIn('Type "delete"', said)
+                    self.assertNotIn("each in history or the default workspace", said)
+                    self.assertEqual(saved.read_bytes(), original)
+
+                with mock.patch.object(shutil, "copy2", side_effect=copying) as copying_file:
+                    code, text = self.main("--delete", "--archive", chosen, "one", lost=True, answer=deciding, confirmation="no")
+                copying_file.assert_called_once()
+                self.assertEqual(code, 1)
+                self.assertIn("nothing deleted", text)
+                self.assertEqual(source.read_bytes(), original)
+                self.assertEqual(saved.read_bytes(), original)
+        self.assertFalse(self.forgotten() or self.rmtree.called or self.preserve.called)
+
+    def test_a_different_recovery_copy_is_reported_and_blocks_deletion(self):
+        self.write({"entries": []})
+        destination = self.root.parent / "attempt"
+        with mock.patch.object(shutil, "copy2", side_effect=lambda src, dest: dest.write_bytes(b"changed")):
+            code, text = self.main("--delete", "--archive", str(destination), "one", lost=True)
+        self.assertEqual(code, 1)
+        self.assertIn("the archived copy of file differs", text)
+        self.assertNotIn("Recovery files copied and verified", text)
+        self.assertFalse(self.forgotten() or self.rmtree.called or self.preserve.called)
 
     def test_an_owner_that_turns_up_after_the_audit_keeps_its_workspace(self):
         owned = {"entries": [{"name": "late", "state": "queued", "settings": {"workspace": "one"}}]}

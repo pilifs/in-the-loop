@@ -272,6 +272,19 @@ When a commit or a sync says `run records NOT archived yet`, keep the run record
   Antigravity, whose hook has to answer with nothing, and a commit that the queue, its keeper or a setup step makes for you.
   The status shows it if a retry was noted before.
 
+### Workspace recovery copies
+
+Run `python3 llm-dlc/tools/prune_workspaces.py` from the default workspace for a read-only audit.
+If files found nowhere else are the only blocker, choose a recovery directory outside all the
+workspaces selected for removal. A person in their own terminal can add `--delete`, give
+`--archive` the chosen path and name the workspaces. Quote paths with spaces. The tool refuses
+the bare placeholder `DIR`. An explicit path may still end in that name.
+
+The tool prints the resolved destination before copying. It keeps each file's relative path under
+its workspace name and verifies the copy. **The copies are already on disk when the tool asks
+you to type `delete`.** Declining leaves both the originals and copies in place. Workspace
+ownership and the final safety checks still apply.
+
 ### Retired loops
 
 Until 2026-11-27 this page described four more ways to run work unattended. The user retired them that day, when

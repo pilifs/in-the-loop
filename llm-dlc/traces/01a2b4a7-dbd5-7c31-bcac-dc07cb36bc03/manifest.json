@@ -12,31 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T09:25:34.900Z",
-  "duration_seconds": 34095,
+  "ended": "2026-12-27T12:06:28.534Z",
+  "duration_seconds": 43749,
   "stats": {
-    "turns": 6,
-    "api_calls": 326,
-    "tool_calls": 577,
+    "turns": 8,
+    "api_calls": 376,
+    "tool_calls": 667,
     "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 389783,
+    "peak_context_tokens": 438891,
     "usage": {
-      "input_tokens": 725505,
-      "output_tokens": 113347,
-      "cache_read_input_tokens": 76251458,
+      "input_tokens": 780659,
+      "output_tokens": 130815,
+      "cache_read_input_tokens": 96788969,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 321,
-    "Bash": 227,
-    "apply_patch": 29
+    "exec": 369,
+    "Bash": 264,
+    "apply_patch": 34
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
     "~/code/in-the-loop-eff/factory/commands/changes.py",
     "~/code/in-the-loop-eff/factory/commands/tests.py",
+    "~/code/in-the-loop-eff/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
     "~/code/in-the-loop-eff/jobs/README.md",
     "~/code/in-the-loop-eff/lib/README.md",
@@ -45,33 +46,36 @@
     "~/code/in-the-loop-eff/lib/tools/test_escapes.py",
     "~/code/in-the-loop-eff/lib/tools/test_failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
+    "~/code/in-the-loop-eff/llm-dlc/README.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/workspace-recovery.json",
+    "~/code/in-the-loop-eff/llm-dlc/tools/test_prune_workspaces.py",
     "~/code/in-the-loop-eff/verification/experiments/checker-builds/compare.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T09:25:34.900Z",
-      "turns": 6,
-      "api_calls": 326,
+      "ended": "2026-12-27T12:06:28.534Z",
+      "turns": 8,
+      "api_calls": 376,
       "usage": {
-        "input_tokens": 725505,
-        "output_tokens": 113347,
-        "cache_read_input_tokens": 76251458,
+        "input_tokens": 780659,
+        "output_tokens": 130815,
+        "cache_read_input_tokens": 96788969,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 389783
+      "peak_context_tokens": 438891
     }
   ],
   "log": {
-    "sha256": "9f268e6c5b70cd386e382ddce4143a51720ac9d65d0f4ff2649a5bf3df0ea193",
-    "bytes": 3166067,
-    "lines": 2613,
+    "sha256": "82e6df45f12772402138b6330d13ca7f46732fce38e496ed103a441a7a49dd99",
+    "bytes": 3588190,
+    "lines": 3021,
     "gzip_bytes": null,
-    "cutId": "0a883d7ff28fb8bee01818276a2de2b318d2077debaf5627b12fc25abcfaee90",
+    "cutId": "5d83c785821fb3b83064f1712f0d20146324c8af680f1bf4e23eed94d0b578bb",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -196,6 +200,14 @@
       "summary": "List all six sign-in tests through a declared loop fixture",
       "body": "Share the isolated checkout and client helpers in a test-free base class. Both test classes call the shared setup directly, exposing its process calls to normal discovery. The two independent fixtures that borrow setup now take that helper directly. Regenerating the inventory adds exactly the three missing TheLoop tool tests.\n\nThe unittest loader collected identical names before and after, with all six sign-in methods present once in the generated inventory. Two unit methods ran and the four slower tool methods stayed out. Tier lint, nine quick suites and 222 replays passed. The changed selection was previewed and run by file to avoid random remeasurement of a slower sign-in method.",
       "log_sha256": "9f268e6c5b70cd386e382ddce4143a51720ac9d65d0f4ff2649a5bf3df0ea193"
+    },
+    {
+      "change_id": "vqrzlooysuspsumprruwxtloxkykunxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show the recovery destination before workspace copies begin",
+      "body": "Replace the runnable archive placeholder with instructions to choose a directory. Refuse the bare placeholder before path resolution and print the resolved path before copying. Count verified recovery files separately from private archive matches and tell the person at confirmation that declining leaves the copies in place.\n\nIsolated controls disabled removal and forgetting, checked a read-only audit, refused the placeholder and destinations inside selected workspaces, and verified paths with spaces, mismatched copies and refusal of deletion. The five reached quick suites and 226 saved cases passed. I used the changed selection preview and quick file runs to leave the slower throwaway deletion and journal tests out. Inventory lint and guide links passed.",
+      "log_sha256": "82e6df45f12772402138b6330d13ca7f46732fce38e496ed103a441a7a49dd99"
     }
   ],
   "logs": {
@@ -286,6 +298,15 @@
       "lines": 2613,
       "gzip_bytes": null,
       "cutId": "0a883d7ff28fb8bee01818276a2de2b318d2077debaf5627b12fc25abcfaee90",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "82e6df45f12772402138b6330d13ca7f46732fce38e496ed103a441a7a49dd99": {
+      "url": null,
+      "bytes": 3588190,
+      "lines": 3021,
+      "gzip_bytes": null,
+      "cutId": "5d83c785821fb3b83064f1712f0d20146324c8af680f1bf4e23eed94d0b578bb",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
