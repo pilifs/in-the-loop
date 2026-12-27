@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T13:51:16.021Z",
-  "duration_seconds": 320419,
+  "ended": "2026-12-27T14:02:45.901Z",
+  "duration_seconds": 321109,
   "stats": {
     "turns": 66,
-    "api_calls": 4758,
-    "tool_calls": 8530,
-    "tool_errors": 110,
+    "api_calls": 4791,
+    "tool_calls": 8602,
+    "tool_errors": 111,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6927958,
-      "output_tokens": 1507636,
-      "cache_read_input_tokens": 1331761931,
+      "input_tokens": 6942553,
+      "output_tokens": 1515508,
+      "cache_read_input_tokens": 1348847300,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4177,
-    "Bash": 3782,
-    "apply_patch": 296,
+    "exec": 4210,
+    "Bash": 3818,
+    "apply_patch": 299,
     "followup_task": 112,
     "send_message": 88,
     "spawn_agent": 44,
@@ -402,24 +402,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T13:51:16.021Z",
+      "ended": "2026-12-27T14:02:45.901Z",
       "turns": 7,
-      "api_calls": 567,
+      "api_calls": 600,
       "usage": {
-        "input_tokens": 522619,
-        "output_tokens": 159267,
-        "cache_read_input_tokens": 169874471,
+        "input_tokens": 537214,
+        "output_tokens": 167139,
+        "cache_read_input_tokens": 186959840,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 510241
+      "peak_context_tokens": 524454
     }
   ],
   "log": {
-    "sha256": "f44b979b7fc2c7a755ed09fa4a98a04a2a40a8645bed3686c82aeac549139c96",
-    "bytes": 45644358,
-    "lines": 38012,
+    "sha256": "7d2cd31607d2953ba62eae41af1aaf02aec5441b4c6bffe5e388497fe205944f",
+    "bytes": 45830938,
+    "lines": 38283,
     "gzip_bytes": null,
-    "cutId": "1c4b6560386530a46782bd7ad4d44f510cf9b8ffd30b274d31c1a88b5112cf53",
+    "cutId": "845d81daf5a05dfccbbbcaba239f5dae5fa93ac8eab0bb7c389e9e930ba4db98",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1488,6 +1488,14 @@
       "summary": "Link the early join regression to the verified withdrawal repair",
       "body": "Record 94485555003f22279b81bb8b86c088535d83c7a2 as the repair. Run 46d71d3f6cda4378b82d5c9090fa99a0 passed 146 selected checks across 13 targets including all 12 linked guards. All 229 saved cases matched. The dry run and actual quick selector excluded 105 slower tests.",
       "log_sha256": "f44b979b7fc2c7a755ed09fa4a98a04a2a40a8645bed3686c82aeac549139c96"
+    },
+    {
+      "change_id": "lqyqqwyovozzyoquqkvtyykunxluyrps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover a campaign assignment that never reached dispatch",
+      "body": "Allow the authorized manager to record a stop against the queue assignment only while the item, task attempt and round have never been issued and no member is still active. Recheck the same journal cut on write. Disposable exercises covered input and tenure changes, retry and both orders of a concurrent start. Ten quick targets, both guards and 229 saved cases passed.",
+      "log_sha256": "7d2cd31607d2953ba62eae41af1aaf02aec5441b4c6bffe5e388497fe205944f"
     }
   ],
   "logs": {
@@ -2559,6 +2567,15 @@
       "lines": 38012,
       "gzip_bytes": null,
       "cutId": "1c4b6560386530a46782bd7ad4d44f510cf9b8ffd30b274d31c1a88b5112cf53",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "7d2cd31607d2953ba62eae41af1aaf02aec5441b4c6bffe5e388497fe205944f": {
+      "url": null,
+      "bytes": 45830938,
+      "lines": 38283,
+      "gzip_bytes": null,
+      "cutId": "845d81daf5a05dfccbbbcaba239f5dae5fa93ac8eab0bb7c389e9e930ba4db98",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

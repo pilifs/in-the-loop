@@ -82,3 +82,32 @@ There is a separate CAM-03 gap. In a workshop without an intake gate, a
 reserved pair can join an obsolete round after the task has already gone to
 another pair. This happened before Q146. The adapter cannot prevent that join.
 The membership and intake owners need to check late joins in the joint run.
+
+## Assignment without a start
+
+The reviewer reported that at `d0f12eb7b6643249302094cf17621553cfbed19f`
+a changed input or manager between assignment and dispatch could strand the
+reservation. The preceding handoff `280d198f5fdd6ab8ca74ff866152ba41a6603b08`
+had the same issue. The queue refused manual withdrawal and the adapter
+required a batch that had never been created.
+
+A disposable reproduction changed the input after assignment. The original
+implementation refused the start, manual withdrawal and reconciliation.
+Only the other pair was available. With the repair, the manager accounted for
+the unsent assignment once. A successor could do the same after a new grant.
+Two stale assignments, followed by a real start on attempt 3, produced one
+dispatch decision. In a separate exercise a competing start won the journal
+head comparison. Repeating the retraction was refused. In the reverse order a
+repeated retraction returned the original receipt and the old draft could
+not issue. The focused guard passed in `b541305a60b84d4291cc177760b04268`.
+
+## Reproduction material
+
+The worker's private handoff names the small disposable workshop exercises
+under `mat-q146/`. The ordered example is `source-orders.py`. The interruption,
+replacement, renewed permission and succession cases are `interrupt.py`,
+`replacement.py`, `restart.py` and `takeover-again.py`. The bounded correction
+uses `correction.py`. Joined members, no dispatch and competing issuance use
+`withdraw.py`, `unsent.py` and `race.py`. These use the experiment limit and
+isolated scratch environment. The [registered tests](../../factory/test_campaign_receipts.py)
+and [replay](../../replays/campaign-receipts/made-up-slow-reader.json) remain in the repository.

@@ -78,6 +78,13 @@ reason. It grants no progress. A corrected report can follow.
 
 ## Stops, changes and retries
 
+- If assignment succeeded but there was **never a start**, use
+  `desk.receipts.retract(manager, campaign, item)`. It requires the current
+  permission, the original assignment, never-used item, attempt and round
+  markers and no open round. The queue records the assignment and permission
+  positions. A concurrent start and retraction cannot both win. Repeat the
+  call to recover its ID. The manager still has to reconcile the reservation.
+  If a start exists, use the original batch and its delivery records instead.
 - While paused or held, preserve evidence. Resume through the ordinary authorized
   path and read the latest grant and assignment before advancing. Expiry, a
   changed input, a new tenure and unresolved holds block stale progress.

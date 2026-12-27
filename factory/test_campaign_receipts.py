@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.problem import Problem
@@ -15,6 +15,7 @@ from factory.rules import campaign_queue as queue, campaign_receipts as rules
 from factory.rules.campaigns import DISPATCHER
 from factory.services import campaign_fixture as lab, dispatch_lab, pair_moves
 from factory.services.campaign_integration import Integration
+from factory.services import campaign_receipts as adapter
 from factory.services.dispatch_campaign import CampaignDispatch
 from factory.services.dispatch_files import Vault
 from factory.services.pair_dispatch import Dispatch
@@ -149,6 +150,48 @@ class Progress(unittest.TestCase):
             self.assertFalse(rules.cessation(pair, closed))
         closed[peer["owner"]] = event(10, "closed", "round")
         self.assertEqual([e["seq"] for e in rules.cessation(pair, closed)], [8, 9, 10])
+
+    # guards: esc-396d1f45461641ad986516c78724de56
+    def test_retract_only_the_unissued_attempt_on_one_cut(self):
+        desk = Mock()
+        service = adapter.CampaignReceipts(desk)
+        grant, original, item, cut = map(key, ("grant", "assignment", "task", "head"))
+        ticket = dict(campaign="atlas", task="atlas/task/plan", team="Ash", item=item, attempt=1,
+                      round="first", membership=key("membership"))
+        attempt = dict(status="assigned", work=ticket, version=1)
+        history = []
+        desk._selection.return_value = dict(tasks={"plan": dict(attempts=[attempt], version=2)}, history=history)
+        desk.current.return_value = (dict(), dict(), None)
+        desk._authorize.return_value = cut
+        slots = {adapter.sending.permission_slot("atlas"): (grant, 1)}
+        desk.work.value.side_effect = lambda name: slots.get(name, (None, 0))
+        desk.work.show.side_effect = lambda ref: dict(seq=1 if ref == original else 2, event=dict(id=ref))
+        self.enterContext(patch.object(adapter, "connected", return_value=True))
+        stopped = self.enterContext(patch.object(adapter, "require_stopped", return_value={}))
+        staged = self.enterContext(patch.object(adapter, "CampaignQueue")).return_value._integration
+        staged.return_value = [{"record": {"id": key("withdrawal")}}]
+        call = lambda: service.retract(lab.agent("atlas"), "atlas", item)
+        self.assertRaises(Problem, call)
+        history.append(dict(ticket, action="assign", id=original))
+        for name in [adapter.sending.PREFIX + "start/" + item, *adapter.sending.exclusive(dict(assignment=ticket))]:
+            slots[name] = (None, 2)
+            self.assertRaises(Problem, call)
+            del slots[name]
+        stopped.side_effect = Problem("still joined")
+        self.assertRaises(Problem, call)
+        stopped.side_effect = None
+        desk.work.apply.assert_not_called()
+        desk.work.apply.side_effect = Problem("head moved")
+        self.assertRaises(Problem, call)
+        self.assertEqual(desk.work.apply.call_args.kwargs["expect"], cut)
+        desk.work.apply.side_effect = None
+        identity = call()
+        fields = staged.call_args.args[2][0][3]
+        self.assertEqual([s["ref"] for s in fields["observed"]], [original, grant])
+        self.assertEqual(fields["taskVersion"], 1)
+        history.append(dict(fields, action="withdrawn", id=identity))
+        self.assertEqual(call(), identity)
+        self.assertEqual(desk.work.apply.call_count, 2)
 
 
 @cost("tool")

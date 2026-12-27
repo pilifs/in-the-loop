@@ -83,6 +83,8 @@ def require_stopped(work, view, ticket):
         closed = closures(work, ticket, pair)
         require(all(m["owner"] in closed for m in pair if m["seat"] in joined),
                 "close every joined member before reconciling the attempt")
+        return closed
+    return {}
 
 
 def require_closed(work, view, queue, team=None, task=None):
@@ -270,6 +272,42 @@ class CampaignReceipts:
         self.desk.check_time(signed)
         self.work.apply(*changes, id=key(["receipt-steps", ids]), expect=cut)
         return ids
+
+    def retract(self, actor, campaign, item):
+        """Confirm an unsent assignment. A draft is not a start. Reconcile the reservation separately."""
+        require(connected(self.work, campaign), "expected a connected campaign")
+        grant = self.work.value(sending.permission_slot(campaign))[0]
+        require(grant, "no selected permission")
+        signed, view, _ = self.desk.current(campaign, grant)
+        queue = self.desk._selection(view)
+        match = next((a for _, a in dispatch.attempts(queue) if a["work"]["item"] == item), None)
+        require(match, "no matching queue assignment")
+        ticket = match["work"]
+        cut = self.desk._authorize(view, actor, ticket["team"])
+        names = [sending.PREFIX + "start/" + item, *sending.exclusive(dict(assignment=ticket))]
+        require(all(self.work.value(name) == (None, 0) for name in names), "a start exists, use its receipts")
+        assignment = next((e for e in queue["history"] if e["action"] == "assign"
+                           and e["team"] == ticket["team"] and e["round"] == ticket["round"]
+                           and e["membership"] == ticket["membership"]), None)
+        require(assignment, "missing original queue assignment")
+        for entry in queue["history"]:
+            if entry["action"] == "withdrawn" and entry["item"] == item and entry.get("observed"):
+                return entry["id"]
+        require(match["status"] == "assigned", "expected an unstarted attempt")
+        closed = require_stopped(self.work, view, ticket)
+        # The journal cut covers both negative observations (no dispatch
+        # marker and no open round) and these positive source positions.
+        sources = [rules.position(_source(self.work.show(ref), "source", "recorded"))
+                   for ref in (assignment["id"], grant)]
+        sources.extend(rules.position(row) for row in closed.values())
+        fields = dict(item=item, task=ticket["task"], taskVersion=match["version"],
+                      observed=sorted(sources, key=lambda p: p["seq"]))
+        reason = key(["campaign-unissued/v1", actor, cut, fields])
+        changes = CampaignQueue(self.work)._integration(campaign, cut, [(RECORDER, "withdrawn", reason, fields)])
+        identity = changes[0]["record"]["id"]
+        self.desk.check_time(signed)
+        self.work.apply(*changes, id=identity, expect=cut)
+        return identity
 
     def closed(self, item):
         batch = self.work.value(sending.PREFIX + "start/" + item)[0]

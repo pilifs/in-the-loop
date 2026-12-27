@@ -49,6 +49,15 @@
       "reason": "Only a disposable Work journal shows that one atomic update and a rebuilt dispatcher preserve both receipt positions.",
       "alternative": "factory/test_campaign_receipts.py::Progress.test_reordered_reads_never_duplicate_the_applied_prefix",
       "shrink": "One signed start, one delayed recipient and one interruption after applying the changes."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The original assignment and never-issued markers must still hold at the observed journal cut.",
+      "tests": [
+        "factory/test_campaign_receipts.py::Progress.test_retract_only_the_unissued_attempt_on_one_cut"
+      ],
+      "reason": "Independent marker substitutions and a changed journal head show the required refusal. The stand-in does not establish whether a real signer was authorized.",
+      "alternative": "factory/test_campaign_receipts.py::Receipts.test_delayed_read_and_lost_write_reply_resume_once_without_activity"
     }
   ]
 }
