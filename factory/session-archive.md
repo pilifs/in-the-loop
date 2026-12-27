@@ -58,6 +58,16 @@ alongside this store. A bucket alone cannot recreate permissions.
 
 ## Transfer and recovery
 
+For a [disposable session commit](session-commits.md), use the
+[protected writer](services/session_archive_source.py) with the same constructor as
+the directory writer. Open
+`book.archive_source(request, authority, layout.sessions)` as a context manager
+for one `writer.perform` call. It binds a seekable cursor to that
+writer’s exact grant and checks the owner again before a conditional write. Close the
+source before recording the resulting facts. Use the same writer with `None` for a
+source-free retry. The [measurements and limits](../llm-dlc/loops/age-q175-results.md)
+cover packed v1 segments, memory, inherited proofs and independent restore.
+
 1. Read one pinned journal prefix. Take a current service lease outside the commit path.
    Give `Writer.perform` the request ID, a seekable stream of the exact approved rendered cut,
    the lease and fresh attempt and receipt IDs and UTC time. A seekable stream can read
