@@ -117,18 +117,56 @@ class TimingHistory(unittest.TestCase):
         self.refused("unreadable", "--changed")
         self.assertTrue(self.path.is_dir())
 
-    def test_coverage_is_per_file_and_excludes_discovery_markers(self):
+    def test_coverage_excludes_stale_keys_and_discovery_markers(self):
         other = "test_other.py"
         self.rows.extend([dict(file=other, name=self.fast, tier="tool"),
                           dict(file=other, name=self.slow, tier="proof", retier="pending")])
         self.refused("missing", "--changed", unknown=4, files=2)
-        self.path.write_text(json.dumps(self.samples))
+        self.path.write_text(json.dumps({**self.samples, other: {"T.test_gone": [0.1]}}))
         self.refused("no usable", "--changed")
         self.rows.append(dict(file=other, name="", tier="unit"))
         stop = self.refused("no usable", "--changed")
         self.assertIn("unresolved discovery in 1 file", stop.text)
         self.path.write_text(json.dumps({**self.samples, other: {self.fast: [0]}}))
         self.assertIn(self.slow, self.preview("--changed"))
+
+    # guards: esc-4df5746b4a524c7195b8ed0a53f054df
+    def test_the_saved_entry_of_an_opt_in_suite_survives_a_skipped_run(self):
+        source = 'import os\n@unittest.skipUnless(os.environ.get("ENABLE_FIXTURE"), "optional")\nclass T'
+        (self.root / self.file).write_text(self.source.replace("class T", source))
+        self.save_fixture([{"target": self.file, "setup": {}, "leftOut": False, "cases": [
+            {"name": "m." + name, "status": "skipped"} for name in (self.fast, self.slow)]}], self.path)
+        self.assertEqual(json.loads(self.path.read_bytes()), {self.file: {}})
+        with patch.dict(os.environ, ENABLE_FIXTURE=""):
+            self.assertIn("unittest test_first", self.preview(self.file))
+            self.path.unlink()
+            self.refused("missing", self.file)
+            self.path.write_text(json.dumps({self.file: {self.slow: []}}))
+            self.refused("invalid", self.file)
+        self.path.write_text(json.dumps({self.file: {}, "other.py": {self.fast: [0.01]}}))
+        with patch.dict(os.environ, ENABLE_FIXTURE="yes"):
+            self.refused("no usable", self.file)
+
+    # guards: esc-2b8ddce4ddb44b7d96808e77552bd22b
+    def test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite(self):
+        other = "test_other.py"
+        self.rows.append(dict(file=other, name=self.fast, tier="unit"))
+        (self.root / other).write_text(self.source)
+        self.path.write_text(json.dumps(self.samples))
+        self.assertIn("unittest test_other", self.preview("--changed"))
+        self.assertIn(self.slow, self.preview(self.file, other))
+        self.refused("no usable", other, unknown=1)
+        self.path.write_text(json.dumps({**self.samples, other: {self.fast: [False]}}))
+        self.refused("invalid", "--changed", unknown=1)
+        self.path.write_text(json.dumps({**self.samples, other: []}))
+        self.save_fixture([{"target": self.file, "leftOut": True, "setup": {}, "cases": []}], self.path)
+        self.refused("invalid", "--changed", unknown=1)
+        # Timings learned by naming a newly added suite alone cannot establish coverage for older files.
+        self.path.write_text(json.dumps(self.samples))
+        (self.root / ".jj").mkdir()
+        with patch.object(runner, "changed_paths", return_value=[self.file]), \
+                patch.object(quick.subprocess, "run", return_value=unittest.mock.Mock(returncode=0, stdout="")):
+            self.refused("no usable", "--changed", unknown=1)
 
     def test_a_damaged_sibling_cannot_disappear_beside_a_valid_sample(self):
         for bad in (None, [], [1]*4, [False], [True], [-1], ["0.1"], [float("nan")], [float("inf")], [float("-inf")]):

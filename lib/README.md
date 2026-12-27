@@ -1956,14 +1956,17 @@ the quick tests run without `--slow`. A test is quick when it took at most 0.2 s
 its share of its class's set-up included. The import doesn't count. A test that hasn't run three times yet also runs, and so does one whose own text changed.
 
 For a quick run of changed or named files, the preview and execution each read the timing file once for selection.
-The cache is `XDG_CACHE_HOME` when set, otherwise `~/.cache`. Each established Python file subject to filtering
-needs a usable timing for at least one default-tier method in it. One to three finite, nonnegative durations count.
-A damaged entry for a candidate also stops the entire request before any tests, builds or replays start.
+The cache is `XDG_CACHE_HOME` when set, otherwise `~/.cache`. The selection needs a usable timing for at least
+one reached, established default-tier method subject to filtering. One to three finite, nonnegative durations count.
+A malformed entry for a candidate or a file with only stale times stops the entire request before any tests, builds or replays start.
 The command exits unsuccessfully without a pass receipt or timing update. The count estimates known methods
 without usable times in the affected files. Discovery gaps appear separately. An unknown time says nothing about speed.
-A single missing row beside usable timings is indistinguishable from a method that has never run and stays eligible.
-Always-run checks and genuinely new files need no history. A file already registered in this edit must be absent
-at the comparison base (the working copy's parent for named files) to count as new.
+Beside a timed established suite, a missing method or a whole missing file stays eligible. A clean deletion looks
+the same as a method or newly committed file that has never run in this cache. Naming an untimed committed file alone
+still stops. A completed suite that skips every method can have an empty timing entry. The selector recognizes
+plain `unittest.skip` and `unittest.skipUnless(os.environ.get(...), ...)` when the opt-in is off.
+Such a suite, an always-run check or a genuinely new file cannot supply coverage for other files.
+A newly registered file needs no history if absent at the comparison base (the working copy's parent for named files).
 
 For recovery, put an **already permitted timing-only baseline** at `in-the-loop/python-case-seconds.json` under
 the selected cache. Keep isolation in place. The optional list of tests that were quick once supplies no durations.

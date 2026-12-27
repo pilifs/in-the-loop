@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T13:31:09.263Z",
-  "duration_seconds": 48830,
+  "ended": "2026-12-27T14:00:29.615Z",
+  "duration_seconds": 50590,
   "stats": {
     "turns": 13,
-    "api_calls": 548,
-    "tool_calls": 966,
-    "tool_errors": 13,
+    "api_calls": 612,
+    "tool_calls": 1079,
+    "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 986093,
-      "output_tokens": 199738,
-      "cache_read_input_tokens": 155918229,
+      "input_tokens": 1029531,
+      "output_tokens": 215859,
+      "cache_read_input_tokens": 163428666,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 535,
-    "Bash": 384,
-    "apply_patch": 47
+    "exec": 599,
+    "Bash": 428,
+    "apply_patch": 52
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
@@ -51,7 +51,10 @@
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-2b8ddce4ddb44b7d96808e77552bd22b.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-history.json",
@@ -77,24 +80,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:21:28.599Z",
-      "ended": "2026-12-27T13:31:09.263Z",
+      "ended": "2026-12-27T14:00:29.615Z",
       "turns": 0,
-      "api_calls": 58,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 91280,
-        "output_tokens": 14051,
-        "cache_read_input_tokens": 4313114,
+        "input_tokens": 134718,
+        "output_tokens": 30172,
+        "cache_read_input_tokens": 11823551,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 93605
+      "peak_context_tokens": 136273
     }
   ],
   "log": {
-    "sha256": "5a4279083c5fbf9d8077369681280849d36d07479b103751d5d9aa4cf2a9450b",
-    "bytes": 5156629,
-    "lines": 4412,
+    "sha256": "35ae2dd546d3244bff290a3ad5f7f2f40a4a6b10ae8e921cc592776ce736d6d8",
+    "bytes": 5557676,
+    "lines": 4933,
     "gzip_bytes": null,
-    "cutId": "f39743c15a96352ab9aeade63efa705df207efa3ab2e07d34b68c5074e3f2810",
+    "cutId": "7299a5c6ed197d4e9ed28727f2e9b1ff65f9072a886e41427a383f23904feec6",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -267,6 +270,14 @@
       "summary": "Stop quick runs before missing timing history expands them",
       "body": "Validate the active cache once per quick selection. Stop the whole request before builds, replays or receipts if an established filtered file lacks usable timings or a candidate has a malformed sample. Preserve new tests and ordinary omissions, and show counts and isolated recovery in both Factory commands.\n\nEight isolated controls trap launches and exercise cache loss, damage, discovery, approval boundaries and both command summaries. Quick run 900cb2e29fd1491dbf364e89535a68d6 passed 255 targets with 228 matching replay cases. The preview and run omitted 2,122 slower tests. Inventory lint and guide checks passed.",
       "log_sha256": "5a4279083c5fbf9d8077369681280849d36d07479b103751d5d9aa4cf2a9450b"
+    },
+    {
+      "change_id": "sklykqmzlmzqzulrutxmzlpuwvullyrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep skipped and newly committed suites in covered quick checks",
+      "body": "A completed opt-in suite can leave an empty timing entry. Recognize simple disabled suites without imports and require coverage again when enabled. Allow a cleanly absent file alongside reached established timings, while retaining damage markers and refusing to use a new file as the only baseline.\n\nBoth review cases failed on the submitted selector. Their isolated controls passed after correction. Quick series bba137ccd12e42f889e0d53c93fde198 passed 255 targets with 228 matching replay cases and four matched guards. It omitted 2,164 slower selections. The inventory, test strategy and guide checks passed.",
+      "log_sha256": "35ae2dd546d3244bff290a3ad5f7f2f40a4a6b10ae8e921cc592776ce736d6d8"
     }
   ],
   "logs": {
@@ -411,6 +422,15 @@
       "lines": 4412,
       "gzip_bytes": null,
       "cutId": "f39743c15a96352ab9aeade63efa705df207efa3ab2e07d34b68c5074e3f2810",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "35ae2dd546d3244bff290a3ad5f7f2f40a4a6b10ae8e921cc592776ce736d6d8": {
+      "url": null,
+      "bytes": 5557676,
+      "lines": 4933,
+      "gzip_bytes": null,
+      "cutId": "7299a5c6ed197d4e9ed28727f2e9b1ff65f9072a886e41427a383f23904feec6",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

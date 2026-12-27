@@ -131,9 +131,11 @@ def save(rows, path=None):
             known[row["target"]] = {**old, **took} if row["leftOut"] else took  # a whole run also tells what is gone
             if not row["leftOut"]:
                 problems.invalid.pop(row["target"], None)
-        # Saving a different file must not turn a damaged method into an ordinary untimed one.
+        # Saving a different file must not turn damage into ordinary discovery.
         for file, rejected in problems.invalid.items():
-            if rejected:
+            if rejected is None:
+                known.setdefault(file, None)
+            else:
                 known[file] = {**rejected, **known[file]}
         run_evidence.save(path, known)
 
@@ -182,7 +184,7 @@ def rewritten(root, file, parents):
 
 
 def _new_files(root, files, parents):
-    """A file can already be registered in this edit. Require positive evidence of absence at its base."""
+    """A file can already be registered in this edit. None means the base could not be checked."""
     if not files or not (root / ".jj").exists():
         return set()
     try:
@@ -191,18 +193,45 @@ def _new_files(root, files, parents):
                                       "-T", 'path ++ "\\0"', *(f"root:{json.dumps(f, ensure_ascii=False)}" for f in sorted(files))],
                                      cwd=root, capture_output=True, text=True)
             if listing.returncode:
-                return set()
+                return None
             files = files - set(listing.stdout.split("\0"))
             if not files:
                 break
     except (OSError, UnicodeError):
-        return set()
+        return None
     return files
+
+
+def _all_skipped(path, names, env):
+    """Recognize plain unittest skips and simple environment opt-ins without importing the suite."""
+    def skipped(node):
+        for decorator in node.decorator_list:
+            if not isinstance(decorator, ast.Call) or not decorator.args:
+                continue
+            which = ast.unparse(decorator.func)
+            if which == "unittest.skip":
+                return True
+            condition = decorator.args[0]
+            if (which == "unittest.skipUnless" and isinstance(condition, ast.Call)
+                    and ast.unparse(condition.func) == "os.environ.get" and len(condition.args) == 1 and not condition.keywords
+                    and isinstance(condition.args[0], ast.Constant) and isinstance(condition.args[0].value, str)):
+                key = condition.args[0].value
+                if not env.get(key, os.environ.get(key)):
+                    return True
+        return False
+
+    try:
+        tree = ast.parse(path.read_text())
+        return bool(names) and names <= {f"{c.name}.{m.name}" for c in tree.body if isinstance(c, ast.ClassDef)
+                                         for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))
+                                         and (skipped(c) or skipped(m))}
+    except (OSError, SyntaxError, ValueError, RecursionError):
+        return False
 
 
 def timing_stop(runs, registered, discovered, known, problems, root, direct, parents):
     """Check the same samples that only() will filter. Never count other files, tiers or discovery markers."""
-    reached = {label for label, *_ in runs if label.endswith(".py") and label not in EVERYWHERE}
+    reached = {label: env for label, _, env, _ in runs if label.endswith(".py") and label not in EVERYWHERE}
     candidates = {}
     for row in registered:
         file = row["file"]
@@ -212,28 +241,39 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
                 names.add(row["name"])
     # If an existing suite is missing from the register, discovery alone doesn't prove it new.
     if (root / ".jj").exists():
-        unregistered = reached - {r["file"] for r in registered}
+        unregistered = reached.keys() - {r["file"] for r in registered}
         for row in discovered:
             if row["file"] in unregistered:
                 names = candidates.setdefault(row["file"], set())
                 if row["name"]:
                     names.add(row["name"])
-    damaged, affected = set(), {}
+    covered, damaged, affected = set(), set(), {}
     for file, names in candidates.items():
+        timed = names & known.get(file, {}).keys()
         bad = problems.invalid.get(file, {})
         if bad is None or bad.keys() & names:
             damaged.add(file)
-        timed = names & known.get(file, {}).keys()
-        if not timed or file in damaged:
-            affected[file] = len(names - timed)
+        elif timed:
+            covered.add(file)
+            continue
+        elif known.get(file) == {} and file not in problems.invalid and _all_skipped(root / file, names, reached[file]):
+            # A completed suite with every test skipped records {}. It supplies no times for other suites.
+            continue
+        affected[file] = len(names - timed)
     if not affected:
         return None
-    # A newly registered file alone must remain runnable without a local baseline.
-    for file in _new_files(root, affected.keys() & set(direct), parents):
-        del affected[file]
-    if not affected:
-        return None
+    direct = candidates.keys() & set(direct)
+    new = _new_files(root, direct, parents)
+    for file in new or ():
+        affected.pop(file, None)
+    # A newly committed suite can still be unseen in this cache. A timing from a new file alone
+    # cannot vouch for an established selection, nor can a file whose base we failed to read.
     unresolved = {r["file"] for rows in (registered, discovered) for r in rows if r["file"] in affected and not r["name"]}
+    if covered - (direct if new is None else new):
+        for file in affected.keys() - known.keys() - damaged - unresolved:
+            del affected[file]
+    if not affected:
+        return None
     reason = problems.reason or ("invalid" if damaged & affected.keys() else "no usable")
     return (f"Quick tests stopped before launch · {reason} timing history · {len(affected)} affected Python file(s) · "
             f"estimated {sum(affected.values())} known methods without usable timings · unresolved discovery in {len(unresolved)} file(s)\n"

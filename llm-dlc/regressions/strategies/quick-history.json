@@ -11,10 +11,10 @@
   "claims": [
     {
       "strategy": "deterministic test",
-      "claim": "Use the selected cache once per selection. Stop a mixed request before any launch or receipt if even one established file lacks coverage.",
+      "claim": "Use the selected cache once per selection. Stop a mixed request before any launch or receipt if the established selection lacks coverage.",
       "tests": [
         "lib/tools/test_quick_history.py::TimingHistory.test_a_lost_snapshot_stops_named_changed_and_mixed_requests_before_launch",
-        "lib/tools/test_quick_history.py::TimingHistory.test_coverage_is_per_file_and_excludes_discovery_markers"
+        "lib/tools/test_quick_history.py::TimingHistory.test_coverage_excludes_stale_keys_and_discovery_markers"
       ],
       "reason": "A warm disposable home makes any fallback visible. Delete the selected file between preview and execution and trap launches and receipt writes. One saved outcome cannot exercise both cache states.",
       "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_only_usable_reached_default_tier_samples_count"
@@ -27,7 +27,21 @@
         "lib/tools/test_quick_history.py::TimingHistory.test_a_damaged_sibling_cannot_disappear_beside_a_valid_sample"
       ],
       "reason": "Vary a single key, sample or file shape against a hand-counted inventory. A normal timing writer supplies neither invalid samples nor duplicate keys.",
-      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_coverage_is_per_file_and_excludes_discovery_markers"
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_coverage_excludes_stale_keys_and_discovery_markers"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A completed opt-in suite that still skips every method needs no sample. An enabled suite cannot rely on an empty entry.",
+      "tests": ["lib/tools/test_quick_history.py::TimingHistory.test_the_saved_entry_of_an_opt_in_suite_survives_a_skipped_run"],
+      "reason": "Save skipped cases with the real writer, then change the environment and keep the timing entry empty. A replay of an empty object cannot establish why it is empty.",
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_only_usable_reached_default_tier_samples_count"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A newly committed suite can join a covered selection. A timing from a file added in this edit cannot establish that coverage by itself.",
+      "tests": ["lib/tools/test_quick_history.py::TimingHistory.test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite"],
+      "reason": "Vary the base with a fixed local sample and compare named and mixed requests. One saved selection cannot show which file supplied the coverage.",
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_a_newly_registered_file_must_be_absent_from_the_base"
     },
     {
       "strategy": "deterministic test",

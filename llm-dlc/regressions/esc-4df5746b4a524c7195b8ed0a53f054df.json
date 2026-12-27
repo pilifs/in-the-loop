@@ -1,0 +1,41 @@
+{
+  "id": "esc-4df5746b4a524c7195b8ed0a53f054df",
+  "paths": ["lib/tools/quick_tests.py"],
+  "stage": "review",
+  "date": "2026-12-27",
+  "head": "8a2c07b0f7e85faa7387f019fcb72fa062c83a1f",
+  "firstFailure": "8a2c07b0f7e85faa7387f019fcb72fa062c83a1f",
+  "submitted": "8a2c07b0f7e85faa7387f019fcb72fa062c83a1f",
+  "classification": "escape",
+  "component": "Quick test selection",
+  "strategy": "quick-history",
+  "originalRun": "eff-q159",
+  "detectingRun": "eff-q159 review",
+  "symptom": "A named preview refused a suite with all 26 cases skipped and an empty file entry. A change reaching three such suites reported 36 methods missing timings.",
+  "evidence": "llm-dlc/loops/quick-history-results.md#skipped-suites",
+  "expected": "A suite that is still entirely skipped remains eligible when the timing writer saved an empty entry.",
+  "invariant": "A completed run that skips its optional cases must not permanently block the next quick check.",
+  "cause": "The timing writer keeps durations only for passed tests. The selector treated its empty result as lost coverage.",
+  "miss": "missing scenario",
+  "whyMissed": "The original controls supplied durations for at least one method of every healthy suite.",
+  "lesson": "Use the entry that the writer saves when all methods skip and change the opt-in between runs.",
+  "next": "Keep the disabled and enabled cases together when changing the skip check.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_quick_history.py::TimingHistory.test_the_saved_entry_of_an_opt_in_suite_survives_a_skipped_run",
+      "strategy": "unit",
+      "claim": "A saved empty entry admits a suite whose methods all still opt out.",
+      "control": "The same suite needs timings when enabled. A missing or damaged entry remains a stop.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/quick-history-results.md#skipped-suites"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Saving two skipped methods left an empty entry and the named preview returned 1.",
+    "fixed": "The preview returns 0 with the opt-in off and 1 when enabled without timings.",
+    "evidence": "llm-dlc/loops/quick-history-results.md#skipped-suites"
+  }
+}
