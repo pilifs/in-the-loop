@@ -115,6 +115,7 @@ class Pilot(unittest.TestCase):
         self.assertIs(result["activation"], False)
         return " ".join(result["blockers"])
 
+    # guards: esc-1985af9b18b14b2395d8fcd2f5eeabd2
     def test_existing_sequence_is_incomplete_and_a_synthetic_pass_is_only_a_comparison(self):
         result = pilot.check(pilot.PACKAGE / "incomplete.json", AT)
         self.assertFalse(result["activation"])

@@ -8,7 +8,13 @@ The [manifest](pilot-evidence-v1.json) pins the reviewed inputs to `4d7a12d62171
 python3 -m factory.campaign_pilot factory/campaign-pilot/incomplete.json --at 1798380000
 ```
 
-Expect exit 1 and a reason for each missing source. The [saved sequence](../campaign_rehearsal/records/the-return.json) names no scenario, has four stand-ins and no Q112 version. [Q112](../campaign-admission.md) is now present in source. The [Q113 reader](../campaign_rehearsal/evidence.py) still has no Q112 file inventory. Earlier results cannot fill this gap. Exit 0 means only that the supplied packet is internally consistent. See [evidence format and controls](evidence.md).
+Expect exit 1 and a reason for each missing source. Exit 0 means only that the supplied packet is internally consistent. See [evidence format and controls](evidence.md).
+
+## The earlier recording
+
+The pilot uses [Q149’s exact copy of the earlier Q113 recording](../campaign_evidence/records/the-return.json). It names no scenario, has four stand-ins and no Q112 version. [Q112](../campaign-admission.md) is now present in source. The [Q113 reader](../campaign_rehearsal/evidence.py) still has no Q112 file inventory. Earlier results cannot fill this gap.
+
+At `7b1752cbba84` on develop, the rehearsal had replaced its recording. The pilot correctly refused the changed bytes, so its test could no longer confirm the four stand-ins. The Q149 copy matches the original at `4d7a12d62171` byte for byte and keeps the reviewed digest unchanged.
 
 ## Decide in order
 
