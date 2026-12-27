@@ -884,6 +884,19 @@ Rules still own the meaning of their values and must exclude mutable shared stat
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
 
+### Check the journal codecs
+
+From the checkout root with cached dependencies, run the
+[three encoding and recovery tests](tests/journal_codecs.rs) with the journal feature alone.
+
+```sh
+cargo test --manifest-path engine/Cargo.toml --locked --offline -p itl-engine --no-default-features --features journal --test journal_codecs
+```
+
+The tests enable `serde_json/raw_value` to supply a literal line feed inside a JSON value.
+They check raw fragments, a decoder that loses a signed zero and the number of times
+recovery decodes an input. The [bridge](bridge/src/lib.rs) keeps its own transfer check.
+
 ### Share a sync across independent groups
 
 Use [`Journal::commit_groups`](src/journal/grouped.rs) for consecutive requests under one writer lock.
