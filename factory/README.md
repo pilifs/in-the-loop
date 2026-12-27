@@ -170,8 +170,17 @@ the original and fixed outcomes and the remaining field check. It asks the curre
 [saved pin](../replays/setups/made-up-vf-150.json) and both controls. Only a match returns zero here.
 Missing `jsonschema` leaves this check unverified. Ordinary [replay](../lib/README.md#replays) differences still warn.
 
-`python3 factory memory-limit` says which agents' own Python scripts really get their memory limit
-([what it does](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out)). Only a person switches it on or off.
+`python3 factory memory-limit` shows [the limit](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out)
+at the last recorded start for each enrolled agent and checks the client's scope now. A Python program seen there
+with the conversation's mark runs outside this particular limit. An empty check cannot prove that every launch got it.
+The short answer flags incomplete checks above the rows. Use `--full` for each row.
+
+In `--json`, `last` describes a recorded start. Read each agent's `withoutNow` together with `scopeCheck`.
+Only a `complete` check can give zero. With `incomplete`, an entry could not be read and its owner is
+unknown. A positive count is then a minimum. Without a visible match the count is `null`, as it is for
+an `unreadable` scope or `noClient` (no check).
+
+Only a person switches the limit on or off.
 The part that runs at the start of a script is [python_limit_start.py](services/python_limit_start.py), installed as a copy.
 Try a change to it with `python3 -B -m factory.services.rehearse_python_limit`, which uses stand-ins and a home folder of its own.
 An agent with the limit can measure its own scripts, and nobody else's: `python3 -m factory.services.python_limit_measure MINUTES`.

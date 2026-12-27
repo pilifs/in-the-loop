@@ -1,0 +1,43 @@
+{
+  "id": "esc-4a6298d487c84095a83e35a2212b903e",
+  "paths": [
+    "factory/services/python_limit.py"
+  ],
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "8a531104ebb1ab1d54eb67452b71d7a8e3e8ed9f",
+  "firstFailure": "84dbe9ea4fa69058df18e753dcfc74cba91cd9b4",
+  "symptom": "The memory limit report showed zero programs outside the limit when it could not read the client scope. A partial count looked complete too.",
+  "evidence": "llm-dlc/loops/sec-1-memory-limit-report.md#before-the-change",
+  "next": "Keep the paired observations when changing how client scopes are read or summarized.",
+  "classification": "escape",
+  "component": "memory limit report",
+  "vf": "VF-152",
+  "originalRun": "ink-8",
+  "detectingRun": "sec-1, synthetic inputs",
+  "expected": "Only a completed check can say it saw no matches. Preserve a positive partial count as a minimum.",
+  "invariant": "An unreadable client scope or entry must remain distinct from a successful observation in every rendering.",
+  "cause": "The counter suppressed read failures and the report had only the resulting integer.",
+  "miss": "weak assertion",
+  "whyMissed": "The earlier check expected zero after the client disappeared and supplied finished counts to the renderer.",
+  "lesson": "Keep the last verified start fixed. Compare an empty list with a failed list read, then fail an entry after two matches.",
+  "strategy": "python-limit-report",
+  "guards": [
+    {
+      "selector": "factory/test_python_limit.py::Report.test_a_failed_read_never_looks_like_a_completed_count",
+      "strategy": "unit",
+      "claim": "Each read failure qualifies the current count without losing earlier evidence in short text, full text or JSON.",
+      "control": "A readable empty list yields zero. A readable nonmatch after two matches leaves two and a complete check.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/sec-1-memory-limit-report.md#after-the-change"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "An empty list and a failed list read gave the same text and JSON, as did two matches with and without an unreadable entry.",
+    "fixed": "A failed list read yields an unknown count. Two matches survive a failed entry as a lower bound.",
+    "evidence": "llm-dlc/loops/sec-1-memory-limit-report.md#after-the-change"
+  }
+}

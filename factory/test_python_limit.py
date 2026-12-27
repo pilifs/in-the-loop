@@ -9,14 +9,15 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory import run  # noqa: E402
 from factory.base import pairing  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
+from factory.commands.memory_limit import memory_limit  # noqa: E402
 from factory.services import python_limit as limit, python_limit_start as start  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -301,33 +302,138 @@ class Start(unittest.TestCase):
 
 
 class Report(unittest.TestCase):
+    def answer(self, *scopes, shared=False):
+        """One recorded start per conversation. Each scope lists the marks on its Python programs, or a failed read."""
+        names = "ABCDEF"[:len(scopes)]
+        digests = {name: start.digest("codex", "word-" + name) for name in names}
+        listed = {name: (digest, 1000 * limit.SECOND) for name, digest in digests.items()}
+        starts = [dict(digest=d, at=1100 * limit.SECOND, code=start.LIMITED, ms=12, unit="test.scope") for d in digests.values()]
+        switch = SimpleNamespace(home=Path("/fake"), agents=lambda: listed, starts=lambda since: starts, installed=lambda: "yes")
+        live, entries, contents = {}, {}, {}
+        for pid, (name, scope) in enumerate(zip(names, scopes), 10):
+            if scope is None:
+                continue
+            live[digests[name]] = ("codex", 10 if shared else pid, 1050 * limit.SECOND)
+            if isinstance(scope, Exception):
+                contents[pid] = scope
+            else:
+                numbers = [str(pid * 100 + n) for n in range(len(scope))]
+                entries.update(zip(numbers, scope))
+                contents[pid] = " ".join(numbers)
+
+        def read(folder, file):
+            self.assertEqual(file, "cgroup.procs")
+            result = contents[int(folder.split("/")[-1])]
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+        def exe(path):
+            if isinstance(entries[path.split("/")[2]], FileNotFoundError):
+                raise FileNotFoundError
+            return "/made-up/python3"
+
+        def environment(pid):
+            if isinstance(entries[pid], Exception):
+                raise entries[pid]
+            return {"CODEX_SESSION_ID": "word-" + entries[pid]}
+
+        with (mock.patch("engine.python.itl_work.Work"), mock.patch.object(limit.time, "time_ns", lambda: 1200 * limit.SECOND),
+              mock.patch.multiple(limit, Switch=lambda: switch, clients=lambda home, wanted: live, scopes=lambda: {},
+                                  stopped=lambda since: set(), loads=lambda home: True,
+                                  identity=lambda work, name: {"digest": digests[name], "role": "worker"}),
+              mock.patch.object(start, "group", lambda pid: f"/scope/{pid}"), mock.patch.object(start, "read", side_effect=read) as lists,
+              mock.patch.object(limit.os, "readlink", exe), mock.patch.object(start, "environment_of", environment)):
+            answer = memory_limit()
+        self.assertEqual(lists.call_count, len({pid for _, pid, _ in live.values()}))
+        return run.render(answer), run.render(answer, full=True), json.loads(run.render(answer, as_json=True))["agents"]
+
+    # guards: esc-4a6298d487c84095a83e35a2212b903e
+    def test_a_failed_read_never_looks_like_a_completed_count(self):
+        for scope, status, seen, wording in (
+                ([], "complete", 0, "none seen (check complete)"),
+                (PermissionError(), "unreadable", None, "count unknown (client scope unreadable)"),
+                (["A", "A", FileNotFoundError()], "incomplete", 2, "at least 2 seen (incomplete"),
+                (["A", "A", "other"], "complete", 2, "2 seen (check complete)"),
+                ([ValueError()], "incomplete", None, "count unknown (incomplete"),
+                (["A", PermissionError(), "A"], "incomplete", 2, "at least 2 seen (incomplete")):
+            with self.subTest(scope=scope):
+                short, full, (row,) = self.answer(scope)
+                self.assertEqual(short, full)
+                self.assertIn("got the limit", short)
+                self.assertIn("client scope now: " + wording, short)
+                self.assertEqual("check incomplete for A" in short, status != "complete")
+                self.assertEqual("works" in short, seen == 0)
+                self.assertEqual((row["last"], row["lastLimited"]), ("limited", 1100 * limit.SECOND))
+                self.assertEqual((row["scopeCheck"], row["withoutNow"]), (status, seen))
+
+    def test_a_gap_follows_its_scope_even_below_the_short_answer(self):
+        for gap in ("A", "B"):
+            _, full, rows = self.answer(*[[name, name, PermissionError() if name == gap else "other"] for name in "AB"])
+            for row in rows:
+                affected = row["name"] == gap
+                self.assertEqual((row["scopeCheck"], row["withoutNow"]), ("incomplete" if affected else "complete", 2))
+                detail = full.split("\n" + row["name"] + "  ")[1].splitlines()[0]
+                self.assertIn("at least 2 seen" if affected else "2 seen (check complete)", detail)
+        short, full, rows = self.answer([], [], [], [], [], PermissionError())
+        self.assertIn("Client scope check incomplete for F.", short)
+        self.assertIn("more lines with --full", short)
+        self.assertNotIn("\nF  ", short)
+        self.assertIn("\nF  ", full)
+        self.assertIn("count unknown", full)
+        self.assertEqual((rows[-1]["scopeCheck"], rows[-1]["withoutNow"]), ("unreadable", None))
+
+    def test_a_shared_read_has_no_owner_for_an_unreadable_entry(self):
+        short, _, rows = self.answer(["A", PermissionError("private"), "other"], [], shared=True)
+        self.assertEqual([(r["scopeCheck"], r["withoutNow"]) for r in rows], [("incomplete", 1), ("incomplete", None)])
+        self.assertIn("unread entries cannot be attributed", short)
+        for detail in ("word-", "private", "/scope/", '"pid"', '"environment"'):
+            self.assertNotIn(detail, short + json.dumps(rows))
+        # Two clients share a scope. Only the Codex mark is unreadable.
+        live = {INK: ("claude", 7, 5), AXE: ("codex", 8, 5)}
+        marks = {"CLAUDE_CODE_SESSION_ID": "c-ink", "CODEX_SESSION_ID": "\udcff"}
+        with (mock.patch.object(start, "group", return_value=WINDOW), mock.patch.object(start, "read", return_value="23") as read,
+              mock.patch.object(limit.os, "readlink", return_value="/made-up/python3"), mock.patch.object(start, "environment_of", return_value=marks)):
+            self.assertEqual(limit.client_scopes(live), {INK: ("complete", 1), AXE: ("incomplete", None)})
+            read.assert_called_once_with("/sys/fs/cgroup" + WINDOW, "cgroup.procs")
+
     def test_works_needs_a_script_of_the_running_client_that_got_its_limit_since_the_switch(self):
         second, unit = limit.SECOND, start.UNIT + "0" * 24 + ".scope"
         with tempfile.TemporaryDirectory() as home:
             switch = limit.Switch(Path(home))
-            with mock.patch.object(limit.time, "time_ns", lambda: 1000 * second):
-                switch.on("INK", INK)
+            switch.folder.mkdir(parents=True)
+            switch.write({"INK": (INK, 1000 * second)})
 
-            def say(*codes, now=INK, loads=True, at=1100 * second, client=1050, role="worker", without=0):
+            def say(*codes, now=INK, loads=True, at=1100 * second, client=1050, role="worker", installed="yes", stopped=True):
                 (switch.folder / "starts").write_text("".join(f"{at} {INK} {code} {unit} 60\n" for code in codes))
                 with (mock.patch.object(limit, "clients", lambda home, wanted: {INK: ("claude", 7, client * second)} if client else {}),
-                      mock.patch.object(limit, "scopes", lambda: {unit: 3 << 30}), mock.patch.object(limit, "without", lambda *who: without),
-                      mock.patch.object(limit, "stopped", lambda since: {unit}), mock.patch.object(limit, "loads", lambda home: loads)):
-                    return limit.report(limit.look(switch, 1200 * second, lambda name: {"digest": now, "role": role}), 1200 * second)
-            self.assertEqual(say(0, 0)[1:4], ["INK  works: its last script got the limit", "    since 3 min: 2 with the limit, the last 1 min ago; stopped at the limit: 1",
-                                              "    now: 1 with the limit, the largest 3.0 GiB; 0 Python programs without"])
+                      mock.patch.object(limit, "scopes", lambda: {unit: 3 << 30}), mock.patch.object(switch, "installed", lambda: installed),
+                      mock.patch.object(start, "group", return_value=WINDOW), mock.patch.object(start, "read", return_value=""),
+                      mock.patch.object(limit, "stopped", lambda since: {unit} if stopped else None), mock.patch.object(limit, "loads", lambda home: loads)):
+                    seen = limit.look(switch, 1200 * second, lambda name: {"digest": now, "role": role})
+                    return "\n".join(limit.report(seen, 1200 * second))
+            self.assertIn("INK  works: its last script got the limit", say(0, 0))
+            self.assertIn("since 3 min: 2 with the limit, the last 1 min ago; stopped at the limit: 1", say(0, 0))
+            self.assertIn("running with this limit in separate scopes: 1 seen, the largest 3.0 GiB", say(0))
             for lines, word in ((say(0, at=900 * second), "not proven yet"), (say(0, at=1000 * second), "not proven yet"), (say(0, client=1150), "not proven yet"), (say(0, client=1099), "not proven yet"),
-                                (say(0, client=0), "isn't running now"), (say(0, 5), "NOT CONFIRMED"), (say(0, None), "NOT CONFIRMED"), (say(0, now=JET), "NOT PROTECTED"),
+                                (say(0, client=0), "no client found"), (say(0, 5), "NOT CONFIRMED"), (say(0, None), "NOT CONFIRMED"), (say(0, now=JET), "NOT PROTECTED"),
                                 (say(0, now=None), "NOT PROTECTED"), (say(0, loads=False), "NOT PROTECTED"), (say(0, role="watcher"), "NOT RIGHT"),
-                                (say(0, without=2), "works, but 2 of its Python programs run without"), (say(7, role=None), "works: ")):
-                self.assertIn(word, lines[1])
-            self.assertIn("1 with the limit but not their place in the kill order", say(7)[2])
-            switch.off("INK")
+                                (say(0, installed="older"), "not this checkout's version"), (say(), "not proven yet")):
+                self.assertIn(word, lines)
+                self.assertNotIn("works", lines)
+            self.assertIn("works: ", say(7, role=None))
+            self.assertIn("1 with the limit but not their place in the kill order", say(7))
+            self.assertIn("stopped at the limit: unknown", say(7, stopped=False))
+            short, _, (row,) = self.answer(None)
+            self.assertEqual((row["last"], row["scopeCheck"], row["withoutNow"], row["stopped"]), (None, "noClient", None, 0))
+            self.assertIn("not checked (no client found)", short)
+            self.assertNotIn("check incomplete", short)
+            self.assertIn("stopped at the limit: 0", short)
             self.assertEqual(limit.report({"agents": [], "installed": "no"}, 0), ["The memory limit is off for every agent."])
 
     def test_with_nobody_on_the_list_the_report_looks_at_no_program(self):
         with tempfile.TemporaryDirectory() as home:
-            never = {name: mock.Mock(side_effect=AssertionError(name)) for name in ("processes", "clients", "scopes", "stopped", "loads", "without", "identity")}
+            never = {name: mock.Mock(side_effect=AssertionError(name)) for name in ("processes", "clients", "scopes", "stopped", "loads", "client_scopes", "without", "identity")}
             with mock.patch.multiple(limit, **never):
                 self.assertEqual(limit.report(limit.look(limit.Switch(Path(home)), 5, never["identity"]), 5), ["The memory limit is off for every agent."])
 
@@ -344,10 +450,14 @@ class Report(unittest.TestCase):
               mock.patch.object(start, "conversations", lambda client, pid, home: {1: {"c-ink"}, 2: {"c-jet"}, 3: {"c-other"}}[pid])):
             self.assertEqual(limit.clients(Path("/x"), {INK, JET}), {INK: ("claude", 1, 5)})
         self.assertEqual(asked, [1, 2])
-        self.assertEqual(limit.without(INK, "claude", 2 ** 22 + 1), 0)
+        with mock.patch.object(start, "group", side_effect=FileNotFoundError), mock.patch.object(start, "read") as read:
+            self.assertEqual(limit.client_scopes({INK: ("claude", 1, 5)}), {INK: ("unreadable", None)})
+            read.assert_not_called()
 
     def test_when_a_process_started(self):
-        self.assertLess(abs(time.time_ns() - limit.began(os.getpid())), 3600 * limit.SECOND)
+        with (mock.patch.object(start, "read", return_value="btime 100\n"), mock.patch.object(start, "stat", return_value=(1, "250")),
+              mock.patch.object(limit.os, "sysconf", return_value=100)):
+            self.assertEqual(limit.began(7), 102_500_000_000)
 
 
 class Command(unittest.TestCase):

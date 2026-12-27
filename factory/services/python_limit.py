@@ -9,7 +9,7 @@ record of starts are in ~/.local/state/in-the-loop/python-limit. Nothing that al
 """
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 import contextlib
 import fcntl
 import hashlib
@@ -186,17 +186,51 @@ def clients(home: Path, wanted) -> dict[str, tuple[str, int, int]]:
     return found
 
 
-def without(digest: str, client: str, pid: int) -> int:
-    """How many Python programs that carry this conversation's mark are in the scope of its client, so without a limit."""
-    count, others = 0, []
-    with contextlib.suppress(OSError):  # the client has just ended
-        others = start.read("/sys/fs/cgroup" + start.group(pid), "cgroup.procs").split()
+def without(scope: str, wanted: dict[str, str]) -> dict[str, tuple[str, int | None]]:
+    """Check one client scope once. A mark identifies a match. An unread entry could belong to any conversation."""
+    try:
+        others = start.read("/sys/fs/cgroup" + scope, "cgroup.procs").split()
+    except (OSError, ValueError):
+        return dict.fromkeys(wanted, ("unreadable", None))
+    counts = Counter()
+    kinds, incomplete = set(wanted.values()), set()
     for other in others:
-        with contextlib.suppress(OSError, ValueError):
-            if os.path.basename(os.readlink(f"/proc/{other}/exe")).startswith("python"):
-                word = start.said(client, start.environment_of(other))
-                count += bool(word) and start.digest(client, word) == digest
-    return count
+        try:
+            if not os.path.basename(os.readlink(f"/proc/{other}/exe")).startswith("python"):
+                continue
+            environment = start.environment_of(other)
+        except (OSError, ValueError):
+            incomplete.update(kinds)
+            continue
+        for client in kinds:
+            try:
+                if (word := start.said(client, environment)) and (digest := start.digest(client, word)) in wanted:
+                    counts[digest] += 1
+            except ValueError:  # a mark that can't be decoded only affects this kind of client
+                incomplete.add(client)
+    # A partial count is a lower bound. Without a match we have no number to give.
+    return {digest: ("incomplete", counts[digest] or None) if client in incomplete else ("complete", counts[digest])
+            for digest, client in wanted.items()}
+
+
+def client_scopes(live: dict) -> dict[str, tuple[str, int | None]]:
+    """Conversations can share a client, and clients can share a scope. Keep failures local to the read that failed."""
+    by_pid, by_scope = defaultdict(dict), defaultdict(dict)
+    for digest, (client, pid, _) in live.items():
+        by_pid[pid][digest] = client
+    found = {}
+    for pid, wanted in by_pid.items():
+        try:
+            scope = start.group(pid)
+        except (OSError, ValueError):
+            scope = ""
+        if scope.startswith("/"):
+            by_scope[scope].update(wanted)
+        else:
+            found.update(dict.fromkeys(wanted, ("unreadable", None)))
+    for scope, wanted in by_scope.items():
+        found.update(without(scope, wanted))
+    return found
 
 
 SCOPES = Path("/sys/fs/cgroup/user.slice/user-{0}.slice/user@{0}.service/app.slice".format(os.getuid()))
@@ -238,14 +272,15 @@ def look(switch: Switch, now: int, known) -> dict:
     if not listed:  # then there is nothing to look for among the programs that run
         return {"installed": switch.installed(), "agents": []}
     ran, live, running, killed = switch.starts(day), clients(switch.home, {digest for _, (digest, _) in listed}), scopes(), stopped(day // SECOND)
+    checks = client_scopes(live)
     agents = []
     for name, (digest, since) in listed:
         mine = [row for row in ran if row["digest"] == digest and row["at"] > since]
         units, got = {row["unit"] for row in mine}, [row for row in mine if row["code"] in (start.LIMITED, start.NO_ORDER)]
-        client, pid, there = live.get(digest, (None, None, 0))
+        client, _, there = live.get(digest, (None, None, 0))
         # An earlier success says nothing of a client that has started since. The kernel's start time can be off by a second or so.
         fresh = [row for row in mine if client and row["at"] > there + 2 * SECOND]
-        left = without(digest, client, pid) if client else 0
+        check, count = checks[digest] if client else ("noClient", None)
         says = known(name)
         agents.append({
             "name": name, "since": since, "sameConversation": says["digest"] == digest, "role": says["role"], "client": client,
@@ -253,7 +288,7 @@ def look(switch: Switch, now: int, known) -> dict:
             "notConfirmed": dict(Counter(start.WHY.get(row["code"], "the helper failed") for row in mine if row["code"] not in (start.LIMITED, start.NO_ORDER))),
             "withoutOrder": sum(row["code"] == start.NO_ORDER for row in mine), "milliseconds": sorted(row["ms"] for row in got),
             "stopped": None if killed is None else len(killed & units), "now": sorted(running[u] for u in units & running.keys()),
-            "withoutNow": left})
+            "scopeCheck": check, "withoutNow": count})
     installed = switch.installed()
     return {"installed": installed, "loads": installed != "no" and loads(switch.home), "agents": agents}
 
@@ -263,7 +298,7 @@ def ago(seconds: float) -> str:
 
 
 def state(row: dict, seen: dict) -> str:
-    """What is known for sure, never more. `works` needs a script of the client that runs now that really got its limit."""
+    """The last qualifying start on record. Never extend that evidence to all launches."""
     if seen["installed"] == "no" or not seen["loads"]:
         return "NOT PROTECTED: new Python programs don't load the limit"
     if row["role"] == "watcher":
@@ -271,14 +306,27 @@ def state(row: dict, seen: dict) -> str:
     if not row["sameConversation"]:
         return "NOT PROTECTED: it has another conversation now. Switch it on again"
     if not row["client"]:
-        return "on, but it isn't running now"
+        return "on, no current start verified"
     if row["last"] is None:
-        return "not proven yet: no Python script since it was switched on or its client started"
+        return "not proven yet: no qualifying start on record for this client since enrollment"
     if row["last"] == "without":
-        return "NOT CONFIRMED: its last script ran without the limit"
-    if row["withoutNow"]:
-        return f"works, but {row['withoutNow']} of its Python programs run without the limit now"
+        return "NOT CONFIRMED: its last recorded script ran without the limit"
+    if seen["installed"] == "older" or row["scopeCheck"] != "complete" or row["withoutNow"] != 0:
+        return "last recorded start got the limit"
     return "works: its last script got the limit"
+
+
+def current(row: dict) -> str:
+    """Only a finished check can report that it saw no matches."""
+    status, count = row["scopeCheck"], row["withoutNow"]
+    if status == "noClient":
+        return "not checked (no client found)"
+    if status == "unreadable":
+        return "count unknown (client scope unreadable)"
+    if status == "incomplete":
+        amount = "count unknown" if count is None else f"at least {count} seen"
+        return f"{amount} (incomplete, unread entries cannot be attributed)"
+    return f"{count} seen (check complete)" if count else "none seen (check complete)"
 
 
 def report(seen: dict, now: int) -> list[str]:
@@ -287,8 +335,13 @@ def report(seen: dict, now: int) -> list[str]:
     lines = [f"Memory limit for agents' own Python scripts: {start.LIMIT >> 30} GiB for each with all it starts, no swap"]
     if seen["installed"] == "older":
         lines.append("The installed copy is not this checkout's version. Switching an agent on again renews it.")
+    gaps = [row["name"] for row in seen["agents"] if row["scopeCheck"] in ("incomplete", "unreadable")]
+    if gaps:
+        affected = ", ".join(gaps) if len(gaps) <= 3 else f"{len(gaps)} agents"
+        lines.append(f"Client scope check incomplete for {affected}.")
+    lines.append("Only recorded starts are known. The client scope check looks for matching Python programs outside this limit.")
     for row in seen["agents"]:
-        lines.append(f"{row['name']}  {state(row, seen)}")
+        lines.append(f"{row['name']}  {state(row, seen)}  ·  client scope now: {current(row)}")
         day = now - row["since"] > DAY * SECOND
         said = [f"{'24 hours' if day else 'since ' + ago((now - row['since']) / SECOND)}: {row['limited']} with the limit"
                 + (f", the last {ago((now - row['lastLimited']) / SECOND)} ago" if row["lastLimited"] else "")]
@@ -297,7 +350,7 @@ def report(seen: dict, now: int) -> list[str]:
         said.append("stopped at the limit: " + ("unknown" if row["stopped"] is None else str(row["stopped"])))
         lines.append("    " + "; ".join(said))
         most = f", the largest {row['now'][-1] / (1 << 30):.1f} GiB" if row["now"] else ""
-        lines.append(f"    now: {len(row['now'])} with the limit{most}; {row['withoutNow']} Python programs without")
+        lines.append(f"    running with this limit in separate scopes: {len(row['now'])} seen{most}")
     return [*lines, OUTSIDE]
 
 
