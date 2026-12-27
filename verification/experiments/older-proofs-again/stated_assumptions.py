@@ -63,6 +63,8 @@ def kept(lists) -> list[int | None]:
 def verdict(said: dict) -> str:
     if said["differ"]:
         return "differs"
+    if said.get("refuted"):
+        return "refuted by the same counterexample on a JVM, under another assumption" + (", reworded since " + ", ".join(sorted({w["since"] for w in said["reworded"]})) if said["reworded"] else "")
     if said.get("helperProofs"):
         return "another proof of the same helper" + (", reworded since " + ", ".join(sorted({w["since"] for w in said["reworded"]})) if said["reworded"] else "")
     if said["reworded"]:
@@ -89,6 +91,8 @@ def add(route: str, row: str, job: str, name: str, said: dict, targets, cases: i
         entry["differ"] = said["differ"]
     if said.get("helperProofs"):
         entry["helperProofs"] = said["helperProofs"]
+    if said.get("refuted"):
+        entry["refuted"] = said["refuted"]
     if said.get("nothingStored"):
         entry["nothingStored"] = said["nothingStored"]
     PROOFS.append(entry)

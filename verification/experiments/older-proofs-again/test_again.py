@@ -1067,6 +1067,65 @@ class Compare(unittest.TestCase):
                     self.assertEqual(row["assumptions"]["differ"], [{"checks": {"then": 1, "now": 0}}])
                 self.assertEqual("rest on another proof of the same changed helper" in printed.getvalue(), not exits)
 
+    def test_a_refutation_under_another_assumption_is_only_noted_if_both_runs_have_the_same_counterexample_from_a_jvm(self):
+        logging = "nothing below INFO is logged (Logger.isLoggable is false for FINE)"
+
+        def check(text=logging, verdict="violation", value=20, outcome="0", by="jvm", reproduced=True, shrink=0, **changed):
+            said = {"target": "A#b", "verdict": verdict, "proof": "p", "search": {"engine": "native", "native": {"paths": 1}},
+                    "counterexample": {"input": f"b(code={value})", "outcome": outcome, "values": [str(value)], "shrink_runs": shrink, "call": {"class": "A", "method": "b"}},
+                    "replay": {"by": by, "reproduced": reproduced},
+                    "stated": {"assumptions": [{"kind": "library", "basis": "engine", "text": text}, {"kind": "initialization", "basis": "engine", "text": "initialized"}]}}
+            return {k: v for k, v in {**said, **changed}.items() if v is not None}
+
+        more = logging[:-1] + ", and true for INFO)"
+        noted = again.compare_assumptions([check()], [check(more, shrink=6)])  # how long the search shrank is no part of a counterexample
+        self.assertEqual((noted["differ"], noted["same"]), ([], False))  # named by itself, never folded into "same"
+        self.assertEqual(noted["refuted"], [{"check": 0, "counterexample": "b(code=20)", "then": [{"kind": "library", "basis": "engine", "text": logging}],
+                                             "now": [{"kind": "library", "basis": "engine", "text": more}]}])
+        self.assertNotIn("refuted", again.compare_assumptions([check()], [check()]))  # nothing differs, nothing to note
+
+        refused = {"a proof, not a refutation": (check(verdict="verified", counterexample=None, replay=None), check(more, verdict="verified", counterexample=None, replay=None)),
+                   "the stored answer is a proof": (check(verdict="verified", counterexample=None, replay=None), check(more)),
+                   "records that call it a proof, whatever else they keep": (check(verdict="verified"), check(more, verdict="verified")),
+                   "a new record that calls it a proof": (check(), check(more, verdict="verified")),
+                   "another input": (check(), check(more, value=21)),
+                   "another outcome": (check(), check(more, outcome="1")),
+                   "the stored run didn't replay it on a JVM": (check(by="interpreter"), check(more)),
+                   "the new run didn't replay it on a JVM": (check(), check(more, by="interpreter")),
+                   "the stored replay didn't reproduce it": (check(reproduced=False), check(more)),
+                   "the new replay didn't reproduce it": (check(), check(more, reproduced=False)),
+                   "a replay that only says so loosely": (check(), check(more, reproduced="true")),
+                   "no record of a replay then": (check(replay=None), check(more)),
+                   "no record of a replay now": (check(), check(more, replay=None)),
+                   "no counterexample in the stored record": (check(counterexample=None), check(more)),
+                   "no counterexample in the new record": (check(), check(more, counterexample=None)),
+                   "a counterexample without its input": (check(counterexample={"outcome": "0"}), check(more, counterexample={"outcome": "0"})),
+                   "no list stated now": (check(), {**check(more), "stated": {}})}
+        for name, (then, now) in refused.items():
+            with self.subTest(name):
+                said = again.compare_assumptions([then], [now])
+                self.assertTrue(said["differ"], name)
+                self.assertNotIn("refuted", said)
+
+        # Through the route of an example's task: listed under a name of its own, and the run passes.
+        def emit(root, date, said):
+            folder = root / "examples/123-sample/receipts/example" / date
+            (folder / "records").mkdir(parents=True)
+            (folder / "result.json").write_text(json.dumps(receipt("refuted", at=date, obligation="refuted")))
+            (folder / "records/verifier.json").write_text(json.dumps({"record": {"observations": [said]}}))
+
+        for name, now, exits in (("the same counterexample from a JVM", check(more), 0), ("another counterexample", check(more, value=21), 1)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                emit(root, "2026-11-01", check())
+                with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root),
+                      patch.object(again.subprocess, "run", lambda *a, **k: emit(root, "2026-12-27", now) or subprocess.CompletedProcess([], 0, stdout="")),
+                      contextlib.redirect_stdout(io.StringIO()) as printed, contextlib.redirect_stderr(io.StringIO())):
+                    self.assertEqual(again.run("123", ["example"], None), exits)
+                report = json.loads((root / "results/123.json").read_text())
+                self.assertEqual((report["changed"], report["otherAssumptions"], report["refutedUnderOtherAssumptions"]), ([], ["example"] if exits else [], [] if exits else ["example"]))
+                self.assertEqual("which a JVM reproduced both times" in printed.getvalue(), not exits)
+
     def test_a_selector_task_keeps_each_list_its_cases_state_once_and_another_assumption_in_one_case_fails_it(self):
         (class_path, known), = again.REWORDED.items()
 

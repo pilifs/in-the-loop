@@ -33,6 +33,15 @@
       ],
       "reason": "26 made-up cases that each break one condition, and the older-layout route with a proof cache as build.py leaves it. Where a real job keeps its proof cache was read from the folders of the recheck's jobs, not from a run with the change.",
       "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_report_keeps_what_each_new_proof_assumes_in_full_and_another_assumption_fails_an_example_row"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A refutation that states another assumption than the stored one is only noted, under a name of its own, if both saved records are refutations by the same counterexample and both say a JVM reproduced it. A proof, another input or outcome, a replay in the interpreter, a replay that didn't reproduce, and a record without a replay or a counterexample stay a difference that fails the run.",
+      "tests": [
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_refutation_under_another_assumption_is_only_noted_if_both_runs_have_the_same_counterexample_from_a_jvm"
+      ],
+      "reason": "The accepted case and 17 refused ones on made-up checks, and both outcomes through the tool's own run of a task. The real case, row 286-2, is in the record, compared by the same function.",
+      "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_report_keeps_what_each_new_proof_assumes_in_full_and_another_assumption_fails_an_example_row"
     }
   ]
 }

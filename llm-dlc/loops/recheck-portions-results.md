@@ -236,7 +236,7 @@ the jobs' work folders and from the outputs on the line, and compared by the too
 | Selector rows (portion 7) | 6,163 cases of 35 tasks | 6,017 | 138 | 8 | 24 tasks got no answer |
 | Experiment statements (8a, 8b) | 70 outputs | 33 | 37 | 0 | 1 was not asked |
 | Older layout (5, 6) | 30 records | 10 | 0 | 10 | 9 state no list, 1 cites another helper proof |
-| Beside the route (portion 4) | 5 tasks | 0 | 4 | 0 | **1 open** |
+| Beside the route (portion 4) | 5 tasks | 0 | 4 | 0 | 1 refutation under another assumption |
 
 - **Example rows.** Each new receipt's `records/verifier.json` was still in its job's folder, for all 244 tasks
   with a saved answer. Row 338's `bytes-parent`, whose receipt was refused, has the checker's own record in the
@@ -274,13 +274,21 @@ the jobs' work folders and from the outputs on the line, and compared by the too
 - **Beside the route.** The stored outcome is the file that the job named in `target.json` wrote. 287-2, 288-1
   and 289-2 state the class-path sentence in the words of `eb98793d52`; 290-2 has that and eight sentences in the
   words of `c7e7dedd7d`, one for each class whose initializer was observed, and none names a further root.
-- **Row 286-2 is open.** `vulnerable-protected-state-mutation`, refuted then and now, states 10 assumptions: 7 as
-  stored, 2 in the accepted rewordings (`eb98793d52`, and `c7e7dedd7d` with a single root), and one that says
-  more than the stored one. The sentence on `java.util.logging` ends "(Logger.isLoggable is false for CONFIG,
-  FINE, FINER, FINEST and ALL)" in the stored outcome, and goes on ", and true for INFO, WARNING and SEVERE)"
-  now. The words came with `99156cb31c` of 17 November, a day before the stored answer's job ran on an older
-  commit. It is neither of the accepted cases, so it is a question to the user and counts as open until they
-  have answered.
+- **Row 286-2** is a refutation that states one assumption in other words. `vulnerable-protected-state-mutation`,
+  refuted then and now, states 10 assumptions: 7 as stored, 2 in the accepted rewordings (`eb98793d52`, and
+  `c7e7dedd7d` with a single root), and one that says more than the stored one. The sentence on
+  `java.util.logging` ends "(Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL)" in the stored
+  outcome, and goes on ", and true for INFO, WARNING and SEVERE)" now. The words came with `99156cb31c` of 17
+  November. The user decided it on 27 December, as window 0 reported their words: "For row 286-2 and any later
+  refutation, PRF may just note a differing assumption if both runs found the same counterexample and a real JVM
+  reproduced it both times. List each case by name. Anything else still comes to me." Both saved outcomes have the
+  counterexample `ageAfterBinding(upperCasePattern=false, field="Age")` returning 32 and
+  `replay: {"by": "jvm", "reproduced": true}`. The tool checks exactly that (`refuted_alike`): both records are
+  refutations, the counterexample is the same in its input, its values, its call and its outcome (only the number
+  of rounds the search took to shrink it is left out), and both say a JVM reproduced it. Such a task is listed
+  under `refutedUnderOtherAssumptions` with the counterexample and both sentences, is never called the same, and
+  doesn't fail its job. A replay in the interpreter, a missing replay, another counterexample or a proof stays a
+  difference and a question to the user. Row 286-2 is the only such case of the recheck.
 - **Not recoverable:** no full list of a finished proof is missing. What can't be compared is named above: the ten
   older records and 8 selector cases with nothing stored, the nine effect and joint runs, and November's proof of
   row 160's helper.
@@ -291,6 +299,9 @@ was not read, so the task passed without a comparison; a new record of the older
 where the stored one did passed; a domain, bounds or observations that neither record states counted as equal; an
 assumption without words stopped the run with an error; and the record counted 24 selector tasks without an answer
 (rows 345 and 347) as finished proofs. pr-r's own count of the lists agreed with the record otherwise.
+
+No case is open after the user's two decisions. Each of the two is named by itself in the record: row 160 under
+`helperProofs`, row 286-2 under `refuted`.
 
 ## What stays open
 

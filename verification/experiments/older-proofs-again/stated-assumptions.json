@@ -29,7 +29,7 @@
    "same": 10
   },
   "beside the route": {
-   "differs": 1,
+   "refuted by the same counterexample on a JVM, under another assumption, reworded since c7e7dedd7d, eb98793d52": 1,
    "reworded since c7e7dedd7d, eb98793d52": 1,
    "reworded since eb98793d52": 3
   }
@@ -46,13 +46,7 @@
    "347": 12
   }
  },
- "open": [
-  {
-   "route": "beside the route",
-   "row": "286-2",
-   "proof": "vulnerable-protected-state-mutation"
-  }
- ],
+ "open": [],
  "helperProofsNote": "A proof of a changed helper that another proof rests on, as the jobs' proof caches keep it, by its claim key. The stored proof of row 160 cites the key sha256:5978cb6479a51e623abcd5d3577fad7261215a81793383dfb19d91afddd9c9f8. The repository has that proof only as this key, in the example's record and page, and not its statement, so the helper's own list of November can't be held against today's.",
  "lists": [
   [
@@ -7410,7 +7404,7 @@
    "targets": [
     "example286.adapter.BindingAdapter#ageAfterBinding"
    ],
-   "comparison": "differs",
+   "comparison": "refuted by the same counterexample on a JVM, under another assumption, reworded since c7e7dedd7d, eb98793d52",
    "lists": [
     83
    ],
@@ -7419,7 +7413,7 @@
     "c7e7dedd7d",
     "eb98793d52"
    ],
-   "differ": [
+   "refuted": [
     {
      "check": 0,
      "then": [
@@ -7435,7 +7429,8 @@
        "basis": "engine",
        "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
       }
-     ]
+     ],
+     "counterexample": "ageAfterBinding(upperCasePattern=false, field=\"Age\")"
     }
    ]
   },

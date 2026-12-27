@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T11:40:45.355Z",
-  "duration_seconds": 145491,
+  "ended": "2026-12-27T11:43:19.583Z",
+  "duration_seconds": 145645,
   "stats": {
     "turns": 53,
-    "api_calls": 1751,
-    "tool_calls": 1745,
+    "api_calls": 1757,
+    "tool_calls": 1751,
     "tool_errors": 17,
     "compactions": 9,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3672,
-      "output_tokens": 1910118,
-      "cache_read_input_tokens": 543394717,
-      "cache_creation_input_tokens": 4591977
+      "input_tokens": 3684,
+      "output_tokens": 1919359,
+      "cache_read_input_tokens": 545285776,
+      "cache_creation_input_tokens": 4603556
     }
   },
   "tools": {
-    "Bash": 1676,
+    "Bash": 1682,
     "SendMessage": 27,
     "Read": 24,
     "Write": 13,
@@ -181,24 +181,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:14:41.181Z",
-      "ended": "2026-12-27T11:40:45.355Z",
+      "ended": "2026-12-27T11:43:19.583Z",
       "turns": 5,
-      "api_calls": 87,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 108154,
-        "cache_read_input_tokens": 19990734,
-        "cache_creation_input_tokens": 288112
+        "input_tokens": 206,
+        "output_tokens": 117395,
+        "cache_read_input_tokens": 21881793,
+        "cache_creation_input_tokens": 299691
       },
-      "peak_context_tokens": 310922
+      "peak_context_tokens": 322501
     }
   ],
   "log": {
-    "sha256": "7ab546a4907e2f495f4bea5c36b942bae714d10165e8ba12137f084b29566d81",
-    "bytes": 12012268,
-    "lines": 13211,
+    "sha256": "bdd8d5c2799a03843ea9cdabaf0664142defd526a528c1ec1a0fdac59e500f43",
+    "bytes": 12054109,
+    "lines": 13255,
     "gzip_bytes": null,
-    "cutId": "6bec4adc1010b6356c09e41ebf920e220933aa5a4c0ba09fe393a337a3648f20",
+    "cutId": "3ea920b2b4e7445d17458178495dc0a01b044fa3cef66fbfaad86feb112a9900",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -739,6 +739,14 @@
       "summary": "Correct six points of the review of the recheck's assumptions",
       "body": "pr-r's review of d81f1ac216f4 (Q74 part 1, VF-055) found six defects, each reproduced. Corrected in again.py: every helper's proof of a chain is kept in the report, not only the first; proofs() reads the checker's file with one record or several, as statistics() does; a new record of the older layout that states no list where the stored one did is a difference; a domain, bounds or observations that neither record states counts as not checked, a helper's assumption is matched by kind, basis and words, and a helper that rests on another one must cite it by its key as the ID; an assumption without words no longer raises. A check with nothing stored is no longer called the same and is listed under nothingStoredAssumptions; a selector task without an answer is not compared.\n\nstated_assumptions.py no longer counts the 24 selector tasks of rows 345 and 347 that got no answer as proofs: the record has 397 entries, with 35 decided selector tasks (6,163 cases: 6,017 as stored, 138 reworded, 8 with nothing stored) and those 24 under withoutAProof, which is pr-r's own count. Row 286-2 is still listed as open here; the next commit settles it.\n\nVerified with a test case for each point, nine planted faults that the tests each catch, and the quick run 9a8f6d064ea94970821c594b86622a0e (clean, 218 replays matched). No job, no checker run and no slow test has run; one tool-tier guard was left out by the time filter.",
       "log_sha256": "7ab546a4907e2f495f4bea5c36b942bae714d10165e8ba12137f084b29566d81"
+    },
+    {
+      "change_id": "ynlxkxkprowsnpxkynpptttrxkpmlnxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note a refutation's differing assumption when a JVM reproduced it",
+      "body": "The user decided row 286-2 of the recheck of older proofs (VF-055) on 27 December 2026, as window 0 reported their words: for it and any later refutation, a differing assumption may just be noted if both runs found the same counterexample and a real JVM reproduced it both times; each case is listed by name and anything else still goes to them. again.py checks exactly that in the saved records of both runs (refuted_alike): both are refutations, the counterexample is the same in its input, values, call and outcome, and both say replay by jvm, reproduced true. Only the number of rounds the search took to shrink the counterexample is left out of that comparison. Such a task is listed under refutedUnderOtherAssumptions with the counterexample and both sentences, is never called the same and doesn't fail its job. A proof, another counterexample, a replay in the interpreter, a replay that didn't reproduce and a record without a replay stay a difference.\n\nThe record now names row 286-2 as such a case and no case is open; nothing else in it changes. The page and the note in VF-055 say so.\n\nVerified with one new unit test (the accepted case, 17 refused ones and both outcomes through a task's run), ten planted faults that it catches, and the quick run 8f37868ed84e48b5a5ee6565d857083f (clean, 218 replays matched). No job, no checker run and no slow test has run; one tool-tier guard was left out by the time filter.",
+      "log_sha256": "bdd8d5c2799a03843ea9cdabaf0664142defd526a528c1ec1a0fdac59e500f43"
     }
   ],
   "logs": {
@@ -1234,6 +1242,15 @@
       "lines": 13211,
       "gzip_bytes": null,
       "cutId": "6bec4adc1010b6356c09e41ebf920e220933aa5a4c0ba09fe393a337a3648f20",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "bdd8d5c2799a03843ea9cdabaf0664142defd526a528c1ec1a0fdac59e500f43": {
+      "url": null,
+      "bytes": 12054109,
+      "lines": 13255,
+      "gzip_bytes": null,
+      "cutId": "3ea920b2b4e7445d17458178495dc0a01b044fa3cef66fbfaad86feb112a9900",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
