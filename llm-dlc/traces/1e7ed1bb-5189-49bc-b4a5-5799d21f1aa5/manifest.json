@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T23:18:37Z",
-  "duration_seconds": 54424,
+  "ended": "2026-12-27T23:39:17Z",
+  "duration_seconds": 55664,
   "stats": {
     "turns": 3,
-    "api_calls": 573,
-    "tool_calls": 829,
-    "tool_errors": 27,
+    "api_calls": 597,
+    "tool_calls": 863,
+    "tool_errors": 28,
     "compactions": 5,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 3566052,
-      "output_tokens": 910950,
-      "cache_read_input_tokens": 163545227,
+      "input_tokens": 3661382,
+      "output_tokens": 944896,
+      "cache_read_input_tokens": 165869531,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 348,
-    "Bash": 278,
-    "Edit": 52,
-    "update_steps": 49,
-    "manage_task": 48,
-    "Write": 45,
+    "Read": 355,
+    "Bash": 295,
+    "Edit": 53,
+    "update_steps": 53,
+    "manage_task": 50,
+    "Write": 48,
     "schedule": 9
   },
   "files_touched": [
@@ -152,24 +152,24 @@
     {
       "index": 5,
       "started": "2026-12-27T23:16:08Z",
-      "ended": "2026-12-27T23:18:37Z",
+      "ended": "2026-12-27T23:39:17Z",
       "turns": 0,
-      "api_calls": 5,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 55794,
-        "output_tokens": 6564,
-        "cache_read_input_tokens": 162707,
+        "input_tokens": 151124,
+        "output_tokens": 40510,
+        "cache_read_input_tokens": 2487011,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 55789
+      "peak_context_tokens": 132178
     }
   ],
   "log": {
-    "sha256": "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f",
-    "bytes": 7019796,
-    "lines": 1550,
+    "sha256": "8876b0cbdff8905bab2b4c0bc8ef1f0abc209cc60664b6e43302da2d1dff1149",
+    "bytes": 7171908,
+    "lines": 1615,
     "gzip_bytes": null,
-    "cutId": "8897ed5353265dcbac14a972cd5833c190511a07be21036ee5a9a7a5879b5c9d",
+    "cutId": "35b519ba5202670d02ef1ff867ddc092f8708a7c94856ff4ab2c277ea5512700",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -334,6 +334,14 @@
       "summary": "Test prior-binary cache record alongside projection-1 control",
       "body": "Add tests/fixtures/prior-projection1-objects-hashcode-entry.json, a verbatim on-disk cache record written by the pre-repair jvmcontract 0.1.0 binary (sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686) for cb.HashCaller#m on Build A, and distinguish testing that actual prior-binary record from the generated same-binary projection-1 control in lib/tests/reuse.rs. Verified with test_costs.py lint, sync.py scan, and cargo test --test reuse callback_and_handle.",
       "log_sha256": "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f"
+    },
+    {
+      "change_id": "vvwsnnuomkpmvuqtsplqvzkorlloquzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "8876b0cbdff8905bab2b4c0bc8ef1f0abc209cc60664b6e43302da2d1dff1149"
     }
   ],
   "logs": {
@@ -514,6 +522,15 @@
       "lines": 1550,
       "gzip_bytes": null,
       "cutId": "8897ed5353265dcbac14a972cd5833c190511a07be21036ee5a9a7a5879b5c9d",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "8876b0cbdff8905bab2b4c0bc8ef1f0abc209cc60664b6e43302da2d1dff1149": {
+      "url": null,
+      "bytes": 7171908,
+      "lines": 1615,
+      "gzip_bytes": null,
+      "cutId": "35b519ba5202670d02ef1ff867ddc092f8708a7c94856ff4ab2c277ea5512700",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }

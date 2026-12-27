@@ -12,41 +12,57 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T02:02:29Z",
-  "ended": "2026-12-27T12:39:48Z",
-  "duration_seconds": 211039,
+  "ended": "2026-12-27T23:40:05Z",
+  "duration_seconds": 250656,
   "stats": {
-    "turns": 14,
-    "api_calls": 546,
-    "tool_calls": 831,
-    "tool_errors": 50,
-    "compactions": 4,
+    "turns": 15,
+    "api_calls": 1034,
+    "tool_calls": 1449,
+    "tool_errors": 72,
+    "compactions": 7,
     "peak_context_tokens": 511600,
     "usage": {
-      "input_tokens": 5902105,
-      "output_tokens": 610129,
-      "cache_read_input_tokens": 140401688,
+      "input_tokens": 8892453,
+      "output_tokens": 1062170,
+      "cache_read_input_tokens": 283191518,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 418,
-    "Read": 272,
-    "manage_task": 71,
-    "update_steps": 31,
-    "Write": 26,
-    "Edit": 9,
+    "Bash": 766,
+    "Read": 438,
+    "manage_task": 121,
+    "Write": 58,
+    "update_steps": 37,
+    "Edit": 25,
     "schedule": 4
   },
   "files_touched": [
+    "~/.cache/in-the-loop/ad-r-tmp/age-q106-step1.md",
+    "~/.cache/in-the-loop/ad-r-tmp/age-q106-step2.md",
     "~/.cache/in-the-loop/ad-r-tmp/audit_edge_cases.py",
     "~/.cache/in-the-loop/ad-r-tmp/audit_shadow.py",
+    "~/.cache/in-the-loop/ad-r-tmp/independent_q192.py",
     "~/.cache/in-the-loop/ad-r-tmp/inspect_real_journal.py",
     "~/.cache/in-the-loop/ad-r-tmp/note-age5-power-cut.md",
     "~/.cache/in-the-loop/ad-r-tmp/note-age5-writer-paused.md",
     "~/.cache/in-the-loop/ad-r-tmp/note-cleanup-hidden.md",
     "~/.cache/in-the-loop/ad-r-tmp/note-coming-up-bugs.md",
+    "~/.cache/in-the-loop/ad-r-tmp/note-fixed-index-locations.md",
     "~/.cache/in-the-loop/ad-r-tmp/note-step1-step2.md",
     "~/.cache/in-the-loop/ad-r-tmp/note-takeover.md",
+    "~/.cache/in-the-loop/ad-r-tmp/probe_age8.py",
+    "~/.cache/in-the-loop/ad-r-tmp/probe_q106_part1.py",
+    "~/.cache/in-the-loop/ad-r-tmp/probe_q106_part2.py",
+    "~/.cache/in-the-loop/ad-r-tmp/probe_q106_part3.py",
+    "~/.cache/in-the-loop/ad-r-tmp/run_part2.py",
+    "~/.cache/in-the-loop/ad-r-tmp/run_part3.py",
+    "~/.cache/in-the-loop/ad-r-tmp/verify_q192_2_pins.py",
+    "~/.cache/in-the-loop/ad-r-tmp/verify_q192_2_v2.py",
+    "~/.cache/in-the-loop/ad-r-tmp/verify_q230.py",
+    "~/.cache/in-the-loop/ad-r-tmp/verify_q231.py",
+    "~/.cache/in-the-loop/ad-r-tmp/verify_q232.py",
+    "~/.cache/in-the-loop/ad-r-tmp/verify_q257.py",
     "~/.cache/in-the-loop/reports/age-1-ad-r.md",
     "~/.cache/in-the-loop/reports/age-2-ad-r.md",
     "~/.cache/in-the-loop/reports/age-3-ad-r.md",
@@ -54,10 +70,24 @@
     "~/.cache/in-the-loop/reports/age-5-ad-r.md",
     "~/.cache/in-the-loop/reports/age-6-ad-r.md",
     "~/.cache/in-the-loop/reports/age-7-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-8-ad-r.md",
     "~/.cache/in-the-loop/reports/age-q101-ad-r-step1.md",
     "~/.cache/in-the-loop/reports/age-q101-ad-r-step2.md",
     "~/.cache/in-the-loop/reports/age-q101-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q106-ad-r.md",
     "~/.cache/in-the-loop/reports/age-q133-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q167-ad-r-step1.md",
+    "~/.cache/in-the-loop/reports/age-q167-ad-r-step2.md",
+    "~/.cache/in-the-loop/reports/age-q167-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q175-ad-r-step2.md",
+    "~/.cache/in-the-loop/reports/age-q175-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q192-2-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q192-2-landed-age.md",
+    "~/.cache/in-the-loop/reports/age-q192-2-landed-notice.md",
+    "~/.cache/in-the-loop/reports/age-q192-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q230-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q231-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-q232-ad-r.md",
     "~/.cache/in-the-loop/reports/age-q88-ad-r.md",
     "~/code/in-the-loop-ad-r/factory/commands/pairs.py",
     "~/code/in-the-loop-ad-r/factory/rules/pairs.py",
@@ -123,24 +153,66 @@
     {
       "index": 4,
       "started": "2026-12-27T09:39:42Z",
-      "ended": "2026-12-27T12:39:48Z",
+      "ended": "2026-12-27T17:18:45Z",
       "turns": 0,
-      "api_calls": 54,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 250782,
-        "output_tokens": 50493,
-        "cache_read_input_tokens": 4807705,
+        "input_tokens": 1231198,
+        "output_tokens": 150157,
+        "cache_read_input_tokens": 44133295,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 154266
+      "peak_context_tokens": 507734
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T17:18:46Z",
+      "ended": "2026-12-27T20:18:22Z",
+      "turns": 0,
+      "api_calls": 158,
+      "usage": {
+        "input_tokens": 1013342,
+        "output_tokens": 158042,
+        "cache_read_input_tokens": 47353386,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509916
+    },
+    {
+      "index": 6,
+      "started": "2026-12-27T20:18:33Z",
+      "ended": "2026-12-27T23:35:30Z",
+      "turns": 1,
+      "api_calls": 191,
+      "usage": {
+        "input_tokens": 881482,
+        "output_tokens": 172623,
+        "cache_read_input_tokens": 54948737,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510852
+    },
+    {
+      "index": 7,
+      "started": "2026-12-27T23:35:30Z",
+      "ended": "2026-12-27T23:40:05Z",
+      "turns": 0,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 115108,
+        "output_tokens": 21712,
+        "cache_read_input_tokens": 1162117,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 104844
     }
   ],
   "log": {
-    "sha256": "e2ffba7fa1e3ca80c7e05a83d2d763d5b5f56fc2802dfd85d5b7e16eac692eba",
-    "bytes": 5247648,
-    "lines": 1523,
+    "sha256": "f6af13d5e90035515c8c16ad103b8093e2859ca69f6dd0b6f20918d09401088f",
+    "bytes": 9041634,
+    "lines": 2789,
     "gzip_bytes": null,
-    "cutId": "7b6068b1582468cb4c1faa3b4e1a8687462c550901a0db9c75b779dfae203114",
+    "cutId": "603f29c2d0ca0178e2521cf5db60510bccdb9ea19954c96d1b9cac4c7e073d70",
     "generation": 1,
     "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6"
   },
@@ -353,6 +425,14 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "e2ffba7fa1e3ca80c7e05a83d2d763d5b5f56fc2802dfd85d5b7e16eac692eba"
+    },
+    {
+      "change_id": "vvwsnnuomkpmvuqtsplqvzkorlloquzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "f6af13d5e90035515c8c16ad103b8093e2859ca69f6dd0b6f20918d09401088f"
     }
   ],
   "logs": {
@@ -551,6 +631,15 @@
       "lines": 1523,
       "gzip_bytes": null,
       "cutId": "7b6068b1582468cb4c1faa3b4e1a8687462c550901a0db9c75b779dfae203114",
+      "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
+      "generation": 1
+    },
+    "f6af13d5e90035515c8c16ad103b8093e2859ca69f6dd0b6f20918d09401088f": {
+      "url": null,
+      "bytes": 9041634,
+      "lines": 2789,
+      "gzip_bytes": null,
+      "cutId": "603f29c2d0ca0178e2521cf5db60510bccdb9ea19954c96d1b9cac4c7e073d70",
       "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
       "generation": 1
     }

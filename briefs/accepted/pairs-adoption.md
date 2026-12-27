@@ -269,13 +269,17 @@ Exercise principal-level judgment. Return to me for consequential operational de
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | codex / gpt-6.3-astra (max) | `8fc25f3f-0de` | unknown | `lslkksqvksyx` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
+| domain | running | new | phase-start | `8fc25f3f-0dea-46c9-ab39-585bbb80769a` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
 ### Durable Changelog
@@ -294,6 +298,24 @@ Not yet executed.
     "ev-62cf2bfe34a6af46": {
       "at": "2026-12-27T23:38:19Z",
       "kind": "created"
+    },
+    "launch-bind-2f34efe3d4a608": {
+      "at": "2026-12-27T23:39:52Z",
+      "causalOrder": [
+        "2026-12-27T23:39:52Z",
+        "0-launch",
+        "2f34efe3d4a608"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-2f34efe3d4a608": {
+      "at": "2026-12-27T23:39:52Z",
+      "causalOrder": [
+        "2026-12-27T23:39:52Z",
+        "0-launch",
+        "2f34efe3d4a608"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "pairs-adoption",
@@ -330,7 +352,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-27T23:39:52Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "lslkksqvksyxoqvmurwqnnlxktksrxuy",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-27T23:39:52Z",
+        "0-launch",
+        "2f34efe3d4a608"
+      ],
+      "client": "codex",
+      "definitionSha256": "88c11ab1e4f63d82af8c0c717579993290ef9fa2a46380f60538bc0c2c873418",
+      "effort": "max",
+      "eventId": "launch-run-2f34efe3d4a608",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "runId": "pairs-adoption",
+      "session": "8fc25f3f-0dea-46c9-ab39-585bbb80769a",
+      "startedAt": "2026-12-27T23:39:52Z",
+      "status": "running",
+      "workspace": "pairs-adoption"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -345,14 +391,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-27T23:39:52Z",
+      "attempt": 1,
+      "baseRevision": "lslkksqvksyxoqvmurwqnnlxktksrxuy",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-27T23:39:52Z",
+        "0-launch",
+        "2f34efe3d4a608"
+      ],
       "client": "codex",
+      "definitionSha256": "88c11ab1e4f63d82af8c0c717579993290ef9fa2a46380f60538bc0c2c873418",
       "effort": "max",
+      "eventId": "launch-bind-2f34efe3d4a608",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 10,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "10",
+          "memory": "20G"
+        }
+      },
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "codex",
+        "session": "8fc25f3f-0dea-46c9-ab39-585bbb80769a"
+      },
+      "revision": 1,
+      "run": "pairs-adoption",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "pairs-adoption"
     },
     {
       "bindingPoint": "phase-start",
