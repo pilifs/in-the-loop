@@ -1079,7 +1079,7 @@ def _published_mutant(plan, source, folder, workdir, build, toolchain, acquired)
     copy of it (mutant/<the base JAR's name>). The base JAR stays an artifact (role `base`), off the classpath. That
     the commit's files are the JAR's sources is the sidecar's linkage, recorded and not checked here."""
     m = source["mutant"]
-    if not plan.network and not runtime_upstream.LOCAL_GIT.fullmatch(source["repository"]):
+    if not plan.network and not runtime_upstream.offline(source["repository"]):
         raise Refused("acquire", "a published-route mutant's sources are checked out from github.com, and the task's plan "
                                  "allows no acquisition (network: false)", needs="acquisition",
                       next="plan the task with acquisition (TaskPlan.network)")
@@ -1093,6 +1093,7 @@ def _published_mutant(plan, source, folder, workdir, build, toolchain, acquired)
                                           "parent": None}, dest, home, found)
     except runtime_maven.Blocked as b:
         raise Refused.blocked(b) from None
+    _mirrored(source)
     found.pop("changedByBuild", None)  # nothing is built in this checkout
     base_jar = workdir / acquired[0]
     held = runtime_jar.classes(base_jar)
@@ -1210,6 +1211,20 @@ def _replace_classes(base, out, made):
     return record
 
 
+def _mirrored(source):
+    """After a checkout: a revision whose commit a local mirror gave must not say that github.com gave it. A lock's
+    words are written before anything is fetched, so the prepared record's are put right here, its own and what it
+    says of a mutant's base. Nothing else of the record changes, and without a mirror nothing at all."""
+    held = (source.get("checkout") or {}).get("mirror")
+    if not held:
+        return
+    where = f"the local mirror {held['name']} of {held['of']}"
+    source["provenance"] = source["provenance"].replace("github.com", where)
+    base = (source.get("mutant") or {}).get("base")
+    if isinstance(base, dict) and isinstance(base.get("provenance"), str):
+        source["mutant"] = {**source["mutant"], "base": {**base, "provenance": base["provenance"].replace("github.com", where)}}
+
+
 def _prepare_upstream(plan, revision, locked, workdir):
     """The pinned commit checked out and built by its recipe (runtime_upstream.build: the checkout, the toolchain,
     the build, the produced JARs and the resolution, recorded as they happen), then the adapter and driver compiled
@@ -1247,6 +1262,7 @@ def _prepare_upstream(plan, revision, locked, workdir):
             raise Refused.blocked(b) from None
         finally:
             source["checkout"] = upstream.get("checkout")
+            _mirrored(source)
             source["built"] = upstream.get("outputs")
             toolchain["upstream"] = {**(upstream.get("toolchain") or {}), "steps": upstream.get("steps", [])}
             if patch and (upstream.get("checkout") or {}).get("patched"):
@@ -1281,7 +1297,7 @@ def _prepare_slice(plan, revision, locked, workdir):
     build, toolchain = _builder(source, workdir)
     acquired, log, cache = [], [], runtime_maven.Cache()
     try:
-        if not plan.network and not runtime_upstream.LOCAL_GIT.fullmatch(source["repository"]):
+        if not plan.network and not runtime_upstream.offline(source["repository"]):
             raise Refused("acquire", "a source slice is checked out from github.com, and the task's plan allows no "
                                      "acquisition (network: false)", needs="acquisition",
                           next="plan the task with acquisition (TaskPlan.network)")
@@ -1310,6 +1326,7 @@ def _prepare_slice(plan, revision, locked, workdir):
                                        "parent": source["history"].get("parent")}, dest, home, found)
         except runtime_maven.Blocked as b:
             raise Refused.blocked(b) from None
+        _mirrored(source)
         found.pop("changedByBuild", None)  # nothing is built in this checkout
         root = dest.resolve()
         for f in recipe["files"]:
@@ -1831,6 +1848,10 @@ def _scope(plan, sides):
                               "classSha256": p.source.get("target", {}).get("classSha256"),
                               "origin": next((a.origin for a in p.artifacts if a.role == "original"), None),
                               "parameters": _parameters(plan, where, p),
+                              # A commit that a local mirror gave: the receipt keeps where its bytes came from and
+                              # whose they are. A commit from the repository itself adds nothing here.
+                              **({"checkout": {k: p.source["checkout"][k] for k in ("fetchedFrom", "mirror")}}
+                                 if (p.source.get("checkout") or {}).get("mirror") else {}),
                               **({"mutant": {k: p.source["mutant"].get(k) for k in ("base", "patch", "description")}}
                                  if "mutant" in p.source else {})}
                           for r, (where, p, _) in sides.items()},

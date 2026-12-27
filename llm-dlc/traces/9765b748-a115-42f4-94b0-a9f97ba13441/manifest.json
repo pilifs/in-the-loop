@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T00:35:27.125Z",
-  "duration_seconds": 105573,
+  "ended": "2026-12-27T00:51:49.711Z",
+  "duration_seconds": 106556,
   "stats": {
-    "turns": 34,
-    "api_calls": 1309,
-    "tool_calls": 1321,
+    "turns": 35,
+    "api_calls": 1337,
+    "tool_calls": 1348,
     "tool_errors": 15,
     "compactions": 7,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2686,
-      "output_tokens": 1393004,
-      "cache_read_input_tokens": 386079231,
-      "cache_creation_input_tokens": 3501350
+      "input_tokens": 2744,
+      "output_tokens": 1424782,
+      "cache_read_input_tokens": 395360208,
+      "cache_creation_input_tokens": 3555705
     }
   },
   "tools": {
-    "Bash": 1281,
+    "Bash": 1308,
     "Read": 24,
     "Write": 13,
     "Edit": 1,
@@ -152,24 +152,24 @@
     {
       "index": 7,
       "started": "2026-12-27T00:08:27.064Z",
-      "ended": "2026-12-27T00:35:27.125Z",
-      "turns": 1,
-      "api_calls": 77,
+      "ended": "2026-12-27T00:51:49.711Z",
+      "turns": 2,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 158,
-        "output_tokens": 86658,
-        "cache_read_input_tokens": 17441140,
-        "cache_creation_input_tokens": 282174
+        "input_tokens": 216,
+        "output_tokens": 118436,
+        "cache_read_input_tokens": 26722117,
+        "cache_creation_input_tokens": 336529
       },
-      "peak_context_tokens": 304984
+      "peak_context_tokens": 359339
     }
   ],
   "log": {
-    "sha256": "31f384b8213f1d67ff5a04dd682f8a95e0d5294f4b7c1ad94a0d1b616c0716d5",
-    "bytes": 9165485,
-    "lines": 9809,
+    "sha256": "cac2ca3d8d1818ad690dd7560440e081548ead9790ea9caab0cfce7bee95cacd",
+    "bytes": 9351117,
+    "lines": 10004,
     "gzip_bytes": null,
-    "cutId": "31f46b9d18557cbb6025875dad4d4b6bdaae9fed1c36b743cf5548f9b81225d3",
+    "cutId": "349dc5840f9c0d0073e65ad1c0854dcacd2bd54f32bce3006a676067a17bfc1b",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -342,6 +342,14 @@
       "summary": "Take a pinned commit from a local mirror in a job without network",
       "body": "VF-055, round prf-4, the user's decision of 2026-12-27 on the rows of the recheck of older proofs that download: a pinned commit comes from a local mirror, and a job with declared inputs still has no network. With TARGETS_GIT_MIRRORS set, runtime_upstream.checkout takes a github.com repository's commit from the bare repository NAME.git in that folder and from nowhere else. The mirror's own origin must be the repository that target.json names, and it must hold the commit and its recorded parent. A missing mirror, another project's mirror or a missing commit is an acquire blocker with the reason, never a fallback. The record says fetchedFrom local-mirror:NAME.git and names the folder, its origin and the project. Without the variable nothing changes, the record included.\n\nagain.py: 19 rows listed under mirrors in inputs.json name a second readiness (5161bcdbb9e4, the folder of mirrors, no digest) and set the variable. Every other row's job is unchanged to the byte, and REVISION ROWS can be given more than once, so a row released earlier keeps its revision and its job. Row 105 stays under fetch: its commits are in a mirror, but its preparation is a Maven build that downloads. The four rows that need a sources JAR stay there too.\n\nChecked without the checker: again.py ready over all 108 rows in the job's kind of sandbox gives 95 ready (84 as before and 11 mirror rows, whose 68 tasks are prepared to the claim and the bytes of their stored answers) and 13 not, each for the reason the tables name (8 rows wait for twelve commits of six projects). Dry runs against the queue accept a job with two readinesses and leave released rows as they are. Quick tests ran clean (run 2e7ccf6c34b44a7b86d05814e227e09a, 276 files, 215 replays agree); the two new tests of the mirror take about 3 s each and ran by name. No job ran, no resolution, no slow or proof-tier test. What is missing and from where: llm-dlc/loops/recheck-mirrors-results.md.",
       "log_sha256": "31f384b8213f1d67ff5a04dd682f8a95e0d5294f4b7c1ad94a0d1b616c0716d5"
+    },
+    {
+      "change_id": "qoyqwvklllomlrpvwxynpnuxoxpqoqsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the mirror in the receipt and report, and let an offline plan use it",
+      "body": "VF-055, round prf-4, from pr-r's review of 184c04101cde. A preparation that took its commit from a local mirror still said github.com in its provenance, and nothing that stays on the line named the mirror: a receipt's scope dropped the checkout, and a recheck job keeps only its report. Now the prepared record's provenance names the mirror (also what a mutant says of its base), a receipt's records/verifier.json keeps fetchedFrom and mirror under scope.revisions.REVISION.checkout, the recheck's report keeps them per task under mirrors, beside the comparison, and the two rows of example 307 declare their preparation records as outputs. Each only for a commit from a mirror: every other record is unchanged, and so are the claim and its key.\n\nA plan that allows no acquisition was refused before the mirror was looked at. With TARGETS_GIT_MIRRORS set it can now take the commit there; without it the refusal stands. The two checks of a mirror for a commit and its parent keep a log each. The results page no longer says that lib does not differ: lib/tests/costs.json does, so the first mirror job builds the checker again from the same sources.\n\nChecked: the tool's 22 tests; the two tests of the mirror by name, which now also compare the claim record, the receipt's scope, an offline plan and a mutant; the 19 mirror rows again in the job's kind of sandbox (11 ready with the claim and bytes of their stored answers, 8 stop at a missing commit or mirror); quick tests clean (run 18c640ecc3ce413183a95e7e8baa8933, 277 files). No job ran, no slow or proof-tier test.",
+      "log_sha256": "cac2ca3d8d1818ad690dd7560440e081548ead9790ea9caab0cfce7bee95cacd"
     }
   ],
   "logs": {
@@ -531,6 +539,15 @@
       "lines": 9809,
       "gzip_bytes": null,
       "cutId": "31f46b9d18557cbb6025875dad4d4b6bdaae9fed1c36b743cf5548f9b81225d3",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "cac2ca3d8d1818ad690dd7560440e081548ead9790ea9caab0cfce7bee95cacd": {
+      "url": null,
+      "bytes": 9351117,
+      "lines": 10004,
+      "gzip_bytes": null,
+      "cutId": "349dc5840f9c0d0073e65ad1c0854dcacd2bd54f32bce3006a676067a17bfc1b",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

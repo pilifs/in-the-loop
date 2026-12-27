@@ -765,6 +765,34 @@ class SliceRouteTest(UpstreamCase):
         self.assertEqual(runtime.runtime_jar.read_class(self.work / "held/slice/after.jar", "fixture/Gate"),
                          runtime.runtime_jar.read_class(self.work / "net/slice/after.jar", "fixture/Gate"))
         self.assertEqual(held.classpath, net.classpath)
+        # Its own words don't say github.com gave the commit, and a preparation from the repository says what it said.
+        self.assertIn("fetched from the local mirror gate.git of https://github.com/example/gate, compiled alone", held.source["provenance"])
+        self.assertIn("fetched from github.com, compiled alone", net.source["provenance"])
+        # What a receipt keeps of the revision names the mirror, and only then. The claim is the same claim.
+        plan = self.plan_of([self.entry()])
+        kept = runtime._scope(plan, {"after": (self.work / "held", held, None)})["revisions"]["after"]
+        self.assertEqual(kept["checkout"], {"fetchedFrom": "local-mirror:gate.git", "mirror": checkout["mirror"]})
+        self.assertNotIn("checkout", runtime._scope(plan, {"after": (self.work / "net", net, None)})["revisions"]["after"])
+        from targets import workflow_ingest
+        claim = lambda prepared: workflow_ingest.claim_record(plan, self.folder / "target.json", {"after": (self.entry(), prepared, self.commits["after"])}, (), None)
+        self.assertEqual(claim(held), claim(net))
+        # A plan that allows no acquisition can take the commit from the mirror too, and without one it is refused as before.
+        with mock.patch.dict(os.environ, {runtime_upstream.MIRRORS: str(store)}), \
+                mock.patch.object(runtime_upstream, "REMOTE", side_effect=AssertionError("fetched from the network")):
+            quiet = runtime.prepare(self.plan_of([self.entry()], network=False), "after", self.work / "quiet")
+        self.assertEqual((quiet.stage, quiet.source["checkout"]["fetchedFrom"]), ("artifacts-ready", "local-mirror:gate.git"), quiet.diagnostic)
+        refused = runtime.prepare(self.plan_of([self.entry()], network=False), "after", self.work / "refused")
+        self.assertEqual(refused.failedStage, "acquire", refused.diagnostic)
+        self.assertIn("allows no acquisition", refused.diagnostic)
+        # A constructed mutant says the same of its base's commit, in its own words and in those about its base.
+        with mock.patch.dict(os.environ, {runtime_upstream.MIRRORS: str(store)}), \
+                mock.patch.object(runtime_upstream, "REMOTE", side_effect=AssertionError("fetched from the network")):
+            mutant = runtime.prepare(self.plan_of([self.mutant_entry()]), "mutant", self.work / "mutant-held")
+        self.assertEqual(mutant.stage, "artifacts-ready", mutant.diagnostic)
+        said = json.dumps([mutant.source["provenance"], mutant.source["mutant"]["base"]["provenance"]])
+        self.assertEqual((said.count("the local mirror gate.git of https://github.com/example/gate"), "from github.com" in said), (2, False), said)
+        self.assertEqual(runtime.runtime_jar.read_class(self.work / "mutant-held/slice/mutant.jar", "fixture/Gate"),
+                         runtime.runtime_jar.read_class(Path(base.manifest()["dir"]) / "mutant.jar", "fixture/Gate"))
 
     @cost("tool")
     def test_a_mirror_that_is_missing_is_another_projects_or_lacks_the_commit_stops_the_task_and_nothing_else_is_asked(self):

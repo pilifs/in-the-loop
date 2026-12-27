@@ -1179,8 +1179,13 @@ last part of the repository's address, and from nowhere else.
   against the commit's ID, which is the hash of its content.
 - A missing folder or mirror, a mirror of another project or a missing commit is an `acquire` blocker that names
   what is missing. Nothing falls back to the network or to another mirror while the variable is set.
-- The preparation record says where the bytes came from: `checkout.fetchedFrom` is `local-mirror:NAME.git`, and
-  `checkout.mirror` names the folder, its origin and the project (`of`). Without the variable the record is as before.
+- The preparation record (`prepared.json`) says where the bytes came from: `checkout.fetchedFrom` is
+  `local-mirror:NAME.git`, `checkout.mirror` names the folder, its origin and the project (`of`), and `provenance`
+  names the mirror where it would say github.com.
+- A receipt keeps the same two fields: `records/verifier.json` has them under `scope.revisions.REVISION.checkout`.
+  The claim and its key don't change with where a commit came from.
+- Without the variable every record is as before, and a plan that allows no acquisition is refused as before. With
+  it, such a plan can take the commit from the mirror.
 
 A build captured for later use ([`upstream_artifact.py`](tools/targets/upstream_artifact.py)) still wants a checkout
 fetched from the repository itself, so a build from a mirror is not taken as a capture.

@@ -169,6 +169,12 @@ def _git():
     return str(Path(found).resolve())
 
 
+def offline(repository):
+    """Whether a pinned commit of `repository` can be had without the network: a named local Git source, or any
+    github.com repository while a folder of local mirrors is set (`mirror` then says whether it holds the commit)."""
+    return bool(LOCAL_GIT.fullmatch(repository) or os.environ.get(MIRRORS))
+
+
 def _project(url):
     """A repository's address as two spellings of one project compare: without a trailing slash or `.git`."""
     return url.strip().rstrip("/").removesuffix(".git")
@@ -206,8 +212,8 @@ def mirror(steps, url, commits, env):
     origin = out.strip()
     if code != 0 or _project(origin) != _project(url):
         refuse(f"the local mirror {name} is a mirror of {origin or 'no recorded origin'}, not of {url}")
-    for commit in commits:
-        code, _ = steps.run("git-mirror-has", git + ["--git-dir", folder, "cat-file", "-e", f"{commit}^{{commit}}"],
+    for step, commit in zip(("git-mirror-has", "git-mirror-has-parent"), commits):  # a log each
+        code, _ = steps.run(step, git + ["--git-dir", folder, "cat-file", "-e", f"{commit}^{{commit}}"],
                             steps.workdir, env, GIT_TIMEOUT)
         if code != 0:
             refuse(f"the local mirror {name} does not have commit {commit} of {url}")

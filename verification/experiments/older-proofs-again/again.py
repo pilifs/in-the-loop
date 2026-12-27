@@ -227,6 +227,19 @@ def solvers(attempt: Path) -> list[str | None]:
         return []
 
 
+def taken(attempt: Path) -> dict[str, dict]:
+    """The revisions of an attempt whose commit a local mirror gave, as its record of the checker keeps them
+    (scope.revisions.REVISION.checkout: `fetchedFrom` and `mirror`, which names the project). Empty when every
+    commit came from its repository."""
+    try:
+        said = json.loads((attempt / "records/verifier.json").read_text())
+        records = [said["record"]] if "record" in said else said["records"]
+        return {name: revision["checkout"] for r in records
+                for name, revision in (((r.get("identities") or {}).get("scope") or {}).get("revisions") or {}).items() if revision.get("checkout")}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
 def environment(solver: str | None) -> dict[str, str]:
     """What build.py runs in for tasks of one solver setting. build.py passes both variables on to the checker. A
     setting this process happens to have is none of a task whose stored answer came from the checker's own choice."""
@@ -447,6 +460,10 @@ def run(number: str, tasks: list[str], seconds: str | None, kept: dict[str, Path
             rows[task]["same"] = False  # the same verdict from another solver is another answer than the stored one
         # After the comparison, which they are no part of: the counts differ from run to run.
         rows[task]["statistics"] = now and statistics(attempt)
+        # Where a revision's bytes came from, when a local mirror gave its commit: a job's work folder is thrown away, so
+        # the report keeps it on the line. No part of the comparison, and no key at all for a commit from its repository.
+        if now and (held := taken(attempt)):
+            rows[task]["mirrors"] = held
         if not rows[task]["same"]:
             rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
             for attempt in new:
@@ -783,8 +800,26 @@ def beside(created: str, revision: str | None = None, portion: list[str] | None 
             folder = f"verification/.work-{row['row'][:3]}/{BESIDE}/jars"
             first = {"name": "the pinned JARs, from the cache", "run": f"python3 {where}/again.py {JARS} {row['row'][:3]} {folder}", "cwd": "."}
             row = {**row, "override": {**said, "steps": [first, *({**step, "run": f"{step['run']} --jars {folder}"} for step in said["steps"])]}}
+        elif len(said.get("needs") or []) > 1:
+            # A row that takes commits from a local mirror: its script prepares each revision of the task's pair through
+            # the route, and the preparation record says where the commit came from. The job keeps those records.
+            row = {**row, "override": {**said, "outputs": [*said.get("outputs", []), *prepared(row["vars"]["example"], said["steps"])]}}
         out.append(row)
     return {**document, "rows": out}
+
+
+def prepared(example: str, steps: list[dict]) -> list[str]:
+    """The preparation records that a script beside the route writes for the tasks its steps name
+    (`prove.py TASK ... --work FOLDER`): FOLDER/TASK/prepare/REVISION/prepared.json for both revisions of the task's pair."""
+    target = json.loads((ROOT / "examples" / example / "target.json").read_text())
+    pairs = {p["name"]: p for p in target["history"].get("pairs") or []}
+    out = []
+    for step in steps:
+        found = re.search(r"prove\.py (\S+) .*--work (\S+)", step["run"])
+        task = found and next((t for t in target["tasks"] if t["id"] == found[1]), None)
+        pair = task and pairs.get(task.get("pair"))
+        out += [f"{found[2]}/{found[1]}/prepare/{pair[side]}/prepared.json" for side in ("before", "after")] if pair else []
+    return out
 
 
 def jars(number: str, to: Path) -> int:

@@ -3,6 +3,7 @@
   "behavior": "Does a job without network take an example's pinned commit from the project's local mirror, say so in its record, and stop when the mirror can't give exactly that commit?",
   "paths": [
     "examples/tools/targets/runtime_upstream.py",
+    "examples/tools/targets/runtime.py",
     "verification/experiments/older-proofs-again/again.py",
     "verification/experiments/older-proofs-again/inputs.json"
   ],
@@ -10,7 +11,7 @@
   "claims": [
     {
       "strategy": "real boundary",
-      "claim": "With TARGETS_GIT_MIRRORS set, a slice's commit comes from the mirror and nothing else is asked. The record names the mirror, its origin and the project, and the commit, tree, checked parent, compiled files and class are those of the same slice fetched the usual way. Without the variable the record is as it was.",
+      "claim": "With TARGETS_GIT_MIRRORS set, a slice's commit comes from the mirror and nothing else is asked, also for a plan that allows no acquisition and for a constructed mutant's base. The preparation record names the mirror, its origin and the project, and says so in its provenance. What a receipt keeps of the revision names it too. The commit, tree, checked parent, compiled files, class and the claim record are those of the same slice fetched the usual way. Without the variable every record is as it was, and an offline plan is refused as before.",
       "tests": [
         "examples/tools/targets/test_runtime_upstream.py::SliceRouteTest.test_a_job_without_network_takes_the_pinned_commit_from_the_projects_local_mirror_and_says_so"
       ],
@@ -30,10 +31,12 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "A row listed under `mirrors` names the second readiness and the variable, every other row's job is unchanged, a row keeps the revision it is named with, both requests in verification/readiness are the operations the jobs name, the first operation's key has not moved, and each mirror row names the project of its example's target.json.",
+      "claim": "A row listed under `mirrors` names the second readiness and the variable, every other row's job is unchanged, a row keeps the revision it is named with, both requests in verification/readiness are the operations the jobs name, the first operation's key has not moved, and each mirror row names the project of its example's target.json. A row beside the route that names the mirrors keeps the preparation records of its tasks' revisions as outputs, and the recheck's report names a mirror that gave a commit, beside the comparison.",
       "tests": [
         "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_released_row_declares_what_it_reads_and_a_row_that_must_fetch_stays_as_it_was_written",
-        "verification/experiments/older-proofs-again/test_again.py::Compare.test_the_request_the_queue_reads_is_the_operation_the_jobs_name_and_every_listed_row_is_one"
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_the_request_the_queue_reads_is_the_operation_the_jobs_name_and_every_listed_row_is_one",
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_task_is_asked_with_the_solver_its_stored_answer_came_from",
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_job_runs_again_only_for_the_answers_that_still_rest_on_it"
       ],
       "reason": "The batch is plain data made from the table, and the expected job is written out by hand. That the runner hands two readinesses to one job is not in it: no such job has run.",
       "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_row_is_ready_only_if_its_step_reaches_the_checker_on_what_its_job_declares"

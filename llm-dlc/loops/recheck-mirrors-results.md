@@ -19,9 +19,11 @@ stand-in in its place. No stored answer and no example changed, and no source of
   the bare repository `NAME.git` there and from nowhere else. The mirror's own origin must be the repository that
   `target.json` names, and it must hold the commit and its recorded parent. The checkout still checks the commit's
   ID, which is the hash of its content, and records its tree. Anything missing is an `acquire` blocker with the
-  reason. The record says `fetchedFrom: local-mirror:NAME.git` and names the folder, its origin and the project
-  under `mirror`. Without the variable nothing changes, the record included. The guide is
+  reason. Without the variable nothing changes, the records included. A plan that allows no acquisition can take
+  the commit from the mirror as well. The guide is
   [A pinned commit from a local mirror](../../examples/README.md#a-pinned-commit-from-a-local-mirror).
+- **The records** ([`runtime.py`](../../examples/tools/targets/runtime.py)). [Where the mirror is
+  named](#where-a-record-names-the-mirror) is its own section below.
 - **The jobs.** A row that `inputs.json` lists under `mirrors` names a second readiness,
   `5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667`, which reads the folder
   `~/.cache/in-the-loop/git-mirrors` as it is, and sets the variable. The folder has no digest: a mirror grows when
@@ -89,6 +91,21 @@ SHA-256 of every prepared JAR against the stored answer's. A slice compiled from
 the stored answer names. The tool's own test compares a slice from a mirror with the same slice fetched the usual
 way: same commit, tree, parent, compiled files and class.
 
+## Where a record names the mirror
+
+A job's work folder is thrown away, so what stays on the line has to say it.
+
+| Record | What it says | Does it stay on the line? |
+|---|---|---|
+| `prepared.json` of a revision | `source.checkout.fetchedFrom` is `local-mirror:NAME.git`, `source.checkout.mirror` names the folder, its origin and the project (`of`), and `source.provenance` says "the local mirror NAME.git of URL" where a lock says "github.com". The same for what a mutant says of its base | only for 307-1 and 307-2, whose jobs now declare the two `prepared.json` of their task as outputs |
+| a receipt's `records/verifier.json` | `scope.revisions.REVISION.checkout` with `fetchedFrom` and `mirror`, only for a commit from a mirror | in the example's receipts, when a receipt is kept |
+| the recheck's report `results/NNN.json` | `tasks.TASK.mirrors.REVISION` with the same two fields, read from the new receipt. Beside the comparison, not part of it | **yes**, for every row of `older-example-proofs` |
+
+The claim and its key are the same whichever way the commit came: the tool's test builds the claim record from a
+mirror's preparation and from the usual one and finds them equal, and the check below held every one of the 68
+tasks against its stored claim. No job has written these records yet. I read them from the tests and from the
+preparations that the check ran.
+
 ## Rows that still can't be prepared
 
 Five rows stay under `fetch` in `inputs.json`. Their jobs are written without inputs and would stop as portion 0
@@ -122,7 +139,8 @@ needs a setup job that captures the build, with the network. That is not describ
 
 ## The revision of the recheck
 
-This round changes one file of the example tools, `examples/tools/targets/runtime_upstream.py`, and its test.
+This round changes two files of the example tools, `examples/tools/targets/runtime_upstream.py` and
+`examples/tools/targets/runtime.py`, and one test file.
 
 - **Portions that are running or done stay as they are.** Their rows are on `93f934a892f7`, and they keep that
   revision: name them after it, and the batch leaves their jobs alone. Tried with rows 197 and 312 against the
@@ -131,7 +149,10 @@ This round changes one file of the example tools, `examples/tools/targets/runtim
   it took, and none of their jobs sets it. An answer is compared by its claim key and the bytes it was decided on.
 - **The 84 rows need no new revision.** They can all go on running on `93f934a892f7`.
 - **Only the mirror rows need the revision that has this round**, because `93f934a892f7` can't take a commit from
-  a mirror. The checker is the same one: `lib/` does not differ between the two, so both use the same build of it.
+  a mirror. The checker's sources are the same: `lib/src`, `lib/Cargo.toml`, `lib/Cargo.lock`, `lib/build.rs` and
+  `lib/benchmark` do not differ between the two. But `lib/tests/costs.json` does, and the runner keeps a build of
+  the checker for each state of the folder `lib`. So the first mirror job builds the checker once more from the
+  same sources, about five minutes, as row 312's job did in portion 0.
 
 ## Not seen by the check
 
@@ -140,6 +161,7 @@ This round changes one file of the example tools, `examples/tools/targets/runtim
   (`jobs/pipeline.py`, `lay_readiness`), and the dry run accepts such a job. No job with two has run. The first
   portion of mirror rows shows it, and its smallest row is 313 (four tasks, five minutes estimated).
 - A mirror that is changed while a job reads it.
+- A receipt or a report that names a mirror, written by a real job. The fields are tested, and no job has run.
 
 ## What ran, and what didn't
 
