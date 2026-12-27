@@ -12,49 +12,49 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:15.606Z",
-  "ended": "2026-12-27T00:56:37.417Z",
-  "duration_seconds": 3562,
+  "ended": "2026-12-27T02:25:44.555Z",
+  "duration_seconds": 8909,
   "stats": {
-    "turns": 2,
-    "api_calls": 8,
-    "tool_calls": 12,
-    "tool_errors": 0,
+    "turns": 3,
+    "api_calls": 124,
+    "tool_calls": 219,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 25641,
+    "peak_context_tokens": 259043,
     "usage": {
-      "input_tokens": 16501,
-      "output_tokens": 564,
-      "cache_read_input_tokens": 165257,
+      "input_tokens": 267020,
+      "output_tokens": 45793,
+      "cache_read_input_tokens": 20322315,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6,
-    "exec": 6
+    "exec": 122,
+    "Bash": 97
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:15.606Z",
-      "ended": "2026-12-27T00:56:37.417Z",
-      "turns": 2,
-      "api_calls": 8,
+      "ended": "2026-12-27T02:25:44.555Z",
+      "turns": 3,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 16501,
-        "output_tokens": 564,
-        "cache_read_input_tokens": 165257,
+        "input_tokens": 267020,
+        "output_tokens": 45793,
+        "cache_read_input_tokens": 20322315,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 25641
+      "peak_context_tokens": 259043
     }
   ],
   "log": {
-    "sha256": "756a2bb0ad069b1dd8c854b88af1b161b9a1fb6dfc464d5af4857faaa07b3880",
-    "bytes": 92660,
-    "lines": 64,
+    "sha256": "2d8ca9d7306e458a19cd535a75d9b11fe8c648916b9a3c56e82df7d4bc64c3dd",
+    "bytes": 2030994,
+    "lines": 937,
     "gzip_bytes": null,
-    "cutId": "6d6a9523a8c77cfc5956f1fa549c666fcad3985af1cb4c077065fe839c157d4f",
+    "cutId": "7d4c74775cfe1c172791e08bf6953eb67864d5d6908ca5f5ca45f6da9697435b",
     "generation": 1,
     "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7"
   },
@@ -67,6 +67,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "756a2bb0ad069b1dd8c854b88af1b161b9a1fb6dfc464d5af4857faaa07b3880"
+    },
+    {
+      "change_id": "rqkpumuzyyyqutmwrzuotmxnxrvzktqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep typed checker searches in example results",
+      "body": "The older-proof recheck refused both loop attempts and a Boolean flag in native statistics. Preserve the full search, give each statistic and pass an explicit type, and check the checker declarations against the example schema. Historical replays load the schema from the selected revision.\n\nThe two reduced cases reproduce the original refusals. The three affected properties and five controls passed validation and an in-memory format 2 round trip. All 1,451 existing results validated without changes and all 1,054 saved checker searches fit. The quick checks passed 277 targets with 217 matching replays. Slower tests and new proofs were left out.",
+      "log_sha256": "2d8ca9d7306e458a19cd535a75d9b11fe8c648916b9a3c56e82df7d4bc64c3dd"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 64,
       "gzip_bytes": null,
       "cutId": "6d6a9523a8c77cfc5956f1fa549c666fcad3985af1cb4c077065fe839c157d4f",
+      "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7",
+      "generation": 1
+    },
+    "2d8ca9d7306e458a19cd535a75d9b11fe8c648916b9a3c56e82df7d4bc64c3dd": {
+      "url": null,
+      "bytes": 2030994,
+      "lines": 937,
+      "gzip_bytes": null,
+      "cutId": "7d4c74775cfe1c172791e08bf6953eb67864d5d6908ca5f5ca45f6da9697435b",
       "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7",
       "generation": 1
     }

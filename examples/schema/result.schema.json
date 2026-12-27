@@ -788,6 +788,36 @@
         "unwind": { "description": "The loop unwinding bound.", "type": "integer" },
         "maxArrayLength": { "description": "The bound on the length of an array parameter.", "type": "integer" },
         "stage": { "description": "The input range of the run the verdict comes from, as `[0:20]`; null for the whole range.", "type": ["string", "null"] },
+        "staging": { "description": "The interval policy for JBMC runs.", "enum": ["staged", "full-range", "tight"] },
+        "confirmation": {
+          "description": "The separate JBMC check of a native proof, when requested.",
+          "type": "object",
+          "required": ["status", "seconds"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "enum": ["confirmed", "disagreed", "no-verdict", "not-asked"] },
+            "checker": { "type": "string" },
+            "seconds": { "type": "number" },
+            "reason": { "type": "string" }
+          }
+        },
+        "phases": {
+          "description": "Seconds for the whole check, including work outside the individual runs.",
+          "type": "object",
+          "required": ["seconds", "setup", "harness", "gaps", "contracts", "runs", "replay", "jvm", "other"],
+          "additionalProperties": false,
+          "properties": {
+            "seconds": { "type": "number" },
+            "setup": { "type": "number" },
+            "harness": { "type": "number" },
+            "gaps": { "type": "number" },
+            "contracts": { "type": "number" },
+            "runs": { "type": "number" },
+            "replay": { "type": "number" },
+            "jvm": { "type": "number" },
+            "other": { "type": "number" }
+          }
+        },
         "sharedCallees": { "description": "The callees taken as one function in both versions, as `Class.method`.", "type": "array", "items": { "type": "string" } },
         "fallback": { "description": "Under `--engine auto`: why the own checker gave no verdict before JBMC was run.", "type": "string" },
         "deadlineSeconds": { "description": "The check's one deadline (`--timeout`), which every run in `runs` had a budget out of (lib/src/deadline.rs, step 4a of llm-dlc/loops/sound-verdicts.md). Absent in results written before 2026-11-06.", "type": "number" },
@@ -800,7 +830,35 @@
             "additionalProperties": false,
             "properties": {
               "checker": { "description": "`native` for the tool's own checker, `jbmc` for JBMC.", "enum": ["native", "jbmc"] },
-              "purpose": { "description": "`proof`; `fallback`, JBMC after the own checker gave no verdict; `shared`, with the shared callees as one function (once per refinement, with the callees still shared); `as-written`, again without them; or `probe`, the vacuity probe.", "enum": ["proof", "fallback", "shared", "as-written", "probe"] },
+              "purpose": { "description": "`proof`; `fallback`, JBMC after the own checker gave no verdict; `shared`, with the shared callees as one function (once per refinement, with the callees still shared); `as-written`, again without them; `probe`, the vacuity probe, or `startup witness`, a candidate found from a JVM startup property.", "enum": ["proof", "fallback", "shared", "as-written", "probe", "startup witness"] },
+              "attempt": {
+                "description": "How this attempt treated loops beyond its bound and whether its answer stood.",
+                "type": "object",
+                "required": ["loops", "unwind", "answered"],
+                "additionalProperties": false,
+                "properties": {
+                  "loops": { "enum": ["given up at the bound", "covered from their entry", "covered past the bound"] },
+                  "unwind": { "type": "integer", "minimum": 0 },
+                  "answered": { "type": "boolean" }
+                }
+              },
+              "nativePass": {
+                "$anchor": "nativePass",
+                "description": "The native pass when captured, including the call boundaries and the identities of the log and transcript.",
+                "type": "object",
+                "required": ["schema", "calls", "clauses", "ending", "nativeLog", "nativeLogSha256", "transcript", "transcriptSha256"],
+                "additionalProperties": false,
+                "properties": {
+                  "schema": { "const": "jvmcontract-native-pass/v1" },
+                  "calls": { "type": "string", "pattern": "^[FSU?]*$" },
+                  "clauses": { "type": "integer", "minimum": 0 },
+                  "ending": { "enum": ["verified", "violation", "unverifiable"] },
+                  "nativeLog": { "type": "string", "minLength": 1 },
+                  "nativeLogSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                  "transcript": { "type": "string", "minLength": 1 },
+                  "transcriptSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+                }
+              },
               "stage": { "description": "The input interval of a preliminary JBMC stage, as `[0:20]`; null for every input.", "type": ["string", "null"] },
               "budgetSeconds": { "description": "The time the run was given.", "type": "number" },
               "seconds": { "description": "The time it took.", "type": "number" },
@@ -816,7 +874,7 @@
                 "description": "The size of what the run solved: JBMC's SSA `steps` and verification `conditions` left after simplification, and the formula's `variables` and `clauses` (null where the run did not say). Absent in results written before 2026-11-06.",
                 "type": "object",
                 "additionalProperties": false,
-                "properties": { "steps": { "type": "number" }, "conditions": { "type": "number" }, "variables": { "type": ["number", "null"] }, "clauses": { "type": ["number", "null"] } }
+                "properties": { "steps": { "type": "integer", "minimum": 0 }, "conditions": { "type": "integer", "minimum": 0 }, "variables": { "type": ["integer", "null"], "minimum": 0 }, "clauses": { "type": ["integer", "null"], "minimum": 0 } }
               },
               "phasesExcess": { "description": "The seconds by which the run's named phases add up past its `seconds`, beyond the tolerance (lib/src/phases.rs `Phases::excess`, step 1a of llm-dlc/loops/engine-priorities.md): a run whose phases cannot be trusted, flagged rather than scaled to fit. Absent when they fit, and in results written before 2026-11-06.", "type": "number", "exclusiveMinimum": 0 }
             }
@@ -832,7 +890,7 @@
             "additionalProperties": false,
             "properties": {
               "id": { "description": "The stable id: kind and member, with the JDK's version for a JDK call, as `jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.4.1`.", "type": "string" },
-              "kind": { "enum": ["jdk-constructor", "jdk-void-method", "jdk-reference-method", "class-initializer", "string-conversion", "jdk-primitive-method", "jdk-static-method", "missing-body", "invokedynamic", "monitor"] },
+              "kind": { "enum": ["jdk-constructor", "jdk-void-method", "jdk-reference-method", "class-initializer", "string-conversion", "jdk-primitive-method", "jdk-static-method", "missing-body", "invokedynamic", "invoke-dynamic", "monitor"] },
               "checker": { "description": "Whose approximation it is: `jbmc` for JBMC's (step 4c of llm-dlc/loops/sound-verdicts.md); absent for the tool's own checker's.", "enum": ["jbmc"] },
               "call": { "description": "The member as Java writes it.", "type": "string" },
               "sites": { "description": "Where the run met it, `pkg.Class.method:line`.", "type": "array", "items": { "type": "string" } },
@@ -903,9 +961,71 @@
           "items": { "type": "string" }
         },
         "native": {
-          "description": "The own checker's account of its search, when the verdict is its: the numbers of its summary line (paths, merges, solverCalls, solvingSeconds, gatesEvaluated, evaluatingSeconds, divisions, divisionsBuilt, multiplications, multiplicationsBuilt, variables, clauses, seconds), and since 2026-11-06 the seconds of its other phases (loadingSeconds, decodingSeconds, encodingSeconds, witnessSeconds; lib/src/phases.rs).",
+          "description": "Statistics from lib/src/bmc/mod.rs Stats. Counts and seconds, structured evidence and flags vary with the solver and the work it did. The result stores loops and assumed separately above.",
           "type": "object",
+          "additionalProperties": false,
           "properties": {
+            "pass": { "$ref": "#nativePass" },
+            "paths": { "type": "integer", "minimum": 0 },
+            "merges": { "type": "integer", "minimum": 0 },
+            "solverCalls": { "type": "integer", "minimum": 0 },
+            "conflicts": { "type": "integer", "minimum": 0 },
+            "inputsTried": { "type": "integer", "minimum": 0 },
+            "callsTried": { "type": "integer", "minimum": 0 },
+            "callsDrawn": { "type": "integer", "minimum": 0 },
+            "callsMended": { "type": "integer", "minimum": 0 },
+            "parts": { "type": "integer", "minimum": 0 },
+            "stepChecks": { "type": "integer", "minimum": 0 },
+            "arithmeticAnswers": { "type": "integer", "minimum": 0 },
+            "solvingSeconds": { "type": "number", "minimum": 0 },
+            "gatesEvaluated": { "type": "integer", "minimum": 0 },
+            "evaluatingSeconds": { "type": "number", "minimum": 0 },
+            "divisions": { "type": "integer", "minimum": 0 },
+            "divisionsBuilt": { "type": "integer", "minimum": 0 },
+            "multiplications": { "type": "integer", "minimum": 0 },
+            "multiplicationsBuilt": { "type": "integer", "minimum": 0 },
+            "reciprocals": { "type": "integer", "minimum": 0 },
+            "reciprocalsProved": { "type": "integer", "minimum": 0 },
+            "quotients": { "type": "integer", "minimum": 0 },
+            "commonDivisors": { "type": "integer", "minimum": 0 },
+            "oddParts": { "type": "integer", "minimum": 0 },
+            "readBacks": { "type": "integer", "minimum": 0 },
+            "readBacksProved": { "type": "integer", "minimum": 0 },
+            "wordOperations": { "type": "integer", "minimum": 0 },
+            "variables": { "type": "integer", "minimum": 0 },
+            "clauses": { "type": "integer", "minimum": 0 },
+            "seconds": { "type": "number", "minimum": 0 },
+            "loadingSeconds": { "type": "number", "minimum": 0 },
+            "decodingSeconds": { "type": "number", "minimum": 0 },
+            "encodingSeconds": { "type": "number", "minimum": 0 },
+            "witnessSeconds": { "type": "number", "minimum": 0 },
+            "tied": { "type": "integer", "minimum": 0 },
+            "summariesReused": { "type": "integer", "minimum": 0 },
+            "callsAsOneFunction": { "type": "integer", "minimum": 0 },
+            "callsRelated": { "type": "integer", "minimum": 0 },
+            "callsAsWritten": { "type": "boolean" },
+            "needsJvm": { "type": "boolean" },
+            "cycles": { "type": "array", "items": { "type": "integer" } },
+            "relations": { "type": "array", "items": { "type": "string" } },
+            "largeArrays": { "type": "array", "items": { "type": "string" } },
+            "exhaustedUnwinding": {
+              "description": "Where the bound ran out, with a trip count and a sufficient bound when known.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["class", "method", "pc", "unwind"],
+                "additionalProperties": false,
+                "properties": {
+                  "class": { "type": "string" },
+                  "method": { "type": "string" },
+                  "pc": { "type": "integer", "minimum": 0 },
+                  "line": { "type": "integer", "minimum": 0 },
+                  "unwind": { "type": "integer", "minimum": 0 },
+                  "trips": { "type": "integer", "minimum": 0 },
+                  "coveringUnwind": { "type": "integer", "minimum": 0 }
+                }
+              }
+            },
             "finiteQueries": {
               "description": "Queries answered by reduced word diagrams and any configured backing solver in finite-word mode, with the strategy, diagram limits and fallback disposition.",
               "type": "object",
@@ -935,8 +1055,7 @@
                 "limitReached": { "type": "string", "enum": ["inputs", "nodes"] }
               }
             }
-          },
-          "additionalProperties": { "type": "number" }
+          }
         }
       }
     },
