@@ -1,0 +1,43 @@
+{
+  "id": "esc-e07c6476719243ff9803074fd710b25b",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory campaign return example",
+  "paths": [
+    "factory/services/campaign_return_example.py",
+    "factory/test_campaign_return_example.py",
+    "llm-dlc/loops/campaign-return-example-results.md"
+  ],
+  "head": "fda528483190523423fc64acafbc9fedcc940353",
+  "submitted": "fda528483190523423fc64acafbc9fedcc940353",
+  "firstFailure": "fda528483190523423fc64acafbc9fedcc940353",
+  "originalRun": "mat-q242",
+  "detectingRun": "mat-q242, ma-r review and MAT confirmation",
+  "symptom": "The proposal reader still reported completion after the selected inbox command generation changed from one to 23.",
+  "evidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections",
+  "expected": "Verify the exact generation, complete recipient set, recording actor and receipt binding.",
+  "invariant": "Only the original issuance can supply the proposed command.",
+  "cause": "The reader matched owner and request without checking the selected generation.",
+  "miss": "weak assertion",
+  "whyMissed": "The reader matched owner and request without checking the selected generation.",
+  "lesson": "Vary each command field independently of its receipt and recording actor.",
+  "strategy": "campaign-return-example",
+  "owner": "Campaign return example",
+  "next": "Keep the current workshop observation separate from the hypothetical example.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_return_example.py::ReturnExample.test_each_read_and_its_own_delivery_are_required",
+      "strategy": "unit",
+      "claim": "Verify the exact generation, complete recipient set, recording actor and receipt binding.",
+      "control": "Change the command generation alone, remove one inbox item and change only the recording actor.",
+      "reason": "The reader matched owner and request without checking the selected generation.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections"
+      }
+    }
+  ]
+}

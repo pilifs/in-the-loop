@@ -9,10 +9,9 @@ from dataclasses import asdict, dataclass
 from engine.python import itl_work as itl
 from factory.base.problem import Problem
 from factory.base.refs import key
-from factory.campaign_rehearsal import objective, reader, scenarios
 from factory.rules import campaign_integration as integration
 from factory.rules.campaigns import DISPATCHER, owner, require
-from . import campaign_fixture as fixture
+from . import campaign_fixture as fixture, campaign_return_card as card
 from .dispatch_campaign import OPERATOR, PREFIX
 
 MANAGER, WORKER, PEER, WHOLE = map(fixture.agent, ("harbour", "Cedar-W", "Cedar-R", "harbour-whole"))
@@ -26,25 +25,21 @@ STEPS = (("ask", MANAGER), ("answer", OPERATOR), ("resume", DISPATCHER), ("reope
 
 
 def observation(doc):
-    """Use only recorded sources. Reuse Q113's reader and its exact combined-failure observation."""
+    """Recognize this one failed child against the captured private head, without a live lab."""
     rows, terms = doc["rows"], doc["terms"]
-    facts = reader.read(rows)
-    seen = scenarios.Seen(facts)
-    require(not seen.broken and not seen.gaps, "uncertain failure history")
-    at, refusal = scenarios._wrong_together(seen)
-    require(refusal["before"] == doc["good"], "wrong passing head")
-    try:
-        scenarios.given_out(seen, "harbour", "time", at, len(facts))
-    except scenarios.Missing:
-        pass
-    else:
-        raise Problem("existing correction already observed")
+    refs = [r["data"] for r in rows if r["kind"] == "Ref"]
+    require(len(refs) == 1 and refs[0]["campaign"] == "harbour" and refs[0]["before"] == doc["base"]
+            and refs[0]["head"] == doc["good"] and not any(r["kind"] == "Line" for r in rows),
+            "changed private head or line")
+    require(key(card.FAILED) == doc["tree"], "different failing tree")
     require(rows[-1]["kind"] == "CampaignDecision" and rows[-1]["data"]["action"] == "pause"
             and rows[-1]["actor"]["id"] == DISPATCHER["id"], "missing dispatcher pause")
     require(doc["refusal"] == dict(revision="need the latest matching verdict",
                                    reopen="need a current freeze", manager="only the dispatcher may reopen",
                                    advance="stale or unsuccessful trial", paused="campaign is paused"),
             "no observed authority gap")
+    require(rows[-2]["kind"] == "Cannot" and rows[-2]["data"]["why"] == doc["refusal"]["revision"],
+            "missing observed revision refusal")
     approvals = [r for r in rows if r["kind"] == "CampaignPermission"]
     require(len(approvals) == 1 and approvals[0]["id"] == doc["grant"] == key([PREFIX, terms])
             and approvals[0]["data"]["document"] == key(terms) and terms["action"] == "approve"
@@ -66,6 +61,18 @@ def observation(doc):
             "wrong review or trial")
     for review, trial, name in ((first, left, "kilometres"), (second, joint, "time")):
         r, t = review["doc"], trial["doc"]
+        who = r["reports"]["reviewer"]["owner"]
+        require(review["actor"]["owner"] == who and who != r["reports"]["worker"]["owner"]
+                and review["seq"] < trial["seq"] and trial["actor"]["owner"] == owner(MANAGER),
+                "wrong contribution reviewer or trial owner")
+        for role, report in r["reports"].items():
+            linked = [row for row in rows if row["id"] == report["report"]]
+            require(len(linked) == 1 and linked[0]["kind"] == "PairHandoff" and
+                    linked[0]["seq"] == report["seq"] < review["seq"] and linked[0]["actor"]["owner"] == report["owner"]
+                    and all(linked[0]["data"][field] == report[field]
+                            for field in ("member", "state", "base", "phase", "revision"))
+                    and report["state"] == {"worker": "handoff", "reviewer": "reviewed"}[role],
+                    "different individual report")
         require(r["positive"] is True and r["work"]["task"] == "harbour/task/" + name
                 and r["work"]["base"] == t["line"] == doc["base"]
                 and t["operation"] == "child" and t["freeze"] is None and t["review"] == review["id"]
@@ -77,7 +84,8 @@ def observation(doc):
             and accepted["doc"]["checks"]["result"] == "passed"
             and accepted["doc"]["after"] == trial["before"] == doc["good"]
             and trial["members"][OTHER]["review"] == first["id"] and set(trial["members"]) == {OTHER}
-            and trial["candidate"] == refusal["after"] and trial["result"] == "failed" and trial["affected"] == []
+            and trial["candidate"] not in (trial["before"], trial["source"])
+            and trial["result"] == "failed" and trial["affected"] == []
             and trial["checks"] == dict(result="failed", revision=trial["candidate"],
                                         named=dict(kilometres="passed", time="failed", whole="failed")),
             "not the recorded combination")
@@ -138,13 +146,8 @@ def boundary(expected, seen):
 
 def edit(tree):
     """Only trusted local fixture code runs. Never execute text loaded from the recording."""
-    before = {**objective.BASE, **objective.CAMPAIGN["kilometres"], **objective.CAMPAIGN["time"]}
-    before["card.py"] = before["card.py"].replace(' m"', ' km"')
-    require(key(before) == tree and not objective.passes(before, "whole"), "different failing tree")
-    after = dict(before)
-    after["card.py"] = before["card.py"].replace("minutes(length(points))", "minutes(length(points) * 1000)")
-    require(before != after, "missing unit conversion")
-    return after
+    require(key(card.FAILED) == tree and not card.passes(card.FAILED, "whole"), "different failing tree")
+    return card.corrected()
 
 
 def payload(source, window, name, prior):
@@ -164,7 +167,7 @@ def payload(source, window, name, prior):
         return dict(edit=prior["edit"], priorReview=source["second"], verdict="positive")
     if name == "checks":
         repaired = edit(source["tree"])
-        checks = {n: objective.passes(repaired, n) for n in ("whole", "time", "route", "pace")}
+        checks = {n: card.passes(repaired, n) for n in ("whole", "time", "route", "pace")}
         require(all(checks.values()), "new combined checks failed")
         return dict(tree=key(repaired), review=prior["review"], checks=checks)
     if name == "whole-review":
@@ -202,9 +205,12 @@ def verify(source, cut, records):
     inbox, received = {}, {}
     for seq, row in enumerate(records, 1):
         saved = row["event"]
-        require(type(row["seq"]) is int and row["seq"] == seq and row["by"] == saved["actor"] and saved["version"] == 1
+        require(type(row["seq"]) is int and row["seq"] == seq and row["by"] == saved["actor"]
+                and type(saved["version"]) is int and saved["version"] == 1
                 and saved["item"] == "example/" + saved["id"], "journal position or actor changed")
         if saved["kind"] == "ReturnExampleInbox":
+            require(type(saved.get("generation")) is int and saved["generation"] == 1,
+                    "changed inbox generation")
             require(prior and prior[-1]["data"]["step"] == "request" and saved["actor"] == MANAGER,
                     "no scoped request")
             request = prior[-1]["id"]

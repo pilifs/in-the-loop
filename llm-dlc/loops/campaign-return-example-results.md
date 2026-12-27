@@ -1,10 +1,11 @@
 # When two good contributions fail together
 
 **Q242 · Disposable evidence and an inactive proposal · 27 December 2026.**
-The current result is **uncovered**. The dispatcher cannot ask either
-editor to repair this failure under the existing grant. The original
-campaign stayed paused. No edit, replacement, combined acceptance,
-writer submission or landing followed in that campaign.
+The current result is **uncovered**. With both positive verdicts intact,
+the grant has no operation for requesting this correction. **The driver
+explicitly paused the workshop.** The workshop does not enforce that stop
+automatically. In the recorded run no edit, combined acceptance, writer
+submission or landing followed.
 
 ## The decision still needed
 
@@ -55,6 +56,21 @@ tasks was empty. Neither the check nor a task name identifies who may edit.
   was refused. The good head survived both stops.
 
 ## What a possible future operation would require
+
+Two additional observations from ma-r's separate, unpaused workshops
+are blockers. In one, an editor continued without a request or reopening.
+The new handoff, review and trial were accepted and the correction
+advanced the private head. The evidence judge can catch a missing
+instruction afterwards. It does not prevent that advance. In the other
+workshop, a second verdict on the same already approved revision
+changed its eligibility for a revision message. The original recording
+here retains both positive verdicts. Neither shortcut is a valid repair.
+
+Before considering a new operation, require an exact request and both
+reads **before** a corrected contribution can be tried. Preserve a final
+verdict for each revision and refuse a second verdict on the same input.
+Any new edit needs a fresh review. If the correction fails again, keep
+the last passing head and ask for a new decision. Never reuse the request.
 
 The second journal is a separate thought experiment from the pause.
 It has its own repository, its own event kinds and no connection to a
@@ -118,14 +134,32 @@ has SHA-256 `a81c01fdadcfb73810723c596a3523ba88206f72156aea54453efd4044ab9957`.
 It contains 80 Q113 records through the pause, a separate revocation
 control and 14 records in the unrelated proposal journal. No existing
 capture or pilot pin was refreshed. The [comparison reader](../../factory/services/campaign_return_example.py)
-uses the existing failure observation and the original judge's check
-for a missing correction instruction. It never feeds proposal records
-back into the current campaign.
+uses the recorded trials, reports and private head plus the [frozen
+card and checks](../../factory/services/campaign_return_card.py). It does
+not consult the current workshop's example text or private helpers.
+One separate compatibility test asks the public Q113 judge whether the
+partial capture demonstrates a reviewed correction. It reports missing
+evidence. The two-pair capture makes no claim about the other three
+pairs. The judge never receives the proposal records.
 
-[Quick controls](../../factory/test_campaign_return_example.py) reject
-a component that already failed alone, a changed assignment or base,
-missing approval, earlier admission, an uncertain outcome, pause,
-revocation, a different owner, missing reads, an assumed edit, a
-superseded review and a duplicated request or acceptance. The operator
-remains the only person who can decide whether such an operation should
-ever exist.
+The workshop exercised the refused revision, advance and reopenings,
+then the pause and revocation. The separate proposal tested wrong
+owners, duplicate requests and lost replies. [In-memory controls](../../factory/test_campaign_return_example.py)
+also vary individual failure, assignment, base, earlier admission,
+uncertain outcomes, missing authority, pause, revocation, assumed edits,
+changed reviews and duplicate acceptance. Only Filip can decide whether
+to authorize any future implementation.
+
+## Review corrections
+
+The first handoff `fda528483190523423fc64acafbc9fedcc940353` was outside writer
+line `3b5e41e72056a2a40aa54670be4077dd83dddac1` when the reviewer
+distinguished a chosen pause from the unguarded paths in the workshop.
+Changing a word in another owner's example broke four tests. Renaming
+a private helper broke all six. The submitted reader also returned
+proposal complete when the two inbox generations changed from 1 to 23.
+The corrected reader rejects those generations. Independent controls
+also remove the pause, drop only the second pending delivery and change
+the recording actor without changing the reported actor. Substituting a
+different value for each of the 238 scalar proposal fields in turn
+gave no complete proposal.

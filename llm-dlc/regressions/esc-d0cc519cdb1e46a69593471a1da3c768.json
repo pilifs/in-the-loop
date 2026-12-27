@@ -1,0 +1,43 @@
+{
+  "id": "esc-d0cc519cdb1e46a69593471a1da3c768",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory campaign return example",
+  "paths": [
+    "factory/services/campaign_return_example.py",
+    "factory/test_campaign_return_example.py",
+    "llm-dlc/loops/campaign-return-example-results.md"
+  ],
+  "head": "fda528483190523423fc64acafbc9fedcc940353",
+  "submitted": "fda528483190523423fc64acafbc9fedcc940353",
+  "firstFailure": "fda528483190523423fc64acafbc9fedcc940353",
+  "originalRun": "mat-q242",
+  "detectingRun": "mat-q242, ma-r review and MAT confirmation",
+  "symptom": "Changing the original workshop example or renaming its private observation broke checks of the owned capture.",
+  "evidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections",
+  "expected": "Verify the recorded inputs independently and keep the current public judge comparison separate.",
+  "invariant": "A historical example cannot depend on another owner's mutable example text or private helper.",
+  "cause": "The recording was separate but the comparison still constructed its tree from current workshop constants.",
+  "miss": "missing case",
+  "whyMissed": "The recording was separate but the comparison still constructed its tree from current workshop constants.",
+  "lesson": "Freeze the exact failing tree with the observation and test it without the workshop.",
+  "strategy": "campaign-return-example",
+  "owner": "Campaign return example",
+  "next": "Keep the current workshop observation separate from the hypothetical example.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_return_example.py::ReturnExample.test_a_bad_component_is_not_a_combination_failure",
+      "strategy": "unit",
+      "claim": "Verify the recorded inputs independently and keep the current public judge comparison separate.",
+      "control": "Use only local frozen inputs against the recorded individual and combined checks. Change the child's individual check result.",
+      "reason": "The recording was separate but the comparison still constructed its tree from current workshop constants.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections"
+      }
+    }
+  ]
+}

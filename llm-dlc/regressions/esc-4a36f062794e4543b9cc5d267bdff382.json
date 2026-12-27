@@ -1,0 +1,43 @@
+{
+  "id": "esc-4a36f062794e4543b9cc5d267bdff382",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory campaign return example",
+  "paths": [
+    "factory/services/campaign_return_example.py",
+    "factory/test_campaign_return_example.py",
+    "llm-dlc/loops/campaign-return-example-results.md"
+  ],
+  "head": "fda528483190523423fc64acafbc9fedcc940353",
+  "submitted": "fda528483190523423fc64acafbc9fedcc940353",
+  "firstFailure": "fda528483190523423fc64acafbc9fedcc940353",
+  "originalRun": "mat-q242",
+  "detectingRun": "mat-q242, ma-r review and MAT confirmation",
+  "symptom": "The report did not distinguish a deliberate workshop pause from enforcement. A contribution could still advance without a request, and another verdict on an approved revision could change message eligibility.",
+  "evidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections",
+  "expected": "State both existing gaps. Preserve the original positive reviews and refuse a correction without a linked request and both reads.",
+  "invariant": "A recorded assignment is not evidence that a correction was requested.",
+  "cause": "The driver paused at the refusal without describing the paths left open before the pause.",
+  "miss": "missing case",
+  "whyMissed": "The driver paused at the refusal without describing the paths left open before the pause.",
+  "lesson": "Distinguish a stop in the scenario from a stop enforced on every path.",
+  "strategy": "campaign-return-example",
+  "owner": "Campaign return example",
+  "next": "Keep the current workshop observation separate from the hypothetical example.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_return_example.py::ReturnExample.test_an_assumed_edit_changed_review_or_second_acceptance_fails",
+      "strategy": "unit",
+      "claim": "State both existing gaps. Preserve the original positive reviews and refuse a correction without a linked request and both reads.",
+      "control": "Remove the original request or a read, repeat the revision's verdict and add another acceptance.",
+      "reason": "The driver paused at the refusal without describing the paths left open before the pause.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-return-example-results.md#review-corrections"
+      }
+    }
+  ]
+}
