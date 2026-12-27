@@ -95,9 +95,10 @@ A role label, window or arbitrary address cannot select the recipient.
    and continue unfinished work. Acknowledgment confirms receipt.
    After compaction, a confirmed reader can also resume unfinished
    work while the assignment and permission still apply. An inactive
-   instruction is for reference only. A global stop blocks collection. A forgotten
-   acknowledgment stays visible and does not block other work after a
-   verified read.
+   instruction is for reference only. The reader explains why it no
+   longer applies. Pause at a safe point and ask the person before
+   continuing. A global stop blocks collection. A forgotten acknowledgment
+   stays visible and does not block other work after a verified read.
 5. For a missing notice, reconcile the original state. The same
    authorized sender can explicitly `withdraw(actor, delivery)` before
    a first read. The fixture dispatcher can also contain an inactive
@@ -107,6 +108,14 @@ A role label, window or arbitrary address cannot select the recipient.
    The previous ID stays unusable. A fresh grant must cover the same
    scope and has to budget the recovered batch once. Never retry an
    uncertain outcome automatically.
+
+An earlier read can carry over to a freshly signed grant with the same
+scope. A reread checks the current grant, the original owner and the
+assignment again, with no new delivery or charge. An unread notice
+keeps its original grant and cannot be collected through a renewal.
+There is no assumed grace period for work after expiry or revocation.
+Whether work in progress may finish after expiry is open for a future
+operating decision.
 
 ### After a stop or manager change
 

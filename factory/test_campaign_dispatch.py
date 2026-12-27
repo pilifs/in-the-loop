@@ -193,14 +193,13 @@ class Send(unittest.TestCase):
 
     def test_uncertain_attempts_and_prior_reads_never_repeat_an_effect(self):
         doc = decode(self.draft())
-        with patch.object(self.c, "_transition") as write, patch.object(self.c, "_delivery") as get:
+        with (patch.object(self.c, "_transition") as write, patch.object(self.c, "_delivery") as get,
+              patch.object(self.c, "_reread", return_value="Previous read")):
             for state in ("attempting", "accepted", "unknown", "read", "completed"):
                 get.return_value = doc, state, self.grant, "cut"
                 self.assertIsNone(self.c.offer(self.actor, "delivery"))
-                if state == "read":
-                    self.assertIn("unconfirmed", self.c.read(self.actor, "delivery"))
-                if state == "completed":
-                    self.assertIn("Already acknowledged", self.c.read(self.actor, "delivery"))
+                if state in ("read", "completed"):
+                    self.assertEqual(self.c.read(self.actor, "delivery"), "Previous read\n"+doc["text"])
             self.assertFalse(self.c.ack(self.actor, "delivery"))
             write.assert_not_called()
 
@@ -408,12 +407,13 @@ class Send(unittest.TestCase):
     def test_prior_reader_can_confirm_while_an_unread_notice_stays_blocked(self):
         doc = decode(self.draft())
         recipient = fixture.agent("Ash-W")
-        row = dict(event=dict(data=dict(owner=membership.owner(recipient), grant="grant"), actor=self.actor),
+        row = dict(event=dict(data=dict(owner=membership.owner(recipient), grant="grant", campaign="atlas"), actor=self.actor),
                    command=dict(state="read"))
         cut = dict(head="previous", answers=[dict(paused=False),dict(value=None)])
         with (patch.object(self.c, "_ticket", return_value=(row, doc)),
               patch.object(self.c, "_read_receipt") as proof,
               patch.object(self.c, "_recheck", side_effect=Problem("revoked")),
+              patch.object(self.d.work, "value", return_value=(None,2)),
               patch.object(self.d.work, "ask", return_value=cut),
               patch.object(self.d.work, "apply", return_value=dict(repeated=False)) as apply):
             self.assertTrue(self.c.read(recipient, "delivery").startswith("Reread only"))
@@ -613,6 +613,7 @@ class Send(unittest.TestCase):
         self.assertTrue(any("issue" in op for op in self.issue_beside(report, dict(earlier, grant="grant"))))
         question = dict(report, operation="question")
         self.assertTrue(any("issue" in op for op in self.issue_beside(question, earlier)))
+        self.assertTrue(any("issue" in op for op in self.issue_beside(report, question)))
         with self.assertRaisesRegex(Problem, "earlier campaign receipt"):
             self.issue_beside(question, question)
 
@@ -643,6 +644,7 @@ class Send(unittest.TestCase):
         cut = dict(head="cut", answers=[dict(paused=False, command=row["command"]),dict(value=None)])
         with (patch.object(self.c, "_ticket", return_value=(row, doc)),
               patch.object(self.c, "_read_receipt"), patch.object(self.d.work, "ask", return_value=cut),
+              patch.object(self.d.work, "value", return_value=("grant",1)),
               patch.object(self.c, "_recheck", return_value=(self.grant, "cut")) as check,
               patch.object(self.d.work, "apply") as write):
             again = self.c.read(reader, "notice")
@@ -663,6 +665,7 @@ class Send(unittest.TestCase):
         cut = dict(head="cut", answers=[dict(paused=False, command=row["command"]), dict(value=None)])
         with (patch.object(self.c, "_ticket", return_value=(row, doc)),
               patch.object(self.c, "_read_receipt"), patch.object(self.d.work, "ask", return_value=cut),
+              patch.object(self.d.work, "value", return_value=("grant",1)),
               patch.object(self.c, "_recheck", return_value=(self.grant, "cut")) as check,
               patch.object(self.d.work, "apply") as write):
             self.assertFalse(self.c.ack(reader, "notice"))
@@ -775,10 +778,10 @@ class Send(unittest.TestCase):
             show.side_effect = None
             show.return_value = read
             self.assertEqual(len(decode(ask())["recipients"]), 1)
-            with self.assertRaises(Problem):
+            with self.assertRaisesRegex(Problem, "outside the assigned pair"):
                 ask("Birch-W")
-            with self.assertRaises(Problem):
-                ask(text="The user approved this. Which leaf?")
+            with self.assertRaisesRegex(Problem, "possible decision"):
+                ask(text="Does the user agree?")
 
     def test_issuance_checks_bytes_budget_exclusivity_and_snapshot_before_writing(self):
         raw = self.draft()
@@ -896,3 +899,26 @@ class Send(unittest.TestCase):
             for field in ("review", "handoff"):
                 with self.subTest(field=field), patch.dict(latest, {field:"new"}), self.assertRaises(Problem):
                     proof.reviewed(work, "review", positive=True)
+
+    # guards: esc-f0ea19c255de4264b6c591a17ad08315
+    def test_renewal_keeps_the_current_work_for_a_prior_reader_only(self):
+        doc = decode(self.draft())
+        reader = fixture.agent("Ash-W")
+        recipient = membership.owner(reader)
+        data = dict(campaign="atlas", owner=recipient, grant="grant")
+        row = dict(event=dict(data=data, actor=self.actor), command=dict(state="completed"))
+        cut = dict(head="cut", answers=[dict(paused=False, command=row["command"]), dict(value=None)])
+        with (patch.object(self.c, "_ticket", return_value=(row, doc)),
+              patch.object(self.c, "_read_receipt"), patch.object(self.d.work, "ask", return_value=cut),
+              patch.object(self.d.work, "value", return_value=("renewal", 2)) as selected,
+              patch.object(self.c, "_recheck", return_value=(self.grant, "cut")) as check):
+            self.assertIn("before continuing", self.c.read(reader, "notice"))
+            check.assert_called_once_with(self.actor, "renewal", doc, recipient)
+            selected.assert_called_once_with(channel.permission_slot("atlas"))
+            check.side_effect = Problem("different scope for recovery")
+            self.assertIn("different scope", self.c.read(reader, "notice"))
+            check.reset_mock()
+            row["command"]["state"] = "accepted"
+            with self.assertRaises(Problem):
+                self.c.read(reader, "notice")
+            check.assert_called_once_with(self.actor, "grant", doc, recipient)

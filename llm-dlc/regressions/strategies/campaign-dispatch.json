@@ -426,6 +426,15 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_a_review_must_be_current_and_match_its_latest_worker_handoff"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_renewal_keeps_the_current_work_for_a_prior_reader_only"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A renewal with the same scope can cover an earlier read without enabling a new first read.",
+      "reason": "Check which grant is verified before and after changing a completed command to an unread offer. Also require an explanation for a scope change.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_renewal_keeps_the_current_work_for_a_prior_reader_only"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]

@@ -478,7 +478,7 @@ class CampaignDispatch(Permissions):
         require(self.latest(batch, data["owner"]) == delivery, "delivery replaced")
         return row, doc
 
-    def _delivery(self, actor, delivery, *, sending, resuming=False):
+    def _delivery(self, actor, delivery, *, sending):
         row, doc = self._ticket(delivery)
         data, author = row["event"]["data"], row["event"]["actor"]
         require(actor == author if sending else owner(actor) == data["owner"], "different campaign session")
@@ -487,19 +487,6 @@ class CampaignDispatch(Permissions):
             # This cannot authorize a new action. Preserve an earlier read
             # for its exact recipient even if the manager or permission ended.
             self._read_receipt(delivery, data["owner"])
-            if resuming:
-                # Acknowledgment confirms delivery, not completion of the work.
-                # Recheck before advising either reader to continue.
-                try:
-                    g, head = self._recheck(author, data["grant"], doc, data["owner"])
-                    require(g["commission"]["campaign"] == data["campaign"], "wrong campaign")
-                    current = self.work.ask({"show": delivery})
-                    if current["head"] != head or current["answers"][0]["command"]["state"] != state:
-                        raise itl.Refused("stateMoved", "read status changed")
-                    self.check_time(g)
-                    return doc, state, g, head
-                except Problem:
-                    pass  # The original reader still has access to the historical text.
             cut = self.work.ask({"status": {}}, {"value": CONTROL})
             status, stop = cut["answers"]
             require(not stop["value"] and not status["paused"], "dispatch stopped or journal paused")
@@ -618,17 +605,35 @@ class CampaignDispatch(Permissions):
         require(state == "attempting", "no unresolved attempt")
         return self._transition(actor, delivery, state, result, g, cut)
 
+    def _reread(self, delivery, state, cut):
+        """A verified prior reader may continue the exact work across a signed renewal."""
+        row, doc = self._ticket(delivery)
+        event = row["event"]
+        data = event["data"]
+        try:
+            selected, _ = self.work.value(permission_slot(data["campaign"]))
+            require(selected, "campaign permission revoked")
+            grant, head = self._recheck(event["actor"], selected, doc, data["owner"])
+            require(grant["commission"]["campaign"] == data["campaign"], "wrong campaign")
+            current = self.work.ask({"show": delivery})
+            if current["head"] != head or current["answers"][0]["command"]["state"] != state:
+                raise itl.Refused("stateMoved", "read status changed")
+            self.check_time(grant)
+        except Problem as exc:
+            if self.work.ask({"status": {}})["head"] != cut:
+                raise itl.Refused("headMoved", "permission changed during reread") from None
+            return (f"Reread only. This instruction no longer applies ({exc}). Start nothing from it. "
+                    "For work in progress, pause at a safe point and ask the person.")
+        if state == "read":
+            return "Earlier read unconfirmed. Check what is already done, then continue only unfinished work."
+        return ("Already acknowledged. This is a reread. Check what is already done before continuing. "
+                "Do not repeat completed work.")
+
     @reconcile
     def read(self, actor, delivery):
-        doc, state, g, cut = self._delivery(actor, delivery, sending=False, resuming=True)
-        if state == "read" and g is not None:
-            return ("Earlier read unconfirmed. Check what is already done, then continue only unfinished work.\n"
-                    + doc["text"])
-        if state == "completed" and g is not None:
-            return ("Already acknowledged. This is a reread. Check what is already done before continuing. "
-                    "Do not repeat completed work.\n" + doc["text"])
+        doc, state, g, cut = self._delivery(actor, delivery, sending=False)
         if state in ("read", "completed"):
-            return "Reread only. No new authority. Do not repeat work.\n" + doc["text"]
+            return self._reread(delivery, state, cut) + "\n" + doc["text"]
         require(state in ("attempting", "accepted", "unknown"), "no current offer")
         if self._transition(actor, delivery, state, "read", g, cut):
             return doc["text"]

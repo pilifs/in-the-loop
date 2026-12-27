@@ -96,6 +96,19 @@ from completion. The original worker could check progress and continue
 the current assignment. A second acknowledgment had no effect. Once
 the dispatcher settled the item, the same ID showed historical text only.
 
+## Renewal
+
+At `0071b66c21b4` the manager could resume an assignment under a fresh
+grant of the same scope. A worker who had already acknowledged it still
+saw a historical start. This also occurred at `127514594f7f` with the
+other member's notice offered but unread.
+
+After the correction, the worker could continue with the original
+text while the other member still could not collect the old notice.
+The original grant had one message and the renewed grant had zero.
+Revoking that grant or signing a different objective each prevented
+continuation. The reader explained why.
+
 ## Limits
 
 Queue selections and local writer receipts are stand-ins. An actual
