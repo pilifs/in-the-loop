@@ -1,0 +1,46 @@
+{
+  "id": "esc-acc2a19b75c7409fa28ee403fd4ba9c6",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Operational store follower",
+  "strategy": "follower-running",
+  "paths": [
+    "factory/operational/revision.py",
+    "factory/operational/observe.py"
+  ],
+  "head": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "originalRun": "unknown",
+  "detectingRun": "spy-q129",
+  "symptom": "After jobs/claim_owner.py alone had landed, a running follower made a new reading and still showed a lost job as running. After jobs/staged_workspaces.py alone it still showed a queue where a fresh process refused the reading.",
+  "evidence": "llm-dlc/loops/follower-reload-results.md#the-comparison",
+  "expected": "The follower stops for a restart before it saves a reading, and keeps the last good one.",
+  "invariant": "A follower never saves an answer by other rules than those among the answer's inputs.",
+  "cause": "Each reading loads the pipeline anew, but Python keeps the modules that it imports. The restart list was a day older than the two helpers and didn't name them.",
+  "miss": "missing integration",
+  "whyMissed": "The restart tests change files of the list itself or replace the code check. The commit that added the helpers changed the pipeline too, which is on the list.",
+  "lesson": "Run a warm process in its own copy of the trusted code, land one imported module alone and compare the next answer with a fresh process.",
+  "differential": {
+    "kind": "historical",
+    "failure": "At 036075e72624, both landings led to a new reading by the old rule, with --local and with --briefing. Store compare called the first one different and refused the second.",
+    "fixed": "With the repair the same landings ended in restart-required. The earlier reading stayed, ownership was released, and a restarted follower agreed with a fresh process.",
+    "evidence": "llm-dlc/loops/follower-reload-results.md#the-comparison"
+  },
+  "guards": [
+    {
+      "selector": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "strategy": "unit",
+      "claim": "A reading takes both helpers from its own process, so their files are on the restart list for local and for briefing.",
+      "control": "Neither file stops a follower of the writer alone or of Pairs.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/follower-reload-results.md#what-the-tests-cover"
+      }
+    }
+  ],
+  "related": [
+    "esc-d65b6ad5d5a048a99a74bcd9f4cbe378",
+    "esc-911713ea0451432e88ce514730ddc756"
+  ],
+  "next": "Add a helper's file to the list in the same commit that moves a rule out of the pipeline."
+}

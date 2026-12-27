@@ -1,0 +1,31 @@
+{
+  "id": "esc-911713ea0451432e88ce514730ddc756",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Operational store follower",
+  "paths": [
+    "factory/operational/revision.py",
+    "jobs/project_inputs.py",
+    "jobs/admission_history.py",
+    "factory/base/own_code.py"
+  ],
+  "head": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "originalRun": "unknown",
+  "detectingRun": "spy-q129",
+  "symptom": "After jobs/project_inputs.py alone had landed, a running follower still showed a made-up job as queued. A fresh process showed it as invalid.",
+  "evidence": "llm-dlc/loops/follower-reload-results.md#three-more-modules",
+  "expected": "A follower stops for a restart, or answers like a fresh process, after any module changes that decides part of a reading.",
+  "invariant": "A follower never saves an answer by other rules than those among the answer's inputs.",
+  "cause": "The restart list is kept by hand. Three imported modules that the job view calls aren't on it.",
+  "miss": "missing integration",
+  "whyMissed": "Nothing compares the list with what a reading runs.",
+  "lesson": "Ask which modules a warm process runs during its work before calling a restart list complete.",
+  "gap": "Shown for project_inputs.py. For admission_history.py, which keeps the last refusal, and own_code.py, which names the runner's files, it follows from the calls. The round was limited to the two recovery rules.",
+  "owner": "Operational store maintainers",
+  "next": "Decide whether these three join the list, or whether the list comes from what the pipeline imports. That would also cover the next module that moves.",
+  "settledBy": "After each of the three lands alone, a running follower stops before it saves another reading. Unrelated edits still cause no restart.",
+  "related": [
+    "esc-acc2a19b75c7409fa28ee403fd4ba9c6"
+  ]
+}

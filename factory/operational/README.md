@@ -266,11 +266,13 @@ Factory briefing works independently of this store.
 
 The optional [systemd user unit](../services/itl-operational-store.service) assumes `~/code/in-the-loop`.
 Only the operator installs it after initialization. It caps memory at 256 MiB, disables swap and retries failures
-after ten seconds. The follower checks the store code and declaration against the integrated line.
-Relevant changes cause `restart-required` and release ownership. Let the checkout catch up before restarting.
+after ten seconds. The follower checks the store code and declaration against the integrated line, and once more
+right before it saves a local reading. Relevant changes cause `restart-required`, release ownership and leave the
+last good reading in place. Let the checkout catch up before restarting.
 When status can read the writer head, `follower_start` compares this checkout against the reported
 `head.tip_line`, even while ingestion lags. It checks the declaration and the code a supervised start
-would use for the declared sources. For example, an edit to `jobs/pipeline.py` requires a restart
+would use for the declared sources. For example, an edit to `jobs/pipeline.py`, or to its rules for lost
+claims and unreadable staging (`jobs/claim_owner.py`, `jobs/staged_workspaces.py`), requires a restart
 with `local` or `briefing` declared. A writer-only checkout stays ready for that edit. Declaring
 `pairs` adds the Pairs inputs. A flag such as `--local` adds inputs only for that invocation.
 `ready` covers code alone. It makes no claim about ownership, tools or permits.

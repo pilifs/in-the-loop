@@ -1,0 +1,46 @@
+{
+  "id": "esc-d65b6ad5d5a048a99a74bcd9f4cbe378",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Operational store follower",
+  "strategy": "follower-running",
+  "paths": [
+    "factory/operational/local.py",
+    "factory/operational/revision.py",
+    "factory/operational/pairs_refresh.py"
+  ],
+  "head": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "originalRun": "unknown",
+  "detectingRun": "spy-q129",
+  "symptom": "A file of the restart list landed just after the follower had looked at its code. The next reading took less than a second and was saved under the new inputs. Only the pass after it stopped the follower.",
+  "evidence": "llm-dlc/loops/follower-reload-results.md#a-landing-right-after-the-check",
+  "expected": "The follower stops before it saves that reading.",
+  "invariant": "A follower never saves an answer by other rules than those among the answer's inputs.",
+  "cause": "The check before saving was the one for long loops, which skips a look within a second of the last one.",
+  "miss": "missing scenario",
+  "whyMissed": "The test of code that changes during a reading let the check itself raise, so it never asked whether the check looks.",
+  "lesson": "Let the change come right after the last look, and make the work shorter than the wait for the next one.",
+  "differential": {
+    "kind": "historical",
+    "failure": "At 036075e72624, and with the helpers on the list alone, a landing between the look and the reading was saved once. Store compare called it different.",
+    "fixed": "The same landing ended in restart-required, and the earlier reading stayed.",
+    "evidence": "llm-dlc/loops/follower-reload-results.md#a-landing-right-after-the-check"
+  },
+  "guards": [
+    {
+      "selector": "factory/operational/test_throttle.py::Pause.test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules",
+      "strategy": "unit",
+      "claim": "Code that lands right after a look at it stops the reading before it is saved, with the usual check and with the one that also polls the Pairs board.",
+      "control": "With unchanged code the reading is saved, and the check for loops still skips a look within a second.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/follower-reload-results.md#what-the-tests-cover"
+      }
+    }
+  ],
+  "related": [
+    "esc-acc2a19b75c7409fa28ee403fd4ba9c6"
+  ],
+  "next": "Force the check wherever else a follower saves an answer that its code has worked out."
+}

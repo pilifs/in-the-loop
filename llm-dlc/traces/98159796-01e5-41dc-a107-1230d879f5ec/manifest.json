@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T07:25:44.493Z",
-  "duration_seconds": 470761,
+  "ended": "2026-12-27T12:18:01.654Z",
+  "duration_seconds": 488298,
   "stats": {
-    "turns": 135,
-    "api_calls": 4072,
-    "tool_calls": 6234,
-    "tool_errors": 79,
-    "compactions": 54,
+    "turns": 141,
+    "api_calls": 4215,
+    "tool_calls": 6450,
+    "tool_errors": 80,
+    "compactions": 55,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8416,
-      "output_tokens": 9035944,
-      "cache_read_input_tokens": 1377309669,
-      "cache_creation_input_tokens": 27165985
+      "input_tokens": 8726,
+      "output_tokens": 9266476,
+      "cache_read_input_tokens": 1429165779,
+      "cache_creation_input_tokens": 28572482
     }
   },
   "tools": {
-    "Bash": 6057,
-    "Write": 50,
+    "Bash": 6272,
+    "Write": 51,
     "Read": 35,
     "ToolSearch": 26,
     "Agent": 21,
@@ -61,6 +61,7 @@
     "~/.cache/in-the-loop/itl-init/tmp/review/fix_release_test.py",
     "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
     "~/.cache/in-the-loop/reports/itl-switch-2026-12-26.md",
+    "~/.cache/in-the-loop/reports/itl-switch-2026-12-27.md",
     "~/.cache/in-the-loop/reports/proof-results-2026-12-23/plan.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
     "~/.cache/in-the-loop/reports/spy-2-spy.md",
@@ -850,24 +851,38 @@
     {
       "index": 54,
       "started": "2026-12-27T07:01:42.428Z",
-      "ended": "2026-12-27T07:25:44.493Z",
-      "turns": 0,
-      "api_calls": 43,
+      "ended": "2026-12-27T09:36:33.367Z",
+      "turns": 3,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 102260,
-        "cache_read_input_tokens": 10477631,
-        "cache_creation_input_tokens": 314760
+        "input_tokens": 198,
+        "output_tokens": 179875,
+        "cache_read_input_tokens": 32031959,
+        "cache_creation_input_tokens": 943938
       },
-      "peak_context_tokens": 336311
+      "peak_context_tokens": 563007
+    },
+    {
+      "index": 55,
+      "started": "2026-12-27T09:39:05.502Z",
+      "ended": "2026-12-27T12:18:01.654Z",
+      "turns": 3,
+      "api_calls": 93,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 152917,
+        "cache_read_input_tokens": 30301782,
+        "cache_creation_input_tokens": 777319
+      },
+      "peak_context_tokens": 522395
     }
   ],
   "log": {
-    "sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba",
-    "bytes": 57872592,
-    "lines": 48280,
+    "sha256": "360d6d6e8ce8f182378bdc992968fe9012f1c383ed8964ce48acfaf78a549464",
+    "bytes": 59657686,
+    "lines": 49909,
     "gzip_bytes": null,
-    "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
+    "cutId": "f30efb29ded7adc1796f3dd84d64474560e879e707d16b8a9942d9c1f15e76fc",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3546,6 +3561,14 @@
       "summary": "Work out a manifest's digest only once when its jobs are written",
       "body": "The commits that a manifest's names meant are kept before its first job. The look at their file worked out the digest of the whole manifest again for every job, which is quadratic in the number of rows. Now it happens once for a submission. sp-r found it by counting.\n\nThe test of the merged-proof manifests names a made-up commit. Its stand-in for that commit now reads nothing, and before it took this checkout's request files.\n\nWriting 400 made-up rows takes as long as before the round. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba"
+    },
+    {
+      "change_id": "otumlxvvnpwmtszttymopkvovqoquoon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop a follower before it answers by old recovery rules",
+      "body": "A running follower of the operational store that observes the jobs loads the pipeline anew for each reading, but Python keeps the modules that the pipeline imports. The rules for lost claims and for unreadable staging are two such modules, and the restart list didn't name them. After one of them had landed alone, the follower made a new reading by the old rule. A lost job still looked at work, and a workspace that nobody could read counted as empty. Both files are on the list now, for --local and --briefing. A follower of the writer alone goes on.\n\nThe check before a reading is saved now always looks at the code. Until now it skipped a look within a second of the last one, so a landing just after the look at the start of a pass could be saved once by the old rules. This held for every file on the list.\n\nA real follower in its own copy of the trusted code showed both faults on 036075e72624. With the repair it stops, keeps the last good reading and releases ownership, and a restarted one agrees with a fresh process. sp-r reproduced both independently. Two quick tests fail without their part of the repair. Quick run d633fa71d827416cb263cb5abc54ee07 was clean. The slower tests haven't run. Three more modules with the same gap are recorded and not repaired.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "360d6d6e8ce8f182378bdc992968fe9012f1c383ed8964ce48acfaf78a549464"
     }
   ],
   "logs": {
@@ -5661,6 +5684,15 @@
       "lines": 48280,
       "gzip_bytes": null,
       "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "360d6d6e8ce8f182378bdc992968fe9012f1c383ed8964ce48acfaf78a549464": {
+      "url": null,
+      "bytes": 59657686,
+      "lines": 49909,
+      "gzip_bytes": null,
+      "cutId": "f30efb29ded7adc1796f3dd84d64474560e879e707d16b8a9942d9c1f15e76fc",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

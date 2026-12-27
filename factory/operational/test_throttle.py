@@ -9,7 +9,8 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory.base.refs import key
 from factory.commands import store
-from factory.operational import activity, activity_events, briefing, database, follow, local, local_inputs, local_views, project, source, wake
+from factory.operational import (activity, activity_events, briefing, database, follow, local, local_inputs, local_views, pairs_refresh,
+                                 project, revision, source, wake)
 
 
 class Pause(unittest.TestCase):
@@ -89,6 +90,26 @@ class Pause(unittest.TestCase):
         self.moving = False
         self.session.refresh(self.db)
         self.assertEqual(local.discards(self.db, self.session.scope), 0)
+
+    # guards: esc-d65b6ad5d5a048a99a74bcd9f4cbe378
+    def test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules(self):
+        helper, self.duration = "jobs/claim_owner.py", 0  # The reading is over before the next look is due.
+        landed = {helper: "old"}
+        with (patch.object(revision, "time", self.clock), patch.object(revision, "_git", return_value="tip"),
+              patch.object(revision, "_code", side_effect=lambda *_: dict(landed))):
+            code = revision.Code(self.root, local=True)
+            self.assertTrue(self.session.refresh(self.db, check=code.verify))
+            before = local.header(self.db, self.session.scope)
+            board = SimpleNamespace(wait_time=lambda period: period)
+            for check in (code.verify, pairs_refresh.Refresh.between_events(board, self.db, code.verify)):
+                landed[helper] = "old"
+                self.now += self.session.remaining()
+                code.verify(force=True)  # So does the follower at the start of each pass.
+                landed[helper], self.stamp = "new", "b"*64
+                code.verify()
+                with self.assertRaisesRegex(database.Error, "^restart-required$"):
+                    self.session.refresh(self.db, check=check)
+                self.assertEqual(local.header(self.db, self.session.scope), before)
 
     def test_an_early_wake_during_a_pause_is_checked_again_shortly_after(self):
         waits = []
