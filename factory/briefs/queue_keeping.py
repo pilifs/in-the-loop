@@ -74,25 +74,42 @@ def left(view: dict | None, *, batch: dict | None = None) -> int | None:
     return None if view is None else len(in_state({"jobs": [row for row in view["jobs"] if not row.get("heldBack")]}, *OUTSTANDING))
 
 
-def setup_batch(run: Run, status: dict | None) -> dict | None:
-    """Use the batch the setup agent waited on in this leg, following resubmissions across checkouts."""
-    data = run.read()
-    if not status or not (data.get("setup") or (data.get("queue") or {}).get("phase") == "setup"):
+def current_marker(marker, leg, generation):
+    return (isinstance(marker, dict) and marker.get("leg") == leg
+            and str(marker.get("generation", 0)) == str(generation)
+            and isinstance(marker.get("batch"), str) and bool(marker["batch"])
+            and isinstance(marker.get("rows"), dict) and bool(marker["rows"])
+            and all(isinstance(job, str) and job for job in marker["rows"].values()))
+
+
+def setup_marker(run: Run, data: dict) -> dict | None:
+    """Read the wait independently of the queue. Only this setup's current leg and membership own it."""
+    if not (data.get("setup") or (data.get("queue") or {}).get("phase") == "setup"):
         return None
     folder = Path(data.get("folder") or run.root)
     path = folder / "verification/.state/setup-waits" / f"single-{run.name}.json"
+    if not path.is_file():
+        return None
     try:
         marker = json.loads(path.read_bytes())
     except (OSError, ValueError):
+        return None
+    if current_marker(marker, len(data.get("legs") or []), data.get("memberGeneration") or 0):
+        return marker
+    return None
+
+
+def setup_batch(run: Run, status: dict | None) -> dict | None:
+    """Use the batch the setup agent waited on in this leg, following resubmissions across checkouts."""
+    data = run.read()
+    if not status or not (marker := setup_marker(run, data)):
         return None
     return marked_batch(marker, status, len(data.get("legs") or []), data.get("memberGeneration") or 0)
 
 
 def marked_batch(marker, status, leg, generation):
     """The current leg's batch from one observation of the wait marker and queue."""
-    if (not status or not isinstance(marker, dict) or str(marker.get("generation", 0)) != str(generation)
-            or marker.get("leg") != leg or not isinstance(marker.get("rows"), dict)
-            or not marker["rows"] or not marker.get("batch")):
+    if not status or not current_marker(marker, leg, generation):
         return None
     document = {"batch": marker["batch"], "title": marker["batch"], "rows": {
         row: {"current": job, "history": []} for row, job in marker["rows"].items()}}
@@ -118,13 +135,49 @@ def setup_wait(run: Run, status: dict | None) -> tuple[dict | None, str | None]:
     waited on `left` alone would wait for ever on a row of the last kinds, and the setup agent would never be
     continued to record that case as withheld (its stuck-case budget)."""
     batch = setup_batch(run, status)
+    return batch, setup_mover(batch, status)
+
+
+def setup_mover(batch, status):
     if not batch or not batch.get("left"):
-        return batch, None
+        return None
     unanswered = {job for request in (status or {}).get("readiness") or [] if request.get("unanswered") for job in request.get("wantedBy") or []}
     drained = bool((status or {}).get("drain"))
     moving = [j for j in batch["jobs"] if (j["state"] not in job_batch.SETTLED or j.get("awaitsCollect")) and j["state"] not in ("held", "missing")
               and j["job"] not in unanswered and not (drained and j["state"] in ("queued", "deferred", "waiting"))]
-    return batch, ("jobs" if moving else "watcher")
+    return "jobs" if moving else "watcher"
+
+
+def observe_setup_wait(root, marker, generation):
+    """An unreadable reply cannot establish a missing job, a human wait or a settled batch."""
+    def ids(values):
+        return isinstance(values, list) and all(isinstance(v, str) and v for v in values)
+
+    try:
+        status = queue(root)
+        if (not isinstance(status, dict) or not isinstance(status.get("jobs"), list)
+                or not isinstance(status.get("idle", False), bool)
+                or not isinstance(status.get("readiness", []), list)
+                or not ids(status.get("collectedNotCommitted", []))
+                or status.get("drain") is not None and not isinstance(status["drain"], dict)):
+            return None, None
+        seen = set()
+        for row in status["jobs"]:
+            name = row["id"]
+            if (not isinstance(name, str) or not name or name in seen
+                    or not isinstance(row["state"], str) or not row["state"]
+                    or not ids(row.get("supersededBy", []))
+                    or not isinstance(row.get("heldBack", False), bool)):
+                return None, None
+            seen.add(name)
+        for request in status.get("readiness", []):
+            if not isinstance(request.get("unanswered", False), bool) or not ids(request.get("wantedBy", [])):
+                return None, None
+        batch = marked_batch(marker, status, marker["leg"], generation)
+        return batch, setup_mover(batch, status)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return None, None
+
 
 def release_staged(root, jobs):
     result = pipeline(root, "collect", "--json", "--release-staged", *jobs)

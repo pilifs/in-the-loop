@@ -397,6 +397,10 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   Its record holds a `## Setup record` section for the domain agent, in five fixed sections, written by
   `jobs/setup.py record`; `single_run.py notes NAME` puts it into the brief (and with `--to FILE`, into another
   copy of it), in place of a section already there, and refuses a record that lacks one of the five.
+  A stopped setup with a current batch waits through a failed queue read. Check
+  `python3 llm-dlc/tools/single_run.py jobs NAME` and retry after the queue answers.
+  Continuation and the queue's setup landing recheck the leg, membership and batch.
+  Held work and requests needing a human decision still return to the watcher.
   The watcher stops it if it drifts into claims, examples or library code. The first one (2026-11-22, the Spring and
   Java data brief) took two cycles, and the domain agent then scored the whole brief in its first cycle without
   fetching anything.

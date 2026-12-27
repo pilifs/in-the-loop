@@ -426,31 +426,32 @@ def prepare_leg_files(run, new, prompt, given):
 
 
 def setup_wait_gate(run: Run) -> dict | None:
-    """When an existing setup run has an active `setup-waits` marker for its current leg with a job that can still
-    settle by itself (`queue_keeping.setup_wait`), return that batch summary so premature watcher continues are
-    gated on batch settlement. Rows that wait on someone (held, an unanswered question, a job nobody can find) do
-    not hold the setup agent back."""
-    data = run.read()
-    if not data or not data.get("session"):
+    """Continue a marked setup only after a fresh observation, including a known wait on a person."""
+    def current():
+        data = run.read(strict=True)
+        if data.get("session") and (marker := queue_keeping.setup_marker(run, data)):
+            return (marker, data.get("memberGeneration") or 0, data["session"], data.get("folder"),
+                    data.get("setup"), data.get("queue"))
+
+    before = current()
+    if not before:
         return None
-    if not (data.get("setup") or (data.get("queue") or {}).get("phase") == "setup"):
-        return None
-    folder = Path(data.get("folder") or run.root)
-    marker_path = folder / "verification/.state/setup-waits" / f"single-{run.name}.json"
-    if not marker_path.is_file():
-        return None
-    try:
-        marker = json.loads(marker_path.read_bytes())
-    except (OSError, ValueError):
-        return None
-    if not isinstance(marker, dict) or marker.get("leg") != len(data.get("legs") or []):
-        return None
-    status = queue_keeping.queue(run.root)
-    batch, mover = queue_keeping.setup_wait(run, status)
-    return batch if mover == "jobs" else None
+    marker, generation = before[:2]
+    batch, mover = queue_keeping.observe_setup_wait(run.root, marker, generation)
+    if current() != before:
+        why = "the setup wait changed while reading the job queue"
+    elif batch is None:
+        why = "the job queue could not be read"
+    else:
+        return batch if mover == "jobs" else None
+    return {"batch": marker["batch"], "leg": marker["leg"], "generation": generation, "left": None,
+            "retry": f"setup run {run.name} still waits on batch {marker['batch']}: {why}. "
+                     f"Check `single_run.py jobs {run.name}` and retry with a fresh queue reading"}
 
 
 def _setup_wait_problem(run: Run, pending: dict) -> Problem:
+    if pending.get("retry"):
+        return Problem(pending["retry"])
     unsettled = [f"{j['job']} ({j['state']})" for j in pending.get("jobs") or []
                  if j.get("state") not in queue_keeping.job_batch.SETTLED]
     sample = ", ".join(unsettled[:4]) + (" …" if len(unsettled) > 4 else "")
@@ -2386,7 +2387,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = named("start", "start the run, or continue one that has stopped")
     s.add_argument("--change-plan", help="application change plan in the run workspace for live and final summaries")
-    s.add_argument("--force", action="store_true", help="continue a setup run even while its submitted batch still has unsettled jobs")
+    s.add_argument("--force", action="store_true", help="override the setup wait even when the queue is unreadable or jobs remain unsettled")
     u = named("setup", "start a brief's setup phase: a setup agent that only prepares what the brief needs, through jobs (/run-setup)")
     u.add_argument("--record", help="the setup's record, in the checkout (default llm-dlc/loops/BRIEF-setup.md)")
     r = named("review", "start a brief's pre-landing review / fixer phase on the domain run's unlanded commits")
