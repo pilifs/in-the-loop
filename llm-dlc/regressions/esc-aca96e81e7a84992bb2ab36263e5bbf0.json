@@ -1,0 +1,42 @@
+{
+  "id": "esc-aca96e81e7a84992bb2ab36263e5bbf0",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory offline dispatch comparison",
+  "paths": [
+    "factory/test_dispatch_refusals.py",
+    "llm-dlc/loops/dispatch-refusals-results.md"
+  ],
+  "head": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "submitted": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "firstFailure": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "originalRun": "mat-q226",
+  "detectingRun": "mat-q226, ma-r review",
+  "symptom": "The comparison used a shadow collector refusal as if the writer supplied an authenticated authored-conflict classification.",
+  "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "expected": "Treat the live reason code as ambiguous without independently verified classification and scope.",
+  "invariant": "An ordinary conflict cannot be inferred from a shared reason code.",
+  "cause": "The case supplied a favorable default classification without varying the writer record.",
+  "miss": "missing case",
+  "whyMissed": "The case supplied a favorable default classification without varying the writer record.",
+  "lesson": "Evaluate a generic refusal before a verified authored conflict.",
+  "strategy": "dispatch-refusals",
+  "owner": "Factory dispatch comparison",
+  "next": "Keep the observation and proposal columns separate when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_refusals.py::Refusals.test_conflict_is_not_an_ambiguous_attempt_or_a_new_start",
+      "strategy": "unit",
+      "claim": "Treat the live reason code as ambiguous without independently verified classification and scope.",
+      "control": "Test the actual refusal field set and compare an unspecified conflict against independent authored evidence.",
+      "reason": "The case supplied a favorable default classification without varying the writer record.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections"
+      }
+    }
+  ]
+}

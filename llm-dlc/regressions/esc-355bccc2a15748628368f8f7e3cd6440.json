@@ -1,0 +1,42 @@
+{
+  "id": "esc-355bccc2a15748628368f8f7e3cd6440",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory offline dispatch comparison",
+  "paths": [
+    "factory/test_dispatch_refusals.py",
+    "llm-dlc/loops/dispatch-refusals-results.md"
+  ],
+  "head": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "submitted": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "firstFailure": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "originalRun": "mat-q226",
+  "detectingRun": "mat-q226, ma-r review",
+  "symptom": "The comparison showed only one accepted title and requests that were caught, missing a procedural demand that passes every wording check.",
+  "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "expected": "Contrast accepted titles and a demand that passes even in ordinary text.",
+  "invariant": "A wording pass does not establish an instruction's authority.",
+  "cause": "Only known tripwires were sampled.",
+  "miss": "missing case",
+  "whyMissed": "Only known tripwires were sampled.",
+  "lesson": "Vary the origin of identical words and include a missed demand.",
+  "strategy": "dispatch-refusals",
+  "owner": "Factory dispatch comparison",
+  "next": "Keep the observation and proposal columns separate when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_refusals.py::Refusals.test_authenticated_evidence_and_free_text_remain_separate",
+      "strategy": "unit",
+      "claim": "Contrast accepted titles and a demand that passes even in ordinary text.",
+      "control": "Use two neutral titles and two procedural demands in the current source and ordinary wording checks.",
+      "reason": "Only known tripwires were sampled.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections"
+      }
+    }
+  ]
+}

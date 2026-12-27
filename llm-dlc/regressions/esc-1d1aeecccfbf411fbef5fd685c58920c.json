@@ -1,0 +1,42 @@
+{
+  "id": "esc-1d1aeecccfbf411fbef5fd685c58920c",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory offline dispatch comparison",
+  "paths": [
+    "factory/test_dispatch_refusals.py",
+    "llm-dlc/loops/dispatch-refusals-results.md"
+  ],
+  "head": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "submitted": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "firstFailure": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "originalRun": "mat-q226",
+  "detectingRun": "mat-q226, ma-r review",
+  "symptom": "The study reports omitted both required endpoints. Real status requires them even for a study.",
+  "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "expected": "Compare equal endpoints and check earlier unpublished handoffs independently.",
+  "invariant": "A clean folder does not account for all earlier work in the round.",
+  "cause": "The fixture began after report creation and omitted its input requirements.",
+  "miss": "missing case",
+  "whyMissed": "The fixture began after report creation and omitted its input requirements.",
+  "lesson": "Use the actual report shape and check the whole round.",
+  "strategy": "dispatch-refusals",
+  "owner": "Factory dispatch comparison",
+  "next": "Keep the observation and proposal columns separate when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_refusals.py::Refusals.test_study_needs_two_explicit_current_results_and_independent_clean_evidence",
+      "strategy": "unit",
+      "claim": "Compare equal endpoints and check earlier unpublished handoffs independently.",
+      "control": "Vary the order of review and worker completion, the report content, and the earlier round history.",
+      "reason": "The fixture began after report creation and omitted its input requirements.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections"
+      }
+    }
+  ]
+}
