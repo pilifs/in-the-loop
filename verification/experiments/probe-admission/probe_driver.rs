@@ -35,11 +35,13 @@ pub struct ParamInfo {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PropertyContextRecord {
     pub target_class: String,
+    pub target_class_sha256: Option<String>,
     pub target_method: String,
     pub target_descriptor: String,
     pub entry_type_descriptors: Vec<String>,
     pub params: Vec<ParamInfo>,
     pub assume_text: Option<String>,
+    pub assertion_text: String,
     pub assume_has_call: bool,
     pub assume_is_compiled: bool,
     pub over_objects: bool,
@@ -268,12 +270,14 @@ pub fn should_apply_main_only_mutation() -> Option<String> {
 
 #[allow(clippy::too_many_arguments)]
 pub fn record_property_context(
+    classes_dirs: &[PathBuf],
     target_class: &str,
     target_method: &str,
     target_descriptor: &str,
     entry_types: &[Type],
     params: &[Param],
     assume_text: &Option<String>,
+    assertion_text: &str,
     assume_expr: Option<&harness::expr::Expr>,
     harness_bytes: &[u8],
     probe_bytes: &[u8],
@@ -286,10 +290,15 @@ pub fn record_property_context(
             return;
         }
         let t0 = Instant::now();
+        let target_sha = classes_dirs
+            .iter()
+            .find_map(|d| fs::read(d.join(format!("{target_class}.class"))).ok())
+            .map(|b| sha256_hex(&b));
         let main_sha = sha256_hex(harness_bytes);
         let probe_sha = (!probe_bytes.is_empty()).then(|| sha256_hex(probe_bytes));
         st.property_context = Some(PropertyContextRecord {
             target_class: target_class.to_string(),
+            target_class_sha256: target_sha,
             target_method: target_method.to_string(),
             target_descriptor: target_descriptor.to_string(),
             entry_type_descriptors: entry_types.iter().map(Type::descriptor).collect(),
@@ -303,6 +312,7 @@ pub fn record_property_context(
                 })
                 .collect(),
             assume_text: assume_text.clone(),
+            assertion_text: assertion_text.to_string(),
             assume_has_call: assume_expr.is_some_and(harness::expr::Expr::has_call),
             assume_is_compiled: assume_expr.is_some_and(harness::expr::Expr::is_compiled),
             over_objects,
@@ -2262,53 +2272,18 @@ pub fn evaluate_admission_on_packet(
     }
 
     // Exhaustively UNSAT across all decompositions & call-entry paths!
-    if let Some(ref receipt) = opts.bound_jvm_refutation {
-        if !is_unmodified_prod {
-            return finish_early(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "false_production_verdict_requires_unmodified_production_evidence",
-                true,
-                String::from("Refusing to classify CONFIRMED_FALSE_PRODUCTION_VERDICT from disposable mutation or synthetic control evidence; unmodified production evidence is required."),
-                common_details,
-            );
-        }
-        let receipt_guard_ok =
-            evaluate_guard_in_rust(ctx, receipt.refuting_input_i64).unwrap_or(false);
-        let binding_ok = receipt.target_class == ctx.target_class
-            && receipt.target_method == ctx.target_method
-            && receipt.target_descriptor == ctx.target_descriptor
-            && Some(receipt.assume_text.as_str()) == ctx.assume_text.as_deref()
-            && is_valid_sha256_hex(&receipt.target_class_sha256)
-            && is_valid_sha256_hex(&receipt.oracle_output_sha256)
-            && !receipt.java_runtime_version.trim().is_empty()
-            && receipt.guard_holds_on_jvm
-            && receipt_guard_ok
-            && receipt.target_returned_false_on_jvm;
-        if !binding_ok {
-            return finish_early(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "invalid_jvm_refutation_binding",
-                false,
-                String::from("Bound JVM refutation receipt failed target, guard, digest, or JVM counterexample verification."),
-                common_details,
-            );
-        }
-        return json!({
-            "category": "CONFIRMED_FALSE_PRODUCTION_VERDICT",
-            "subkind": "bound_production_lost_witness_and_jvm_refutation",
-            "control_only": false,
-            "reason": format!(
-                "Unmodified production proof excluded legal probe witness `{parsed_raw_i64}` AND bound JVM receipt confirmed counterexample `{}` under `--assume`.",
-                receipt.refuting_input_i64
-            ),
-            "covered_preconditions": preconditions,
-            "coverage_note": "Stop immediately and follow CLAUDE.md private hold rules before repair or broader rechecks.",
-            "evidence_source": packet.evidence_source,
-            "disposable_mutation": packet.disposable_mutation,
-            "capture_overhead_ms": packet.capture_overhead_ms,
-            "admission_query_ms": query_ms,
-            "details": common_details,
-        });
+    // NOTE: An input-relation check can prove witness loss (`SURPRISING_LOST_INPUT`), but cannot
+    // by itself prove that an arbitrary `--assert` / `--throws` property is false on a real JVM
+    // from an unverified external JSON receipt. Withhold `CONFIRMED_FALSE_PRODUCTION_VERDICT`
+    // explicitly whenever an external JVM refutation receipt is supplied.
+    if opts.bound_jvm_refutation.is_some() {
+        return finish_early(
+            "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+            "confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay",
+            true,
+            String::from("CONFIRMED_FALSE_PRODUCTION_VERDICT is intentionally withheld by the input-relation diagnostic: confirming that an arbitrary `--assert` property is false on production requires an external real-JVM replay of the exact verified `PropertyHarness.class` and target `.class` bytes."),
+            common_details,
+        );
     }
 
     let subkind = if packet.disposable_mutation.is_some() {

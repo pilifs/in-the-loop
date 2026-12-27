@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T17:35:42Z",
-  "duration_seconds": 33910,
+  "ended": "2026-12-27T17:38:40Z",
+  "duration_seconds": 34088,
   "stats": {
     "turns": 2,
-    "api_calls": 451,
-    "tool_calls": 637,
+    "api_calls": 457,
+    "tool_calls": 648,
     "tool_errors": 24,
     "compactions": 3,
     "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 2719224,
-      "output_tokens": 831916,
-      "cache_read_input_tokens": 117478717,
+      "input_tokens": 2740963,
+      "output_tokens": 843806,
+      "cache_read_input_tokens": 120138629,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 246,
+    "Bash": 250,
     "Read": 202,
-    "Edit": 98,
-    "Write": 60,
+    "Edit": 104,
+    "Write": 61,
     "update_steps": 18,
     "manage_task": 13
   },
@@ -124,24 +124,24 @@
     {
       "index": 3,
       "started": "2026-12-27T14:55:50Z",
-      "ended": "2026-12-27T17:35:42Z",
+      "ended": "2026-12-27T17:38:40Z",
       "turns": 1,
-      "api_calls": 61,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 728337,
-        "output_tokens": 233541,
-        "cache_read_input_tokens": 14917030,
+        "input_tokens": 750076,
+        "output_tokens": 245431,
+        "cache_read_input_tokens": 17576942,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 437889
+      "peak_context_tokens": 455665
     }
   ],
   "log": {
-    "sha256": "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8",
-    "bytes": 5037683,
-    "lines": 1195,
+    "sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359",
+    "bytes": 5084328,
+    "lines": 1214,
     "gzip_bytes": null,
-    "cutId": "7701309ab46d042f16e4172da6f1b83b80ce544ca7c851ada0e6071da86980e0",
+    "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -218,6 +218,14 @@
       "summary": "Check vacuity probe verdict before call paths and scope mutation (Q141)",
       "body": "Validate vacuity-probe presence, linkage, and Verified/Unverifiable verdicts before requiring non-empty call_entry_paths in both probe_driver.rs and admission_core.py so a contradictory guard whose main pass reaches zero target calls is classified as PROBE_FAILURE_OR_VACUOUS (vacuous_guard) rather than incomplete_call_entry_paths.\n\nScope PROBE_ADMISSION_MUTATION explicitly to main runs (!in_vacuity_probe) via should_apply_main_only_mutation(), assert matching guard, probe harness SHA-256, and raw witness between the positive and main-only negative live runs, and clarify live disjunctive guard path merging at merge_after = 0. Verified via check_admission.py (11 tests), doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
       "log_sha256": "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8"
+    },
+    {
+      "change_id": "ntloyynzuotnxuxmwkvlxvuzwqpwsmyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withhold false-production-verdict promotion without JVM harness replay",
+      "body": "Record target_class_sha256 and assertion_text in PropertyContextRecord and unconditionally withhold CONFIRMED_FALSE_PRODUCTION_VERDICT inside the input-relation diagnostic (returning UNSUPPORTED_OR_MISMATCHED_EVIDENCE / confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay when an external refutation receipt is supplied), because preserved input-relation analysis proves witness admission versus witness loss (SURPRISING_LOST_INPUT) whereas refuting an arbitrary --assert claim on production requires external real-JVM replay of the exact verified PropertyHarness.class and target .class bytes. Verified via check_admission.py (11 tests), doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
+      "log_sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359"
     }
   ],
   "logs": {
@@ -290,6 +298,15 @@
       "lines": 1195,
       "gzip_bytes": null,
       "cutId": "7701309ab46d042f16e4172da6f1b83b80ce544ca7c851ada0e6071da86980e0",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359": {
+      "url": null,
+      "bytes": 5084328,
+      "lines": 1214,
+      "gzip_bytes": null,
+      "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

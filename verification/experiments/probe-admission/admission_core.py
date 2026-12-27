@@ -1413,47 +1413,12 @@ def evaluate_packet_in_python(
         )
 
     if bound_jvm_refutation is not None:
-        if not is_unmodified_prod:
-            return finish(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "false_production_verdict_requires_unmodified_production_evidence",
-                True,
-                "Refusing to classify CONFIRMED_FALSE_PRODUCTION_VERDICT from disposable mutation or synthetic control evidence; unmodified production evidence is required.",
-                common,
-            )
-        ref_i64 = bound_jvm_refutation.get("refuting_input_i64")
-        ref_guard_ok = (
-            isinstance(ref_i64, int)
-            and not isinstance(ref_i64, bool)
-            and evaluate_simple_long_guard(ctx["assume_text"], ref_i64)
-        )
-        binding_ok = (
-            bound_jvm_refutation.get("target_class") == ctx.get("target_class")
-            and bound_jvm_refutation.get("target_method") == ctx.get("target_method")
-            and bound_jvm_refutation.get("target_descriptor") == ctx.get("target_descriptor")
-            and bound_jvm_refutation.get("assume_text") == ctx.get("assume_text")
-            and is_valid_sha256_hex(bound_jvm_refutation.get("target_class_sha256"))
-            and is_valid_sha256_hex(bound_jvm_refutation.get("oracle_output_sha256"))
-            and bool(str(bound_jvm_refutation.get("java_runtime_version") or "").strip())
-            and bound_jvm_refutation.get("guard_holds_on_jvm") is True
-            and ref_guard_ok
-            and bound_jvm_refutation.get("target_returned_false_on_jvm") is True
-        )
-        if not binding_ok:
-            return finish(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "invalid_jvm_refutation_binding",
-                False,
-                "Bound JVM refutation receipt failed target, guard, digest, or JVM counterexample verification.",
-                common,
-            )
         return finish(
-            "CONFIRMED_FALSE_PRODUCTION_VERDICT",
-            "bound_production_lost_witness_and_jvm_refutation",
-            False,
-            f"Unmodified production proof excluded legal probe witness `{parsed_raw}` AND bound JVM receipt confirmed counterexample `{ref_i64}` under `--assume`.",
+            "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+            "confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay",
+            True,
+            "CONFIRMED_FALSE_PRODUCTION_VERDICT is intentionally withheld by the input-relation diagnostic: confirming that an arbitrary `--assert` property is false on production requires an external real-JVM replay of the exact verified `PropertyHarness.class` and target `.class` bytes.",
             common,
-            note="Stop immediately and follow CLAUDE.md private hold rules before repair or broader rechecks.",
         )
 
     subkind = (
@@ -1472,10 +1437,6 @@ def evaluate_packet_in_python(
         f"Typed probe witness `{parsed_raw}` ({format_u64_hex(parsed_raw)}) satisfies `--assume` independently and was reported by the vacuity probe, yet is exhaustively UNSAT across ALL internal decompositions and call-entry paths of the Verified deciding pass.",
         common,
     )
-
-
-def _any_true(*flags: bool) -> bool:
-    return any(flags)
 
 
 def build_captured_cycled_packet(
@@ -1814,11 +1775,13 @@ def build_captured_cycled_packet(
         ),
         "property_context": {
             "target_class": "Whole",
+            "target_class_sha256": "9a82d2450ebea96766c87d15d60ad8cf85ba941ba7563bda96085f5089f6ef71",
             "target_method": target_method,
             "target_descriptor": "(J)Z",
             "entry_type_descriptors": ["J"],
             "params": [{"name": "millis", "descriptor": "J", "java_type": "long", "slot": 0}],
             "assume_text": assume_text,
+            "assertion_text": "result",
             "assume_has_call": False,
             "assume_is_compiled": False,
             "over_objects": False,

@@ -385,7 +385,7 @@ CYCLES_PUSH_REPL = """        let _adm_parts = parts.clone();
 
 PROPERTY_CTX_TARGET = """    std::fs::write(harness_dir.join(format!("{}.class", harness::PROPERTY_CLASS)), &harness.bytes)?;"""
 
-PROPERTY_CTX_REPL = """    crate::bmc::probe_admission::record_property_context(&class_internal, &method_name, &method.descriptor, &entry_types, &params, &options.assume, harness.assume.as_ref(), &harness.bytes, &harness.probe, over_objects, !layout.setup.is_empty());
+PROPERTY_CTX_REPL = """    crate::bmc::probe_admission::record_property_context(&options.classes, &class_internal, &method_name, &method.descriptor, &entry_types, &params, &options.assume, &harness.assertion_text, harness.assume.as_ref(), &harness.bytes, &harness.probe, over_objects, !layout.setup.is_empty());
     std::fs::write(harness_dir.join(format!("{}.class", harness::PROPERTY_CLASS)), &harness.bytes)?;"""
 
 EQUIV_VACUITY_TARGET = """    let probe_dir = work.join("probe");
@@ -775,7 +775,7 @@ def run_captured_controls(work_root: Path) -> dict[str, Any]:
         res_refuse_false_prod_on_disposable["subkind"],
     ) == (
         "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-        "false_production_verdict_requires_unmodified_production_evidence",
+        "confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay",
     ), res_refuse_false_prod_on_disposable
 
     # 7. Control-only sign-bit flip (`flip_polarity_bit=63`) and neighbor override
@@ -1405,7 +1405,7 @@ def run_live_scoped_suite(work_root: Path, cap_prefix: list[str]) -> dict[str, A
         refuse_false_prod_rep["subkind"],
     ) == (
         "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-        "false_production_verdict_requires_unmodified_production_evidence",
+        "confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay",
     ), refuse_false_prod_rep
 
     overhead_breakdown = {

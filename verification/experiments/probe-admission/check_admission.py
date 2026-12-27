@@ -179,7 +179,7 @@ class ProbeAdmissionQuickChecks(unittest.TestCase):
                 f"mutation {label!r} was not refused: {res}",
             )
 
-    def test_false_production_verdict_never_inferred_from_synthetic_or_disposable_evidence(
+    def test_false_production_verdict_is_withheld_without_external_jvm_harness_replay(
         self,
     ) -> None:
         r15 = run_admission.run_jvm_guard_oracle(
@@ -192,7 +192,10 @@ class ProbeAdmissionQuickChecks(unittest.TestCase):
             r15,
         )
 
-        # Synthetic packet with `exclude_word_value=15` MUST refuse `CONFIRMED_FALSE_PRODUCTION_VERDICT`
+        # Even if a packet is marked `live_native_unmodified_production` with no disposable mutation,
+        # an external JSON receipt cannot substitute for a real-JVM replay of the exact verified
+        # `PropertyHarness.class` and target `.class` bytes on arbitrary `--assert` claims;
+        # `CONFIRMED_FALSE_PRODUCTION_VERDICT` must be withheld unconditionally!
         pkt_syn = admission_core.build_captured_cycled_packet(
             target_method="twelveIsLater",
             assume_text=run_admission.BROAD_GUARD,
@@ -205,20 +208,20 @@ class ProbeAdmissionQuickChecks(unittest.TestCase):
         )
         self.assertEqual(res_syn["category"], "UNSUPPORTED_OR_MISMATCHED_EVIDENCE")
         self.assertEqual(
-            res_syn["subkind"], "false_production_verdict_requires_unmodified_production_evidence"
+            res_syn["subkind"],
+            "confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay",
         )
 
-        # Disposable mutation packet MUST ALSO refuse `CONFIRMED_FALSE_PRODUCTION_VERDICT`
-        pkt_disp = copy.deepcopy(pkt_syn)
-        pkt_disp["evidence_source"] = "live_native_unmodified_production"
-        pkt_disp["disposable_mutation"] = "drop_nonpositive_cycles"
-        res_disp = admission_core.evaluate_packet_in_python(
-            pkt_disp, bound_jvm_refutation=receipt
+        pkt_prod_like = copy.deepcopy(pkt_syn)
+        pkt_prod_like["evidence_source"] = "live_native_unmodified_production"
+        pkt_prod_like["disposable_mutation"] = None
+        res_prod_like = admission_core.evaluate_packet_in_python(
+            pkt_prod_like, bound_jvm_refutation=receipt
         )
-        self.assertEqual(res_disp["category"], "UNSUPPORTED_OR_MISMATCHED_EVIDENCE")
+        self.assertEqual(res_prod_like["category"], "UNSUPPORTED_OR_MISMATCHED_EVIDENCE")
         self.assertEqual(
-            res_disp["subkind"],
-            "false_production_verdict_requires_unmodified_production_evidence",
+            res_prod_like["subkind"],
+            "confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay",
         )
 
     def test_alternative_decompositions_existential_sat_and_exclusion(self) -> None:
@@ -290,7 +293,7 @@ class ProbeAdmissionQuickChecks(unittest.TestCase):
         self.assertTrue(c["isolated_negative_disposable_lost_input"]["control_only"])
         self.assertEqual(
             c["refuse_false_production_verdict_on_disposable_evidence"]["subkind"],
-            "false_production_verdict_requires_unmodified_production_evidence",
+            "confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay",
         )
         self.assertEqual(
             c["control_only_sign_bit_flip_outside_guard"]["category"], "CONTROL_QUERY_ONLY"
