@@ -267,9 +267,10 @@ def _default(row):
     return row.get("tier", "unit") in ("unit", "tool") or row.get("tier") == "proof" and row.get("retier") == "pending"
 
 
-def timing_stop(runs, registered, discovered, known, problems, root, direct, parents):
+def timing_stop(runs, registered, discovered, known, problems, root, direct, parents, *, whole=None):
     """Check the same samples that only() will filter. Never count other files, tiers or discovery markers."""
-    reached = {label: env for label, _, env, _ in runs if label.endswith(".py") and label not in EVERYWHERE}
+    whole = EVERYWHERE if whole is None else whole
+    reached = {label: env for label, _, env, _ in runs if label.endswith(".py") and label not in whole}
     candidates = {}
     for row in registered:
         file = row["file"]
@@ -461,6 +462,76 @@ def expected(run, known):
 # The three suites specified for separate reporting. Adding a file to EVERYWHERE must not move it
 # into this group. A whole file explicitly named at the command line is a different choice too.
 _WHOLE_GROUP = ("factory/test_borders.py", "llm-dlc/tools/test_architecture.py", "verification/test_workflow_replay.py")
+
+
+def automatic_whole(files):
+    """Only automatic inclusion of the three named suites gets the quick-only exception."""
+    return set() if files else set(_WHOLE_GROUP).intersection(EVERYWHERE)
+
+
+def quick_only_stop(root, runs, registered, known, again, whole):
+    """Check the final worker exclusions, before splitting files. Do not change the plan or consult another draw."""
+    import cost_inventory
+
+    candidates = {}
+    for file, _, env, _ in runs:
+        if file.endswith(".py") and file not in whole:
+            left = set(env.get("ITL_TESTS_LEFT_OUT", "").split("\n"))
+            high = {name: min(times) for name, times in known.get(file, {}).items()
+                    if name not in left and len(times) == TRIES and min(times) > LIMIT}
+            if high:
+                candidates[file] = high
+    if not candidates:
+        return None
+    rows = defaultdict(list)
+    for row in registered:
+        if row["file"] in candidates:
+            rows[row["file"], row["name"]].append(row)
+    problems = []
+    for file, high in candidates.items():
+        relative = Path(file)
+        local = not relative.is_absolute() and ".." not in relative.parts
+        try:
+            if not local or (root / file).resolve() != root.resolve() / file:
+                raise ValueError
+            mod = cost_inventory.PyModule(root / file)
+            current = {}
+            for cls, node, name, method, methods in cost_inventory.python_cases(mod, root):
+                tag = cost_inventory.cost_tag(method)
+                source = methods[name][0] if tag else mod
+                imported = source.imports.get("cost") in (("cost_tier", "cost"), ("lib.tools.cost_tier", "cost"))
+                current[f"{cls}.{name}"] = (tag or cost_inventory.cost_tag(node)) if imported else None
+            dynamic = "load_tests" in mod.funcs
+        except (OSError, SyntaxError, ValueError, RuntimeError):
+            current, dynamic = {}, True
+        for name, least in sorted(high.items()):
+            entries = rows[file, name]
+            if dynamic:
+                reason = "uncertain discovery"
+            elif name not in current and not entries and current:
+                continue  # Only an old timing name, absent from both the register and the source.
+            elif name not in current:
+                reason = "uncertain membership"
+            elif len(entries) != 1:
+                reason = "uncertain tier · " + ("duplicate registration" if entries else "unregistered")
+            elif entries[0].get("tier") not in ("unit", "tool", "proof", "timing"):
+                reason = "uncertain tier · unknown registration"
+            elif not _default(entries[0]):
+                if current[name] == entries[0]["tier"]:
+                    continue  # A draw can still be skipped by the worker's cost decorator.
+                reason = "uncertain tier · source and registration disagree"
+            else:
+                why = ("drawn" if f"{file}::{name}" in again else "named whole suite" if file in _WHOLE_GROUP
+                       else "other whole suite" if file in EVERYWHERE else "edited")
+                reason = "slow Python method · " + why
+            method = name if name.count(".") == 1 and all(s.isidentifier() for s in name.split(".")) else "?"
+            identity = json.dumps(f"{file if local else '?'}::{method}")
+            problems.append(f"{reason} {identity} · minimum {least} s in {TRIES}")
+    if problems:
+        other = f" · {len(problems)-1} more" if len(problems) > 1 else ""
+        return (f"Quick tests stopped before launch · --quick-only · {problems[0]}{other}\n"
+                "Check the selection and timing evidence. A preview has its own draw.")
+    return None
 
 
 def _preview_rows(root, runs, rows, choices, known, scope):

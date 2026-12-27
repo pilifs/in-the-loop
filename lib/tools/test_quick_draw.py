@@ -68,7 +68,7 @@ class QuickDraw(unittest.TestCase):
             suites.append(row)
         return failed, flaky, suites
 
-    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None):
+    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None, quick_only=False):
         self.random.reset_mock()
         self.shuffle.reset_mock()
         self.random.side_effect = rolls
@@ -81,8 +81,9 @@ class QuickDraw(unittest.TestCase):
         os.environ["ITL_TEST_GUARD_ROOT"] = str(own)
         # A Rust filter keeps the replay worker out of the changed run.
         request = dict(files=files) if files else dict(only="python", tests=["fixture"], changed=changed, parents=["base"])
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            code = test_costs.run_tier("default", self.inventory, self.root, dry_run=preview, workload="fixture", **request)
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
+            code = test_costs.run_tier("default", self.inventory, self.root, dry_run=preview, workload="fixture",
+                                       quick_only=quick_only, **request)
         self.assertEqual(self.random.call_count, len(rolls))
         self.shuffle.assert_called_once()
         return tests.Said(code, out.getvalue(), self.root / "log")

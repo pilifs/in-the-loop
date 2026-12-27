@@ -2019,6 +2019,39 @@ on unchanged inputs. Each would fit the full remeasurement budget individually.
 An invocation makes a new draw. This preview starts no test, writes no receipt
 and cannot grant permission to run anything.
 
+To guard a quick-only request, preview it first and check the result.
+For a named file, use the first line below for the preview and the
+second for the authorized run.
+
+```sh
+python3 lib/tools/test_costs.py run lib/tools/test_quick_draw.py --quick-only --dry-run
+python3 factory test run lib/tools/test_quick_draw.py --quick-only
+```
+
+For a series, set `base` to the starting commit. The second line also
+checks the guides, retired names and, where applicable, the register.
+
+```sh
+python3 lib/tools/test_costs.py run --changed --from "$base" --quick-only --dry-run
+python3 factory change check --from "$base" --quick-only
+```
+
+`--quick-only` checks the actual Python selection **after** the draw.
+If a retained default-tier method has three readings strictly above
+200 ms, or the runner cannot resolve a possible conflict, the whole
+test request stops before tests, builds, bundled replays or receipts.
+The three suites above are exempt only when automatically included.
+Naming one explicitly, changing a test or drawing it for remeasurement
+grants no exception. A method skipped by its cost tier can still be drawn.
+A short history alone cannot establish a conflict. Existing timing and
+parent checks still apply.
+
+The option works with files, `--changed` or `--from` on the default tier.
+It rejects a full, slow or Rust-only request. It checks no Rust timings.
+A guarded preview checks its own draw. On refusal, inspect the named
+conflict or uncertainty before deciding what to do. The option cannot
+decide whether an assignment permits a run.
+
 The `Quick filter` line counts distinct file and method names left in the
 timing filter **after that draw**, including files with no remaining tests.
 When every name matches one default-tier registration, it gives that count.

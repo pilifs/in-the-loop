@@ -177,6 +177,12 @@ with an already permitted timing file. If none is available, report the block an
 An unresolved comparison of a slow method also stops the quick run. Check the file and parent or `--from`
 revision named in the answer, then repeat the [same preview](../lib/README.md#how-changed-tests-are-selected).
 
+After the [required preview](../lib/README.md#how-changed-tests-are-selected), use
+`python3 factory test run FILE --quick-only` or `python3 factory change check --from BASE --quick-only`
+to check the actual Python selection before launch. An edit or draw can still retain a slow method.
+A refusal stops the whole test workload. The JSON answer gives the reason in `quickStop`
+or `tests.quickStop` respectively. Independent checks keep their own results.
+
 **Selected for remeasurement** lists the exact `file.py::Class.test_method` names drawn for this invocation.
 Selection alone says nothing about execution. A case can skip, fail, pass on retry or never start.
 The same names appear in `--json` under `selectedForRemeasurement` for `test run` and

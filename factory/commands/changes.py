@@ -112,10 +112,12 @@ def said_check(name: str, run: Said, *, with_draw=True) -> list[str]:
 
 
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
-def check(*, from_: "REV" = None):
+def check(*, from_: "REV" = None, quick_only=False):
     """Check the quick tests, links, retired names and register, and show related defects.
 
     Lost timings or an uncertain edit that could expand the quick selection stop the tests before launch.
+    After previewing, --quick-only checks the actual Python draw for retained slow methods. A refusal
+    stops the tests and bundled replays. The independent checks still report their own results.
     Cases selected for remeasurement are identified separately from the results of test attempts.
     Guard comparison results appear beside the test verdict. A missing comparison leaves
     execution unknown. These results are advisory and do not change the exit code."""
@@ -128,6 +130,8 @@ def check(*, from_: "REV" = None):
     if not files:
         raise Refused("nothing has changed")
     asked = checks(files, from_)
+    if quick_only:
+        asked["tests"] += ("--quick-only",)
     with ThreadPoolExecutor(len(asked)) as side_by_side:
         done = dict(zip(asked, side_by_side.map(lambda words: tool(*words), asked.values())))
     stop = [name for name, run in done.items() if run.code]
@@ -135,6 +139,8 @@ def check(*, from_: "REV" = None):
     lines = [line for name, run in done.items() for line in said_check(name, run, with_draw=False)]
     data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
     report = tests.account(done["tests"].text)
+    if quick_only and (reason := tests.quick_stop(done["tests"])):
+        data["tests"]["quickStop"] = reason
     for key in ("replaySummary", "selectedForRemeasurement"):
         if key in report:
             data["tests"][key] = report[key]
