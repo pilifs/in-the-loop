@@ -90,9 +90,12 @@ A role label, window or arbitrary address cannot select the recipient.
 4. An owner can recover via `inbox(actor)`, then `read(actor, delivery)`
    and `ack(actor, delivery)`. The reader distinguishes the manager's
    words from the operator's. An earlier reader can retrieve the same
-   text and confirm it after permission ends. A reread has no new
-   effect. A global stop blocks collection. A forgotten acknowledgment
-   stays visible and does not block other work after a verified read.
+   text and confirm it after permission ends. After a lost first reply,
+   a current unconfirmed read asks the recipient to check what was done
+   and continue unfinished work. A confirmed or inactive instruction
+   is for reference only. A global stop blocks collection. A forgotten
+   acknowledgment stays visible and does not block other work after a
+   verified read.
 5. For a missing notice, reconcile the original state. The same
    authorized sender can explicitly `withdraw(actor, delivery)` before
    a first read. The fixture dispatcher can also contain an inactive
@@ -163,6 +166,13 @@ An exception reports a question. Neither a receipt nor a parent
 message answers it. Leave the affected work pending for the person
 to answer directly in the manager session. A change of scope needs
 fresh approval. A future live route for returning decisions is open.
+An unanswered report leaves the advisor available for further reports
+from the same or another campaign. Each grant still limits exchanges.
+
+If a private review changes after a close was requested, the old
+notice can no longer be collected for the first time. A correction
+needs another handoff, review and private acceptance. The new review
+gets its own close. The old delivery remains visible in the history.
 
 ### Queue and local integration stand-ins
 

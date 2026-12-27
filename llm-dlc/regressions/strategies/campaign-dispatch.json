@@ -282,6 +282,33 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_dispatch_labels_cannot_attribute_approval_to_the_user"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_pending_exception_cannot_block_another_report"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unanswered report cannot block other reports to the advisor.",
+      "reason": "Try an earlier exception from another grant and from the same grant. Confirm that pending work still blocks more work for that owner.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_pending_exception_cannot_block_another_report"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_corrected_review_gets_its_own_close_after_supersession"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A different current review can close a corrected item after the first close becomes obsolete.",
+      "reason": "Compare the exact journal slots with and without a pending obsolete delivery. A still-current delivery must retain its hold.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_corrected_review_gets_its_own_close_after_supersession"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_lost_first_read_can_resume_only_while_still_authorized"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A lost first read permits recovery of the current instruction before confirmation.",
+      "reason": "Vary current authority and acknowledgment independently while preserving the receipt. No case can create a new read event.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_lost_first_read_can_resume_only_while_still_authorized"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]

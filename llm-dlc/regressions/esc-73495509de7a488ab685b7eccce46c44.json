@@ -1,0 +1,43 @@
+{
+  "id": "esc-73495509de7a488ab685b7eccce46c44",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py"
+  ],
+  "date": "2026-12-27",
+  "head": "609bd3933f25e961c2011501c43160262d57bf39",
+  "symptom": "Losing the first read reply left an unconfirmed current instruction marked for rereading only.",
+  "next": "Distinguish an unconfirmed current read from a receipt that was confirmed or lost authority.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#read",
+  "classification": "escape",
+  "component": "Campaign dispatch",
+  "firstFailure": "609bd3933f25e961c2011501c43160262d57bf39",
+  "submitted": "609bd3933f25e961c2011501c43160262d57bf39",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 first handoff review",
+  "expected": "The exact current text can be recovered without another effect or authority to repeat work.",
+  "invariant": "A lost first read permits recovery of the current instruction before confirmation.",
+  "cause": "Every durable first read was displayed as history, regardless of acknowledgment.",
+  "miss": "missing scenario",
+  "whyMissed": "The lost reply tests exercised the offer and acknowledgment but left the read reply intact.",
+  "lesson": "Discard a first read reply, reopen the dispatcher and compare an active unconfirmed instruction to an inactive one.",
+  "strategy": "campaign-dispatch",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_lost_first_read_can_resume_only_while_still_authorized",
+      "strategy": "unit",
+      "claim": "A lost first read permits recovery of the current instruction before confirmation.",
+      "control": "Vary current authority and acknowledgment independently while preserving the receipt. No case can create a new read event.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#read"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#read",
+    "failure": "The only text reaching the worker said not to use the assignment.",
+    "fixed": "The exact current text can be recovered without another effect or authority to repeat work."
+  }
+}

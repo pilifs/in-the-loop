@@ -95,10 +95,11 @@ class Permissions:
         return self._check(campaign, ref, self.signed(ref))
 
     def _inspect(self, campaign):
+        before = self.work.ask({"status": {}})["head"]
         try:
             return self.campaigns.inspect(campaign)
         except Problem as exc:
-            if str(exc) in ("journal changed during inspection", "campaign history changed"):
+            if self.work.ask({"status": {}})["head"] != before:
                 raise itl.Refused("headMoved", str(exc)) from None
             raise
 
@@ -369,10 +370,11 @@ class CampaignDispatch(Permissions):
                 require(not self.work.value(name)[0], "campaign assignment already issued")
                 changes.append(itl.put(name, batch, 0))
         if doc["operation"] == "close":
-            changes.append(itl.put(PREFIX + "close/" + doc["arguments"]["item"], batch, 0))
+            args = doc["arguments"]
+            changes.append(itl.put(PREFIX + "close/" + args["item"] + "/" + args["after"]["local"], batch, 0))
         for seat in doc["recipients"]:
             recipient = seat["owner"]
-            self._available(recipient)
+            self._available(recipient, doc)
             delivery = recipient_id(batch, recipient)
             data = dict(campaign=campaign, batch=batch, owner=recipient, document=digest, grant=grant)
             changes.extend([itl.issue(delivery, "CampaignDelivery", 1, PREFIX + delivery, data, actor=actor,
@@ -381,12 +383,22 @@ class CampaignDispatch(Permissions):
         self.work.apply(*changes, expect=cut, id=batch)
         return batch
 
-    def _available(self, recipient):
+    def _available(self, recipient, doc):
+        # Reports share an advisor. Their own budget bounds them, and no
+        # report gives the recipient an assignment or answers a question.
+        if doc["operation"] in rules.EXCHANGE:
+            return
         for row in self.work.events(kind="CampaignDelivery", owner=recipient,
                                     command_state=["pending", "attempting", "accepted", "unknown"]):
             earlier = self.manifest(row["event"]["data"]["batch"])
-            if earlier["operation"] == "close" and recipient in self.evidence.closed(earlier["arguments"]["item"]):
+            if earlier["operation"] in rules.EXCHANGE:
                 continue
+            if earlier["operation"] == "close":
+                args = earlier["arguments"]
+                item = args["item"]
+                current = self.evidence.last(item, "review")
+                if recipient in self.evidence.closed(item) or (current and current != args["after"]["local"]):
+                    continue  # That member can no longer act on this close.
             raise Problem("check the earlier campaign receipt")
 
     @reconcile
@@ -466,7 +478,7 @@ class CampaignDispatch(Permissions):
         require(self.latest(batch, data["owner"]) == delivery, "delivery replaced")
         return row, doc
 
-    def _delivery(self, actor, delivery, *, sending):
+    def _delivery(self, actor, delivery, *, sending, resuming=False):
         row, doc = self._ticket(delivery)
         data, author = row["event"]["data"], row["event"]["actor"]
         require(actor == author if sending else owner(actor) == data["owner"], "different campaign session")
@@ -475,6 +487,19 @@ class CampaignDispatch(Permissions):
             # This cannot authorize a new action. Preserve an earlier read
             # for its exact recipient even if the manager or permission ended.
             self._read_receipt(delivery, data["owner"])
+            if resuming and state == "read":
+                # A first read can be durable even if its reply was lost.
+                # Only advise continuing if the exact instruction still applies.
+                try:
+                    g, head = self._recheck(author, data["grant"], doc, data["owner"])
+                    require(g["commission"]["campaign"] == data["campaign"], "wrong campaign")
+                    current = self.work.ask({"show": delivery})
+                    if current["head"] != head or current["answers"][0]["command"]["state"] != "read":
+                        raise itl.Refused("stateMoved", "read status changed")
+                    self.check_time(g)
+                    return doc, state, g, head
+                except Problem:
+                    pass  # The original reader still has access to the historical text.
             cut = self.work.ask({"status": {}}, {"value": CONTROL})
             status, stop = cut["answers"]
             require(not stop["value"] and not status["paused"], "dispatch stopped or journal paused")
@@ -502,7 +527,7 @@ class CampaignDispatch(Permissions):
         """Contain an unread attempt. A concurrent first read defeats the withdrawal."""
         row, doc = self._ticket(delivery)
         data = row["event"]["data"]
-        view = self.campaigns.inspect(data["campaign"])
+        view = self._inspect(data["campaign"])
         if actor == DISPATCHER:
             require(not view["control"]["paused"], "journal paused")
             cut = view["snapshot"]
@@ -538,7 +563,7 @@ class CampaignDispatch(Permissions):
         earlier = self._usage(grant)
         if batch not in earlier:
             rules.budget(g, list(earlier.values()), doc)
-        self._available(recipient)
+        self._available(recipient, doc)
         original = recipient_id(batch, recipient)
         marker = PREFIX + "recipient/" + original
         prior, generation = self.work.value(marker)
@@ -595,13 +620,16 @@ class CampaignDispatch(Permissions):
 
     @reconcile
     def read(self, actor, delivery):
-        doc, state, g, cut = self._delivery(actor, delivery, sending=False)
+        doc, state, g, cut = self._delivery(actor, delivery, sending=False, resuming=True)
+        if state == "read" and g is not None:
+            return ("Earlier read unconfirmed. Check what is already done, then continue only unfinished work.\n"
+                    + doc["text"])
         if state in ("read", "completed"):
             return "Reread only. No new authority. Do not repeat work.\n" + doc["text"]
         require(state in ("attempting", "accepted", "unknown"), "no current offer")
         if self._transition(actor, delivery, state, "read", g, cut):
             return doc["text"]
-        return "Reread only. No new authority. Do not repeat work.\n" + doc["text"]
+        raise itl.Refused("stateMoved", "first read already recorded")
 
     @reconcile
     def ack(self, actor, delivery):

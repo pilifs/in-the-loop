@@ -184,7 +184,9 @@ class Send(unittest.TestCase):
             for state in ("attempting", "accepted", "unknown", "read", "completed"):
                 get.return_value = doc, state, self.grant, "cut"
                 self.assertIsNone(self.c.offer(self.actor, "delivery"))
-                if state in ("completed", "read"):
+                if state == "read":
+                    self.assertIn("unconfirmed", self.c.read(self.actor, "delivery"))
+                if state == "completed":
                     self.assertTrue(self.c.read(self.actor, "delivery").startswith("Reread only"))
             self.assertFalse(self.c.ack(self.actor, "delivery"))
             write.assert_not_called()
@@ -367,7 +369,8 @@ class Send(unittest.TestCase):
         view = dict(self.view, snapshot="before", control=dict(paused=False))
         row = dict(event=dict(data=dict(campaign="atlas"), actor=self.actor), command={})
         with (patch.object(self.c, "_ticket", return_value=(row, doc)),
-              patch.object(self.c.campaigns, "inspect", return_value=view),
+              patch.object(self.d.work, "ask", return_value={"head":"before"}) as ask,
+              patch.object(self.c.campaigns, "inspect", return_value=view) as inspect,
               patch.object(self.d.work, "apply", return_value=dict(repeated=False)) as apply):
             for state in ("read", "completed", "withdrawn"):
                 row["command"]["state"] = state
@@ -380,6 +383,9 @@ class Send(unittest.TestCase):
                 self.assertEqual(apply.call_args.args[1]["answer"]["from"], [state])
             with self.assertRaises(Problem):
                 self.c.withdraw(fixture.agent("orchard"), "delivery")
+            ask.side_effect = [{"head":"old"}, {"head":"before"}, {"head":"before"}]
+            inspect.side_effect = [Problem("snapshot no longer current"), view]
+            self.assertEqual(self.c.withdraw(membership.DISPATCHER, "delivery"), "withdrawn")
 
     def test_prior_reader_can_confirm_while_an_unread_notice_stays_blocked(self):
         doc = decode(self.draft())
@@ -549,3 +555,68 @@ class Send(unittest.TestCase):
         for fields in (dict(retained=[claim, "Birch"]), dict(members=[dict(view["members"][0], seat=claim)])):
             with self.subTest(field=next(iter(fields))), patch.dict(view, fields), self.assertRaisesRegex(Problem, "possible decision"):
                 permit()
+
+    def issue_beside(self, doc, earlier):
+        """Offer a freshly checked document with a pending command for the same owner."""
+        old = dict(event=dict(data=dict(batch="prior")))
+        self.read.return_value = doc
+        self.d.vault.save.return_value = key(doc)
+        with (patch.object(self.d.work, "show", return_value=None),
+              patch.object(self.c, "_build", return_value=(doc, self.grant, "cut")),
+              patch.object(self.c, "_usage", return_value={}),
+              patch.object(self.c, "manifest", return_value=earlier),
+              patch.object(self.d.work, "events", return_value=[old] if earlier else []),
+              patch.object(self.d.work, "apply") as apply):
+            self.c.issue(self.actor, canonical(doc))
+            return apply.call_args.args
+
+    # guards: esc-59664a1c6ff74a3cac4da374032976fa
+    def test_one_pending_exception_cannot_block_another_report(self):
+        self.grant.update(membership=self.opened["id"], origin=dict(name="Sketch", owner=key("advisor")))
+        self.view["head"] = self.opened["id"]
+        report = decode(self.c.draft(self.actor, "grant", "summary"))
+        earlier = dict(report, operation="exception", grant="orchard")
+        self.assertTrue(any("issue" in op for op in self.issue_beside(report, earlier)))
+        self.assertTrue(any("issue" in op for op in self.issue_beside(report, dict(earlier, grant="grant"))))
+        question = dict(report, operation="question")
+        with self.assertRaisesRegex(Problem, "earlier campaign receipt"):
+            self.issue_beside(question, question)
+
+    # guards: esc-7a7e05c8c48d4aedbffbc243bf6739f1
+    def test_a_corrected_review_gets_its_own_close_after_supersession(self):
+        doc = decode(self.draft())
+        def close(review):
+            return dict(doc, operation="close", arguments=dict(item=self.item, after=dict(local=review)))
+        def slot(current, prior):
+            ops = self.issue_beside(close(current), prior)
+            name, = [op["put"]["name"] for op in ops if "put" in op]
+            return name
+        old = slot("old", None)
+        with self.subTest("withdrawn"):
+            self.assertNotEqual(old, slot("new", None))
+        with patch.object(self.c.evidence, "last", return_value="new"):
+            with self.subTest("pending"):
+                self.assertNotEqual(old, slot("new", close("old")))
+            with self.assertRaisesRegex(Problem, "earlier campaign receipt"):
+                slot("new", close("new"))
+
+    # guards: esc-73495509de7a488ab685b7eccce46c44
+    def test_lost_first_read_can_resume_only_while_still_authorized(self):
+        doc = decode(self.draft())
+        reader = fixture.agent("Ash-R")
+        row = dict(event=dict(data=dict(owner=membership.owner(reader), grant="grant", campaign="atlas"), actor=self.actor),
+                   command=dict(state="read"))
+        cut = dict(head="cut", answers=[dict(paused=False, command=row["command"]),dict(value=None)])
+        with (patch.object(self.c, "_ticket", return_value=(row, doc)),
+              patch.object(self.c, "_read_receipt"), patch.object(self.d.work, "ask", return_value=cut),
+              patch.object(self.c, "_recheck", return_value=(self.grant, "cut")) as check,
+              patch.object(self.d.work, "apply") as write):
+            again = self.c.read(reader, "notice")
+            self.assertIn("unconfirmed", again)
+            self.assertTrue(again.endswith(doc["text"]))
+            check.side_effect = Problem("superseded")
+            self.assertTrue(self.c.read(reader, "notice").startswith("Reread only"))
+            row["command"]["state"] = "completed"
+            check.side_effect = None
+            self.assertTrue(self.c.read(reader, "notice").startswith("Reread only"))
+            write.assert_not_called()

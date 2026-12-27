@@ -56,6 +56,36 @@ and phase and a new discovery named `atlas/task/check-labels` still
 passed. This is a synthetic check of the campaign displays. It does
 not establish that a wording filter recognizes every possible claim.
 
+## Exchange
+
+Independent review of `609bd3933f25` found that one manager's unanswered
+exception blocked another's summary. This and the following two cases
+were reproduced at `ff24af665249` before correction. Atlas stopped after
+issuing an exception. Orchard's exception failed because the advisor
+already had an outstanding delivery. After separating reports from work
+assigned to pairs, both managers could report. Replacing the first
+unread exception used no additional allowance. A pending question at a
+pair still blocked another question to its recipient.
+
+## Correction
+
+One close had an unknown outcome for the worker and a pending command
+for the reviewer. The private writer superseded the acceptance, and a
+new handoff, positive review and acceptance followed. The old close
+correctly failed, but it blocked the new one. Even withdrawing both old
+commands left a conflict on the original assignment's close slot.
+With a slot per item and review, both variants delivered the new close
+to each open member. Neither old command could be collected.
+
+## Read
+
+The journal recorded the worker's first read and the fixture discarded
+the reply. The next call said the start was for reference only, before
+the worker had seen the text. After correction, the current unconfirmed
+read returned the original text with guidance to continue unfinished
+work. The offer and one read were the only two receipts. Confirmation
+or loss of authority left a historical reread only.
+
 ## Limits
 
 Queue selections and local writer receipts are stand-ins. An actual
