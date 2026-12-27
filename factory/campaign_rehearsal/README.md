@@ -1,8 +1,8 @@
 # Campaign rehearsal
 
 A campaign lets two to five pairs work on one objective. Their contributions meet on a private branch and reach the line once, as one
-reviewed return. This folder holds what is needed to rehearse that. **No scenario has run.** Campaigns exist only in isolated tests, and
-nothing here can start one, send a message or move a line. How somebody would run one is in the [operator guide](operator-guide.md).
+reviewed return. This folder holds what is needed to rehearse that. Campaigns exist only in isolated tests, and nothing here can start one, send a message or move a line
+outside its own temporary folder. What has run and what came out is on the [results page](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md), and how somebody would run a campaign in the [operator guide](operator-guide.md).
 
 ```sh
 python3 -m factory.campaign_rehearsal              # the scenarios, and which have run
@@ -18,8 +18,9 @@ python3 -m factory.campaign_rehearsal judge closure RUN.json
 | [facts.py](facts.py) | The words in which a run is told, what must never happen in any run, and what the comparison counts |
 | [evidence.py](evidence.py) | The parts and their revisions, and whether the facts follow from the kept records |
 | [examples.py](examples.py) | One invented good run of each scenario, to test the judge |
-| [campaign_rehearsal_lab.py](../services/campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, and three sequences of single steps through them |
-| [reader.py](reader.py) | From the records of these parts to the facts of a run. Those of [the three sequences](records) are kept to test it |
+| [campaign_rehearsal_lab.py](../services/campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, with one method for each step of a participant |
+| [campaign_rehearsal_runs.py](../services/campaign_rehearsal_runs.py) | Each scenario on these parts, from an empty journal to its result |
+| [reader.py](reader.py) | From the records of these parts to the facts of a run |
 
 ## What the judge says
 
@@ -32,40 +33,36 @@ Then it changes the one thing that the scenario is about, such as the pause or w
 branch that is recorded and not carried out yet. A `freeze` names what goes to the review of the whole. Each return needs a new one after a pause, a
 correction or another base, and an attempt from before it is worth nothing.
 
-`scenarios.report` makes the result to keep, with the date, the revision of each part, all facts, the records and the gaps. It counts as a demonstration
-only if the real parts Q107 to Q112 ran together, nothing stood in for them, and the facts can be read from the records once more. Git says whether each part
-stood at its revision in the tree that ran. So copied facts with invented references show nothing. The parts of Q112 aren't known yet, so no run can count today.
+`scenarios.report` makes the result to keep, with the date, the revision of each part, all facts, the records, how the run ended and the gaps. It counts as a demonstration
+only if the real parts Q107 to Q112 ran together to the end, nothing stood in for them or was left out, and the facts can be read from the records once more. Git says whether each part
+stood at its revision in the tree that ran. So copied facts with invented references show nothing.
 Keep it as `NAME.json` in one folder. `results FOLDER` then says for each scenario what came out, or that it hasn't run.
 
 The invented runs show nothing about the Factory. Their merges, conflicts and checks are real Git and real Python. Who refuses what is written into the story.
 
-## The real parts together
+## Run the scenarios
 
 ```sh
-python3 lib/tools/experiment.py -- python3 -B -m factory.services.campaign_rehearsal_lab FOLDER   # about a minute, only throwaway folders
+python3 lib/tools/experiment.py -- python3 -B -m factory.services.campaign_rehearsal_runs FOLDER closure   # up to a minute each, only throwaway folders
+python3 -m factory.campaign_rehearsal results FOLDER
 ```
 
-Its `place` holds one journal with a real private workspace for each seat, the queue, the messages with an invented key, and the private integration. `Camp` has one method for each step
-of a participant, `Pair` the same for an ordinary pair, and `Record` keeps what the parts wrote. No part records where a branch really stands in Git, that a check ran again after a pause, or that a call was refused, so the
-rehearsal adds these three. It keeps a call as refused only if the part gave the expected reason and nothing changed.
+[campaign_rehearsal_runs.py](../services/campaign_rehearsal_runs.py) has one script for each scenario. It begins with an empty journal and ends with a file for `results`. Commit first: a run with
+changed files of the rehearsal names them as a gap, and one with changed parts doesn't start.
+
+`place` in campaign_rehearsal_lab.py holds one journal with a real private workspace for each seat, the queue, the messages with an invented key, the private integration and a writer with its own line.
+`Camp` has one method for each step of a participant, `Pair` the same for an ordinary pair, and `Record` keeps what the parts wrote. Some things no part records, such as where a branch really stands in Git,
+that a check ran again after a pause, or that a call was refused. The rehearsal adds these, and the reader knows them by who wrote them. It keeps a call as refused only if the part gave the expected reason and nothing changed.
+
+**A step that a part can't do yet is left out and named.** `Record.cannot` makes the call, keeps the refusal and goes on. As soon as the part can do it, the run stops there, so that somebody writes the scenario to its end.
+Every campaign run also names a stand-in: the queue hears of each delivery and of the work from the rehearsal, because nothing connects the messages to it yet. The report finds that in the records, whether the run says so or not.
+So no run counts as a demonstration before that connection is built.
 
 `reader.read` turns the records into facts. It believes no summary that it can work out itself: it recomputes the result of each check from its parts and the digest of each assignment,
 and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. An ordinary message is free text, so the reader
-can't say what it asked for, and it doesn't count who approved it.
+can't say what it asked for. No record names the work of an ordinary round either, so the rehearsal names each round after its work.
 
-The three sequences are **no scenarios**. They show that Q107 to Q111 fit together so far, that the judge has nothing against what they do, and that both refuse the same steps.
-The rehearsal itself played four parts in them, and each file names these under `standIns`:
-
-- the writer's answers about a return, which it gave to Q111
-- the ordinary changes on the line, which nobody has accepted
-- the transport of each message, and whether it arrived
-- every participant, the operator's key and the clock
-
-Still missing before the rehearsal:
-
-1. **Q112**, the guard of the line and the writer's own answers. Until then a stand-in says what became of a return, and an ordinary change simply appears on the line.
-   Add its files to `PARTS` in evidence.py and its records to the reader.
-2. **The [gaps between the parts](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#gaps-between-the-parts).** They stop three of the scenarios.
+[records](records) has what the parts wrote in four of the runs and in three shorter sequences of single steps. The tests read them, and change one thing in them at a time.
 
 A contribution can be reviewed during a pause only if the queue had it in review before. Otherwise the two reports of the pair are kept, and the review follows after the pause.
 

@@ -84,6 +84,7 @@ CAMPAIGN = {
         "check_signpost.py": 'from signpost import sign\n\nassert sign("red") == "red: steep"\n'},
 }
 NEEDS = {"signpost": "legend"}
+FIVE = {"kilometres": "Birch", "time": "Cedar", "title": "Fir", "welcome": "Juniper", "legend": "Oak"}  # who does what when five pairs share the card
 ORDINARY = {
     "opening-hours": {"hours.py": 'OPEN = "8 to 18"\n', "check_hours.py": 'from hours import OPEN\n\nassert OPEN.startswith("8")\n'},
     "pace-in-kilometres": {  # right on the ordinary line, where no card shows a time. It breaks the finished campaign.

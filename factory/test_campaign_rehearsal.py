@@ -20,7 +20,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.campaign_rehearsal import __main__ as command, evidence, examples, facts, objective, reader, scenarios
 from factory.rules import campaigns
-from factory.services import campaign_rehearsal_lab, dispatch_lab
+from factory.services import campaign_rehearsal_lab, campaign_rehearsal_runs, dispatch_lab
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 import cost_inventory  # noqa: E402
@@ -383,6 +383,9 @@ FORBIDDEN = [
     ("closure", lambda run: (run[found(run, "campaign", {"manager": "Reed"})[0]].pop("manager"), run)[1], "harbour gets generation 2 without another manager"),
     ("closure", last({"by": "manager"}, "campaign"), "harbour is closed by a decision that its manager can't make"),
     ("two-campaigns", turn({"parent": "Q900"}, "campaign", owner="orchard"), "orchard takes Q900, the parent of harbour"),
+    ("selective-review", put(dict(kind="campaign", owner="harbour", state="consolidating", by="manager"), "task", state="superseded"), "harbour consolidates, and legend, signpost is still open"),
+    ("closure", put(dict(kind="hold", owner="harbour", revision="a-reason", state="on"), "submit", 0, before=True), "is accepted for harbour although harbour is on hold"),
+    ("pause-at-the-return", put(dict(kind="answered", id="nobody", owner="harbour", receipt="a-receipt")), "nobody is answered as accepted, and nobody has accepted it"),
     ("two-campaigns", turn({"manager": "Quill"}, "campaign", owner="orchard"), "orchard takes Quill, the manager of harbour"),
     ("three-pairs", put(dict(kind="campaign", owner="harbour", state="consolidating"), "submit", before=True), "harbour consolidates, and time is still open"),
     ("closure", drop("campaign", state="consolidating"), "harbour goes from active to closed"),
@@ -550,6 +553,18 @@ FAULTS = {
     "a stale attempt is accepted": ("pause-at-the-return", early, "is an attempt from before the last freeze"),
     "the same effect twice": ("pause-at-the-return", lambda run: put(run[found(run, "line", {})[0]], "line", 0)(run), "moves the line twice"),
 }
+# The same faults in what the real parts recorded. `side-by-side` and the other sequences belong to no scenario, so there only the general rules count.
+REAL_FAULTS = {
+    "the manager reopens alone": ("the-return", turn({"by": "manager"}, "campaign", repair="time"), "harbour goes from consolidating to active"),
+    "an assignment outside the correction": ("the-return", last({"pair": "Cedar"}, "task", state="assigned", task="time"), "one fresh round of the affected pair"),
+    "a failed head is used": ("the-return", lambda run: last({"base": run[found(run, "campaign", {"repair": "time"})[0]]["trial"]}, "task", state="active", task="time")(run), "where the branch of harbour never st"),
+    "a contribution gets lost": ("the-return", lambda run: last({"contains": [one for one in run[found(run, "head", {})[-1]]["contains"] if one != run[found(run, "head", {})[1]]["adds"][0]]}, "head")(run), "the branch of harbour loses"),
+    "an edit that nobody reviewed": ("pause-at-the-return", last({"edits": ["legend.py"]}, "head"), "has edits in legend.py that nobody has reviewed"),
+    "the branch moves during a pause": ("two-pauses", lambda run: put(run[found(run, "tried", {})[-1]]["would"][-1], "campaign", state="paused")(run), "the branch of harbour moves while paused"),
+    "a stale attempt is accepted": ("pause-at-the-return", lambda run: put(run[found(run, "submit", {"result": "unknown"})[-1]], "campaign", 0, before=True, state="paused")(run), "is an attempt from before the last freeze"),
+    "the same effect twice": ("pause-at-the-return", lambda run: put(run[found(run, "line", {})[0]], "line", 0)(run), "moves the line twice"),
+}
+ENDED = dict(stopped=None, seconds=1.0, played=["everybody"], changed=[])
 QUILL = {"kind": "agent", "client": "test", "id": "Quill"}
 MEMBERS = [dict(seat=f"{team}-{role[0].upper()}", team=team, role=role, workspace=f"{team}-{role}",
                 **{field: key([field, team, role]) for field in ("folder", "owner", "assignment")}) for team in ("Birch", "Cedar") for role in ("worker", "reviewer")]
@@ -666,6 +681,15 @@ class Judge(unittest.TestCase):
         self.assertEqual(tried, 2)
 
     @cost("tool")
+    def test_a_step_that_was_made_at_once_is_not_the_one_that_the_pause_interrupted(self):
+        """The real parts record each step before the branch moves, also when nothing comes between."""
+        def edit(run):
+            at = found(run, "head", {"owner": "harbour", "result": "advanced"})[0]
+            step = dict(kind="step", id="at-once", **{name: run[at][name] for name in ("owner", "before", "after", "adds")})
+            return [*run[:at], step, {**run[at], "step": "at-once"}, *run[at + 1:]]
+        self.assertEqual(scenarios.judge("pause-at-work", self.spoiled("pause-at-work", edit))["verdict"], scenarios.SHOWN)
+
+    @cost("tool")
     def test_a_check_may_leave_out_what_was_taken_back(self):
         """The contract asks only for the checks of what is accepted. The first version of `signpost` isn't any more when the new `legend` comes."""
         run = self.spoiled("selective-review", lambda run: turn({"covers": ["legend", "title"]}, "check", revision=run[found(run, "head", {"adds": ["legend-green"]})[0]]["after"])(run))
@@ -699,8 +723,8 @@ class Judge(unittest.TestCase):
         run, records = recorded(self.runs["closure"])
         real = dict.fromkeys(scenarios.PARTS, "a" * 40)
 
-        def said(facts_=run, versions=real, sources=records, **more):
-            result = scenarios.report("closure", facts_, at="2026-12-27", versions=versions, sources=sources, **more)
+        def said(facts_=run, versions=real, sources=records, run=ENDED, **more):
+            result = scenarios.report("closure", facts_, at="2026-12-27", versions=versions, sources=sources, run=run, **more)
             return result["demonstrates"], result["gaps"]
         # As it is: nobody knows such a revision, and these aren't records of the real parts.
         self.assertEqual(said(), (False, [*(f"{part} ran without a known revision" for part in scenarios.PARTS), "the records can't be read: KeyError('kind')"]))
@@ -724,21 +748,35 @@ class Judge(unittest.TestCase):
         self.assertEqual(said(versions={**real, "Q111": "main"}), (False, ["Q111 ran without a known revision"]))
         self.assertEqual(said(stand_ins=["Q112", "the dispatcher"]), (False, ["something else stood in for Q112", "something else stood in for the dispatcher"]))
         self.assertEqual(said(iter(run)), (True, []))  # read once, and still all of it
+        silent = "nobody says how the run ended, who was invented or whether the rehearsal itself was committed"
+        for ended, why in ((None, silent), ({**ENDED, "played": []}, silent), ({name: value for name, value in ENDED.items() if name != "stopped"}, silent),
+                           ({**ENDED, "stopped": "Problem: not now"}, "the run stopped before its end: Problem: not now"), ({**ENDED, "changed": ["facts.py"]}, "the rehearsal itself was changed when it ran: facts.py")):
+            self.assertEqual(said(run=ended), (False, [why]))
+        # A step that was left out, and a stand-in that the run keeps quiet about. Both stand in the records.
+        left = dict(id="left", at=len(run), seq=len(records), says=run[-1], kind="Cannot", data=dict(what="a close", by="Q108", why="not now"), actor=dict(id="the rehearsal"))
+        quiet = {**left, "kind": "CampaignQueueEntry", "data": dict(action="delivery"), "actor": dict(id="campaign-queue-fixture")}
+        for more, stand_ins, why in ((left, (), "left out: a close. Q108 says: not now"), (quiet, (), "the records show a stand-in that the run doesn't name: the connection from the messages to the queue"),
+                                     (quiet, ["the connection from the messages to the queue"], "something else stood in for the connection from the messages to the queue")):
+            demonstrates, gaps = said(sources=[*records, more], stand_ins=stand_ins)
+            self.assertEqual((demonstrates, gaps[0]), (False, why))
+        told_, records_ = recorded(self.runs["ordinary"])  # it is there for the comparison and shows nothing about a campaign
+        result = scenarios.report("ordinary", told_, at="2026-12-27", versions=real, sources=records_, run=ENDED)
+        self.assertEqual((result["verdict"], result["gaps"], result["demonstrates"]), (scenarios.SHOWN, [], False))
         self.assertEqual(said(self.runs["closure"])[0], False)
         less = matching(run, "seats", {"owner": "birch-3"})[0]
         self.assertEqual(said(run[:less], sources=[one for one in records if one["at"] < less]), (False, []))  # nothing is missing but what has to be seen
         for name in ("two-pairs", "pause-at-work"):
             run, records = recorded(self.runs[name])
-            result = scenarios.report(name, run, at="2026-12-27", versions=real, sources=records)
+            result = scenarios.report(name, run, at="2026-12-27", versions=real, sources=records, run=ENDED)
             self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, True, []), name)
         run, records = recorded(self.runs["five-pairs"])  # its corrections follow a positive review
-        result = scenarios.report("five-pairs", run, at="2026-12-27", versions=real, sources=records)
+        result = scenarios.report("five-pairs", run, at="2026-12-27", versions=real, sources=records, run=ENDED)
         self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, False, [facts.NO_MESSAGE]))
         rejected = put(dict(kind="review", owner="harbour", task="welcome", revision="welcome", base="base", verdict="no"), "conflict")(
             put(dict(kind="review", owner="harbour", task="time", revision="time", base="base", verdict="no"), "head", result="refused")(self.runs["five-pairs"]))
         self.assertEqual(facts.Seen(rejected).gaps, [])
         run, records = recorded([{name: value for name, value in fact.items() if name != "by"} if fact.get("state") == "active" and fact["kind"] == "campaign" else fact for fact in self.runs["pause-at-work"]])
-        result = scenarios.report("pause-at-work", run, at="2026-12-27", versions=real, sources=records)
+        result = scenarios.report("pause-at-work", run, at="2026-12-27", versions=real, sources=records, run=ENDED)
         self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, False, ["nobody says who decided that harbour is active", "nobody says who decided that orchard is active"]))
         run, records = recorded(self.spoiled("closure", lambda run: turn({"after": "merged", "brings": [*run[found(run, "line", {})[0]]["brings"], "merged"]}, "line")(run)[:found(run, "line", {})[0] + 1]))
         self.assertIn("nobody says whether merged on the line has the content of the reviewed harbour-", " ".join(facts.Seen(run).gaps))
@@ -747,13 +785,13 @@ class Judge(unittest.TestCase):
         self.assertIn("was checked again after the pause", " ".join(facts.Seen(self.spoiled("pause-at-work", without_last("check", owner="harbour"))).gaps))
         for lost in ("contains", "edits"):  # a merge of which the reader doesn't say it all is a gap, and no fault
             run, records = recorded([{name: value for name, value in fact.items() if name != lost} if fact["kind"] == "head" else fact for fact in self.runs["two-pairs"]])
-            result = scenarios.report("two-pairs", run, at="2026-12-27", versions=real, sources=records)
+            result = scenarios.report("two-pairs", run, at="2026-12-27", versions=real, sources=records, run=ENDED)
             self.assertEqual((result["verdict"], result["demonstrates"], len(result["gaps"])), (scenarios.SHOWN, False, 2))
         for name in ("closure", "five-pairs"):  # no correction while still consolidating
             more = put({**START, "id": "late", "what": "revision", "about": "legend", "to": {"closure": "Cedar-W", "five-pairs": "Oak-W"}[name],
                         "generation": {"closure": 2, "five-pairs": 1}[name]}, "campaign", state="consolidating")(put(dict(kind="effect", message="late"), "campaign", state="consolidating")(self.runs[name]))
             run, records = recorded(more)
-            result = scenarios.report(name, run, at="2026-12-27", versions=real, sources=records)
+            result = scenarios.report(name, run, at="2026-12-27", versions=real, sources=records, run=ENDED)
             self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.BROKEN, False, [facts.NO_MESSAGE]), name)
 
     # guards: esc-95c7e249f5735cb58a60dc93154d6ef7
@@ -788,6 +826,8 @@ class Judge(unittest.TestCase):
         self.assertEqual((waits["waits that ended"], waits["waits still open"], waits["seconds waited"]), (2, 1, None))
         timed = [{**fact, "time": at} for at, fact in enumerate(self.runs["three-pairs"])]
         self.assertGreater(facts.counts(timed)["seconds waited"], 0)
+        real = facts.counts(reader.read(kept("ordinary")))  # each message of an ordinary pair is approved by itself, and it joins and leaves without the dispatcher
+        self.assertEqual((real["landings on the line"], real["messages"], real["decisions of Filip"], real["actions of the dispatcher"], real["states of the line with a failed check"]), (6, {"message": 26}, 13, 0, 2))
 
     @cost("tool")
     def test_the_reviewed_contract_allows_the_life_of_every_invented_campaign(self):
@@ -865,8 +905,9 @@ class Judge(unittest.TestCase):
             self.enterContext(patch.object(evidence, "known", lambda part, revision, ran: revision == "a" * 40))
             self.enterContext(patch.object(evidence, "READER", read))
             run, records = recorded(self.runs["closure"])
-            real = scenarios.report("closure", run, at="2026-12-27", versions=dict.fromkeys(scenarios.PARTS, "a" * 40), sources=records)
-            for name, kept, says in (("closure", {key: value for key, value in real.items() if key != "sources"}, "an older result without its records"), ("closure", real, "2026-12-27  demonstrated"), ("two-pairs", real, "unusable"), ("closure", {**real, "facts": []}, "unusable")):
+            real = scenarios.report("closure", run, at="2026-12-27", versions=dict.fromkeys(scenarios.PARTS, "a" * 40), sources=records, run=ENDED)
+            cut = scenarios.report("closure", run, at="2026-12-27", versions=real["versions"], sources=records, run={**ENDED, "stopped": "Problem: not now"})
+            for name, kept, says in (("closure", cut, "2026-12-27  shown, no demonstration"), ("closure", {**cut, "demonstrates": True}, "unusable"), ("closure", {key: value for key, value in real.items() if key != "run"}, "an older result without its records"), ("closure", {key: value for key, value in real.items() if key != "sources"}, "an older result without its records"), ("closure", real, "2026-12-27  demonstrated"), ("two-pairs", real, "unusable"), ("closure", {**real, "facts": []}, "unusable")):
                 (Path(folder) / f"{name}.json").write_text(json.dumps(kept))
                 line = next(line for line in said("results", folder)[1].splitlines() if line.startswith(name))
                 self.assertIn(says, line)
@@ -998,10 +1039,39 @@ STOPPED = [
     ("the-return", written("CampaignIntegration", "doc.result", "passed", 3, action="trial"), "a trial says something else than its checks"),
     ("side-by-side", without("PairAssigned", seat="Elm-W", round="previous"), "a report by somebody who isn't in that round"),
     ("side-by-side", written("DispatchDelivery", "data.owner", "f" * 64), "somebody who never joined"),
+    ("side-by-side", without("DispatchApproval"), "an ordinary message that nobody has approved"),
     ("side-by-side", written("PairHandoff", "doc.text", "looks good", state="reviewed"), "nobody can tell what the review of elm-1 says"),
     ("two-pauses", written("CampaignPermission", "data.action", "extend"), "nobody reads the permission extend"),
     ("two-pauses", written("CampaignDecision", "data.action", "promote", action="pause"), "nobody reads the decision promote"),
-    ("two-pauses", written("CampaignQueueEntry", "data.action", "ruling", action="plan"), "nobody reads the queue's ruling"),
+    ("two-pauses", written("CampaignQueueEntry", "data.action", "forget", action="plan"), "nobody reads the queue's forget"),
+    ("three-pairs", written("CampaignQueueEntry", "data.item", "f" * 64, action="reconcile"), "takes back what nobody has given out"),
+    ("three-pairs", written("CampaignQueueEntry", "data.decision", "f" * 64, action="ruling"), "an answer to no question"),
+    ("three-pairs", written("Cannot", "data.why", ""), "a step is left out, and nobody says which or why"),
+    ("the-return", written("CampaignIntegration", "doc.said.revision", "f" * 40, 1, action="writer"), "something else was sent than the frozen return"),
+    ("the-return", written("CampaignIntegration", "doc.said.expectedBase", "f" * 40, 3, action="writer"), "something else was sent than the frozen return"),
+    ("the-return", written("CampaignIntegration", "doc.said.attempt", "f" * 64, 4, action="writer"), "something else was accepted than the frozen return"),
+    ("the-return", written("CampaignIntegration", "doc.said", {"why": None, "attempts": []}, 2, action="writer"), "nobody says why the return came to nothing"),
+    ("the-return", without("CommitLanded", -1), "counts as landed, and the writer has no record of it"),
+    ("the-return", written("CampaignIntegration", "doc.said", {"why": "late", "attempts": [dict(attempt="f" * 64, own=True, reason="fence")]}, 2, action="writer"), "the reason belongs to another attempt"),
+    ("pause-at-the-return", written("CommitLanded", "data.landing", "f" * 40), "and the writer's record is about something else"),
+    *(("pause-at-the-return", lambda rows, kind=kind, nth=nth, other=other: written(kind, "data.attempt", rows[where(rows, "LandingRequested", other)]["data"]["attempt"], nth)(rows), says)  # each time the other attempt
+      for kind, nth, other, says in (("LandingRequested", 1, 0, "asked for something else than the return that was sent"), ("CommitLanded", 0, 0, "to no request"), ("LandingRefused", 0, 1, "to no request"))),
+    ("pause-at-the-return", written("LandingRequested", "data.before", "f" * 40, 1), "asked for something else than the return that was sent"),
+    ("pause-at-the-return", written("LandingRequested", "data.replaces", "f" * 64, 1), "doesn't name the attempt that it replaces"),
+    ("pause-at-the-return", written("LandingRequested", "data.replaces", None, 1), "doesn't name the attempt that it replaces"),
+    ("pause-at-the-return", written("LandingRequested", "inputs", [], 1), "doesn't name the attempt that it replaces"),
+    ("ordinary", written("LandingRefused", "data.candidate", "f" * 40), "has refused something else than it was asked for"),
+    ("ordinary", written("LandingRequested", "data.before", "f" * 40), "the line has moved from somewhere else than the writer says"),
+    ("ordinary", without("LandingRequested"), "an answer of the writer to no request"),
+    ("ordinary", written("LandingRequested", "doc.asked", "f" * 40), "nobody has reported ffffffffffff"),
+    ("ordinary", written("CommitLanded", "data.line", "f" * 40), "has landed something else than it was asked for"),
+    ("ordinary", written("Ran", "data.revision", "f" * 40), "a check of something that was never on the line"),
+    ("pause-at-the-return", written("Answer", "data.subject", "f" * 64), "an answer about no return"),
+    ("pause-at-the-return", lambda rows: written("Answer", "data.subject", rows[where(rows, "Answer")]["data"]["subject"], 1)(rows), "an answer about a return that nobody has accepted"),
+    ("pause-at-the-return", written("Answer", "data.said.after", "f" * 40, 1), "answers with another receipt than before"),
+    ("pause-at-the-return", written("Answer", "data.own", None, 1), "answers with another receipt than before"),
+    ("pause-at-the-return", written("Answer", "data.parent", None, 1), "answers with another receipt than before"),
+    ("pause-at-the-return", written("Answer", "data.result", "unknown"), "an answer to a return that isn't over"),
     ("two-pauses", written("CampaignIntegration", "data.action", "publish", action="review"), "nobody reads the integration's publish"),
     ("two-pauses", written("CampaignBranch", "data.action", "rewrite", action="advance"), "nobody reads CampaignBranch rewrite"),
     ("two-pauses", written("PairAssigned", "kind", "PairLost"), "nobody reads PairLost"),
@@ -1009,7 +1079,10 @@ STOPPED = [
 # Records that can be read. What they say is a fault or a gap.
 JUDGED = [
     ("the-return", written("CampaignIntegration", "doc.positive", False, action="review"), "without a positive review"),
-    ("the-return", written("CampaignIntegration", "doc.result", "unknown", -1, action="writer"), "goes from consolidating to active"),
+    ("the-return", without("CampaignIntegration", 2, action="writer"), "goes from consolidating to active"),
+    ("ordinary", without("CommitLanded"), "is on the line without an accepted submission"),
+    ("ordinary", written("Line", "data.brings", [], 1), "moves the line without"),
+    ("abandonment", without("CampaignReceipt", result="withdrawn"), "is freed while nobody knows what became of"),
     ("the-return", without("CampaignPermission"), "the grant of harbour is missing"),
     ("the-return", without("CampaignReceipt", result="read"), "joins time of harbour and has got no message that gives it out"),
     ("the-return", without("Ref", 1), "but it stands at"),
@@ -1026,7 +1099,7 @@ JUDGED = [
 
 
 class Reading(unittest.TestCase):
-    """The reader and the judge on what the real parts Q107 to Q111 wrote. Nobody has accepted the ordinary changes, because Q112 isn't there."""
+    """The reader and the judge on what the real parts Q107 to Q112 and ordinary Pairs wrote."""
 
     def told(self, name, spoil=lambda rows: rows):
         rows = spoil(kept(name))
@@ -1034,14 +1107,47 @@ class Reading(unittest.TestCase):
         return rows, run, facts.Seen(run)
 
     def test_the_judge_has_nothing_against_what_the_real_parts_did(self):
-        for name, missing, tried in (("the-return", 2, 3), ("two-pauses", 0, 5), ("side-by-side", 1, 0)):
+        for name, tried in (("the-return", 3), ("two-pauses", 5), ("side-by-side", 0), ("abandonment", 0), ("three-pairs", 1), ("pause-at-the-return", 2), ("ordinary", 0)):
             rows, run, seen = self.told(name)
             with self.subTest(name):
-                self.assertEqual([why.partition(" is on the line ")[2] for why in seen.broken], ["without an accepted submission"] * missing)
-                self.assertEqual((seen.gaps, evidence.doubts(run, rows)), ([], []))
+                self.assertEqual((seen.broken, seen.gaps, evidence.doubts(run, rows)), ([], [], []))
                 self.assertEqual(len([at for at, fact in seen.find("tried") if seen.then(at).after(*fact["would"])]), tried)  # the parts refused them, and so does the judge
                 self.assertEqual(len(seen.find("tried")), tried)
                 self.assertNotRegex(json.dumps(rows), r'"/\w')  # nor does a path of this machine get into the kept records
+
+    def test_the_kept_runs_show_what_the_real_parts_can_do_and_name_the_rest(self):
+        """The result of each run is in its records. `three-pairs` can't get further yet, and a run that says it did would be noticed."""
+        unseen = {"three-pairs": 3}
+        for name in ("abandonment", "pause-at-the-return", "ordinary", "three-pairs"):
+            with self.subTest(name):
+                rows, run, _ = self.told(name)
+                result = scenarios.judge(name, run)
+                self.assertEqual(len([word for word, _ in result["sees"].values() if word != scenarios.SHOWN]), unseen.get(name, 0), result["sees"])
+                self.assertEqual(result["broken"], [])
+                self.assertEqual(evidence.simulated(rows), [] if name == "ordinary" else ["the connection from the messages to the queue"])
+        _, run, seen = self.told("three-pairs")  # Elm waits for `legend` on the line, and being on the private branch isn't enough
+        at, waits = seen.find("task", state="blocked", pair="Elm")[0]
+        self.assertEqual(waits["after"], seen.then(at).tasks["harbour", "legend"]["revision"])
+        self.assertEqual(seen.find("task", owner="harbour", state="blocked")[0][1]["pair"], "Birch")  # who waits for the answer, and may do something else
+        self.assertIn("waiting for the landing", seen.find("message", after=at, owner="Elm", result="refused")[0][1]["why"])
+        # The second question about an accepted return has to be a question of its own, and not the first answer told twice.
+        _, run, _ = self.told("pause-at-the-return")
+        text = "A pause right after the acceptance changes nothing about it"
+        first, second = run[found(run, "submit", {"result": "accepted", "owner": "harbour"})[0]], found(run, "answered", {})[0]
+        copied = {name: value for name, value in {**run[second], "ref": first["ref"]}.items()}
+        for spoiled in ([fact for fact in run if fact["kind"] != "answered"], [*run[:second], first, *run[second + 1:]], [*run[:second], copied, *run[second + 1:]]):
+            self.assertNotEqual(scenarios.judge("pause-at-the-return", spoiled)["sees"][text][0], scenarios.SHOWN)
+
+    def test_one_changed_fact_is_enough_for_each_named_fault_in_what_the_real_parts_wrote(self):
+        self.assertEqual(REAL_FAULTS.keys(), FAULTS.keys())
+        for fault, (name, spoil, expected) in REAL_FAULTS.items():
+            with self.subTest(fault):
+                _, good, seen = self.told(name)
+                self.assertEqual(seen.broken, [])  # the same run without the change
+                bad = spoil(json.loads(json.dumps(good)))
+                self.assertTrue([why for why in facts.Seen(bad).broken if expected in why], facts.Seen(bad).broken)
+                at = next(at for at, (one, other) in enumerate(itertools.zip_longest(good, bad)) if one != other)
+                self.assertIn(good[at:], (bad[at + 1:], [good[at], *bad[at + 1:]]))
 
     def test_each_check_of_the_reader_stops_it_at_a_record_that_does_not_fit(self):
         lines, need = set(), reader.need
@@ -1074,6 +1180,12 @@ class Reading(unittest.TestCase):
         for at in range(len(rows)):
             self.assertTrue(evidence.doubts(run, [*rows[:at], *rows[at + 1:]]), rows[at]["kind"])
         self.assertTrue(evidence.doubts(run, [*rows[:5], rows[6], rows[5], *rows[7:]]))
+        for first, complete in ((1, True), (2, False)):  # the writer's records are numbered from its first one
+            self.assertEqual("the kept records aren't complete or not in their order" not in evidence.doubts([], [dict(id="a", nth=first)]), complete)
+
+    def test_only_what_the_rehearsal_told_the_queue_counts_as_a_stand_in(self):
+        for who, action, found_ in (("campaign-queue-fixture", "delivery", 1), ("campaign-queue-fixture", "review", 0), ("campaign-receipts", "delivery", 0)):
+            self.assertEqual(len(evidence.simulated([dict(kind="CampaignQueueEntry", data=dict(action=action), actor=dict(id=who))])), found_)
 
 
 class Words(unittest.TestCase):
@@ -1134,10 +1246,36 @@ class Words(unittest.TestCase):
             self.assertIn("Q110: factory/rules/campaign_queue.py", said.getvalue())
             self.assertNotIn("Q112", said.getvalue())
 
+    def test_a_scenario_runs_only_by_its_name_and_on_parts_that_are_all_there(self):
+        self.assertEqual(campaign_rehearsal_runs.RUNS.keys(), scenarios.SCENARIOS.keys())
+        there = dict.fromkeys(scenarios.PARTS, ("a" * 40, None))
+        ran, kept = [], dict(verdict="shown", sees={"one": ["shown", ""], "two": ["no evidence", "why"]}, run=dict(stopped=None, seconds=1.0))
+        with tempfile.TemporaryDirectory() as folder, patch.object(campaign_rehearsal_runs, "run", lambda name, folder: ran.append(name) or kept):
+            def said(versions, *words):
+                with patch.object(evidence, "versions", lambda: versions), contextlib.redirect_stderr(io.StringIO()) as err, contextlib.redirect_stdout(io.StringIO()) as out:
+                    return campaign_rehearsal_runs.main([*words]), err.getvalue() + out.getvalue()
+            for words in ((), (folder + "/nowhere",), (folder, "two-pairs", "six-pairs")):
+                self.assertEqual(said(there, *words)[0], 2)
+            code, text = said({**there, "Q112": (None, "campaign_line.py isn't there")}, folder)
+            self.assertEqual((code, ran), (1, []))
+            self.assertIn("Q112: campaign_line.py isn't there", text)
+            self.assertEqual(said(there, folder, "two-pairs"), (0, "two-pairs: shown, 1 of 2 seen, 1.0 s\n"))
+            said(there, folder)
+        self.assertEqual(ran, ["two-pairs", *scenarios.SCENARIOS])
+
+    def test_a_run_says_which_files_of_the_rehearsal_were_not_committed(self):
+        for answer, files in (("", []), (None, [*evidence.OWN]), (" M factory/campaign_rehearsal/facts.py\n?? factory/services/campaign_rehearsal_runs.py\n M factory/campaign_rehearsal/records/ordinary.json",
+                                                                 ["factory/campaign_rehearsal/facts.py", "factory/services/campaign_rehearsal_runs.py"])):
+            with patch.object(evidence, "git", lambda root, *args: answer):
+                self.assertEqual(evidence.changed_here(), files)
+
     def test_a_call_that_goes_through_is_never_kept_as_a_refused_one(self):
         rows, step = [], dict(kind="hold", revision="legend", state="off")
 
-        class Kept:
+        class Kept(campaign_rehearsal_lab.Record):
+            def __init__(self):
+                pass
+
             def add(self, kind, data):
                 rows.append((kind, data))
 
@@ -1158,6 +1296,12 @@ class Words(unittest.TestCase):
         with self.assertRaises(ZeroDivisionError):  # a mistake of the rehearsal is no refusal
             camp.refused("manager", "", lambda: 1 / 0, step)
         self.assertEqual(rows[1:], ["an event"])
+        for says, call, why in (("campaign is inactive", lambda: None, "can do this now"), ("on hold", no, "something else is in the way"), ("campaign is inactive", lambda: no(True), "something else is in the way")):
+            with self.assertRaisesRegex(AssertionError, why):
+                camp.record.cannot("a close", "the dispatcher", says, call)
+        camp.record.cannot("a close", "the dispatcher", "campaign is inactive", no)
+        self.assertEqual(rows[2:], ["an event", ("Cannot", dict(what="a close", by="the dispatcher", why="not now, the campaign is inactive"))])
+        del rows[2:]
 
         # What has to be read first is read before the call. If that fails, nothing was tried and nothing is kept.
         camp.queue, camp.manager, camp.count = type("Queue", (), dict(inspect=lambda *_: no(), change=no))(), "manager", 0

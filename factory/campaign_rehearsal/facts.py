@@ -12,6 +12,7 @@ FACTS = {
     "seats": ("owner seats result", "why"),                          # worker and reviewer of a pair, then those of the next
     "session": ("seat number", ""),                                  # a new number once the seat has another assignment
     "grant": ("owner state", "why by"),                              # of EVERYTHING: stopped, open
+    "approved": ("id by", ""),                                       # somebody signs one ordinary message, which may go to several pairs
     "message": ("id owner to what about result", "generation session why"),  # `sent` is each attempt, the others what became of it
     "effect": ("message", ""),                                       # the recipient acts on it
     "task": ("owner task state", "pair round revision base needs after by why"),
@@ -27,6 +28,7 @@ FACTS = {
     "tried": ("owner would why", "by"),                              # a step that was refused, and the facts that it would have made
     "hold": ("revision state", "owner"),                             # of a revision, or with an owner of a whole campaign for this one reason
     "submit": ("id owner candidate base contains result", "why"),    # what else it would bring to the line, by Git
+    "answered": ("id owner receipt", ""),                            # somebody asks for an accepted return once more, and the writer shows this receipt
     "line": ("before after brings receipt", "edits"),                # edits: in what it differs from the automatic merge of the two
     "link": ("owner task receipt", ""),
     "kept": ("owner revision", ""),                                  # still readable after the end
@@ -200,7 +202,7 @@ class Seen:
         # A manager may pause and consolidate. Everything else is decided above them, also the end of a pause.
         if fact.get("by") == "manager" and (replaced or now != was and now != "paused" and (was, now) != ("active", "consolidating")):
             self.wrong(f"{owner} is {now} by a decision that its manager can't make")
-        if was != now == "consolidating" and (left := sorted(task for (of, task), row in self.tasks.items() if of == owner and row["state"] in ("assigned", "active", "blocked"))):
+        if was != now == "consolidating" and (left := sorted(task for (of, task), row in self.tasks.items() if of == owner and row["state"] in ("assigned", "active", "blocked")) or self.owed(owner)):
             self.wrong(f"{owner} consolidates, and {', '.join(left)} is still open")
         if was == "active" and now == "consolidating":
             repair = self.repairs.pop(owner, None)
@@ -267,8 +269,11 @@ class Seen:
 
     def stopped(self, owner):
         """Why this campaign may not go on at all, or None. A pause is something else, it belongs to its life."""
-        return ("everything is stopped" if self.grants.get(EVERYTHING) == "stopped" else "its grant is revoked" if self.grants.get(owner) == "revoked"
-                else f"it is on hold for {', '.join(sorted(self.reasons[owner]))}" if self.reasons.get(owner) else None)
+        return self.barred(owner) or (f"it is on hold for {', '.join(sorted(self.reasons[owner]))}" if self.reasons.get(owner) else None)
+
+    def barred(self, owner):
+        """Why nobody may act for it."""
+        return "everything is stopped" if self.grants.get(EVERYTHING) == "stopped" else "its grant is revoked" if self.grants.get(owner) == "revoked" else None
 
     def _grant(self, fact):
         if fact["owner"] in self.life and fact["state"] == "open" and fact.get("by") not in (None, "", PERSON):
@@ -564,7 +569,9 @@ class Seen:
             out["check"] = why
         if self.life[owner]["state"] != "consolidating":
             out["phase"] = f"{owner} is {self.life[owner]['state']} and not consolidating"
-        if why := self.stopped(owner):
+        if self.reasons.get(owner):
+            out["hold"] = f"{owner} is on hold"
+        if why := self.barred(owner):
             out["authority"] = f"it may not go on, {why}"
         return out
 
@@ -580,6 +587,11 @@ class Seen:
         self.sent.setdefault(fact["id"], self.at)
         for why in self.objections(fact).values() if fact["result"] == "accepted" and not was.get("landed") else ():
             self.wrong(f"{fact['candidate']} is accepted for {fact['owner']} although {why}")
+
+    def _answered(self, fact):
+        was = self.submitted.get(fact["id"], {})
+        if was.get("result") != "accepted" or was["owner"] != fact["owner"]:
+            self.wrong(f"{fact['id']} is answered as accepted, and nobody has accepted it")
 
     def _line(self, fact):
         """What has to be true when the line moves is asked here, whether the reply was seen, lost or never came."""
@@ -648,7 +660,8 @@ def counts(facts):
             seen.add((row["owner"], row["check"]))
     handed, whole = [r["task"] for r in of("review") if r.get("task")], len([r for r in of("review") if not r.get("task") and r["owner"] != "line"])
     decided = [r["by"] for r in rows if r.get("by") and r["kind"] != "tried"]
-    alone = [r for r in rows if r["kind"] in ("campaign", "seats") and not r.get("by")]  # nobody else may do any of these
+    life = Seen(rows).life
+    alone = [r for r in rows if r["kind"] in ("campaign", "seats") and not r.get("by") and r["owner"] in life]  # nobody else may do any of these. An ordinary pair joins and leaves by itself
     counted = {(owner, task) for (owner, task), row in Seen(rows).tasks.items() if row["state"] in ("on branch", "reviewed")}
     failed = {r["revision"] for r in of("check", result="failed")}
     return {"landings on the line": len(of("line")), "merges to the private branch": len(of("head", result="advanced")),

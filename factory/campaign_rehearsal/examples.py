@@ -6,6 +6,7 @@ the result of each check and what a commit brings are real, from the small repos
 from __future__ import annotations
 
 from .facts import EVERYTHING, PERSON
+from . import objective
 from .objective import CAMPAIGN
 
 
@@ -265,23 +266,22 @@ def three_pairs(s):
     s.merge("harbour", "time")
 
 
-FIVE = {"kilometres": "Birch", "time": "Cedar", "title": "Fir", "welcome": "Juniper", "legend": "Oak"}
 
 
 def five_pairs(s):
-    s.admit("harbour", tuple(FIVE.values()), tuple(FIVE), "Quill")
-    for task, pair in FIVE.items():
+    s.admit("harbour", tuple(objective.FIVE.values()), tuple(objective.FIVE), "Quill")
+    for task, pair in objective.FIVE.items():
         s.start("harbour", pair, task)
-    for task in FIVE:
+    for task in objective.FIVE:
         s.hand("harbour", task)
     for task in ("kilometres", "time", "legend", "title", "welcome"):
         s.merge("harbour", task)
     for task in ("welcome", "time"):
-        s.message("harbour", f"{FIVE[task]}-W", "revision", task)
+        s.message("harbour", f"{objective.FIVE[task]}-W", "revision", task)
         head = s.heads["harbour"]
         s.hand("harbour", task, resolved(s.git, head) if task == "welcome" else repaired(s.git, head, "* 1000"), base=head)
         s.merge("harbour", task)
-    s.finish("harbour", FIVE)
+    s.finish("harbour", objective.FIVE)
 
 
 def two_campaigns(s):
@@ -567,10 +567,10 @@ def pause_at_the_return(s):
 
 
 def ordinary(s):
-    rounds = {task: f"{pair.lower()}-1" for task, pair in FIVE.items()}
-    for task, pair in FIVE.items():
+    rounds = {task: f"{pair.lower()}-1" for task, pair in objective.FIVE.items()}
+    for task, pair in objective.FIVE.items():
         s.start(rounds[task], pair, task)
-    for task in FIVE:
+    for task in objective.FIVE:
         s.hand(rounds[task], task)
 
     def land(task, owner):

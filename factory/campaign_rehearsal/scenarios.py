@@ -106,17 +106,30 @@ def judge(name, facts):
     return dict(scenario=name, verdict=verdict, broken=seen.broken, gaps=seen.gaps, sees=sees)
 
 
-def report(name, facts, *, at, versions, stand_ins=(), sources=()):
+GIVEN = ("at", "versions", "stand_ins", "sources", "run")  # what a report is told. It works out everything else
+
+
+def report(name, facts, *, at, versions, stand_ins=(), sources=(), run=None):
     """The dated result of one run, to be kept. VERSIONS gives each part's revision, and as `tree` the one that ran. STAND_INS names everything that only something
-    simpler stood in for, SOURCES are the records that the facts were read from. It counts as a demonstration only if all six real
-    parts ran together, Git knows their revisions and the records say the same as the facts."""
+    simpler stood in for, SOURCES are the records that the facts were read from. RUN says how it ended: `stopped`, or None if it got to its end, `seconds`, as `played`
+    who or what was invented, and as `changed` which files of the rehearsal weren't committed.
+
+    A run of a campaign counts as a demonstration only if all six real parts ran together to the end, nothing was left out, Git knows their revisions and the records
+    say the same as the facts. The ordinary run is only there for the comparison."""
     facts, stand_ins, sources = list(facts), list(stand_ins), list(sources)
     result = judge(name, facts)
     gaps = result["gaps"] + [f"{part} ran without a known revision" for part in PARTS if part not in stand_ins and not evidence.known(part, versions.get(part), versions.get("tree"))]
     gaps += [f"something else stood in for {part}" for part in stand_ins]
+    gaps += [f"the records show a stand-in that the run doesn't name: {part}" for part in evidence.simulated(sources) if part not in stand_ins]
+    gaps += [f"left out: {one['data']['what']}. {one['data']['by']} says: {one['data']['why']}" for one in sources if one.get("kind") == "Cannot"]
+    if not run or not {"stopped", "played", "changed"} <= set(run) or not run["played"]:
+        gaps.append("nobody says how the run ended, who was invented or whether the rehearsal itself was committed")
+    else:
+        gaps += [f"the run stopped before its end: {run['stopped']}"] if run["stopped"] else []
+        gaps += [f"the rehearsal itself was changed when it ran: {', '.join(run['changed'])}"] if run["changed"] else []
     gaps += evidence.doubts(facts, sources)
-    return dict(result, at=at, versions=dict(versions), stand_ins=stand_ins, gaps=gaps, demonstrates=result["verdict"] == SHOWN and not gaps,
-                counts=counts(facts), facts=facts, sources=sources)
+    return dict(result, at=at, versions=dict(versions), stand_ins=stand_ins, gaps=gaps, demonstrates=result["verdict"] == SHOWN and not gaps and bool(SCENARIOS[name].campaigns),
+                counts=counts(facts), facts=facts, sources=sources, run=run)
 
 
 # What several observations need.
@@ -175,8 +188,10 @@ def got(seen, after=-1):
 def given_out(seen, owner, task, after, before):
     """The worker who has this task gets told to go on with it between these two positions, by the campaign or round that it belongs to."""
     messages = [seen.messages.get(fact["message"], {}) for _, fact in seen.find("effect", after=after, before=before)]
-    wanted = owner, task, f"{seen.tasks[owner, task]['pair']}-W"
-    found([1 for row in messages if row.get("what") in WORK and (row["owner"], row["about"], row["to"]) == wanted], f"nobody gives out the correction of {task}")
+    pair = seen.tasks[owner, task]["pair"]
+    # An ordinary message doesn't say what it is for, and the one that begins a round comes before the round.
+    plain = [1 for row in messages if row.get("what") == "message" and row["to"] == f"{pair}-W" and row["owner"] in (owner, pair)] if owner not in seen.life else []
+    found(plain or [1 for row in messages if row.get("what") in WORK and (row["owner"], row["about"], row["to"]) == (owner, task, f"{pair}-W")], f"nobody gives out the correction of {task}")
 
 
 def trouble(seen, what):
@@ -217,8 +232,13 @@ def child_reviews(seen, owner, task, after=-1, before=None):
 
 def rounds_closed(seen):
     begun = {}
-    for row in found([row for row in got(seen) if row["what"] in WORK], "nobody gets any work"):
-        begun.setdefault((row["owner"], row["about"]), set()).add(row["to"])
+    for row in got(seen):
+        if row["what"] in WORK:
+            begun.setdefault((row["owner"], row["about"]), set()).add(row["to"])
+    for _, fact in seen.find("joined"):  # an ordinary message doesn't say what it is for, so there the join counts
+        if fact["owner"] not in seen.life:
+            begun.setdefault((fact["owner"], fact["task"]), set()).add(fact["seat"])
+    found(begun, "nobody gets any work")
     if half := sorted(other for has in begun.values() for other in seats(seen.pair(min(has))) - has):
         raise Missing(f"{', '.join(half)} never starts the round of its partner")
     if seen.unclosed:
@@ -707,7 +727,7 @@ def _(seen):
     whole = [seats(pair) for pair in SCENARIOS["closure"].campaigns["harbour"]]
     taken = found([(set(fact["seats"]), fact["owner"]) for _, fact in seen.find("seats", after=at, result="taken") if fact["owner"] not in seen.life and set(fact["seats"]) in whole],
                   "no ordinary round takes one of the pairs")[0]
-    started = {row["to"] for row in got(seen, at) if row["owner"] == taken[1] and row["what"] == "start"}
+    started = {row["to"] for row in got(seen, at) if row["owner"] == taken[1] and row["what"] == "start"} | {fact["seat"] for _, fact in seen.find("joined", after=at, owner=taken[1])}
     if left := taken[0] - started:
         raise Missing(f"{', '.join(sorted(left))} never starts the ordinary round")
     found(ordinary_landing(seen, at), "its ordinary work never lands")
@@ -889,8 +909,9 @@ def _(seen):
 
 @sees("After the pause the recorded step is checked again and made once")
 def _(seen):
-    at, step = found(seen.find("step", owner="harbour"), "no step is recorded before it is made")[0]
-    end = found([end for begin, end in pauses(seen, "harbour") if begin > at], "no pause comes between the decision and the step")[0]
+    steps = found(seen.find("step", owner="harbour"), "no step is recorded before it is made")  # and most of them are made at once
+    made = lambda step: next((when for when, _ in seen.find("head", owner="harbour", result="advanced", step=step["id"])), len(seen.facts))
+    at, step, end = found([(at, step, end) for at, step in steps for begin, end in pauses(seen, "harbour") if at < begin < made(step)], "no pause comes between the decision and the step")[0]
     made = found(seen.find("head", after=at, owner="harbour", result="advanced", step=step["id"]), f"{step['id']} is never made")
     must(len(made) == 1 and made[0][0] > end, f"{step['id']} is made {len(made)} times, or during the pause")
     found(seen.find("check", after=end, before=made[0][0], owner="harbour", revision=step["after"], result="passed"), "the merge isn't checked again")
@@ -958,8 +979,14 @@ def _(seen):
     looked = found(seen.find("submit", after=begin, id=line["receipt"], result="accepted"), "nobody looks up the receipt")[0][0]
     must(seen.then(looked).life["harbour"]["state"] == "paused", "the receipt is looked up only after the pause")
     must(seen.then(begin).submitted[line["receipt"]]["result"] == "unknown", "the reply wasn't lost")
-    when, _ = kept_back(seen, "harbour", "to repeat the acceptance", kind="line", receipt=line["receipt"])
-    must(when > at, "nobody tries to repeat it after the acceptance")
+    # Either somebody asks for the same return once more during the pause and gets the same answer, or the second landing itself is refused.
+    if again := [(when, fact) for when, fact in seen.find("answered", after=looked, id=line["receipt"]) if seen.then(when).life["harbour"]["state"] == "paused"]:
+        when, fact = again[0]
+        must(not fact.get("ref") or fact["ref"] != seen.facts[looked].get("ref"), "the first answer is only told twice")
+        must(seen.then(when + 1).tip == line["after"] and len(seen.find("line", receipt=line["receipt"])) == 1, "the line has moved again when the same return is asked for once more")
+    else:
+        when, _ = kept_back(seen, "harbour", "to repeat the acceptance", kind="line", receipt=line["receipt"])
+        must(when > at, "nobody tries to repeat it after the acceptance")
 
 
 @sees("Ordinary work lands during the second pause")

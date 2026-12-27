@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T13:44:20.675Z",
-  "duration_seconds": 366454,
+  "ended": "2026-12-27T15:07:15.798Z",
+  "duration_seconds": 371430,
   "stats": {
     "turns": 115,
-    "api_calls": 2203,
-    "tool_calls": 2908,
-    "tool_errors": 46,
-    "compactions": 24,
+    "api_calls": 2299,
+    "tool_calls": 3022,
+    "tool_errors": 48,
+    "compactions": 25,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 4664,
-      "output_tokens": 3639610,
-      "cache_read_input_tokens": 692095358,
-      "cache_creation_input_tokens": 12827296
+      "input_tokens": 4856,
+      "output_tokens": 3822383,
+      "cache_read_input_tokens": 727223083,
+      "cache_creation_input_tokens": 13619983
     }
   },
   "tools": {
-    "Bash": 2849,
+    "Bash": 2963,
     "TaskStop": 23,
     "ToolSearch": 15,
     "Write": 7,
@@ -388,24 +388,38 @@
     {
       "index": 24,
       "started": "2026-12-27T12:56:31.700Z",
-      "ended": "2026-12-27T13:44:20.675Z",
+      "ended": "2026-12-27T14:20:23.603Z",
       "turns": 0,
-      "api_calls": 54,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 95968,
-        "cache_read_input_tokens": 14174770,
-        "cache_creation_input_tokens": 349313
+        "input_tokens": 180,
+        "output_tokens": 176336,
+        "cache_read_input_tokens": 30849513,
+        "cache_creation_input_tokens": 542867
       },
-      "peak_context_tokens": 370864
+      "peak_context_tokens": 564418
+    },
+    {
+      "index": 25,
+      "started": "2026-12-27T14:20:25.735Z",
+      "ended": "2026-12-27T15:07:15.798Z",
+      "turns": 0,
+      "api_calls": 61,
+      "usage": {
+        "input_tokens": 122,
+        "output_tokens": 102405,
+        "cache_read_input_tokens": 18452982,
+        "cache_creation_input_tokens": 599133
+      },
+      "peak_context_tokens": 428772
     }
   ],
   "log": {
-    "sha256": "717aabb28c949657f0e8251733386356662dab552bf9deb04f2fd94fe71a4e72",
-    "bytes": 27031121,
-    "lines": 23205,
+    "sha256": "c6c6ca0fadaa3f814f2984b98fa607a4843dafc42e2935c851987470b8daadfc",
+    "bytes": 28468947,
+    "lines": 24144,
     "gzip_bytes": null,
-    "cutId": "8caf0c3417b2b82bab9a03ec1ec05d9266aab6d86dfb7fd412d0047736dc1af3",
+    "cutId": "36e220a2ea86c2235f9c26e88c7a300091e004cd0c5b1e0bdd8df07453631e20",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2178,6 +2192,14 @@
       "summary": "Check what the campaign rehearsal reads, and add an ordinary pair",
       "body": "The reader of the campaign rehearsal believed too much. la-r changed single records of the kept sequences, and the facts stayed the same: a failed part of a passed check, a review with another report behind it, an assignment during a pause, a hold of the whole campaign, a return with other checks or terms, and an answer by somebody who isn't the writer.\n\nThe reader now recomputes what it can, the result of each check from its parts and the digest of each assignment. It follows each review back to both reports of the pair, and it stops at two records that can't both be true. Nearly each check in it has a changed record in a table, and a test fails if one of the checks that compare records has none.\n\nA call is kept as refused only if the part gave the expected reason and nothing changed. Before, a call that had gone through could be kept as refused if reading the journal failed afterwards.\n\nA third sequence of single steps has two campaigns and an ordinary pair in one journal, a start that arrives late at one seat and two contributions that change the same line. The kept records name what the rehearsal itself played, above all the writer. They are no scenarios, and nothing of them counts as a demonstration.\n\nVerified with the quick series f4c2b74c9abd4b4fad18959c948abfee (53 targets, 228 saved cases, 14 guards). No slower test, proof or job ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "717aabb28c949657f0e8251733386356662dab552bf9deb04f2fd94fe71a4e72"
+    },
+    {
+      "change_id": "uxqrksooqwtkupsysoxvtztqorwnutss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the campaign rehearsal's scenarios on the real parts",
+      "body": "Q107 to Q112 are all on the line. Until now only three sequences of single steps had gone through the first five of them, and the rehearsal itself played the writer. campaign_rehearsal_runs.py now has a script for each of the eleven scenarios and for the same work under ordinary Pairs. Each begins with an empty journal in a throwaway folder and ends with a result that the results command can check. Q112's writer has a line of its own there, so ordinary changes and the campaign's return are really asked for, refused, lost, looked up and landed.\n\nA step that a part can't do yet is tried, refused, named in the result and left out. As soon as the part can do it, the run stops there. The report finds in the records that the rehearsal still tells the queue about each delivery, and names it whether the run says so or not. So no campaign run counts as a demonstration yet. A run also says how it ended and which files of the rehearsal weren't committed.\n\nThe judge changed in five places. It refuses to consolidate while a required task was taken back. It names a hold of the whole campaign as a hold and not as missing authority. It looks at the step that a pause really interrupted, because the parts record every step before it is made. It counts who approves each ordinary message. After a lost reply it also accepts the same question asked once more, if the answer shows the same receipt and the line has moved once. la-r asked that this can only come from a second question, because a copy of the first answer had passed. la-r also found that an answer of the writer wasn't tied to its attempt, base and landing record. Now it is, and all 18 of la-r's changed records are noticed or lack their evidence.\n\nChecked: 39 tests in the test file. The eight faults that the assignment names are each noticed when one fact changes, in the invented runs and in what the real parts wrote. 103 rules and conditions were taken out one at a time, and a test noticed each. That was before the writer's answers were tied to their attempts, for which the tests hold a changed record for each check. The quick series 468988b6b3b7 passed with 538 tests and 230 saved cases. Nine guards of earlier defects in the same test file were left out there by the time filter on a busy machine. They passed when the file ran by itself. No slow test, proof or job ran, and the joint rehearsal follows on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c6c6ca0fadaa3f814f2984b98fa607a4843dafc42e2935c851987470b8daadfc"
     }
   ],
   "logs": {
@@ -3843,6 +3865,15 @@
       "lines": 23205,
       "gzip_bytes": null,
       "cutId": "8caf0c3417b2b82bab9a03ec1ec05d9266aab6d86dfb7fd412d0047736dc1af3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c6c6ca0fadaa3f814f2984b98fa607a4843dafc42e2935c851987470b8daadfc": {
+      "url": null,
+      "bytes": 28468947,
+      "lines": 24144,
+      "gzip_bytes": null,
+      "cutId": "36e220a2ea86c2235f9c26e88c7a300091e004cd0c5b1e0bdd8df07453631e20",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

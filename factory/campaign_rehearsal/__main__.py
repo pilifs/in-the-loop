@@ -23,10 +23,10 @@ def results(folder=None):
     for name, one in scenarios.SCENARIOS.items():
         kept = Path(folder) / f"{name}.json" if folder else None
         said, state = json.loads(kept.read_bytes()) if kept and kept.exists() else None, "not run"
-        if said and "sources" not in said:
-            said, state = None, f"{said.get('at', 'undated')}  an older result without its records, no demonstration"
+        if said and ("sources" not in said or "run" not in said):
+            said, state = None, f"{said.get('at', 'undated')}  an older result without its records or its end, no demonstration"
         if said:
-            again = scenarios.report(name, said["facts"], **{key: said[key] for key in ("at", "versions", "stand_ins", "sources")})
+            again = scenarios.report(name, said["facts"], **{key: said[key] for key in scenarios.GIVEN if key in said})
             same = json.loads(json.dumps(again)) == said
             state = f"{said['at']}  " + ("demonstrated" if again["demonstrates"] else again["verdict"] + ", no demonstration") if same else "unusable, the file says something else than its facts do for this scenario"
             said = again if same else None
