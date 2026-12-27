@@ -249,7 +249,7 @@ def read(root, question="status", *, job=None, open_only=False, after=None, limi
                 db, repo, policy, result, question, after, job, open_only, limit, history, root, cfg)
         _coverage(result, root, position, cfg, policy.restricted)
         if question == "status" and "head" in result:
-            result["follower_start"] = revision.readiness(root, result["head"]["tip_line"])
+            result["follower_start"] = revision.readiness(root, result["head"]["tip_line"], sources=cfg.sources)
         _visible(result, policy, items, totals, counts)
         if record:
             result["record"] = _visible_record(policy, position, record)

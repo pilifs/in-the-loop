@@ -1,0 +1,29 @@
+{
+  "id": "follower-start",
+  "behavior": "Does status compare the same checkout files as a supervised start for the declared sources?",
+  "paths": ["factory/operational/query.py", "factory/operational/revision.py"],
+  "blocker": "A saved status has neither the working files at the instant of comparison nor the file set selected by the next start.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "At one tip, only changes in the declared inputs require a restart. Briefing includes local. Invocation flags can add inputs for a single start.",
+      "tests": [
+        "factory/operational/test_store.py::FollowerStart.test_declared_local_drift_requires_restart_at_the_same_tip",
+        "factory/operational/test_store.py::FollowerStart.test_writer_ignores_optional_inputs_but_invocation_flags_still_select_them",
+        "factory/operational/test_store.py::FollowerStart.test_briefing_checks_both_jobs_and_briefs",
+        "factory/operational/test_store.py::FollowerStart.test_pairs_adds_files_without_probing_a_tool_in_status"
+      ],
+      "reason": "A mock of Code assumes the file selection and the Git comparison whose agreement with status is at issue.",
+      "shrink": "Use tiny synthetic blobs, alter a single path and stop after the code check, before ownership. Substitute the optional Pairs tool.",
+      "alternative": "factory/operational/test_store.py::Store.test_follower_rechecks_after_lost_wake_and_releases_on_code_change"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Status checks the reported tip even while the writer index lags or the ref advances. Without a head there is no answer.",
+      "tests": ["factory/operational/test_store.py::FollowerStart.test_status_uses_the_reported_tip_despite_index_lag_and_a_later_landing"],
+      "reason": "A current ledger and an unmoving checkout cannot distinguish the reported tip from an indexed or newly resolved line.",
+      "shrink": "Withhold one reconciliation and reuse the observed head across one more fixture landing.",
+      "alternative": "factory/operational/test_source.py::Source.test_index_lag_canonical_line_and_replay_at_each_historical_line"
+    }
+  ]
+}

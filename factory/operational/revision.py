@@ -38,7 +38,18 @@ def _git(root, *args):
     raise database.Error("restart-required")
 
 
-def _code(root, tip, files=FILES):
+def _paths(*, local, briefing, pairs):
+    paths = FILES
+    if local or briefing:
+        paths += LOCAL_FILES
+    if briefing:
+        paths += BRIEFING_FILES
+    if pairs:
+        paths += PAIR_FILES
+    return paths
+
+
+def _code(root, tip, files):
     if root / ".git" != Path(_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()):
         raise database.Error("integrated-checkout-required")
 
@@ -74,13 +85,8 @@ class Code:
     def __init__(self, root, *, local=False, briefing=False, pairs=False):
         self.root = root
         self.revision = _git(root, "rev-parse", LINE).strip()
-        self.paths = FILES + LOCAL_FILES if local else FILES
-        if briefing:
-            self.paths += BRIEFING_FILES
-        self.itl = None
-        if pairs:
-            self.paths += PAIR_FILES
-            self.itl = _itl()
+        self.paths = _paths(local=local, briefing=briefing, pairs=pairs)
+        self.itl = _itl() if pairs else None
         self.files = _code(root, self.revision, self.paths)
         self.checked = time.monotonic()
 
@@ -93,10 +99,11 @@ class Code:
             self.checked = time.monotonic()
 
 
-def readiness(root, tip):
-    """Whether the checked-out files can be used for the next supervised start."""
+def readiness(root, tip, *, sources=()):
+    """Check the declared inputs at the reported tip without probing the Pairs tool."""
+    paths = _paths(local="local" in sources, briefing="briefing" in sources, pairs="pairs" in sources)
     try:
-        _code(root, tip)
+        _code(root, tip, paths)
         return "ready"
     except database.Error as error:
         return str(error)

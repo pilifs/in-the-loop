@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T08:32:51.216Z",
-  "duration_seconds": 342871,
+  "ended": "2026-12-27T09:32:11.716Z",
+  "duration_seconds": 346431,
   "stats": {
-    "turns": 41,
-    "api_calls": 5876,
-    "tool_calls": 12090,
-    "tool_errors": 149,
+    "turns": 43,
+    "api_calls": 6001,
+    "tool_calls": 12315,
+    "tool_errors": 153,
     "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7153701,
-      "output_tokens": 1849138,
-      "cache_read_input_tokens": 1684829707,
+      "input_tokens": 7256138,
+      "output_tokens": 1877207,
+      "cache_read_input_tokens": 1697375175,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5846,
-    "exec": 5619,
-    "apply_patch": 417,
+    "Bash": 5940,
+    "exec": 5742,
+    "apply_patch": 425,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -266,6 +266,10 @@
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
     "~/code/in-the-loop-u33-keeper/factory/landing/writer_workspace.py",
     "~/code/in-the-loop-u33-keeper/factory/older/sync_commands/writer.py",
+    "~/code/in-the-loop-u33-keeper/factory/operational/README.md",
+    "~/code/in-the-loop-u33-keeper/factory/operational/query.py",
+    "~/code/in-the-loop-u33-keeper/factory/operational/revision.py",
+    "~/code/in-the-loop-u33-keeper/factory/operational/test_store.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session-events.toml",
     "~/code/in-the-loop-u33-keeper/factory/services/session_events.py",
@@ -312,6 +316,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-8894aa3bf21c48818507da9d6644a5a7.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-b767c1ac7cb84d20b450e7cd94de767c.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-d5d46656954e4cd2b60c61a3ca3f258d.json",
@@ -326,6 +331,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/dispatch-groups.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/first-pin.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/follower-start.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/guard-verification.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-cuts.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/setup-wait.json",
@@ -518,24 +524,24 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T08:32:51.216Z",
-      "turns": 0,
-      "api_calls": 15,
+      "ended": "2026-12-27T09:32:11.716Z",
+      "turns": 2,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 39186,
-        "output_tokens": 1601,
-        "cache_read_input_tokens": 532534,
+        "input_tokens": 141623,
+        "output_tokens": 29670,
+        "cache_read_input_tokens": 13078002,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 44149
+      "peak_context_tokens": 145626
     }
   ],
   "log": {
-    "sha256": "20c4fc636968ddc9ab25d469457ec55ed7a5ace66d6f736682c181c2db0c2a89",
-    "bytes": 55006021,
-    "lines": 48054,
+    "sha256": "197c52f742415bf7f1caa6c82177332e6018c99dbcf9a8bd21a1464fe614dce5",
+    "bytes": 56059022,
+    "lines": 48994,
     "gzip_bytes": null,
-    "cutId": "35bcaae83e5413eda2b4446e51bb270a05a7529b9d958667108bb8ef5606f571",
+    "cutId": "ef11093eb793987eca68432d331d5dc6a224d7f0e98d8acafd700d2ad52bfea6",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1604,6 +1610,14 @@
       "summary": "Link the restore regression to the verified fixture repair",
       "body": "Identify the owner-only test fixture fix and record the guard that passed on that revision with the same 0022 creation mask as the failure. Quick series dc4d28e8a56043e697e8657d5ef94bae passed 244 tests and 219 saved cases. The guide, retired name and test register checks passed. Slower tests and operational checks were outside this rehearsal.",
       "log_sha256": "20c4fc636968ddc9ab25d469457ec55ed7a5ace66d6f736682c181c2db0c2a89"
+    },
+    {
+      "change_id": "vqqyksrywoknlrosnpkkypvmknnwptyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check declared follower inputs in store status",
+      "body": "Select the same checkout files for the declared sources as the next supervised start. Use the tip already shown in status even when the writer index lags. Keep tool checks on the startup path and preserve the one-invocation flags. In an isolated checkout changing only jobs/pipeline.py with writer and local declared previously left status ready while startup required a restart. All 14 comparisons now agree. Quick run dbea57eb9da54e05a2d7a34806c72250 passed 241 targets and 222 replays. No live store or service was used.",
+      "log_sha256": "197c52f742415bf7f1caa6c82177332e6018c99dbcf9a8bd21a1464fe614dce5"
     }
   ],
   "logs": {
@@ -2702,6 +2716,15 @@
       "lines": 48054,
       "gzip_bytes": null,
       "cutId": "35bcaae83e5413eda2b4446e51bb270a05a7529b9d958667108bb8ef5606f571",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "197c52f742415bf7f1caa6c82177332e6018c99dbcf9a8bd21a1464fe614dce5": {
+      "url": null,
+      "bytes": 56059022,
+      "lines": 48994,
+      "gzip_bytes": null,
+      "cutId": "ef11093eb793987eca68432d331d5dc6a224d7f0e98d8acafd700d2ad52bfea6",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

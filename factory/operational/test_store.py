@@ -1,5 +1,6 @@
 """From recorded writer events to guarded answers in a private database. No installed service."""
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -14,9 +15,10 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT, calls, commands, run
-from factory.base.refs import key
+from factory.base.refs import LINE, key
 from factory.briefs.writer_attention import record_job_actions
-from factory.operational import database, disclosure, follow, project, query, source, wake
+from factory.operational import database, disclosure, follow, project, query, revision, source, wake
+from factory.operational.test_admissions import AdmissionFixture
 from factory.operational.test_source import fixture
 import held_results as held
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -213,6 +215,103 @@ class Store(unittest.TestCase):
             self.assertEqual(next(stream), {"state": "restart-required"})
             self.assertEqual(self.call("status")["producer"]["state"], "stopped")
             self.assertEqual(self.call("actions")["counts"]["open"], 1)
+
+
+class FollowerStart(AdmissionFixture, unittest.TestCase):
+    """A disposable integrated checkout with a real writer head and synthetic code."""
+
+    def checkout(self, *sources):
+        top = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, XDG_STATE_HOME=str(top / "state")))
+        self.root = top / "checkout"
+        self.authority = fixture(self.root)
+        paths = revision.FILES + revision.LOCAL_FILES + revision.BRIEFING_FILES + revision.PAIR_FILES
+        files = {name: b"# fixture\n" for name in paths if name != "factory/operational"}
+        files["factory/operational/revision.py"] = files["factory/operational/pairs_read.py"] = b"pass\n"
+        files[".itl/operational-store.toml"] = (
+            'name = "operational"\nformat = 1\nlocation = "in-the-loop/operational.sqlite"\n'
+            f'max_age_seconds = 60\nsources = {json.dumps(["writer", *sources])}\n').encode()
+        self.tip = self.land(files)
+        database.init(database.config(self.root))
+        self.tool = self.enterContext(patch.object(revision, "_itl", return_value="fixture"))
+
+    def start(self, **flags):
+        # Let the real Code constructor finish, then stop before ownership or any source monitor.
+        with patch.object(source, "path", side_effect=database.Error("code-checked")):
+            return next(follow.ingest(self.root, follow=True, **flags))["state"]
+
+    @contextmanager
+    def edit(self, name):
+        path = self.root / name
+        before = path.read_bytes()
+        path.write_bytes(b"# edit")
+        try:
+            yield
+        finally:
+            path.write_bytes(before)
+
+    def check(self, expected):
+        self.tool.reset_mock()
+        status = query.read(self.root)
+        self.tool.assert_not_called()
+        tip = subprocess.check_output(["git", "rev-parse", LINE], cwd=self.root, text=True).strip()
+        self.assertEqual((status["head"]["tip_line"], tip), (self.tip, self.tip))
+        self.assertEqual(self.start(), "code-checked" if expected == "ready" else expected)
+        self.assertEqual(status["follower_start"], expected)
+        return status
+
+    # guards: esc-8894aa3bf21c48818507da9d6644a5a7
+    @cost("tool")
+    def test_declared_local_drift_requires_restart_at_the_same_tip(self):
+        self.checkout("local")
+        self.check("ready")
+        (self.root / "jobs/pipeline.py").write_bytes(b"# edit")
+        self.check("restart-required")
+
+    @cost("tool")
+    def test_writer_ignores_optional_inputs_but_invocation_flags_still_select_them(self):
+        self.checkout()
+        for name, flag in (("jobs/pipeline.py", "local"), ("factory/briefs/queue_state.py", "briefing"),
+                           ("factory/base/pairing.py", "pairs"), ("factory/operational/pairs_read.py", "pairs")):
+            with self.subTest(name=name), self.edit(name):
+                self.check("ready")
+                self.assertEqual(self.start(**{flag: True}), "restart-required")
+
+    @cost("tool")
+    def test_briefing_checks_both_jobs_and_briefs(self):
+        self.checkout("briefing")
+        (self.root / "other.py").write_bytes(b"# unrelated")
+        self.check("ready")
+        for name in ("jobs/pipeline.py", "factory/briefs/queue_state.py"):
+            with self.subTest(name=name), self.edit(name):
+                self.check("restart-required")
+
+    @cost("tool")
+    def test_pairs_adds_files_without_probing_a_tool_in_status(self):
+        self.checkout("pairs", "unknown")
+        self.assertEqual(self.check("ready")["unavailable_sources"], ["unknown"])
+        self.tool.assert_called_once_with()
+        with self.edit("factory/operational/pairs_read.py"):
+            self.check("restart-required")
+        (self.root / "factory/base/pairing.py").unlink()
+        self.check("restart-required")
+
+    @cost("tool")
+    def test_status_uses_the_reported_tip_despite_index_lag_and_a_later_landing(self):
+        self.checkout("local")
+        old = self.tip
+        with patch.object(self.authority, "reconcile"):
+            self.tip = self.land({"jobs/pipeline.py": b"# new"})
+        head = source.pin(self.root, None)
+        self.assertEqual((head["line"], head["tip_line"]), (old, self.tip))
+        self.check("ready")
+        self.land({"jobs/pipeline.py": b"# later"})
+        with patch.object(source, "pin", return_value=head):
+            self.assertEqual(query.read(self.root)["follower_start"], "restart-required")
+        with patch.object(source, "pin", side_effect=source.Unavailable):
+            status = query.read(self.root)
+            self.assertEqual(status["state"], "unverified")
+            self.assertNotIn("follower_start", status)
 
 
 class Notifications(unittest.TestCase):
