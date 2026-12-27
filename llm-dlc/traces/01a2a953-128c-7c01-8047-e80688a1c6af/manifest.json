@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T06:17:49.268Z",
-  "duration_seconds": 215034,
+  "ended": "2026-12-27T06:18:55.426Z",
+  "duration_seconds": 215100,
   "stats": {
     "turns": 32,
-    "api_calls": 1934,
-    "tool_calls": 4022,
+    "api_calls": 1943,
+    "tool_calls": 4041,
     "tool_errors": 69,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4349326,
-      "output_tokens": 710728,
-      "cache_read_input_tokens": 548516341,
+      "input_tokens": 4352022,
+      "output_tokens": 711853,
+      "cache_read_input_tokens": 551959348,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1932,
-    "exec": 1894,
-    "apply_patch": 191,
+    "Bash": 1941,
+    "exec": 1903,
+    "apply_patch": 192,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -160,24 +160,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T06:17:49.268Z",
+      "ended": "2026-12-27T06:18:55.426Z",
       "turns": 8,
-      "api_calls": 307,
+      "api_calls": 316,
       "usage": {
-        "input_tokens": 1322715,
-        "output_tokens": 79482,
-        "cache_read_input_tokens": 70514423,
+        "input_tokens": 1325411,
+        "output_tokens": 80607,
+        "cache_read_input_tokens": 73957430,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381318
+      "peak_context_tokens": 383929
     }
   ],
   "log": {
-    "sha256": "6f8f3c4d7a7cb608b7ef39a325198bdef10433e8cefeab9dd69cf125748184b1",
-    "bytes": 28854765,
-    "lines": 16070,
+    "sha256": "68d2f0893367f4a30ee235eb7637b7837bd35d0dd5afa76e804795e9f6410c9f",
+    "bytes": 28964249,
+    "lines": 16144,
     "gzip_bytes": null,
-    "cutId": "cd7e9c962cfbf60317c43c5bf4984f5c5bc132aee649ca1b9d97145d6066eb4f",
+    "cutId": "c546927277bc2a8fc8cc9fa0d962bdd4e4f8e471d7420a860636fd2d6be7d565",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -702,6 +702,14 @@
       "summary": "Keep fix-only remaining defects on reassessment",
       "body": "Read outcome when a fix has no conclusion key, as the standing and evidence readers already do. Keep the existing three eligible answers and the precedence of an explicit conclusion. Open and withheld answers still add no finding.\n\nThe guard failed on d495c31a181d. In 96 invented comparisons the corrected findings matched the canonical list, including identity and order. Six reassessed lists regained just the omitted claim. The quick run passed 2,414 tests and 218 replays, with 13 cases skipped.",
       "log_sha256": "6f8f3c4d7a7cb608b7ef39a325198bdef10433e8cefeab9dd69cf125748184b1"
+    },
+    {
+      "change_id": "zzuotkvwlutulzsmvsrtsmwkwtzqqxzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the fix-only finding record to its correction",
+      "body": "Record the commit that restored one-sided findings. Its guard matched the first quick run on 4a4f4258cbfe. The number of real reassessments affected remains unknown.\n\nThe record check reports no outstanding work. The metadata-only selection passed 29 tests and 218 replays. It did not select the finding guard.",
+      "log_sha256": "68d2f0893367f4a30ee235eb7637b7837bd35d0dd5afa76e804795e9f6410c9f"
     }
   ],
   "logs": {
@@ -1233,6 +1241,15 @@
       "lines": 16070,
       "gzip_bytes": null,
       "cutId": "cd7e9c962cfbf60317c43c5bf4984f5c5bc132aee649ca1b9d97145d6066eb4f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "68d2f0893367f4a30ee235eb7637b7837bd35d0dd5afa76e804795e9f6410c9f": {
+      "url": null,
+      "bytes": 28964249,
+      "lines": 16144,
+      "gzip_bytes": null,
+      "cutId": "c546927277bc2a8fc8cc9fa0d962bdd4e4f8e471d7420a860636fd2d6be7d565",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
