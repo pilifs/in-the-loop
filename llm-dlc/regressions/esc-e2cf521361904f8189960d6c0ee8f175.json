@@ -13,7 +13,7 @@
  "vf": "VF-055",
  "symptom": "The job of row 370 of older-experiment-statements failed. Its second script, fluent_witness.py, raised 'incomplete or differently scoped witness proof' after the proof of names, and the statement decision was never asked again. 37 of 38 statements were as stored.",
  "evidence": "llm-dlc/loops/recheck-experiments-results.md#the-first-failure",
- "next": "Release one new job for row 370 on a revision with the repair and read whether decision.stdout is written and verified.",
+ "next": "None: the job of row 370 on 8c98ae9397b0 (20261225-230500-older-experiment-sta-370-6556578a, passed) asked decision.stdout and proved it.",
  "invariant": "A script of the recheck reads what the run before it wrote in the same job, never an older copy, and an answer counts as the stored one only if its proof assumes what the stored proof assumed.",
  "cause": "run_experiments put an experiment's stored outputs back right after its script. The next script of the same example, which holds its proofs to a file the first one writes, read the copy of 23 November. That copy states the class-path assumption in the words from before eb98793d52, so the script refused today's proof and ended before its second question.",
  "miss": "missing scenario",
@@ -42,7 +42,7 @@
    }
   }
  ],
- "gap": "Row 370 has not run again with the repair, so that fluent_witness.py now reaches its second question in a real job is not shown.",
+ "gap": "None since 27 December 2026: row 370 ran again with the repair in the repeat of round q74, 38 of 38 statements as stored, all 38 outputs under rewordedAssumptions (llm-dlc/loops/recheck-portions-results.md#the-repeat-of-seven-rows).",
  "owner": "The user, for the word on a new job for row 370",
  "settledBy": "A collected job of row 370 whose report has 38 of 38 statements and lists the 38 outputs under rewordedAssumptions.",
  "differential": {

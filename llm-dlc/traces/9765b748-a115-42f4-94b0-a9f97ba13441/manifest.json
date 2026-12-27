@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T12:49:14.432Z",
-  "duration_seconds": 149600,
+  "ended": "2026-12-27T12:52:51.125Z",
+  "duration_seconds": 149817,
   "stats": {
     "turns": 56,
-    "api_calls": 1829,
-    "tool_calls": 1813,
-    "tool_errors": 17,
+    "api_calls": 1844,
+    "tool_calls": 1828,
+    "tool_errors": 18,
     "compactions": 9,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3852,
-      "output_tokens": 1982505,
-      "cache_read_input_tokens": 572558242,
-      "cache_creation_input_tokens": 4715617
+      "input_tokens": 3884,
+      "output_tokens": 2000682,
+      "cache_read_input_tokens": 579296125,
+      "cache_creation_input_tokens": 4743049
     }
   },
   "tools": {
-    "Bash": 1737,
-    "SendMessage": 34,
+    "Bash": 1751,
+    "SendMessage": 35,
     "Read": 24,
     "Write": 13,
     "ToolSearch": 3,
@@ -181,24 +181,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:14:41.181Z",
-      "ended": "2026-12-27T12:49:14.432Z",
+      "ended": "2026-12-27T12:52:51.125Z",
       "turns": 8,
-      "api_calls": 165,
+      "api_calls": 180,
       "usage": {
-        "input_tokens": 374,
-        "output_tokens": 180541,
-        "cache_read_input_tokens": 49154259,
-        "cache_creation_input_tokens": 411752
+        "input_tokens": 406,
+        "output_tokens": 198718,
+        "cache_read_input_tokens": 55892142,
+        "cache_creation_input_tokens": 439184
       },
-      "peak_context_tokens": 434562
+      "peak_context_tokens": 461994
     }
   ],
   "log": {
-    "sha256": "2f48af2a10783d94eb9d784275b55c9b3110a5ca8f38f408b7f050db6a0ba6af",
-    "bytes": 12457523,
-    "lines": 13773,
+    "sha256": "e58012dff5cae8fa760cc91af43fbcd762f206f3327b373b179a69e9e0740abd",
+    "bytes": 12549346,
+    "lines": 13881,
     "gzip_bytes": null,
-    "cutId": "ff252ae83a879718d4905a55e2efa7f4ed4f6b9cc07a642104179e1311c73513",
+    "cutId": "1c7a5cdb87d65170b1ef37e01d310fb0b03b2ad85b132dac03ebaac07bce1004",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -787,6 +787,14 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "2f48af2a10783d94eb9d784275b55c9b3110a5ca8f38f408b7f050db6a0ba6af"
+    },
+    {
+      "change_id": "rolqvzputumtpkvuwpzsrvnlqwrrmzzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the repeat of seven rows of the recheck and what waits",
+      "body": "Round Q74 (VF-055). Rows 316, 326, 338, 339, 345, 347 and 370 of the recheck of older proofs ran once more on 8c98ae9397b0, released by window 0. The results page has PRF's count from the jobs' own reports: of 96 answers asked, 94 have the stored verdict and 2 have none (row 316's rows-fix and rows-parent, still declined for the JVM's default charset); none turned into its opposite and no proof is contradicted by a JVM. Row 326's three slow tasks are proved within 120 seconds, row 338's receipt is saved, and row 370's statement decision is asked and proved.\n\n29 answers wait for the user and are named: 19 proofs (339: 5, 345: 7, 347: 7) and 10 refutations at another counterexample than the stored one (345: 5, 347: 5) state one assumption that the stored answers don't, that Temurin 21.0.13+9 selects its default charset without an exception or application callback. It is none of the accepted cases, so the jobs of rows 339, 345 and 347 failed under otherAssumptions. Three refutations of row 339 carry the sentence and are noted by the user's rule for refutations, checked in the saved records of both runs.\n\nA gap of the recheck tool is recorded and not repaired (esc-54f6257861de4aa69fc057253bd26ef3): a refuted selector task at another value than the stored one is listed only under nothingStoredAssumptions. The ten refutations were found by reading both records. The earlier record esc-e2cf521361904f8189960d6c0ee8f175 has its open point settled by row 370's job. No code changes. Quick run f83a6b9952bf431fa24fc60db81fab67 clean, and the 29 tests of test_again.py pass; no job, no checker run and no slow test.",
+      "log_sha256": "e58012dff5cae8fa760cc91af43fbcd762f206f3327b373b179a69e9e0740abd"
     }
   ],
   "logs": {
@@ -1327,6 +1335,15 @@
       "lines": 13773,
       "gzip_bytes": null,
       "cutId": "ff252ae83a879718d4905a55e2efa7f4ed4f6b9cc07a642104179e1311c73513",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "e58012dff5cae8fa760cc91af43fbcd762f206f3327b373b179a69e9e0740abd": {
+      "url": null,
+      "bytes": 12549346,
+      "lines": 13881,
+      "gzip_bytes": null,
+      "cutId": "1c7a5cdb87d65170b1ef37e01d310fb0b03b2ad85b132dac03ebaac07bce1004",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
