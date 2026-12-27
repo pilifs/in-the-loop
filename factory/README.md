@@ -141,6 +141,10 @@ If the workspace cannot refresh or list the remaining edits, the receipt include
 `leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
 readable receipt, check the writer's history before retrying.
 
+Use `python3 factory test` to list the test commands. To [follow first-attempt Python failures](../lib/README.md#recover-from-a-failed-check)
+across two saved runs, use `python3 factory test failures ORIGINAL LATER`. It reads the exact cases and
+retries, including failures that a passing file summary can hide. It never starts work or clears an investigation.
+
 `python3 factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
 tests in `lib` or `engine`. It updates the whole register from the working tree with `test_costs.py estimate --reuse`,
 then tags only the files you named. The estimate can reuse cached analysis of unchanged files. It reads timings

@@ -72,6 +72,17 @@ def _case(doc, link):
     return row["status"] if row["status"] in ("matched", "mismatch", "refused", "timed out", "unavailable") else "incomplete"
 
 
+def read_attempt(folder, doc, ref):
+    """Follow one receipt reference to its structured sibling without opening the log."""
+    slot = ref["log"]
+    if not re.fullmatch("[0-9a-f]{32}/output.log", slot):
+        raise ValueError("invalid attempt reference")
+    row = _read(folder, Path(slot).with_name("attempt.json"))
+    if row.get("run") != doc["id"] or any(row[k] != ref[k] for k in ("log", "target", "number")):
+        raise ValueError("attempt identity differs from its reference")
+    return row
+
+
 def _attempt(folder, doc, link):
     target, name = link["target"], link["name"]
     targets = doc["selected"] if link["kind"] == "python" else doc.get("rustTargets", [])
@@ -82,12 +93,7 @@ def _attempt(folder, doc, link):
     for ref in doc["attempts"]:
         if ref["target"] != target:
             continue
-        slot = ref["log"]
-        if not re.fullmatch("[0-9a-f]{32}/output.log", slot):
-            return "unavailable"
-        row = _read(folder, Path(slot).with_name("attempt.json"))
-        if row.get("run") != doc["id"] or any(row[k] != ref[k] for k in ("log", "target", "number")):
-            return "unavailable"
+        row = read_attempt(folder, doc, ref)
         if row["build"] is True:
             continue
         if row["build"] is not False or not selected or type(row["number"]) is not int:

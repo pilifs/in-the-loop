@@ -1733,6 +1733,25 @@ Keep the run ID and first diagnostic. The final `ITL test evidence` line disting
 `clean-pass`, a `verified-retry` and a `failed/incomplete` run.
 For a regression, correct the cause and run the affected tests on the fixed tree.
 
+To see whether a second selection reached each Python failure, give two distinct run IDs in time order.
+
+```sh
+python3 factory test failures ORIGINAL LATER
+```
+
+The report follows first-attempt failures and errors, including those that passed on retry.
+It matches the target path and full case name together. `target left out` means the later selection
+omitted the file. `case absent` means a completed attempt omitted the method. Neither explains why.
+Read each numbered attempt with its recorded tier. `retry-only` means the second run passed that
+case only on retry. Compare verified tree IDs and profiles before interpreting a name on changed
+inputs. Even identical names and trees cannot establish equivalent conditions, a cause or a repair.
+
+The short answer counts outcomes and gaps. Use `--full` for every case or `--json` for the two
+run descriptions and each case's attempts. Gaps include unreadable or conflicting evidence and
+uncertain, overlapping or reversed run order. They return 1. Exit 0 means the accounting succeeded
+and can include failures, skips or omissions. Rust and replay outcomes are outside the comparison.
+Only the two receipts and referenced structured attempts are read. No tests run or investigations change.
+
 A first-attempt failure in a checker or evidence test can leave a pending investigation on the original tree.
 It holds up that tree’s promotion. A later passing run alone does not clear it. For a recorded investigation, reproduce the original input
 and record the conclusion with `python3 lib/tools/test_costs.py investigate ORIGINAL --replay CLEAN_RUN --reason TEXT`.

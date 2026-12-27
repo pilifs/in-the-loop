@@ -12,32 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T04:50:11.181Z",
-  "duration_seconds": 17572,
+  "ended": "2026-12-27T06:58:03.289Z",
+  "duration_seconds": 25244,
   "stats": {
-    "turns": 4,
-    "api_calls": 138,
-    "tool_calls": 238,
-    "tool_errors": 5,
+    "turns": 5,
+    "api_calls": 171,
+    "tool_calls": 299,
+    "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 207861,
+    "peak_context_tokens": 260227,
     "usage": {
-      "input_tokens": 199997,
-      "output_tokens": 42109,
-      "cache_read_input_tokens": 18958209,
+      "input_tokens": 252766,
+      "output_tokens": 61815,
+      "cache_read_input_tokens": 26869157,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 134,
-    "Bash": 90,
-    "apply_patch": 14
+    "exec": 167,
+    "Bash": 113,
+    "apply_patch": 19
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
     "~/code/in-the-loop-eff/factory/commands/tests.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
+    "~/code/in-the-loop-eff/lib/README.md",
+    "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/test_failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json"
@@ -46,24 +49,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T04:50:11.181Z",
-      "turns": 4,
-      "api_calls": 138,
+      "ended": "2026-12-27T06:58:03.289Z",
+      "turns": 5,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 199997,
-        "output_tokens": 42109,
-        "cache_read_input_tokens": 18958209,
+        "input_tokens": 252766,
+        "output_tokens": 61815,
+        "cache_read_input_tokens": 26869157,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 207861
+      "peak_context_tokens": 260227
     }
   ],
   "log": {
-    "sha256": "7d8b98e3ddde470fbe4248491aa40c8e0c8113dba0afdf0747ffbe64b5b1c905",
-    "bytes": 1627273,
-    "lines": 1102,
+    "sha256": "7fb2907d8e9920c4ae2655492973542a541f92408ce57acd663cb847787c33e4",
+    "bytes": 2068497,
+    "lines": 1385,
     "gzip_bytes": null,
-    "cutId": "2ab957bfdb1d4cecbcb4be62e2869abda782f65f1e0f0c73e4127c0f9574ec88",
+    "cutId": "e8d65203853e07156415d5aaee306b5de9437fec171b7613c40fb37849b35791",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -140,6 +143,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261227-045445-resolve-5161bcdbb9e4-read-the-local-git: passed: 1 passed step(s) in 0.2s, peak 33.1 MiB (estimated 2m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "7d8b98e3ddde470fbe4248491aa40c8e0c8113dba0afdf0747ffbe64b5b1c905"
+    },
+    {
+      "change_id": "vlzuzymyqklwwsyqzlknokvxzuksnsyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow first-attempt Python failures across two saved runs",
+      "body": "Add factory test failures ORIGINAL LATER. Match the target and full case name using just the two selected receipts and their referenced structured attempts. Show retries, incomplete evidence, omissions, chronology and tree or profile differences without starting work or recording an investigation.\n\nInvented equal-count runs switched the reported method from passed to absent. Tests also cover namesakes, failed and successful retries, changed inputs, incomplete or conflicting attempts and missing records. The quick series passed 240 targets and 218 replay cases. Python and Rust inventory lint and guide checks passed. Slower tests were omitted.",
+      "log_sha256": "7fb2907d8e9920c4ae2655492973542a541f92408ce57acd663cb847787c33e4"
     }
   ],
   "logs": {
@@ -176,6 +187,15 @@
       "lines": 1102,
       "gzip_bytes": null,
       "cutId": "2ab957bfdb1d4cecbcb4be62e2869abda782f65f1e0f0c73e4127c0f9574ec88",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "7fb2907d8e9920c4ae2655492973542a541f92408ce57acd663cb847787c33e4": {
+      "url": null,
+      "bytes": 2068497,
+      "lines": 1385,
+      "gzip_bytes": null,
+      "cutId": "e8d65203853e07156415d5aaee306b5de9437fec171b7613c40fb37849b35791",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
