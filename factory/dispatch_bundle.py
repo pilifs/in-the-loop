@@ -9,7 +9,7 @@ MODULES = (
     "factory/base/problem", "factory/base/refs", "factory/rules/pair_dispatch", "factory/rules/standing", "factory/commands/dispatch",
     "factory/services/dispatch_delivery", "factory/services/dispatch_recipient",
     "factory/rules/blanket", "factory/services/dispatch_sources", "factory/services/dispatch_blanket",
-    "factory/services/dispatch_blanket_limits", "factory/services/dispatch_blanket_audit",
+    "factory/services/dispatch_blanket_limits", "factory/services/dispatch_blanket_audit", "factory/services/dispatch_impact",
     "factory/services/dispatch_files", "factory/services/dispatch_lab",
     "factory/services/dispatch_routes", "factory/services/dispatch_signing", "factory/services/dispatch_terminal",
     "factory/services/dispatch_history", "factory/services/dispatch_standing", "factory/services/dispatch_close",

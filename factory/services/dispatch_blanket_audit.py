@@ -431,6 +431,7 @@ def report(desk, actor, name="blanket"):
     from . import dispatch_ready as ready, dispatch_decisions as decisions
     entries = accounting(d, grant, ref, events=True)
     return [f"Blanket {grant['number']} · {status}", *decisions.mode(d, grant, ref, running),
+            f"Check replacement consequences without message text · dispatch show {grant['number']} --impact",
             *entries[:2], *window.queued(d, grant, ref), "Waiting for you", *(waiting or ["None."]),
             "Waiting reports", *(list(questions(d, grant)) or ["None."]), *remaining,
             *ready.permissions(d, after=grant["until"]),

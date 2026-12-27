@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T22:25:22.002Z",
-  "duration_seconds": 77720,
+  "ended": "2026-12-27T22:53:56.170Z",
+  "duration_seconds": 79434,
   "stats": {
     "turns": 19,
-    "api_calls": 1407,
-    "tool_calls": 2675,
-    "tool_errors": 42,
+    "api_calls": 1485,
+    "tool_calls": 2842,
+    "tool_errors": 45,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2474683,
-      "output_tokens": 429024,
-      "cache_read_input_tokens": 381423893,
+      "input_tokens": 2540930,
+      "output_tokens": 463255,
+      "cache_read_input_tokens": 408264172,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1386,
-    "Bash": 1173,
-    "apply_patch": 115,
+    "exec": 1464,
+    "Bash": 1255,
+    "apply_patch": 122,
     "wait": 1
   },
   "files_touched": [
@@ -44,8 +44,10 @@
     "~/code/in-the-loop-tec/factory/campaign-dispatch.md",
     "~/code/in-the-loop-tec/factory/campaigns.md",
     "~/code/in-the-loop-tec/factory/commands/dispatch.py",
+    "~/code/in-the-loop-tec/factory/dispatch-impact.md",
     "~/code/in-the-loop-tec/factory/dispatch-load.md",
     "~/code/in-the-loop-tec/factory/dispatch-mailbox.md",
+    "~/code/in-the-loop-tec/factory/dispatch_bundle.py",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
@@ -55,11 +57,15 @@
     "~/code/in-the-loop-tec/factory/services/campaign_preview.py",
     "~/code/in-the-loop-tec/factory/services/campaign_retention.py",
     "~/code/in-the-loop-tec/factory/services/campaign_workspaces.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_blanket.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_blanket_audit.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_delivery.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_impact.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_line.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_recipient.py",
     "~/code/in-the-loop-tec/factory/test_campaign_preview.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_groups.py",
+    "~/code/in-the-loop-tec/factory/test_dispatch_impact.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_load.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_mailbox.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_recipient.py",
@@ -89,6 +95,7 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-f71c5fe4c9084360aa58d3034e194013.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-preview.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-retention.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-impact.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-load.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-mailbox.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
@@ -135,24 +142,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T22:25:22.002Z",
+      "ended": "2026-12-27T22:53:56.170Z",
       "turns": 1,
-      "api_calls": 370,
+      "api_calls": 448,
       "usage": {
-        "input_tokens": 303077,
-        "output_tokens": 88304,
-        "cache_read_input_tokens": 73988735,
+        "input_tokens": 369324,
+        "output_tokens": 122535,
+        "cache_read_input_tokens": 100829014,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307057
+      "peak_context_tokens": 372703
     }
   ],
   "log": {
-    "sha256": "fe7f52143b13c364ad7b27247165a305f086d483d8b711b037a64ceea892cd0b",
-    "bytes": 12732887,
-    "lines": 11379,
+    "sha256": "59890497d3b76bda085b536f1d5f8752bebf6cb1ec8551e05dcf221539effae8",
+    "bytes": 13355555,
+    "lines": 12046,
     "gzip_bytes": null,
-    "cutId": "339f5700df25da276543eb938612be2796519530d76040bb28eafa8b5d642b8c",
+    "cutId": "30cb500e3012e62a4a94fe247509d836b4ffe1cf5cc03cb36a3b459440f3bcf1",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -429,6 +436,14 @@
       "summary": "Link the landing observation regression to its repair",
       "body": "Record the implementation c287b28d7718d4b402d741e0543fd7d3f1e63cdf while preserving the failed first handoff. Quick series cd238f5962aa4738916efc5563f9a417 passed 291 targets and 240 saved replays. The whole suites containing slower tests, the page reference guard and the prior activation bundle guard stayed out.",
       "log_sha256": "fe7f52143b13c364ad7b27247165a305f086d483d8b711b037a64ceea892cd0b"
+    },
+    {
+      "change_id": "ttkqyrokovuwlmwynqztnkzvmrkykonk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which deliveries a blanket replacement would interrupt",
+      "body": "Keep the pending total and show the approved recipient, section, condition, command state and consequence. The private impact view pages through verified IDs without exposing message text. Recheck it at confirmation and pin the final observation to the grant write.\n\nExercised mixed deliveries, missing proof, an acknowledgment during signing and a last-moment read in throwaway journals. Two windows in the Q201 trial reconciled twenty IDs after restart. Quick run bedf94b0278e40758c6f97aa469c370f passed 299 targets and 240 saved replays. Excluded slower tests and the three suites that would run them automatically.",
+      "log_sha256": "59890497d3b76bda085b536f1d5f8752bebf6cb1ec8551e05dcf221539effae8"
     }
   ],
   "logs": {
@@ -708,6 +723,15 @@
       "lines": 11379,
       "gzip_bytes": null,
       "cutId": "339f5700df25da276543eb938612be2796519530d76040bb28eafa8b5d642b8c",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "59890497d3b76bda085b536f1d5f8752bebf6cb1ec8551e05dcf221539effae8": {
+      "url": null,
+      "bytes": 13355555,
+      "lines": 12046,
+      "gzip_bytes": null,
+      "cutId": "30cb500e3012e62a4a94fe247509d836b4ffe1cf5cc03cb36a3b459440f3bcf1",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

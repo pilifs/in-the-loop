@@ -1,0 +1,54 @@
+{
+  "id": "dispatch-impact",
+  "behavior": "Which old blanket deliveries can lose their first read on replacement?",
+  "paths": [
+    "factory/services/dispatch_impact.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/dispatch_bundle.py",
+    "factory/commands/dispatch.py"
+  ],
+  "blocker": "The journal preserves delivery outcomes but cannot show a refused opening, what the terminal displayed during signing or which private bytes could not be read. Check a synthetic ledger and real disposable replacement writes with the same recipient path.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_dispatch_impact.py::Evidence.test_exact_states_expiry_held_conditions_and_prior_offers",
+        "factory/test_dispatch_impact.py::Evidence.test_large_window_has_complete_stable_drill_down_and_distinct_ids"
+      ],
+      "claim": "Keep the pending total and give each ID a current state and its own replacement consequence.",
+      "reason": "Enumerate the states, a missing landing and expiry. Compare the page sequence to the inserted IDs. A fixed history cannot exercise concurrent writes.",
+      "alternative": "factory/test_dispatch_impact.py::Confirm.test_ack_during_signing_demands_a_fresh_preview_then_keeps_the_read_and_hold"
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_dispatch_impact.py::Evidence.test_bad_receipt_private_error_or_moving_evidence_never_means_zero",
+        "factory/test_dispatch_impact.py::Evidence.test_owner_change_and_movement_remain_visible_without_an_inherited_delivery"
+      ],
+      "claim": "Keep uncertain evidence visible without disclosing message text or attributing an old message to a new owner.",
+      "reason": "Replace the receipt actor, journal head, owner and proof response independently. Check useful neighbors and private text absence. The fixture assumes the verified grant.",
+      "alternative": "factory/test_dispatch_impact.py::Confirm.test_intake_checks_unread_offers_and_the_final_head_fences_a_late_read"
+    },
+    {
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_dispatch_impact.py::Confirm.test_ack_during_signing_demands_a_fresh_preview_then_keeps_the_read_and_hold"
+      ],
+      "claim": "An acknowledgment during signature invalidates the earlier preview. A later opening preserves the receipt and surviving hold.",
+      "reason": "Change the actual command while the trial signer returns. Compare the selected grant and read the same delivery after replacement. A state table cannot establish the signing order.",
+      "alternative": "factory/test_dispatch_impact.py::Evidence.test_exact_states_expiry_held_conditions_and_prior_offers",
+      "shrink": "Two real approved recipients share one disposable journal. Simulate the operator terminal and use the trial signer."
+    },
+    {
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_dispatch_impact.py::Confirm.test_intake_checks_unread_offers_and_the_final_head_fences_a_late_read"
+      ],
+      "claim": "Fence a receipt racing the final write. Preserve the original intake check on an accepted but unread delivery.",
+      "reason": "Interpose a read at the write boundary, then replace and try the original IDs. A mocked write cannot establish the journal head guard.",
+      "alternative": "factory/test_dispatch_impact.py::Evidence.test_bad_receipt_private_error_or_moving_evidence_never_means_zero",
+      "shrink": "Only two recipients, one client stub and one simultaneous change."
+    }
+  ]
+}
