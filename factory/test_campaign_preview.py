@@ -58,7 +58,7 @@ def spec(name, priority, needs=()):
 
 class Snapshot:
     """Recorded answers in memory. The only grants are exact observations of a stand-in verifier."""
-    def __init__(self, specs, *, limits=None):
+    def __init__(self, specs, *, limits=None, teams=("Ash", "Birch")):
         self.now, self.rows, self.values, self.blobs = 100, [], {}, {}
         with mock.patch.object(lab.Journal, "__init__", itl.Work.__init__):
             self.work = lab.Journal()
@@ -73,7 +73,7 @@ class Snapshot:
         self.desk = sender.CampaignDispatch(self.d)
         self.registry = queue.CampaignQueue(w)
         required = {s["task"]: s["check"] for s in specs}
-        proposal = lab.proposal(w, ("Ash", "Birch"))
+        proposal = lab.proposal(w, teams)
         proposal["frozen"] = graph.commission(proposal, required)
         for m in proposal["members"]:
             name, ref = m["seat"], m["assignment"]
@@ -452,6 +452,33 @@ class Preview(unittest.TestCase):
                 with self.assertRaisesRegex(Problem, "doubtful discovery"):
                     x.desk.draft(MANAGER, x.grant, "follow-up", item=follow["item"])
                 self.assertIn("doubtful discovery", x.display())
+
+    # guards: esc-4a9d792d29ce4bbcb385272810604b22
+    def test_one_finding_funds_one_follow_up_and_preserves_the_next_start(self):
+        x = Snapshot([spec(ONE, 0), spec(TWO, 3)], limits=dict(rules.MAXIMUM, messages=3),
+                     teams=("Ash", "Birch", "Cedar", "Elm"))
+        origin = x.assigned()
+        batch = x.prior(origin)
+        finding = x.evidence(origin, "finding", lab.agent("Ash-W"), [batch], area="leaves", issue="missing")
+        a, b = "atlas/task/first", "atlas/task/second"
+        for i, name in enumerate((a, b), 1):
+            x.entry("discover", specs=[spec(name, i)], source=ONE, scope="within", reason=finding)
+        for team in ("Birch", "Cedar"):
+            task = x.assigned(team)
+            # Both drafts can be built in isolation. Their issue transactions need the same finding.
+            doc = decode(x.desk.draft(MANAGER, x.grant, "follow-up", item=task["item"]))
+            self.assertEqual(doc["evidence"][1], finding)
+        x.assigned("Elm")
+        before = deepcopy(x.values)
+        text = x.display()
+        self.assertIn(f"{a} · Birch/first · links · available now · follow-up", text)
+        self.assertIn(f"{b} · Cedar/first · links · requires a new decision · finding already used", text)
+        self.assertIn(f"{TWO} · Elm/first · links · available now · start", text)
+        self.assertEqual(x.values, before)
+        x.entry("block", task=a, issue="delay")
+        self.assertIn(f"{b} · Cedar/first · links · available now · follow-up", x.display())
+        x.values[sender.PREFIX + "finding/" + finding] = (key("prior use"), 1)
+        self.assertIn(f"{b} · Cedar/first · links · requires a new decision · finding already used", x.display())
 
     def test_a_correction_does_not_replenish_the_pairs_start_budget(self):
         x = Snapshot([spec(ONE, 1)], limits=dict(rules.MAXIMUM, starts=1))

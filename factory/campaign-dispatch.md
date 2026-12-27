@@ -66,6 +66,10 @@ omits names, references, goals and assignment details.
   budget once. A selectable task still needs an actual assignment. Splitting a
   task does not extend the grant. A discovery needs an earlier start, reads by
   both members and a finding within that start's allowed area and phase.
+- Only the first eligible follow-up can use a finding. In the four-pair control
+  the first preview counted two uses and left no message for the table task.
+  The corrected preview counts the first follow-up and the table. If the first
+  follow-up is blocked, the second can use the finding instead.
 - For example, with two pairs and three starts left per pair, Ash can have a
   ready index assignment while Birch's table waits for the index receipt. That
   gives six theoretical starts and one dispatchable assignment in the fixture.

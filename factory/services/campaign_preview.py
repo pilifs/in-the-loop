@@ -147,7 +147,34 @@ def _coverage(queue, task, proposed):
     return None
 
 
-def _attempt(desk, view, manager, grant, proposed, held, kind, after, charged):
+class _Projection:
+    """Within this read, keep the single-use names and budget of the same sequence of successful starts."""
+    def __init__(self, earlier):
+        self.usage = list(earlier)
+        self.claimed = set()
+
+    def include(self, desk, proposed, doc, item):
+        keys = [*sender.exclusive(doc), sender.PREFIX + "start/" + item]
+
+        def used(name):
+            # Issue expects generation zero for each of these keys.
+            return name in self.claimed or desk.work.value(name) != (None, 0)
+
+        if any(used(k) for k in keys):
+            return WAIT, "already issued · reconcile the existing receipt"
+        if doc["operation"] == "follow-up":
+            finding = sender.PREFIX + "finding/" + doc["evidence"][1]
+            if used(finding):
+                return DECIDE, "finding already used · review the second task separately"
+            keys.append(finding)
+        for m in doc["recipients"]:
+            desk._available(m["owner"], doc)
+        rules.budget(proposed, self.usage, doc)
+        self.claimed.update(keys)
+        self.usage.append(doc)
+
+
+def _attempt(desk, view, manager, grant, proposed, held, kind, after, projection):
     """Consult the sender on the exact held item. A dry draft alone misses issue limits and open receipts."""
     work = held["work"]
     item, team = work["item"], work["team"]
@@ -167,20 +194,12 @@ def _attempt(desk, view, manager, grant, proposed, held, kind, after, charged):
         require(view["snapshot"] == cut, "different dispatch snapshot")
         if after is not None:
             desk._dependency(view, grant, after, delivering=True)
-    keys = [*sender.exclusive(doc), sender.PREFIX + "start/" + item]
-    if kind == "follow-up":
-        keys.append(sender.PREFIX + "finding/" + doc["evidence"][1])
-    # Issue expects generation zero for every one of these keys.
-    if any(desk.work.value(k) != (None, 0) for k in keys):
-        return WAIT, "already issued · reconcile the existing receipt"
-    for m in doc["recipients"]:
-        desk._available(m["owner"], doc)
-    rules.budget(proposed, charged, doc)
-    charged.append(doc)
+    if refusal := projection.include(desk, proposed, doc, item):
+        return refusal
     return (NOW, kind) if grant is not None else (DECIDE, "fits proposal · signature required")
 
 
-def _task(desk, manager, view, queue, task, proposed, grant, after, charged):
+def _task(desk, manager, view, queue, task, proposed, grant, after, projection):
     name, held = task["task"], task["held"]
     kind = _coverage(queue, task, proposed)
     if task["decision"]:
@@ -194,10 +213,10 @@ def _task(desk, manager, view, queue, task, proposed, grant, after, charged):
                                           if queue["summary"]["next"] not in (None, name) else "")
     if held["status"] != "assigned":
         return WAIT, "existing attempt · " + held["status"]
-    if charged is None:
+    if projection is None:
         return UNKNOWN, "campaign, ownership or grant unavailable"
     try:
-        return _attempt(desk, view, manager, grant, proposed, held, kind, after, charged)
+        return _attempt(desk, view, manager, grant, proposed, held, kind, after, projection)
     except Problem as error:
         reason = str(error)
         if reason in ("check the earlier campaign receipt", "close the previous campaign round first",
@@ -244,7 +263,7 @@ def _queue(report, desk, manager, view, proposed, grant, after, earlier, checks)
         report.task(name, WAIT, "assembly receipt")
     for name in sorted(set(proposed["work"]) - queue["tasks"].keys() - required.keys()):
         report.task(name, UNKNOWN, "outside commissioned plan")
-    charged = None if earlier is None else list(earlier)
+    projection = None if earlier is None else _Projection(earlier)
     for name, task in queue["tasks"].items():
         if task["state"] in ("superseded", "on-branch"):
             report.details.append(f"{name} · {task['state']}")
@@ -258,13 +277,12 @@ def _queue(report, desk, manager, view, proposed, grant, after, earlier, checks)
             pair += " · correction"
         if name in after:
             pair += f" · after private review {identity(after[name]['local'])[:12]}"
-        before = len(charged) if charged is not None else 0
-        status, reason = _task(desk, manager, view, queue, task, proposed, grant, after.get(name), charged)
-        if status == UNKNOWN and charged is None and report.permission == DECIDE:
+        status, reason = _task(desk, manager, view, queue, task, proposed, grant, after.get(name), projection)
+        if status == UNKNOWN and projection is None and report.permission == DECIDE:
             status, reason = DECIDE, "review the permission"
         report.task(name + pair, status, reason)
-        if grant is None and charged is not None and len(charged) > before:
-            report.conditional += 1
+    if grant is None and projection is not None:
+        report.conditional = len(projection.usage)
 
 
 def preview(dispatch, manager, proposed, *, snapshot, parent=None, checks=None, grant=None, names=None, after=None, private=False):

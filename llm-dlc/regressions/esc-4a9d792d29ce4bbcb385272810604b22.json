@@ -1,0 +1,45 @@
+{
+  "id": "esc-4a9d792d29ce4bbcb385272810604b22",
+  "paths": [
+    "factory/services/campaign_preview.py"
+  ],
+  "stage": "review",
+  "symptom": "Two follow-ups citing one finding both counted as available, excluding a later eligible task from the shared message budget.",
+  "evidence": "factory/campaign-dispatch.md#preview-a-proposal-without-sending",
+  "next": "Track single-use claims alongside the budget for the whole preview pass.",
+  "head": "37c2dc1408d10def94c9fce40e1607f7b859055e",
+  "submitted": "37c2dc1408d10def94c9fce40e1607f7b859055e",
+  "firstFailure": "37c2dc1408d10def94c9fce40e1607f7b859055e",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "tec-q150",
+  "detectingRun": "tec-q150",
+  "component": "Factory campaign preview",
+  "strategy": "campaign-preview",
+  "expected": "Count the first eligible follow-up and the later regular task. Refuse the duplicate without charging it.",
+  "invariant": "Every start in the projected order can use its exclusive assignment, round and finding once.",
+  "cause": "The preview carried the shared budget forward but checked each exclusive name against the unchanged journal alone.",
+  "miss": "missing case",
+  "whyMissed": "Earlier cases used separate findings or exhausted a budget without competing for the same finding.",
+  "lesson": "Vary exclusivity and capacity together. Check the identities of the available tasks as well as their total.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_preview.py::Preview.test_one_finding_funds_one_follow_up_and_preserves_the_next_start",
+      "strategy": "unit",
+      "claim": "Count a recorded finding once and charge only eligible starts in the projected order.",
+      "control": "Block the first follow-up and the second can use the finding. Record prior use in the journal and neither can claim it.",
+      "reason": "The total was correct on the old revision even though it picked the wrong tasks.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/campaign-dispatch.md#preview-a-proposal-without-sending"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/campaign-dispatch.md#preview-a-proposal-without-sending",
+    "failure": "Both follow-ups counted, leaving no message for the regular table task.",
+    "fixed": "Only the first eligible follow-up counts. The table keeps the remaining message."
+  }
+}

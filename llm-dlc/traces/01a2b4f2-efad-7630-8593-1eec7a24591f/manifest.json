@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T14:50:13.475Z",
-  "duration_seconds": 50412,
+  "ended": "2026-12-27T15:01:14.783Z",
+  "duration_seconds": 51073,
   "stats": {
     "turns": 15,
-    "api_calls": 771,
-    "tool_calls": 1359,
-    "tool_errors": 27,
+    "api_calls": 797,
+    "tool_calls": 1418,
+    "tool_errors": 28,
     "compactions": 1,
     "peak_context_tokens": 548623,
     "usage": {
-      "input_tokens": 1607585,
-      "output_tokens": 247508,
-      "cache_read_input_tokens": 196346969,
+      "input_tokens": 1620870,
+      "output_tokens": 254178,
+      "cache_read_input_tokens": 204619285,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 756,
-    "Bash": 545,
-    "apply_patch": 58
+    "exec": 782,
+    "Bash": 575,
+    "apply_patch": 61
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -55,6 +55,7 @@
     "~/code/in-the-loop-tec/jobs/test_script_inventory.py",
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4a9d792d29ce4bbcb385272810604b22.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
@@ -86,24 +87,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:13.058Z",
-      "ended": "2026-12-27T14:50:13.475Z",
+      "ended": "2026-12-27T15:01:14.783Z",
       "turns": 2,
-      "api_calls": 319,
+      "api_calls": 345,
       "usage": {
-        "input_tokens": 311548,
-        "output_tokens": 93929,
-        "cache_read_input_tokens": 56769262,
+        "input_tokens": 324833,
+        "output_tokens": 100599,
+        "cache_read_input_tokens": 65041578,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 311895
+      "peak_context_tokens": 324917
     }
   ],
   "log": {
-    "sha256": "ab8e385cb70cc7483a305053a0a0049c75c703d5b22494d3dcffdba3850a85c2",
-    "bytes": 7457421,
-    "lines": 6169,
+    "sha256": "55cbb41d0bde36fdc8f862b4280f559040ef6feaa4c32bc3ef518ced211f5e16",
+    "bytes": 7598764,
+    "lines": 6390,
     "gzip_bytes": null,
-    "cutId": "6532708aceca19b8b9f9d762d1f30fc1d5624587ce66588cf87a04b5b199e547",
+    "cutId": "f6de1ed6e9c807d92c45c7fc7c20bccb94aa396f184a07b05ca39035d039f55f",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -276,6 +277,14 @@
       "summary": "Preview campaign scope and dispatch capacity in rehearsal",
       "body": "Read the supplied isolated campaign journal, queue, parent selection and exact permission at one cut. Compare planned work with the checks for the actual assignment, grant, receipts and budget. Keep the private roster and goals out of the general summary. Report the gap between a selected page and the required task map explicitly.\n\nCovered unsigned and current terms, holds, owner and version changes, split tasks, discoveries, corrections, closure, dependency receipts, expiry and stale reads. All 46 selected quick tests and 231 replays passed. Another 163 adjacent quick tests passed with 46 slower cases omitted. No campaign was started.",
       "log_sha256": "ab8e385cb70cc7483a305053a0a0049c75c703d5b22494d3dcffdba3850a85c2"
+    },
+    {
+      "change_id": "wlsqtysuortzqkkvtzoqzqvuqozqlwtk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a campaign finding single-use across a preview",
+      "body": "Carry the exclusive names of each projected start forward with its budget. A second follow-up citing the same finding cannot take a slot from an eligible task. A blocked task leaves both its finding and its budget available.\n\nReproduced the competing four-pair observations on the first handoff and checked the corrected task identities. The 47 quick tests and 231 saved replays passed, including the new guard.",
+      "log_sha256": "55cbb41d0bde36fdc8f862b4280f559040ef6feaa4c32bc3ef518ced211f5e16"
     }
   ],
   "logs": {
@@ -438,6 +447,15 @@
       "lines": 6169,
       "gzip_bytes": null,
       "cutId": "6532708aceca19b8b9f9d762d1f30fc1d5624587ce66588cf87a04b5b199e547",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "55cbb41d0bde36fdc8f862b4280f559040ef6feaa4c32bc3ef518ced211f5e16": {
+      "url": null,
+      "bytes": 7598764,
+      "lines": 6390,
+      "gzip_bytes": null,
+      "cutId": "f6de1ed6e9c807d92c45c7fc7c20bccb94aa396f184a07b05ca39035d039f55f",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
