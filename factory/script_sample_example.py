@@ -90,11 +90,19 @@ def resumed():
         return answer
 
 
+def producer():
+    from factory.services.script_observations import frozen_sample
+
+    with frozen_sample() as (f, packet, pin):
+        return _read(f, [(packet, pin)], "q211", pin)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--producer", action="store_true", help="read the disposable writer's frozen evidence")
+    args = parser.parse_args()
     started = perf_counter()
-    result = resumed()
+    result = producer() if args.producer else resumed()
     result.update(controls(), decisions=decisions())
     print(json.dumps(dict(result, wallMs=round((perf_counter() - started) * 1000, 2),
                           readerPeakKiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss), sort_keys=True))

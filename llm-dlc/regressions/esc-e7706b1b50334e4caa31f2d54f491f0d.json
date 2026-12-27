@@ -1,0 +1,47 @@
+{
+  "id": "esc-e7706b1b50334e4caa31f2d54f491f0d",
+  "paths": [
+    "factory/services/pair_review.py",
+    "factory/rules/pair_mailbox.py",
+    "factory/test_pair_receive.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "firstFailure": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "submitted": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "originalRun": "fac-q189",
+  "detectingRun": "fac-q189 review",
+  "component": "Pairs receive",
+  "symptom": "An authorized replacement could read advice but lost the partner's handoff. The partner saw a broken assignment.",
+  "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+  "next": "Replace a reviewer and then a worker. Inspect both views, old access and the unconfirmed report.",
+  "expected": "A replacement sees the round while the predecessor's progress stays out of coverage.",
+  "invariant": "A replacement sees the round while the predecessor's progress stays out of coverage.",
+  "cause": "The reverse lookup used the old reporter and required a report from the current owner before showing the peer.",
+  "miss": "missing scenario",
+  "whyMissed": "Only the open note was checked after reassignment.",
+  "lesson": "Replace a reviewer and then a worker. Inspect both views, old access and the unconfirmed report.",
+  "strategy": "pair-receive",
+  "guards": [
+    {
+      "selector": "factory/test_pair_receive.py::Receive.test_replacement_keeps_the_round_but_drops_predecessor_reports",
+      "strategy": "tool",
+      "claim": "A replacement sees the round while the predecessor's progress stays out of coverage.",
+      "control": "Replace a reviewer and then a worker. Inspect both views, old access and the unconfirmed report.",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-receive-results.md#first-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+    "failure": "An authorized replacement could read advice but lost the partner's handoff. The partner saw a broken assignment.",
+    "fixed": "A replacement sees the round while the predecessor's progress stays out of coverage."
+  },
+  "fix": "c55a99032509b99fb429faa2075971016f3cdc19"
+}

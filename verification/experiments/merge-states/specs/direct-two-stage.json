@@ -1,0 +1,68 @@
+{
+  "schema": "merge-states-spec/v1",
+  "specId": "direct-two-stage",
+  "evidenceMode": "direct_constructed_engine_merge",
+  "description": "Direct constructed same-shape Path states passed through real Rust Engine::merge across two successive joins in ordinary Boolean mode (no cycle positions), incorporating reviewer lc-r-4's independent payloads A=(-17, 91), B=(43, -101) and 4-bit guard core (h, g, u, v) alongside 64-bit signed long, symbolic byte arithmetic, live-rooted known primitive int[] cells, an omitted implied decided fact d_a=(h || v), and 3 real-Rust harmless controls.",
+  "inputs": [
+    {"name": "h", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "g", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "u", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "v", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "w", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "x", "kind": "i8", "bits": 8, "signed": true}
+  ],
+  "requiredSlots": [
+    {"name": "local_review_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "local_sym_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "local_sym_i64", "kind": "i64", "width": 64, "signed": true},
+    {"name": "array_ref", "kind": "ref"},
+    {"name": "array_length_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "array_cell0_review_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "array_cell1_sym_i32", "kind": "i32", "width": 32, "signed": true}
+  ],
+  "reviewerHighlightValuation": {
+    "adviceId": "996b046aa5d44919f53ca1217e2786436a1bd1d0eed233ae2727995bca5d8bff",
+    "topic": "q203-review-choice",
+    "assignment": {"h": 1, "g": 0, "u": 1, "v": 1, "w": 1, "x": 0},
+    "expectedReachedArmAtJoin1": "arm_b",
+    "expectedReviewPairAtJoin1": [43, -101],
+    "expectedFlippedCellSelectorMixedPair": [43, 91],
+    "expectedCore4BitCounts": {"armA": 2, "armB": 2, "neither": 12}
+  },
+  "payloadParameters": {
+    "armALocalReviewI32": -17,
+    "armBLocalReviewI32": 43,
+    "armAArrayCell0ReviewI32": 91,
+    "armBArrayCell0ReviewI32": -101
+  },
+  "joins": [
+    {
+      "joinId": "join_1_primary_arms",
+      "joinRole": "primary_payload_join",
+      "description": "Merges Arm A (cond=[h, g, u, d_a], decided=[d_a] where d_a=(h || v)) and Arm B (cond=[h, -g, v], decided=[]) across 3 locals (32-bit fixed, 32-bit symbolic, 64-bit signed long), live array root ref, and a known 2-cell int[] array.",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 1
+    },
+    {
+      "joinId": "join_2_nested_followup",
+      "joinRole": "primary_payload_join",
+      "description": "Splits join_1's merged successor on w vs !w, mutates local_sym_i32, local_sym_i64, and array_cell1_sym_i32 independently on each branch while keeping (local_review_i32, array_ref, array_length_i32, array_cell0_review_i32) intact, and merges them via a second real Engine::merge call.",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    }
+  ],
+  "harmlessVariants": [
+    {
+      "variantId": "harmless-predecessor-reordering",
+      "description": "Passes [Arm B, Arm A] in reversed order into real Rust Engine::merge, inverting takes_into to (!g && v) and changing ITE gate polarity while preserving exact union reachability and all 7 tuple slots."
+    },
+    {
+      "variantId": "harmless-non-prefix-common-conjunct-order",
+      "description": "Reviewer lc-r-4's second harmless control (q203-review-choice): uses predecessor conditions [u, h, g] vs [-g, v, h] (with d_a omitted), moving h out of the common prefix (prefix=0) into Engine::absorb's later common-conjunct logic."
+    },
+    {
+      "variantId": "harmless-redundant-condition",
+      "description": "Appends redundant implied conjunct (h || u) to Arm A's non-decided conditions [h, g, u, (h || u)] before Engine::merge, expanding takes_into's gate cone without altering any reachable input or tuple value."
+    }
+  ]
+}

@@ -74,6 +74,10 @@ def edition():
         return key([digest((ROOT/path).read_bytes()), codes])
 
     constants = [getattr(script_inventory,n) for n in ("SCHEMA","SHARED","ENTRY","RECORDS","CLASSES","RUN_RECORDS")]
+    # The compiled selector can change in memory independently of the file on disk.
+    selector = script_inventory._RESULT_INDEX
+    require(isinstance(selector, re.Pattern), "unknown-index-selector")
+    constants.append([selector.pattern, selector.flags])
     classifier = digest(Path(script_inventory.__file__).read_bytes())
     require(getattr(script_inventory,"SOURCE_SHA256",classifier) == classifier, "module-source-moved")
     return dict(classifier=classifier,

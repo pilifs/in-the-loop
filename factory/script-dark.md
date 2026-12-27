@@ -132,17 +132,18 @@ The earlier exercise and its measured results remain in the history.
 
 Use the same isolated command above. On its final line substitute
 `python3 -B -m factory.script_sample_example` for the one-shot example.
-It rebuilds from the beginning and requires a byte-identical final
-checkpoint. It accepts no path to an existing writer, archive, database
-or journal.
+Append `--producer` to read [the independent producer's evidence](script-observations.md)
+after the disposable writer has exited. Both paths rebuild from the beginning
+and require a byte-identical final checkpoint. Neither accepts a path to an
+existing writer, archive, database or journal.
 
 The [example](script_sample_example.py) exercises
 [the reader](services/script_sample.py). Each input is a bounded, closed
 landing interval and a digest kept separately by the fixture producer.
 Choose cuts after the landing decision and its request have been recorded.
 A cut through an unanswered Git landing request is refused. Retain
-   the previous checkpoint and take a longer interval that includes the
-   answer. Script deliveries may still be waiting. Each page of ITL events has at most
+the previous checkpoint and take a longer interval that includes the
+answer. Script deliveries may still be waiting. Each page of ITL events has at most
 five rows. Each stream can advance by at most 512 rows per interval. The
 envelope and the checkpoint each have an 8 MiB limit. A full checkpoint
 stops the comparison. Keep the old boundary and disclose the limit.
@@ -157,7 +158,10 @@ stops the comparison. Keep the old boundary and disclose the limit.
    original interval. The `q211` adapter requires the entire companion
    envelope under its external digest. The lease rows must agree with
    requests, actual attempts, loaded edition, render input, submission,
-   receipt, publication and settlement. A reported capture gap stops intake.
+   receipt, publication and settlement. This adapter accepts waits, completed
+   publications and verified inapplicable attempts. An inapplicable result
+   earns no render or recovery credit. A capture gap or another attempt
+   state stops intake. The extra observation rows have a 64 KiB limit.
 3. Keep the private bytes from `raw, receipt = sample.checkpoint()` outside
    Git. Retain the latest receipt and selected final packet pin independently.
    Never establish either by hashing unknown bytes on arrival. Write new
@@ -192,12 +196,22 @@ separate. An input first observed before the cut stays in that group across
 retries and later appearances. `meetsCounts` checks just the two numbers.
 A gap, an unresolved delivery or an unknown cut prevents `passes` even
 when the numbers suffice. Review changed, unchanged, late, retried
-and recovered publications separately in `coverage`. `synthetic` is a diagnostic. Only the private
-fixture adapters exist. Real and prospective counts stay zero, and
+and recovered publications separately in `coverage`. The `synthetic` result
+is a diagnostic. Only the private fixture adapters exist. Real and prospective counts stay zero, and
 `authorized` stays false. The one-date and twelve-date controls exercise
 the file-pair counting step with invented inputs at 99/30, 100/29 and
 100/30. Only the last meets both numbers. They make no claim about the
 cost of rendering 100 actual trees.
+
+In one joined exercise the independent producer had exited before the reader
+opened the frozen sample. Two requests and three attempts led to one changed
+and one unchanged pair. Both matched. Three negative decisions and a
+caller-only comparison stayed separate. In the other exercise the last of
+three windows scanned two publications. A cold rebuild scanned three. Both
+reached the same checkpoint, with one distinct input on each side of the
+cut. The examples report the encoded packet and checkpoint sizes, elapsed
+time and peak memory of the reader process. Its memory figure excludes
+children. The sizes exclude temporary Git and writer data.
 
 A future real intake needs separate clearance for one frozen repository
 and contiguous range. The independent record must identify the producer,

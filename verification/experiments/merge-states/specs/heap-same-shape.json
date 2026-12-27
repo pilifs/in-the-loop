@@ -1,0 +1,37 @@
+{
+  "schema": "merge-states-spec/v1",
+  "specId": "heap-same-shape",
+  "evidenceMode": "separately_evidenced_same_shape_heap_merge",
+  "description": "Separately evidenced same-shape heap merge through real Rust Engine::merge across two successive joins: exercises both field-level merging on a live-rooted shared bytecode_new Box object (objects[0].fields['Box.value']) and symbolic reference Choice merging (Val::R(Some(1)) vs Val::R(Some(2)) -> Val::C(Choice)) dereferenced to distinct live-rooted same-class Box targets (91 vs -101), with zero different-shape heap alignment, zero loops, and zero unknown arrays.",
+  "inputs": [
+    {"name": "h", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "g", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "u", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "v", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "w", "kind": "bool", "bits": 1, "signed": false},
+    {"name": "x", "kind": "i8", "bits": 8, "signed": true}
+  ],
+  "requiredSlots": [
+    {"name": "local_tag_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "shared_box_ref", "kind": "ref"},
+    {"name": "shared_box_field_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "selected_box_ref", "kind": "ref"},
+    {"name": "selected_box_deref_value_i32", "kind": "deref_i32", "width": 32, "signed": true}
+  ],
+  "joins": [
+    {
+      "joinId": "heap_join_1",
+      "joinRole": "primary_payload_join",
+      "description": "Merges same-shape 3-object heap states on A=(h && g && u) vs B=(h && !g && v): local_tag_i32 (-17 vs 43), objects[0].Box.value (3*x - 17 vs -2*x + 43), and local reference slot selected_box (Some(1) [Box.value=91] vs Some(2) [Box.value=-101]).",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    },
+    {
+      "joinId": "heap_join_2",
+      "joinRole": "primary_payload_join",
+      "description": "Splits heap_join_1's merged successor on w vs !w, updates objects[0].Box.value (+5 vs -11) while retaining (local_tag_i32, shared_box_ref, selected_box_ref, selected_box_deref_value_i32), and merges via a second Engine::merge call.",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    }
+  ]
+}

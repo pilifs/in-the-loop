@@ -28,7 +28,7 @@ NEW += ("test", "test failures", "test escapes", "test strategy", "test guards",
 NEW += ("memory-limit",)
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
-                 "pairs status", "pairs sync", "pairs close", "pairs briefing", "pairs collect")
+                 "pairs status", "pairs sync", "pairs close", "pairs briefing", "pairs collect", "pairs receive", "pairs mailbox")
 DISPATCH_COMMANDS = ("dispatch", "dispatch list", "dispatch send", "dispatch group", "dispatch show", "dispatch overview", "dispatch draft", "dispatch withdraw", "dispatch status", "dispatch inbox", "dispatch wait",
                      "dispatch read", "dispatch ack", "dispatch relay", "dispatch relayed", "dispatch example", "dispatch demo")
 DISPATCH_COMMANDS += ("dispatch release", "dispatch holds", "dispatch ready", "dispatch window")

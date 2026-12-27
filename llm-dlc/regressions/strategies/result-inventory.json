@@ -3,13 +3,16 @@
   "behavior": "Can a frozen relay and its checked Git objects reproduce the collector's whole index without any saved indexes?",
   "paths": [
     "jobs/result_inventory.py",
-    "jobs/result_inventory_lab.py"
+    "jobs/result_inventory_lab.py",
+    "jobs/result_scale_lab.py"
   ],
   "claims": [
     {
       "strategy": "replay",
       "claim": "Keep missing, obsolete and changed index bytes distinct from nested output names.",
-      "tests": ["replay:result-inventory:made-up/stale"],
+      "tests": [
+        "replay:result-inventory:made-up/stale"
+      ],
       "rule": "jobs/result_inventory.py::compare",
       "origin": "synthetic",
       "expected": "Only the root is present in both sets and differs. The new overflow index is missing and the old day is obsolete. The nested path belongs to neither set."
@@ -39,6 +42,29 @@
       "reason": "A synthetic comparison of file maps alone assumes path discovery, Git reads, JSON order and consumer behavior.",
       "alternative": "replay:result-inventory:made-up/stale",
       "shrink": "Use two tied flat results, one dated job, one overflow job, one duplicate copy and one specification without a receipt."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Enforce limits before retaining entries or returning any index bytes.",
+      "tests": [
+        "jobs/test_result_scale.py::Listing.test_listing_and_entry_limits_include_terminators_only_in_the_total",
+        "jobs/test_result_scale.py::Limits.test_exact_byte_and_count_budgets_and_one_over",
+        "jobs/test_result_scale.py::Limits.test_late_oversize_is_known_before_reading_bodies",
+        "jobs/test_result_scale.py::Limits.test_retained_fields_are_charged_separately",
+        "jobs/test_result_scale.py::Limits.test_output_limit_includes_utf8_and_final_newline"
+      ],
+      "reason": "Measure the exact listing, payload, retained row and output sizes, then reduce each limit by one. This does not measure resident memory in a Git run.",
+      "alternative": "jobs/test_result_inventory.py::Projection.test_exact_collector_output_and_independent_oracle"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A late failure prevents delivery of every file and retry starts from the beginning.",
+      "tests": [
+        "jobs/test_result_scale.py::Limits.test_last_page_corrupt_or_incomplete_then_retry",
+        "jobs/test_result_scale.py::Limits.test_last_record_cannot_be_replaced_by_earlier_rows"
+      ],
+      "reason": "The final blob or final exit alone changes. Compare retry with the uninterrupted read. The controlled stream cannot prove a Git exit occurred.",
+      "alternative": "jobs/test_result_inventory.py::Projection.test_interruption_never_gives_a_partial_inventory"
     }
   ]
 }

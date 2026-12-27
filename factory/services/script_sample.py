@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from factory.base.refs import encoded, full_sha, key
+from factory.landing import landing_record
 from factory.services import script_dark as dark, script_dark_render as render, script_windows
 from factory.services.script_dark import BUDGET, Gap, digest, require
 
@@ -28,7 +29,8 @@ class Selection:
                 "unverified-boundary")
         require(self.producer in ("q193", "q211"), "unsupported-producer")
         code = [digest(Path(p).read_bytes()) for p in
-                (__file__, dark.__file__, render.__file__, script_windows.__file__)]
+                (__file__, dark.__file__, render.__file__, script_windows.__file__,
+                 landing_record.__file__)]
         return key([FORM, "fixture", self.producer, self.repository, full_sha(self.candidate), self.cut, dark.edition(), code])
 
 
@@ -37,6 +39,8 @@ def _packet(producer, packet, pin):
     if producer == "q193":
         dark.verify_pin(packet, pin)
         return packet, None
+    from factory.services.script_observations import MAX_OBSERVATIONS
+
     require(len(encoded(packet)) <= BUDGET and key(packet) == pin, "wrong-evidence-pin")
     require(set(packet) == {"form", "interval", "observations", "gaps"}
             and type(packet["form"]) is int and packet["form"] == 1, "unsupported-evidence")
@@ -45,6 +49,8 @@ def _packet(producer, packet, pin):
     dark.verify_pin(interval, key(interval))  # The external digest covered the entire envelope.
     rows = packet["observations"]
     require(type(rows) is list and len(rows) == len(interval["attempts"]), "observation-count")
+    require(len(rows) <= dark.LIMIT and sum(len(encoded(row)) for row in rows) <= MAX_OBSERVATIONS,
+            "observation-bound")
     return interval, rows
 
 
@@ -52,10 +58,14 @@ def _observed(window, interval, observations):
     """Require one companion per actual lease. Do not infer a missing lease from a final try count."""
     for attempt, row in zip(interval["attempts"], observations, strict=True):
         state = attempt["state"]
-        require(state in ("waiting", "done"), "unresolved-producer-attempt")
+        require(state in ("waiting", "done", "inapplicable"), "unresolved-producer-attempt")
         expected = dict(request=attempt["request"], ordinal=attempt["ordinal"], state=state,
                         producer=window.end["edition"], settlement="retry" if state == "waiting" else "done")
-        if state == "done":
+        if state == "inapplicable":
+            # Window has independently checked marker absence, admission and settlement.
+            tree, _, _ = dark._commit(window.git, attempt["input"])
+            expected.update(input=attempt["input"], tree=tree)
+        elif state == "done":
             event = attempt["event"]
             require(event in window.published and event in window.ledger, "unlinked-observation")
             fact = window.ledger[event]

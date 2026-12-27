@@ -2,6 +2,7 @@
 from copy import deepcopy
 from dataclasses import replace
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -145,6 +146,9 @@ class Counting(unittest.TestCase):
                     dict(packet, observations=rows[1:]), dict(packet, form=True)):
             with self.assertRaises(dark.Gap):
                 sample._packet("q211", bad, key(bad))
+        large = dict(packet, observations=[rows[0], dict(rows[1], tree="x" * 65536)])
+        with self.assertRaisesRegex(dark.Gap, "observation-bound"):
+            sample._packet("q211", large, key(large))
         for field in rows[1]:
             changed = dict(packet, observations=[rows[0], dict(rows[1], **{field:"other"})])
             with self.subTest(field=field):
@@ -153,6 +157,17 @@ class Counting(unittest.TestCase):
                 with self.assertRaisesRegex(dark.Gap, "observation-differs"):
                     sample._observed(window, *sample._packet("q211", changed, key(changed)))
 
+    def test_inapplicable_companion_needs_the_actual_input_tree(self):
+        tree = key("tree")
+        window = SimpleNamespace(git=SimpleNamespace(call=lambda *args:("tree " + tree + "\n\n").encode()),
+                                 end={"edition":"fixed"})
+        attempt = dict(request="r", ordinal=1, state="inapplicable", input=key("input"))
+        row = dict(attempt, tree=tree, producer="fixed", settlement="done")
+        interval = dict(attempts=[attempt])
+        sample._observed(window, interval, [row])
+        with self.assertRaisesRegex(dark.Gap, "observation-differs"):
+            sample._observed(window, interval, [dict(row, tree=key("other"))])
+
     def test_missing_evidence_blocks_even_a_numerically_sufficient_sample(self):
         groups = [dict(matched=True, after=i >= 70) for i in range(100)]
         progress = sample._progress(groups, False)
@@ -160,6 +175,17 @@ class Counting(unittest.TestCase):
         self.assertFalse(progress["passes"])
         groups[-1]["matched"] = False
         self.assertEqual(sample._progress(groups, True)["afterCut"], 29)
+
+    def test_running_index_pattern_and_flags_are_part_of_the_edition(self):
+        import script_inventory
+
+        current = dark.edition()
+        known = script_inventory._RESULT_INDEX
+        for changed in (re.compile("different"), re.compile(known.pattern, known.flags ^ re.IGNORECASE)):
+            with patch.object(script_inventory, "_RESULT_INDEX", changed):
+                self.assertNotEqual(dark.edition()["loaded"], current["loaded"])
+                self.assertEqual(dark.edition()["classifier"], current["classifier"])
+        self.assertEqual(dark.edition(), current)
 
     def test_unavailable_checkpoint_or_input_permission_never_falls_back(self):
         for bad in (None, b"", b"changed"):

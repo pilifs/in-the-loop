@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:21.685Z",
-  "ended": "2026-12-27T20:11:01.814Z",
-  "duration_seconds": 72820,
+  "ended": "2026-12-27T21:47:52.208Z",
+  "duration_seconds": 78631,
   "stats": {
-    "turns": 16,
-    "api_calls": 691,
-    "tool_calls": 1284,
-    "tool_errors": 12,
+    "turns": 17,
+    "api_calls": 841,
+    "tool_calls": 1574,
+    "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 549529,
     "usage": {
-      "input_tokens": 1633892,
-      "output_tokens": 266989,
-      "cache_read_input_tokens": 190145387,
+      "input_tokens": 1768798,
+      "output_tokens": 330581,
+      "cache_read_input_tokens": 259333216,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 674,
-    "Bash": 555,
-    "apply_patch": 54,
+    "exec": 823,
+    "Bash": 677,
+    "apply_patch": 73,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -41,18 +41,24 @@
     "factory/campaign_pilot.py",
     "factory/commands/memory_limit.py",
     "factory/inventory-snapshot.md",
+    "factory/script-observations.md",
+    "factory/script_observations_example.py",
     "factory/services/inventory-snapshot.toml",
     "factory/services/inventory_snapshot.py",
     "factory/services/inventory_snapshot_lab.py",
     "factory/services/python_limit.py",
+    "factory/services/script_observation_lab.py",
+    "factory/services/script_observations.py",
     "factory/test_campaign_pilot.py",
     "factory/test_inventory_snapshot.py",
     "factory/test_python_limit.py",
+    "factory/test_script_observations.py",
     "llm-dlc/regressions/capture-source-identity.md",
     "llm-dlc/regressions/esc-1985af9b18b14b2395d8fcd2f5eeabd2.json",
     "llm-dlc/regressions/esc-cdfc9994b13e48a8acf9b552e13463d0.json",
     "llm-dlc/regressions/strategies/capture-decisions.json",
     "llm-dlc/regressions/strategies/inventory-snapshot.json",
+    "llm-dlc/regressions/strategies/script-observations.json",
     "llm-dlc/specification.md",
     "llm-dlc/tools/artifacts.py",
     "llm-dlc/tools/capture_store.py",
@@ -78,24 +84,24 @@
     {
       "index": 1,
       "started": "2026-12-27T17:27:13.435Z",
-      "ended": "2026-12-27T20:11:01.814Z",
-      "turns": 6,
-      "api_calls": 316,
+      "ended": "2026-12-27T21:47:52.208Z",
+      "turns": 7,
+      "api_calls": 466,
       "usage": {
-        "input_tokens": 381956,
-        "output_tokens": 109618,
-        "cache_read_input_tokens": 67988176,
+        "input_tokens": 516862,
+        "output_tokens": 173210,
+        "cache_read_input_tokens": 137176005,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 382579
+      "peak_context_tokens": 516909
     }
   ],
   "log": {
-    "sha256": "582ccf165670ff60b9c3752f6e334f6680125159e91fcaee6694b11b41eaf558",
-    "bytes": 7854931,
-    "lines": 5610,
+    "sha256": "40e0dbd3ef37ee0c0e9e41c7e36514f12c9b419f8ccbadc27ed09c82ad4524d5",
+    "bytes": 8911685,
+    "lines": 6879,
     "gzip_bytes": null,
-    "cutId": "41f69465d9c854dbf86d508a4ae898ba3fc8103c0e6284122390eeb7afc682e6",
+    "cutId": "f88141bb9124daddc04ef371114777530963899f052ccf77c4fccb214238a883",
     "generation": 1,
     "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
   },
@@ -180,6 +186,14 @@
       "summary": "Rehearse an optional inventory snapshot at one ITL landing",
       "body": "Use a private ITL request and a disposable canonical writer for manual and simulated daily snapshots. Check the selected landing and both inventory files before admission. Keep source and renderer provenance in Git, settle interrupted writer updates on retry and retain the original disposition separately from legacy projection deliveries.\n\nThree caller-only landings led to one render and one snapshot commit with no prior page requests. Both the new and earlier snapshots matched independent offline reads. The rehearsal also exercised restart, competing requests, stale selections, a hold and no-op recovery. Ten quick tests passed. The broader preview included slower tests and an untimed replay, so it was left out.",
       "log_sha256": "582ccf165670ff60b9c3752f6e334f6680125159e91fcaee6694b11b41eaf558"
+    },
+    {
+      "change_id": "tuutzluymnuspxtzyszzosmyuptmwtxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Observe the script writer in a bounded disposable fixture",
+      "body": "Bind the executing edition, render input, admission, durable publication and actual settlement to a private Q193 interval. Keep partial attempts and repeated try numbers visible. A separate process receives the evidence pin independently and can check both files with only retained Git objects.\n\nOn the integrated Q192 correction, thirteen isolated scenarios passed. A moved-line retry after a lost acknowledgment produced two publications. A failed observer left the writer result intact and a visible gap. The clean run matched two synthetic inputs, with zero real coverage. Nine focused unit tests and the saved replays agreed. The broader preview retained slower checks and was not run.",
+      "log_sha256": "40e0dbd3ef37ee0c0e9e41c7e36514f12c9b419f8ccbadc27ed09c82ad4524d5"
     }
   ],
   "logs": {
@@ -270,6 +284,15 @@
       "lines": 5610,
       "gzip_bytes": null,
       "cutId": "41f69465d9c854dbf86d508a4ae898ba3fc8103c0e6284122390eeb7afc682e6",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "40e0dbd3ef37ee0c0e9e41c7e36514f12c9b419f8ccbadc27ed09c82ad4524d5": {
+      "url": null,
+      "bytes": 8911685,
+      "lines": 6879,
+      "gzip_bytes": null,
+      "cutId": "f88141bb9124daddc04ef371114777530963899f052ccf77c4fccb214238a883",
       "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
       "generation": 1
     }

@@ -9,6 +9,26 @@
   "claims": [
     {
       "strategy": "real boundary",
+      "claim": "Both pinned routes use the daily result index even if an output claims a conflicting status or contains broken JSON.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::AtCommit.test_both_pinned_views_ignore_job_outputs_and_require_the_daily_index_list"
+      ],
+      "reason": "A committed output change alters the tree while the selected input digest, both files and the lookup status stay the same.",
+      "alternative": "jobs/test_script_inventory_commit.py::ResultInputs.test_other_index_names_are_never_read",
+      "shrink": "Commit a job and a daily index. Add an output with a conflicting status, break its JSON, then remove the daily list."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the root, daily and undated result indexes supply statuses. All job specifications and each such index must validate.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::ResultInputs.test_other_index_names_are_never_read",
+        "jobs/test_script_inventory_commit.py::ResultInputs.test_real_indexes_and_jobs_stay_strict"
+      ],
+      "reason": "A reader that rejects any unrequested file tests selection before blob access. Malformed inputs test the remaining checks.",
+      "alternative": "jobs/test_script_inventory_commit.py::AtCommit.test_both_pinned_views_ignore_job_outputs_and_require_the_daily_index_list"
+    },
+    {
+      "strategy": "real boundary",
       "claim": "The complete v1 bytes and their separate evidence follow the selected commit and retain exact caller counts.",
       "tests": [
         "jobs/test_script_inventory_commit.py::AtCommit.test_exact_pair_from_one_tree_beyond_the_sample",

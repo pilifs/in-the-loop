@@ -1994,6 +1994,31 @@ python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slo
 Preview the actual selection with `python3 lib/tools/test_costs.py run --changed --dry-run`.
 The [selector](tools/test_costs.py) explains which paths chose each Python suite.
 
+For changed or named files, the five lines starting at `Quick Python preview`
+summarize the retained Python methods. To keep the full numbered details from
+one draw, save its output once. From the repository root with a private scratch
+directory in `TMPDIR`, for example, use
+
+```sh
+preview=$(mktemp "$TMPDIR/quick-preview.XXXXXXXX")
+python3 lib/tools/test_costs.py run --changed --dry-run >"$preview" &&
+    sed -n '/^Quick Python preview/,+4p' "$preview"
+grep '^  Preview ' "$preview"
+```
+
+Check the row count before relying on a clipped display. The rows identify
+high timings, a minimum at the boundary, short or missing histories, other-tier
+skips and uncertain registrations. Three samples must all exceed 0.2 seconds
+for a high timing. The three automatic whole suites are `factory/test_borders.py`,
+`llm-dlc/tools/test_architecture.py` and `verification/test_workflow_replay.py`.
+Explicit file requests, edits and draws are separate. Static discovery can
+miss dynamically created methods. Check any reported gaps.
+
+A changed-file preview also counts filtered registrations that could be drawn
+on unchanged inputs. Each would fit the full remeasurement budget individually.
+An invocation makes a new draw. This preview starts no test, writes no receipt
+and cannot grant permission to run anything.
+
 | Change | Cargo selection |
 |---|---|
 | Only integration tests in `lib/tests/*.rs` | The affected test binaries |

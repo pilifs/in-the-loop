@@ -2169,9 +2169,10 @@
     "verification/experiments/deferred-queries/captures/reviewer-q179-order--offset-0.capture.json",
     "verification/experiments/deferred-queries/captures/reviewer-q179-order--offset-i64-max.capture.json",
     "verification/experiments/deferred-queries/captures/worker-comprehensive--offset-0.capture.json",
-    "verification/experiments/deferred-queries/captures/worker-comprehensive--offset-i64-max.capture.json"
+    "verification/experiments/deferred-queries/captures/worker-comprehensive--offset-i64-max.capture.json",
+    "verification/experiments/merge-states/README.md"
    ],
-   "pagesCount": 5,
+   "pagesCount": 6,
    "records": [],
    "recordsCount": 0
   },
@@ -2213,12 +2214,19 @@
    "tests": [],
    "code": [
     "verification/experiments/deferred-queries/capture_deferred.py",
-    "verification/experiments/deferred-queries/check_deferred.py"
+    "verification/experiments/deferred-queries/check_deferred.py",
+    "verification/experiments/merge-states/capture_merge.py",
+    "verification/experiments/merge-states/check_merge.py",
+    "verification/experiments/merge-states/verify_merge.py"
    ],
    "pages": [
-    "verification/experiments/deferred-queries/README.md"
+    "verification/experiments/deferred-queries/README.md",
+    "verification/experiments/merge-states/README.md",
+    "verification/experiments/merge-states/captures/compiled-branch-fixture.capture.json",
+    "verification/experiments/merge-states/captures/direct-two-stage.capture.json",
+    "verification/experiments/merge-states/captures/heap-same-shape.capture.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 5,
    "records": [],
    "recordsCount": 0
   },
@@ -2270,8 +2278,10 @@
     "verification/experiments/event-driven-commits-hardening/case-receipts.json"
    ],
    "pagesCount": 2,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/script-workflow-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/event-driven-commits-hardening/staging.py",
@@ -2388,6 +2398,30 @@
   },
   {
    "script": "verification/experiments/example-inventory/compare_catalog.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/example-inventory/compare_search.py"
+   ],
+   "pages": [
+    "examples/tools/catalog.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/example-inventory/compare_search.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
    "owner": "experiments",
@@ -4582,9 +4616,10 @@
     "verification/experiments/lift-equivalence/extract_lifts.py"
    ],
    "pages": [
-    "verification/experiments/lift-equivalence/README.md"
+    "verification/experiments/lift-equivalence/README.md",
+    "verification/experiments/relocation-check/README.md"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [],
    "recordsCount": 0
   },
@@ -4762,6 +4797,80 @@
     "llm-dlc/loops/in-the-loop-merge-intake-hardening-brief-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/merge-states/capture_merge.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/merge-states/check_merge.py",
+    "verification/experiments/merge-states/verify_merge.py"
+   ],
+   "pages": [
+    "verification/experiments/merge-states/captures/compiled-branch-fixture.capture.json",
+    "verification/experiments/merge-states/captures/direct-two-stage.capture.json",
+    "verification/experiments/merge-states/captures/heap-same-shape.capture.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merge-states/check_merge.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/merge-states/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/merge-states/verify_merge.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/merge-states/capture_merge.py",
+    "verification/experiments/merge-states/check_merge.py"
+   ],
+   "pages": [
+    "verification/experiments/merge-states/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/merged-pr-discovery/audit.py",
@@ -6925,6 +7034,77 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/relocation-check/check_relocation.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/relocation-check/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/relocation-check/extract_relocations.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/relocation-check/check_relocation.py"
+   ],
+   "pages": [
+    "verification/experiments/relocation-check/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/relocation-check/validate_relocation.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/relocation-check/check_relocation.py",
+    "verification/experiments/relocation-check/extract_relocations.py"
+   ],
+   "pages": [
+    "verification/experiments/relocation-check/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/review-defect-register/replay.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -7126,6 +7306,28 @@
     "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/tokens-fixture-reads/find_reads.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/tokens-fixture-reads/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/tokens-review-counterexample/press.py",
@@ -13244,17 +13446,20 @@
     "kind": "test",
     "by": "verification/test_workflow_replay.py"
    },
-   "tests": [],
+   "tests": [
+    "lib/tools/test_quick_history.py"
+   ],
    "code": [
     "lib/tools/quick_tests.py"
    ],
    "pages": [
     "briefs/accepted/boot-u16-u20-logging.md",
     "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
+    "lib/README.md",
     "lib/tests/costs.json",
     "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/16-durable-brief-records-results.md"
    ],
@@ -13382,12 +13587,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 494,
+  "of": 502,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 21,
-   "supported campaign replay": 336,
+   "supported campaign replay": 344,
    "historical-only tool": 103,
    "orphan candidate": 31
   }

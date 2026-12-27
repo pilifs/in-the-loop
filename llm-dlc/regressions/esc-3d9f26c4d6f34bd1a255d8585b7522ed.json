@@ -1,0 +1,47 @@
+{
+  "id": "esc-3d9f26c4d6f34bd1a255d8585b7522ed",
+  "paths": [
+    "factory/services/pair_review.py",
+    "factory/rules/pair_receive.py",
+    "factory/test_pair_receive.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "firstFailure": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "submitted": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "originalRun": "fac-q189",
+  "detectingRun": "fac-q189 review",
+  "component": "Pairs receive",
+  "symptom": "A moving partner hid the whole round under a generic lookup error.",
+  "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+  "next": "Compare the handoff before and during a partner move, and refuse collection by the moving participant.",
+  "expected": "Preserve the scoped report with a move gap and withhold a next actor.",
+  "invariant": "Preserve the scoped report with a move gap and withhold a next actor.",
+  "cause": "The handoff reader's strict move precondition was also applied to the observing participant.",
+  "miss": "weak assertion",
+  "whyMissed": "The move check accepted any gap.",
+  "lesson": "Compare the handoff before and during a partner move, and refuse collection by the moving participant.",
+  "strategy": "pair-receive",
+  "guards": [
+    {
+      "selector": "factory/test_pair_receive.py::Receive.test_partner_move_preserves_the_report_and_prevents_a_next_actor",
+      "strategy": "tool",
+      "claim": "Preserve the scoped report with a move gap and withhold a next actor.",
+      "control": "Compare the handoff before and during a partner move, and refuse collection by the moving participant.",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-receive-results.md#first-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+    "failure": "A moving partner hid the whole round under a generic lookup error.",
+    "fixed": "Preserve the scoped report with a move gap and withhold a next actor."
+  },
+  "fix": "c55a99032509b99fb429faa2075971016f3cdc19"
+}

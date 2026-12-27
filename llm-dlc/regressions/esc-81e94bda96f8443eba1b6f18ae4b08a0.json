@@ -1,0 +1,56 @@
+{
+  "id": "esc-81e94bda96f8443eba1b6f18ae4b08a0",
+  "paths": [
+    "factory/services/dispatch_recipient.py"
+  ],
+  "stage": "review",
+  "head": "8eef839983422f8c07f3e297d86507e005fea259",
+  "firstFailure": "8eef839983422f8c07f3e297d86507e005fea259",
+  "submitted": "8eef839983422f8c07f3e297d86507e005fea259",
+  "date": "2026-12-27",
+  "symptom": "An unread delivery left behind by a new assignment or activation made an otherwise healthy empty mailbox report unavailable. With a current neighbor it still reported a gap.",
+  "evidence": "factory/dispatch-mailbox.md#discovery-after-a-change",
+  "next": "Check source completeness after a change of assignment and after a fresh activation.",
+  "classification": "escape",
+  "component": "Pairs dispatch mailbox",
+  "landingEvidence": "factory/dispatch-mailbox.md#discovery-after-a-change",
+  "landedAtDetection": "no",
+  "originalRun": "da5ab53dba7146af88b918c7ce92175e",
+  "detectingRun": "tec-q190 disposable reader review",
+  "strategy": "dispatch-mailbox",
+  "expected": "Discovery is complete when a healthy conversation has only retired deliveries.",
+  "invariant": "A known change in eligibility leaves the new mailbox usable, while uncertainty about current evidence remains visible.",
+  "cause": "The refusal filter counted definite assignment and activation mismatches as missing evidence. Activation checks can precede expiry.",
+  "miss": "weak assertion",
+  "whyMissed": "The role and round checks only required the old ID and text to disappear. They never inspected completeness.",
+  "lesson": "Check completeness and emptiness separately from the visible IDs, including after changing activation.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_mailbox.py::Mailbox.test_expired_assignment_leaves_complete_evidence_for_the_new_round",
+      "strategy": "unit",
+      "claim": "A delivery bound to an earlier assignment leaves a complete observation of the current round.",
+      "control": "Add a matching delivery, then change its role and check empty again.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/dispatch-mailbox.md#discovery-after-a-change"
+      }
+    },
+    {
+      "selector": "factory/test_dispatch_mailbox.py::Bundle.test_prior_activation_stays_out_even_after_expiry",
+      "strategy": "tool",
+      "claim": "The prior activation cannot cause a gap even after expiry.",
+      "control": "The same signed message is visible before changing scope and an ambiguous rejection then leaves a gap.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/dispatch-mailbox.md#discovery-after-a-change"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/dispatch-mailbox.md#discovery-after-a-change",
+    "failure": "Both the round and activation checks saw unavailable with a gap on the submitted implementation.",
+    "fixed": "Both checks saw complete, no gap and verified empty for the obsolete delivery alone."
+  },
+  "fix": "4d98e9ceb15a02f9af373a532702f4326ac8091d"
+}

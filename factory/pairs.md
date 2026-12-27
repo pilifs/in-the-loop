@@ -12,6 +12,13 @@ The user chooses the participants. Give each editor an existing private jj works
 
 ## Check the current work update
 
+For an ordinary worker or reviewer, [pairs receive](pair-receive.md)
+selects the current peer reports and open advice without a seat name.
+It covers peer sources only. Signed delivery stays with the trusted reader.
+The [opt-in mailbox and proposed adoption procedure](mailbox.md) combine
+that view with protected availability in one foreground check. Deployment
+and changes to participant instructions need separate decisions.
+
 ```sh
 python3 factory pairs updates
 python3 factory pairs updates Cedar

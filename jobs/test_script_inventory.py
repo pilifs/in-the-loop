@@ -298,7 +298,7 @@ class PinnedCallers(GitFixture):
         self.write("tests/test_boxes.py", "sys.path.append('verification/boxes')\nimport box_helper\n")
         self.write("verification/jobs/day/box.json", json.dumps({"id": "box", "steps": [
             {"cwd": "verification/boxes", "run": "./box-run"}, {"run": "cd verification/boxes && ./box-run"}]}))
-        self.write("verification/results/day/index.json", json.dumps({"results": [
+        self.write("verification/results/2026/12/27/index.json", json.dumps({"results": [
             {"id": "box", "status": "passed", "sourceCommit": "a" * 40}]}))
         plain = self.pin()
         (self.root / runner).chmod(0o755)

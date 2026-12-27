@@ -70,17 +70,32 @@ class History:
         self.event("LandingRecordStarted", dict(landing=self.journal, line=self.line))
         self.writer.call("update-ref", BASE, self.journal)
 
-    def commit(self, files, parent=None):
+    def commit(self, files, parent=None, *, inherit=False):
         """A complete synthetic tree in Git's object store. No checkout or index changes."""
         self.number += 1
         name = f"refs/heads/fixture-{self.number}"
         lines = [f"commit {name}".encode(), b"committer Fixture <fixture@example.invalid> 1 +0000",
                  b"data 7", b"example"]
         if parent:
-            lines.extend([b"from " + parent.encode(), b"deleteall"])
-        for path, raw in files.items():
-            lines.extend([b"M 100644 inline " + path.encode(), f"data {len(raw)}".encode(), raw])
-        self.writer.call("fast-import", "--quiet", data=b"\n".join(lines + [b"", b"done", b""]))
+            lines.append(b"from " + parent.encode())
+            if not inherit:
+                lines.append(b"deleteall")
+        # Feed one file at a time. The large example also writes its collector fixture here.
+        with subprocess.Popen(["git", "-c", "pack.compression=1", "fast-import", "--quiet", "--depth=0"], cwd=self.root, stdin=subprocess.PIPE,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as process:
+            try:
+                process.stdin.write(b"\n".join(lines) + b"\n")
+                for path, raw in files.items():
+                    process.stdin.write(f"M 100644 inline {path}\ndata {len(raw)}\n".encode())
+                    process.stdin.write(raw)
+                    process.stdin.write(b"\n")
+                process.stdin.write(b"\ndone\n")
+                process.stdin.close()
+                if process.wait(timeout=5):
+                    raise RuntimeError("could not write disposable history")
+            finally:
+                if process.poll() is None:
+                    process.kill()
         return self.writer.ref(name)
 
     def event(self, kind, data, inputs=()):
@@ -90,8 +105,8 @@ class History:
         self.batch.append((self.chain, doc))
         return self.chain
 
-    def advance(self, files):
-        candidate = self.commit(files, self.line)
+    def advance(self, files, *, inherit=False):
+        candidate = self.commit(files, self.line, inherit=inherit)
         tree = self.writer.call("rev-parse", candidate + "^{tree}").decode().strip()
         ticket = dict(submission="example/" + candidate, attempt=key(candidate))
         scope = dict(ticket, repository=REPO, schema=commit_writer.FORMAT, candidate=candidate,
