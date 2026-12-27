@@ -128,12 +128,16 @@ def _repeats(first, row, name):
 
     The harness repeats each failed case alone and saves no plan for that. What it saves is the command: the one of the first
     attempt, in the same executable, with this case alone. The executable is known by its path only."""
-    command = first.get("command") or [""]
-    alone = [*command[:command.index("--exact") if "--exact" in command else None], "--exact", name]
-    return bool(
-        first.get("case") is None and _planned(first) and _ended(first, 101) and first.get("failureKind") == "assertion" and _ended(row, 0) and command[0]
-        and (row["number"], row.get("case"), row.get("command")) == (2, name, alone) and [c["name"] for c in row["cases"]] == [name]
-        and row.get("planned") in (None, [name]) and all(row.get(k) == first.get(k) for k in ("cwd", "profile")))
+    command = first.get("command")
+    if not command or not command[0] or not all(isinstance(word, str) for word in (*command, first.get("cwd"))):
+        return False
+    cut = command.index("--exact") if "--exact" in command else len(command)
+    asked = [word for word in command[cut + 1:] if not word.startswith("--")]
+    failed = (first.get("case") is None and _planned(first) and (cut == len(command) or Counter(asked) == Counter(first["planned"]))
+              and _ended(first, 101) and first.get("failureKind") == "assertion" and [c["status"] for c in first["cases"] if c["name"] == name] == ["failed"])
+    passed = ((row["number"], row.get("case"), row.get("command")) == (2, name, [*command[:cut], "--exact", name])
+              and row.get("planned") in (None, [name]) and [c["name"] for c in row["cases"]] == [name] and _ended(row, 0))
+    return failed and passed and all(row.get(k) == first[k] for k in ("cwd", "profile"))
 
 
 def _ended(row, code):

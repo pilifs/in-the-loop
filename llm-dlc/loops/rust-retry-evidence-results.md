@@ -19,7 +19,8 @@ Neither ever counted as `matched`. No misjudged real run is known, and no real r
 Only the reader, [`guard_evidence.py`](../../lib/tools/guard_evidence.py). It takes what the harness does save about a retry. `retry-only`
 now needs all of this:
 
-- one complete first attempt with its plan, in which the case failed, and which ended with 101 after a failed assertion
+- one complete first attempt with its plan, in which the case failed, and which ended with 101 after a failed assertion. If its command
+  names cases, they are those of the plan
 - one retry with number 2 for this case. A second record that names the case makes it `ambiguous`, also if it has no result
 - the same profile and folder, and the command of the first attempt with `--exact` and this case alone
 - a clean end with this case alone, and in both attempts counts and an end that fit the results

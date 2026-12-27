@@ -407,11 +407,17 @@ class Guards(unittest.TestCase):
             "the first attempt has no plan": dict(planned=None), "the first attempt ended well": dict(exit=0), "the first attempt was killed": dict(exit=-6), "the first attempt ended with another code": dict(exit=1, termination={"exit": 1}),
             "the first attempt has other counts": dict(failed=0), "the first attempt ended by a signal": dict(termination={"signal": 9}),
             "the first attempt was for one case": dict(case="reads"), "the first attempt failed in another way": dict(failureKind="signal"),
+            "the first attempt had an error, which Rust doesn't have": dict(cases=[dict(name="reads", status="error"), failed("writes")], failed=1, errors=1),
+            "the first command has only the other case": dict(command=[*command[:-1], "writes"]),
         }.items():
             with self.subTest(what):
                 self.assertEqual(answers({first: change})[0], "incomplete")
-        nameless = {log: dict(command=["", *saved[log]["command"][1:]]) for log in (first, reads, writes)}
-        self.assertEqual(answers(nameless), ["incomplete"] * 2)
+        for what, change in (("no executable", lambda row: dict(command=["", *row["command"][1:]])), ("no name of one", lambda row: dict(command=[1, *row["command"][1:]])),
+                             ("no folder", lambda row: dict(cwd=None))):
+            with self.subTest(what):
+                self.assertEqual(answers({log: change(saved[log]) for log in (first, reads, writes)}), ["incomplete"] * 2)
+        both_named = {first: dict(command=[command[0], "--exact", "writes", "reads", "--show-output"])}
+        self.assertEqual(answers(both_named), both)
         self.assertEqual(answers(refs=[reads, writes]), ["incomplete"] * 2)
         self.assertEqual(answers(refs=[first, writes]), ["mismatch", "retry-only"])
         # The same retry twice, and once more after one that was killed before it got to the case.

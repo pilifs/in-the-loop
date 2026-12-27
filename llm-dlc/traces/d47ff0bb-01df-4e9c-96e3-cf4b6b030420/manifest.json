@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T12:23:50.120Z",
-  "duration_seconds": 361685,
+  "ended": "2026-12-27T12:31:57.049Z",
+  "duration_seconds": 362172,
   "stats": {
     "turns": 93,
-    "api_calls": 1864,
-    "tool_calls": 2512,
+    "api_calls": 1869,
+    "tool_calls": 2518,
     "tool_errors": 28,
     "compactions": 20,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3956,
-      "output_tokens": 3249828,
-      "cache_read_input_tokens": 604218122,
-      "cache_creation_input_tokens": 11646983
+      "input_tokens": 3966,
+      "output_tokens": 3259445,
+      "cache_read_input_tokens": 605765436,
+      "cache_creation_input_tokens": 11660896
     }
   },
   "tools": {
-    "Bash": 2436,
+    "Bash": 2442,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -339,24 +339,24 @@
     {
       "index": 20,
       "started": "2026-12-27T09:18:48.559Z",
-      "ended": "2026-12-27T12:23:50.120Z",
+      "ended": "2026-12-27T12:31:57.049Z",
       "turns": 1,
-      "api_calls": 45,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 75159,
-        "cache_read_input_tokens": 9133128,
-        "cache_creation_input_tokens": 445612
+        "input_tokens": 106,
+        "output_tokens": 84776,
+        "cache_read_input_tokens": 10680442,
+        "cache_creation_input_tokens": 459525
       },
-      "peak_context_tokens": 303676
+      "peak_context_tokens": 317589
     }
   ],
   "log": {
-    "sha256": "06778991b4b4eb51631c7209e26d86e43574724a71d30a7b95abe5035350771d",
-    "bytes": 24264638,
-    "lines": 19947,
+    "sha256": "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e",
+    "bytes": 24312554,
+    "lines": 19996,
     "gzip_bytes": null,
-    "cutId": "c4ef22375ac910da053e6c4e43ee0d9927bfabd2390f9d6fa3ccd772591f9720",
+    "cutId": "83401e603fab54e7f3524114c1c5643e147ee598da1404231492a95a08373336",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2240,6 +2240,14 @@
       "summary": "Name the final repair in the record of the Rust retries",
       "body": "The defect record now names e78c03be8b8f as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "06778991b4b4eb51631c7209e26d86e43574724a71d30a7b95abe5035350771d"
+    },
+    {
+      "change_id": "vzvqnxzpotkvrwtkvqrlrttrytqplvvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the first Rust command with its plan before a recovery",
+      "body": "in-r found a receipt whose first command named only another case, although plan and results had both. It still counted as a recovery. So did records without a folder or with an error where Rust only knows failures.\n\nIf the first command names cases, they now have to be those of its plan. The case has to be failed, and the command and the folder have to be there as text. The checks for a match and for Python are the same as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e"
     }
   ],
   "logs": {
@@ -3824,6 +3832,15 @@
       "lines": 19947,
       "gzip_bytes": null,
       "cutId": "c4ef22375ac910da053e6c4e43ee0d9927bfabd2390f9d6fa3ccd772591f9720",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e": {
+      "url": null,
+      "bytes": 24312554,
+      "lines": 19996,
+      "gzip_bytes": null,
+      "cutId": "83401e603fab54e7f3524114c1c5643e147ee598da1404231492a95a08373336",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
