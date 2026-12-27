@@ -1,0 +1,75 @@
+{
+ "example": "287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72",
+ "buildExit": 1,
+ "tasks": {
+  "fixed-guard": {
+   "before": {
+    "claimKey": "2fc462942f0992af",
+    "revisions": {
+     "fixed-release": "147081f7717905d148252ab486642fb90d984289"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "!result || passwordb.length <= 72",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261116T070714Z-80d2813b",
+    "checker": "7f048d45ccbb89737fc4d0a918af202fe991817faedef35b5d1ba28437005658"
+   },
+   "after": null,
+   "same": false,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": null,
+   "said": [
+    "287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72: task fixed-guard stopped at check: the receipt doesn't pass check_result: /srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-287-1c43efbe/20261223-225600-older-example-proofs-287-1c43efbe.001.32ab26/work/examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/receipts/fixed-guard/.20261227T003856Z-2a334fa2.mzknty7q/result.json: Additional properties are not allowed ('attempt' was unexpected) (see execution history)"
+   ]
+  },
+  "vulnerable-guard": {
+   "before": {
+    "claimKey": "da7512fb3d0a6e45",
+    "revisions": {
+     "vulnerable-release": "77892d571f2a90866faf6c1ac1b78a41bb0eef28"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "!result || passwordb.length <= 72",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261116T070828Z-a709a564",
+    "checker": "7f048d45ccbb89737fc4d0a918af202fe991817faedef35b5d1ba28437005658"
+   },
+   "after": null,
+   "same": false,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": null,
+   "said": [
+    "287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72: task vulnerable-guard stopped at check: the receipt doesn't pass check_result: /srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-287-1c43efbe/20261223-225600-older-example-proofs-287-1c43efbe.001.32ab26/work/examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/receipts/vulnerable-guard/.20261227T004900Z-08787af6.5xb4fa9i/result.json: Additional properties are not allowed ('attempt' was unexpected) (see execution history)"
+   ]
+  }
+ },
+ "changed": [
+  "fixed-guard",
+  "vulnerable-guard"
+ ],
+ "withoutStatistics": []
+}

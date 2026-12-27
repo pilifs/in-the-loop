@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are FAC, the worker of team fac. Read and follow ~/.cache/in-the-loop/reports/domain-pairs-intro-2026-12-26.md and join round fac-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-26T23:57:13.580Z",
+  "ended": "2026-12-27T00:56:34.594Z",
+  "duration_seconds": 3561,
+  "stats": {
+    "turns": 2,
+    "api_calls": 8,
+    "tool_calls": 12,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 25680,
+    "usage": {
+      "input_tokens": 16517,
+      "output_tokens": 525,
+      "cache_read_input_tokens": 163858,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 6,
+    "exec": 6
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-26T23:57:13.580Z",
+      "ended": "2026-12-27T00:56:34.594Z",
+      "turns": 2,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16517,
+        "output_tokens": 525,
+        "cache_read_input_tokens": 163858,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 25680
+    }
+  ],
+  "log": {
+    "sha256": "182a4b460abc27564b8cb8cb1fb8f64679e51fa0da3c3a756f071d6f8f57fafe",
+    "bytes": 93452,
+    "lines": 68,
+    "gzip_bytes": null,
+    "cutId": "0489a3998865f5afaa9e9546632946ef7f37b275a2e2f330a19342a8db75cef9",
+    "generation": 1,
+    "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zrqlnovlzmyvvzlwyxuoxlkzmtqoowsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "182a4b460abc27564b8cb8cb1fb8f64679e51fa0da3c3a756f071d6f8f57fafe"
+    }
+  ],
+  "logs": {
+    "182a4b460abc27564b8cb8cb1fb8f64679e51fa0da3c3a756f071d6f8f57fafe": {
+      "url": null,
+      "bytes": 93452,
+      "lines": 68,
+      "gzip_bytes": null,
+      "cutId": "0489a3998865f5afaa9e9546632946ef7f37b275a2e2f330a19342a8db75cef9",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
