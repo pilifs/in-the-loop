@@ -1,0 +1,31 @@
+{
+  "id": "quick-omissions",
+  "behavior": "Explain the names removed by one quick timing filter",
+  "paths": [
+    "lib/tools/quick_tests.py",
+    "lib/tools/test_costs.py",
+    "factory/commands/tests.py"
+  ],
+  "blocker": "The private selection receipt stores registered slots. Neither that receipt nor a completed attempt contains the unmatched names in a wholly filtered file. The tests retain that input through a controlled selection and draw.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The preview and both Factory reports distinguish filtered registrations, other tiers and uncertain names after the draw.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_edits_are_per_method_and_discovery_does_not_assert_membership",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_the_invocation_draw_survives_a_different_preview_and_a_skip"
+      ],
+      "reason": "Count the seven distinct file and method pairs by hand. Duplicate a registration and draw a namesake from another file. A single count cannot reveal a swapped draw or a discovery marker treated as a registration.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_even_a_completely_filtered_run_has_its_own_empty_draw"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A linked guard remains separate from an unmatched timing entry. Count a shared selector once and compare its minimum to the hypothetical ceiling.",
+      "tests": [
+        "lib/tools/test_guard_evidence.py::Guards.test_the_quick_run_names_the_guards_it_left_out_and_never_fails_for_it"
+      ],
+      "reason": "Vary only the saved minimum and the number of links, then remove the comparison. An ordinary successful run cannot show the unknown result on a failed lookup.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_guard_that_a_run_leaves_out_has_a_reason_of_its_own"
+    }
+  ]
+}

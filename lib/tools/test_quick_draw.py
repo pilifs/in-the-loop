@@ -68,11 +68,12 @@ class QuickDraw(unittest.TestCase):
             suites.append(row)
         return failed, flaky, suites
 
-    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=()):
+    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None):
         self.random.reset_mock()
         self.shuffle.reset_mock()
         self.random.side_effect = rolls
-        rows = [dict(file=f, name=name, tier="unit") for f, times in self.times.items() for name in times]
+        if rows is None:
+            rows = [dict(file=f, name=name, tier="unit") for f, times in self.times.items() for name in times]
         self.inventory.write_text(json.dumps(dict(python=rows, rust=[])))
         quick_tests.timing_path().write_text(json.dumps(self.times))
         own = self.root / "own"
@@ -125,6 +126,8 @@ class QuickDraw(unittest.TestCase):
         self.assertEqual(result.code, 0)
         for short in self.answers(result, [self.b + "::" + self.name]):
             self.assertNotIn(self.a, short)
+            self.assertIn("by default-tier registration", short)
+            self.assertIn("runtime membership unverified", short)
         counts = evidence.runner_attempts(result.text)
         self.assertEqual((counts["executed"], counts["skipped"], counts["unreadable"]), (0, 1, []))
 
@@ -261,8 +264,34 @@ class QuickDraw(unittest.TestCase):
         self.assertEqual(len(kept), 1)
         self.assertEqual([value[0] for value in record["files"][key]], ["filtered"]*2)
 
+        # The first file is dropped whole. Its old names still protect a future discovery.
+        # The same method in the second file was drawn and cannot count as an omission.
+        row = dict(file=self.a, name=self.name, tier="unit")
+        rows = [row, dict(row, file=self.b), dict(row, name="Twin.test_inherited"),
+                dict(row, name="Twin.test_other", tier="timing"), dict(row, name="Twin.test_pending", tier="proof", retier="pending"),
+                dict(row, name="Twin.test_duplicate"), dict(row, name="Twin.test_duplicate")]
+        self.times[self.a].update(dict.fromkeys(["Twin.test_deleted", "Twin.test_old_name", "Twin.test_inherited",
+                                                "Twin.test_other", "Twin.test_pending", "Twin.test_duplicate"], [0.7]*3))
+        expected = ("7 timing names above 0.2 s · 3 default-tier registrations · 1 other tier · 1 ambiguous"
+                    " · 0 discovered only · 2 unmatched (possibly stale)")
+        for preview in (True, False):
+            answer = self.invoke([1, 0], preview=preview, rows=rows)
+            self.assertEqual(answer.code, 0)
+            self.assertIn(expected, answer.text)
+            self.assertIn("unmatched · 'test_alpha.py' · 'Twin.test_deleted', 'Twin.test_old_name'", answer.text)
+            self.assertIn("ambiguous · 'test_alpha.py' · 'Twin.test_duplicate'", answer.text)
+        self.assertEqual(self.workers, [[self.b]])
+        for short in self.answers(answer, [self.b + "::" + self.name]):
+            self.assertIn(expected, short)
+
+        # A named file adds a discovery row for an unregistered definition. The filter stays intact.
+        shown = self.invoke([], files=[self.a], rows=rows[1:], preview=True)
+        self.assertIn("1 discovered only · 2 unmatched", shown.text)
+        self.assertIn("discovered only · 'test_alpha.py' · 'Twin.test_once'", shown.text)
+
     def test_missing_and_legacy_reports_cannot_turn_console_text_into_a_draw(self):
         noise = "  usually left out, now measured again: test_decoy.py::False.test_case\n"
+        noise += "  Quick filter · test_decoy\n  Filtered Python guards · test_decoy\n"
         report = dict(schema="test-evidence/v2", run="old", suites=[])
         for value in ({}, {self.field: None}, {self.field: ["not a selector"]}):
             result = tests.Said(0, noise + run_evidence.PREFIX + json.dumps({**report, **value}) + "\ndefault tier: 1 passed", self.root / "log")

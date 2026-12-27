@@ -1668,13 +1668,6 @@ def linked_guards(root, *change):
     return lambda run=None: None if plan is None else tried(lambda tool: tool.selection(root, plan, run))
 
 
-def show_guards(rows):
-    if rows:
-        import guard_evidence
-
-        print(*guard_evidence.told(rows), sep="\n")
-
-
 def run_tier(
     tier,
     path=INVENTORY,
@@ -1718,6 +1711,7 @@ def run_tier(
     reached = runs
     again = None  # No quick selection. An empty list means the selector drew nothing.
     selection = None
+    filtered = {}
     if tier == "default" and part and not slow:
         # selected_runs appends discovery rows, including empty placeholders for unregistered files.
         # Decide before creating even an empty receipt or starting the Rust and replay workers.
@@ -1729,8 +1723,8 @@ def run_tier(
             try:
                 selection = {}
                 once = quick_tests.quick_once() if here else {}
-                runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
-                                                     once, record=(registered, selection))
+                runs, _, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
+                                                  once, record=(registered, selection), filtered=filtered)
             except quick_tests.ComparisonError as error:
                 stop = (f"Quick tests stopped before launch · {error}\n"
                         "Check the source and comparison revision, then preview the same change again with --dry-run.")
@@ -1738,14 +1732,21 @@ def run_tier(
             sys.stdout.flush()  # Factory combines both streams and keeps the final diagnostic.
             print(stop, file=sys.stderr)
             return 1
-        if left:
-            print(f"  {left} tests that take over {quick_tests.LIMIT} s are left {'out' if files else 'for --slow'}")
         if again:
             print("  usually left out, now measured again: " + ", ".join(again))
     else:
         known = quick_tests.times() if here else {}
     # The replays run beside the tests, or for a change of theirs alone.
     guards = linked_guards(Path(root).resolve(), changed, doc, reached, runs, replay_selected and bool(runs or replay_only)) if changed else None
+
+    def show_guards(rows):
+        if filtered:
+            print(*quick_tests.omissions(filtered, doc["python"][:registered], doc["python"][registered:], rows, bool(files)), sep="\n")
+        if rows:
+            import guard_evidence
+
+            print(*guard_evidence.told(rows), sep="\n")
+
     if dry_run and selection is not None and only != "rust":
         quick_tests.show_preview(Path(root), reached, runs, doc["python"][:registered], selection, known,
                                  once if changed else {}, changed_scope)
