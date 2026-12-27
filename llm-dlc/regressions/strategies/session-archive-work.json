@@ -1,0 +1,48 @@
+{
+  "id": "session-archive-work",
+  "behavior": "A protected capture supplies only the exact authorized rendered cut to a Q101 attempt.",
+  "paths": [
+    "factory/services/session_archive_source.py",
+    "factory/services/session_segments.py",
+    "factory/session_archive_fixture.py",
+    "factory/session_archive_work.py"
+  ],
+  "blocker": "Replaying a manifest cannot establish that an indexed SQLite blob still matches it after a seek or that the write fence actually consulted current authority.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Bounded reads after a seek still verify the exact protected descriptor, order, segment and block bytes.",
+      "tests": [
+        "factory/test_session_archive_work.py::ProtectedSource.test_seek_across_segments_without_the_provider_or_materialization",
+        "factory/test_session_archive_work.py::ProtectedSource.test_changed_local_pins_and_missing_predecessor_refuse_the_cut",
+        "factory/test_session_archive_work.py::ProtectedSource.test_changed_blob_at_use_or_on_open_releases_nothing"
+      ],
+      "reason": "The live SQLite read transaction must see damage committed since opening the source and must never request the full cut.",
+      "alternative": "replay:session-archive:made-up/prefix",
+      "shrink": "Use two disposable segments, seek across their boundary and replace a blob after opening."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A wait, new owner, changed scanner or other grant cannot carry earlier authority into a read or conditional write.",
+      "tests": [
+        "factory/test_session_archive_work.py::ProtectedSource.test_owner_and_each_independent_authority_can_stop_a_waiting_read",
+        "factory/test_session_archive_work.py::ProtectedSource.test_another_grant_with_identical_bytes_is_not_this_occurrence",
+        "factory/test_session_archive_work.py::ProtectedSource.test_policy_moved_at_the_write_fence_blocks_the_pointer",
+        "factory/test_session_archive_work.py::ProtectedSource.test_owner_stops_inside_a_multi_block_read"
+      ],
+      "reason": "The ordering of custody checks, file reads and writes determines when a stale capability can still be used.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_late_withdrawal_blocks_pointer_and_receipt",
+      "shrink": "Move one authority after opening or inside a disposable write and inspect the return position and object store."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only duplicate references within an attempt may share a fresh check of an inherited object.",
+      "tests": [
+        "factory/test_session_archive_work.py::ProtectedSource.test_shared_part_needs_one_fresh_version_check_every_attempt"
+      ],
+      "reason": "A cached pin says nothing about whether a service still has the bytes.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_a_verified_parent_with_a_missing_or_corrupt_ancestor_cannot_prove_new_custody",
+      "shrink": "Repeat one part, hide it on the next append and count probes before and after retry."
+    }
+  ]
+}

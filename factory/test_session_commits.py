@@ -433,7 +433,8 @@ class Recovery(CommitFixture):
             return archive.Authority(prefix.view, {target["descriptor"]: "ordinary"}, lambda _: False, lambda _: False)
 
         origin = self.enterContext(store.rehearsal(layout))
-        writer = archive.Writer(layout, origin, origin.reader, origin.writer, current)
+        from factory.services.session_archive_source import Writer
+        writer = Writer(layout, origin, origin.reader, origin.writer, current)
         lease = writer.claim(30)
         self.main.unlink()
         with self.book.archive_source(request["id"], current, where) as source:

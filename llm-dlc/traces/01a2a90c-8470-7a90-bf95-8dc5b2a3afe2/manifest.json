@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T14:03:23.909Z",
-  "duration_seconds": 247580,
+  "ended": "2026-12-27T14:10:08.212Z",
+  "duration_seconds": 247984,
   "stats": {
     "turns": 35,
-    "api_calls": 1982,
-    "tool_calls": 3951,
+    "api_calls": 2017,
+    "tool_calls": 4018,
     "tool_errors": 29,
     "compactions": 4,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3117947,
-      "output_tokens": 658911,
-      "cache_read_input_tokens": 578710552,
+      "input_tokens": 3141263,
+      "output_tokens": 670453,
+      "cache_read_input_tokens": 583248357,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1999,
-    "exec": 1844,
+    "Bash": 2031,
+    "exec": 1879,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -101,24 +101,24 @@
     {
       "index": 4,
       "started": "2026-12-27T13:53:15.102Z",
-      "ended": "2026-12-27T14:03:23.909Z",
+      "ended": "2026-12-27T14:10:08.212Z",
       "turns": 0,
-      "api_calls": 65,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 118218,
-        "output_tokens": 18385,
-        "cache_read_input_tokens": 5545100,
+        "input_tokens": 141534,
+        "output_tokens": 29927,
+        "cache_read_input_tokens": 10082905,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 116170
+      "peak_context_tokens": 140214
     }
   ],
   "log": {
-    "sha256": "d20260ad476cae0854d3e3346e5febf646697afaff880917a61da546da3083ff",
-    "bytes": 19039884,
-    "lines": 16205,
+    "sha256": "25f4721275d2fc365f7854953b4dd08e9e48aa64f24ff5f9e8a8ae5659355a64",
+    "bytes": 19267850,
+    "lines": 16498,
     "gzip_bytes": null,
-    "cutId": "ac011c7f09f4e1b1c6062a4efccc050bc1c38bfe6692390c4ac91f36ec3d4d3f",
+    "cutId": "01f7b77e05e619752a68b817bcea9c0807bac9f7d44c0402ee6217e873fe9c89",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -531,6 +531,14 @@
       "summary": "Check the restored occurrence against the original seal",
       "body": "Close the disposable archive source after transfer. Compare the restored length and digest with the independent seal so the test no longer needs retained source bytes. The changed dry selection would start a recorded slow case, so the file quick selection left all 20 slow cases out. All 35 selected checks and 229 replays passed. A separate isolated admission and recovery experiment restored both invented records.",
       "log_sha256": "d20260ad476cae0854d3e3346e5febf646697afaff880917a61da546da3083ff"
+    },
+    {
+      "change_id": "tzxvkqpuqtqttokwrrztzppksquwznpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stream pinned session cuts into the disposable archive writer",
+      "body": "Verify the packed cut in order and page through SQLite blobs with a private metadata index. Match the writer grant, custody and policy again after waits. Keep Q101 readback and seek over the verified blocks. Share one fresh probe for duplicate immutable versions within a single attempt. Nothing enables a production caller. The isolated quick file run passed 37 checks, all 229 replays agreed and the bounded fixture restored all 100 versions. The series dry run selected a rewritten slow test, so all 20 measured slow checks stayed out via quick file selection.",
+      "log_sha256": "25f4721275d2fc365f7854953b4dd08e9e48aa64f24ff5f9e8a8ae5659355a64"
     }
   ],
   "logs": {
@@ -972,6 +980,15 @@
       "lines": 16205,
       "gzip_bytes": null,
       "cutId": "ac011c7f09f4e1b1c6062a4efccc050bc1c38bfe6692390c4ac91f36ec3d4d3f",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "25f4721275d2fc365f7854953b4dd08e9e48aa64f24ff5f9e8a8ae5659355a64": {
+      "url": null,
+      "bytes": 19267850,
+      "lines": 16498,
+      "gzip_bytes": null,
+      "cutId": "01f7b77e05e619752a68b817bcea9c0807bac9f7d44c0402ee6217e873fe9c89",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

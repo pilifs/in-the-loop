@@ -403,26 +403,8 @@ class Commits:
 
     def archive_source(self, request, authority, location):
         """A Q101 service may fetch this one source only under its independent current grant."""
-        from io import BytesIO
-        from factory.services import session_archive
-        with self.owner.lock:
-            def check_current():
-                auth = authority()
-                subject = session_archive._subject(auth.view, request, location)
-                auth.check(subject)
-                current = self.owner.journal.read().view
-                require(auth.view.events == current.events and current.repo == self.owner.repo,
-                        "different archive prefix")
-                target = subject["target"]
-                require(current.status(target["cut"], "ordinary") not in ("performed", "verified"),
-                        "already delivered")
-                seal = self.owner.authorize(target["cut"], Scanner(self.owner._state().policy))
-                require(target["digest"] == seal.digest and target["length"] == seal.length, "wrong archive bytes")
-                return seal
-            seal = check_current()
-            data = self.owner.verify(seal.cut, materialize=True)
-            require(check_current() == seal, "archive authority moved")
-            return BytesIO(data)
+        from factory.services.session_archive_source import ArchiveSource
+        return ArchiveSource(self.owner, request, authority, location)
 
 
 class Evidence(writer_checks.Evidence):
