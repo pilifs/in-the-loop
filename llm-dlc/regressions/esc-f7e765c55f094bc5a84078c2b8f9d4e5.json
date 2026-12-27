@@ -12,7 +12,8 @@
   "symbols": [
     "jobs/pipeline.py::cmd_submit",
     "jobs/pipeline.py::cmd_resubmit",
-    "jobs/batch.py::expand"
+    "jobs/batch.py::expand",
+    "jobs/batch.py::keep_names"
   ],
   "originalRun": "unknown",
   "detectingRun": "spy-14",
@@ -64,11 +65,33 @@
       }
     },
     {
+      "selector": "jobs/test_batch.py::WorkThatChangedAndWorkThatWasTriedAgain.test_a_submission_that_was_cut_off_goes_on_with_the_commits_that_it_began_with",
+      "strategy": "unit",
+      "claim": "A manifest whose submission stopped right after its first job goes on with the commits that it began with, although the branch has moved.",
+      "control": "The first job is left as it is, the second one is written, and there is no third.",
+      "reason": "The map that says what a row has is written only at the end.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
       "selector": "jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at",
       "strategy": "tool",
-      "claim": "The jobs' own commit moves main on, and the queue still gives both jobs the commit that main was before.",
+      "claim": "The submitted job's own commit moves main on, and the queue still gives the job the commit that main was before.",
       "control": "main is another commit by then.",
       "reason": "The other tests make up what Git answers and don't ask the queue.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_that_is_submitted_again_still_has_its_commit",
+      "strategy": "tool",
+      "claim": "The own commit of a job that is submitted again moves main on, and the queue still gives the job the commit that main was before.",
+      "control": "main is another commit by then.",
+      "reason": "resubmit has its own way to the commit and to the request.",
       "demonstration": {
         "kind": "historical",
         "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"

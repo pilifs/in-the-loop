@@ -20,7 +20,7 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "A job that names a commit states the level of its requests there, also if this checkout lacks them.",
+      "claim": "A job that names a commit states the level of its requests there, also if this checkout lacks them. If one can't be read there, the job is refused.",
       "tests": [
         "jobs/test_formats.py::Submission.test_a_job_states_the_level_that_its_request_has_at_the_commit_that_it_names",
         "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_states_the_level_of_its_request_at_the_commit_that_it_names",

@@ -13,6 +13,7 @@ exited with; and a verification job that ran exactly as expected may have refute
 import argparse
 import contextlib
 import io
+import itertools
 import json
 import os
 import re
@@ -381,8 +382,8 @@ class Submission(unittest.TestCase):
         files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file() and path not in (by_key, manifest)}
         before = files()
         for how, named, *preview in (("options", "empty"), ("options", "another"), ("options", "damaged"), ("options", "empty", True),
-                                     ("options", "unknown"), ("file", "empty"), ("manifest", "empty")):
-            why = f"commit {commits[named]} lacks the request {name}," if named in commits else f"'unknown' is not a commit of this repository. Name one that has {name}, or none"
+                                     ("options", "unknown"), ("file", "empty"), ("manifest", "empty"), ("manifest", "unknown")):
+            why = f"commit {commits[named]} lacks the request {name}," if named in commits else f"'unknown' is not a commit of this repository. Name one that has {name}, or none$"
             with self.subTest(how=how, named=named, preview=preview), self.assertRaisesRegex(SystemExit, why):
                 submit(how, named, *preview)
             self.assertEqual(files(), before)
@@ -463,6 +464,11 @@ class Submission(unittest.TestCase):
                 self.assertEqual([level(how, there, **named), level(how, here, there, **named), level(how, here, **named), level(how, **named)], [7, 7, 4, None])
                 self.assertEqual(level(how, there, **named, format=9), 9)      # a level that the submitter states beyond that stays
                 self.assertEqual([level(how, here), level(how, there)], [4, None])      # without a commit the files here count, as before
+                for failing in range(3):      # whichever read of the request fails, the level isn't too low
+                    reads = itertools.count()
+                    with (patch.object(pipeline, "show", lambda *at: None if next(reads) == failing else commits.get(at)),
+                          contextlib.suppress(SystemExit, pipeline.batch.Problem)):
+                        self.assertEqual(level(how, there, **named), 7)
 
     # guards: esc-f307f6c4425d433093a700c1067986b3
     def test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs(self):

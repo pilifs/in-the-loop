@@ -33,7 +33,7 @@
     {
       "selector": "jobs/test_formats.py::Submission.test_a_job_states_the_level_that_its_request_has_at_the_commit_that_it_names",
       "strategy": "unit",
-      "claim": "A job file and a manifest state level 7 if only the named commit has the request that needs it, alone or beside one of level 4.",
+      "claim": "A job file and a manifest state level 7 if only the named commit has the request that needs it, alone or beside one of level 4. If one read of the request fails, the job is refused or still states 7.",
       "control": "A higher level that the submitter states stays. Without a named commit the files here count, and a needed job adds no level.",
       "demonstration": {
         "kind": "historical",
@@ -43,7 +43,7 @@
     {
       "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_states_the_level_of_its_request_at_the_commit_that_it_names",
       "strategy": "unit",
-      "claim": "resubmit --revision states level 7 if only that commit has the request.",
+      "claim": "resubmit --revision states level 7 if only that commit has the request. If one read of the request fails, the job is refused or still states 7.",
       "control": "Without --revision nobody has the request, and the job states no level.",
       "reason": "resubmit asks the old job's commit first, which can lack the request.",
       "demonstration": {
@@ -54,9 +54,9 @@
     {
       "selector": "jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at",
       "strategy": "tool",
-      "claim": "Real Git gives the request's level for submit and resubmit after this checkout has lost the file.",
-      "control": "The queue reads both jobs from their own commit, which lacks the request.",
-      "reason": "The other two tests make up what Git answers.",
+      "claim": "Real Git gives the level of the request for a submitted job after this checkout has lost the file.",
+      "control": "The queue reads the job from its own commit, which lacks the request.",
+      "reason": "The first two tests make up what Git answers.",
       "demonstration": {
         "kind": "historical",
         "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"

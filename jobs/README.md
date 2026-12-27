@@ -1491,8 +1491,9 @@ To add, change or remove a pin, edit the row in the manifest and use `submit --m
 This also applies when an older resubmission already differs from the work recorded in the map.
 `resubmit` checks both the existing job and its replacement against the registered work before writing either a job or a map.
 
-The same manifest keeps the commits of its first submission. In a changed one, a name such as a branch is looked up again, and a
-row whose name means another commit by then gets a new job. Write the full ID if you will add rows later or submit from another workspace.
+The same manifest keeps the commits of its first submission, also if that was cut off. They are in `verification/batches/history/BATCH/commits/`.
+In a changed manifest, a name such as a branch is looked up again, and a row whose name means another commit by then gets a new job.
+Write the full ID if you will add rows later or submit from another workspace.
 
 Jobs from before 27 December 2026 can still name a branch or a short ID. A short ID stays, because the text is part of the row's work.
 `resubmit` refuses a row or a resolution whose name can move, since nobody can tell which commit it meant, and says what to do instead.

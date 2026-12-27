@@ -397,6 +397,7 @@ Round spy-q89, 27 December, on `73cb266d64bb`. sp-r found both in the review of 
   and an older runner would have taken it. This is [esc-e964277f4c0444f39f69b82b204e38e0](../regressions/esc-e964277f4c0444f39f69b82b204e38e0.json).
 
 Both commands now replace the name by the full ID first. The level, the look at the requests and the job's name follow from that commit.
+Each request is read there once, for its level and to see that it is there. If Git can't read it, the job is refused.
 
 A script tried seven ways to submit with seven kinds of names, in made-up repositories with real Git. The branch moved on afterwards:
 
@@ -411,29 +412,35 @@ In the six cases where only the named commit had the request, the job stated lev
 
 A row's work includes the text that names its commit, and two rules follow:
 
-- The same manifest gives the same jobs, also after the branch has moved. A changed manifest is looked up again.
+- The same manifest gives the same jobs, also after the branch has moved. The commits that its names meant are kept in the batch's history
+  before the first job is written, so a submission that is cut off goes on with them. A changed manifest is looked up again.
 - Rows from before keep their text. Old code wrote the batches and the new one went on with them. A row whose text is unchanged gets the same
   answer as before, and only a job that is really new gets the full ID. Another name for the same commit no longer starts the work again.
+
+A retry of an older row with a short ID gets a job with that short ID too. The row's registered work is a digest over this text, and with the
+full ID the next retry would count as other work. A short ID doesn't move, so the job still runs at the same commit.
 
 `resubmit` refuses a row or a resolution that was saved with a name that moves. Which commit it meant is for the submitter to say, so the
 refusal has the choices and nothing is written. Saved jobs stay as they are.
 
 `resolve` had neither fault. It writes full IDs, and a resolution job makes what its request needs with the code of its own commit.
 
-These tests hold it, and each fails on `73cb266d64bb`. Only the last one starts processes, for its real commits:
+These tests hold it, and each fails on `73cb266d64bb`. Only the last two start processes, for their real commits:
 
 - `jobs/test_formats.py::Submission.test_a_job_keeps_the_commit_that_a_name_means_when_it_is_submitted`
 - `jobs/test_formats.py::Submission.test_a_job_states_the_level_that_its_request_has_at_the_commit_that_it_names`
 - `jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_keeps_the_commit_that_a_name_means`
 - `jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_states_the_level_of_its_request_at_the_commit_that_it_names`
 - `jobs/test_batch.py::WorkThatChangedAndWorkThatWasTriedAgain.test_a_row_keeps_its_commit_while_the_manifest_is_the_same`
+- `jobs/test_batch.py::WorkThatChangedAndWorkThatWasTriedAgain.test_a_submission_that_was_cut_off_goes_on_with_the_commits_that_it_began_with`
 - `jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at`
+- `jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_that_is_submitted_again_still_has_its_commit`
 
-Twenty-eight planted faults were all noticed. The first tests missed one of them, a branch that moves on between two rows of one manifest.
-A preview of 400 rows that each name a commit and a request takes as long as before, about 2 s in a small repository.
+sp-r's review found three gaps in the first version, which never left the pair: the submission that is cut off, one failed read of Git that
+gave a job too low a level, and an answer that lacked the commit of a row's newer job.
 
-One limit is left. If a manifest's first submission is cut off among its jobs and the branch moves before the next one, the name means
-another commit then. The jobs that were already written stay beside the new ones, and no row has them. A full ID avoids that.
+Forty-two planted faults were all noticed. A preview of 400 rows that each name a commit and a request takes 1.7 s in a small repository,
+and took 2.5 s before.
 
 ## Planted faults
 

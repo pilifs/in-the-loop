@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T06:57:15.180Z",
-  "duration_seconds": 469052,
+  "ended": "2026-12-27T07:21:10.366Z",
+  "duration_seconds": 470487,
   "stats": {
     "turns": 135,
-    "api_calls": 4023,
-    "tool_calls": 6167,
+    "api_calls": 4066,
+    "tool_calls": 6228,
     "tool_errors": 79,
-    "compactions": 53,
+    "compactions": 54,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8316,
-      "output_tokens": 8905711,
-      "cache_read_input_tokens": 1363610598,
-      "cache_creation_input_tokens": 26814812
+      "input_tokens": 8404,
+      "output_tokens": 9022208,
+      "cache_read_input_tokens": 1375369869,
+      "cache_creation_input_tokens": 27145154
     }
   },
   "tools": {
-    "Bash": 5992,
+    "Bash": 6051,
     "Write": 50,
     "Read": 35,
-    "ToolSearch": 25,
+    "ToolSearch": 26,
     "Agent": 21,
-    "TaskStop": 15,
+    "TaskStop": 16,
     "WebSearch": 10,
     "SendMessage": 9,
     "ListAgents": 3,
@@ -836,24 +836,38 @@
     {
       "index": 53,
       "started": "2026-12-27T06:26:41.158Z",
-      "ended": "2026-12-27T06:57:15.180Z",
+      "ended": "2026-12-27T07:01:41.010Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 198690,
-        "cache_read_input_tokens": 14848996,
-        "cache_creation_input_tokens": 505887
+        "input_tokens": 92,
+        "output_tokens": 226663,
+        "cache_read_input_tokens": 18070436,
+        "cache_creation_input_tokens": 542300
       },
-      "peak_context_tokens": 527438
+      "peak_context_tokens": 563851
+    },
+    {
+      "index": 54,
+      "started": "2026-12-27T07:01:42.428Z",
+      "ended": "2026-12-27T07:21:10.366Z",
+      "turns": 0,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 88524,
+        "cache_read_input_tokens": 8537831,
+        "cache_creation_input_tokens": 293929
+      },
+      "peak_context_tokens": 315480
     }
   ],
   "log": {
-    "sha256": "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4",
-    "bytes": 57257174,
-    "lines": 47757,
+    "sha256": "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255",
+    "bytes": 57819668,
+    "lines": 48232,
     "gzip_bytes": null,
-    "cutId": "44bbf72b4acfb0a653817e13f0f679d53b53b28c2a583907ce5ca28cf2080494",
+    "cutId": "8e42e36b79252fe182cf04726e2009f84cd4cac652611d84217e05704aa54ccb",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3508,6 +3522,14 @@
       "summary": "Name the repair in the records of a moved commit and its level",
       "body": "Both records of round spy-q89 now name 2506add0b216 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4"
+    },
+    {
+      "change_id": "twnkpyonkpstkmxtlmzskxqnqyqmzyrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a manifest's commits even if its submission is cut off",
+      "body": "A manifest that names a branch looked it up again after a first submission that was cut off. If the branch had moved, the jobs that were already written stayed without a row. What the names meant now goes into the batch's history (verification/batches/history/BATCH/commits) before the first job is written, and every later submission of the same manifest reads it there. A preview or a refused submission keeps nothing.\n\nA job's level and the look for a missing request now go by one read of the request at the named commit. If that read fails, the job is refused. Before, one failed read could give it too low a level.\n\nThe answer for each row has the commit of the job that the row really has, also if another manifest or a resubmission made it.\n\nsp-r found all three in the review of the first version. 42 planted faults were all noticed, and the answers for batches of the old code are the same as before. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255"
     }
   ],
   "logs": {
@@ -5596,6 +5618,15 @@
       "lines": 47757,
       "gzip_bytes": null,
       "cutId": "44bbf72b4acfb0a653817e13f0f679d53b53b28c2a583907ce5ca28cf2080494",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255": {
+      "url": null,
+      "bytes": 57819668,
+      "lines": 48232,
+      "gzip_bytes": null,
+      "cutId": "8e42e36b79252fe182cf04726e2009f84cd4cac652611d84217e05704aa54ccb",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

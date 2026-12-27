@@ -31,7 +31,8 @@ class ManifestOutputs(unittest.TestCase):
 
         with (mock.patch.object(prepare.compare, "counters"), mock.patch.object(prepare.compare, "registry"),
               mock.patch.object(prepare, "selectors"), mock.patch.object(prepare.pipeline, "validate", return_value=[]),
-              mock.patch.object(prepare.pipeline, "resolve", side_effect=lambda commit: commit)):
+              mock.patch.object(prepare.pipeline, "resolve", side_effect=lambda commit: commit),      # the made-up commit has this checkout's files
+              mock.patch.object(prepare.pipeline, "show", side_effect=lambda commit, path: (HERE.parents[2] / path).read_text())):
             return prepare.recipe("1" * 40, "2026-01-01T00:00:00+00:00", "merged", get=fixture)
 
     # guards: esc-e378f154e0314c4a807ed5a0a2b804fa

@@ -369,8 +369,7 @@ def readiness_features(job, root=None, source=None):
 
 
 def readiness_level(job, root=None):
-    """The level that a job's requests need: as the commit that it names has them, else by their files here."""
-    return max(readiness_features(job, root, job_revision(job)).values(), default=1)
+    return max(readiness_features(job, root).values(), default=1)
 
 
 def requested_readers(job):
@@ -378,16 +377,16 @@ def requested_readers(job):
                    and isinstance(reader := ((step.get("promises") or {}).get("tests") or {}).get("reader"), str)})
 
 
-def stamp_format(job, keep=True, operations=()):
+def stamp_format(job, keep=True, operations=None):
     """Write into a job the level it needs, or take the word out of one that needs the first: a job that uses no
     later field is then read by every runner, of whatever line. A level the job states above what its words explain
     stays (a manifest's or a newer line's own word for what it needs of the runner), unless KEEP is false. OPERATIONS
-    are those of its requests that may have no file yet."""
+    has, by key, those that may have no file here: of a new request, or as the commit that the job names has them."""
     stated = job.pop("format", None)
     level, _ = format_needed(job)
     # What its readiness asks of the runner: the runner makes the view and the door the steps run behind, so an
     # operation with a word of a later level is a job of that level, whatever the job's own words are.
-    level = max(level, readiness_level(job), *map(operation_level, operations))
+    level = max(level, readiness_level(job), *map(operation_level, filter(None, map((operations or {}).get, asks_for(job)))))
     if keep and isinstance(stated, int) and not isinstance(stated, bool) and stated > level:
         level = stated
     # The word itself came with a level: a job that needs less is known by its words alone (`resources.disk`), and
@@ -3749,13 +3748,13 @@ def request_operation(key, commits=(), here=True):
 
 def asks_for(job):
     """The keys of the requests that a job asks for."""
-    return [need["readiness"] for need in job.get("needs") or [] if "readiness" in need]
+    return [need["readiness"] for need in job.get("needs") or [] if isinstance(need, dict) and isinstance(need.get("readiness"), str)]
 
 
 def requests_of(job):
     """The keys of the requests that the commit a job runs at has to hold: what it asks for, and what a resolution job resolves."""
     resolves = (job.get("labels") or {}).get("readiness") if workload_name(job) == "resolution" else None
-    return [*asks_for(job), *(resolves or [])]
+    return [*asks_for(job), *(key for key in resolves or [] if isinstance(key, str))]
 
 
 def requests_here(job):
@@ -3763,13 +3762,19 @@ def requests_here(job):
     return asks_for(job) if job_revision(job) else requests_of(job)
 
 
-def misplaced_requests(job):
-    """Why a job would run at a commit without its requests: the files here don't fit (readiness.misplaced), or the commit
-    that the job names (fix_commit) lacks one."""
-    wrong = [why for key in requests_here(job) if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
+def requests_there(job):
+    """A job's requests as the commit that it names has them, by key, and None for one that it lacks. Nothing for a job that names no commit.
+    Its level and the look for what is missing go by the same read."""
     commit = job_revision(job)
-    return [*wrong, *(f"commit {commit} lacks the request {readiness.FOLDER}/{key}.json, which would be read there. Name a commit that has it, or none"
-                      for key in (requests_of(job) if commit else []) if not request_operation(key, [commit], here=False))]
+    return {key: request_operation(key, [commit], here=False) for key in requests_of(job)} if commit else {}
+
+
+def misplaced_requests(job, there):
+    """Why a job would run at a commit without its requests: the files here don't fit (readiness.misplaced), or the commit
+    that the job names lacks one (THERE, from requests_there)."""
+    wrong = [why for key in requests_here(job) if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
+    return [*wrong, *(f"commit {job_revision(job)} lacks the request {readiness.FOLDER}/{key}.json, which would be read there. Name a commit that has it, or none"
+                      for key, operation in there.items() if not operation)]
 
 
 def lost_requests(job, old, path):
@@ -7121,7 +7126,8 @@ def cmd_submit(args):
     if unknown := fix_commit(job):
         sys.exit(f"nothing was submitted:\n  {unknown}")
     # The level of the job format it needs, where that is above the first. A new request gets its file only below.
-    stamp_format(job, operations=operations.values())
+    there = requests_there(job)
+    stamp_format(job, operations={**operations, **there})
     if not supplied_id:
         work = (batch.work_identity(job) if v2 else sha256(json.dumps(
             {k: v for k, v in job.items() if k not in ("id", "submitted", "$schema")}, sort_keys=True).encode()))
@@ -7130,7 +7136,7 @@ def cmd_submit(args):
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
-    if misplaced := misplaced_requests(job):
+    if misplaced := misplaced_requests(job, there):
         sys.exit("nothing was submitted:\n  " + "\n  ".join(misplaced))
     path = layout.new_job(ROOT, job["id"])
     job = ordered({"$schema": schema_ref(path, "job.schema.json", v2), **job})
@@ -7239,8 +7245,8 @@ def cmd_resubmit(args):
             sys.exit(f"--drop {path}: {args.id} has no such word")
         del node[parts[-1]]
     # The old job's commit had its requests. `resolve` no longer looks there, so the new one has to bring them along.
-    lost = lost_requests(job, old, old_path)
-    stamp_format(job, keep=stated_beyond or not args.drop, operations=[lost[key] for key in asks_for(job) if key in lost])
+    lost, there = lost_requests(job, old, old_path), requests_there(job)
+    stamp_format(job, keep=stated_beyond or not args.drop, operations={**lost, **there})
     if "batch" in job:
         try:
             batch.check_retry(ROOT, old, job)
@@ -7249,7 +7255,7 @@ def cmd_resubmit(args):
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
-    if misplaced := misplaced_requests(job):
+    if misplaced := misplaced_requests(job, there):
         sys.exit("nothing was submitted:\n  " + "\n  ".join(misplaced))
     path = layout.new_job(ROOT, job["id"])
     if "$schema" in job:
