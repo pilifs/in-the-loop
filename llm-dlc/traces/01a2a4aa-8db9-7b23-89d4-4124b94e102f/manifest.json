@@ -12,33 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T22:19:54.446Z",
-  "duration_seconds": 264538,
+  "ended": "2026-12-27T02:19:29.098Z",
+  "duration_seconds": 278912,
   "stats": {
-    "turns": 51,
-    "api_calls": 3502,
-    "tool_calls": 6097,
-    "tool_errors": 85,
-    "compactions": 9,
-    "peak_context_tokens": 550161,
+    "turns": 54,
+    "api_calls": 3829,
+    "tool_calls": 6652,
+    "tool_errors": 87,
+    "compactions": 10,
+    "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 5247019,
-      "output_tokens": 1122091,
-      "cache_read_input_tokens": 930357852,
+      "input_tokens": 6062826,
+      "output_tokens": 1220417,
+      "cache_read_input_tokens": 1017483936,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3021,
-    "Bash": 2625,
-    "apply_patch": 218,
-    "followup_task": 97,
-    "send_message": 79,
+    "exec": 3300,
+    "Bash": 2862,
+    "apply_patch": 234,
+    "followup_task": 111,
+    "send_message": 83,
     "spawn_agent": 34,
-    "list_agents": 7,
+    "list_agents": 8,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
+    "wait": 4,
     "wait_agent": 2
   },
   "files_touched": [
@@ -107,17 +108,28 @@
     "~/code/in-the-loop-factory-views/factory/operational/test_store.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_throttle.py",
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
+    "~/code/in-the-loop-factory-views/factory/pair-briefing-requests.md",
     "~/code/in-the-loop-factory-views/factory/pair-briefing.md",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing.py",
+    "~/code/in-the-loop-factory-views/factory/rules/pair_briefing_script.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_auth.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_journal.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_provider.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_rehearsal.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_requests.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_source.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
+    "~/code/in-the-loop-factory-views/factory/test_pair_briefing_rehearsal.py",
+    "~/code/in-the-loop-factory-views/factory/test_pair_briefing_requests.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_sources.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/test_pairs_briefing.py",
@@ -128,6 +140,7 @@
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-10-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-8-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
@@ -142,6 +155,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pair-briefing-requests.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-restart.json",
@@ -328,24 +342,38 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T22:19:54.446Z",
-      "turns": 4,
-      "api_calls": 420,
+      "ended": "2026-12-27T01:14:02.271Z",
+      "turns": 6,
+      "api_calls": 536,
       "usage": {
-        "input_tokens": 491971,
-        "output_tokens": 150246,
-        "cache_read_input_tokens": 95070598,
+        "input_tokens": 1081183,
+        "output_tokens": 201169,
+        "cache_read_input_tokens": 151231917,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 429699
+      "peak_context_tokens": 551353
+    },
+    {
+      "index": 10,
+      "started": "2026-12-27T01:14:02.281Z",
+      "ended": "2026-12-27T02:19:29.098Z",
+      "turns": 1,
+      "api_calls": 211,
+      "usage": {
+        "input_tokens": 226595,
+        "output_tokens": 47403,
+        "cache_read_input_tokens": 30964765,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 216103
     }
   ],
   "log": {
-    "sha256": "6c9b3daa8e6375a038d2e7974940682c3148df1e8b7c11383e243534803ea3a2",
-    "bytes": 34812400,
-    "lines": 27937,
+    "sha256": "8eb470ba28e5e7071eaae9b0ab373587872601b0010b1a45d9d5319db0a4bcf7",
+    "bytes": 37563100,
+    "lines": 30479,
     "gzip_bytes": null,
-    "cutId": "655586e52df628991e5c5e23cc824e665805b20740d186b30017c848284a61d8",
+    "cutId": "df654872d8061bd2ab9466b4e1c965cc2434a5bab788f5723a26c778d7bb2f65",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1118,6 +1146,14 @@
       "summary": "Record synthetic briefing and existing board measurements",
       "body": "Compare the same board before and after the fixture commands, then alternate idle and active briefing blocks on the same publication. All 5,700 measured board reads succeeded. The matched readings show no consistent latency difference on this host. Record the independent 64-pair chain and incremental replay checks with their limitations.\n\nThe quick series passed 238 targets and 215 saved cases. No live inputs or slower tests were used.",
       "log_sha256": "6c9b3daa8e6375a038d2e7974940682c3148df1e8b7c11383e243534803ea3a2"
+    },
+    {
+      "change_id": "zyyoluomvtrkxksuuvoyuuvmlnvuvtlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 7 passed",
+      "body": "Outputs applied for 7 of the 7 job(s). 20261223-225600-older-example-proofs-337-dd8b9ea8: passed: 1 passed step(s) in 54.1s, peak 229.6 MiB (estimated 9m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-231000-older-answers-beside-286-2-18c6c903: passed: 2 passed step(s) in 1m00s, peak 671.0 MiB (estimated 15m00s, 4.0 GiB); 4 output file(s) changed; signals: jvmcontract:fails×1 Applied 4 output(s). 20261223-231000-older-answers-beside-287-2-c946914b: passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2 Applied 4 output(s). 20261223-231000-older-answers-beside-289-2-6f47c072: passed: 2 passed step(s) in 36.5s, peak 145.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261223-231000-older-answers-beside-290-2-963d2fd2: passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44: passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56: passed: 1 passed step(s) in 14.6s, peak 130.7 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "8eb470ba28e5e7071eaae9b0ab373587872601b0010b1a45d9d5319db0a4bcf7"
     }
   ],
   "logs": {
@@ -1856,6 +1892,15 @@
       "lines": 27937,
       "gzip_bytes": null,
       "cutId": "655586e52df628991e5c5e23cc824e665805b20740d186b30017c848284a61d8",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "8eb470ba28e5e7071eaae9b0ab373587872601b0010b1a45d9d5319db0a4bcf7": {
+      "url": null,
+      "bytes": 37563100,
+      "lines": 30479,
+      "gzip_bytes": null,
+      "cutId": "df654872d8061bd2ab9466b4e1c965cc2434a5bab788f5723a26c778d7bb2f65",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

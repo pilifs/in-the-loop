@@ -1,0 +1,661 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-231000-older-answers-beside-287-2-c946914b",
+  "title": "Decide the answers of 287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72 beside the route again",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-231000-older-answers-beside-287-2-c946914b.json",
+    "sha256": "749d3fb68531f739b7c698519a8e517d39009b7fd974c743700ffe61c6b49e80",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-231000-older-answers-beside-287-2-c946914b",
+      "title": "Decide the answers of 287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72 beside the route again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261119-155814-foundation-requalification-of-287-preser once more with the current checker. Its answers count for 287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72 and came from an older one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every step exits 0: each verdict is the one the task expects",
+      "case": "287-2",
+      "batch": {
+        "id": "older-answers-beside-the-route",
+        "row": "287-2",
+        "work": "c946914b72081742aedc5e23891a3291e2ef1c143f2a063037cdfa187b7f0c31"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T23:10:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "6G",
+        "duration": "10m",
+        "timeout": "2h"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "the pinned JARs, from the cache",
+          "run": "python3 verification/experiments/older-proofs-again/again.py jars 287 verification/.work-287/older-answers-beside-the-route/jars",
+          "cwd": "."
+        },
+        {
+          "name": "287 preservation at its frozen bounds",
+          "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py preservation --timeout 3600 --work verification/.work-287/older-answers-beside-the-route --jars verification/.work-287/older-answers-beside-the-route/jars",
+          "cwd": "."
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json",
+        "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json",
+        "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt",
+        "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+      ],
+      "supersedes": "20261223-231000-older-answers-beside-287-2-8666a844"
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T02:09:28+00:00",
+  "finishedAt": "2026-12-27T02:10:51+00:00",
+  "wallSeconds": 83.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "46e084c4bf6f480fb94b897e920e1b7b",
+      "sequence": 3,
+      "active": [
+        1,
+        2
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 69987749888
+        }
+      ]
+    },
+    "code": {
+      "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+      "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 159100928,
+    "wallSeconds": 31.2,
+    "cpuSeconds": 29.3,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 287 verification/.work-287/older-answers-beside-the-route/jars",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.007366116042248905,
+        "truncated": false
+      },
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 0.211,
+      "cpuSeconds": 0.138,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 18329600,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-the-pinned-jars-from-the-cache.log",
+        "lines": 4,
+        "bytes": 942,
+        "sha256": "a431af319b78942e34484a89ef096545f3f17c185d76279e7eb5514e3be9e374",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "spring-security-crypto-6.3.7.jar sha256 fa517a6ebb30ec92a0d1cd5d9ab87bbcb119a1619caa63cf991373d3ac4a3226: cache hit /home/filip/.cache/in-the-loop/targets/sha256/fa/fa517a6ebb30ec92a0d1cd5d9ab87bbcb119a1619caa63cf991373d3ac4a3226, rechecked",
+        "spring-jcl-6.1.17.jar sha256 a25f70775fe84885ebe69d7083b69ba6738d4a9842f5a48330e2d50e3db0bd3f: cache hit /home/filip/.cache/in-the-loop/targets/sha256/a2/a25f70775fe84885ebe69d7083b69ba6738d4a9842f5a48330e2d50e3db0bd3f, rechecked",
+        "spring-security-crypto-6.3.8.jar sha256 a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156: cache hit /home/filip/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156, rechecked",
+        "spring-jcl-6.1.18.jar sha256 6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247: cache hit /home/filip/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247, rechecked"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "287 preservation at its frozen bounds",
+      "run": "python3 examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/proofs/prove.py preservation --timeout 3600 --work verification/.work-287/older-answers-beside-the-route --jars verification/.work-287/older-answers-beside-the-route/jars",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 30.744609058019705,
+        "truncated": false
+      },
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 30.946,
+      "cpuSeconds": 29.194,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 159100928,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-287-preservation-at-its-frozen.log",
+        "lines": 6,
+        "bytes": 2059,
+        "sha256": "7285403bb1000ecfd65125a048772d9e26c41ca71231f76ec5cd423be4e5b0b1",
+        "truncated": false
+      },
+      "signalCounts": {
+        "jvmcontract:holds": 2
+      },
+      "signals": [
+        {
+          "tool": "jvmcontract",
+          "kind": "holds",
+          "line": 2,
+          "text": "✓ example287.adapter.PasswordMatchAdapter#matches: the two versions agree on every input outside `candidate != null && candidate.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72` (the pair's property, below)",
+          "groups": [
+            "example287.adapter.PasswordMatchAdapter#matches: the two versions agree on every input outside `candidate != null && candidate.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72` (the pair's property, below)"
+          ]
+        },
+        {
+          "tool": "jvmcontract",
+          "kind": "holds",
+          "line": 3,
+          "text": "✓ RegressionPair#agree satisfies `result` on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over candidate: String of ≤ 80 code units, or null × storedHash: String of ≤ 80 code units, or null in 25.7 s; loops unwound 16 times with unwinding assertions; 52 calls of methods both",
+          "groups": [
+            "RegressionPair#agree satisfies `result` on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over candidate: String of ≤ 80 code units, or null × storedHash: String of ≤ 80 code units, or null in 25.7 s; loops unwound 16 times with unwinding assertions; 52 calls of methods both versions share taken as one function of both, 48 of them related to an earlier call by their inputs)"
+          ]
+        }
+      ],
+      "tail": [
+        "note: checked as a property of the pair of versions: RegressionPair.agree (verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java) calls the previous version's example287.adapter.PasswordMatchAdapter#matches, relocated under `before`, and then the new one's ",
+        "✓ example287.adapter.PasswordMatchAdapter#matches: the two versions agree on every input outside `candidate != null && candidate.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72` (the pair's property, below)",
+        "✓ RegressionPair#agree satisfies `result` on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over candidate: String of ≤ 80 code units, or null × storedHash: String of ≤ 80 code units, or null in 25.7 s; loops unwound 16 times with unwinding assertions; 52 calls of methods both",
+        "  outside the allowed change: agree(candidate=null, storedHash=\"\") lies outside `candidate != null && candidate.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72`, so both versions are called on it",
+        "",
+        "verdict: verified (expected verified); paths 53, solver calls 322, variables 44041, loops covered by invariants 0; outcome in verification/.work-287/older-answers-beside-the-route/preservation/outcome.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json",
+      "change": "added",
+      "bytes": 23645,
+      "sha256": "54efd7684357206d747a8bdcec2fdc568ad82d1a10c45f1b727f4703cea3f72e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json",
+      "change": "added",
+      "bytes": 1914,
+      "sha256": "434b9b16f854a6a7b5e9fe989b8181442bc9449c4708442a1782be008ed0eb78",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java",
+      "change": "added",
+      "bytes": 2716,
+      "sha256": "4bfaf6c430949b00e81c30d6470f6bb56af3812d3cae44ca0281bb7fdfe6a089",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T02:19:52+00:00",
+    "applied": [
+      "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json",
+      "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json",
+      "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt",
+      "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json": null,
+      "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json": null,
+      "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt": null,
+      "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java": null
+    },
+    "why": null,
+    "staged": "c34e8b3d5d3985f96f13f3414625ea7a393c6cf53f7764ad864d2eb737bb0246",
+    "disk": {
+      "resultBytes": 77824,
+      "retainedBytes": 4267757568
+    }
+  },
+  "attempt": {
+    "id": "20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-231000-older-answers-beside-287-2-c946914b/001-3c20f8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-287-2-c946914b/20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-287-2-c946914b/20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-287-2-c946914b/20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-287-2-c946914b/20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 51.9,
+  "declared": [
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/outcome.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8"
+    },
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/evidence.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8"
+    },
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/stderr.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8"
+    },
+    {
+      "path": "verification/.work-287/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 269968.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 83.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 51.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 31.2,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 29.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 31.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T02:07:46+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T02:09:26+00:00",
+      "admittedAt": "2026-12-27T02:09:28+00:00",
+      "startedAt": "2026-12-27T02:09:28+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 102.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "established",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 2,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T021052Z-08498832e7a4c8a1",
+      "outputs": "20261227T021052Z-251311a253a44c0c",
+      "diff": "20261227T021052Z-316591f7ff8a9186"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-231000-older-answers-beside-287-2-c946914b.001.3c20f8",
+    "generation": "c4695d2dfb7a1d43ab4bfb873a5377de",
+    "access": "ordinary",
+    "review": {
+      "members": 75,
+      "bytes": 553723,
+      "allocation": "5b8572e637c768287310c1d5fe256989",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 179484418048,
+    "peakBytes": 4267732992,
+    "endBytes": 4267732992,
+    "retainedBytes": 4267732992,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4267712512,
+        "bytes": 4267712512,
+        "inodes": 158274
+      }
+    }
+  }
+}

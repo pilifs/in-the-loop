@@ -1,0 +1,595 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "90e4777164ecea94",
+    "format": 1,
+    "example": "147",
+    "statement": {
+      "approach": "B11",
+      "target": "net.terminalvalue.crosscut.retry.Jitter#fullJitterMillis",
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/Jitter.java",
+      "behaviourChangeIntended": true
+    },
+    "scope": {
+      "maxArrayLength": null
+    },
+    "inputs": {
+      "patch": "f8993acdfc9c1e1cbae3b294e909f5a72bc8d3f1ab215b0066a26492d2ebd991",
+      "before": {
+        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
+        "files": 58
+      },
+      "after": {
+        "sha256": "320543efdec60c0b72296fe023974b7fd39260a22eb31c83634a8b5d4d56c706",
+        "files": 60
+      },
+      "dependencies": "the JDK",
+      "contracts": "1fc217871f029df0a7b7ccfef21d157d2671d61608a717bef5a95e0d99338fba"
+    }
+  },
+  "attempt": {
+    "id": "20261227T021020Z-47540842",
+    "claim": "90e4777164ecea94",
+    "startedAt": "2026-12-27T02:10:20+00:00",
+    "seconds": 5.7,
+    "engine": "native",
+    "options": [
+      "--engine",
+      "native",
+      "--gaps",
+      "advised",
+      "--contracts",
+      "build/gap-contracts/gaps.contracts"
+    ],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "5dffc1c5f7d44f02564024c0b2b7eb6a3903361c8467f64379a1c4baaecca1a6",
+        "files": 43
+      }
+    },
+    "pipeline": {
+      "jobId": "20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44",
+      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 1,
+      "reason": null
+    },
+    "exploration": {
+      "unwind": null,
+      "maxArrayLength": null,
+      "complete": null
+    },
+    "stages": [
+      {
+        "name": "apply the patch",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "stdout": "logs/01-apply-the-patch.stdout",
+        "stderr": "logs/01-apply-the-patch.stderr"
+      },
+      {
+        "name": "javac patched crosscut main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.4,
+        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
+        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
+      },
+      {
+        "name": "javac patched crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.9,
+        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
+        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
+      },
+      {
+        "name": "the crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.2,
+        "stdout": "logs/04-the-crosscut-tests.stdout",
+        "stderr": "logs/04-the-crosscut-tests.stderr"
+      },
+      {
+        "name": "jvmcontract prove",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 0.2,
+        "stdout": "logs/05-jvmcontract-prove.stdout",
+        "stderr": "logs/05-jvmcontract-prove.stderr"
+      },
+      {
+        "name": "version of java",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "stdout": "logs/06-version-of-java.stdout",
+        "stderr": "logs/06-version-of-java.stderr"
+      },
+      {
+        "name": "version of javac",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.4,
+        "stdout": "logs/07-version-of-javac.stdout",
+        "stderr": "logs/07-version-of-javac.stderr"
+      }
+    ],
+    "workspace": ".build-py/examples-nx8edvk4/attempts/147/attempt-kzhhkscn"
+  },
+  "conclusion": {
+    "claim": "90e4777164ecea94",
+    "attempt": "20261227T021020Z-47540842",
+    "status": "unresolved",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+      {
+        "kind": "property",
+        "name": "property-1",
+        "statement": "result >= 0 && result < capMillis",
+        "status": "unresolved",
+        "evidence": {
+          "harness": null,
+          "assert": "result >= 0 && result < capMillis",
+          "assume": null,
+          "throws": [
+            "java.lang.IllegalArgumentException when baseMillis <= 0 || capMillis < baseMillis || attempt < 0"
+          ],
+          "verdict": "unverifiable",
+          "domain": "baseMillis: int × capMillis: int × attempt: int × requestId: long",
+          "proof": null,
+          "problem": "the proof reaches 1 gap of the tool's own checker with no contract (--gaps advised), so nothing was solved: jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.5 (java.util.Random.nextInt(int) at net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27). Write a contract for it from the template in examples/apps/crosscut/build/property/contracts.template.",
+          "vacuous": null,
+          "counterexample": null,
+          "statement": null,
+          "search": null,
+          "replay": null,
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [
+                {
+                  "name": "baseMillis",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                },
+                {
+                  "name": "capMillis",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                },
+                {
+                  "name": "attempt",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                },
+                {
+                  "name": "requestId",
+                  "type": "long",
+                  "kind": "primitive",
+                  "null": false
+                }
+              ],
+              "sharedArrays": false,
+              "text": "baseMillis: int × capMillis: int × attempt: int × requestId: long"
+            },
+            "assumptions": [],
+            "observations": {
+              "result": "the result and the parameters, against result >= 0 && result < capMillis",
+              "exceptions": "none may be thrown but as a throws clause says: java.lang.IllegalArgumentException when baseMillis <= 0 || capMillis < baseMillis || attempt < 0"
+            },
+            "bounds": {
+              "unwind": 16,
+              "maxArrayLength": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+              "classes": 40,
+              "jdk": "25.0.5"
+            },
+            "checker": {
+              "engine": "none",
+              "name": "gap scan: nothing was solved (--gaps advised)",
+              "solver": null,
+              "fallback": null
+            },
+            "gapMode": "advised",
+            "confirmation": null
+          },
+          "advice": {
+            "status": "contracts-needed",
+            "claim": {
+              "kind": "property",
+              "target": "net.terminalvalue.crosscut.retry.Jitter#fullJitterMillis",
+              "text": "satisfies `result >= 0 && result < capMillis` on every input"
+            },
+            "jdk": "25.0.5",
+            "gaps": [
+              {
+                "id": "jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.5",
+                "kind": "jdk-primitive-method",
+                "call": "java.util.Random.nextInt(int)",
+                "owner": "java.util.Random",
+                "name": "nextInt",
+                "descriptor": "(I)I",
+                "parameters": [
+                  {
+                    "name": "arg0",
+                    "type": "int"
+                  }
+                ],
+                "returns": "int",
+                "sites": [
+                  "net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27"
+                ],
+                "assumed": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+                "mustState": [
+                  {
+                    "part": "result",
+                    "question": "What does it return, as a condition over the arguments and `result`? (`assert: 0 <= result && result < bound`; the receiver's state is not kept, so not over `this`)"
+                  },
+                  {
+                    "part": "exceptions",
+                    "question": "Which exceptions does it throw, and on which arguments and states of the receiver?"
+                  },
+                  {
+                    "part": "receiver",
+                    "question": "Does it change the object it is called on? (`modifies: this`, or nothing)"
+                  },
+                  {
+                    "part": "purity",
+                    "question": "Has it any other effect: static state, I/O, another thread?"
+                  }
+                ],
+                "template": "jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.5\n  # java.util.Random.nextInt(int) is a JDK method returning a primitive that the tool's own checker has no model of, at net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27.\n  # --gaps assume has no approximation of it: only a contract closes it.\n  call: java.util.Random.nextInt(int arg0) -> int\n  assume: true\n  throws: TODO when TODO\n  assert: TODO (over the arguments and result)\n  modifies: TODO (nothing, this, or a parameter)\n  written-by: TODO (an agent, or a person)\n",
+                "refusedContract": "a JVM refutes it: on bound=0 the JVM's call throws java.lang.IllegalArgumentException: bound must be positive, where the contract says it returns normally (84 of 166 inputs refute it, on JDK 25.0.5, seed 1) (build/gap-contracts/gaps.contracts:12)",
+                "counterexamples": [
+                  {
+                    "input": "bound=0",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-1",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-2",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-2147483648",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-2147483647",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-13",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-23210",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-9",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-16",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-35630",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-1049118985",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-17057",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-2037907534",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-32558",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-926509876",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-19509",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-11",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-8",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-6957",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  },
+                  {
+                    "input": "bound=-1748343874",
+                    "expected": "returns normally",
+                    "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+                  }
+                ]
+              }
+            ],
+            "closed": [
+              "jdk-constructor:java.util.Random.<init>(J)V@jdk-25.0.5"
+            ],
+            "templateFile": "contracts.template"
+          }
+        }
+      }
+    ],
+    "label": "⚠ Unverifiable: 1 gap needs a contract (--gaps advised)",
+    "obligationKeys": {
+      "property": "properties"
+    }
+  },
+  "evidence": {
+    "existingTests": {
+      "task": "java -ea net.terminalvalue.crosscut.Tests",
+      "passed": true,
+      "failures": []
+    },
+    "before": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/Jitter.java",
+      "startLine": 1,
+      "code": ""
+    },
+    "after": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/Jitter.java",
+      "startLine": 1,
+      "code": "package net.terminalvalue.crosscut.retry;\n\nimport java.util.Random;\n\n/**\n * Full jitter: a retry waits a time drawn uniformly from nothing up to the exponential backoff's delay, so that the\n * clients one failure released together do not come back together (Brooker, \"Exponential Backoff And Jitter\",\n * 2015; Resilience4j's {@code IntervalFunction.ofExponentialRandomBackoff}). The draw is seeded by the request and\n * the attempt, so that a test, or a replay of a request log, sees the waits the service saw.\n */\npublic final class Jitter {\n\n    private Jitter() {}\n\n    /**\n     * The wait before the given attempt of a request, in milliseconds: at least zero and less than the ceiling, the\n     * base doubled {@code attempt} times and stopping at the cap. The doubling is a shift, and it stops one short of\n     * the base's sign bit, the base's leading zeros less one, so that the ceiling stays positive however many\n     * attempts there were; the cap is reached long before that for any policy in use.\n     */\n    public static int fullJitterMillis(int baseMillis, int capMillis, int attempt, long requestId) {\n        if (baseMillis <= 0 || capMillis < baseMillis || attempt < 0) {\n            throw new IllegalArgumentException(\"the base must be positive, the cap at least the base, the attempt not negative\");\n        }\n        int shift = Math.min(attempt, Integer.numberOfLeadingZeros(baseMillis) - 1);\n        int ceiling = Math.min(capMillis, baseMillis << shift);\n        return new Random(requestId * 31 + attempt).nextInt(ceiling);\n    }\n}\n"
+    },
+    "casesTotal": null,
+    "domain": "baseMillis: int × capMillis: int × attempt: int × requestId: long",
+    "counterexamples": [],
+    "purityViolations": [],
+    "trustedCalls": [],
+    "contractDiff": null,
+    "proof": null,
+    "problem": "the proof reaches 1 gap of the tool's own checker with no contract (--gaps advised), so nothing was solved: jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.5 (java.util.Random.nextInt(int) at net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27). Write a contract for it from the template in examples/apps/crosscut/build/property/contracts.template.",
+    "statement": "statement.java",
+    "trace": null,
+    "statesExplored": null,
+    "invariant": null,
+    "property": {
+      "assert": "result >= 0 && result < capMillis",
+      "assume": null,
+      "throws": [
+        "java.lang.IllegalArgumentException when baseMillis <= 0 || capMillis < baseMillis || attempt < 0"
+      ]
+    },
+    "stateMachine": null,
+    "coverage": null,
+    "sarif": "result.sarif",
+    "output": "verifier-output.txt",
+    "advice": {
+      "status": "contracts-needed",
+      "claim": {
+        "kind": "property",
+        "target": "net.terminalvalue.crosscut.retry.Jitter#fullJitterMillis",
+        "text": "satisfies `result >= 0 && result < capMillis` on every input"
+      },
+      "jdk": "25.0.5",
+      "gaps": [
+        {
+          "id": "jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.5",
+          "kind": "jdk-primitive-method",
+          "call": "java.util.Random.nextInt(int)",
+          "owner": "java.util.Random",
+          "name": "nextInt",
+          "descriptor": "(I)I",
+          "parameters": [
+            {
+              "name": "arg0",
+              "type": "int"
+            }
+          ],
+          "returns": "int",
+          "sites": [
+            "net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27"
+          ],
+          "assumed": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+          "mustState": [
+            {
+              "part": "result",
+              "question": "What does it return, as a condition over the arguments and `result`? (`assert: 0 <= result && result < bound`; the receiver's state is not kept, so not over `this`)"
+            },
+            {
+              "part": "exceptions",
+              "question": "Which exceptions does it throw, and on which arguments and states of the receiver?"
+            },
+            {
+              "part": "receiver",
+              "question": "Does it change the object it is called on? (`modifies: this`, or nothing)"
+            },
+            {
+              "part": "purity",
+              "question": "Has it any other effect: static state, I/O, another thread?"
+            }
+          ],
+          "template": "jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.5\n  # java.util.Random.nextInt(int) is a JDK method returning a primitive that the tool's own checker has no model of, at net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27.\n  # --gaps assume has no approximation of it: only a contract closes it.\n  call: java.util.Random.nextInt(int arg0) -> int\n  assume: true\n  throws: TODO when TODO\n  assert: TODO (over the arguments and result)\n  modifies: TODO (nothing, this, or a parameter)\n  written-by: TODO (an agent, or a person)\n",
+          "refusedContract": "a JVM refutes it: on bound=0 the JVM's call throws java.lang.IllegalArgumentException: bound must be positive, where the contract says it returns normally (84 of 166 inputs refute it, on JDK 25.0.5, seed 1) (build/gap-contracts/gaps.contracts:12)",
+          "counterexamples": [
+            {
+              "input": "bound=0",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-1",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-2",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-2147483648",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-2147483647",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-13",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-23210",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-9",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-16",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-35630",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-1049118985",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-17057",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-2037907534",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-32558",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-926509876",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-19509",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-11",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-8",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-6957",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            },
+            {
+              "input": "bound=-1748343874",
+              "expected": "returns normally",
+              "observed": "throws java.lang.IllegalArgumentException: bound must be positive"
+            }
+          ]
+        }
+      ],
+      "closed": [
+        "jdk-constructor:java.util.Random.<init>(J)V@jdk-25.0.5"
+      ],
+      "templateFile": "contracts.template"
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "result.sarif",
+        "sha256": "dbda3632e2a946cf5eb2c6d312d3cb109b9d1f94c0e461992067b1388da31835",
+        "bytes": 3390
+      },
+      {
+        "path": "statement.java",
+        "sha256": "e1aec690f9f368b5ac9cbc4b8ec9897dce6faf5628d0846157ac3393a74bb002",
+        "bytes": 1765
+      },
+      {
+        "path": "verifier-output.txt",
+        "sha256": "3567c003af865ac2a72d57b0f28ca339c127f9775a40ea24c6e56bb3ee246b45",
+        "bytes": 3053
+      }
+    ]
+  }
+}

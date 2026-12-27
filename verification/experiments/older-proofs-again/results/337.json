@@ -1,0 +1,1104 @@
+{
+ "example": "337-jdk-range-fill-alias",
+ "buildExit": 0,
+ "tasks": {
+  "caller-64-extra": {
+   "before": {
+    "claimKey": "29bbeb2c22580443",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T215336Z-a9e01eb6",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "29bbeb2c22580443",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T021021Z-0662b90b",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 1.9
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#observe(int[], int[], int, int, int, int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 1.7 s searching inputs in [0:20] as observe(a=[4], other=the same array as a, from=0, to=0, value=20, k=0), shrunk to the input above in 10 interpreter runs, replayed in the interpreter; domain a: int[] of length \u2264 64, not null \u00d7 other: int[] of length \u2264 64, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int \u00d7 k: int; a and other may be the same array",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 1.672474871,
+      "properties": 1,
+      "unwind": 67,
+      "max_array_length": 64,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 133,
+       "merges": 0,
+       "solver_calls": 793,
+       "conflicts": 52534,
+       "solving_seconds": 1.329456409,
+       "gates_evaluated": 110368,
+       "evaluating_seconds": 0.009811629,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 44449,
+       "clauses": 143483,
+       "seconds": 1.657325407,
+       "loading_seconds": 0.000662382,
+       "decoding_seconds": 0.00012307,
+       "encoding_seconds": 0.239130105,
+       "witness_seconds": 0.000456948
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 1.657,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.087,
+         "encoding": 0.239,
+         "solving": 1.329,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 44449,
+         "clauses": 143483
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 1.703,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 1.657,
+       "replay": 0.015,
+       "jvm": 0.0,
+       "other": 0.032
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "caller-64-original": {
+   "before": {
+    "claimKey": "29bbeb2c22580443",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T215228Z-ef138494",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "29bbeb2c22580443",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T021028Z-54db517e",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 6.0
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#observe(int[], int[], int, int, int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over a: int[] of length \u2264 64, not null \u00d7 other: int[] of length \u2264 64, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int \u00d7 k: int; a and other may be the same array in 5.7 s; loops unwound 67 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 5.717402229,
+      "properties": 1,
+      "unwind": 67,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 262,
+       "merges": 0,
+       "solver_calls": 1094,
+       "conflicts": 140713,
+       "solving_seconds": 5.133234198,
+       "gates_evaluated": 178364,
+       "evaluating_seconds": 0.01613439,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 49395,
+       "clauses": 168244,
+       "seconds": 5.707819896,
+       "loading_seconds": 0.000485,
+       "decoding_seconds": 0.000134482,
+       "encoding_seconds": 0.272705032,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 5.708,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.301,
+         "encoding": 0.273,
+         "solving": 5.133,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 49395,
+         "clauses": 168244
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 114.283,
+        "seconds": 0.029,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.011,
+         "encoding": 0.013,
+         "solving": 0.003,
+         "trace": 0.001,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 11381,
+         "clauses": 21370
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 5.764,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 5.737,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.026
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "caller-8-extra": {
+   "before": {
+    "claimKey": "fe9eb08c6e619671",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T195051Z-3cc7eb50",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "fe9eb08c6e619671",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T021036Z-eda05872",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.2
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#observe(int[], int[], int, int, int, int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as observe(a=[4], other=the same array as a, from=0, to=0, value=20, k=0), shrunk to the input above in 10 interpreter runs, replayed in the interpreter; domain a: int[] of length \u2264 8, not null \u00d7 other: int[] of length \u2264 8, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int \u00d7 k: int; a and other may be the same array",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.038073152,
+      "properties": 1,
+      "unwind": 11,
+      "max_array_length": 8,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 21,
+       "merges": 0,
+       "solver_calls": 121,
+       "conflicts": 2820,
+       "solving_seconds": 0.014290599,
+       "gates_evaluated": 14066,
+       "evaluating_seconds": 0.002463551,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 6412,
+       "clauses": 19548,
+       "seconds": 0.036393622,
+       "loading_seconds": 0.000624801,
+       "decoding_seconds": 0.000135594,
+       "encoding_seconds": 0.008797227,
+       "witness_seconds": 7.0987e-05
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.036,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.012,
+         "encoding": 0.009,
+         "solving": 0.014,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 6412,
+         "clauses": 19548
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.067,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.036,
+       "replay": 0.014,
+       "jvm": 0.0,
+       "other": 0.016
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "caller-8-original": {
+   "before": {
+    "claimKey": "fe9eb08c6e619671",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T195046Z-2426df9b",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "fe9eb08c6e619671",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == (a == other && from <= k && k < to ? value : \\old(other[k]))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T021038Z-7c309014",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#observe(int[], int[], int, int, int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over a: int[] of length \u2264 8, not null \u00d7 other: int[] of length \u2264 8, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int \u00d7 k: int; a and other may be the same array in 0.1 s; loops unwound 11 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.118021037,
+      "properties": 1,
+      "unwind": 11,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 38,
+       "merges": 0,
+       "solver_calls": 142,
+       "conflicts": 9949,
+       "solving_seconds": 0.077421251,
+       "gates_evaluated": 17866,
+       "evaluating_seconds": 0.00233089,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 5611,
+       "clauses": 17436,
+       "seconds": 0.1172071,
+       "loading_seconds": 0.000881865,
+       "decoding_seconds": 0.000777989,
+       "encoding_seconds": 0.016939111,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.117,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.001,
+         "symbolic": 0.021,
+         "encoding": 0.017,
+         "solving": 0.077,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 5611,
+         "clauses": 17436
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 119.882,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.006,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2121,
+         "clauses": 4342
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.142,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.125,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.017
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "frame-64-extra": {
+   "before": {
+    "claimKey": "fffda11b80d4522b",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T215333Z-4b49c242",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "fffda11b80d4522b",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T021039Z-1101ed05",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#apply(int[], int[], int, int, int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.2 s searching inputs in [0:20] as apply(a=[4], other=[], from=0, to=0, value=20), shrunk to the input above in 14 interpreter runs, replayed in the interpreter; domain a: int[] of length \u2264 64, not null \u00d7 other: int[] of length \u2264 64, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int; a and other may be the same array",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.15919255,
+      "properties": 1,
+      "unwind": 67,
+      "max_array_length": 64,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 71,
+       "merges": 0,
+       "solver_calls": 282,
+       "conflicts": 3085,
+       "solving_seconds": 0.039369048,
+       "gates_evaluated": 18151,
+       "evaluating_seconds": 0.002067309,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 13837,
+       "clauses": 29055,
+       "seconds": 0.15042212,
+       "loading_seconds": 0.000735679,
+       "decoding_seconds": 0.000224792,
+       "encoding_seconds": 0.06447899,
+       "witness_seconds": 0.000298273
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.15,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.045,
+         "encoding": 0.064,
+         "solving": 0.039,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 13837,
+         "clauses": 29055
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.191,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.15,
+       "replay": 0.014,
+       "jvm": 0.0,
+       "other": 0.026
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "frame-64-original": {
+   "before": {
+    "claimKey": "fffda11b80d4522b",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T215202Z-7ab71de6",
+    "checker": "a8c156fbd999555d80f338e97eaa9eaba9bc51d436877725a1234e654585c4e6"
+   },
+   "after": {
+    "claimKey": "fffda11b80d4522b",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T021043Z-8dd7ff0e",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 24.8
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#apply(int[], int[], int, int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over a: int[] of length \u2264 64, not null \u00d7 other: int[] of length \u2264 64, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int; a and other may be the same array in 24.4 s; loops unwound 67 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 24.397351251,
+      "properties": 1,
+      "unwind": 67,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 1877,
+       "merges": 1364,
+       "solver_calls": 2227,
+       "conflicts": 425532,
+       "solving_seconds": 23.212692664,
+       "gates_evaluated": 934505,
+       "evaluating_seconds": 0.037602446,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 120043,
+       "clauses": 437704,
+       "seconds": 24.355509911,
+       "loading_seconds": 0.000680287,
+       "decoding_seconds": 0.000325641,
+       "encoding_seconds": 0.535060864,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 24.356,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.607,
+         "encoding": 0.535,
+         "solving": 23.213,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 120043,
+         "clauses": 437704
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 95.603,
+        "seconds": 0.013,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.006,
+         "encoding": 0.004,
+         "solving": 0.002,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 13079,
+         "clauses": 26528
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 24.446,
+       "setup": 0.0,
+       "harness": 0.001,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 24.369,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.077
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "frame-8-extra": {
+   "before": {
+    "claimKey": "c5404afcbb4e8bba",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T195048Z-dd975a24",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "c5404afcbb4e8bba",
+    "revisions": {
+     "extra": "a044051a2a814a0b463d28b9bc72fd0674d7a93c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T021112Z-7ad1023a",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.2
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#apply(int[], int[], int, int, int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as apply(a=[4], other=[], from=0, to=0, value=20), shrunk to the input above in 14 interpreter runs, replayed in the interpreter; domain a: int[] of length \u2264 8, not null \u00d7 other: int[] of length \u2264 8, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int; a and other may be the same array",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.01808981,
+      "properties": 1,
+      "unwind": 11,
+      "max_array_length": 8,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 15,
+       "merges": 0,
+       "solver_calls": 58,
+       "conflicts": 415,
+       "solving_seconds": 0.001801933,
+       "gates_evaluated": 4084,
+       "evaluating_seconds": 0.000616174,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 2933,
+       "clauses": 7095,
+       "seconds": 0.017201524,
+       "loading_seconds": 0.000700825,
+       "decoding_seconds": 0.00023421,
+       "encoding_seconds": 0.003309346,
+       "witness_seconds": 6.1705e-05
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.017,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.011,
+         "encoding": 0.003,
+         "solving": 0.002,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2933,
+         "clauses": 7095
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.046,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.017,
+       "replay": 0.01,
+       "jvm": 0.0,
+       "other": 0.018
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "frame-8-original": {
+   "before": {
+    "claimKey": "c5404afcbb4e8bba",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T195042Z-6998279c",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "c5404afcbb4e8bba",
+    "revisions": {
+     "original": "91df891d2521ea99c64503fd9449f4daf520da53"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "(\\forall int i; 0 <= i && i < a.length; a[i] == (from <= i && i < to ? value : \\old(a[i]))) && (\\forall int i; 0 <= i && i < other.length; other[i] == (a == other && from <= i && i < to ? value : \\old(other[i])))",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T021113Z-85c00bf3",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.5
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "fill.Range#apply(int[], int[], int, int, int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over a: int[] of length \u2264 8, not null \u00d7 other: int[] of length \u2264 8, not null \u00d7 from: int \u00d7 to: int \u00d7 value: int; a and other may be the same array in 0.4 s; loops unwound 11 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.385231784,
+      "properties": 1,
+      "unwind": 11,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 661,
+       "merges": 148,
+       "solver_calls": 1790,
+       "conflicts": 31947,
+       "solving_seconds": 0.29034142,
+       "gates_evaluated": 264819,
+       "evaluating_seconds": 0.007167978,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 12797,
+       "clauses": 44782,
+       "seconds": 0.382713261,
+       "loading_seconds": 0.000503334,
+       "decoding_seconds": 0.000221705,
+       "encoding_seconds": 0.029492043,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 120.0,
+        "seconds": 0.383,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.062,
+         "encoding": 0.029,
+         "solving": 0.29,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 12797,
+         "clauses": 44782
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 119.615,
+        "seconds": 0.009,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2175,
+         "clauses": 4568
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.408,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.392,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.015
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

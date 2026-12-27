@@ -12,33 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T21:48:47.949Z",
-  "ended": "2026-12-26T16:04:47.743Z",
-  "duration_seconds": 152160,
+  "ended": "2026-12-27T02:11:21.727Z",
+  "duration_seconds": 188554,
   "stats": {
-    "turns": 45,
-    "api_calls": 239,
-    "tool_calls": 515,
-    "tool_errors": 6,
-    "compactions": 7,
+    "turns": 50,
+    "api_calls": 270,
+    "tool_calls": 584,
+    "tool_errors": 7,
+    "compactions": 8,
     "peak_context_tokens": 357362,
     "usage": {
-      "input_tokens": 538,
-      "output_tokens": 442046,
-      "cache_read_input_tokens": 45543069,
-      "cache_creation_input_tokens": 2766976
+      "input_tokens": 608,
+      "output_tokens": 482598,
+      "cache_read_input_tokens": 50796532,
+      "cache_creation_input_tokens": 3175293
     }
   },
   "tools": {
-    "Bash": 497,
+    "Bash": 562,
     "Agent": 6,
+    "TaskStop": 4,
+    "ToolSearch": 4,
     "AskUserQuestion": 3,
-    "TaskStop": 3,
-    "ToolSearch": 3,
-    "Read": 2,
-    "Write": 1
+    "Read": 3,
+    "Write": 2
   },
   "files_touched": [
-    "~/.cache/in-the-loop/reports/dlc-11-20-for-pairs-2026-12-25.md"
+    "~/.cache/in-the-loop/reports/dlc-11-20-for-pairs-2026-12-25.md",
+    "~/.cache/in-the-loop/reports/pairs-dispatch-jet-10-blanket-2026-12-26.md"
   ],
   "context_windows": [
     {
@@ -142,24 +143,38 @@
     {
       "index": 7,
       "started": "2026-12-26T02:01:29.797Z",
-      "ended": "2026-12-26T16:04:47.743Z",
-      "turns": 3,
-      "api_calls": 19,
+      "ended": "2026-12-26T17:01:03.824Z",
+      "turns": 5,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 21488,
-        "cache_read_input_tokens": 2619615,
-        "cache_creation_input_tokens": 288133
+        "input_tokens": 66,
+        "output_tokens": 31814,
+        "cache_read_input_tokens": 4597331,
+        "cache_creation_input_tokens": 309294
       },
-      "peak_context_tokens": 187469
+      "peak_context_tokens": 209869
+    },
+    {
+      "index": 8,
+      "started": "2026-12-26T17:55:45.498Z",
+      "ended": "2026-12-27T02:11:21.727Z",
+      "turns": 3,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 30226,
+        "cache_read_input_tokens": 3275747,
+        "cache_creation_input_tokens": 387156
+      },
+      "peak_context_tokens": 239970
     }
   ],
   "log": {
-    "sha256": "8c7dda6da9d978aa19135136c10f46835ecd5ca77a3990b7628ebfd372ba746e",
-    "bytes": 5387806,
-    "lines": 3958,
+    "sha256": "e3fe087c0bea9e304ddd501c14a345670b614e74c4a86908c636f90ab629ecbc",
+    "bytes": 6013118,
+    "lines": 4465,
     "gzip_bytes": null,
-    "cutId": "50747237c0955e3fb7bec545cae35af92a873c718453419dc59c4c5512435cbf",
+    "cutId": "4b90939a5e7fbef488508eb800cd80d5512b4c74a177511c244919f7cdfc2c46",
     "generation": 1,
     "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098"
   },
@@ -523,6 +538,14 @@
       "summary": "Say how to read work the user signed in advance for Pairs",
       "body": "Round jet-7 lets the user sign a list of work once, and main:18 then chooses the time and the pair. Such a message has a header of its own. The section on Pairs messages in CLAUDE.md now has a point for it: the start or close and the frozen pages count as the user's, a question or note is main:18's own text and changes nothing. The two points after it have new numbers.\n\nThe user asked for this change and agreed to it. The text is word for word the section that round jet-7 proposed. Nothing was installed or switched on. Verified by a comparison with the proposed file, the link check and the quick tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8c7dda6da9d978aa19135136c10f46835ecd5ca77a3990b7628ebfd372ba746e"
+    },
+    {
+      "change_id": "zyyoluomvtrkxksuuvoyuuvmlnvuvtlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 7 passed",
+      "body": "Outputs applied for 7 of the 7 job(s). 20261223-225600-older-example-proofs-337-dd8b9ea8: passed: 1 passed step(s) in 54.1s, peak 229.6 MiB (estimated 9m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-231000-older-answers-beside-286-2-18c6c903: passed: 2 passed step(s) in 1m00s, peak 671.0 MiB (estimated 15m00s, 4.0 GiB); 4 output file(s) changed; signals: jvmcontract:fails×1 Applied 4 output(s). 20261223-231000-older-answers-beside-287-2-c946914b: passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2 Applied 4 output(s). 20261223-231000-older-answers-beside-289-2-6f47c072: passed: 2 passed step(s) in 36.5s, peak 145.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261223-231000-older-answers-beside-290-2-963d2fd2: passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44: passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56: passed: 1 passed step(s) in 14.6s, peak 130.7 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "e3fe087c0bea9e304ddd501c14a345670b614e74c4a86908c636f90ab629ecbc"
     }
   ],
   "logs": {
@@ -721,6 +744,15 @@
       "lines": 3958,
       "gzip_bytes": null,
       "cutId": "50747237c0955e3fb7bec545cae35af92a873c718453419dc59c4c5512435cbf",
+      "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
+      "generation": 1
+    },
+    "e3fe087c0bea9e304ddd501c14a345670b614e74c4a86908c636f90ab629ecbc": {
+      "url": null,
+      "bytes": 6013118,
+      "lines": 4465,
+      "gzip_bytes": null,
+      "cutId": "4b90939a5e7fbef488508eb800cd80d5512b4c74a177511c244919f7cdfc2c46",
       "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
       "generation": 1
     }

@@ -1,0 +1,683 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-231000-older-answers-beside-290-2-963d2fd2",
+  "title": "Decide the answers of 290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules beside the route again",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-231000-older-answers-beside-290-2-963d2fd2.json",
+    "sha256": "6aff3ad115f68f1d49bfcf78f8b671f8c13c7a5fc83490ea2f5bf9bd8e71dd0d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-231000-older-answers-beside-290-2-963d2fd2",
+      "title": "Decide the answers of 290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules beside the route again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261119-163916-recheck-290-preservation-with-qualified once more with the current checker. Its answers count for 290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules and came from an older one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every step exits 0: each verdict is the one the task expects",
+      "case": "290-2",
+      "batch": {
+        "id": "older-answers-beside-the-route",
+        "row": "290-2",
+        "work": "963d2fd28206d1216a2380f66a8987b8a7ba36a09bf0cd5640803b18316b6f61"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T23:10:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "python3",
+        "patch",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "10m",
+        "timeout": "1h"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "the pinned JARs, from the cache",
+          "run": "python3 verification/experiments/older-proofs-again/again.py jars 290 verification/.work-290/older-answers-beside-the-route/jars",
+          "cwd": "."
+        },
+        {
+          "name": "290 preservation at its frozen bounds",
+          "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py preservation --timeout 1800 --work verification/.work-290/older-answers-beside-the-route --jars verification/.work-290/older-answers-beside-the-route/jars",
+          "cwd": "."
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/.work-290/older-answers-beside-the-route/preservation/outcome.json",
+        "verification/.work-290/older-answers-beside-the-route/preservation/evidence.json",
+        "verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+      ],
+      "supersedes": "20261223-231000-older-answers-beside-290-2-fd8f333f"
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T02:09:29+00:00",
+  "finishedAt": "2026-12-27T02:10:43+00:00",
+  "wallSeconds": 74.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "46e084c4bf6f480fb94b897e920e1b7b",
+      "sequence": 6,
+      "active": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 3,
+          "cpus": 2.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 4,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 5,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 69894045696
+        }
+      ]
+    },
+    "code": {
+      "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+      "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 218640384,
+    "wallSeconds": 22.0,
+    "cpuSeconds": 27.7,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 290 verification/.work-290/older-answers-beside-the-route/jars",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.2066384819918312,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 0.407,
+      "cpuSeconds": 0.195,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 56119296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-the-pinned-jars-from-the-cache.log",
+        "lines": 20,
+        "bytes": 4692,
+        "sha256": "7b046d54658a31333e6a032dceb1f692fb141b3546ab3c2a33f75d6d5f52fa8d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "spring-security-config-5.8.4.jar sha256 7e32934f0aabe59d416a381fff2e1190cfeb232cf521508a3a7bc80a9af135b1: cache hit /home/filip/.cache/in-the-loop/targets/sha256/7e/7e32934f0aabe59d416a381fff2e1190cfeb232cf521508a3a7bc80a9af135b1, rechecked",
+        "spring-security-web-5.8.4.jar sha256 60ec45a440fb7bf57836381a379a3eac6e4ee6a433dffb0cbc8dc601a516a941: cache hit /home/filip/.cache/in-the-loop/targets/sha256/60/60ec45a440fb7bf57836381a379a3eac6e4ee6a433dffb0cbc8dc601a516a941, rechecked",
+        "spring-security-core-5.8.4.jar sha256 8f331fedca845a9bdb1f69ece63997b94cb48d844c372115e375324a241d0009: cache hit /home/filip/.cache/in-the-loop/targets/sha256/8f/8f331fedca845a9bdb1f69ece63997b94cb48d844c372115e375324a241d0009, rechecked",
+        "spring-webmvc-5.3.28.jar sha256 1cafc20ad7eec67fe951adf7c5098bde4bb262616580151ef2b747cde7e75c3b: cache hit /home/filip/.cache/in-the-loop/targets/sha256/1c/1cafc20ad7eec67fe951adf7c5098bde4bb262616580151ef2b747cde7e75c3b, rechecked",
+        "spring-web-5.3.28.jar sha256 a289c65fc652c66dd73cc2015e0349bf7e356cb1a7e56bac801581afe5dc1658: cache hit /home/filip/.cache/in-the-loop/targets/sha256/a2/a289c65fc652c66dd73cc2015e0349bf7e356cb1a7e56bac801581afe5dc1658, rechecked",
+        "spring-context-5.3.28.jar sha256 1f45f8780eb893b1084ba127e294c1ba7c3d2523b68121c57795e63e696059c7: cache hit /home/filip/.cache/in-the-loop/targets/sha256/1f/1f45f8780eb893b1084ba127e294c1ba7c3d2523b68121c57795e63e696059c7, rechecked",
+        "spring-beans-5.3.28.jar sha256 b273d6b4e76af9c443b6df464e075c2e5a026875bcda59d98689a8db7ab61ba7: cache hit /home/filip/.cache/in-the-loop/targets/sha256/b2/b273d6b4e76af9c443b6df464e075c2e5a026875bcda59d98689a8db7ab61ba7, rechecked",
+        "spring-core-5.3.28.jar sha256 89b657e3d388d5b323eec88305ed3e7ce7f910bdd25eeee0f8c7d2bca175d81d: cache hit /home/filip/.cache/in-the-loop/targets/sha256/89/89b657e3d388d5b323eec88305ed3e7ce7f910bdd25eeee0f8c7d2bca175d81d, rechecked",
+        "spring-jcl-5.3.28.jar sha256 6e3bc044ff5330daece133843905f5f1a9493799fca87797199d474257afcb7f: cache hit /home/filip/.cache/in-the-loop/targets/sha256/6e/6e3bc044ff5330daece133843905f5f1a9493799fca87797199d474257afcb7f, rechecked",
+        "jakarta.servlet-api-4.0.4.jar sha256 586e27706c21258f5882f43be06904f49b02db9ac54e345d393fe4a32494d127: cache hit /home/filip/.cache/in-the-loop/targets/sha256/58/586e27706c21258f5882f43be06904f49b02db9ac54e345d393fe4a32494d127, rechecked",
+        "spring-security-config-5.8.5.jar sha256 963d6384e0f86415d7948e75ae9afac9104a7344f0fa2150c4ddcb6c62cd33d8: cache hit /home/filip/.cache/in-the-loop/targets/sha256/96/963d6384e0f86415d7948e75ae9afac9104a7344f0fa2150c4ddcb6c62cd33d8, rechecked",
+        "spring-security-web-5.8.5.jar sha256 95948f26f07dae564fdf520097be4376f19c84558df7778c9951556f3c616701: cache hit /home/filip/.cache/in-the-loop/targets/sha256/95/95948f26f07dae564fdf520097be4376f19c84558df7778c9951556f3c616701, rechecked",
+        "spring-security-core-5.8.5.jar sha256 09fa1879e1553c83db9c40fead29a2b6b0750066a930e0cac1c9c76234cd097b: cache hit /home/filip/.cache/in-the-loop/targets/sha256/09/09fa1879e1553c83db9c40fead29a2b6b0750066a930e0cac1c9c76234cd097b, rechecked",
+        "spring-webmvc-5.3.29.jar sha256 ea8953e401d46d5b3d3ba5a98078b37274c91a87e04407f49b7e761a569d925a: cache hit /home/filip/.cache/in-the-loop/targets/sha256/ea/ea8953e401d46d5b3d3ba5a98078b37274c91a87e04407f49b7e761a569d925a, rechecked",
+        "spring-web-5.3.29.jar sha256 540fc44b0ecc62c0225c49779730d7f52c8be56a609c9dd70ec6d1b34cbd1f56: cache hit /home/filip/.cache/in-the-loop/targets/sha256/54/540fc44b0ecc62c0225c49779730d7f52c8be56a609c9dd70ec6d1b34cbd1f56, rechecked",
+        "spring-context-5.3.29.jar sha256 203a851cb017aff2cec77bd57dc46c9e6e250af4726bfa7a07f5d757179511b2: cache hit /home/filip/.cache/in-the-loop/targets/sha256/20/203a851cb017aff2cec77bd57dc46c9e6e250af4726bfa7a07f5d757179511b2, rechecked",
+        "spring-beans-5.3.29.jar sha256 5e3a4bcbe930ce96b59a877360f9e3e67c72109fc90931db37b2e9d0afe32b4c: cache hit /home/filip/.cache/in-the-loop/targets/sha256/5e/5e3a4bcbe930ce96b59a877360f9e3e67c72109fc90931db37b2e9d0afe32b4c, rechecked",
+        "spring-core-5.3.29.jar sha256 a88c7b5f60363c6df99c4e92b36f24b8a60405013acf8ae0814e31fc694f7753: cache hit /home/filip/.cache/in-the-loop/targets/sha256/a8/a88c7b5f60363c6df99c4e92b36f24b8a60405013acf8ae0814e31fc694f7753, rechecked",
+        "spring-jcl-5.3.29.jar sha256 a716a9c95ce7d642bb2ccaa8919e0b41d7a98e08faf3de52421a11c21cd7d72d: cache hit /home/filip/.cache/in-the-loop/targets/sha256/a7/a716a9c95ce7d642bb2ccaa8919e0b41d7a98e08faf3de52421a11c21cd7d72d, rechecked",
+        "jakarta.servlet-api-4.0.4.jar sha256 586e27706c21258f5882f43be06904f49b02db9ac54e345d393fe4a32494d127: cache hit /home/filip/.cache/in-the-loop/targets/sha256/58/586e27706c21258f5882f43be06904f49b02db9ac54e345d393fe4a32494d127, rechecked"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "290 preservation at its frozen bounds",
+      "run": "python3 examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/proofs/prove.py preservation --timeout 1800 --work verification/.work-290/older-answers-beside-the-route --jars verification/.work-290/older-answers-beside-the-route/jars",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 21.356518411950674,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 21.557,
+      "cpuSeconds": 27.458,
+      "cpuThrottledSeconds": 0.522,
+      "peakMemoryBytes": 218640384,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-290-preservation-at-its-frozen.log",
+        "lines": 12,
+        "bytes": 3818,
+        "sha256": "eb7b738ecc645c2a8624d59ab686681e39f64a18f31388cd5b939e7406384576",
+        "truncated": false
+      },
+      "signalCounts": {
+        "jvmcontract:holds": 2
+      },
+      "signals": [
+        {
+          "tool": "jvmcontract",
+          "kind": "holds",
+          "line": 6,
+          "text": "✓ example290.adapter.MatcherSelectionAdapter#select: the two versions agree on every input where java.util.Arrays.stream(servlets).allMatch(s -> s == 0 || s == 1) && method >= -1 && method < 8, outside `!(servlets.length == 1 && servlets[0] == 0)` (the pair's property, below)",
+          "groups": [
+            "example290.adapter.MatcherSelectionAdapter#select: the two versions agree on every input where java.util.Arrays.stream(servlets).allMatch(s -> s == 0 || s == 1) && method >= -1 && method < 8, outside `!(servlets.length == 1 && servlets[0] == 0)` (the pair's property, below)"
+          ]
+        },
+        {
+          "tool": "jvmcontract",
+          "kind": "holds",
+          "line": 8,
+          "text": "✓ RegressionPair#agree satisfies `result` on every input where java.util.Arrays.stream(servlets).allMatch(s -> s == 0 || s == 1) && method >= -1 && method < 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over servlets: int[] of length ≤ 8, not null × method: int × patterns: String[] of ",
+          "groups": [
+            "RegressionPair#agree satisfies `result` on every input where java.util.Arrays.stream(servlets).allMatch(s -> s == 0 || s == 1) && method >= -1 && method < 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over servlets: int[] of length ≤ 8, not null × method: int × patterns: String[] of length ≤ 8, not null, each element a String of ≤ 8 code units of its own or null; no two the same array in 5.9 s; loops unwound 64 times with unwinding assertions)"
+          ]
+        }
+      ],
+      "tail": [
+        "Note: /srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-290-2-963d2fd2/20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5/work/examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/replay/adapter/example290/adapter/SelectionRegistry.java use",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "Note: /srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-290-2-963d2fd2/20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5/work/examples/290-spring-security-cve-2023-34035-multiple-servlet-authorization-rules/replay/adapter/example290/adapter/SelectionRegistry.java use",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "note: checked as a property of the pair of versions: RegressionPair.agree (verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java) calls the previous version's example290.adapter.MatcherSelectionAdapter#select, relocated under `before`, and then the new one'",
+        "✓ example290.adapter.MatcherSelectionAdapter#select: the two versions agree on every input where java.util.Arrays.stream(servlets).allMatch(s -> s == 0 || s == 1) && method >= -1 && method < 8, outside `!(servlets.length == 1 && servlets[0] == 0)` (the pair's property, below)",
+        "note: the expressions are Java beyond the tool's own expression compiler (in the assumption: unknown name \"java\"; the names are servlets, method, patterns); javac 25.0.5 compiled them as they are written, and the checker runs the result as bytecode, as it runs the target",
+        "✓ RegressionPair#agree satisfies `result` on every input where java.util.Arrays.stream(servlets).allMatch(s -> s == 0 || s == 1) && method >= -1 && method < 8 (jvmcontract's own checker (CaDiCaL): 1 properties proved over servlets: int[] of length ≤ 8, not null × method: int × patterns: String[] of ",
+        "  not vacuous: agree(servlets=[], method=7, patterns={\"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u0",
+        "  outside the allowed change: agree(servlets=[0], method=7, patterns={\"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", \"\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\\u000f\", ",
+        "",
+        "verdict: verified (expected verified); paths 573, solver calls 166, variables 4066; outcome in verification/.work-290/older-answers-beside-the-route/preservation/outcome.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/.work-290/older-answers-beside-the-route/preservation/outcome.json",
+      "change": "added",
+      "bytes": 64845,
+      "sha256": "72820d349ad872ecb0530079393c574506c73377cdd71dc2fc0febe4247b7fd5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-290/older-answers-beside-the-route/preservation/evidence.json",
+      "change": "added",
+      "bytes": 6070,
+      "sha256": "0031bd6c6f9d200b4db39f163b6ac7b67af12e3f01760275603fa2d1f41aa68b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java",
+      "change": "added",
+      "bytes": 2874,
+      "sha256": "705be563d02de93457eb9c70ed71ff12883be7a680797ea24819f55ebbe9572c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T02:19:56+00:00",
+    "applied": [
+      "verification/.work-290/older-answers-beside-the-route/preservation/outcome.json",
+      "verification/.work-290/older-answers-beside-the-route/preservation/evidence.json",
+      "verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/.work-290/older-answers-beside-the-route/preservation/outcome.json": null,
+      "verification/.work-290/older-answers-beside-the-route/preservation/evidence.json": null,
+      "verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java": null
+    },
+    "why": null,
+    "staged": "dd7e4cdbfe8d4b0d2fb01e1f33e12ad6e8081c7a84639c7c9febcff5615dc888",
+    "disk": {
+      "resultBytes": 131072,
+      "retainedBytes": 4297199616
+    }
+  },
+  "attempt": {
+    "id": "20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-231000-older-answers-beside-290-2-963d2fd2/001-87fba5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-290-2-963d2fd2/20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-290-2-963d2fd2/20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-290-2-963d2fd2/20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-290-2-963d2fd2/20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 52.0,
+  "declared": [
+    {
+      "path": "verification/.work-290/older-answers-beside-the-route/preservation/outcome.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5"
+    },
+    {
+      "path": "verification/.work-290/older-answers-beside-the-route/preservation/evidence.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5"
+    },
+    {
+      "path": "verification/.work-290/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 269969.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 74.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 52.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 22.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 27.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 22.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T02:07:50+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T02:09:26+00:00",
+      "admittedAt": "2026-12-27T02:09:29+00:00",
+      "startedAt": "2026-12-27T02:09:29+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 99.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "established",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 2,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T021043Z-715282519fc4ed2e",
+      "outputs": "20261227T021043Z-841030d30af1a5ab",
+      "diff": "20261227T021043Z-9025877eb410b8c6"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-231000-older-answers-beside-290-2-963d2fd2.001.87fba5",
+    "generation": "c552568b37f357377535f32c766ecbe4",
+    "access": "ordinary",
+    "review": {
+      "members": 1500,
+      "bytes": 26175940,
+      "allocation": "235f3b9fa2f6716a31b77699184cdb2b",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 179471675392,
+    "peakBytes": 4297166848,
+    "endBytes": 4297166848,
+    "retainedBytes": 4297166848,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4297146368,
+        "bytes": 4297146368,
+        "inodes": 159776
+      }
+    }
+  }
+}

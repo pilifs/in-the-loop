@@ -1,0 +1,592 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44",
+  "title": "Example 147: advised contracts for java.util.Random, for the first time to the end",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/27/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.json",
+    "sha256": "b1fd1d718c94b43d701bceec228fcb1144eec250bb06707aad15085604d6b58a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44",
+      "title": "Example 147: advised contracts for java.util.Random, for the first time to the end",
+      "description": "VF-002: this example failed before its proof since November, last because build.py looked for its contracts in the attempt's folder. With that fixed and the contract for a call the checker computes itself removed, a probe reached the expected verdict. This records the result.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "B11"
+        ]
+      },
+      "links": {
+        "examples": [
+          "147"
+        ]
+      },
+      "expected": "example 147 gives its expected verdict, unverifiable: build.py prints 'as expected' and exits 0",
+      "submitted": {
+        "at": "2026-12-27T02:08:31+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "4m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "example 147 (B11)",
+          "run": "python3 examples/tools/build.py 147",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        {
+          "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-230904-example-147-advised-contracts-for-java-u-4385915c04ce"
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T02:09:29+00:00",
+  "finishedAt": "2026-12-27T02:10:35+00:00",
+  "wallSeconds": 66.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "46e084c4bf6f480fb94b897e920e1b7b",
+      "sequence": 7,
+      "active": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 3,
+          "cpus": 2.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 4,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 5,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 6,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 70058295296
+        }
+      ]
+    },
+    "code": {
+      "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+      "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 136486912,
+    "wallSeconds": 15.4,
+    "cpuSeconds": 13.1,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "example 147 (B11)",
+      "run": "python3 examples/tools/build.py 147",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 15.178151202038862,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 15.379,
+      "cpuSeconds": 13.059,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 136486912,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-example-147-b11.log",
+        "lines": 16,
+        "bytes": 728,
+        "sha256": "e55ad22bff9a086e81ef8eb1f4ff661c36d383a06012093709aaab7ecab46261",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:as-expected": 1
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "as-expected",
+          "line": 16,
+          "text": "147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it: unverifiable (as expected)",
+          "groups": [
+            "147",
+            "unverifiable"
+          ]
+        }
+      ],
+      "tail": [
+        "147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it: running (B11)",
+        "  · apply the patch",
+        "  · apply the patch: exited 0, 0.0 s",
+        "  · javac patched crosscut main",
+        "  · javac patched crosscut main: exited 0, 2.4 s",
+        "  · javac patched crosscut tests",
+        "  · javac patched crosscut tests: exited 0, 2.9 s",
+        "  · the crosscut tests",
+        "  · the crosscut tests: exited 0, 0.2 s",
+        "  · jvmcontract prove",
+        "  · jvmcontract prove: exited 1, 0.2 s",
+        "  · version of java",
+        "  · version of java: exited 0, 0.1 s",
+        "  · version of javac",
+        "  · version of javac: exited 0, 0.4 s",
+        "147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it: unverifiable (as expected)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/README.md",
+      "change": "added",
+      "bytes": 30817,
+      "sha256": "02545a5fc7d8066def31d660db018ec861220d2b352a6d52144e61a4ed148a32",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/result.json",
+      "change": "added",
+      "bytes": 26100,
+      "sha256": "f20ba619bd4766ec22e8789d3c187713371096a0084857c1b2e6dc6b6472921d",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/result.sarif",
+      "change": "added",
+      "bytes": 3390,
+      "sha256": "dbda3632e2a946cf5eb2c6d312d3cb109b9d1f94c0e461992067b1388da31835",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/statement.java",
+      "change": "added",
+      "bytes": 1765,
+      "sha256": "e1aec690f9f368b5ac9cbc4b8ec9897dce6faf5628d0846157ac3393a74bb002",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/verifier-output.txt",
+      "change": "added",
+      "bytes": 3053,
+      "sha256": "3567c003af865ac2a72d57b0f28ca339c127f9775a40ea24c6e56bb3ee246b45",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T02:19:57+00:00",
+    "applied": [
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/README.md",
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/result.json",
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/result.sarif",
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/statement.java",
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/verifier-output.txt"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/README.md": null,
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/result.json": null,
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/result.sarif": null,
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/statement.java": null,
+      "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it/verifier-output.txt": null
+    },
+    "why": null,
+    "staged": "bfd2f769a8d2aff2b9ba4ec1eb60b7ec22d94386f4b25c069db6eed7e811f2a7",
+    "disk": {
+      "resultBytes": 102400,
+      "retainedBytes": 4268875776
+    }
+  },
+  "attempt": {
+    "id": "20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44/001-79c503",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44/20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 50.6,
+  "declared": [
+    {
+      "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 5,
+        "unchanged": 3
+      },
+      "producer": "20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 58.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 66.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 50.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 15.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 13.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 15.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T02:08:32+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T02:09:26+00:00",
+      "admittedAt": "2026-12-27T02:09:29+00:00",
+      "startedAt": "2026-12-27T02:09:29+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 57.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "open",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 1
+    },
+    "asExpected": {
+      "examples": 1,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T021035Z-935857dca97aa531",
+      "outputs": "20261227T021036Z-0181183bdc206f54",
+      "diff": "20261227T021036Z-095105f311cdb946"
+    }
+  },
+  "storage": {
+    "allocation": "20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44.001.79c503",
+    "generation": "7f02bde9cf1e587a2341834c241260c3",
+    "access": "ordinary",
+    "review": {
+      "members": 210,
+      "bytes": 3218920,
+      "allocation": "1fc68356d7cdf0bc31bc314c11ad6599",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 179473231872,
+    "peakBytes": 4268855296,
+    "endBytes": 4268855296,
+    "retainedBytes": 4268855296,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4268834816,
+        "bytes": 4268834816,
+        "inodes": 158443
+      }
+    }
+  }
+}
