@@ -3,8 +3,8 @@
 use crate::{agents, capture, catalog, report, sessions::Details, Result};
 use itl_adapters::git;
 use itl_local::Store;
-use itl_standard::{Invocation, Outcome};
-use std::{collections::HashMap, env, ffi::OsString, fs, io::{ErrorKind, Write}, os::unix::fs::MetadataExt, path::Path};
+use itl_standard::{Invocation, Oid, Outcome};
+use std::{collections::{BTreeSet, HashMap}, env, ffi::OsString, fs, io::{ErrorKind, Write}, os::unix::fs::MetadataExt, path::Path};
 
 const GUIDE: &str = ".itl/README.md";
 const SETTINGS: &str = ".itl/project.toml";
@@ -19,6 +19,7 @@ const HELP: &str = "usage: itl init [--history]
 
 Set up this Git project. Adds a short guide and settings under .itl/ if they are missing,
 then lists what is left to do. It changes no other file. Run it again to check.
+The readiness check covers setup. A link records a contribution without certifying test coverage.
 
   --history  also add shared questions about recorded runs and picks";
 
@@ -74,6 +75,31 @@ fn add(root: &Path, out: &mut dyn Write) -> Result<()> {
     Ok(())
 }
 
+fn run_description(row: &Invocation, details: &Details) -> String {
+    let label = details.label(row.id).map(|s| format!("  ·  label {s:?}")).unwrap_or_default();
+    let base = row.base.as_ref().map_or_else(|| "unknown".into(), |id| id.to_string()[..12].to_owned());
+    format!("exit 0  ·  starting HEAD {base}{label}")
+}
+
+fn targets(commits: &BTreeSet<&Oid>, head: &str) -> String {
+    let noun = if commits.len() == 1 { "commit" } else { "commits" };
+    let ids = commits.iter().take(3).map(|id| id.to_string()[..12].to_owned()).collect::<Vec<_>>();
+    let mut list = format!("{noun} {}", ids.join(", "));
+    if commits.len() > 3 { list += &format!(" and {} more", commits.len() - 3); }
+    if !commits.iter().any(|id| id.to_string() == head) { list += " (different from HEAD)"; }
+    else if commits.len() > 1 { list += " (including HEAD)"; }
+    list
+}
+
+fn guide_check(file: &str) -> String {
+    // The instructions may point to a file with shell or Git pattern characters.
+    // Anchor the literal path at the repository root even when init ran below it.
+    let path = file.replace('\'', "'\\''");
+    format!("Check the committed guide reference. Use the instructions file you edited.\n     \
+             Exit 0 here means only that the file at HEAD mentions {GUIDE}.\n     \
+             itl run --label \"committed guide reference\" -- git grep -Fq {GUIDE} HEAD -- ':(top,literal){path}'")
+}
+
 fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let mut steps = Vec::new();
     if agents::on_path("itl", None).is_none() {
@@ -96,11 +122,12 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     }
     let mentions = |text: Vec<u8>| text.windows(GUIDE.len()).any(|part| part == GUIDE.as_bytes());
     let pointer = present.iter().find(|name| capture::read_file(&root.join(name)).is_ok_and(mentions)).cloned();
+    let new_readme = present.is_empty() && root.join("README.md").symlink_metadata().is_err_and(|e| e.kind() == ErrorKind::NotFound);
     if pointer.is_none() {
         if present.len() > 1 { present.retain(|name| name != "README.md"); }
         let action = if !present.is_empty() {
             format!("Add a line like this to {}", present.join(" or "))
-        } else if root.join("README.md").symlink_metadata().is_err_and(|e| e.kind() == ErrorKind::NotFound) {
+        } else if new_readme {
             "Add a line like this to a new README.md".into()
         } else {
             "First ask the user where to add a line like this".into()
@@ -116,50 +143,73 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, capture::LIMIT).ok());
     // The committed line can be in a file that the checkout no longer has.
     let untried = INSTRUCTIONS.into_iter().filter(|name| !present.iter().any(|seen| seen == name));
-    let mut places = present.iter().map(String::as_str).chain(untried).filter_map(committed);
-    let unsaved = FILES.iter().any(|(name, _)| committed(name).is_none()) || !places.any(mentions);
-    let before_commit = steps.len();
+    let saved_pointer = if FILES.iter().all(|(name, _)| committed(name).is_some()) {
+        present.iter().map(String::as_str).chain(untried).find(|name| committed(name).is_some_and(mentions))
+    } else { None };
+    let unsaved = saved_pointer.is_none();
     if unsaved {
-        let line = pointer.map_or("the line that points to the guide".into(), |name| format!("the line in {name}"));
+        let line = pointer.as_ref().map_or("the line that points to the guide".into(), |name| format!("the line in {name}"));
         let tool = match branch {
             Some(branch) => format!("Git, on branch {branch}"),
             None if jj => "jj".into(),
             None => "Git, with no branch checked out".into(),
         };
+        steps.push("Run the project's required checks before committing. Say what they cover, even if unrelated to setup.".into());
         steps.push(format!("Commit only {GUIDE}, {SETTINGS} and {line}. This checkout uses {tool}."));
     }
 
     let details = Details::display(store, out)?;
     let view = store.view();
-    let name = |row: &Invocation| details.label(row.id).map_or_else(|| row.id.to_string(), |text| format!("{text:?}"));
     let passed = || view.invocations().rev().filter(|row| row.outcome == Some(Outcome::Exit(0)));
-    let sessions: HashMap<_, _> = view.claims().filter(|c| c.withdrawn_by.is_none())
-        .map(|c| (c.session, &c.commit)).collect();
-    let links: HashMap<_, _> = details.links.values().filter(|l| l.withdrawn_by.is_none())
-        .map(|l| (l.invocation, &l.commit)).collect();
-    let linked = passed().find_map(|row| links.get(&row.id).or_else(|| sessions.get(&row.session)).map(|commit| (row, commit)));
+    let mut sessions = HashMap::<_, BTreeSet<_>>::new();
+    for claim in view.claims().filter(|c| c.withdrawn_by.is_none()) {
+        sessions.entry(claim.session).or_default().insert(&claim.commit);
+    }
+    let mut links = HashMap::<_, BTreeSet<_>>::new();
+    for link in details.links.values().filter(|l| l.withdrawn_by.is_none()) {
+        links.entry(link.invocation).or_default().insert(&link.commit);
+    }
+    let linked = passed().find(|row| links.contains_key(&row.id) || sessions.contains_key(&row.session));
     if linked.is_none() {
         // Many projects check first and then commit, so a check can start one commit earlier.
         // Older checks say nothing about HEAD, and link refuses one with missing details.
-        let mut near = head.map_or(vec![], |head| [vec![head.id], head.parents].concat());
-        if unsaved { near.truncate(1); }
-        let check = passed().find(|row| details.complete_for(row.id)
-            && row.base.as_ref().is_some_and(|base| near.contains(&base.to_string())));
-        if check.is_none() {
-            let step = "Record a quick check, one that passes in seconds:\n     itl run --label \"NAME\" -- COMMAND";
-            steps.insert(before_commit, step.into());
+        let near = |base: &Oid| head.as_ref().is_some_and(|h| {
+            let id = base.to_string();
+            h.id == id || !unsaved && h.parents.contains(&id)
+        });
+        let check = passed().find(|row| details.complete_for(row.id) && row.base.as_ref().is_some_and(near));
+        if let (Some(row), Some(head)) = (check, &head) {
+            steps.push(format!("Inspect this candidate. HEAD is now {}. A pre-commit check can count.\n     {}\n     itl show {}",
+                               &head.id[..12], run_description(row, &details), row.id));
         }
-        let (check, id) = check.map_or(("the check".into(), "INVOCATION".into()), |row| (name(row), row.id.to_string()));
-        let note = if jj { ". Type HEAD as shown, it is jj's @-" } else { "" };
-        steps.push(format!("Link {check} to the commit it supports{note}:\n     itl link --invocation {id} HEAD"));
+        let file = saved_pointer.or(pointer.as_deref()).or_else(|| present.first().map(String::as_str))
+            .unwrap_or(if new_readme { "README.md" } else { "FILE" });
+        let example = guide_check(file);
+        steps.push(if check.is_some() { format!("If it didn't check this change, try this instead.\n     {example}") } else { example });
+        let note = if jj { " Type HEAD as shown, it is jj's @-." } else { "" };
+        steps.push(format!("Link only a run that supported this commit. Use its invocation ID.{note}\n     \
+                            itl link --invocation INVOCATION HEAD"));
     }
 
-    if let (true, Some((row, commit))) = (steps.is_empty(), linked) {
-        writeln!(out, "Ready. {} passed and is linked to commit {}.", name(row), &commit.to_string()[..12])?;
-        return Ok(());
+    if let (true, Some(row), Some(head)) = (steps.is_empty(), linked, &head) {
+        writeln!(out, "Ready. Setup files and guide reference are committed at HEAD {}.", &head.id[..12])?;
+        writeln!(out, "Run {}  ·  {}", row.id, run_description(row, &details))?;
+        if let Some(commits) = links.get(&row.id) {
+            writeln!(out, "This run links directly to {}.", targets(commits, &head.id))?;
+        } else if details.complete_for(row.id) {
+            writeln!(out, "No direct link for this run.")?;
+        } else {
+            writeln!(out, "Direct links for this run are unknown.")?;
+        }
+        if let Some(commits) = sessions.get(&row.session) {
+            writeln!(out, "The whole session {} links to {}.", row.session, targets(commits, &head.id))?;
+        }
+    } else {
+        writeln!(out, "\nLeft to do:")?;
+        for (number, step) in steps.iter().enumerate() { writeln!(out, "  {}. {step}", number + 1)?; }
+        writeln!(out, "Ask the user if you aren't sure they want a step. Run itl init again to see what is left.")?;
     }
-    writeln!(out, "\nLeft to do:")?;
-    for (number, step) in steps.iter().enumerate() { writeln!(out, "  {}. {step}", number + 1)?; }
-    writeln!(out, "Ask the user if you aren't sure they want a step. Run itl init again to see what is left.")?;
+    writeln!(out, "Report what the command checked. Its label, exit 0 and a link don't prove it tested the commit.")?;
+    writeln!(out, "Even with the same HEAD, a run can include unfinished edits.")?;
     Ok(())
 }

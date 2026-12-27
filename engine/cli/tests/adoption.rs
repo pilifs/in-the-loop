@@ -1518,6 +1518,11 @@ fn init_checks_both_destinations_before_creating_either_file() {
     assert_eq!(fs::read(repo.join("tracked")).unwrap(), b"unstaged");
 }
 
+fn save_setup(repo: &Path, files: &[&str]) {
+    git(repo, &[&["add"], files].concat());
+    git(repo, &[&["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-qm", "setup", "--"], files].concat());
+}
+
 #[test]
 fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
@@ -1585,55 +1590,60 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     symlink("CLAUDE.md", repo.join("GEMINI.md")).unwrap();
     fs::write(repo.join("AGENTS.md"), "Rules\n").unwrap();
     let left = init();
-    let (record, link) = ("Record a quick check, one that passes in seconds:", "Link the check to the commit it supports:");
+    let record = "Check the committed guide reference.";
     assert_eq!(left[1], "1. Point others to the guide. Add a line like this to AGENTS.md or docs/rules.md:");
     let setup = "Commit only .itl/README.md, .itl/project.toml and";
-    assert_eq!(left[3..7], [&format!("2. {record}"), "itl run --label \"NAME\" -- COMMAND",
-                            &format!("3. {setup} the line that points to the guide. This checkout uses Git, on branch main."),
-                            &format!("4. {link}")]);
+    assert_eq!(left[0], "Left to do:");
+    assert!(left[3].contains("required checks before committing"));
+    assert_eq!(left[4], format!("3. {setup} the line that points to the guide. This checkout uses Git, on branch main."));
+    assert!(left[5].contains(record) && left[7].ends_with("':(top,literal)AGENTS.md'"));
+    assert!(left[8].contains("Link only a run that supported this commit"));
+    assert_eq!(left[9], "itl link --invocation INVOCATION HEAD");
 
     // Follow the list. Only Git keeps a branch checked out in a checkout set up for both.
     fs::write(&rules, format!("Rules\n{}\n", left[2])).unwrap();
     let commit = |tool| format!("2. {setup} the line in docs/rules.md. This checkout uses {tool}.");
-    assert_eq!(init()[3], commit("Git, on branch main"));
+    assert_eq!(init()[2], commit("Git, on branch main"));
     git(&repo, &["checkout", "-q", "--detach"]);
-    assert_eq!(init()[3], commit("Git, with no branch checked out"));
+    assert_eq!(init()[2], commit("Git, with no branch checked out"));
     fs::create_dir(repo.join(".jj")).unwrap();
     let left = init();
-    assert_eq!((&left[3], left[4].as_str()),
-               (&commit("jj"), "3. Link the check to the commit it supports. Type HEAD as shown, it is jj's @-:"));
+    assert_eq!(left[2], commit("jj"));
+    assert!(left[5].ends_with("':(top,literal)docs/rules.md'") && left[6].contains("HEAD as shown, it is jj's @-"));
     git(&repo, &["checkout", "-q", "main"]);
-    let save = |files: &[&str]| {
-        git(&repo, &[&["add"], files].concat());
-        git(&repo, &[&["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-qm", "setup", "--"], files].concat());
-    };
+    let save = |files: &[&str]| save_setup(&repo, files);
     save(&[".itl/README.md", "CLAUDE.md", "docs"]);
-    assert_eq!(init()[3], commit("Git, on branch main"));
+    assert_eq!(init()[2], commit("Git, on branch main"));
     // A check from just before a commit counts for that commit, but not for the ones after it.
     let check = |label| { read(&repo, &["run", "--label", label, "--", "true"]); };
     check("first");
-    assert_eq!(init()[2], "2. Link \"first\" to the commit it supports:");
+    assert!(init().iter().any(|line| line.contains("label \"first\"")));
     save(&["README.md"]);
-    assert_eq!(init()[1], format!("1. {record}"));
+    assert!(!init().join("\n").contains("candidate"));
     check("second");
     save(&[".itl"]);
-    assert_eq!(init()[1], "1. Link \"second\" to the commit it supports:");
+    assert!(init()[2].contains("label \"second\""));
     save(&["AGENTS.md"]);
-    assert_eq!(init()[1], format!("1. {record}"));
+    assert!(init()[1].contains(record));
 
     // A check that fails is recorded, but there is nothing to link yet.
     assert!(!itl(&repo, &["run", "--", "false"]).output().unwrap().status.success());
-    assert_eq!(init()[1], format!("1. {record}"));
+    assert!(init()[1].contains(record));
     good(itl(&repo, &["run", "--label", "type check", "--", "true"]).output().unwrap());
     let left = init();
-    assert_eq!(left[1], "1. Link \"type check\" to the commit it supports:");
-    let assertion = read(&repo, &left[2].strip_prefix("itl ").unwrap().split(' ').collect::<Vec<_>>());
+    assert!(left[1].contains("Inspect this candidate") && left[2].contains("label \"type check\""));
+    let candidate = left[3].strip_prefix("itl show ").unwrap();
+    let link = || read(&repo, &["link", "--invocation", candidate, "HEAD"]);
+    let assertion = link();
     let head = git(&repo, &["rev-parse", "--short=12", "HEAD"]);
-    assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
+    let ready = init();
+    assert!(ready[0].starts_with("Ready.") && ready[0].contains(head.trim()));
+    assert!(ready[1].contains("exit 0") && ready[1].contains("label \"type check\""));
+    assert!(ready[2].contains(&format!("links directly to commit {}", head.trim())));
     // Moving the pointer locally must not hide the one in HEAD.
     fs::write(&rules, "Rules\n").unwrap();
     fs::write(repo.join("README.md"), "See .itl/README.md").unwrap();
-    assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
+    assert_eq!(init(), ready);
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let before = snapshot(&dir);
     read(&repo, &["withdraw", assertion.split_whitespace().nth(1).unwrap()]);
@@ -1648,9 +1658,14 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     fs::rename(tmp.path().join("missing"), &marker).unwrap();
     assert_eq!(init(), left);
     // An explicit link keeps naming its original commit after the branch advances.
-    read(&repo, &left[2].strip_prefix("itl ").unwrap().split(' ').collect::<Vec<_>>());
+    link();
     save(&["README.md"]);
-    assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
+    let advanced = init();
+    let current = git(&repo, &["rev-parse", "--short=12", "HEAD"]);
+    assert_ne!(current, head);
+    assert!(advanced[0].starts_with("Ready.") && advanced[0].contains(current.trim()));
+    assert_eq!(advanced[1], ready[1]);
+    assert!(advanced[2].contains(head.trim()) && advanced[2].contains("different from HEAD"));
 
     // Nothing is written through a link that leaves the project.
     fs::rename(repo.join(".itl"), tmp.path().join("outside")).unwrap();
@@ -1658,6 +1673,98 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     fs::remove_file(tmp.path().join("outside/README.md")).unwrap();
     assert!(!itl(&repo, &["init"]).output().unwrap().status.success());
     assert!(!tmp.path().join("outside/README.md").exists());
+}
+
+#[test]
+fn init_offers_a_committed_reference_check_and_keeps_pre_commit_runs_as_candidates() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let rules = "team's rules.md";
+    fs::write(repo.join(rules), "Run the converter test before committing.\n").unwrap();
+    symlink(rules, repo.join("AGENTS.md")).unwrap();
+    let below = repo.join("src");
+    fs::create_dir(&below).unwrap();
+    // The printed commands work below the root, with only Git and itl on PATH.
+    symlink(env!("CARGO_BIN_EXE_itl"), tmp.path().join("itl")).unwrap();
+    symlink("/usr/bin/git", tmp.path().join("git")).unwrap();
+    let init = || good(itl(&repo, &["init"]).current_dir(&below).env("PATH", tmp.path()).output().unwrap());
+    let shell = |line: &str| command(&repo, "/bin/sh").current_dir(&below).env("PATH", tmp.path())
+        .args(["-c", line]).output().unwrap();
+    let first = init();
+    let check = first.lines().map(str::trim).find(|s| s.starts_with("itl run ")).unwrap();
+    assert!(first.contains("only that the file at HEAD mentions .itl/README.md"));
+    assert!(first.contains("unfinished edits") && first.contains("Link only a run that supported this commit"));
+    fs::write(repo.join(rules), "See .itl/README.md\n").unwrap();
+    assert_eq!(shell(check).status.code(), Some(1)); // Still only in the working copy.
+    read(&repo, &["run", "--label", "converter test", "--", "sh", "-c", "test $((100 * 9 / 5 + 32)) = 212"]);
+    let candidate = init();
+    assert!(candidate.contains("candidate") && candidate.contains("label \"converter test\""));
+    assert!(candidate.contains("itl show ") && candidate.contains("itl link --invocation INVOCATION HEAD"));
+    assert!(candidate.contains(check) && !candidate.contains("Ready."));
+
+    let before = git(&repo, &["rev-parse", "HEAD"]);
+    let prior = itl(&repo, &["run", "--label", "local reference", "--", "grep", "-Fq", ".itl/README.md", rules]).output().unwrap();
+    let invocation = std::str::from_utf8(&prior.stderr).unwrap().split_whitespace().nth(4).unwrap();
+    save_setup(&repo, &[".itl", "AGENTS.md", rules]);
+    let head = git(&repo, &["rev-parse", "HEAD"]);
+    let after = init();
+    assert!(after.contains(&format!("itl show {invocation}")) && after.contains(&before[..12]) && after.contains(&head[..12]));
+    let link = first.lines().map(str::trim).find(|s| s.starts_with("itl link ")).unwrap();
+    good(shell(&link.replace("INVOCATION", invocation)));
+    let ready = init();
+    assert!(ready.contains(&format!("starting HEAD {}", &before[..12])));
+    assert!(ready.contains(&format!("links directly to commit {}", &head[..12])));
+    fs::write(repo.join(rules), "unfinished edit\n").unwrap();
+    good(shell(check)); // The same command now succeeds on the committed file.
+    assert_eq!(git(&repo, &["show", ":tracked"]), "staged");
+    assert_eq!(fs::read(repo.join("tracked")).unwrap(), b"unstaged");
+    assert_eq!(fs::read(repo.join("untracked")).unwrap(), b"private instruction bytes");
+}
+
+#[test]
+fn init_separates_direct_and_session_targets_even_when_a_withdrawal_is_missing() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    symlink(env!("CARGO_BIN_EXE_itl"), tmp.path().join("itl")).unwrap();
+    let path = format!("{}:/usr/bin:/bin", tmp.path().display());
+    let init = || good(itl(&repo, &["init"]).env("PATH", &path).output().unwrap());
+    fs::write(repo.join("README.md"), "See .itl/README.md\n").unwrap();
+    init();
+    save_setup(&repo, &[".itl", "README.md"]);
+    let a = git(&repo, &["rev-parse", "HEAD"]);
+    let step = itl(&repo, &["run", "--label", "guide", "--", "git", "grep", "-Fq", ".itl/README.md", "HEAD", "--", "README.md"])
+        .output().unwrap();
+    let session = session(&step);
+    let id = std::str::from_utf8(&step.stderr).unwrap().split_whitespace().nth(4).unwrap();
+    let direct = || read(&repo, &["link", "--invocation", id, "HEAD"]).split_whitespace().nth(1).unwrap().to_owned();
+    let first = direct();
+    read(&repo, &["link", &session, "HEAD"]);
+    fs::write(repo.join("next"), "later change").unwrap();
+    save_setup(&repo, &["next"]);
+    let b = git(&repo, &["rev-parse", "HEAD"]);
+    let second = direct();
+    read(&repo, &["link", &session, "HEAD"]);
+    let both = init();
+    for kind in ["links directly", "whole session"] {
+        let line = both.lines().find(|s| s.contains(kind)).unwrap();
+        assert!(line.contains(&a[..12]) && line.contains(&b[..12]) && line.contains("including HEAD"), "{both}");
+    }
+    read(&repo, &["withdraw", &second]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let before = snapshot(&dir);
+    read(&repo, &["withdraw", &first]);
+    let marker = snapshot(&dir).into_keys().find(|p|
+        p.file_name().unwrap().as_encoded_bytes().starts_with(b"data-") && !before.contains_key(p)).unwrap();
+    fs::rename(&marker, tmp.path().join("held")).unwrap();
+    let partial = init();
+    assert!(partial.contains("Ready.") && partial.contains("whole session") && partial.contains("Direct links for this run are unknown"));
+    assert!(!partial.contains("links directly") && !partial.contains("No direct link"));
+    fs::rename(tmp.path().join("held"), &marker).unwrap();
+    assert!(init().contains("No direct link for this run."));
+    read(&repo, &["run", "--session", &session, "--label", "unrelated", "--", "true"]);
+    let later = init();
+    assert!(later.contains("label \"unrelated\"") && later.contains("No direct link for this run."));
+    assert!(later.contains(&format!("whole session {session}")) && !later.contains("links directly"));
 }
 
 #[test]
