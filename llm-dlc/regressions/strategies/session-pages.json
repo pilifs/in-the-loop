@@ -13,7 +13,9 @@
       "claim": "Keep original revision bindings and distinguish every omission across layout changes.",
       "reason": "Compare exact historical answers with v1 and independently counted occurrences. The fixtures cannot confirm live inventory completeness.",
       "tests": [
-        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_three_layouts_and_the_original_revision",
+        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_first_layout_and_the_original_revision",
+        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_second_layout_and_the_original_revision",
+        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_current_layout_and_the_original_revision",
         "factory/test_session_pages.py::SessionPages.test_unknown_absent_and_uncommitted_have_distinct_membership"
       ],
       "alternative": "factory/test_session_pages.py::SessionPages.test_equal_releases_keep_distinct_identities_and_denials"
@@ -26,7 +28,7 @@
         "factory/test_session_pages.py::SessionPages.test_reconcile_all_pages_before_reading_any_object",
         "factory/test_session_pages.py::SessionPages.test_a_valid_new_census_or_edition_cannot_replace_the_pinned_one"
       ],
-      "alternative": "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_three_layouts_and_the_original_revision"
+      "alternative": "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_the_first_layout_and_the_original_revision"
     },
     {
       "strategy": "deterministic test",
@@ -131,6 +133,36 @@
         "factory/test_session_pages.py::SessionPages.test_release_record_and_approval_budgets_are_separate"
       ],
       "alternative": "factory/test_session_pages.py::SessionPages.test_split_utf8_short_reads_and_unsupported_whole_session_approval"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reject journal, inventory and permission contradictions as the single-copy reader does.",
+      "reason": "Both implementations get the same independently prepared gaps, orphan, pending preparation and denied extension. All input is invented.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_journal_gaps_that_q104_refuses",
+        "factory/test_session_pages.py::SessionPages.test_census_and_grant_conflicts_that_q104_refuses",
+        "factory/test_session_pages.py::SessionPages.test_a_refused_permission_is_no_pending_tail"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_pending_helper_and_tail_stay_partial_after_restart"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep metadata, original revision and predecessor boundaries consistent. Report a pending helper even when the root is ready.",
+      "reason": "Each broken relationship gets matching outer digests. The width limit is scaled down for a two-binding control.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_metadata_tip_and_a_longer_predecessor_must_fit",
+        "factory/test_session_pages.py::SessionPages.test_pending_helper_alone_is_partial_and_wide_revisions_are_refused"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_only_selected_bytes_are_needed_for_transitive_historical_prefixes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Verify private storage and the file identity at delivery.",
+      "reason": "A synthetic mode observation leaves permissions intact and a callback changes only a temporary fixture file. This is not a concurrent writer protocol.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_a_copy_stays_private_and_unchanged_until_the_answer"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_last_authority_loss_leaves_no_attempt_and_never_overwrites_a_prior_copy"
     }
   ]
 }

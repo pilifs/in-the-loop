@@ -150,6 +150,10 @@ can still be verified for a larger object. A lookup requiring an oversized page
 raises `unsupported whole-session approval`. Splitting the approval into separate
 checks could miss a refusal across the split. A streaming approval contract needs
 a separate decision. Pricing, usage and publication policy stay unchanged.
+The record count protects against many small records expanding into large in-memory
+tables. Even at the highest byte budget, a session with more than 16,384 records
+across its selected root and helpers cannot pass that approval step. Count both
+dimensions when assessing readiness for Q106.
 
 ## Measurements on invented data
 

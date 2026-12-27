@@ -2,6 +2,7 @@
 from dataclasses import replace
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -11,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.services import session_events, session_pages as pages, session_history
 from factory.test_session_history import Example, FIRST, MAIN, OLD, REPO, REVISION, SECOND, TAIL, exchange, ref, say
+from factory.test_session_events import request, target
 from factory.test_session_views import accepted, pending_tail
 from factory.services.session_history import Incomplete, digest, encode
 
@@ -49,29 +51,37 @@ class SessionPages(unittest.TestCase):
     def read(self, receipt, revision=FIRST, permit=accepted, **kwargs):
         return pages.read(self.path, receipt, lambda: self.selection, permit, revision=revision, **kwargs)
 
-    def test_cold_read_preserves_three_layouts_and_the_original_revision(self):
-        for layout, width in zip(("traces", "changes-traces", "llm-dlc-traces"), (69, 512, 4096)):
-            data = self.data = Example(layout)
-            data.advance(20, MAIN + TAIL, SECOND)
-            old = data.open()
-            self.selection = expected(data)
-            self.assertEqual(self.selection.prefix, old.pin.prefix)
-            receipt = self.produce(width)
-            self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
-            data.objects.clear()
-            result = self.read(receipt, occurrence=ref(11))
-            self.assertEqual(result["trace"], old.trace(FIRST))
-            self.assertEqual(result["trace"]["bindings"][0]["representation"], digest(MAIN))
-            self.assertEqual(result["occurrence"], dict(origin="itl", current=False, hasCut=True,
-                                                        visibility="public", bindings=1, linked=True))
-            self.assertEqual(result["coverage"], old.coverage())
-            self.assertEqual(result["coverage"]["visible"], 3)
-            self.assertEqual(result["inventory"], dict(links=3, events=18, grants=4, legacyWithoutCut=5,
-                origins={layout: 1, "providers": 3, "raw": 1, "itl": 2}, helpers={"private": 1},
-                visibility=dict(public=4, private=1, unrelated=1, excluded=1)))
-            self.assertEqual(self.read(receipt, OLD)["trace"], old.trace(OLD))
-            self.assertEqual(self.read(receipt, SECOND)["trace"], old.trace(SECOND))
-            self.path.unlink()
+    def test_cold_read_preserves_the_first_layout_and_the_original_revision(self):
+        self.check_layout("traces", 69, OLD)
+
+    def test_cold_read_preserves_the_second_layout_and_the_original_revision(self):
+        self.check_layout("changes-traces", 512, FIRST)
+
+    def test_cold_read_preserves_the_current_layout_and_the_original_revision(self):
+        self.check_layout("llm-dlc-traces", 4096, SECOND)
+
+    def check_layout(self, layout, width, revision):
+        # Cover the legacy reference, earlier cut and current cut in three
+        # cold reads. Each open already verifies every object and binding.
+        data = self.data = Example(layout)
+        data.advance(20, MAIN + TAIL, SECOND)
+        old = data.open()
+        self.selection = expected(data)
+        self.assertEqual(self.selection.prefix, old.pin.prefix)
+        receipt = self.produce(width)
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        data.objects.clear()
+        result = self.read(receipt, revision, occurrence=ref(11))
+        self.assertEqual(result["trace"], old.trace(revision))
+        wanted = {OLD: exchange(20, "blue", 3, 1), FIRST: MAIN, SECOND: MAIN + TAIL}
+        self.assertEqual(result["trace"]["bindings"][0]["representation"], digest(wanted[revision]))
+        self.assertEqual(result["occurrence"], dict(origin="itl", current=False, hasCut=True,
+                                                    visibility="public", bindings=1, linked=revision == FIRST))
+        self.assertEqual(result["coverage"], old.coverage())
+        self.assertEqual(result["coverage"]["visible"], 3)
+        self.assertEqual(result["inventory"], dict(links=3, events=18, grants=4, legacyWithoutCut=5,
+            origins={layout: 1, "providers": 3, "raw": 1, "itl": 2}, helpers={"private": 1},
+            visibility=dict(public=4, private=1, unrelated=1, excluded=1)))
 
     def test_unknown_absent_and_uncommitted_have_distinct_membership(self):
         self.data.add("empty", None, "changes-traces", [SECOND], visibility="absent")
@@ -411,3 +421,120 @@ class SessionPages(unittest.TestCase):
         self.assertEqual(self.read(receipt, SECOND, approval_bytes=len(raw))["trace"]["state"], "available")
         with self.assertRaisesRegex(Incomplete, "unsupported whole-session approval"):
             self.read(receipt, SECOND, approval_bytes=session_history.LIMIT + 1)
+
+    def refused_by_both(self, *changes):
+        """Q104 checks a whole history in memory. The joins here are written anew, so each needs its own case."""
+        for number, change in enumerate(changes):
+            with self.subTest(change=number):
+                data = self.data = Example()
+                change(data)
+                with self.assertRaises(Incomplete):
+                    data.open()
+                self.selection = expected(data)
+                with self.assertRaises(Incomplete):
+                    self.produce(4096)
+                self.assertFalse(self.path.exists())
+
+    def test_journal_gaps_that_q104_refuses(self):
+        def observed(kind, **fields):
+            return lambda d: d.events.append(say(80, kind, stream=ref(800), previous=ref(11), generation=1, **fields))
+
+        prepared = say(90, "CutBindingPrepared", attempt=ref(901), revision=SECOND, change=ref(902),
+                       pins=[dict(cut=ref(11), activity=ref(903), basis="unknown", authors=[])])
+        accepted_in_git = say(91, "CutGitObserved", attempt=ref(901), revision=SECOND, landing=SECOND,
+                              line=REVISION, outcome="accepted")
+        self.refused_by_both(
+            observed("CutGap", reason="incomplete"),
+            observed("CutObserved", session=ref(501), source=ref(888), boundary=22),
+            lambda d: d.events.append(accepted_in_git),
+            lambda d: d.events.extend([prepared, accepted_in_git]),
+            lambda d: d.events.append(say(80, "CutRevised", revises=ref(11), normalizer=ref(301), redaction=ref(302),
+                                          decisions=ref(303), length=len(MAIN), digest=digest(MAIN))))
+        self.data = Example()
+        self.data.events.append(prepared)
+        self.selection = expected(self.data)
+        self.assertEqual(self.read(self.produce(), SECOND)["trace"]["state"], "pending")
+
+    def test_census_and_grant_conflicts_that_q104_refuses(self):
+        def ghost(data):
+            data.grants["ghost"], data.pages["ghost"] = data.grants["old"], data.pages["old"]
+
+        def helper(data):
+            data.add("extra", exchange(20, "blue", 5, 2), "llm-dlc-traces", [], kind="helper")
+            data.rows[-1].update(session="old", access="ordinary", current=False, stream="child", generation=1)
+            data.grants["extra"].update(id="old", url=None)
+            data.deny("old", "held")
+
+        self.refused_by_both(
+            lambda d: d.rows[0].update(current=False),
+            lambda d: d.rows[-1].update(commits=[FIRST, OLD]),
+            lambda d: d.grants["neighbor"].update(id="old", url=None),
+            ghost, helper)
+
+    def test_a_refused_permission_is_no_pending_tail(self):
+        def held(data):
+            body = MAIN + TAIL
+            data.advance(20, body, SECOND)
+            data.events = data.events[:-4]
+            where = target(20, 1, cut=ref(21), access="public", encoding="release", purpose="read",
+                           representation=ref(220), length=len(body), digest=digest(body))
+            decision, _ = request(24, data.events[-1]["id"], where)
+            decision["data"]["allow"] = False
+            data.events.append(decision)
+            data.deny(ref(21), "pending")
+            data.rows[-1]["current"], data.rows[-2]["current"] = False, True
+
+        self.refused_by_both(held)
+
+    def test_metadata_tip_and_a_longer_predecessor_must_fit(self):
+        def other_pages():
+            return replace(streams(self.data), pages=([k, dict(p, note="Another note")] for k, p in self.data.pages.items()))
+
+        self.selection = pages.pin(REPO, REVISION, HEAD, len(self.data.events), other_pages())
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            pages.produce(self.path, self.selection, lambda: self.selection, other_pages(), self.fail)
+        self.selection = pages.pin(REPO, "9"*40, HEAD, len(self.data.events), streams(self.data))
+        with self.assertRaisesRegex(Incomplete, "missing"):
+            self.produce()
+        # The later rendering is shorter than the prefix that it has to extend.
+        self.data.advance(20, MAIN.splitlines(True)[0], SECOND)
+        self.selection = expected(self.data)
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            self.produce()
+        self.assertEqual(list(self.folder.iterdir()), [])
+
+    def test_pending_helper_alone_is_partial_and_wide_revisions_are_refused(self):
+        self.data.add("extra", exchange(20, "blue", 5, 2), "llm-dlc-traces", [], kind="helper")
+        self.data.rows[-1].update(session="old", access="ordinary", current=False)
+        self.data.deny("extra", "pending")
+        self.data.add("beside", exchange(24, "blue", 2, 2), "traces", [OLD])
+        self.selection = expected(self.data)
+        receipt = self.produce()
+        answer = self.read(receipt, OLD)
+        self.assertTrue(answer["partial"])
+        self.assertEqual((answer["coverage"]["prior"], answer["coverage"]["pendingHelpers"]), (0, 1))
+        self.assertNotIn("pending", answer["coverage"]["states"])
+        self.assertEqual(len(answer["trace"]["bindings"]), 2)
+        with patch.object(pages.index, "LOOKUP_LINKS", 1), self.assertRaisesRegex(Incomplete, "unsupported revision width"):
+            self.read(receipt, OLD)
+
+    def test_a_copy_stays_private_and_unchanged_until_the_answer(self):
+        receipt = self.produce()
+        for place, method in ((self.path, "lstat"), (self.folder, "stat")):
+            original = getattr(Path, method)
+            def exposed(path, *args, **kwargs):
+                info = original(path, *args, **kwargs)
+                if path == place:
+                    return os.stat_result((info.st_mode | 0o044, *info[1:]))
+                return info
+
+            with patch.object(Path, method, exposed), self.assertRaisesRegex(Incomplete, "unavailable"):
+                self.read(receipt, None)
+
+        def touched(sid, kind, raw):
+            with self.path.open("ab") as out:
+                out.write(b" ")
+            return True
+
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            self.read(receipt, permit=touched)
