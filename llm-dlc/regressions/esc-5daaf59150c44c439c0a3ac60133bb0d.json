@@ -1,0 +1,42 @@
+{
+  "id": "esc-5daaf59150c44c439c0a3ac60133bb0d",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory reviewer fallback rehearsal",
+  "paths": [
+    "factory/services/reviewer_fallback_lab.py",
+    "llm-dlc/loops/reviewer-fallback-results.md"
+  ],
+  "head": "6769992cda2c98a274cb0f6f0d5796f5e8f756f4",
+  "submitted": "6769992cda2c98a274cb0f6f0d5796f5e8f756f4",
+  "firstFailure": "6769992cda2c98a274cb0f6f0d5796f5e8f756f4",
+  "originalRun": "mat-q228",
+  "detectingRun": "mat-q228, ma-r workspace review",
+  "symptom": "The recommended fresh round needed the worker to close before its own candidate was integrated. Real workspace checks refused both closing and returning to the line.",
+  "evidence": "llm-dlc/loops/reviewer-fallback-results.md#unintegrated-work",
+  "expected": "Keep the worker on the unlanded parent. Distinguish a separately authorized additional reviewer from a single replacement or a later round.",
+  "invariant": "A blocked repair cannot depend on moving the worker off its unlanded candidate.",
+  "cause": "A workspace readiness stand-in let a blocked worker close.",
+  "miss": "missing integration",
+  "whyMissed": "The synthetic commit was never the real parent of the trial worker.",
+  "lesson": "Test closure and sync on the actual unintegrated workspace parent before recommending a move.",
+  "strategy": "reviewer-fallback",
+  "owner": "Factory review continuity",
+  "next": "Exercise an additional reviewer with the real movement checks.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/reviewer-fallback-results.md#unintegrated-work",
+  "guards": [
+    {
+      "selector": "factory/test_reviewer_fallback.py::Fallback.test_named_alternate_needs_an_independent_round",
+      "strategy": "unit",
+      "claim": "A new round is unavailable while the candidate is off the line.",
+      "control": "Compare the same closed alternate and worker on both sides of the simulated integration and with unknown inclusion.",
+      "reason": "A closed reviewer does not tell whether the worker can leave a private parent.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/reviewer-fallback-results.md#unintegrated-work"
+      }
+    }
+  ]
+}

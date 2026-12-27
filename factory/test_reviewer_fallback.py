@@ -28,13 +28,18 @@ class Fallback(unittest.TestCase):
         for observed in (("Oak", 3), ("Willow", 4), ("Oak", 2), None):
             self.assertFalse(same_owner(expected, observed))
 
-    # guards: esc-e6a09507bb2243c18e29c76b2e4e053c
+    # guards: esc-e6a09507bb2243c18e29c76b2e4e053c esc-5daaf59150c44c439c0a3ac60133bb0d
     def test_named_alternate_needs_an_independent_round(self):
         for original in (True, False):
-            self.assertEqual(route(registered=True, closed=False, original_folder=original), "wait")
-            self.assertEqual(route(registered=True, closed=True, original_folder=original), "request a fresh round")
-        self.assertEqual(route(registered=False, closed=False, original_folder=False), "wait")
-        self.assertEqual(route(registered=False, closed=False, original_folder=True), "ask about same-seat continuation")
+            self.assertEqual(route(registered=True, closed=False, original_folder=original, on_line=False), "wait")
+            self.assertEqual(route(registered=True, closed=True, original_folder=original, on_line=None), "wait")
+            self.assertEqual(route(registered=True, closed=True, original_folder=original, on_line=False),
+                             "ask about an additional reviewer")
+            self.assertEqual(route(registered=True, closed=True, original_folder=original, on_line=True),
+                             "request a fresh round")
+        self.assertEqual(route(registered=False, closed=False, original_folder=False, on_line=False), "wait")
+        self.assertEqual(route(registered=False, closed=False, original_folder=True, on_line=False),
+                         "ask about same-seat continuation")
 
     # guards: esc-75e7fcbd26164abb98a72cab99664b4a
     def test_all_observations_need_the_new_round(self):

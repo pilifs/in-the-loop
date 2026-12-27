@@ -38,31 +38,41 @@ registered on another team. Willow was a fresh session, used in a
 separate same-seat control. At minute 110, West's supplied status was
 current. Nothing inferred how much quota remained or when it would reset.
 
-### A named alternate with a seat
+### Named alternate while the fix is off the line
 
-1. Have the actions advisor tell Filip and window 0 precisely which old review
-   is suspended. Keep publication blocked. Preserve the old report, receipt,
-   exact assignment, generation, unresolved findings and delivery state.
-   Tell the returning primary through the authorized coordination channel to
-   wait for reconciliation and never reclaim a seat or start another review.
-2. A named alternate cannot adopt Oak's registration, even after closing
-   their prior round. Ask Filip for **separate explicit approval** of the new
-   round, its worker, reviewer, work edition and exact range. Existing
-   commitments, holds, all required reviewers and pauses still apply.
-   Reconcile the earlier delivery and workspaces first. Neither a stop
-   nor this checklist authorizes a close, move, new start or reuse of a grant.
-   If closing or moving the worker with unintegrated work is not allowed,
-   keep waiting for Filip. The exercise substitutes initial workspace readiness.
-3. Only when independently permitted, finish the necessary prior assignments
-   under the ordinary rules. Maple and Ivy use their own seats and registered
-   folders for the fresh round. Require a new handoff and an independent
-   full-range review including open findings, combined checks and any later
-   changes. A late report in the old round counts only there.
-4. Immediately before relying on the report, window 0 rechecks owner,
-   generations, roster, exact phase, base, candidate, edition, current line,
-   combined checks and remaining issues. Compare all evidence again before
-   landing. On disagreement, keep the step blocked for Filip. An observed
-   match grants no authority. Publication has its own authorization.
+1. Have the actions advisor tell Filip and window 0 which review is suspended.
+   Preserve unresolved issues, notices, exact owner and assignment generations,
+   frozen scope and the worker's private revision. Instruct the primary through
+   the authorized channel to wait for reconciliation on return. Never reclaim
+   a seat or repeat the review without the person's decision.
+2. **Keep Maple on the unlanded fix.** Neither closing nor moving Maple back
+   to the line works here. Ivy cannot take over Oak's registration, even
+   after closing her own round. With ordinary prior work reconciled, ask
+   Filip whether to name Ivy as an **additional** reviewer for this exact
+   round and revision, which independent review is required, and what
+   remains blocked. If a single registered reviewer is required, this
+   route cannot meet it. Wait for Filip.
+3. Only with that separate authority, Ivy joins the same round in her own
+   seat and folder and follows the exact reported candidate. She reviews
+   the entire range, previous findings and combined checks afresh. The
+   original assignment remains. Two reviewer registrations cannot silently
+   become one. Record one disposition by the named alternate. The person
+   must reconcile the required roster and any conflicting findings.
+4. Window 0 still checks the generation, current owner, exact report, base,
+   edition, phase, revision, checks, unresolved findings, writer evidence
+   and holds before relying on it. A later change needs new coverage.
+   The dispatcher requires one reviewer and refuses this round, even
+   when the overview matches. Its automatic close and follow-up cannot be
+   used. Leave the decision and any separately authorized handling with
+   Filip. No review permits publication.
+
+### A fresh round after integration
+
+Only after independent confirmation that Maple's work is on the line
+and each required close is permitted can the participants return to the
+line and start separately authorized work in another round. They retain
+their own workspaces. This control shows how old reports stay separate.
+It cannot resolve a pre-integration block.
 
 ### Same-seat continuation control
 
@@ -83,7 +93,10 @@ owner can disagree with the dispatch reader. Keep that route blocked.
 | Willow replaced Oak, no progress yet | reviewed | unmatched | matches the old report |
 | Willow reports working | working | unmatched | refused |
 | Willow reviews | reviewed | observed match | refused |
-| Fresh round, Ivy working | working | unmatched | refused |
+| Ivy added to the existing round | Ivy assigned | partial | refused, ambiguous pair |
+| Ivy and Oak both reviewed the same candidate | both reviewed | observed match | refused, ambiguous pair |
+| Oak returns incomplete | Ivy reviewed | partial | refused, ambiguous pair |
+| Fresh round after integration, Ivy working | working | unmatched | refused |
 | Fresh round, Ivy reviewed | reviewed | observed match | matches |
 
 The [Q164 verdict rehearsal](../../factory/pair-verdicts.md) separately
@@ -105,7 +118,7 @@ must wait for instructions and the watcher must recheck ownership.
 
 Keep the [ordinary handoff procedure](../../factory/pairs.md#review-and-handoff).
 The landed-assignment shortcut from Q191 cannot finish an unlanded repair.
-The demonstration's two unintegrated candidates have empty trees. A new
+The demonstration's two invented candidates have empty trees. A new
 round for an actual blocked fix is conditional on existing workspace and
 writer rules. The test authorizes no exception.
 
@@ -122,7 +135,7 @@ old clearance, old-owner writes and changed evidence. There is one active review
 and a chain of three distinct decisions. Exact retries append none. Even the
 final answer has `authorized=false`.
 
-Workspace discovery and initial readiness are stand-ins. The commits have
+The workspaces, readiness checks and movements use real local jj folders in a disposable repository. The commits have
 empty trees. The combined checks, decision contents, notice reconciliation,
 supported status and personal authorization are scenario inputs. The exercise
 cannot prove actual merit, remaining quota, delivery to a real replacement or
@@ -149,3 +162,18 @@ after close, refuse a stale short report and compare a shared provider
 other than North. The weaker answers were respectively current, continue
 in the old seat, matching and independent. All four corrected answers
 withheld those conclusions.
+
+## Unintegrated work
+
+At `6769992cda2c98a274cb0f6f0d5796f5e8f756f4`, outside writer line
+`2d10e67ae314223deec8f596350a89087943502c`, the reviewer used an actual
+unlanded workspace parent. Closing the worker and returning to the line
+were both refused. The first exercise had assumed workspace readiness.
+
+The corrected trial refused both operations. Ivy followed Maple's exact
+unlanded revision without moving Maple. The short list, overview and
+dispatch source check behaved as shown above. Even with both reports,
+the optional verdict check withheld the next step. One additional review
+was recorded and retrying did not duplicate it. Only after supplying a
+separate synthetic integration fact did Maple sync and close. At that
+point the new-round control passed. No real assignment changed.

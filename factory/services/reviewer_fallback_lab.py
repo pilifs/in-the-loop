@@ -83,10 +83,14 @@ def preflight(change, now, evidence, *, stopped, notice, consent, eligible, inde
     return "check the current seat in person"
 
 
-def route(*, registered, closed, original_folder):
+def route(*, registered, closed, original_folder, on_line):
     """Options to put to the person. Neither is permission to join."""
     if registered is True:
-        return "request a fresh round" if closed is True else "wait"
+        if closed is True and on_line is True:
+            return "request a fresh round"
+        if closed is True and on_line is False:
+            return "ask about an additional reviewer"
+        return "wait"
     if registered is False and original_folder is True:
         return "ask about same-seat continuation"
     return "wait"
@@ -105,7 +109,7 @@ def agree(readers, *, current_owner, fresh_review):
 def _readers(worker, target, seat):
     """Exercise the short list, the current-owner overview and the dispatch source check."""
     short, = worker.board(seat)
-    assert short["assignment"] == target.reviewers[0]
+    assert short["assignment"] in target.reviewers
     cut = pair_evidence.journal(worker.work, target.repository)
     assert not cut.problem
     by_id = {binding.member: binding for binding in cut.bindings}
@@ -128,10 +132,10 @@ def _write(path, content):
 
 
 def _repository(root):
-    """Small local history. No remote, workspace moves, real client or writer."""
+    """Small local history. Only synthetic workspaces, no remote, real client or writer."""
     def run(*cmd):
         return subprocess.run(cmd, cwd=root, text=True, timeout=6, check=True,
-                              stdout=subprocess.PIPE).stdout.strip()
+                              capture_output=True).stdout.strip()
     run("git", "init", "-q", "--template=")
     tree = run("git", "write-tree")
     base = run("git", "commit-tree", tree, "-m", "Base")
@@ -139,34 +143,38 @@ def _repository(root):
     second = run("git", "commit-tree", tree, "-p", first, "-m", "Later label repair")
     run("git", "update-ref", "refs/heads/trial", second)
     run("jj", "git", "init", "--colocate", ".")
+    run("jj", "new", base)
     kinds = root / ".itl/events"
     kinds.mkdir(parents=True)
     for source in (ROOT / ".itl/events/pairs.toml", verdicts.DECLARATION):
         shutil.copy(source, kinds)
     run("itl", "work", "init")
     run("itl", "work", "kinds", "update", "--by", "service:review-lab")
+    for name in ("author", "reader", "ivy"):
+        run("jj", "workspace", "add", "--colocate", "--name", name, "-r", base, str(root.parent / name))
     return (root / ".git/itl/repository").read_text().strip(), base, first, second
 
 
-def _refused(call, *args, **kwargs):
+def _refused(call, *args, reason=None, **kwargs):
     try:
         call(*args, **kwargs)
-    except Problem:
+    except Problem as error:
+        if reason:
+            assert reason in str(error), str(error)
+            print("refused ·", str(error))
         return
     raise AssertionError("expected a refusal")
 
 
 def _exercise(root):
     repository, base, first, second = _repository(root)
-    workspace, review = root / "author", root / "reader"
-    workspace.mkdir()
-    review.mkdir()
+    workspace, review = root.parent / "author", root.parent / "reader"
     worker = pairs.Pairs(workspace, actor=itl.agent("codex", "Maple"))
     old = pairs.Pairs(review, actor=itl.agent("codex", "Oak"))
     alternate = pairs.Pairs(review, actor=itl.agent("claude", "Willow"))
     assignment = worker.join("Maple", "worker", "album", "labels")
     member = old.join("Oak", "reviewer", "album", "labels")
-    report, note, series, details = [root / file for file in ("report", "note", "series", "details")]
+    report, note, series, details = [root.parent / file for file in ("report", "note", "series", "details")]
 
     def handoff(revision, number="labels"):
         digest = _write(report, "Review labeling for " + revision)
@@ -191,6 +199,7 @@ def _exercise(root):
         return verdicts.record(room, target, event, previous=previous, disposition=decision, series=series,
                                details=details, request=key([event, decision]))
 
+    pair_moves.jj(workspace, "new", first, snapshot=True)
     target = handoff(first)
     original = review_event(old, target, "Oak checked the first candidate")
     prior = record(old, target, original)
@@ -223,11 +232,10 @@ def _exercise(root):
     assert before == worker.work.ask({"status": {}})["head"]
 
     # A named alternate with an existing seat is a different case from a new session.
-    own = root / "ivy"
-    own.mkdir()
+    own = root.parent / "ivy"
     ivy = pairs.Pairs(own, actor=itl.agent("claude", "Ivy"))
     ivy.join("Ivy", "reviewer", "folio", "prior")
-    assert route(registered=True, closed=False, original_folder=False) == "wait"
+    assert route(registered=True, closed=False, original_folder=False, on_line=False) == "wait"
     _refused(ivy.join, "Oak", "reviewer", "album", "labels", replace=member)
     ivy.close()
     _refused(ivy.join, "Oak", "reviewer", "album", "labels", replace=member)
@@ -257,6 +265,7 @@ def _exercise(root):
     assert issue == record(alternate, target, fresh, prior, blockers=["label"], decision="changes")
     print("replacement · one current owner · prior clearance stale · finding preserved")
 
+    pair_moves.jj(workspace, "new", second, snapshot=True)
     later = handoff(second)
     answer(target, "missing")
     answer(later, "stale")
@@ -285,16 +294,41 @@ def _exercise(root):
     answer(later, "stale")
     print("separate return · generation", changed[1], "· reconcile before relying on any earlier review")
 
-    # Independently authorized scenario using Ivy's own seat and a fresh round.
-    assert route(registered=True, closed=True, original_folder=False) == "request a fresh round"
+    # No authority to abandon the worker's private parent or to drop Oak.
+    assert pair_moves.line(workspace) == base and pair_moves.inspect(workspace).parent == second
+    _refused(worker.close, reason="integrate the previous assignment")
+    _refused(pair_moves.sync, worker, reason="unlanded work")
+    assert route(registered=True, closed=True, original_folder=False, on_line=False) == "ask about an additional reviewer"
     named = replace(transfer, alternate=pairing.session(ivy.actor), generation=changed[1], target=later)
     assert preflight(named, 110, capacity, **facts) == "wait for the person"
-    # The fictional person separately approved this exact target and named the
-    # new round and both seats. Consent for Willow does not cover this round.
-    plan = (named, "labels-2", "Maple", "Ivy")
-    assert preflight(named, 110, capacity, **(facts | dict(consent=plan[0]))) == "check the current seat in person"
+    # The fictional person separately named Ivy to examine this revision.
+    assert preflight(named, 110, capacity, **(facts | dict(consent=named))) == "check the current seat in person"
     assert same_owner((named.owner, named.generation), worker.work.value(owner_key))
+    review_event(old, later, "Historical primary report before the outage")
+    extra = ivy.join("Ivy", "reviewer", "album", "labels")
+    expanded = replace(later, reviewers=tuple(sorted((member, extra))))
+    assert _readers(worker, expanded, "Ivy") == ("assigned", "partial", False)
+    assert pair_moves.sync(ivy, partner="Maple", revision=second)["parent"] == second
+    check = review_event(ivy, expanded, "Ivy checked findings and the entire unlanded range afresh")
+    decision = record(ivy, expanded, check)
+    assert decision == record(ivy, expanded, check)
+    assert _readers(worker, expanded, "Ivy") == ("reviewed", "observed-match", False)
+    assert not verdicts.read(worker, expanded, second)["nextCheck"]
+    old.status("incomplete", "repair")
+    assert _readers(worker, expanded, "Ivy") == ("reviewed", "partial", False)
+    assert len(list(worker.work.events(kind=rule.KIND, member=extra))) == 1
+    assert worker.current()[0].id == assignment and pair_moves.inspect(workspace).parent == second
+    print("additional reviewer · two registrations · no automatic decision or close")
+
+    # Supply a later integration fact separately. There is no real writer or landing.
+    pair_moves.jj(root, "new", second, snapshot=True)
+    assert pair_moves.line(workspace) == second
+    assert route(registered=True, closed=True, original_folder=False, on_line=True) == "request a fresh round"
+    pair_moves.sync(worker)
+    pair_moves.sync(ivy)
+    ivy.close()
     worker.close()
+    plan = (named, "labels-2", "Maple", "Ivy")
     assignment = worker.join(plan[2], "worker", "album", plan[1])
     member = ivy.join(plan[3], "reviewer", "album", plan[1])
     expected = worker.work.value(pairs.address("owner", "Ivy"))
@@ -334,8 +368,7 @@ def main():
                    ITL_TRANSFERS_HOME=str(root / "transfers"))
         for name in ("CONFIG", "STATE", "DATA", "CACHE", "RUNTIME"):
             env["XDG_" + name + ("_DIR" if name == "RUNTIME" else "_HOME")] = str(root / name)
-        with (patch.dict(os.environ, env, clear=True), patch.object(pairing, "location", side_effect=lambda path: path.name),
-              patch.object(pair_moves, "ready")):
+        with patch.dict(os.environ, env, clear=True):
             (root / "repo").mkdir()
             _exercise(root / "repo")
 
