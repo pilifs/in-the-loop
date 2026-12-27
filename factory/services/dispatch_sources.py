@@ -175,7 +175,8 @@ def wording(text, where="the message text", *, source=False):
     try:
         policy.check_text(text, source=source)
     except Problem as exc:
-        raise Problem(f"{exc} in {where}") from None
+        location = " · " + policy.source_location(text) if source else ""
+        raise Problem(f"{exc} in {where}{location}") from None
 
 
 def evidence(d, req, info, seats, grant, ref, save):

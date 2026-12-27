@@ -606,6 +606,12 @@ Use repository-relative paths for work targets. A bare file name must identify
 a single file on the line. A landing may change a work file at that path.
 Attach instructions only as frozen pages.
 
+A source refusal identifies the field, line and type of match. A test
+disposition in prose can mention restricted operations without instructing
+anyone to run them. The report has no verified field for that distinction.
+Leave it for personal review. Never remove evidence, rephrase a report or
+switch permissions to get a release.
+
 ```json
 {
   "windows": {"Birch-W": 41, "Birch-R": 42},

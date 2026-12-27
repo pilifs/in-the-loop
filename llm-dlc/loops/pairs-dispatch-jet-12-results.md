@@ -69,3 +69,20 @@ histories intact. The terminal's return to interactive review woke the
 advisor once. An outside editor's report could be recorded without
 adding the editor to a grant. A missing body was visible as such, and
 an unavailable note did not disturb the rest of the window.
+
+## The reported test disposition
+
+The invented review has twelve lines of harmless text, then “No slow
+tests were started.” on line 13. On `29df764744e0` the refusal named
+only the review and said that the user must decide. Both small checks
+failed on the missing location. After the change the response names
+line 13 and the test disposition in prose without quoting the report.
+
+The signed pair evidence includes a report digest. It has no verified
+test disposition field. Dropping even that whole line before checking
+the rest could leave an instruction such as “Start them now.” without
+its subject. Both versions of the example therefore remain refusals.
+The policy check sees all the original text. The diagnostic runs only
+after refusal. An actual test instruction, a phrase split across lines,
+a claimed decision, protected material and a direct command all remain
+refused. An unrelated statement about a count of passed checks succeeds.
