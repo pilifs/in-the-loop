@@ -1,0 +1,39 @@
+{
+  "id": "job-waits",
+  "behavior": "Explain the measured job wait using ordered observations",
+  "paths": ["jobs/job_times.py", "jobs/pipeline.py"],
+  "blocker": "The saved spans omit which presentation the reader selected. The same pending observation has a human description and an older JSON string contract. Use invented times to exercise both renderers without importing job history.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the write-to-start total and exclude overlapping or late nudge intervals in both report paths.",
+      "tests": [
+        "jobs/test_job_times.py::WaitExplanation.test_a_late_nudge_is_no_part_of_the_clean_reports_wait",
+        "jobs/test_job_times.py::WaitExplanation.test_polling_before_a_nudge_leaves_only_the_disjoint_measured_part"
+      ],
+      "reason": "The endpoints place the nudge four seconds after start or inside a separate twenty-second interval. Checking only whether each part fits by itself misses double counting.",
+      "alternative": "jobs/test_job_times.py::TheRecord.test_submission_to_start_is_measured_span_by_span_and_the_spans_add_up"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Name the origin of the pending clock and preserve both JSON forms, the minute threshold and the distinction between presence and first sighting.",
+      "tests": [
+        "jobs/test_job_times.py::WaitExplanation.test_pending_status_names_the_clock_and_keeps_both_json_forms",
+        "jobs/test_job_times.py::TheRecord.test_a_job_that_waits_says_since_when_and_whether_a_runner_was_active"
+      ],
+      "reason": "A completed timeline cannot show whether the pending formatter labels a clock started by a nudge as a known write.",
+      "alternative": "jobs/test_job_times.py::WaitExplanation.test_unknown_times_and_runner_presence_are_distinct_from_zero_and_absence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep valid ordered durations and distinguish missing times from measured zero. Rounded components must also fit.",
+      "tests": [
+        "jobs/test_job_times.py::TheRecord.test_submission_to_start_is_measured_span_by_span_and_the_spans_add_up",
+        "jobs/test_job_times.py::WaitExplanation.test_unknown_times_and_runner_presence_are_distinct_from_zero_and_absence",
+        "jobs/test_job_times.py::WaitExplanation.test_the_displayed_parts_fit_even_when_the_clocks_round_independently"
+      ],
+      "reason": "Vary individual clocks and the runner observation. Integer seconds alone miss the boundary where displaying hours hides seconds and fractional components round up independently.",
+      "alternative": "jobs/test_job_times.py::TheRecord.test_what_nobody_recorded_is_unknown_and_never_zero"
+    }
+  ]
+}

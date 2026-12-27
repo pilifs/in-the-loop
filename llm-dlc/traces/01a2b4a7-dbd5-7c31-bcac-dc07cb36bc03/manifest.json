@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T20:58:07.222Z",
-  "duration_seconds": 75648,
+  "ended": "2026-12-27T21:59:08.039Z",
+  "duration_seconds": 79308,
   "stats": {
     "turns": 20,
-    "api_calls": 947,
-    "tool_calls": 1730,
-    "tool_errors": 22,
+    "api_calls": 1051,
+    "tool_calls": 1937,
+    "tool_errors": 24,
     "compactions": 1,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 1613554,
-      "output_tokens": 343176,
-      "cache_read_input_tokens": 258915291,
+      "input_tokens": 1700039,
+      "output_tokens": 380955,
+      "cache_read_input_tokens": 311693250,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 923,
-    "Bash": 726,
-    "apply_patch": 77,
+    "exec": 1027,
+    "Bash": 823,
+    "apply_patch": 83,
     "wait": 4
   },
   "files_touched": [
@@ -41,6 +41,9 @@
     "~/code/in-the-loop-eff/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
     "~/code/in-the-loop-eff/jobs/README.md",
+    "~/code/in-the-loop-eff/jobs/job_times.py",
+    "~/code/in-the-loop-eff/jobs/pipeline.py",
+    "~/code/in-the-loop-eff/jobs/test_job_times.py",
     "~/code/in-the-loop-eff/jobs/test_receipt_evidence.py",
     "~/code/in-the-loop-eff/jobs/test_script_inventory.py",
     "~/code/in-the-loop-eff/lib/README.md",
@@ -56,6 +59,7 @@
     "~/code/in-the-loop-eff/lib/tools/test_quick_draw.py",
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/job-waits-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/receipt-evidence-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/script-workflow-results.md",
@@ -64,6 +68,7 @@
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/job-waits.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-draw.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-history.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-parents.json",
@@ -89,24 +94,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:21:28.599Z",
-      "ended": "2026-12-27T20:58:07.222Z",
+      "ended": "2026-12-27T21:59:08.039Z",
       "turns": 7,
-      "api_calls": 457,
+      "api_calls": 561,
       "usage": {
-        "input_tokens": 718741,
-        "output_tokens": 157489,
-        "cache_read_input_tokens": 107310176,
+        "input_tokens": 805226,
+        "output_tokens": 195268,
+        "cache_read_input_tokens": 160088135,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 458624
+      "peak_context_tokens": 546794
     }
   ],
   "log": {
-    "sha256": "17656e92e820aea42781da4d81d20d50866c9410ad08a732bba2a993246313ce",
-    "bytes": 8370598,
-    "lines": 7752,
+    "sha256": "01261062af7464f58ad6a6895ac4a041baf02bfdd9b0e42e216861287ed37077",
+    "bytes": 9152672,
+    "lines": 8638,
     "gzip_bytes": null,
-    "cutId": "c16024c0f715daa7b83d5a685e356c5ccf5736a6a97902d2660af8bf9fb4dac7",
+    "cutId": "b1099ebe9564386e0beb6d3eb7095a29298b8ff9d6bdbeb74147da0349c055df",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -327,6 +332,14 @@
       "summary": "Compare the evidence for a receipt that arrives before its job",
       "body": "Exercise the collector, audit, private result projection and viewer on the same invented histories. Record a separate ITL observation against verified disposable landings. A digest can identify admitted bytes, while rebuilding the saved comparison input from those bytes conceals disagreements. Keep production acceptance and publication unchanged.\n\nAll eight new comparison cases passed on their first attempts in isolated quick run 3782640cbc974afa97ab4c44c6384bd2. Four targets passed, 238 saved cases agreed and the selector omitted no slower cases. The test register, 232 guides and the results page passed their checks.",
       "log_sha256": "17656e92e820aea42781da4d81d20d50866c9410ad08a732bba2a993246313ce"
+    },
+    {
+      "change_id": "qwvsozzsxyztumyqvwnvxyqounstwzrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain queue waits without counting a late nudge twice",
+      "body": "Describe pending time from the recorded write or first nudge for the job. Keep the measured total, name runner presence only at the nudge, and show ordered components within the wait and the displayed rounding budget. Preserve both JSON status forms, report data and the producer. The timing helper remains watched.\n\nPaired invented timelines gave byte-identical structured answers across 16 examples. A grid of 6,655 timelines left no displayed excess. Isolated quick series 56ac44b565b84d4cb21126f765db437c passed 288 targets and 239 saved replays after correcting scratch setup. It omitted 2,407 slower selections. The register, strategy and guide checks passed.",
+      "log_sha256": "01261062af7464f58ad6a6895ac4a041baf02bfdd9b0e42e216861287ed37077"
     }
   ],
   "logs": {
@@ -525,6 +538,15 @@
       "lines": 7752,
       "gzip_bytes": null,
       "cutId": "c16024c0f715daa7b83d5a685e356c5ccf5736a6a97902d2660af8bf9fb4dac7",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "01261062af7464f58ad6a6895ac4a041baf02bfdd9b0e42e216861287ed37077": {
+      "url": null,
+      "bytes": 9152672,
+      "lines": 8638,
+      "gzip_bytes": null,
+      "cutId": "b1099ebe9564386e0beb6d3eb7095a29298b8ff9d6bdbeb74147da0349c055df",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
