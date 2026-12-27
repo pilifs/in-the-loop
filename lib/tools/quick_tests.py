@@ -10,7 +10,7 @@ stays out, and so does one that takes over a second. A test whose own text has c
     python3 lib/tools/quick_tests.py    # once: learn from the recorded runs which tests were quick
 """
 import ast
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import contextlib
 from dataclasses import dataclass, field
@@ -399,6 +399,107 @@ def expected(run, known):
     """What each test in a run of one file should take."""
     left = set(run[2].get("ITL_TESTS_LEFT_OUT", "").split("\n"))
     return {test: min(took) for test, took in known.get(run[0], {}).items() if test not in left}
+
+
+# The three suites specified for separate reporting. Adding a file to EVERYWHERE must not move it
+# into this group. A whole file explicitly named at the command line is a different choice too.
+_WHOLE_GROUP = ("factory/test_borders.py", "llm-dlc/tools/test_architecture.py", "verification/test_workflow_replay.py")
+
+
+def _preview_rows(root, runs, rows, choices, known, scope):
+    """Describe only retained files, before any division among workers. Never run discovery code."""
+    import cost_inventory
+
+    kept = {f: env for f, _, env, _ in runs if f.endswith(".py")}
+    registered = defaultdict(lambda: defaultdict(list))
+    for row in rows:
+        if row.get("file") in kept and row.get("name"):
+            registered[row["file"]][row["name"]].append(row)
+    for file, env in kept.items():
+        skip = set(env.get("ITL_TESTS_LEFT_OUT", "").splitlines())
+        methods = registered[file]
+        # The register alone misses new definitions. Conversely a stale time alone names no selected method.
+        try:
+            mod = cost_inventory.PyModule(root / file)
+            current = {f"{cls}.{name}" for cls, _, name, *_ in cost_inventory.python_cases(mod, root)}
+            incomplete = "load_tests" in mod.funcs or not current
+        except (OSError, ValueError, SyntaxError, RecursionError):
+            current, incomplete = set(), True
+        if incomplete:
+            yield file, "discovery incomplete", None, None, None, None
+        for name in sorted((current | methods.keys()) - skip):
+            entries = methods.get(name, [])
+            if not entries:
+                gap = "unregistered"
+            elif len(entries) != 1 or name not in current:
+                gap = "membership uncertain"
+            elif entries[0].get("tier") not in ("unit", "tool", "proof", "timing"):
+                gap = "tier unknown"
+            else:
+                gap = ""
+            if entries:
+                why, count, least = choices[file][name]
+            else:
+                samples = known.get(file, {}).get(name, ())
+                why, count, least = "unknown", len(samples), min(samples, default=None)
+            if why == "unconditional" or file in EVERYWHERE:
+                why = ("named whole suite" if scope == "files-quick" else
+                       "automatic whole suite" if file in _WHOLE_GROUP else "other whole suite")
+            elif why == "timing":
+                why = "not filtered"
+            tier = "unknown" if gap else "quick" if _default(entries[0]) else "other tier"
+            yield file + "::" + name, gap, count, least, why, tier
+
+
+def show_preview(root, reached, runs, rows, selection, known, once, scope):
+    """A bounded summary and the full numbered details from this same draw, on stdout only."""
+    choices, possible = {}, 0
+    for file, key, names in roster(rows, {r[0] for r in reached}):
+        choices[file] = dict(zip(names, selection["files"][key], strict=True))
+        # Even a wholly filtered file can return on another draw. Count registrations that fit
+        # individually in the budget on identical inputs. Do not simulate another invocation.
+        for method in once.get(file, ()):
+            if method in choices[file]:
+                why, _, least = choices[file][method]
+                possible += why == "filtered" and least <= AGAIN
+    counts, details = Counter(), []
+    for selector, gap, count, least, why, tier in _preview_rows(root, runs, rows, choices, known, scope):
+        if count is None:
+            counts["incomplete"] += 1
+            details.append((0, selector, gap))
+            continue
+        if count < TRIES:
+            speed = "short" if count else "missing"
+        else:
+            speed = "high" if least > LIMIT else "boundary" if least == LIMIT else "within"
+        counts[speed] += 1
+        if gap:
+            counts["incomplete"] += 1
+        if tier == "other tier":
+            counts["skips"] += 1
+        if speed == "high":
+            group = ("uncertain" if gap else "other tier" if tier == "other tier" else
+                     "automatic" if why == "automatic whole suite" else "other")
+            counts[group] += 1
+        if speed == "within" and not gap and tier == "quick":
+            continue
+        timing = f"minimum {least} s in {count}" if count else "no usable samples"
+        detail = " · ".join(filter(None, (speed, timing, why, gap or ("other tier skip" if tier == "other tier" else ""))))
+        details.append((0 if gap or speed == "high" else 1, selector, detail))
+    draw = ("Named files have no draw." if scope == "files-quick" else
+            f"A later run can redraw. With the same inputs, {possible} filtered registration{'s' if possible != 1 else ''} could be drawn.")
+    coverage = f"incomplete ({counts['incomplete']} gaps)" if counts["incomplete"] else "no gaps found"
+    print(f"Quick Python preview · {scope} · {counts['high']} above {LIMIT} s in all {TRIES} samples")
+    print(f"  High · {counts['automatic']} automatic in the three whole suites · {counts['other']} other quick inclusions"
+          f" · {counts['other tier']} other-tier skips · {counts['uncertain']} uncertain")
+    print(f"  Timing · {counts['boundary']} at boundary · {counts['short']} short · {counts['missing']} missing"
+          f" · {counts['within']} within · {counts['skips']} other-tier skips across all histories")
+    print(f"  Static discovery · {coverage} · {len(details)} numbered details in this output. Fewer means a truncated view.")
+    print(f"  {draw} No execution or permission is established.")
+    for i, (_, selector, description) in enumerate(sorted(details), 1):
+        if not selector.isprintable():
+            selector = ascii(selector)
+        print(f"  Preview {i}/{len(details)} · {selector} · {description}")
 
 
 def share(seconds, jobs):

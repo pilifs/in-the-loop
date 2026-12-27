@@ -67,6 +67,16 @@
       ],
       "reason": "Change one method then simulate a parser failure. Keep a stale name and a discovered row outside the registered roster.",
       "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_inclusion_by_edit_an_empty_selection_and_named_files_draw_nothing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A preview can identify registrations available for a different future draw without deciding it.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_an_empty_preview_can_be_followed_by_a_draw_from_a_filtered_file",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_redraw_count_uses_a_fresh_budget_without_drawing_again"
+      ],
+      "reason": "Reverse the controlled rolls after an empty preview. Check both a method too expensive to draw and a second method that only fits a fresh budget.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_the_invocation_draw_survives_a_different_preview_and_a_skip"
     }
   ]
 }

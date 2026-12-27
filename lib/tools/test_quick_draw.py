@@ -128,6 +128,30 @@ class QuickDraw(unittest.TestCase):
         counts = evidence.runner_attempts(result.text)
         self.assertEqual((counts["executed"], counts["skipped"], counts["unreadable"]), (0, 1, []))
 
+    def test_an_empty_preview_can_be_followed_by_a_draw_from_a_filtered_file(self):
+        self.times[self.b][self.name] = [1.01]*3
+        with patch.object(quick_tests, "quick_once", wraps=quick_tests.quick_once) as once:
+            preview = self.invoke([1, 1], preview=True)
+        once.assert_called_once()
+        self.assertIn("0 above 0.2 s", preview.text)
+        self.assertIn("1 filtered registration", preview.text)
+        self.assertIn("nothing to run", preview.text)
+        self.assertNotIn("  Preview 1/", preview.text)
+        self.assertFalse(run_evidence.home().exists())
+        result = self.invoke([0, 0])
+        self.assertEqual(tests.account(result.text)[self.field], [self.a + "::" + self.name])
+        self.assertNotIn("Quick Python preview", result.text)
+        self.assertEqual(self.workers, [[self.a]])
+
+    def test_redraw_count_uses_a_fresh_budget_without_drawing_again(self):
+        self.times[self.b][self.name] = [0.8]*3
+        preview = self.invoke([0, 0], preview=True)
+        self.assertIn("1 filtered registration", preview.text)
+        self.assertIn(self.a+"::"+self.name, preview.text)
+        self.assertNotIn(self.b+"::"+self.name, preview.text)
+        self.assertIn("Named files have no draw", self.invoke([], preview=True, files=[self.b]).text)
+        self.assertEqual(self.workers, [])
+
     def test_selection_survives_an_unstarted_target_but_proves_no_pass(self):
         self.outcomes[self.b] = "unstarted"
         result = self.invoke([1, 0])
