@@ -468,8 +468,8 @@ class ReviewCases(unittest.TestCase):
 
     # guards: esc-23eceecd7227402a855d19c215984d0c
     def test_same_round_display_must_be_in_the_original_inventory(self):
-        from factory.services.watcher_gate_fixture import hold
         import json
+        from factory.services.watcher_gate_fixture import hold
         x = example()
         old = hold(x, original=oid("old"), current=oid("other"))
         self.assertEqual(self.evaluate(x)["disposition"], "eligible")
@@ -485,6 +485,7 @@ class ReviewCases(unittest.TestCase):
     # guards: esc-d3f353393fc248789d7e8f330e5f882d
     def test_an_unreported_helper_overlap_still_requires_judgment(self):
         from factory.services.watcher_gate_git import coverage, helpers
+        from factory.services.watcher_gate_fixture import pin
         x = example()
         p, data = x.proposal, x.facts["objects"]
         base, incoming = p["base"], p["revision"]
@@ -498,6 +499,9 @@ class ReviewCases(unittest.TestCase):
                      "briefs/accepted/part.md", "llm-dlc/loops/part.md"):
             with self.subTest(path=path), patch.dict(data, shared=[path]), self.assertRaisesRegex(rules.Refusal, "helper"):
                 helpers(data)
+            with patch.dict(data, shared=[path]):
+                pin(x, data)
+                self.assertEqual(self.evaluate(x)["reason"], "git.implicit-helper")
 
     # guards: esc-e791d7bd9d584a4aac2f438f9e588b57
     def test_ordinary_label_and_submitted_scope_cannot_expand_pilot_paths(self):
@@ -568,3 +572,128 @@ class ReviewCases(unittest.TestCase):
             self.assertEqual(subprocess.check_output(["git", "rev-parse", "--is-bare-repository"],
                                                      env=lab.env, cwd=root, timeout=4), b"true\n")
         self.assertFalse(root.exists())
+
+
+def invalid(field, value):
+    """Keep the wire type and break one fact. Use an invalid type where both Booleans are legal."""
+    if type(value) is dict:
+        return dict(value, unexpected=True)
+    if type(value) is list:
+        return [None]
+    if type(value) is bool:
+        return int(value) if field in ("pushStop", "idleRequired") else not value
+    if type(value) is int:
+        return 1 if field in ("errors", "blockers", "exit") else -1
+    if type(value) is str:
+        if value in ("ordinary", "passed", "clear"):
+            return {"ordinary":"campaign", "passed":"failed", "clear":"conditional"}[value]
+        if rules.digest(value, (32,40,64)):
+            return "0"*len(value)
+        return "invalid value"
+    return "missing"
+
+
+def variations(row):
+    """Yield each modified location and restore it before varying the next one."""
+    if type(row) is list:
+        for i, entry in enumerate(row):
+            for at in variations(entry):
+                yield (i, *at)
+    if type(row) is dict:
+        for k, original in list(row.items()):
+            try:
+                del row[k]
+                yield (k,"absent")
+                row[k] = invalid(k, original)
+                yield (k,"invalid")
+            finally:
+                row[k] = original
+            for at in variations(original):
+                yield (k, *at)
+
+
+class Sweep(unittest.TestCase):
+    """Bound each group separately so every control can stay in the quick selection."""
+
+    def deny(self, *names):
+        from factory.services.watcher_gates import examine
+        x = example()
+        self.assertEqual(examine(x.proposal, x).report["disposition"], "eligible")
+        for name in names:
+            value = x.proposal if name == "proposal" else x.facts[name]
+            for at in variations(value):
+                report = examine(x.proposal, x).report
+                self.assertNotEqual(report["disposition"], "eligible", (name,at))
+
+    def test_wrong_proposal_fields(self):
+        self.deny("proposal")
+
+    def test_wrong_verdict_fields(self):
+        self.deny("verdict")
+
+    def test_wrong_roster_or_series_fields(self):
+        self.deny("members","series")
+
+    def test_wrong_permission_and_operator_fields(self):
+        self.deny("writer","orders")
+
+    def test_wrong_history_and_owner_fields(self):
+        self.deny("objects","owners","paths")
+
+    def test_wrong_preview_and_request_fields(self):
+        self.deny("preview","request")
+
+    def test_wrong_hold_or_personal_release_fields(self):
+        from factory.services.watcher_gate_fixture import hold
+        from factory.services.watcher_gates import examine
+        x = example()
+        start = hold(x, original=oid("unrelated"))
+        start["release"] = dict(verified=True, actor="Filip",
+                                document=dict(format="pairs.dispatch.lift/1",
+                                              **{k:start[k] for k in ("scope","grant","batch","team","round")}))
+        x.facts["holds"]["stdout"] = "[]"
+        self.assertEqual(examine(x.proposal,x).report["disposition"], "eligible")
+        for name in ("history","holds"):
+            for at in variations(x.facts[name]):
+                report = examine(x.proposal,x).report
+                self.assertEqual(report["violationScope"], "group", (name,at))
+
+    def test_receipt_continuity_survives_only_append_or_verified_lift(self):
+        from factory.rules import watcher_gate_holds as holds
+        from factory.services.watcher_gate_fixture import hold
+        x = example()
+        start = hold(x, original=oid("unrelated"))
+        def snapshot():
+            return holds.history(x.proposal, x.facts["members"], x.facts["writer"]["installed"],
+                                 x.facts["holds"], x.facts["history"])[1]
+        original = snapshot()
+        start["handoffs"].append(dict(handoff=key("later"), revision=oid("later")))
+        holds.continuity(original, snapshot())
+        for field in ("assignment", "scope", "grant", "handoffs"):
+            with self.subTest(field=field), patch.dict(start, {field: [] if field=="handoffs" else key("different")}):
+                with self.assertRaisesRegex(rules.Refusal, "history-changed"):
+                    holds.continuity(original, snapshot())
+        start["release"] = dict(verified=True, actor="Filip",
+                                document=dict(format="pairs.dispatch.lift/1",
+                                              **{k:start[k] for k in ("scope","grant","batch","team","round")}))
+        x.facts["holds"]["stdout"] = "[]"
+        with self.assertRaisesRegex(rules.Refusal, "history-changed"):
+            holds.continuity(snapshot(), original)
+
+    def test_final_capture_rejects_changed_records_even_with_well_formed_ids(self):
+        from factory.services.watcher_gates import examine
+        for name, field, value in (
+            ("members", "handoff", key("other")), ("series", "run", key("other")[:32]),
+            ("verdict", "scope", key("other")), ("verdict", "assignment", key("other")),
+            ("verdict", "handoffDigest", key("other")), ("writer", "subject", key("other")),
+            ("writer", "writerRepository", key("other")[:32]), ("writer", "pilotPaths", ["elsewhere"]),
+            ("preview", "request", key("other")), ("preview", "objects", key("other")),
+            ("orders", "policy", key("other")), ("paths", "scope", key("other")),
+            ("history", "head", key("other")), ("holds", "installed", key("other")),
+        ):
+            x = example()
+            plan = examine(x.proposal, x)
+            self.assertEqual(plan.report["disposition"], "eligible")
+            x.facts[name][field] = value
+            with self.subTest(name=name, field=field):
+                self.assertTrue(plan.fence(x.request))

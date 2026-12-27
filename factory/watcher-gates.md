@@ -43,12 +43,12 @@ Run the examples under the test isolation described in the [results](../llm-dlc/
 from factory.services.watcher_gate_lab import Lab
 from factory.services.watcher_gates import examine
 
-lab = Lab()
-line = lab.commit({"docs/trees.md": "old"})
-hidden = lab.commit({"docs/CLAUDE.md": "old"}, line)
-tip = lab.commit({"docs/trees.md": "new"}, hidden)
-trial = lab.example(line, tip)
-assert examine(trial.proposal, trial).report["disposition"] == "review"
+with Lab() as lab:
+    line = lab.commit({"docs/trees.md": "old"})
+    hidden = lab.commit({"docs/CLAUDE.md": "old"}, line)
+    tip = lab.commit({"docs/trees.md": "new"}, hidden)
+    trial = lab.example(line, tip)
+    assert examine(trial.proposal, trial).report["disposition"] == "review"
 ```
 
 ## Consumers and fields
@@ -56,7 +56,7 @@ assert examine(trial.proposal, trial).report["disposition"] == "review"
 - **Collector.** Pass the exact scope into an examination. A desk match does not
   establish a clear verdict. Version 1 names `repository`, `team`, `round`, `phase`,
   `base`, `edition`, `assignment`, `reviewers`, `handoff`, `revision`, `expectedLine`
-  and `scope`. The repository ID has 32 lowercase hex digits. The worker assignment
+  and `scope`. The Pairs repository ID has 32 lowercase hex digits. The worker assignment
   and the sorted complete reviewer roster contain 64-digit event IDs. Report and
   decision events can have 32 or 64 digits. Revisions are full Git IDs. The scope
   is `factory.base.refs.key` of the object containing team, round, phase, base and
@@ -74,7 +74,10 @@ assert examine(trial.proposal, trial).report["disposition"] == "review"
   `revision` stops that revision and its dependents. `group` stops the entire
   selection. Reassess independent work separately. `none` accompanies a passing
   assessment. No private report or exception text is forwarded.
-- **Runner.** Bind the selection to generation, control ref, policy, grant,
+- **Runner.** Bind `writerRepository` to the writer baseline's own identifier.
+  The request's `repository` and the barrier belong to that store. Verify
+  the mapping between the two repositories independently. Their IDs need
+  not coincide. Bind the selection to generation, control ref, policy, grant,
   candidate, tree, submission and attempt. Use the exact `SubmissionRecorded`
   body that the writer will see. Keep the writer's original scope, owner,
   selection, generation, held-history and admission checks. Fail on any old
@@ -107,8 +110,15 @@ trusted protected-name definitions and the merge resolver. The runner supplies
 its own complete executable source set. Permission changes, links, service and
 job definitions, instructions, approval lists, redaction decisions and the
 checking code are outside this pilot. Even this implementation changes
-maintenance sources and needs ordinary human review. A helper that can merge a
-journal, finding or brief gives the watcher no extra authority.
+maintenance sources and needs ordinary human review. The approved pilot
+roots in `writer.pilotPaths` and the permitted work paths in `paths.allowed`
+are separate. Ordinary files must meet both. The example uses only `docs`
+as a pilot root. The operator has chosen no live roots here. A helper that
+can merge a journal, finding or brief gives the watcher no extra authority.
+Git compares both parents with their merge base. A shared change to one
+of those paths goes to review even when the helper inventory is empty.
+When the pair merges the line into its own work, compare that merge with
+the admitted parent. Earlier private commits still count.
 
 ## Trust boundary and open integration work
 
@@ -117,6 +127,17 @@ supply `Evidence`. It must not import a candidate module, read authority from
 a producer checkout, or accept a producer's list of changed paths. The fixture's
 approval, Pairs cut, classification, original handoffs, releases and custody
 are stand-ins. A digest is an identity check, never proof of the supplier.
+
+The runner needs an examination point **after** the writer has frozen the
+exact request and **before** it calls admission. The existing submission
+wrapper exposes only the final fence. Its signature alone cannot supply both
+checks. In the fixture, `approved` and `subject` represent a trusted evaluation
+of coverage by a pre-existing operator grant at that point. A future trusted
+grant reader would compare the actual repository pair, teams, paths, clock,
+policy and frozen attempt with the verified grant, then bind its answer to
+the complete proposal. The runner cannot issue or enlarge the grant itself.
+An advanced tip asks the runner for a new plan. A revision already included
+asks it to recover and verify the receipt.
 
 Each `read(name, probe)` must collect anew and return version 1, the exact
 probe, observed UTC seconds, `complete=true` and the corresponding `value`.

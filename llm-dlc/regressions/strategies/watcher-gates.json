@@ -317,6 +317,87 @@
       "tests": [
         "factory/test_watcher_gates.py::ReviewCases.test_the_lab_owns_only_its_disposable_store"
       ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_proposal_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Without a complete valid proposal there is no positive decision.",
+      "reason": "Delete or replace each selector in turn. All other facts remain as in the positive control.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_proposal_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_verdict_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every nested verdict field is part of the evidence.",
+      "reason": "Remove and corrupt each individual response field and common binding. Keep an independently valid series.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_verdict_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_roster_or_series_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The roster and matching series receipt cannot omit their identity or checks.",
+      "reason": "Vary each fact independently, keeping the other reader's exact record.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_roster_or_series_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_permission_and_operator_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Approval and operator controls must be affirmative and well formed.",
+      "reason": "Delete and corrupt required facts including explicit empty lists, binding, clock and generation.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_permission_and_operator_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_history_and_owner_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Git ownership and every path need complete trusted coverage.",
+      "reason": "Drop and corrupt each entry of the graph, owner and path records. A real object case separately checks file modes.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_history_and_owner_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_preview_and_request_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The actual request and preview cannot contain missing or invalid facts.",
+      "reason": "Sweep request, preview and their nested fields while holding all other observations fixed.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_preview_and_request_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_hold_or_personal_release_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "No malformed entry in a released hold can become an empty inventory.",
+      "reason": "Start from a verified historical release. Remove and corrupt each original record, proof or protocol value.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_hold_or_personal_release_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_receipt_continuity_survives_only_append_or_verified_lift"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Continuity requires a stable assignment and original history even when a release appears.",
+      "reason": "Append another handoff, then check a missing one, owner or scope substitution and disappearance of a verified release.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_receipt_continuity_survives_only_append_or_verified_lift"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_final_capture_rejects_changed_records_even_with_well_formed_ids"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The last capture rejects substitutions that look like valid identifiers.",
+      "reason": "Hold the plan fixed. Supply other plausible IDs from fourteen bound locations, one per attempted call.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_final_capture_rejects_changed_records_even_with_well_formed_ids"
+      ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }
   ]
