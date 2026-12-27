@@ -94,11 +94,12 @@ class Evidence(unittest.TestCase):
         self.assertEqual(feature["changeId"], "pr:github.com/fasterxml/jackson-core#1825")
 
         # Other established claims on this change cover different intervals.
+        parent = "a32eb36d3241d012afadad84e6dc083d2a92549f"
         fix = "c89e614a44f956ca870b391eadf5072185860074"
-        assessment = (ROOT / "verification/projects/fasterxml/jackson-core/1825"
-                      / f"a32eb36d3241d012afadad84e6dc083d2a92549f-{fix}"
-                      / "assessments/pool-link-coverage-6")
+        assessments = ROOT / "verification/projects/fasterxml/jackson-core/1825" / f"{parent}-{fix}" / "assessments"
+        assessment = assessments / "pool-link-coverage-6"
         review = json.loads((assessment / "review.json").read_bytes())
+        self.assertEqual(review["revisions"]["parent"], parent)
         self.assertEqual(review["revisions"]["fix"], fix)
         claims = {claim["id"]: claim for claim in review["claims"]}
         questions = {q["id"]: q for q in review["qualifiedQuestions"]}
@@ -130,15 +131,35 @@ class Evidence(unittest.TestCase):
         for field in ("lead", "summary"):
             with self.subTest(field=field):
                 text = feature[field]
-                self.assertIn("With a pool installed, exactly one caller reached the pool’s callback in each of "
+                self.assertIn("With a test pool, exactly one thread reached the pool’s callback in each of the "
                               f"{occupied['completePaths']:,} completed instruction orders.", text)
                 self.assertIn(f"With no pool, both returned silently in all {empty['completePaths']:,} orders.",
                               text)
-                self.assertIn("repaired", text)
                 self.assertNotIn(f"{total:,}", text)
+                self.assertIn("In one run,", text)
+                self.assertIn("failed on the old code and passed on the fix", text)
+                self.assertIn("The checker started both threads at the exchange that clears the pool link "
+                              "in the repaired code.", text)
 
-        self.assertIn(fix[:12], feature["steps"][0]["detail"])
-        verify = feature["steps"][2]
+        # The parent trial count belongs to a combined assertion in Jackson's release test.
+        comparison = assessments / "pool-link-coverage-2"
+        heading = "Concurrent releases and links"
+        notes = (comparison / "evidence-notes.md").read_text()
+        self.assertIn(f"## {heading}", notes.splitlines())
+        section = notes.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+        failed, trials = "2,571", "50,000"
+        self.assertIn(f"each ran {trials} trials", section)
+        self.assertIn(f"release oracle rejected {failed} trials and the link oracle rejected 7", section)
+        self.assertIn("release assertion combines callback count and final link state", section)
+        setup, trial, verify, evidence = feature["steps"][:4]
+        for revision in (parent, fix):
+            self.assertIn(revision[:12], setup["detail"])
+        self.assertIn("concurrentPoolReleaseReturnsRecyclerOnce", setup["body"])
+        self.assertIn(f"{failed} of {trials} trials failed on the parent", trial["detail"])
+        for fact in (comparison.name, heading, "exactly one delivery and a cleared pool link",
+                     "cannot tell us how many callbacks were duplicates or predict a failure rate in use"):
+            self.assertIn(fact, trial["body"])
+
         self.assertIn(f"{total:,} completed orders across all three starts", verify["detail"])
         self.assertIn(f"{cases['A']['completePaths']:,} orders with pool A, "
                       f"{cases['B']['completePaths']:,} with pool B and "
@@ -147,7 +168,7 @@ class Evidence(unittest.TestCase):
         heading = "Two repaired releases through typed callback entry"
         self.assertIn(f"## {heading}", (assessment / "review.md").read_text().splitlines())
         for reference in (assessment.name, "Q13", "Q14", heading):
-            self.assertIn(reference, feature["steps"][3]["body"])
+            self.assertIn(reference, evidence["body"])
         for side in ("parent", "fix"):
             self.assertEqual(claims["q12"]["sides"][side]["conclusion"], "open")
         self.assertIn("Q12 remains open on both the parent and repaired revisions", feature["scopeBody"])
