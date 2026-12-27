@@ -1,0 +1,19 @@
+[package]
+name = "lean-trial-kani"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Q115 Kani verification trial on jvmcontract Blaster::cycled and overflow fallback"
+
+[workspace]
+
+[profile.dev]
+opt-level = 2
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(kani)',
+    'cfg(lean_trial_disposable_branch)',
+    'cfg(lean_trial_disposable_mutation)',
+    'cfg(lean_trial_disposable_minus_one)',
+] }
