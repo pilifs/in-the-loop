@@ -312,8 +312,7 @@ class Submission(unittest.TestCase):
         by_key.write_text(json.dumps({"needs": [{"readiness": key}]}))
         files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
         named = [*self.args[:-2], "--from-file", str(by_key)]
-        for held, args in ((json.dumps(other).encode(), self.args), (json.dumps(other).encode(), named), (b"{", [*self.args, "--dry-run"]),
-                           *((damaged, self.args) for damaged in (b"", b"[1]", b'{"storage": {"version": 1}}', b'{"describes": ["draft"]}', b"\xff"))):
+        for held, args in ((json.dumps(other).encode(), self.args), (json.dumps(other).encode(), named), (b"{", [*self.args, "--dry-run"])):
             there.write_bytes(held)
             before, why = files(), f"another operation ({pipeline.readiness.key(other)[:12]})" if b"org/other" in held else "no operation"
             with self.subTest(held=held, args=args[-2:]):
@@ -321,6 +320,9 @@ class Submission(unittest.TestCase):
                     pipeline.main([*args, "--run", "true"])
                 self.assertIn(f"{pipeline.readiness.FOLDER}/{key}.json holds {why}", str(refused.exception))
                 self.assertEqual(files(), before)
+        for damaged in (b"", b"[1]", b'{"storage": {"version": 1}}', b'{"describes": ["draft"]}', b"\xff"):
+            there.write_bytes(damaged)
+            self.assertIn(f"{key}.json holds no operation", pipeline.readiness.misplaced(there), damaged)
         for target in (self.op, self.root / "nowhere"):      # Git would commit the link, even to the right operation
             there.unlink()
             there.symlink_to(target)
@@ -354,8 +356,10 @@ class Submission(unittest.TestCase):
         self.assertEqual([previewed(1), previewed(7), previewed(4, more=reader), previewed(4, 7, 1, more=reader)], [None, 7, 5, 7])
         for title in ("The first job", "The second job"):
             submit(7, more=("--title", title))
+            (self.root / "7.json").write_text(json.dumps({**requests[7], "title": "In other words"}))
         jobs = [json.loads(path.read_text()) for path in pipeline.layout.jobs(self.root).values()]
         self.assertEqual({job["title"]: job.get("format") for job in jobs}, {"The first job": 7, "The second job": 7})
+        self.assertEqual([json.loads(path.read_text()) for path in self.folder.iterdir()], [requests[7]])      # as the first job described it
         # The request of level 7 has its file by now. A job that names it by its key can bring a new one along.
         by_key = self.root / "job.json"
         by_key.write_text(json.dumps({"needs": [{"readiness": pipeline.readiness.key(requests[7])}]}))

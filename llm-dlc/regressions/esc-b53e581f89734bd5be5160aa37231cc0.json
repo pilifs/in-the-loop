@@ -1,0 +1,30 @@
+{
+  "id": "esc-b53e581f89734bd5be5160aa37231cc0",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Job submission",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_resubmit",
+    "jobs/pipeline.py::new_id"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-13",
+  "head": "5d9aefbfafe79c6c09ff27fb1f745f5cf9c641b1",
+  "expected": "Every job that is submitted again gets a file of its own.",
+  "symptom": "Two made-up jobs with the same title were submitted again within one second. Only the second new job was there afterwards.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#two-more-defects-only-recorded",
+  "invariant": "Writing a job never replaces another one.",
+  "cause": "The new name is made of the second and the first 40 characters of the title. resubmit writes over a file of that name, except for a row of a batch.",
+  "miss": "missing scenario",
+  "whyMissed": "The test of a name that is taken uses a row of a batch.",
+  "lesson": "If a name is made from the time, try two in the same moment.",
+  "guards": [],
+  "gap": "The first of two such jobs is still lost without a word.",
+  "owner": "Job runner maintainer",
+  "next": "Refuse a name that is taken for every job, as for a row of a batch.",
+  "settledBy": "Of two made-up jobs with the same title in one second, the second is refused and the first stays."
+}

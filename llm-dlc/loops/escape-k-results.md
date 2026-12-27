@@ -9,7 +9,8 @@ This round checked whether the tests around setup and test evidence notice the f
   next step too, and the user could be asked to allow [a source that nobody asked for](#a-source-that-nobody-asked-for).
 - Only tests and records changed here. Round spy-q40 repaired both defects on the same day, as described below them. It
   [found two more](#found-on-the-way), which round spy-11 repaired. That round found
-  [one more](#a-first-job-without-its-level), which round spy-12 repaired.
+  [one more](#a-first-job-without-its-level), which round spy-12 repaired. Round spy-13 repaired
+  [what `resubmit` did with a request](#a-job-that-is-submitted-again).
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -263,7 +264,7 @@ None of them starts a process. `jobs/test_delayed_setup.py::RequestFiles.test_a_
 does the same for the [repair before](#the-repair-only-the-operation-that-the-key-names), because the quick run leaves out
 the test with real commits on a busy machine. It fails on `665fa90888f3`. Thirty-two planted faults were all noticed.
 
-`resubmit` still writes its job without a look at the request's file.
+`resubmit` still wrote its job without a look at the request's file, [until round spy-13](#a-job-that-is-submitted-again).
 
 ### A first job without its level
 
@@ -287,6 +288,39 @@ no process and fails on `889c62c7d877`. Thirteen planted faults were all noticed
 If a job or a manifest names a request only by its key, the level comes from the request's file. While this checkout lacks the
 file, that request adds no level to the job. This hasn't changed.
 
+### A job that is submitted again
+
+Round spy-13, 27 December, on `5d9aefbfafe7`. `resubmit` never looked at the file of a job's setup request. This is
+[esc-67376e6586f142fab4e30129988b195f](../regressions/esc-67376e6586f142fab4e30129988b195f.json).
+
+| The request's file in this checkout | Before | Now |
+|---|---|---|
+| Another operation or a damaged file | The new job was written, and its commit carried the wrong file. `resolve` wrote no resolution job for the request | Refused with the file's name, as in `submit`. Nothing is written |
+| Missing | The same, although the old job's commit had the request. `resolve` doesn't ask a job that is superseded | The request is read at that commit, or at the one that the old job named, and written with the new job |
+| Missing, and the old job stated no level or `--drop format` is used | The new job's level was too low, or there was none | The request's level counts |
+
+It was the same for a row of a batch, and for a resolution job that runs at its own commit, such as after `--refresh-source`.
+A resolution job that names another commit reads the request there and was never affected.
+
+If the old job's commits lack the request too, nobody can know its level. The job is accepted and keeps the level that it
+stated, as with a key alone in `submit`.
+
+These tests hold it, and each fails on `5d9aefbfafe7`. Only the last one starts processes, for its real commits:
+
+- `jobs/test_delayed_setup.py::SubmittedAgain.test_no_job_is_submitted_again_while_another_file_has_its_requests_name`
+- `jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_brings_its_lost_requests_along_and_states_their_level`
+- `jobs/test_delayed_setup.py::SubmittedAgain.test_a_request_that_nobody_has_any_more_leaves_the_level_that_the_job_stated`
+- `jobs/test_delayed_setup.py::AnAdmission.test_a_request_that_the_line_lost_is_read_at_the_commit_of_the_job_that_is_submitted_again`
+
+Forty-one planted faults were all noticed, by these tests and by those of `submit`.
+
+### Two more defects, only recorded
+
+| What | What happens |
+|---|---|
+| `submit` or `resubmit` with `--revision`, and that commit lacks the job's request | The job is accepted. `resolve` reads the request at that commit, finds none and writes no resolution job. [esc-48f70e8fc80c4db7913d934bf350a7c4](../regressions/esc-48f70e8fc80c4db7913d934bf350a7c4.json) |
+| `resubmit` twice within one second, for two jobs whose titles start with the same 40 characters | Both new jobs get the same name, and the second one replaces the first without a word. For a row of a batch `resubmit` refuses. [esc-b53e581f89734bd5be5160aa37231cc0](../regressions/esc-b53e581f89734bd5be5160aa37231cc0.json) |
+
 ## Planted faults
 
 Each fault went alone into a copy of the code. The last column has the quick tests that the starting revision had for the same files.
@@ -308,6 +342,8 @@ C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were see
 |---|---|---|
 | A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
 | A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
+| A job is accepted although the commit that it names lacks its request | Job runner maintainer | [esc-48f70e8fc80c4db7913d934bf350a7c4](../regressions/esc-48f70e8fc80c4db7913d934bf350a7c4.json) |
+| Two jobs that are submitted again in one second can get one name | Job runner maintainer | [esc-b53e581f89734bd5be5160aa37231cc0](../regressions/esc-b53e581f89734bd5be5160aa37231cc0.json) |
 | Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
 
 The slower tests did not run in this round. One exception was a mistake: the old test of the shallow mirror was started three times by its
