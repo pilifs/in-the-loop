@@ -594,3 +594,26 @@ class Selection(unittest.TestCase):
         rid = commit(t, *pages)
         rows = t.desk.decide(rid, {m["id"]: accept(m["id"]) for m in t.desk.pending()[rid]})
         self.assertEqual([r["status"] for r in rows], ["hold", "accepted"])
+
+    # guards: esc-f98079a3dabc4587b14387e9674230d6
+    @cost("tool")
+    def test_transitive_unavailability_precedes_waiting_and_completion(self):
+        t = self.trial()
+        a, b, x, y = names = ["factory/" + name for name in ("a", "b", "x", "y")]
+        rid = commit(t, *(t.page(name) for name in names),
+                     constraints={b: {"requires": [a]}, y: {"requires": [x]}})
+        rows = t.desk.decide(rid, {name: accept(name) for name in names})
+        first, second, third, fourth = map(reference, rows)
+        for ref in (third, fourth):
+            t.desk.materialize(ref)
+            t.desk.complete(ref, key("complete"))
+        self.assertEqual(t.desk.report(rid)[1]["waits"], [a])
+        self.assertEqual(t.desk.report(rid)[3]["waits"], [])
+        t.operator.withdraw(first, "retired input")
+        t.desk.hold(third, "recheck")
+        children = ["core/unfinished", "core/completed", "core/separate"]
+        later = commit(t, *(t.page(name) for name in children),
+                       constraints={children[0]: {"requires": [b]}, children[1]: {"requires": [y]}})
+        results = t.desk.decide(later, {name: accept(name) for name in children})
+        self.assertEqual([r["status"] for r in results], ["hold", "hold", "accepted"])
+        self.assertEqual(results[2]["queues"], ["Q5"])

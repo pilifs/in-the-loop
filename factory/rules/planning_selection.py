@@ -1,6 +1,7 @@
 """Deterministic projection of verified private intake events. No filesystem or sender."""
 from __future__ import annotations
 
+from graphlib import CycleError, TopologicalSorter
 import re
 
 from factory.base.problem import Problem
@@ -62,22 +63,28 @@ class State:
         self.prerequisites, self.withdrawn = {}, set()
         self.groups = {}
 
-    def _prerequisite(self, name, receipt, seen=()):
-        if receipt is None or (receipt, name) in self.withdrawn or name in seen:
+    def _prerequisite(self, name, receipt):
+        """Check every pinned edge before calling unfinished work viable. Expand a shared ancestor once."""
+        pending, graph, waiting = [(name, receipt)], {}, False
+        while pending:
+            dep, source = pending.pop()
+            other = self.current.get(dep)
+            if not other or other["receipt"] != source or (source, dep) in self.withdrawn:
+                return "unavailable"
+            if other["status"] == "completed" and other.get("legacy") and other["evidence"]:
+                continue
+            if other["status"] != "accepted":
+                return "unavailable"
+            if dep not in graph:
+                graph[dep] = other["requires"]
+                pending.extend(other["requires"].items())
+                if self.completed.get(dep, (None,))[0] != other["binding"]:
+                    waiting = True
+        try:
+            TopologicalSorter(graph).prepare()
+        except CycleError:
             return "unavailable"
-        other = self.current.get(name)
-        if not other or other["receipt"] != receipt:
-            return "unavailable"
-        if other["status"] == "completed" and other.get("legacy") and other["evidence"]:
-            return "complete"
-        if other["status"] != "accepted":
-            return "unavailable"
-        if self.completed.get(name, (None,))[0] != other["binding"]:
-            return "waiting"
-        if any(self._prerequisite(dep, source, seen + (name,)) != "complete"
-               for dep, source in other["requires"].items()):
-            return "waiting"
-        return "complete"
+        return "waiting" if waiting else "complete"
 
     def report(self, receipt):
         require(receipt in self.receipts, "unknown receipt")
@@ -125,6 +132,7 @@ class State:
         members, amendment = facts["members"], facts["amendment"]
         require(members and len({m["id"] for m in members}) == len(members), "duplicate or empty selection")
         if amendment is not None:
+            require(isinstance(amendment, dict), "expected an explicit amendment record")
             require(len(members) == 1 and not facts["covers"], "amend one individual edition at a time")
             m = members[0]
             name = m["id"]

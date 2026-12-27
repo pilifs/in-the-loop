@@ -145,7 +145,9 @@ Check both the cover row and the member's own dependency line. A Ref such as
 `CAM-01` resolves only within the declared table. Missing IDs, unresolved dependency
 prose and explicit exceptions hold that member. A missing
 prerequisite stays missing. A declined, withdrawn or uncertain prerequisite also
-holds a dependent before it consumes a number. Within a selection the desk
+holds a dependent before it consumes a number. This applies through the entire
+dependency chain, including an intermediate outcome that was already completed.
+Within a selection the desk
 considers prerequisite dispositions first. An accepted prerequisite may have
 a later completion record. Work waits for `complete(ref, evidence_digest)` on that exact binding.
 A sealed historical completion with matching evidence can satisfy a dependency.

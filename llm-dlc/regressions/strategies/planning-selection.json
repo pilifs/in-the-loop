@@ -136,6 +136,16 @@
       "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
       "alternative": "replay:planning-selection:made-up/coverage",
       "shrink": "Compare active and passive claims with a page naming a review requirement."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Unavailability anywhere in a dependency chain blocks a fresh Q even if an intermediate outcome is waiting or had completed.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_transitive_unavailability_precedes_waiting_and_completion"
+      ],
+      "reason": "Use recorded completion, hold and withdrawal in the same disposable journal to observe the queue number.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Withdraw the first input of an unfinished chain and hold the first input of a completed chain. A disjoint outcome still gets the next number."
     }
   ]
 }

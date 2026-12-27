@@ -62,3 +62,13 @@ A passive assertion of permission did not trigger the advisory hold. It granted 
 The check `test_passive_claim_is_advisory_only` compares both outcomes. Compare active and passive claims with a page naming a review requirement.
 
 Flag a direct passive authorization claim for review without interpreting it as a grant.
+
+## Transitive unavailability
+
+The second review of `a9722bfc45e1373fa6c4ce0bceec92f217c68d2a` found a separate case. A new dependent received a Q when its immediate prerequisite depended on a retired binding.
+
+Withdraw the first input of an unfinished chain and hold the first input of a completed chain. A disjoint outcome still gets the next number.
+
+Quick run `caa3a064af7547d5bdc2729160b29b5f` accepted all three new outcomes.
+With the full dependency check, run `24ba69a6783543ceb310ffc3334d4064` held both
+dependent outcomes. The independent one alone received Q5.

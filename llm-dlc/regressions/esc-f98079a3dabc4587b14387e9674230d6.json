@@ -1,0 +1,44 @@
+{
+  "id": "esc-f98079a3dabc4587b14387e9674230d6",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/rules/planning_selection.py"
+  ],
+  "head": "a9722bfc45e1373fa6c4ce0bceec92f217c68d2a",
+  "firstFailure": "a9722bfc45e1373fa6c4ce0bceec92f217c68d2a",
+  "submitted": "a9722bfc45e1373fa6c4ce0bceec92f217c68d2a",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 second review",
+  "symptom": "A new dependent received a Q when its immediate prerequisite depended on a retired binding.",
+  "expected": "Unavailability anywhere in a dependency chain blocks a fresh Q even if an intermediate outcome is waiting or had completed.",
+  "invariant": "Unavailability anywhere in a dependency chain blocks a fresh Q even if an intermediate outcome is waiting or had completed.",
+  "cause": "The decision returned waiting for an unfinished prerequisite before checking its ancestors. It also reduced a failed ancestor to waiting.",
+  "miss": "missing scenario",
+  "whyMissed": "The controls stopped at the immediate prerequisite.",
+  "lesson": "Withdraw the first input of an unfinished chain and hold the first input of a completed chain. A disjoint outcome still gets the next number.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#transitive-unavailability",
+  "next": "Retain both chain controls when changing prerequisite checks.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_transitive_unavailability_precedes_waiting_and_completion",
+      "strategy": "tool",
+      "claim": "Unavailability anywhere in a dependency chain blocks a fresh Q even if an intermediate outcome is waiting or had completed.",
+      "control": "Withdraw the first input of an unfinished chain and hold the first input of a completed chain. A disjoint outcome still gets the next number.",
+      "reason": "Use recorded completion, hold and withdrawal in the same disposable journal to observe the queue number.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#transitive-unavailability"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#transitive-unavailability",
+    "failure": "A new dependent received a Q when its immediate prerequisite depended on a retired binding.",
+    "fixed": "Unavailability anywhere in a dependency chain blocks a fresh Q even if an intermediate outcome is waiting or had completed."
+  }
+}

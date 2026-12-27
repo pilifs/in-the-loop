@@ -12,31 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T09:53:58.092Z",
-  "duration_seconds": 35805,
+  "ended": "2026-12-27T10:03:30.263Z",
+  "duration_seconds": 36377,
   "stats": {
     "turns": 7,
-    "api_calls": 346,
-    "tool_calls": 602,
-    "tool_errors": 7,
+    "api_calls": 365,
+    "tool_calls": 637,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 381601,
+    "peak_context_tokens": 392699,
     "usage": {
-      "input_tokens": 466145,
-      "output_tokens": 145722,
-      "cache_read_input_tokens": 74611395,
+      "input_tokens": 477400,
+      "output_tokens": 150556,
+      "cache_read_input_tokens": 81960876,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 340,
-    "Bash": 229,
-    "apply_patch": 33
+    "exec": 359,
+    "Bash": 244,
+    "apply_patch": 34
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
+    "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
     "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
@@ -54,24 +55,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T09:53:58.092Z",
+      "ended": "2026-12-27T10:03:30.263Z",
       "turns": 7,
-      "api_calls": 346,
+      "api_calls": 365,
       "usage": {
-        "input_tokens": 466145,
-        "output_tokens": 145722,
-        "cache_read_input_tokens": 74611395,
+        "input_tokens": 477400,
+        "output_tokens": 150556,
+        "cache_read_input_tokens": 81960876,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381601
+      "peak_context_tokens": 392699
     }
   ],
   "log": {
-    "sha256": "99c6643e593bac9ecab29c33d83b63de0d4f9be102e36af22f9379dc9f2e15f1",
-    "bytes": 3118652,
-    "lines": 2854,
+    "sha256": "f59e31691bcdd6ff02bd9c72ee8c4f7dd0f276d86fb238c68c9a3ef70725332a",
+    "bytes": 3221477,
+    "lines": 3004,
     "gzip_bytes": null,
-    "cutId": "30d36ff85cfab451e5c2a0dfa365e1b517ff41e364003658ab16bef30003a9e1",
+    "cutId": "8d050d5fdb2f918f76a48c853d8bf5aa0df3491a6e91512b306c8deaba8c6f4e",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -172,6 +173,14 @@
       "summary": "Link planning selection review evidence to the verified repair",
       "body": "Record 72b469adbc332b714f18dff04bf899be1b068a11 as the correction for all seven isolated intake controls. Quick series ff601bc46afa49aea2f61b015a008c4c passed 199 tests and 223 replays. Each linked guard matched. No slower tests or live operations.",
       "log_sha256": "99c6643e593bac9ecab29c33d83b63de0d4f9be102e36af22f9379dc9f2e15f1"
+    },
+    {
+      "change_id": "yvqlrtzltnpuvmnutmkyzlurlpvypvol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the full prerequisite chain before allocating a planning Q",
+      "body": "An unfinished or completed item can itself depend on work that was later retired. Inspect all pinned prerequisites before distinguishing waiting work from an unavailable binding. Visit shared inputs once and refuse cycles. Reject malformed amendment records before accessing their fields.\n\nThe new guard first reproduced both incorrect reservations. After correction only the independent outcome received the next number. Quick series d2506473af32412ba72347c4c74164d7 matched eight guards, passed 208 tests and matched 223 replays. Slower tests stayed out.",
+      "log_sha256": "f59e31691bcdd6ff02bd9c72ee8c4f7dd0f276d86fb238c68c9a3ef70725332a"
     }
   ],
   "logs": {
@@ -280,6 +289,15 @@
       "lines": 2854,
       "gzip_bytes": null,
       "cutId": "30d36ff85cfab451e5c2a0dfa365e1b517ff41e364003658ab16bef30003a9e1",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "f59e31691bcdd6ff02bd9c72ee8c4f7dd0f276d86fb238c68c9a3ef70725332a": {
+      "url": null,
+      "bytes": 3221477,
+      "lines": 3004,
+      "gzip_bytes": null,
+      "cutId": "8d050d5fdb2f918f76a48c853d8bf5aa0df3491a6e91512b306c8deaba8c6f4e",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
