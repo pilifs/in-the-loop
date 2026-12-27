@@ -1,0 +1,138 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "jvmcontract-cycled-64-trial/v1",
+  "algorithm": "jvmcontract-blaster-cycled",
+  "property": "64-bit signed cycle encoding coverage, uniqueness, refusal guards, scaled-origin fallback, unguarded mutation impossibility, and five-point source-bound Rust gate-DAG correspondence for Blaster::cycled",
+  "parameters": {
+    "width": 64,
+    "cycleSize": 3,
+    "unitSize": 2,
+    "unitConstant": 0,
+    "offsets": [
+      0,
+      "9223372036854775807"
+    ],
+    "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02"
+  },
+  "modules": [
+    {
+      "name": "CycleEncoding",
+      "source": "verification/experiments/lean-trial-lean/CycleEncoding.lean",
+      "sha256": "9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50",
+      "imports": [],
+      "open": [
+        "CycleEncoding"
+      ]
+    },
+    {
+      "name": "ExportedBridge",
+      "source": "verification/experiments/lean-trial-lean/ExportedBridge.lean",
+      "sha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+      "imports": [
+        "CycleEncoding"
+      ],
+      "open": [
+        "CycleEncoding",
+        "ExportedBridge"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "CycleEncoding.offset0_branch_and_origin",
+      "module": "CycleEncoding",
+      "type": "specOffset0.branch = BranchOutcome.ordinary ∧ specOffset0.scaledOrigin = 0 ∧ specOffset0.circuit = zeroOffsetCircuit"
+    },
+    {
+      "name": "CycleEncoding.offsetMax_branch_and_fallback",
+      "module": "CycleEncoding",
+      "type": "specOffsetMax.rawFirst = -4611686018427387904 ∧ specOffsetMax.rawLast = -1537228672809129302 ∧ within64 specOffsetMax.rawFirst specOffsetMax.rawLast = true ∧ specOffsetMax.scaledOrigin = 18446744073709551614 ∧ within64 specOffsetMax.scaledOrigin specOffsetMax.scaledOrigin = false ∧ specOffsetMax.branch = BranchOutcome.fallbackZeroOrigin false true false ∧ specOffsetMax.circuit = zeroOffsetCircuit"
+    },
+    {
+      "name": "CycleEncoding.refusal_cases_characterized",
+      "module": "CycleEncoding",
+      "type": "hasRoomFor 3 0 false false = true ∧ hasRoomFor 2 0 false false = false ∧ hasRoomFor (POSITIONS + 1) 0 false false = false ∧ hasRoomFor 3 PLACES false false = false ∧ hasRoomFor 3 0 true false = false ∧ hasRoomFor 3 0 false true = false ∧ inCyclesAccepts 3 6 0 0 0 false false false = true ∧ inCyclesAccepts 3 6 0 0 0 false true false = false ∧ inCyclesAccepts 3 I64_MAX 0 0 0 false false false = false ∧ inCyclesAccepts 3 6 (I64_MAX + 1) 0 0 false false false = false ∧ inCyclesAccepts 3 6 0 0 MAX_CYCLED_INPUTS false false false = false ∧ inCyclesAccepts 3 6 0 0 0 false false true = false"
+    },
+    {
+      "name": "CycleEncoding.offset0_preserves_all_signed64",
+      "module": "CycleEncoding",
+      "type": "PreservesAllSigned64 specOffset0"
+    },
+    {
+      "name": "CycleEncoding.offsetMax_preserves_all_signed64",
+      "module": "CycleEncoding",
+      "type": "PreservesAllSigned64 specOffsetMax"
+    },
+    {
+      "name": "CycleEncoding.zeroOffsetCircuit_encoding_unique",
+      "module": "CycleEncoding",
+      "type": "∀ (x : BitVec 64) (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), CircuitConditionsHold zeroOffsetCircuit c p r = true → CircuitReconstruct64 zeroOffsetCircuit c p r = x → (c, p, r) = witness62 x"
+    },
+    {
+      "name": "CycleEncoding.explicit_five_points",
+      "module": "CycleEncoding",
+      "type": "checkPointZero (BitVec.ofInt 64 I64_MIN) (-1537228672809129302) 2 0 = true ∧ checkPointZero (BitVec.ofInt 64 (-1)) (-1) 2 1 = true ∧ checkPointZero (BitVec.ofInt 64 0) 0 0 0 = true ∧ checkPointZero (BitVec.ofInt 64 1) 0 0 1 = true ∧ checkPointZero (BitVec.ofInt 64 I64_MAX) 1537228672809129301 0 1 = true ∧ CircuitConditionsHold zeroOffsetCircuit (BitVec.ofInt 62 (-1537228672809129302)) 0 0 = false ∧ CircuitReconstruct64 zeroOffsetCircuit (BitVec.ofInt 62 (-1537228672809129302)) 0 0 = BitVec.ofInt 64 (I64_MAX - 3)"
+    },
+    {
+      "name": "CycleEncoding.unguardedMaxCircuit_no_encoding_exists",
+      "module": "CycleEncoding",
+      "type": "∀ (c : BitVec 63) (p : BitVec 2) (r : BitVec 1), CircuitConditionsHold unguardedMaxCircuit c p r = false"
+    },
+    {
+      "name": "CycleEncoding.unguardedMaxCircuit_loses_every_signed64",
+      "module": "CycleEncoding",
+      "type": "∀ (x : BitVec 64), ¬ ∃ (c : BitVec 63) (p : BitVec 2) (r : BitVec 1), CircuitConditionsHold unguardedMaxCircuit c p r = true ∧ CircuitReconstruct64 unguardedMaxCircuit c p r = x"
+    },
+    {
+      "name": "CycleEncoding.unguarded_offsetMax_not_preserved",
+      "module": "CycleEncoding",
+      "type": "¬ PreservesAllSigned64 specOffsetMaxUnguarded"
+    },
+    {
+      "name": "CycleEncoding.excluding_neg1_control_loses_neg1",
+      "module": "CycleEncoding",
+      "type": "(∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), ¬ (ConditionsExcludingNeg1 c p r = true ∧ CircuitReconstruct64 zeroOffsetCircuit c p r = (-1 : BitVec 64))) ∧ (let (c, p, r) := witness62 0; ConditionsExcludingNeg1 c p r = true ∧ CircuitReconstruct64 zeroOffsetCircuit c p r = 0)"
+    },
+    {
+      "name": "ExportedBridge.rust_export_offset0_matches_model",
+      "module": "ExportedBridge",
+      "type": "rustExportedOffset0 = specOffset0.circuit"
+    },
+    {
+      "name": "ExportedBridge.rust_export_offsetMax_matches_fallback_model",
+      "module": "ExportedBridge",
+      "type": "rustExportedOffsetMax = specOffsetMax.circuit ∧ rustExportedOffsetMax ≠ specOffsetMaxUnguarded.circuit"
+    },
+    {
+      "name": "ExportedBridge.rust_export_offset0_preserves_all_signed64",
+      "module": "ExportedBridge",
+      "type": "CircuitPreservesAllSigned64 rustExportedOffset0"
+    },
+    {
+      "name": "ExportedBridge.rust_export_offsetMax_preserves_all_signed64",
+      "module": "ExportedBridge",
+      "type": "CircuitPreservesAllSigned64 rustExportedOffsetMax"
+    },
+    {
+      "name": "ExportedBridge.rust_export_refusals_agree_with_model",
+      "module": "ExportedBridge",
+      "type": "rustRefusalObservations = [hasRoomFor 3 0 false false, !hasRoomFor 2 0 false false, !hasRoomFor (POSITIONS + 1) 0 false false, !hasRoomFor 3 0 false true, !hasRoomFor 3 0 true false, !hasRoomFor 3 PLACES false false] ∧ rustRefusalObservations.all id = true"
+    },
+    {
+      "name": "ExportedBridge.rust_dag_five_points_offset0",
+      "module": "ExportedBridge",
+      "type": "dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits (BitVec.ofInt 64 I64_MIN) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits (BitVec.ofInt 64 (-1)) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits (BitVec.ofInt 64 0) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits (BitVec.ofInt 64 1) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits (BitVec.ofInt 64 I64_MAX) = true"
+    },
+    {
+      "name": "ExportedBridge.rust_dag_five_points_offsetMax",
+      "module": "ExportedBridge",
+      "type": "rustDagOffsetMaxDefs = rustDagOffset0Defs ∧ rustDagOffsetMaxWordLits = rustDagOffset0WordLits ∧ rustDagOffsetMaxCondLits = rustDagOffset0CondLits ∧ dagAcceptsWitness rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits (BitVec.ofInt 64 I64_MIN) = true ∧ dagAcceptsWitness rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits (BitVec.ofInt 64 (-1)) = true ∧ dagAcceptsWitness rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits (BitVec.ofInt 64 0) = true ∧ dagAcceptsWitness rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits (BitVec.ofInt 64 1) = true ∧ dagAcceptsWitness rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits (BitVec.ofInt 64 I64_MAX) = true"
+    }
+  ],
+  "control": {
+    "module": "CycleEncoding",
+    "proposition": "CycleEncoding.CircuitReconstruct64 CycleEncoding.zeroOffsetCircuit (-1 : BitVec 62) (2 : BitVec 2) (0 : BitVec 1) = (-1 : BitVec 64)"
+  }
+}

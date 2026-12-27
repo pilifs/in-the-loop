@@ -1,0 +1,828 @@
+{
+  "schema": "q114-lean-trial-results/v1",
+  "trial": "Q114 · Lean",
+  "revision": {
+    "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+    "workspaceBase": "ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52",
+    "trialCommitPresent": true,
+    "allObjectsMatch": true,
+    "workingTreeBytesVerified": true,
+    "gitObjects": {
+      "lib/src": {
+        "expected": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+        "inWorkingTree": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+        "atWorkspaceBase": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+        "atTrialRevision": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+        "matched": true
+      },
+      "lib/Cargo.toml": {
+        "expected": "018c659ce0c6def549a42530518f46f3280970cd",
+        "inWorkingTree": "018c659ce0c6def549a42530518f46f3280970cd",
+        "atWorkspaceBase": "018c659ce0c6def549a42530518f46f3280970cd",
+        "atTrialRevision": "018c659ce0c6def549a42530518f46f3280970cd",
+        "matched": true
+      },
+      "lib/Cargo.lock": {
+        "expected": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "inWorkingTree": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "atWorkspaceBase": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "atTrialRevision": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "matched": true
+      },
+      "lib/src/bmc/bits/cycles.rs": {
+        "expected": "666951a8ed545000db32a2091f1431af496fcd27",
+        "inWorkingTree": "666951a8ed545000db32a2091f1431af496fcd27",
+        "atWorkspaceBase": "666951a8ed545000db32a2091f1431af496fcd27",
+        "atTrialRevision": "666951a8ed545000db32a2091f1431af496fcd27",
+        "matched": true
+      },
+      "lib/src/bmc/cycles.rs": {
+        "expected": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+        "inWorkingTree": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+        "atWorkspaceBase": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+        "atTrialRevision": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+        "matched": true
+      },
+      "lib/src/bmc/bits/bounds.rs": {
+        "expected": "ac6fa15ea1306ad924f63ad282125e7229248838",
+        "inWorkingTree": "ac6fa15ea1306ad924f63ad282125e7229248838",
+        "atWorkspaceBase": "ac6fa15ea1306ad924f63ad282125e7229248838",
+        "atTrialRevision": "ac6fa15ea1306ad924f63ad282125e7229248838",
+        "matched": true
+      },
+      "lib/tests/fixtures/arithmetic/Whole.java": {
+        "expected": "cf485e12d3276e480865a0b9c714ed5219634756",
+        "inWorkingTree": "cf485e12d3276e480865a0b9c714ed5219634756",
+        "atWorkspaceBase": "cf485e12d3276e480865a0b9c714ed5219634756",
+        "atTrialRevision": "cf485e12d3276e480865a0b9c714ed5219634756",
+        "matched": true
+      }
+    },
+    "sourceSha256": {
+      "lib/Cargo.toml": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+      "lib/Cargo.lock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+      "lib/src/bmc/bits/cycles.rs": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+      "lib/src/bmc/cycles.rs": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65",
+      "lib/src/bmc/bits/bounds.rs": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759",
+      "lib/src/bmc/sums.rs": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965",
+      "lib/src/bmc/bits.rs": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+      "lib/tests/fixtures/arithmetic/Whole.java": "085879b5ed52e5cd23ed3fe99935cbb6b32f3a26c96f38a0036aa5e86cc5743c"
+    },
+    "rustcVersion": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  },
+  "lean": {
+    "tool": {
+      "id": "tool:lean-4.36.0",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "tree": {
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+        "files": 18261,
+        "bytes": 3216410722
+      },
+      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "policy": {
+      "schema": "lean-trust-policy/v1",
+      "id": "foundational-v1",
+      "allowed": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "modelId": "7fb5ee5a34c4bff9cf85fd4bf7ce56ed1468ac132ecee84ab6e1b111f2bfa67b",
+    "registrationSha256": "381e52c22f7df120ae562a8bd3bdf6ac498f07cb9eb4d6e75dcab591be55beb7",
+    "checkedCount": 18,
+    "declarations": [
+      {
+        "name": "CycleEncoding.offset0_branch_and_origin",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.offsetMax_branch_and_fallback",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.refusal_cases_characterized",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {}
+      },
+      {
+        "name": "CycleEncoding.offset0_preserves_all_signed64",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.offsetMax_preserves_all_signed64",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.zeroOffsetCircuit_encoding_unique",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.explicit_five_points",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.unguardedMaxCircuit_no_encoding_exists",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.unguardedMaxCircuit_loses_every_signed64",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.unguarded_offsetMax_not_preserved",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleEncoding.excluding_neg1_control_loses_neg1",
+        "module": "CycleEncoding",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ExportedBridge.rust_export_offset0_matches_model",
+        "module": "ExportedBridge",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ExportedBridge.rust_export_offsetMax_matches_fallback_model",
+        "module": "ExportedBridge",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ExportedBridge.rust_export_offset0_preserves_all_signed64",
+        "module": "ExportedBridge",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ExportedBridge.rust_export_offsetMax_preserves_all_signed64",
+        "module": "ExportedBridge",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ExportedBridge.rust_export_refusals_agree_with_model",
+        "module": "ExportedBridge",
+        "status": "checked",
+        "dependencies": {}
+      },
+      {
+        "name": "ExportedBridge.rust_dag_five_points_offset0",
+        "module": "ExportedBridge",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "ExportedBridge.rust_dag_five_points_offsetMax",
+        "module": "ExportedBridge",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      }
+    ],
+    "negativeControls": {
+      "registeredFalseProposition": {
+        "proposition": "CycleEncoding.CircuitReconstruct64 CycleEncoding.zeroOffsetCircuit (-1 : BitVec 62) (2 : BitVec 2) (0 : BitVec 1) = (-1 : BitVec 64)",
+        "status": "false proposition rejected"
+      },
+      "malformedImportRejected": {
+        "status": "missing import",
+        "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+      },
+      "proofHoleDetected": {
+        "status": "additional dependency",
+        "dependencies": {
+          "sorryAx": "proof hole"
+        }
+      },
+      "nativeEvaluationDetected": {
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "NativeControl.bv._native.native_decide.ax_1_1": "native evaluation",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      "staleDigestDetected": {
+        "run": "missing inputs",
+        "firstBlocker": "recover ExportedBridge.lean at SHA-256 0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "missingLeanDeclarationDetected": {
+        "status": "missing statement",
+        "firstBlocker": "HoleControl.missing_theorem: missing statement"
+      },
+      "omittedRecipeDeclarationRejected": {
+        "status": "omitted recipe declaration rejected",
+        "omittedDeclaration": "CycleEncoding.offsetMax_preserves_all_signed64",
+        "error": "recipe declaration list mismatch (expected 18, got 17; missing=['CycleEncoding.offsetMax_preserves_all_signed64'], extra=[])"
+      },
+      "dirtyLocalInputRejected": {
+        "status": "dirty working-tree input rejected",
+        "dirtyCyclesSha256": "cc71992e86bf7d3c6286542995fe0c5ad5dd16e4213533de8ccf7f2aeee5f74e",
+        "error": "trial revision Git object mismatch (working tree or commit) on: ['lib/src', 'lib/src/bmc/bits/cycles.rs']"
+      },
+      "preExistingScratchPreserved": {
+        "status": "pre-existing disposable-work refused and preserved",
+        "error": "refusing to touch pre-existing scratch directory /home/filip/.cache/in-the-loop/lean-trial-lean-q114/scratch-guard-control-mhgbor91/disposable-work (another invocation may be active or left scratch behind)"
+      },
+      "mismatchedResultsUpdateRejected": {
+        "status": "mismatched modelId and registrationSha256 updates rejected"
+      }
+    },
+    "costs": {
+      "initialFullKernelCheckSeconds": 45.4826,
+      "initialFullKernelCheckPeakKiB": 1626792,
+      "repeatFullKernelCheckSeconds": 45.4293,
+      "repeatFullKernelCheckPeakKiB": 1618860,
+      "warmPrecompiledInspectSeconds": 2.7242,
+      "warmPrecompiledInspectPeakKiB": 1607052
+    },
+    "mutationLeanChecks": {
+      "removeScaledOriginGuard": {
+        "pureModelStillPassesIfUnbound": true,
+        "sourceBoundFixedClaimRejectedSemantically": true,
+        "rejectionExitCode": 1,
+        "rejectionWallSeconds": 0.7531,
+        "exportedCircuitProvedUnsatisfiableForAllSigned64": true,
+        "impossibilityProofWallSeconds": 0.6676,
+        "impossibilityProofPeakKiB": 475644
+      },
+      "deliberatelyExcludeNeg1": {
+        "otherFourBoundaryPointsAcceptedByDag": true,
+        "neg1RejectedByExportedDag": true,
+        "dagCheckWallSeconds": 21.73,
+        "dagCheckPeakKiB": 1231848
+      }
+    }
+  },
+  "disposableRust": {
+    "uninstrumented": {
+      "cyclesSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+      "cost": {
+        "wallSeconds": 16.4362,
+        "peakKiB": 1607488
+      },
+      "export": {
+        "offset0": {
+          "clausesCount": 2515,
+          "coeffCycle": 6,
+          "coeffPos": 2,
+          "coeffUnit": 1,
+          "cycleBits": 62,
+          "cycleSignExtended": true,
+          "cycledCount": 1,
+          "domainSat": true,
+          "emitsSumFits": true,
+          "firstBound": "-1537228672809129302",
+          "label": "offset_0",
+          "lastBound": "1537228672809129301",
+          "posBits": 2,
+          "posRange": [
+            0,
+            2
+          ],
+          "posZeroExtended": true,
+          "positionsCount": 2,
+          "requestedOffset": 0,
+          "sumConst": "0",
+          "sumFitsWidth": 65,
+          "targets": {
+            "MAX": {
+              "c": 1537228672809129301,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 9223372036854775807
+            },
+            "MIN": {
+              "c": -1537228672809129302,
+              "p": 2,
+              "r": 0,
+              "sat": true,
+              "word": -9223372036854775808
+            },
+            "NEG1": {
+              "c": -1,
+              "p": 2,
+              "r": 1,
+              "sat": true,
+              "word": -1
+            },
+            "ONE": {
+              "c": 0,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 1
+            },
+            "ZERO": {
+              "c": 0,
+              "p": 0,
+              "r": 0,
+              "sat": true,
+              "word": 0
+            }
+          },
+          "unitBits": 1,
+          "unitRange": [
+            0,
+            1
+          ],
+          "unitZeroExtended": true,
+          "variablesCount": 802,
+          "gatesCount": 803,
+          "wordLitsCount": 64,
+          "condLitsCount": 4
+        },
+        "offsetMax": {
+          "clausesCount": 2515,
+          "coeffCycle": 6,
+          "coeffPos": 2,
+          "coeffUnit": 1,
+          "cycleBits": 62,
+          "cycleSignExtended": true,
+          "cycledCount": 1,
+          "domainSat": true,
+          "emitsSumFits": true,
+          "firstBound": "-1537228672809129302",
+          "label": "offset_i64_max",
+          "lastBound": "1537228672809129301",
+          "posBits": 2,
+          "posRange": [
+            0,
+            2
+          ],
+          "posZeroExtended": true,
+          "positionsCount": 2,
+          "requestedOffset": 9223372036854775807,
+          "sumConst": "0",
+          "sumFitsWidth": 65,
+          "targets": {
+            "MAX": {
+              "c": 1537228672809129301,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 9223372036854775807
+            },
+            "MIN": {
+              "c": -1537228672809129302,
+              "p": 2,
+              "r": 0,
+              "sat": true,
+              "word": -9223372036854775808
+            },
+            "NEG1": {
+              "c": -1,
+              "p": 2,
+              "r": 1,
+              "sat": true,
+              "word": -1
+            },
+            "ONE": {
+              "c": 0,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 1
+            },
+            "ZERO": {
+              "c": 0,
+              "p": 0,
+              "r": 0,
+              "sat": true,
+              "word": 0
+            }
+          },
+          "unitBits": 1,
+          "unitRange": [
+            0,
+            1
+          ],
+          "unitZeroExtended": true,
+          "variablesCount": 802,
+          "gatesCount": 803,
+          "wordLitsCount": 64,
+          "condLitsCount": 4
+        },
+        "refusals": {
+          "hasRoomAbovePositionsRefused": true,
+          "hasRoomAt12PlacesRefused": true,
+          "hasRoomSize2Refused": true,
+          "hasRoomSize3Plain": true,
+          "hasRoomWithTranscriptRefused": true,
+          "hasRoomWithWordsSolverRefused": true
+        }
+      }
+    },
+    "branchProbe": {
+      "cost": {
+        "wallSeconds": 32.5124,
+        "peakKiB": 2304672
+      },
+      "observations": {
+        "offset0": {
+          "cycledLen": 1,
+          "fallbackCount": 0,
+          "fallbackEvents": [],
+          "positionsLen": 2,
+          "gatesCount": 803,
+          "wordLitsCount": 64,
+          "condLitsCount": 4
+        },
+        "offsetMax": {
+          "cycledLen": 1,
+          "fallbackCount": 1,
+          "fallbackEvents": [
+            {
+              "firstLastOutsideI64": false,
+              "offsetAtFallback": 9223372036854775807,
+              "originOutsideI64": true,
+              "rawFirst": "-4611686018427387904",
+              "rawLast": "-1537228672809129302",
+              "scaledOrigin": "18446744073709551614",
+              "termsAboveLimit": false
+            }
+          ],
+          "positionsLen": 2,
+          "gatesCount": 803,
+          "wordLitsCount": 64,
+          "condLitsCount": 4
+        }
+      },
+      "identicalCircuitToUninstrumented": true
+    },
+    "mutationRemoveScaledOriginGuard": {
+      "mutatedCyclesSha256": "cc71992e86bf7d3c6286542995fe0c5ad5dd16e4213533de8ccf7f2aeee5f74e",
+      "digestChangedFromPinned": true,
+      "cost": {
+        "wallSeconds": 27.1915,
+        "peakKiB": 2324584
+      },
+      "export": {
+        "offset0": {
+          "clausesCount": 2515,
+          "coeffCycle": 6,
+          "coeffPos": 2,
+          "coeffUnit": 1,
+          "cycleBits": 62,
+          "cycleSignExtended": true,
+          "cycledCount": 1,
+          "domainSat": true,
+          "emitsSumFits": true,
+          "firstBound": "-1537228672809129302",
+          "label": "offset_0",
+          "lastBound": "1537228672809129301",
+          "posBits": 2,
+          "posRange": [
+            0,
+            2
+          ],
+          "posZeroExtended": true,
+          "positionsCount": 2,
+          "requestedOffset": 0,
+          "sumConst": "0",
+          "sumFitsWidth": 65,
+          "targets": {
+            "MAX": {
+              "c": 1537228672809129301,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 9223372036854775807
+            },
+            "MIN": {
+              "c": -1537228672809129302,
+              "p": 2,
+              "r": 0,
+              "sat": true,
+              "word": -9223372036854775808
+            },
+            "NEG1": {
+              "c": -1,
+              "p": 2,
+              "r": 1,
+              "sat": true,
+              "word": -1
+            },
+            "ONE": {
+              "c": 0,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 1
+            },
+            "ZERO": {
+              "c": 0,
+              "p": 0,
+              "r": 0,
+              "sat": true,
+              "word": 0
+            }
+          },
+          "unitBits": 1,
+          "unitRange": [
+            0,
+            1
+          ],
+          "unitZeroExtended": true,
+          "variablesCount": 802,
+          "gatesCount": 803,
+          "wordLitsCount": 64,
+          "condLitsCount": 4
+        },
+        "offsetMax": {
+          "clausesCount": 3772,
+          "coeffCycle": 6,
+          "coeffPos": 2,
+          "coeffUnit": 1,
+          "cycleBits": 63,
+          "cycleSignExtended": true,
+          "cycledCount": 1,
+          "domainSat": false,
+          "emitsSumFits": true,
+          "firstBound": "-4611686018427387904",
+          "label": "offset_i64_max",
+          "lastBound": "-1537228672809129302",
+          "posBits": 2,
+          "posRange": [
+            0,
+            2
+          ],
+          "posZeroExtended": true,
+          "positionsCount": 2,
+          "requestedOffset": 9223372036854775807,
+          "sumConst": "-2",
+          "sumFitsWidth": 66,
+          "targets": {
+            "MAX": {
+              "sat": false
+            },
+            "MIN": {
+              "sat": false
+            },
+            "NEG1": {
+              "sat": false
+            },
+            "ONE": {
+              "sat": false
+            },
+            "ZERO": {
+              "sat": false
+            }
+          },
+          "unitBits": 1,
+          "unitRange": [
+            0,
+            1
+          ],
+          "unitZeroExtended": true,
+          "variablesCount": 1176,
+          "gatesCount": 1177,
+          "wordLitsCount": 64,
+          "condLitsCount": 3
+        },
+        "refusals": {
+          "hasRoomAbovePositionsRefused": true,
+          "hasRoomAt12PlacesRefused": true,
+          "hasRoomSize2Refused": true,
+          "hasRoomSize3Plain": true,
+          "hasRoomWithTranscriptRefused": true,
+          "hasRoomWithWordsSolverRefused": true
+        }
+      }
+    },
+    "mutationExcludeNeg1": {
+      "mutatedCyclesSha256": "ae2d4a0d8e84831e5c3b12acafe85651e286d0210180c3b7d426a37deebcd3f3",
+      "digestChangedFromPinned": true,
+      "cost": {
+        "wallSeconds": 12.2573,
+        "peakKiB": 1624808
+      },
+      "export": {
+        "offset0": {
+          "clausesCount": 2704,
+          "coeffCycle": 6,
+          "coeffPos": 2,
+          "coeffUnit": 1,
+          "cycleBits": 62,
+          "cycleSignExtended": true,
+          "cycledCount": 1,
+          "domainSat": true,
+          "emitsSumFits": true,
+          "firstBound": "-1537228672809129302",
+          "label": "offset_0",
+          "lastBound": "1537228672809129301",
+          "posBits": 2,
+          "posRange": [
+            0,
+            2
+          ],
+          "posZeroExtended": true,
+          "positionsCount": 2,
+          "requestedOffset": 0,
+          "sumConst": "0",
+          "sumFitsWidth": 65,
+          "targets": {
+            "MAX": {
+              "c": 1537228672809129301,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 9223372036854775807
+            },
+            "MIN": {
+              "c": -1537228672809129302,
+              "p": 2,
+              "r": 0,
+              "sat": true,
+              "word": -9223372036854775808
+            },
+            "NEG1": {
+              "sat": false
+            },
+            "ONE": {
+              "c": 0,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 1
+            },
+            "ZERO": {
+              "c": 0,
+              "p": 0,
+              "r": 0,
+              "sat": true,
+              "word": 0
+            }
+          },
+          "unitBits": 1,
+          "unitRange": [
+            0,
+            1
+          ],
+          "unitZeroExtended": true,
+          "variablesCount": 865,
+          "gatesCount": 866,
+          "wordLitsCount": 64,
+          "condLitsCount": 5
+        },
+        "offsetMax": {
+          "clausesCount": 2704,
+          "coeffCycle": 6,
+          "coeffPos": 2,
+          "coeffUnit": 1,
+          "cycleBits": 62,
+          "cycleSignExtended": true,
+          "cycledCount": 1,
+          "domainSat": true,
+          "emitsSumFits": true,
+          "firstBound": "-1537228672809129302",
+          "label": "offset_i64_max",
+          "lastBound": "1537228672809129301",
+          "posBits": 2,
+          "posRange": [
+            0,
+            2
+          ],
+          "posZeroExtended": true,
+          "positionsCount": 2,
+          "requestedOffset": 9223372036854775807,
+          "sumConst": "0",
+          "sumFitsWidth": 65,
+          "targets": {
+            "MAX": {
+              "c": 1537228672809129301,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 9223372036854775807
+            },
+            "MIN": {
+              "c": -1537228672809129302,
+              "p": 2,
+              "r": 0,
+              "sat": true,
+              "word": -9223372036854775808
+            },
+            "NEG1": {
+              "sat": false
+            },
+            "ONE": {
+              "c": 0,
+              "p": 0,
+              "r": 1,
+              "sat": true,
+              "word": 1
+            },
+            "ZERO": {
+              "c": 0,
+              "p": 0,
+              "r": 0,
+              "sat": true,
+              "word": 0
+            }
+          },
+          "unitBits": 1,
+          "unitRange": [
+            0,
+            1
+          ],
+          "unitZeroExtended": true,
+          "variablesCount": 865,
+          "gatesCount": 866,
+          "wordLitsCount": 64,
+          "condLitsCount": 5
+        },
+        "refusals": {
+          "hasRoomAbovePositionsRefused": true,
+          "hasRoomAt12PlacesRefused": true,
+          "hasRoomSize2Refused": true,
+          "hasRoomSize3Plain": true,
+          "hasRoomWithTranscriptRefused": true,
+          "hasRoomWithWordsSolverRefused": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are L-C-1, the worker of team lc-1. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-1-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-carbon"
+  ],
+  "started": "2026-12-27T08:09:26Z",
+  "ended": "2026-12-27T09:58:43Z",
+  "duration_seconds": 6557,
+  "stats": {
+    "turns": 1,
+    "api_calls": 143,
+    "tool_calls": 210,
+    "tool_errors": 18,
+    "compactions": 1,
+    "peak_context_tokens": 511385,
+    "usage": {
+      "input_tokens": 954756,
+      "output_tokens": 256975,
+      "cache_read_input_tokens": 34278335,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 85,
+    "Bash": 75,
+    "Edit": 25,
+    "Write": 13,
+    "update_steps": 8,
+    "manage_task": 4
+  },
+  "files_touched": [
+    "verification/experiments/lean-trial-lean/CycleEncoding.lean",
+    "verification/experiments/lean-trial-lean/ExportedBridge.lean",
+    "verification/experiments/lean-trial-lean/README.md",
+    "verification/experiments/lean-trial-lean/check_trial.py",
+    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/branch-sat-results.txt",
+    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/isolate-scratch.txt",
+    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/registration.txt",
+    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/reproduction.txt",
+    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/source-bytes.txt",
+    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/source-pointers.txt"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:09:26Z",
+      "ended": "2026-12-27T09:08:00Z",
+      "turns": 1,
+      "api_calls": 81,
+      "usage": {
+        "input_tokens": 643501,
+        "output_tokens": 160415,
+        "cache_read_input_tokens": 25323927,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511385
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T09:08:00Z",
+      "ended": "2026-12-27T09:58:43Z",
+      "turns": 0,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 311255,
+        "output_tokens": 96560,
+        "cache_read_input_tokens": 8954408,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 230610
+    }
+  ],
+  "log": {
+    "sha256": "bc879dbf071a59a2ac2bceb27733f832b478d61889729ebc3db9c2b26734ae2e",
+    "bytes": 1888591,
+    "lines": 384,
+    "gzip_bytes": null,
+    "cutId": "4a497dad7f9c8127128a63858ac099a5757f46deb3790690f6ad7f8c2e1bf1ec",
+    "generation": 1,
+    "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vrskrkqsyowpzsrultzkqpppomvpyznl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Lean 4.36.0 cycle-encoding trial and Rust export bridge (Q114)",
+      "body": "Add verification/experiments/lean-trial-lean/ evaluating how much Lean 4.36.0 under foundational-v1 can establish about Blaster::cycled (lib/src/bmc/bits/cycles.rs:109-169) at common trial revision 3452baff566016cbe55e4701094d2ba9606e7d02 for 64-bit signed inputs, cycle size 3, unit {size: 2, constant: 0, words: []}, and offsets 0 and i64::MAX.\n\nCycleEncoding.lean and ExportedBridge.lean prove universal BitVec 64 coverage, encoding uniqueness, intermediate non-wrap, refusal predicates (including solver transcript disabling cycle selection), scaled-origin fallback, universal unsatisfiability when !within((origin, origin), all(64)) is removed on offset = i64::MAX, and five-point kernel evaluation on the exported 803-gate Blaster.defs DAG.\n\nVerified with check_trial.py (--generate, --verify, and --measure-repeats, modelId 7fb5ee5a34c4bff9cf85fd4bf7ce56ed1468ac132ecee84ab6e1b111f2bfa67b, 18 checked declarations, 10 negative controls), jobs/lean.py find, doc_links.py --changed, factory test escapes --changed, and test_costs.py run --changed (run 789d74dad6da42e19595a8461dcd898a: 18/18 suites, 189 quick tests, 218 replays).",
+      "log_sha256": "bc879dbf071a59a2ac2bceb27733f832b478d61889729ebc3db9c2b26734ae2e"
+    }
+  ],
+  "logs": {
+    "bc879dbf071a59a2ac2bceb27733f832b478d61889729ebc3db9c2b26734ae2e": {
+      "url": null,
+      "bytes": 1888591,
+      "lines": 384,
+      "gzip_bytes": null,
+      "cutId": "4a497dad7f9c8127128a63858ac099a5757f46deb3790690f6ad7f8c2e1bf1ec",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-lc-1"
+}
