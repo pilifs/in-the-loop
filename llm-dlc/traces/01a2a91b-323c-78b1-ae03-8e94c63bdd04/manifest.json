@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T04:57:44.706Z",
-  "duration_seconds": 213969,
+  "ended": "2026-12-27T05:19:38.821Z",
+  "duration_seconds": 215283,
   "stats": {
-    "turns": 23,
-    "api_calls": 1939,
-    "tool_calls": 3704,
+    "turns": 24,
+    "api_calls": 2012,
+    "tool_calls": 3843,
     "tool_errors": 39,
     "compactions": 5,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 3570173,
-      "output_tokens": 694885,
-      "cache_read_input_tokens": 488811439,
+      "input_tokens": 3660313,
+      "output_tokens": 724839,
+      "cache_read_input_tokens": 521125828,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1887,
-    "Bash": 1642,
-    "apply_patch": 149,
+    "exec": 1960,
+    "Bash": 1707,
+    "apply_patch": 150,
     "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
@@ -108,6 +108,7 @@
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/proof_evidence.py",
     "~/code/in-the-loop-set/verification/experiments/merged-proofs/test_compare.py",
     "~/code/in-the-loop-set/verification/experiments/proof-03-stateful-io/report.py",
+    "~/code/in-the-loop-set/verification/experiments/proof-03-stateful-io/review/ShortBody.java",
     "~/code/in-the-loop-set/verification/experiments/proof-03-stateful-io/test_stateful_io.py",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
@@ -201,24 +202,24 @@
     {
       "index": 5,
       "started": "2026-12-26T19:33:04.015Z",
-      "ended": "2026-12-27T04:57:44.706Z",
-      "turns": 5,
-      "api_calls": 323,
+      "ended": "2026-12-27T05:19:38.821Z",
+      "turns": 6,
+      "api_calls": 396,
       "usage": {
-        "input_tokens": 714057,
-        "output_tokens": 97238,
-        "cache_read_input_tokens": 83664692,
+        "input_tokens": 804197,
+        "output_tokens": 127192,
+        "cache_read_input_tokens": 115979081,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 394313
+      "peak_context_tokens": 484118
     }
   ],
   "log": {
-    "sha256": "a0c19b086231c0998dfc897b86f8166c67ed48606f32de8a793fcdb29e6db38a",
-    "bytes": 20237717,
-    "lines": 15373,
+    "sha256": "33968e09eebb445714653317be6a19607920c80641c47ffe55f23827dbafc6df",
+    "bytes": 21081445,
+    "lines": 15931,
     "gzip_bytes": null,
-    "cutId": "d5732b206eaf2eec9fbf12e88a51f50b99daac39b277b497319b6b6c8e076292",
+    "cutId": "4c0128b9d5a843029927f167275eecf1e28919427b975bad923d00a901ccfb6f",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -583,6 +584,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72: passed: 1 passed step(s) in 9.6s, peak 139.5 MiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
       "log_sha256": "a0c19b086231c0998dfc897b86f8166c67ed48606f32de8a793fcdb29e6db38a"
+    },
+    {
+      "change_id": "vltyzuktlsuzxpkwvtoyowurvltwnvvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check HttpCore slice reads against the loop and formatting rules",
+      "body": "Close VF-213 for U4/16 on the measured landing. The distinct arrays in the proof domain preserve the reference bytes. The prefix invariant, capped bulk read and aligned suffix keep the premature-end exception unreachable. A two-byte example fails when the caller writes into the source.\n\nAdd a short-body control. The JVM threw in each of the three read positions. With the loop covered, the strict checker left the throwing case open at the formatted text and proved the companion that leaves enough input for the final read. Checked the stored answers and class path, 28 quick tests and 218 replays. No checker changes or proof job.",
+      "log_sha256": "33968e09eebb445714653317be6a19607920c80641c47ffe55f23827dbafc6df"
     }
   ],
   "logs": {
@@ -943,6 +952,15 @@
       "lines": 15373,
       "gzip_bytes": null,
       "cutId": "d5732b206eaf2eec9fbf12e88a51f50b99daac39b277b497319b6b6c8e076292",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "33968e09eebb445714653317be6a19607920c80641c47ffe55f23827dbafc6df": {
+      "url": null,
+      "bytes": 21081445,
+      "lines": 15931,
+      "gzip_bytes": null,
+      "cutId": "4c0128b9d5a843029927f167275eecf1e28919427b975bad923d00a901ccfb6f",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
