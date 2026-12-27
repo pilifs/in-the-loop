@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T13:54:40Z",
-  "duration_seconds": 20648,
+  "ended": "2026-12-27T14:06:37Z",
+  "duration_seconds": 21365,
   "stats": {
     "turns": 1,
-    "api_calls": 322,
-    "tool_calls": 418,
+    "api_calls": 336,
+    "tool_calls": 439,
     "tool_errors": 21,
     "compactions": 2,
     "peak_context_tokens": 508818,
     "usage": {
-      "input_tokens": 1646127,
-      "output_tokens": 513749,
-      "cache_read_input_tokens": 79522397,
+      "input_tokens": 1717623,
+      "output_tokens": 553725,
+      "cache_read_input_tokens": 82887732,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 191,
-    "Read": 94,
-    "Edit": 72,
-    "Write": 42,
-    "update_steps": 10,
-    "manage_task": 9
+    "Bash": 199,
+    "Read": 95,
+    "Edit": 78,
+    "Write": 46,
+    "update_steps": 11,
+    "manage_task": 10
   },
   "files_touched": [
     "verification/experiments/lean-trial-kani/Cargo.toml",
@@ -46,6 +46,8 @@
     "verification/experiments/lean-trial-kani/tests/trial_checks.rs",
     "verification/experiments/lean-trial-kani/trial-evidence.json",
     "~/.cache/in-the-loop/lc-2-q115-reasons/binding.txt",
+    "~/.cache/in-the-loop/lc-2-q115-reasons/cap-required.txt",
+    "~/.cache/in-the-loop/lc-2-q115-reasons/exact-repro.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/mutant-panic.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/playback-argv.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/playback.txt",
@@ -99,24 +101,24 @@
     {
       "index": 2,
       "started": "2026-12-27T12:42:18Z",
-      "ended": "2026-12-27T13:54:40Z",
+      "ended": "2026-12-27T14:06:37Z",
       "turns": 0,
-      "api_calls": 49,
+      "api_calls": 63,
       "usage": {
-        "input_tokens": 362486,
-        "output_tokens": 75544,
-        "cache_read_input_tokens": 6894777,
+        "input_tokens": 433982,
+        "output_tokens": 115520,
+        "cache_read_input_tokens": 10260112,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219288
+      "peak_context_tokens": 280378
     }
   ],
   "log": {
-    "sha256": "2496c83a81feb94b9813ab3040d64b9c84f6a9d1519dc540c6ca8bca5add534c",
-    "bytes": 3000334,
-    "lines": 821,
+    "sha256": "603f32e8f5618f0788f06d688e2502ab9f4e5c77452213e4fbbc3e2770e32bc8",
+    "bytes": 3130240,
+    "lines": 860,
     "gzip_bytes": null,
-    "cutId": "c4d64f46eeb99c2c1b68f8fd6ace35a416fe1637d30dfe504ad20418a2040e06",
+    "cutId": "5205f41663b9e8e07d939ce87ac39e56ea7cba56da6dde0e4a9991e03499db08",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -129,6 +131,14 @@
       "summary": "Add Q115 Kani verification trial for Blaster::cycled",
       "body": "Add a self-contained zero-dependency Rust and Kani 0.69.0 (CBMC 6.11.0) trial under verification/experiments/lean-trial-kani/ mechanically extracting Blaster::cycled, bounds, and sums::wrap from pinned trial reference 3452baff566016cbe55e4701094d2ba9606e7d02, cross-checking against the 11-file 803-gate bit-blasted Blaster under cargo test --locked, proving completeness over all 2^64 signed i64 inputs on offset 0 and fallback offset i64::MAX without assumptions, and verifying disposable branch-counter, safeguard-removal domain-loss (x = 0 playback plus universal 2^66 unsatisfiability), -1 exclusion, stale-digest, and minimal blocker reproducer controls via run_trial.py.",
       "log_sha256": "2496c83a81feb94b9813ab3040d64b9c84f6a9d1519dc540c6ca8bca5add534c"
+    },
+    {
+      "change_id": "xkrtlktkpqvkqztuxmvksozqnnzpyrku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Enforce systemd-run probe scope and tighten Q115 Kani trial documentation",
+      "body": "Require the prescribed systemd-run --user --scope 4G/no-swap/choom/timeout wrapper in run_trial.py without fallback, call verify_pinned_source_digests in all three integration tests, and update README.md and trial-evidence.json to separate worker sandbox provenance from scoped probes, replace the deferred bit-blasted job template with valid jobs/pipeline.py submit flags and explicit prerequisites, and report exact 736-gate/803-def, 1,907-sample (1,873 distinct), and 64-raw-tuple counts alongside concrete-playback and unreachable-check notes.",
+      "log_sha256": "603f32e8f5618f0788f06d688e2502ab9f4e5c77452213e4fbbc3e2770e32bc8"
     }
   ],
   "logs": {
@@ -138,6 +148,15 @@
       "lines": 821,
       "gzip_bytes": null,
       "cutId": "c4d64f46eeb99c2c1b68f8fd6ace35a416fe1637d30dfe504ad20418a2040e06",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "603f32e8f5618f0788f06d688e2502ab9f4e5c77452213e4fbbc3e2770e32bc8": {
+      "url": null,
+      "bytes": 3130240,
+      "lines": 860,
+      "gzip_bytes": null,
+      "cutId": "5205f41663b9e8e07d939ce87ac39e56ea7cba56da6dde0e4a9991e03499db08",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

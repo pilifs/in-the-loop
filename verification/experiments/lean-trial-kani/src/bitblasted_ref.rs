@@ -1,6 +1,7 @@
 //! Unabstracted 11-file bit-blasted `Blaster` (`std::vec::Vec<Lit>`, `std::collections::HashMap`,
-//! `Model`, 803 Tseitin gates / 2,515 CNF clauses on width 64) compiled under `#[cfg(not(kani))]`
-//! to cross-check our Kani-verifiable word-level slice against the full circuit compiler.
+//! `Model`, 803 `defs` entries = 2 reserved + 65 input bits + 736 Tseitin gates, emitting 2,515 CNF
+//! clauses on width 64) compiled under `#[cfg(not(kani))]` to cross-check our Kani-verifiable
+//! word-level slice against the full circuit compiler.
 
 #![allow(dead_code, unused_imports, private_interfaces)]
 

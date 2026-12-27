@@ -31,7 +31,7 @@ from pathlib import Path
 
 INLINE_TIMEOUT_SECONDS = 300
 INLINE_MAX_RSS_MIB = 4096.0
-REQUIRED_SYSTEMD_WRAPPER = [
+PRESCRIBED_SYSTEMD_WRAPPER = [
     "systemd-run",
     "--user",
     "--scope",
@@ -46,14 +46,7 @@ REQUIRED_SYSTEMD_WRAPPER = [
     "--",
     "timeout",
 ]
-FALLBACK_CHOOM_WRAPPER = [
-    "choom",
-    "-n",
-    "500",
-    "--",
-    "timeout",
-]
-_ACTIVE_WRAPPER_PREFIX: list[str] | None = None
+_VERIFIED_SYSTEMD_WRAPPER = False
 VALID_STAGES = frozenset({1, 2, 3, 4, 5, 6})
 SAFEGUARD_SUBSTRING = " || !within((origin, origin), all(width))"
 SUMS_WRAP_NEEDLE = "pub(super) fn wrap(v: i128, width: usize) -> i128 {"
@@ -95,37 +88,27 @@ print(json.dumps({
 """
 
 
-def detect_probe_wrapper(require_systemd_scope: bool = False) -> list[str]:
-    """Selects the CLAUDE.md inline probe wrapper (`systemd-run --user --scope ... choom ... timeout`),
-    falling back to `choom -n 500 -- timeout` only when user D-Bus is absent (e.g. unmounted sandbox)
-    unless `require_systemd_scope` is requested.
+def require_systemd_scope_wrapper() -> list[str]:
+    """Enforces the CLAUDE.md inline probe wrapper (`systemd-run --user --scope ... choom ... timeout`).
+    Fails closed immediately if `systemd-run --user --scope` cannot create the 4 GiB / no-swap scope;
+    never falls back to unscoped execution.
     """
-    global _ACTIVE_WRAPPER_PREFIX
-    if _ACTIVE_WRAPPER_PREFIX is not None:
-        return _ACTIVE_WRAPPER_PREFIX
-    probe = subprocess.run(
-        [*REQUIRED_SYSTEMD_WRAPPER, "5", "true"],
-        capture_output=True,
-        text=True,
-    )
-    if probe.returncode == 0:
-        _ACTIVE_WRAPPER_PREFIX = list(REQUIRED_SYSTEMD_WRAPPER)
-        return _ACTIVE_WRAPPER_PREFIX
-    if require_systemd_scope:
-        raise SystemExit(
-            f"--require-systemd-scope failed: {' '.join(REQUIRED_SYSTEMD_WRAPPER)} returned "
-            f"{probe.returncode}: {probe.stderr.strip()}"
+    global _VERIFIED_SYSTEMD_WRAPPER
+    if not _VERIFIED_SYSTEMD_WRAPPER:
+        probe = subprocess.run(
+            [*PRESCRIBED_SYSTEMD_WRAPPER, "5", "true"],
+            capture_output=True,
+            text=True,
         )
-    fallback_probe = subprocess.run(
-        [*FALLBACK_CHOOM_WRAPPER, "5", "true"],
-        capture_output=True,
-        text=True,
-    )
-    if fallback_probe.returncode == 0:
-        _ACTIVE_WRAPPER_PREFIX = list(FALLBACK_CHOOM_WRAPPER)
-        return _ACTIVE_WRAPPER_PREFIX
-    _ACTIVE_WRAPPER_PREFIX = []
-    return _ACTIVE_WRAPPER_PREFIX
+        if probe.returncode != 0:
+            detail = (probe.stderr or probe.stdout).strip()
+            raise SystemExit(
+                "Refusing to run unscoped probe: prescribed cgroup wrapper "
+                f"`{' '.join(PRESCRIBED_SYSTEMD_WRAPPER)} {INLINE_TIMEOUT_SECONDS} ...` failed "
+                f"(exit {probe.returncode}: {detail})"
+            )
+        _VERIFIED_SYSTEMD_WRAPPER = True
+    return list(PRESCRIBED_SYSTEMD_WRAPPER)
 
 
 def run_measured(
@@ -134,12 +117,12 @@ def run_measured(
     env: dict[str, str] | None = None,
     timeout: int = INLINE_TIMEOUT_SECONDS,
 ) -> dict:
-    """Runs `cmd` under the active probe wrapper in an isolated child so `RUSAGE_CHILDREN` peak RSS is exact."""
-    wrapper = detect_probe_wrapper()
-    wrapped_cmd = [*wrapper, str(timeout), *cmd] if wrapper else cmd
+    """Runs `cmd` strictly inside the prescribed `systemd-run --user --scope` 4G/no-swap/choom/timeout cap."""
+    wrapper = require_systemd_scope_wrapper()
+    wrapped_cmd = [*wrapper, str(timeout), *cmd]
     payload = json.dumps({
         "cmd": wrapped_cmd,
-        "uses_timeout_bin": bool(wrapper),
+        "uses_timeout_bin": True,
         "cwd": str(cwd),
         "env": env or {},
         "timeout": timeout,
@@ -332,14 +315,8 @@ def main() -> int:
         default="1,2,3,4,5,6",
         help="Comma-separated stages to execute (default: 1,2,3,4,5,6)",
     )
-    parser.add_argument(
-        "--require-systemd-scope",
-        action="store_true",
-        help="Require systemd-run --user --scope MemoryMax=4G cgroup wrapper (fail if user D-Bus is absent)",
-    )
     args = parser.parse_args()
     active_stages = {1} if args.quick_only else parse_stages_arg(args.stages, parser)
-    active_wrapper = detect_probe_wrapper(require_systemd_scope=args.require_systemd_scope)
 
     crate_dir = Path(__file__).resolve().parent
     repo_root = crate_dir.parents[2]
@@ -356,8 +333,8 @@ def main() -> int:
         "inline_probe_budget": {
             "timeout_seconds": INLINE_TIMEOUT_SECONDS,
             "max_rss_mib": INLINE_MAX_RSS_MIB,
-            "required_wrapper": " ".join([*REQUIRED_SYSTEMD_WRAPPER, str(INLINE_TIMEOUT_SECONDS)]),
-            "active_wrapper": " ".join([*active_wrapper, str(INLINE_TIMEOUT_SECONDS)]) if active_wrapper else "none",
+            "prescribed_wrapper": " ".join([*PRESCRIBED_SYSTEMD_WRAPPER, str(INLINE_TIMEOUT_SECONDS)]),
+            "enforced_by_runner": True,
         },
         "tools": {
             "cargo_kani": subprocess.check_output(
@@ -378,7 +355,7 @@ def main() -> int:
     }
 
     if 1 in active_stages:
-        print("[1/6] Running cargo test --locked (digest checks & 803-gate bit-blasted cross-check)...")
+        print("[1/6] Running cargo test --locked (digest checks & 736-gate / 803-def bit-blasted cross-check)...")
         ct = run_measured(["cargo", "test", "--locked"], cwd=crate_dir)
         assert_within_inline_budget("cargo_test_crosscheck", ct)
         if ct["rc"] != 0:

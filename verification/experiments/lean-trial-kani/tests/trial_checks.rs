@@ -52,6 +52,7 @@ fn pinned_trial_reference_digests_match() {
 
 #[test]
 fn word_slice_matches_full_bitblasted_blaster_width_64_and_8() {
+    verify_pinned_source_digests();
     // Verify `has_room_for` agreement (including solver transcript gate).
     assert_eq!(check_bitblasted_has_room_for(), (true, false));
     assert!(Blaster::new().check_has_room_for(3));
@@ -60,8 +61,9 @@ fn word_slice_matches_full_bitblasted_blaster_width_64_and_8() {
 
     let pts = sample_points_64();
     for offset in [0i64, i64::MAX] {
-        // Build bit-blasted circuit once to check exact gate & CNF clause counts,
-        // and cross-check every point against the Kani word-level slice.
+        // Build bit-blasted circuit once to check exact `defs` table size (`803` = 2 reserved
+        // + 65 `Def::Input` bits + 736 Tseitin gates) & CNF clause count (`2,515`),
+        // and cross-check 1,907 sample evaluations (1,873 distinct `i64` values) per offset.
         let bb0 = run_bitblasted_at_witness(64, offset, [0, 0, 0]);
         assert_eq!(bb0.defs_len, 803);
         assert_eq!(bb0.clauses, 2515);
@@ -83,9 +85,10 @@ fn word_slice_matches_full_bitblasted_blaster_width_64_and_8() {
             assert_eq!(ws.reconstructed, x);
         }
 
-        // Also cross-check raw out-of-domain tuples (invalid position `p = 3`, out-of-bounds
-        // cycles `c < first` and `c > last`, and endpoint `sum_fits` overflow tuples) so false
-        // conditions and wrapped reconstructions agree bit-for-bit with the 803-gate circuit.
+        // Also cross-check 64 boundary raw `(c, p, r)` tuples per offset (128 evaluations total),
+        // mixing valid in-domain tuples, invalid position `p = 3`, out-of-bounds cycles `c < first`
+        // and `c > last`, and edge-cycle `sum_fits` overflow tuples, so both true and false condition
+        // evaluations and wrapped reconstructions agree bit-for-bit with the 736-gate circuit.
         let min_62 = -(1i64 << 61);
         let max_62 = (1i64 << 61) - 1;
         let first_64 = -1_537_228_672_809_129_302i64;
@@ -126,6 +129,7 @@ fn word_slice_matches_full_bitblasted_blaster_width_64_and_8() {
 
 #[test]
 fn independent_arithmetic_verifies_safeguard_removed_domain_loss() {
+    verify_pinned_source_digests();
     // Original production arithmetic (`cycles.rs:109-127`, `sums.rs:47,169`):
     // width = 64, least = -2^63, most = 2^63 - 1, unit = {size: 2, constant: 0}, size = 3, offset = i64::MAX.
     let (least, most): (i128, i128) = (i128::from(i64::MIN), i128::from(i64::MAX));

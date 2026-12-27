@@ -3,10 +3,10 @@
   "reference_commit": "3452baff566016cbe55e4701094d2ba9606e7d02",
   "workspace_head": "906e102609b9a99047f4e0d1cf0e24415ec2508b",
   "inline_probe_budget": {
-    "timeout_seconds": 300,
-    "max_rss_mib": 4096.0,
-    "required_wrapper": "systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300",
-    "active_wrapper": "choom -n 500 -- timeout 300"
+    "intended_timeout_seconds": 300,
+    "intended_max_rss_mib": 4096.0,
+    "prescribed_wrapper": "systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300",
+    "worker_collection_context": "Collected at 2026-12-27T13:42Z inside the worker's Antigravity sandbox (no user D-Bus session) under Python subprocess timeout=300 and post-hoc RUSAGE_CHILDREN peak_rss_mib <= 4096.0 (maximum observed 1749.77 MiB), prior to making systemd-run --user --scope mandatory in run_trial.py. Reviewer lc-r-2 independently verified prove_fallback_offset_i64_max under the prescribed systemd-run 4G/MemorySwapMax=0/choom-500/300s scope (153.369s elapsed, 145.046s Kani verification, 1208180 KiB = 1179.86 MiB peak RSS, 3071 checks with 29 unreachable outside target and 8/8 covers)."
   },
   "tools": {
     "cargo_kani": "Kani Rust Verifier 0.69.0 (cargo plugin)\nCBMC 6.11.0",
