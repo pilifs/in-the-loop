@@ -1,0 +1,61 @@
+{
+  "id": "session-pages",
+  "behavior": "Which offline history, approved occurrences and historical links survive a complete bounded verification?",
+  "paths": [
+    "factory/services/session_pages.py",
+    "factory/services/session_page_index.py"
+  ],
+  "blocker": "A v1 export cannot record the physical page breaks, an interruption while rebuilding the index or a changing selection during the permission callback. Deterministic tests supply invented, independently pinned streams, disposable files and a changing authority.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep original revision bindings and distinguish every omission across layout changes.",
+      "reason": "Compare exact historical answers with v1 and independently counted occurrences. The fixtures cannot confirm live inventory completeness.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_three_layouts_and_the_original_revision",
+        "factory/test_session_pages.py::SessionPages.test_unknown_absent_and_uncommitted_have_distinct_membership"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_equal_releases_keep_distinct_identities_and_denials"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reconcile a complete prefix and an independently pinned census before consulting any object.",
+      "reason": "Each spoiled join fails before a fail-on-read source. A different valid inventory retains the original external pin. Upstream audit is assumed.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_reconcile_all_pages_before_reading_any_object",
+        "factory/test_session_pages.py::SessionPages.test_a_valid_new_census_or_edition_cannot_replace_the_pinned_one"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_cold_read_preserves_three_layouts_and_the_original_revision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep same-name denials effective across pages, preserving separately approved names and partial coverage.",
+      "reason": "Hand-counted outcomes cover a late correction, a withdrawal, reused bytes and an unreleased extension. They assume valid attestations.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_a_late_withdrawal_and_correction_preserve_exact_older_links",
+        "factory/test_session_pages.py::SessionPages.test_equal_releases_keep_distinct_identities_and_denials",
+        "factory/test_session_pages.py::SessionPages.test_pending_helper_and_tail_stay_partial_after_restart"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_current_pin_and_whole_session_permission_at_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Require current authority throughout a cold rebuild, including at final use.",
+      "reason": "The test changes the authority inside a lookup, interrupts both sides of the checkpoint and reopens from scratch. It does not model power loss.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_current_pin_and_whole_session_permission_at_delivery",
+        "factory/test_session_pages.py::SessionPages.test_copy_has_no_authority_after_an_interruption_or_a_changed_selection"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_a_valid_new_census_or_edition_cannot_replace_the_pinned_one"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Require complete verified records within fixed limits.",
+      "reason": "Invented objects have a missing terminator, wrong UTF-8, missing bytes, an overlong record or a length-preserving replacement. Transport integrity lies outside this reader.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_replaced_oversized_missing_or_incomplete_release"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_reconcile_all_pages_before_reading_any_object"
+    }
+  ]
+}
