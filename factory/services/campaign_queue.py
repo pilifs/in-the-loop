@@ -15,7 +15,7 @@ HEADER = {"campaign", "membership", "generation", "previous", "reason", "action"
 
 def _cuts(view):
     """Membership at each past decision. An unrelated reservation may have advanced the current head."""
-    cuts = {}
+    cuts, opened = {}, {}
     for index, row in enumerate(view["history"], 1):
         data = {k: v for k, v in row.items() if k not in ("id", "actor")}
         if index == 1:
@@ -23,19 +23,13 @@ def _cuts(view):
         else:
             del data["campaign"], data["previous"]
             state = membership.decide(state, row["actor"], **data)
-        cuts[row["id"]] = dict(state, head=row["id"], position=index,
+            if data["action"] == "open":
+                opened = {**opened, data["item"]: row["previous"]}
+            elif data["action"] == "settle":
+                opened = {k: v for k, v in opened.items() if k != data["item"]}
+        cuts[row["id"]] = dict(state, head=row["id"], position=index, opened=opened,
                                eligible=state["state"] == "active" and not state["holds"])
     return cuts
-
-
-def _reservations(state, view):
-    for t in state["tasks"].values():
-        if t["held"]:
-            work = t["held"]["work"]
-            require(view["outstanding"].get(work["item"]) == work["team"], "lost task reservation")
-    if state["marker"] and not state["finished"]:
-        require(view["retained"] and view["outstanding"].get(state["marker"]) == view["retained"][0],
-                "lost queue reservation")
 
 
 def _changes(view, actor, reason, effect, finish):
@@ -66,7 +60,7 @@ def _apply(state, view, actor, data):
     else:
         require(membership.owner(actor) == view["manager"], "not the current manager")
     fields = {k: v for k, v in data.items() if k not in HEADER}
-    after, effect = queue.step(state, view, action, data["reason"], fields)
+    after, effect = queue.fold(state, view, action, data["reason"], fields)
     changes, ids = _changes(view, actor, data["reason"], effect, action == "finish")
     return after, changes, ids
 
@@ -97,7 +91,6 @@ class CampaignQueue:
                     "incompatible or forked queue history")
             cut = cuts.get(data["membership"])
             require(cut and cut["position"] >= position, "wrong membership history")
-            _reservations(state, cut)
             state, _, linked = _apply(state, cut, actor, data)
             position = cut["position"] + len(linked)
             require(event["inputs"] == _inputs(data, linked) and all(
@@ -109,12 +102,13 @@ class CampaignQueue:
         current, = final["answers"]
         require(final["head"] == view["snapshot"] and (current["value"], current["generation"]) == (head, len(history)),
                 "journal or queue changed during inspection")
-        _reservations(state, view)
+        view["opened"] = cuts[view["head"]]["opened"]
         return state, view, history, head
 
     def inspect(self, campaign):
         state, view, history, head = self._read(campaign)
-        return dict({k: view[k] for k in queue.SCOPE}, base=view["base"], membership=view["head"], head=head, history=history,
+        return dict({k: view[k] for k in queue.SCOPE}, base=view["base"], membership=view["head"], head=head,
+                    history=history, eligible=view["eligible"], holds=view["holds"], control=view["control"],
                     required=state["required"], branch=state["branch"], included=state["included"],
                     line=state["line"], landed=state["landed"], **queue.inspect(state, view))
 

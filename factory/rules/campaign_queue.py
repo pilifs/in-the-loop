@@ -15,13 +15,14 @@ MANAGER = {
     "commission": "required", "plan": "specs", "discover": "specs source scope",
     "reshape": "sources specs", "priority": "task priority", "block": "task issue",
     "resume": "task decision", "assign": "team round phase", "reconcile": "task item",
-    "accept": "task item", "finish": "",
+    "accept": "task item", "adopt": "task item", "finish": "",
+    "retire": "task", "depend": "task needs canonical",
 }
 FIXTURE = {
     "delivery": "task item status", "activity": "task item status",
     "review": "task item revision review checks criteria", "withdrawn": "task item",
     "input": "task content", "branch": "tip included", "line": "tip landed",
-    "ruling": "task decision answer",
+    "ruling": "task decision answer", "assembly": "task criteria tip included review checks",
 }
 SCOPE = ("version", "campaign", "parent", "edition", "frozen", "manager", "generation")
 
@@ -76,6 +77,8 @@ def _prepared(q):
     for n in _order(q["tasks"]):
         t = q["tasks"][n]
         waiting = [d for d in (t["replacedBy"] or t["needs"]) if d not in done]
+        if len(t["replacedBy"]) > 1 and not t["assembly"] and not waiting:
+            waiting.append("assembly")
         if not t["replacedBy"]:
             waiting += [rev for rev in t["canonical"] if rev not in q["landed"]]
         waits[n] = waiting
@@ -91,7 +94,9 @@ def _invalidate(q, changed):
         if n not in changed and changed.isdisjoint(t["replacedBy"] or t["needs"]):
             continue
         changed.add(n)
-        if not t["replacedBy"]:
+        if t["replacedBy"]:
+            t["assembly"] = None
+        elif not t["retired"]:
             t["version"] += 1
             if t["accepted"]:
                 t["attempts"][-1]["status"] = "superseded"
@@ -103,6 +108,14 @@ def _invalidate(q, changed):
                 q["decisions"][t["decision"]] = dict(question, previous=old, version=t["version"])
             # A running attempt still owns its pair and shared interfaces.
             # Its version can no longer produce an acceptable result.
+
+
+def _dependencies(q, task):
+    for name in task["needs"]:
+        dep = q["tasks"].get(name)
+        require(dep and not dep["retired"], "unknown prerequisite")
+        question = q["decisions"].get(dep["decision"])
+        require(not question or question["issue"] != "scope", "unresolved prerequisite scope")
 
 
 def _add(q, view, specs, origins, reason):
@@ -126,10 +139,11 @@ def _add(q, view, specs, origins, reason):
             require(required == spec["check"], "outside commission or changed acceptance check")
         else:
             require(not required, "required ID needs its own plan")
-        tasks[n] = dict(spec, version=1, origin=list(origins), reason=reason, replacedBy=[],
+        tasks[n] = dict(spec, version=1, origin=list(origins), originVersions={d: tasks[d]["version"] for d in origins},
+                        reason=reason, replacedBy=[], retired=None, assembly=None,
                         criteria={n: spec["check"]}, attempts=[], held=None, accepted=None, decision=None)
     for n in names:
-        require(set(tasks[n]["needs"]) <= tasks.keys(), "unknown prerequisite")
+        _dependencies(q, tasks[n])
     return names
 
 
@@ -137,22 +151,46 @@ def _reshape(q, view, fields, reason):
     sources = _list(fields["sources"], lambda d: _task(view, d))
     require(sources and all(n in q["tasks"] for n in sources), "unknown source task")
     before = [q["tasks"][n] for n in sources]
-    require(all(not any(t[f] for f in ("held", "accepted", "decision", "replacedBy")) for t in before),
+    require(all(not any(t[f] for f in ("held", "accepted", "decision", "replacedBy", "retired")) for t in before),
             "reconcile or resolve the source first")
     successors = _add(q, view, fields["specs"], sources, reason)
     require(min(len(sources), len(successors)) == 1 and max(len(sources), len(successors)) > 1,
             "split one or combine several")
+    after = [q["tasks"][n] for n in successors]
     for source in before:
         source["replacedBy"] = successors
-        for n in successors:
-            t = q["tasks"][n]
-            t["criteria"].update(source["criteria"])
-            for field in ("needs", "canonical", "shares"):
-                inherited = set(source[field])
-                if field == "needs":
-                    inherited.difference_update(sources)
-                t[field] = sorted(set(t[field]) | inherited)
+    if len(after) == 1:
+        for source in before:
+            after[0]["criteria"].update(source["criteria"])
+    for field in ("needs", "canonical", "shares"):
+        inherited = set().union(*(t[field] for t in before))
+        if field == "needs":
+            inherited.difference_update(sources)
+        if len(after) == 1:
+            after[0][field] = sorted(set(after[0][field]) | inherited)
+        else:
+            require(inherited <= set().union(*(t[field] for t in after)), "split loses a prerequisite or shared scope")
     _order(q["tasks"])
+
+
+def _retire(q, task, reason):
+    n = task["task"]
+    require(n not in q["required"] and not task["held"] and not task["accepted"],
+            "only an unassigned discovery can be retired")
+    for other in q["tasks"].values():
+        if not other["retired"]:
+            require(n not in (other["replacedBy"] or other["needs"]), "a dependency still requires the task")
+    task["retired"] = reason
+
+
+def _depend(q, view, task, fields):
+    needs = _list(fields["needs"], lambda n: _task(view, n))
+    canonical = _list(fields["canonical"], full_sha)
+    require(set(needs) - set(task["needs"]) or set(canonical) - set(task["canonical"]), "no new prerequisite")
+    task["needs"] = sorted(set(task["needs"]) | set(needs))
+    task["canonical"] = sorted(set(task["canonical"]) | set(canonical))
+    _dependencies(q, task)
+    _invalidate(q, {task["task"]})
 
 
 def _blocked(q, task, issue, reason):
@@ -173,8 +211,19 @@ def _stale(attempt, task, view):
             or attempt["work"]["generation"] != view["generation"])
 
 
+def _missing(view, work):
+    # A direct CAM-01 settlement or a later reuse of the same item cannot
+    # hide history or give a former attempt a fresh reservation.
+    return (view["outstanding"].get(work["item"]) != work["team"]
+            or "opened" in view and view["opened"].get(work["item"]) != work["membership"])
+
+
+def _marker_missing(q, view):
+    return q["marker"] and not q["finished"] and _missing(view, q["markerWork"])
+
+
 def _status(task, view, waits, holders):
-    if task["replacedBy"]:
+    if task["replacedBy"] or task["retired"]:
         return "superseded", []
     if task["accepted"]:
         return "on-branch", []
@@ -183,6 +232,8 @@ def _status(task, view, waits, holders):
     if task["decision"]:
         blockers.append(task["decision"])
     if a:
+        if _missing(view, a["work"]):
+            blockers.append("released-outside-queue")
         if _stale(a, task, view):
             blockers.append("stale-attempt")
         if a["status"] in ("unknown", "withdrawn"):
@@ -200,12 +251,16 @@ def inspect(q, view):
     done, waits = _prepared(q)
     holders = [t for t in tasks.values() if t["held"]]
     occupied = {team for item, team in view["outstanding"].items() if item != q["marker"]}
-    available = sorted(set(view["retained"]) - occupied)
+    available = sorted(set(view["retained"]) - occupied - {t["held"]["work"]["team"] for t in holders})
     rows, ready, exceptions = {}, [], []
     missing = sorted(q["required"].keys() - tasks.keys())
     exceptions.extend(missing)
+    assemblies = [n for n in sorted(waits) if waits[n] == ["assembly"]]
+    exceptions.extend(assemblies)
     for n, t in sorted(tasks.items(), key=lambda p: (p[1]["priority"], p[0])):
         state, blockers = _status(t, view, waits[n], holders)
+        if state == "selectable" and (not view["eligible"] or _marker_missing(q, view)):
+            state, blockers = "blocked", ["campaign-ineligible"]
         rows[n] = dict(t, state=state, waitingFor=blockers)
         if state == "selectable":
             ready.append(n)
@@ -220,7 +275,9 @@ def inspect(q, view):
         exceptions.append("campaign-ineligible")
     if not q["required"]:
         exceptions.append("uncommissioned")
-    selectable = ready if view["eligible"] and available and not q["finished"] else []
+    if _marker_missing(q, view):
+        exceptions.append("released-queue-reservation")
+    selectable = ready if view["eligible"] and available and not q["finished"] and not _marker_missing(q, view) else []
     known = {t["held"]["work"]["item"] for t in holders} | {q["marker"]}
     unknown = sorted(view["outstanding"].keys() - known)
     exceptions.extend(unknown)
@@ -229,10 +286,11 @@ def inspect(q, view):
                    allocatedPairs=len(view["retained"]), reservedPairs=len(occupied), working=states.count("active"),
                    review=states.count("in-review") + states.count("reviewed"), onBranch=states.count("on-branch"),
                    open=len(outstanding) + len(missing), next=selectable[0] if selectable else None,
-                   dependency=rows[pending[0]]["waitingFor"][0] if pending else next(iter(missing), None),
+                   dependency=rows[pending[0]]["waitingFor"][0] if pending else next(iter(assemblies or missing), None),
                    exceptions=exceptions, decisions=q["decisions"])
     complete = (bool(q["required"]) and q["required"].keys() <= done and not outstanding and not exceptions)
     return dict(tasks=rows, summary=summary, available=available, selectable=selectable, missing=missing,
+                assemblies=assemblies,
                 readyToReturn=complete and view["eligible"] and not q["finished"], finished=q["finished"])
 
 
@@ -245,6 +303,8 @@ def describe(report):
         dependency = f'{issue["owner"]} on {issue["task"]} ({issue["issue"]})'
     elif dependency in report["missing"]:
         dependency = f"plan {dependency}"
+    elif dependency in report["assemblies"]:
+        dependency = f"check combined {dependency}"
     return (f'{s["parent"]} {s["campaign"]} · {s["state"]} · manager {s["manager"][:12]} generation {s["generation"]}\n'
             f'Pairs {s["activePairs"]}/{s["allocatedPairs"]} active · {s["reservedPairs"]} reserved for tasks\n'
             f'Tasks {s["working"]} working · {s["review"]} in review · {s["onBranch"]} on branch · {s["open"]} open\n'
@@ -275,16 +335,17 @@ def _assign(q, view, fields, reason):
         pairing.word(fields[k])
     status = inspect(q, view)
     require(fields["team"] in status["available"], "pair unavailable")
-    require(fields["round"] not in q["rounds"], "round already used")
+    pair_round = [fields["team"], fields["round"]]
+    require(pair_round not in q["rounds"], "round already used for this pair")
     require(status["selectable"], "no selectable task")
     t = q["tasks"][status["selectable"][0]]
     work = dict({k: view[k] for k in SCOPE}, membership=view["head"], task=t["task"],
                 attempt=len(t["attempts"]) + 1, base=q["branch"], **fields)
     work["item"] = key(work)
-    q["rounds"].append(fields["round"])
+    q["rounds"].append(pair_round)
     t["held"] = dict(work=work, version=t["version"], content=t["content"], reason=reason,
                      prerequisites=_prerequisites(q["tasks"], t), line=q["line"] if t["canonical"] else None,
-                     status="assigned", expected=None, witnessed=False)
+                     status="assigned", expected=None, witnessed=None)
     t["attempts"].append(t["held"])
     return dict(action="open", team=work["team"], item=work["item"])
 
@@ -292,7 +353,9 @@ def _assign(q, view, fields, reason):
 def _attempt(t, view, fields, action):
     a = t["held"]
     require(a and a["work"]["item"] == digest(fields["item"]), "wrong attempt")
-    require(action in ("reconcile", "withdrawn") or not _stale(a, t, view) and not t["decision"],
+    require(action in ("reconcile", "withdrawn") or
+            (not t["decision"] and a["version"] == t["version"]
+             and (action == "adopt") == (a["work"]["generation"] != view["generation"])),
             "unresolved decision or changed input")
     return a
 
@@ -317,7 +380,7 @@ def _advance(t, attempt, action, fields):
     attempt["status"] = target
 
 
-def _history(q, action, values):
+def _history(q, view, action, values):
     """History providers attest the current sets. Never infer one kind of inclusion from the other."""
     tip = full_sha(values["tip"])
     changed = set()
@@ -333,17 +396,23 @@ def _history(q, action, values):
                 changed.add(n)
             if t["held"] and t["held"]["status"] == "reviewed":
                 # Only an observation after review can witness its result.
-                t["held"]["witnessed"] = key(t["held"]["expected"]) in q["included"]
+                t["held"]["witnessed"] = view["generation"] if key(t["held"]["expected"]) in q["included"] else None
     _invalidate(q, changed)
 
 
 def step(previous, view, action, reason, fields):
     """One validated effect and optional CAM-01 reservation change. No implicit clock or retries."""
+    return fold(deepcopy(previous), view, action, reason, fields)
+
+
+def fold(q, view, action, reason, fields):
+    """Advance a private replay accumulator. Discard it entirely on refusal."""
     digest(reason)
     expected = (MANAGER | FIXTURE).get(action)
     require(expected is not None and set(fields) == set(expected.split()), "wrong queue fields")
-    require(not previous["finished"] and view["eligible"], "campaign inactive or queue finished")
-    q, values = deepcopy((previous, fields))
+    require(not q["finished"] and view["eligible"], "campaign inactive or queue finished")
+    require(not _marker_missing(q, view), "lost queue reservation")
+    values = deepcopy(fields)
     tasks = q["tasks"]
     if action == "commission":
         required = values["required"]
@@ -353,6 +422,7 @@ def step(previous, view, action, reason, fields):
             digest(check)
         require(commission(view, required) == view["frozen"], "wrong frozen commission")
         q.update(required=required, marker=key(["queue/open", view["campaign"], view["frozen"]]))
+        q["markerWork"] = dict(membership=view["head"], team=view["retained"][0], item=q["marker"])
         return q, dict(action="open", team=view["retained"][0], item=q["marker"])
     require(q["required"], "commission the queue first")
     if action == "plan":
@@ -360,7 +430,8 @@ def step(previous, view, action, reason, fields):
         _order(tasks)
     elif action == "discover":
         source = values["source"]
-        require(_task(view, source) in tasks and not tasks[source]["replacedBy"], "unknown origin")
+        require(_task(view, source) in tasks and not tasks[source]["replacedBy"] and not tasks[source]["retired"],
+                "unknown origin")
         require(values["scope"] in ("within", "uncertain") and type(values["specs"]) is list
                 and len(values["specs"]) == 1, "unspecified scope")
         n, = _add(q, view, values["specs"], [source], reason)
@@ -370,7 +441,16 @@ def step(previous, view, action, reason, fields):
     elif action == "reshape":
         _reshape(q, view, values, reason)
     elif action in ("line", "branch"):
-        _history(q, action, values)
+        _history(q, view, action, values)
+    elif action == "assembly":
+        n = _task(view, values["task"])
+        require(n in inspect(q, view)["assemblies"] and values["tip"] == q["branch"], "assembly is not ready")
+        parts = _prerequisites(tasks, dict(needs=tasks[n]["replacedBy"]))
+        require(values["criteria"] == key(tasks[n]["criteria"])
+                and sorted(_list(values["included"], digest)) == sorted(parts.values()), "wrong assembly evidence")
+        digest(values["review"])
+        digest(values["checks"])
+        tasks[n]["assembly"] = dict(values, evidence=reason)
     elif action == "assign":
         return q, _assign(q, view, values, reason)
     elif action == "finish":
@@ -379,14 +459,20 @@ def step(previous, view, action, reason, fields):
         return q, dict(action="settle", item=q["marker"])
     else:
         n = _task(view, values["task"])
-        require(n in tasks and not tasks[n]["replacedBy"], "unknown or superseded task")
+        require(n in tasks and not tasks[n]["replacedBy"] and not tasks[n]["retired"], "unknown or superseded task")
         t = tasks[n]
+        require(not t["held"] or not _missing(view, t["held"]["work"]), "lost task reservation")
         if action == "input":
             require(t["content"] != digest(values["content"]), "unchanged input")
             t["content"] = values["content"]
             _invalidate(q, {n})
         elif action == "priority":
             t["priority"] = _number(values["priority"])
+        elif action == "depend":
+            _depend(q, view, t, values)
+        elif action == "retire":
+            require(not t["decision"], "resolve the pending decision first")
+            _retire(q, t, reason)
         elif action == "block":
             require(not t["accepted"], "reopen the task first")
             _blocked(q, t, values["issue"], reason)
@@ -396,6 +482,8 @@ def step(previous, view, action, reason, fields):
             issue = q["decisions"][ref]["issue"]
             if action == "resume":
                 require(issue == "delay", "needs a decision from Filip")
+            elif issue == "scope" and values["answer"] == "outside":
+                _retire(q, t, reason)
             else:
                 require(issue != "delay" and values["answer"] == ("within" if issue == "scope" else "retain"),
                         "changed commitments need a new commission")
@@ -405,14 +493,15 @@ def step(previous, view, action, reason, fields):
             a = _attempt(t, view, values, action)
             if action == "withdrawn":
                 a["status"] = "withdrawn"
-            elif action in ("accept", "reconcile"):
-                if action == "accept":
-                    require(a["status"] == "reviewed" and a["witnessed"] and key(a["expected"]) in q["included"],
+            elif action in ("accept", "adopt", "reconcile"):
+                if action != "reconcile":
+                    require(a["status"] == "reviewed" and a["witnessed"] == view["generation"]
+                            and key(a["expected"]) in q["included"],
                             "need the exact current local acceptance")
                     t["accepted"] = key(a["expected"])
                 else:
                     require(a["status"] == "withdrawn", "reconcile delivery and work first")
-                a["status"] = "on-branch" if action == "accept" else "retired"
+                a["status"] = "retired" if action == "reconcile" else "on-branch"
                 a["outcome"] = reason
                 t["held"] = None
                 return q, dict(action="settle", item=a["work"]["item"])

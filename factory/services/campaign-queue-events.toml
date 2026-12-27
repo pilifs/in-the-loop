@@ -12,7 +12,7 @@ campaign = "name"
 membership = "event"
 generation = "number"
 reason = "digest"
-action = ["commission", "plan", "discover", "reshape", "priority", "block", "resume", "assign", "reconcile", "accept", "finish", "delivery", "activity", "review", "withdrawn", "input", "branch", "line", "ruling"]
+action = ["commission", "plan", "discover", "reshape", "priority", "block", "resume", "assign", "reconcile", "accept", "finish", "delivery", "activity", "review", "withdrawn", "input", "branch", "line", "ruling", "retire", "depend", "assembly", "adopt"]
 
 [CampaignQueueEntry.optional]
 previous = "event"
@@ -38,4 +38,6 @@ content = "digest"
 tip = "git"
 included = { list = "digest" }
 landed = { list = "git" }
-answer = ["within", "retain"]
+answer = ["within", "retain", "outside"]
+needs = { list = "name" }
+canonical = { list = "git" }
