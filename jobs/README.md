@@ -302,6 +302,9 @@ If a job of a manifest requires a prepared view, set `"needs": [{"readiness": "K
 `"environment": {"network": "none"}`. Use the [operation key](#what-the-operation-binds) for the task.
 The [Java handoff](../llm-dlc/tools/project_evidence.py) calls it `receiptKey`.
 
+A job can name the commit that it runs at, with `--revision` or with `source` in a manifest. That commit must have the job's
+requests already, because they are read there. Otherwise nothing is submitted, even if the requests are answered by now.
+
 ### Gradle readiness with and without a door
 
 Inspect the operation's `door` field. Use the same command shape for resolution and the consuming job.

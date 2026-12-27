@@ -1,5 +1,6 @@
 {
   "id": "esc-48f70e8fc80c4db7913d934bf350a7c4",
+  "strategy": "request-admission",
   "date": "2026-12-27",
   "classification": "pre-existing",
   "stage": "review",
@@ -22,9 +23,46 @@
   "miss": "missing scenario",
   "whyMissed": "No test gives a job both a request and --revision.",
   "lesson": "Check an input where it will be read.",
-  "guards": [],
-  "gap": "Such a job is still accepted. It waits until somebody reads why resolve writes no job for it.",
-  "owner": "Job runner maintainer",
-  "next": "Look for the request at the named commit in submit and resubmit, and refuse with the commit and the request's name if it isn't there.",
-  "settledBy": "A made-up job whose --revision lacks its request is refused by both commands, and one whose commit has it is accepted."
+  "next": "Ask misplaced_requests when another command writes a job. It looks here and at the commit that the job names.",
+  "guards": [
+    {
+      "selector": "jobs/test_formats.py::Submission.test_no_job_is_written_if_the_commit_that_it_names_lacks_its_request",
+      "strategy": "unit",
+      "claim": "submit refuses and writes nothing if the named commit lacks the request, has something else under its name or isn't known to Git. That holds for its options, a job file and a manifest.",
+      "control": "A commit that has the request in other words is accepted in all three ways, also while this checkout lacks it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-names-a-commit-without-its-request"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_no_job_is_submitted_again_at_a_commit_that_lacks_its_request",
+      "strategy": "unit",
+      "claim": "resubmit refuses and writes nothing for each single request that the named commit lacks. That holds for --revision and for a row or a resolution job that keeps its commit.",
+      "control": "Each of them is accepted once the commit has all its requests.",
+      "reason": "resubmit has its own way to the commit, and a resolution job also needs what it resolves.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-names-a-commit-without-its-request"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::AnAdmission.test_a_job_can_name_only_a_commit_that_holds_its_request",
+      "strategy": "tool",
+      "claim": "Real Git finds the request at a commit that is named by its first characters, and not at the one before.",
+      "control": "This checkout and the latest commit have the request the whole time.",
+      "reason": "The other two tests make up what Git answers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-names-a-commit-without-its-request"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "SystemExit not raised: on 7336d9fb0dd1 both commands write a job whose named commit lacks its request.",
+    "fixed": "They refuse it with the commit and the request's name, and accept one whose commit has the request.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-job-that-names-a-commit-without-its-request"
+  },
+  "fix": "9016cf8765059247faec79a990094e56c4a563f8"
 }

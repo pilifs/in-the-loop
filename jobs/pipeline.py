@@ -3711,12 +3711,12 @@ def readiness_answer(config, known, heard=None, *, readonly=False):
     return answer
 
 
-def request_operation(key, commits=()):
+def request_operation(key, commits=(), here=True):
     """A readiness request's operation: in the working copy, or at the commit of a job that asks for it (it is
-    committed with that job, which may have been in another workspace). Another operation in its file is not the
-    request. None when it is in neither."""
+    committed with that job, which may have been in another workspace). Without HERE only the commits count. Another
+    operation in its file is not the request. None when it is in neither."""
     name = f"{readiness.FOLDER}/{key}.json"
-    for read in ((ROOT / name).read_text, *(functools.partial(show, commit or "", name) for commit in commits)):
+    for read in (*([(ROOT / name).read_text] if here else []), *(functools.partial(show, commit or "", name) for commit in commits)):
         with suppress(Exception):  # any way of not finding it there is the same answer
             operation = json.loads(read())
             if readiness.key(operation) == key:
@@ -3730,21 +3730,34 @@ def asks_for(job):
 
 
 def requests_of(job):
-    """The keys of the requests that a job's commit has to hold: what it asks for, and what a resolution job resolves
-    there because it names no other commit."""
-    resolves = (job.get("labels") or {}).get("readiness") if workload_name(job) == "resolution" and not job_revision(job) else None
+    """The keys of the requests that the commit a job runs at has to hold: what it asks for, and what a resolution job resolves."""
+    resolves = (job.get("labels") or {}).get("readiness") if workload_name(job) == "resolution" else None
     return [*asks_for(job), *(resolves or [])]
 
 
+def requests_here(job):
+    """Those that are committed with the job. What it resolves at a commit that it names is read only there."""
+    return asks_for(job) if job_revision(job) else requests_of(job)
+
+
 def misplaced_requests(job):
-    """Of the requests that a job's commit has to hold, why the files here don't (readiness.misplaced)."""
-    return [why for key in requests_of(job) if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
+    """Why a job would run at a commit without its requests: the files here don't fit (readiness.misplaced), or the commit
+    that the job names lacks one."""
+    wrong = [why for key in requests_here(job) if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
+    named, keys, commit = job_revision(job), requests_of(job), None
+    if not named or not keys:
+        return wrong
+    with suppress(RuntimeError):      # Git doesn't know such a commit
+        commit = resolve(named)
+    lacks = f"commit {commit} lacks" if commit else f"{named!r} is not a commit of this repository, so it lacks"
+    return [*wrong, *(f"{lacks} the request {readiness.FOLDER}/{key}.json, which would be read there. Name a commit that has it, or none"
+                      for key in keys if not (commit and request_operation(key, [commit], here=False)))]
 
 
 def lost_requests(job, old, path):
-    """The requests that a job's commit has to hold and that have no file here, by key: as the commit of the OLD job in PATH
+    """The requests that are committed with a job and have no file here, by key: as the commit of the OLD job in PATH
     has them, or the one that it named. One that both lack is left out, as if `submit` were given its key alone."""
-    lost = [key for key in requests_of(job) if not (ROOT / readiness.FOLDER / f"{key}.json").exists()]
+    lost = [key for key in requests_here(job) if not (ROOT / readiness.FOLDER / f"{key}.json").exists()]
     commits = [git("log", "-1", "--format=%H", default_rev(), "--", path.relative_to(ROOT).as_posix()).stdout.strip(), job_revision(old)] if lost else []
     return {key: operation for key in lost if (operation := request_operation(key, commits))}
 
@@ -7473,7 +7486,7 @@ def main(argv=None):
                    help="pin this canonical receipt and export its result tree to the job, repeatable")
     p.add_argument("--requires", action="append", help="java javac jbmc tlc cargo jvmcontract gradle maven, or any command; repeatable")
     p.add_argument("--priority", type=int, help="higher runs first (default 0)")
-    p.add_argument("--revision", help="run at this commit instead of the one that commits the job file")
+    p.add_argument("--revision", help="run at this commit instead of the one that commits the job file. It must have the job's readiness requests")
     p.add_argument("--after-brief", action="append", metavar="NAME",
                    help="take the first committed source including this job and all named domain landings (repeatable)")
     p.add_argument("--session", help="the submitting session's id (defaults to the current client session, if known)")
@@ -7509,7 +7522,7 @@ def main(argv=None):
     p = sub.add_parser("resubmit", help="a new job from an old one, with other resources")
     p.add_argument("id")
     source = p.add_mutually_exclusive_group()
-    source.add_argument("--revision", help="source revision (a batch retry must keep its registered source)")
+    source.add_argument("--revision", help="source revision (a batch retry must keep its registered source). It must have the job's readiness requests")
     source.add_argument("--refresh-source", action="store_true", help="release a standalone resolution's source pin and use the new submission commit")
     p.add_argument("--drop", action="append", metavar="FIELD", help="take a word out of the new job, by its path (resources.disk): one the runner at "
                    "work does not know; repeatable. What the job is (its steps, its outputs, its needs) cannot be dropped")

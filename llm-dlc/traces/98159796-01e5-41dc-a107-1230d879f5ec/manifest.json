@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T02:27:50.021Z",
-  "duration_seconds": 452887,
+  "ended": "2026-12-27T05:40:47.450Z",
+  "duration_seconds": 464464,
   "stats": {
-    "turns": 132,
-    "api_calls": 3870,
-    "tool_calls": 5953,
-    "tool_errors": 78,
-    "compactions": 51,
+    "turns": 133,
+    "api_calls": 3937,
+    "tool_calls": 6057,
+    "tool_errors": 79,
+    "compactions": 52,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7992,
-      "output_tokens": 8484333,
-      "cache_read_input_tokens": 1303571501,
-      "cache_creation_input_tokens": 25751887
+      "input_tokens": 8132,
+      "output_tokens": 8628020,
+      "cache_read_input_tokens": 1325632272,
+      "cache_creation_input_tokens": 26167158
     }
   },
   "tools": {
-    "Bash": 5780,
+    "Bash": 5882,
     "Write": 50,
     "Read": 35,
-    "ToolSearch": 24,
+    "ToolSearch": 25,
     "Agent": 21,
-    "TaskStop": 14,
+    "TaskStop": 15,
     "WebSearch": 10,
     "SendMessage": 9,
     "ListAgents": 3,
@@ -808,24 +808,38 @@
     {
       "index": 51,
       "started": "2026-12-26T20:41:48.678Z",
-      "ended": "2026-12-27T02:27:50.021Z",
-      "turns": 1,
-      "api_calls": 101,
+      "ended": "2026-12-27T02:33:27.729Z",
+      "turns": 2,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 193183,
-        "cache_read_input_tokens": 31229513,
-        "cache_creation_input_tokens": 505249
+        "input_tokens": 238,
+        "output_tokens": 203369,
+        "cache_read_input_tokens": 38235493,
+        "cache_creation_input_tokens": 525109
       },
-      "peak_context_tokens": 527215
+      "peak_context_tokens": 547075
+    },
+    {
+      "index": 52,
+      "started": "2026-12-27T03:29:47.464Z",
+      "ended": "2026-12-27T05:40:47.450Z",
+      "turns": 0,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 133501,
+        "cache_read_input_tokens": 15054791,
+        "cache_creation_input_tokens": 395411
+      },
+      "peak_context_tokens": 416962
     }
   ],
   "log": {
-    "sha256": "6ce47fc544073538182cc69ff6f6708374471487242b248acdf653457105bcc7",
-    "bytes": 54954149,
-    "lines": 46063,
+    "sha256": "41acdfed2227e840da43dc4e1c216734f09bdcfbe20c32e5e3d5e321944cfdda",
+    "bytes": 55953965,
+    "lines": 46850,
     "gzip_bytes": null,
-    "cutId": "8a9ee7a16313d534f81c1d0ad3f88147d8b939539e4ac5f77861d5ad9e79d5d4",
+    "cutId": "3643af69d103cfd81a8db70f7ceccc226ad9b9ce8b7d8eee20e40dd3a1f31168",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3376,6 +3390,38 @@
       "summary": "Name the fix of a job's lost requests in its record",
       "body": "The record of esc-67376e6586f142fab4e30129988b195f names its fix now.\n\nVerified by the quick run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6ce47fc544073538182cc69ff6f6708374471487242b248acdf653457105bcc7"
+    },
+    {
+      "change_id": "klmykpkuuxnzxukqtknoylskxzponxrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a job if the commit that it names lacks its setup request",
+      "body": "A job can name the commit that it runs at. resolve reads the job's setup requests there, but submit and resubmit looked only in the current checkout. They accepted a job whose commit lacked the request, and nobody then wrote a resolution job for it.\n\nBoth commands now also look at the named commit. That covers a row of a manifest, a job from a file, and a row or a resolution job that keeps its commit when it is submitted again. If a request is missing there, or something else has its name, they name the commit and the request and write nothing. This also holds if the request was answered for another job, because that depends on the machine and the day.\n\nThree new tests fail on the code before and pass now. All 32 planted faults were noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8"
+    },
+    {
+      "change_id": "wkxlsqwwztypvvpvzlsqmpyonxtttyuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the request too if Git doesn't know the commit of its job",
+      "body": "submit and resubmit refused such a job only with the commit. The refusal now also names the request that would be read there, as for a commit that lacks it, and says how to go on.\n\nThe test of submit now puts another operation beside a right commit. That is the case that resolve refuses. A damaged file is written again. In 96 made-up combinations exactly the 60 that went wrong before are refused, and 32 planted faults are noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4"
+    },
+    {
+      "change_id": "szultpprvwotukqsuprlyosolwnvzkyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair of a commit without the job's request",
+      "body": "The record of the defect now names 9016cf876505 as its fix. Its three guards are in place.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "50d2aa4f252380c2e6291e662861842351fda8944259b7963e9d0abcc0fe4225"
+    },
+    {
+      "change_id": "qzmopvpwosqkpumwowqxvkzusuuntupu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show the check of a named commit with made-up jobs only",
+      "body": "The results page gave a count of committed jobs. This round is about made-up jobs, so the page now has the comparison of 96 made-up combinations instead.\n\nIt also names a limit that the review showed: a name such as HEAD~1 is looked up at submission and can mean another commit once the job itself is committed. That was so before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "41acdfed2227e840da43dc4e1c216734f09bdcfbe20c32e5e3d5e321944cfdda"
     }
   ],
   "logs": {
@@ -5383,6 +5429,42 @@
       "lines": 46063,
       "gzip_bytes": null,
       "cutId": "8a9ee7a16313d534f81c1d0ad3f88147d8b939539e4ac5f77861d5ad9e79d5d4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8": {
+      "url": null,
+      "bytes": 55835450,
+      "lines": 46737,
+      "gzip_bytes": null,
+      "cutId": "48547602c4170a17b19d717374a63870a0b82a589105d76cc712f7b43a8484cf",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4": {
+      "url": null,
+      "bytes": 55892568,
+      "lines": 46794,
+      "gzip_bytes": null,
+      "cutId": "4a4ad07e97e8fd9bfd77ffe139f8bf30ec01c988761c9cd73dbd87bf14fe1e89",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "50d2aa4f252380c2e6291e662861842351fda8944259b7963e9d0abcc0fe4225": {
+      "url": null,
+      "bytes": 55899196,
+      "lines": 46803,
+      "gzip_bytes": null,
+      "cutId": "cbcda10334f5df2c2cc92716d29b02d2e0a12b9ddcefa6a41689c56fcec648b6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "41acdfed2227e840da43dc4e1c216734f09bdcfbe20c32e5e3d5e321944cfdda": {
+      "url": null,
+      "bytes": 55953965,
+      "lines": 46850,
+      "gzip_bytes": null,
+      "cutId": "3643af69d103cfd81a8db70f7ceccc226ad9b9ce8b7d8eee20e40dd3a1f31168",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
