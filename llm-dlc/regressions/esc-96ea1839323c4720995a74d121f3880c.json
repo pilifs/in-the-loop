@@ -1,0 +1,45 @@
+{
+  "id": "esc-96ea1839323c4720995a74d121f3880c",
+  "date": "2026-12-27",
+  "head": "28d3b0be82b816cbda59937a6965d7ad178a89a9",
+  "submitted": "28d3b0be82b816cbda59937a6965d7ad178a89a9",
+  "firstFailure": "28d3b0be82b816cbda59937a6965d7ad178a89a9",
+  "stage": "review",
+  "paths": [
+    "lib/tools/handoff_evidence.py",
+    "factory/commands/tests.py"
+  ],
+  "symptom": "Two files lost their first attempts. The handoff reported only one Python evidence gap and omitted the files from the issue list.",
+  "next": "Keep a safe file or case reference and count every reported issue.",
+  "evidence": "llm-dlc/loops/test-handoff-results.md#gaps",
+  "classification": "escape",
+  "component": "Private test handoff",
+  "detectingRun": "Q244 independent review",
+  "expected": "Separate evidence gaps keep their identities even when their descriptions coincide.",
+  "invariant": "Separate evidence gaps keep their identities even when their descriptions coincide.",
+  "cause": "The report removed the file and deduplicated the remaining sentence.",
+  "miss": "missing scenario",
+  "whyMissed": "Only one attempt was missing in the control.",
+  "lesson": "Remove the same evidence from two different files and compare both identities and the count.",
+  "strategy": "test-handoff",
+  "originalRun": "ba460a83e69d402190a434be021e3b0e",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/test-handoff-results.md#gaps",
+    "failure": "Two files lost their first attempts. The handoff reported only one Python evidence gap and omitted the files from the issue list.",
+    "fixed": "Both files are identified and both gaps count."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_handoff_evidence.py::Handoff.test_same_missing_attempt_in_two_files_counts_twice",
+      "strategy": "unit",
+      "claim": "Separate evidence gaps keep their identities even when their descriptions coincide.",
+      "control": "One known first attempt remains, and a third missing attempt with an unusable name contributes its own gap.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/test-handoff-results.md#gaps"
+      }
+    }
+  ],
+  "fix": "6bb80610a32080a13a3b04dc64f2917ae56c78b9"
+}

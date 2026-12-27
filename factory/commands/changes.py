@@ -143,6 +143,10 @@ def check(*, from_: "REV" = None):
         data["tests"].update(evidence)
         if notice := tests.guard_notice(evidence):
             lines[0] += " · " + notice
+    if not done["tests"].code and (run := tests.saved_run(done["tests"].text, report)):
+        data["tests"]["run"] = run
+        if not evidence.get("run"):
+            lines[0] += f" · run {run}"
     return Answer(tests.show_draw([*lines, *lessons], report), data, code=NO if stop else 0,
                   next="test add FILE ..." if stop == ["test register"] else "" if stop else "change commit -m SUMMARY -m PARAGRAPH")
 

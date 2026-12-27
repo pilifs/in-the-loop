@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T21:29:46.241Z",
-  "duration_seconds": 259564,
+  "ended": "2026-12-27T22:49:36.526Z",
+  "duration_seconds": 264354,
   "stats": {
-    "turns": 44,
-    "api_calls": 4710,
-    "tool_calls": 8485,
-    "tool_errors": 137,
+    "turns": 46,
+    "api_calls": 4864,
+    "tool_calls": 8766,
+    "tool_errors": 142,
     "compactions": 11,
     "peak_context_tokens": 550226,
     "usage": {
-      "input_tokens": 7378910,
-      "output_tokens": 1879273,
-      "cache_read_input_tokens": 1376718515,
+      "input_tokens": 7512091,
+      "output_tokens": 1926139,
+      "cache_read_input_tokens": 1407294187,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4647,
-    "Bash": 3644,
-    "apply_patch": 183,
-    "send_message_to_user_async": 4,
+    "exec": 4798,
+    "Bash": 3768,
+    "apply_patch": 188,
+    "send_message_to_user_async": 5,
     "wait": 4,
     "sleep": 2,
     "request_user_input_async": 1
@@ -99,10 +99,12 @@
     "lib/README.md",
     "lib/tools/failed_again.py",
     "lib/tools/guard_evidence.py",
+    "lib/tools/handoff_evidence.py",
     "lib/tools/named_tests.py",
     "lib/tools/quick_tests.py",
     "lib/tools/run_evidence.py",
     "lib/tools/test_costs.py",
+    "lib/tools/test_handoff_evidence.py",
     "lib/tools/test_named_tests.py",
     "lib/tools/test_quick_draw.py",
     "lib/tools/test_quick_history.py",
@@ -271,24 +273,24 @@
     {
       "index": 11,
       "started": "2026-12-27T21:15:01.973Z",
-      "ended": "2026-12-27T21:29:46.241Z",
-      "turns": 0,
-      "api_calls": 67,
+      "ended": "2026-12-27T22:49:36.526Z",
+      "turns": 2,
+      "api_calls": 221,
       "usage": {
-        "input_tokens": 114674,
-        "output_tokens": 17575,
-        "cache_read_input_tokens": 4694713,
+        "input_tokens": 247855,
+        "output_tokens": 64441,
+        "cache_read_input_tokens": 35270385,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 119536
+      "peak_context_tokens": 251606
     }
   ],
   "log": {
-    "sha256": "7e36d95d9aad9dc6a73fa3e25d8c903484001e2e448ba9806a3ceda9ab7fc0f8",
-    "bytes": 46244958,
-    "lines": 37980,
+    "sha256": "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5",
+    "bytes": 47454715,
+    "lines": 39174,
     "gzip_bytes": null,
-    "cutId": "03f328ae6a58fcdf990f40c74f78ffa0608d1a6f6a4b89748bfd455807db3d77",
+    "cutId": "79c20c6b9cfab177a52452a2bee13f22a68e47aa966386601be6da62ddd01e9a",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1645,6 +1647,38 @@
       "summary": "Check named test claims using the saved invocation",
       "body": "The named reader now exposes scope, the tested tree and method selection. Show how to decide a first pass there, retain uncredited observations and use the compact draw, underlying record or two-run comparison only when needed. Preserve the dated Q184 findings.\n\nExercised the text and JSON readers on six disposable invocations. Both readings of 11 claims kept the same verdicts. The three automatically included suites passed 29 tests, 239 replays agreed and lint and guide links passed.",
       "log_sha256": "7e36d95d9aad9dc6a73fa3e25d8c903484001e2e448ba9806a3ceda9ab7fc0f8"
+    },
+    {
+      "change_id": "tvtnwmrlxqkswnmyorrpnxxwzskrnzlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Generate a private test handoff from explicit saved runs",
+      "body": "Add a read-only Factory command for up to six invocations and a pinned revision. Keep receipt scope, tree coverage and attempt observations separate. Resolve named methods and requested guards through their existing readers. Show replay gaps, skips, initial failures and retries without reading logs or inferring a combined result. Preserve a missing run ID in successful check output.\n\nA disposable fixture exercises four runs on two trees, a repeated ID, a missing attempt and an incomplete replay. The named answers matched the original reader. All 300 selected suites passed with 3,167 tests executed and 240 replays in agreement. Lint and guide links passed. The time filter excluded 2,341 slower registrations including four linked guards. Only the three automatic suites retained slower cases.",
+      "log_sha256": "4b33b1efc169fd751c9ca2af2127742a9baa80514d08c7df12f3db6e50326711"
+    },
+    {
+      "change_id": "ovpmzptqsyttxurxpusksrwstswpmvkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep each handoff gap and the reason a pass lacks credit",
+      "body": "A pass in a failing file was shown without the named reader's explanation. Keep its controlled reasons and use a fixed fallback for any other diagnostic. Preserve distinct missing attempts with safe target identities, including an unnamed issue for every unusable label.\n\nBoth new regression tests failed against 28d3b0be82b8 in 0fca8fb4d0a44e1398a7b244f8883492 and passed after the fix in 1091409cbcae4d998388ac367dc3206c. Added controls for damaged summaries, unknown profiles, names, limits and guard status. All 299 selected quick suites and 240 replays passed with lint and guide links. The time filter left 2,363 slower registrations out.",
+      "log_sha256": "b53dfee4c00f837afde4b890dcfa1657e45238d630fde72ff6eda9dad0d4acb4"
+    },
+    {
+      "change_id": "oznsyvlmqkrwznxqkomzxlksmsuopmtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the two test handoff regressions to their correction",
+      "body": "Preserve the submitted revision and the failing controls. Both records now name 6bb80610a320 as the fix. The metadata check passed the three automatic suites, 240 replays, lint and guide checks. No other slow test ran.",
+      "log_sha256": "714aca58ab6331f83adcfe8e06823b33362053f4fa1f130326dbcf99df4bfe72"
+    },
+    {
+      "change_id": "uwmprqossqpnkoznlvvtrskssttqyppp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify outstanding guard work in a test handoff",
+      "body": "Label outstanding register needs and check that an unmatched requested guard is visible before recorded matches. Vary a diagnostic and a replay status independently to check that free text stays out.\n\nThe 42 focused quick tests passed. The changed selection passed all 299 suites and 240 replays, with 2,363 slower registrations time-filtered. Lint and guide links passed.",
+      "log_sha256": "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5"
     }
   ],
   "logs": {
@@ -3094,6 +3128,42 @@
       "lines": 37980,
       "gzip_bytes": null,
       "cutId": "03f328ae6a58fcdf990f40c74f78ffa0608d1a6f6a4b89748bfd455807db3d77",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "4b33b1efc169fd751c9ca2af2127742a9baa80514d08c7df12f3db6e50326711": {
+      "url": null,
+      "bytes": 47090615,
+      "lines": 38613,
+      "gzip_bytes": null,
+      "cutId": "74c4496504caf4161119b9a469f1e7b247cd7636c1c383930bed799fe3739335",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "b53dfee4c00f837afde4b890dcfa1657e45238d630fde72ff6eda9dad0d4acb4": {
+      "url": null,
+      "bytes": 47358130,
+      "lines": 38989,
+      "gzip_bytes": null,
+      "cutId": "1da17bcd9e627c529036575f4f44d87f8e05d8c41be5d2fc91c2b647722c8f38",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "714aca58ab6331f83adcfe8e06823b33362053f4fa1f130326dbcf99df4bfe72": {
+      "url": null,
+      "bytes": 47393952,
+      "lines": 39059,
+      "gzip_bytes": null,
+      "cutId": "04371f3eda309d80939913c1512e6e32a74c1a0e301dcf64b5c355a66cffcd6d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5": {
+      "url": null,
+      "bytes": 47454715,
+      "lines": 39174,
+      "gzip_bytes": null,
+      "cutId": "79c20c6b9cfab177a52452a2bee13f22a68e47aa966386601be6da62ddd01e9a",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

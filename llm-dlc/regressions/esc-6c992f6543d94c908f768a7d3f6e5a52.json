@@ -1,0 +1,45 @@
+{
+  "id": "esc-6c992f6543d94c908f768a7d3f6e5a52",
+  "date": "2026-12-27",
+  "head": "28d3b0be82b816cbda59937a6965d7ad178a89a9",
+  "submitted": "28d3b0be82b816cbda59937a6965d7ad178a89a9",
+  "firstFailure": "28d3b0be82b816cbda59937a6965d7ad178a89a9",
+  "stage": "review",
+  "paths": [
+    "lib/tools/handoff_evidence.py",
+    "factory/commands/tests.py"
+  ],
+  "symptom": "A named method passed beside a failed sibling. The handoff said unknown and displayed the pass but dropped the reader's reason for withholding credit.",
+  "next": "Include a bounded reason from the reader and a fixed fallback for any other diagnostic.",
+  "evidence": "llm-dlc/loops/test-handoff-results.md#reasons",
+  "classification": "escape",
+  "component": "Private test handoff",
+  "detectingRun": "Q244 independent review",
+  "expected": "An observation without credit carries the reason when available.",
+  "invariant": "An observation without credit carries the reason when available.",
+  "cause": "The projection kept attempts and evidence but left the problem field behind.",
+  "miss": "weak assertion",
+  "whyMissed": "The assertions compared the observations and final evidence alone.",
+  "lesson": "Check the reason alongside an observed pass that cannot receive credit.",
+  "strategy": "test-handoff",
+  "originalRun": "ba460a83e69d402190a434be021e3b0e",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/test-handoff-results.md#reasons",
+    "failure": "A named method passed beside a failed sibling. The handoff said unknown and displayed the pass but dropped the reader's reason for withholding credit.",
+    "fixed": "The handoff keeps the reader's reason for withholding credit when another case failed."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_handoff_evidence.py::Handoff.test_a_pass_without_credit_keeps_the_named_readers_reason",
+      "strategy": "unit",
+      "claim": "An observation without credit carries the reason when available.",
+      "control": "A clean first attempt has no problem field. A missing method has the inventory reader's own reason.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/test-handoff-results.md#reasons"
+      }
+    }
+  ],
+  "fix": "6bb80610a32080a13a3b04dc64f2917ae56c78b9"
+}

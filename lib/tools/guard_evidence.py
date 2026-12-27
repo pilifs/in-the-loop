@@ -296,7 +296,7 @@ def verify(root, run, *, escape=None, guard=(), rev=None):
                 passed=all(g["execution"] == "matched" for g in links))
 
 
-def compare(root, ids, run, rev, anchors):
+def compare(root, ids, run, rev, anchors, *, receipt=None):
     """Join current follow-up and one receipt. Scope metadata checks to each record as in verify(escape=...)."""
     register = {r["id"]: r for r in escapes.records(root)}
     records, links = [], []
@@ -315,7 +315,7 @@ def compare(root, ids, run, rev, anchors):
         fields = {k: row[k] for k in ("id", "owner", "gap", "next", "settledBy") if k in row}
         records.append(dict(fields, followUp=follow, guards=guards, issues=health["issues"]))
 
-    return results(root, run, rev, links, dict(run=run, requestedRevision=rev, records=records))
+    return results_and_receipt(root, run, rev, links, dict(run=run, requestedRevision=rev, records=records), receipt=receipt)[0]
 
 
 def results(root, run, rev, links, data):
@@ -323,7 +323,7 @@ def results(root, run, rev, links, data):
     return results_and_receipt(root, run, rev, links, data)[0]
 
 
-def results_and_receipt(root, run, rev, links, data):
+def results_and_receipt(root, run, rev, links, data, *, receipt=None):
     """Keep the exact receipt used for coverage available to the private named-test reader."""
     try:
         _check_run(run)
@@ -333,7 +333,7 @@ def results_and_receipt(root, run, rev, links, data):
         if not re.fullmatch("[0-9a-f]{40,64}", tree):
             raise ValueError("revision tree unavailable")
         data.update(revision=commit, tree=tree)
-        folder, doc = _receipt(run)
+        folder, doc = receipt if receipt is not None else _receipt(run)
     except (ValueError, OSError) as error:
         return dict(data, problem=str(error)), None
     status, problem = _coverage(folder, doc, tree, root)
