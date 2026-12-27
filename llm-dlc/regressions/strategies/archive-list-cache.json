@@ -1,0 +1,47 @@
+{
+  "id": "archive-list-cache",
+  "behavior": "Which cache can an archive consult, and what allows a later offline read?",
+  "paths": ["llm-dlc/tools/artifacts.py"],
+  "blocker": "A saved list cannot distinguish an untouched folder from one that was scanned and then filtered. It also omits which archive and store answered each withdrawal or closure check.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the ordinary archive sees the receipt in the ordinary cache. A store failure still warns.",
+      "tests": ["llm-dlc/tools/test_archive_cache.py::Cache.test_only_the_ordinary_archive_reads_its_cache_including_by_an_equivalent_name"],
+      "reason": "A guarded directory with one invented receipt makes even an attempted read or creation fail. The empty-cache control catches creation alone.",
+      "alternative": "llm-dlc/tools/test_archive_cache.py::Cache.test_two_archives_restart_separately_and_explicit_choices_still_win"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Another reader of the same archive can list its own receipt. A second archive starts empty and explicit isolated choices keep precedence.",
+      "tests": ["llm-dlc/tools/test_archive_cache.py::Cache.test_two_archives_restart_separately_and_explicit_choices_still_win"],
+      "reason": "Only one cache is populated from a directory store. New reader instances test persistence without an operational archive.",
+      "alternative": "llm-dlc/tools/test_archive_cache.py::Cache.test_only_the_ordinary_archive_reads_its_cache_including_by_an_equivalent_name"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Unusable and redirected cache locations are refused before accessing ordinary data.",
+      "tests": [
+        "llm-dlc/tools/test_archive_cache.py::Cache.test_an_unusable_or_shared_cache_has_no_fallback",
+        "llm-dlc/tools/test_archive_cache.py::Cache.test_another_name_for_the_ordinary_cache_is_still_reserved"
+      ],
+      "reason": "Only a filesystem distinguishes a directory, a file, a missing path and another name for the same location.",
+      "shrink": "Use disposable directories, a file and links to an invented cache. Never inspect an operational cache.",
+      "alternative": "llm-dlc/tools/test_archive_cache.py::Cache.test_two_archives_restart_separately_and_explicit_choices_still_win"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An old refusal cannot become permission merely because the alternate cache is empty.",
+      "tests": ["llm-dlc/tools/test_archive_cache.py::Cache.test_a_denial_known_only_in_the_former_cache_never_becomes_permission"],
+      "reason": "A known refusal and invented local copies test both the decision and absence of output. The separate positive case shows that a refusal is not unconditional.",
+      "alternative": "llm-dlc/tools/test_archive_cache.py::Cache.test_listing_is_not_a_read_check_and_later_refusals_win_even_offline"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A successful check is specific to the item and store. Later withdrawals and closures take precedence.",
+      "tests": ["llm-dlc/tools/test_archive_cache.py::Cache.test_listing_is_not_a_read_check_and_later_refusals_win_even_offline"],
+      "reason": "A directory store can supply the receipt, object and marks in controlled order. It cannot establish live store availability.",
+      "alternative": "llm-dlc/tools/test_archive_cache.py::Cache.test_a_denial_known_only_in_the_former_cache_never_becomes_permission"
+    }
+  ]
+}

@@ -68,7 +68,8 @@ Commands (python3 llm-dlc/tools/artifacts.py COMMAND ...):
   verify [ID ...]       re-hash the spool's copies (and with --remote, read the store's again)
 
 Environment: ITL_ORIGINALS_HOME (the spool and journal; default ~/.local/share/in-the-loop/originals),
-ITL_ORIGINALS_CACHE (a reader's private cache; default ~/.cache/in-the-loop/originals-cache),
+ITL_ORIGINALS_CACHE (a reader's private cache; default reader-cache inside an alternate archive,
+or ~/.cache/in-the-loop/originals-cache for the machine's own archive),
 ITL_ORIGINALS_STORE (`dir:PATH` for a store on disk, as the tests use; default R2 with the tokens in
 ~/.config/in-the-loop/r2-originals-*), ITL_ORIGINALS_OFF=1 (capture does nothing: the rollback switch).
 
@@ -215,8 +216,57 @@ def run_records_owed() -> list[list]:
     return list(owed.values())
 
 
+def _reader_cache(cache: Path | None = None) -> tuple[Path, bool]:
+    """Location and whether this is the new default for another archive.
+
+    Existing explicit caches have their own history. The new default cannot assume that an empty
+    catalogue means open: earlier readers kept even their refusals in the machine's cache.
+    """
+    ordinary = Path.home() / ".cache/in-the-loop/originals-cache"
+    chosen = cache or os.environ.get("ITL_ORIGINALS_CACHE")
+    if os.environ.get("ITL_ORIGINALS_HOME", "").isspace() or (chosen and str(chosen).isspace()):
+        raise Unavailable("archive and cache locations cannot be blank")
+    try:
+        if not names_other_archive():
+            return Path(chosen or ordinary), False
+        # Compare names, including a link at the ordinary location, without opening its contents.
+        reserved = ordinary.resolve()
+        archive = home().resolve()
+        default = archive / "reader-cache"
+        path = Path(chosen) if chosen else default
+        if path.is_relative_to(ordinary) or path.is_relative_to(reserved) or archive.is_relative_to(reserved):
+            raise Unavailable("an alternate archive needs its own cache")
+        if not chosen and path.is_symlink():
+            raise Unavailable("an alternate archive's default cache cannot be a link")
+        resolved = path.resolve()
+        if resolved.is_relative_to(reserved) or reserved.is_relative_to(resolved):
+            raise Unavailable("an alternate archive needs a separate, unambiguous cache")
+        try:
+            mode = resolved.stat().st_mode
+        except FileNotFoundError:
+            pass
+        else:
+            if not stat_.S_ISDIR(mode) or not os.access(resolved, os.R_OK | os.X_OK):
+                raise Unavailable("the alternate archive cache is not a readable directory")
+            for part in ("catalog", "catalog/ordinary", "catalog/ordinary/occurrences", "catalog/ordinary/restricted",
+                         "catalog/ordinary/withdrawn", "catalog/ordinary/closures", "catalog/restricted",
+                         "objects", "objects/ordinary", "objects/restricted", "checks", "raw", "facts-read"):
+                if (resolved / part).is_symlink():
+                    raise Unavailable("the alternate archive cache contains a redirected folder")
+        return resolved, resolved == default
+    except (OSError, RuntimeError, ValueError) as e:
+        raise Unavailable("cannot locate the alternate archive cache") from e
+
+
 def cache_home() -> Path:
-    return Path(os.environ.get("ITL_ORIGINALS_CACHE") or Path.home() / ".cache/in-the-loop/originals-cache")
+    return _reader_cache()[0]
+
+
+def _cache_path(root: Path, path: Path, isolated: bool) -> Path:
+    """Check the item too, since a link below a private cache could redirect a single read or write."""
+    if isolated and (not path.is_relative_to(root) or path.resolve() != path):
+        raise Unavailable("the alternate archive cache redirects this item")
+    return path
 
 
 def machines_own() -> Path:
@@ -908,17 +958,20 @@ class TraceClosures:
     def closed(self, sha: str, *, refresh: bool = False, strict: bool = False) -> bool:
         # A reader may already have learned a closure from the remote store.
         marks = []
-        catalog = cache_home() / "catalog/ordinary/closures" / f"{sha}.gzip"
+        cache, isolated = _reader_cache()
+        if isolated and not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise Unavailable("cannot check closure without the full object digest")
+        catalog = _cache_path(cache, cache / "catalog/ordinary/closures" / f"{sha}.gzip", isolated)
         if catalog.is_dir():
             try:
-                marks = [json.loads(p.read_bytes()) for p in catalog.glob("*.json")]
+                marks = [json.loads(_cache_path(cache, p, isolated).read_bytes()) for p in catalog.glob("*.json")]
             except (OSError, ValueError) as exc:
                 raise Unavailable(f"cannot determine cached archive closure of {sha}") from exc
         path = home() / "journal.sqlite"
         try:
             st = path.stat()
         except FileNotFoundError:
-            return self._closed(marks, sha, refresh, strict)
+            return self._closed(marks, sha, refresh, strict, isolated)
         try:
             if self.identity != (st.st_dev, st.st_ino):
                 if self.close:
@@ -931,7 +984,7 @@ class TraceClosures:
             local = [dict(row) for row in rows]
             if closing(local):
                 return True
-            return self._closed(marks + local, sha, refresh, strict)
+            return self._closed(marks + local, sha, refresh, strict, isolated)
         except sqlite3.Error as exc:
             raise Unavailable(f"cannot determine archive closure of {sha}") from exc
 
@@ -944,13 +997,14 @@ class TraceClosures:
         return tuple(row) if row else None
 
     @staticmethod
-    def _closed(marks, sha, refresh, strict):
+    def _closed(marks, sha, refresh, strict, isolated):
         mark = closing(marks)
-        if mark and refresh and mark["cause"] != "withdrawn":
+        if (mark is None and isolated) or (mark and refresh and mark["cause"] != "withdrawn"):
             # A remote refusal can be lifted. The reader checks subsequent marks
-            # before handing out bytes and fails closed if the store is unavailable.
+            # before handing out bytes. For an alternate archive even local copies
+            # must wait for its own check, including when no marks are cached.
             try:
-                return Reader().closed(sha) is not None
+                return Reader(offline=not refresh).closed(sha) is not None
             except (Unavailable, StoreError, OSError, ValueError):
                 if strict:
                     raise
@@ -2333,10 +2387,42 @@ class Reader:
     once verified, so a second read needs no network. It never writes to the store, queues nothing, applies nothing."""
 
     def __init__(self, cache: Path | None = None, journal: Archive | None = None, offline: bool = False) -> None:
-        self.cache, self.journal, self.offline = Path(cache or cache_home()), journal, offline
-        self.cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.cache, self.isolated = _reader_cache(cache)
+        self.journal, self.offline = journal, offline
+        try:
+            if self.isolated and not self.cache.parent.exists():
+                self.cache.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            self.cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+        except OSError as e:
+            if not self.isolated and not names_other_archive():
+                raise
+            raise Unavailable("cannot open the archive reader's cache") from e
         self._stores: dict[str, object] = {}
         self.remote_error: str | None = None
+
+    def _confirm_read(self, key: str, *subjects: str) -> None:
+        """Remember an answered mark query for this store and item, never for the cache as a whole.
+
+        An empty store can also answer 'no mark'. Require the subject to exist there. This checks
+        the scope of the answer only. The normal inventory and byte verification still apply.
+        """
+        store = os.environ.get("ITL_ORIGINALS_STORE", "")
+        where = str(Path(store[4:]).resolve()) if store.startswith("dir:") else BUCKETS["ordinary"]
+        answer = hashlib.sha256(canonical([str(self.cache), where, key, subjects])).hexdigest()
+        path = _cache_path(self.cache, self.cache / "checks" / answer[:2] / answer, self.isolated)
+        if self.offline:
+            try:
+                if path.read_text() == answer:
+                    return
+            except (OSError, ValueError):
+                pass
+            raise Unavailable("offline: the alternate archive has not verified this read")
+        try:
+            if not any(self.store("ordinary").size(subject) is not None for subject in subjects):
+                raise Unavailable("the alternate archive could not confirm the subject of this check")
+            write_durably(path, answer.encode())
+        except OSError as e:
+            raise Unavailable("cannot confirm the read in this archive's cache") from e
 
     def withdrawal(self, occurrence: str) -> dict | None:
         """The mark that withdraws an occurrence, None when it stands: this machine's journal first, then the
@@ -2345,24 +2431,37 @@ class Reader:
         if mark is not None:
             return mark
         if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]+", occurrence):
+            if self.isolated:
+                raise Unavailable("cannot check a withdrawal without an occurrence id")
             return None
-        return self._get_json("ordinary", f"withdrawn/{id_date(occurrence)}/{occurrence}.json")
+        suffix = f"{id_date(occurrence)}/{occurrence}.json"
+        key = "withdrawn/" + suffix
+        mark = self._get_json("ordinary", key)
+        if self.isolated and mark is None:
+            self._confirm_read(key, "occurrences/" + suffix, "restricted/occurrences/" + suffix)
+        return mark
 
     def closed(self, digest: str, encoding: str = "gzip") -> dict | None:
         """The mark that closes an ordinary object to readers, None when it is open. This machine's journal
         answers first and without the network when it says closed; otherwise the store's marks are read by
-        name, the first, then the next while there is one: a log nobody closed costs one request that finds
-        nothing, and no listing. A mark once read is in the cache, so an offline reader that saw one still
+        name, the first, then the next while there is one. The alternate default also checks the subject
+        before accepting an empty answer. A mark once read is in the cache, so an offline reader that saw one still
         refuses. A store that cannot be asked raises, and the caller reads nothing."""
+        if self.isolated and (not re.fullmatch(r"[0-9a-f]{64}", digest) or encoding not in ("gzip", "identity")):
+            raise Unavailable("cannot check closure without the full object digest and encoding")
         marks = {m["id"]: m for m in local_marks(log=(digest, encoding))}
         if (mark := closing(marks.values())) is not None:
             return mark
         for n in range(1, MARKS_MAX + 1):
-            doc = self._get_json("ordinary", f"closures/{digest}.{encoding}/{n}.json")
+            key = f"closures/{digest}.{encoding}/{n}.json"
+            doc = self._get_json("ordinary", key)
             if doc is None:
                 break
             marks.setdefault(doc.get("id"), doc)
-        return closing(marks.values())
+        mark = closing(marks.values())
+        if self.isolated and mark is None:
+            self._confirm_read(key, object_key(digest, encoding))
+        return mark
 
     def store(self, access: str):
         if self.offline:
@@ -2372,7 +2471,7 @@ class Reader:
         return self._stores[access]
 
     def _get_json(self, access: str, key: str, immutable: bool = True) -> dict | None:
-        cached = self.cache / "catalog" / access / key
+        cached = _cache_path(self.cache, self.cache / "catalog" / access / key, self.isolated)
         if immutable and cached.exists():
             return json.loads(cached.read_text())
         if self.offline:
@@ -2393,6 +2492,8 @@ class Reader:
         local = {} if self.journal is None or remote_only else {r["id"]: r for r in self.journal.rows() if r["id"].startswith(captured)}
         within = f"{id_date(captured)}/{captured}" if captured else ""
         gone: set[str] = {i for i, r in local.items() if (r.get("custody") or {}).get("state") == "withdrawn"}
+        catalog = self.cache / "catalog" / "ordinary"
+        cached_withdrawals = self.isolated
         try:
             if self.offline:
                 raise Unavailable("offline")
@@ -2402,13 +2503,15 @@ class Reader:
                     keys.setdefault(key.rsplit("/", 1)[1].removesuffix(".json"), {})[prefix] = key
             wanted = []
             for occurrence, by in keys.items():
-                if by.pop("withdrawn/", None):
+                if withdrawal := by.pop("withdrawn/", None):
                     gone.add(occurrence)
+                    if self.isolated:
+                        self._get_json("ordinary", withdrawal)
                     if not (withdrawn and by):
                         continue
                 final = by.get("occurrences/") or by.get("restricted/occurrences/")
                 mine = local.get(occurrence)
-                if mine is not None and (mine.get("custody") or {}).get("state") in ("remote_verified", "missing_input"):
+                if not self.isolated and mine is not None and (mine.get("custody") or {}).get("state") in ("remote_verified", "missing_input"):
                     continue  # this machine wrote that receipt: its journal holds the same record
                 wanted.append((occurrence, final or by.get("intents/") or by["restricted/intents/"], bool(final)))
 
@@ -2428,11 +2531,17 @@ class Reader:
                     found[occurrence] = doc
         except (StoreError, Unavailable) as e:  # the receipts already read are in the cache
             self.remote_error = None if self.offline else str(e)
-            for path in sorted((self.cache / "catalog" / "ordinary").glob(f"**/occurrences/*/*/*/{captured}*.json")):
-                doc = json.loads(path.read_text())
+            for path in sorted(catalog.glob(f"**/occurrences/*/*/*/{captured}*.json")):
+                doc = json.loads(_cache_path(self.cache, path, self.isolated).read_text())
                 found.setdefault(doc["id"], doc)
-            gone |= {path.stem for path in (self.cache / "catalog" / "ordinary" / "withdrawn").glob("*/*/*/*.json")}
+            cached_withdrawals = True
+        if cached_withdrawals:
+            gone.update(path.stem for path in (catalog / "withdrawn").glob("*/*/*/*.json"))
         for record in local.values():
+            # Old journal entries may have a withdrawal known only to the former cache.
+            # Let the alternate archive's own receipts establish what can be listed.
+            if self.isolated and record["id"] not in gone:
+                continue
             if record["id"] not in found or found[record["id"]].get("custody", {}).get("state") == "pending" or record["id"] in gone:
                 found[record["id"]] = record if record["access"] == "ordinary" else {**Archive.stub_of(record), "custody": record["custody"]}
         for occurrence in gone & set(found):
@@ -2486,7 +2595,7 @@ class Reader:
 
     def _object(self, access: str, digest: str, encoding: str, raw_bytes: int | None) -> Path:
         """A verified object's stored bytes in the cache, fetched if they are not there."""
-        path = self.cache / "objects" / access / digest[:2] / f"{digest}.{'gz' if encoding == 'gzip' else 'raw'}"
+        path = _cache_path(self.cache, self.cache / "objects" / access / digest[:2] / f"{digest}.{'gz' if encoding == 'gzip' else 'raw'}", self.isolated)
         if path.exists():
             return path
         seen = read_verified(self.store(access), object_key(digest, encoding), digest, encoding, raw_bytes, to=path)
@@ -2830,7 +2939,7 @@ def log_from_archive(sha: str, dest: Path, remote: bool = True, *, strict: bool 
             if strict:
                 raise ManifestError("trace is closed in the private archive")
             return None
-        cached = reader.cache / "objects" / "ordinary" / sha[:2] / f"{sha}.gz"
+        cached = _cache_path(reader.cache, reader.cache / "objects" / "ordinary" / sha[:2] / f"{sha}.gz", reader.isolated)
         if cached.exists() and place(cached):
             return "store"
         # Stream to a private staging file. Recovery creates only the requested
@@ -3265,7 +3374,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "list" and not re.fullmatch(r"(\d{8}(T[0-9a-fZ-]*)?)?", args.captured):
         p.error("--captured takes the beginning of an id, at least its day, such as 20261225")
 
-    journal = lambda: Archive() if (home() / "journal.sqlite").exists() else None
+    def listing_reader():
+        reader = Reader(offline=args.offline)
+        if (home() / "journal.sqlite").exists():
+            reader.journal = Archive()
+        return reader
+
     try:
         if args.cmd == "capture":
             archive, meta = Archive(), dict(run=args.run, job=args.job, attempt=args.attempt, session=args.session, source=_source(args.source))
@@ -3315,7 +3429,7 @@ def main(argv: list[str] | None = None) -> int:
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":
-            reader = Reader(journal=journal(), offline=args.offline)
+            reader = listing_reader()
             found = reader.find(remote_only=args.remote_only, withdrawn=args.withdrawn, captured=args.captured, run=args.run, job=args.job, session=args.session,
                                 kind=args.kind, attempt=args.attempt, source=args.source, digest=args.digest)
             if not args.include_attempts and args.attempt is None:  # each job's last attempt only
@@ -3328,7 +3442,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"warn: the store was not read ({reader.remote_error}); this is what this machine knows", file=sys.stderr)
             print(json.dumps(found, indent=1) if args.json else "\n".join(_line(d) for d in found) or "no occurrence matches")
         elif args.cmd == "show":
-            reader = Reader(journal=journal(), offline=args.offline)
+            reader = listing_reader()
             doc = next((d for d in reader.catalog(withdrawn=True).values() if d["id"] == args.id), None)
             if doc is None:
                 raise Unavailable(f"{args.id} is not in the archive")
