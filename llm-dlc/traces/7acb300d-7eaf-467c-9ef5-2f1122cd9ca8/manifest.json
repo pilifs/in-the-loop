@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T17:30:50Z",
-  "duration_seconds": 33618,
+  "ended": "2026-12-27T17:35:42Z",
+  "duration_seconds": 33910,
   "stats": {
     "turns": 2,
-    "api_calls": 440,
-    "tool_calls": 621,
-    "tool_errors": 23,
+    "api_calls": 451,
+    "tool_calls": 637,
+    "tool_errors": 24,
     "compactions": 3,
     "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 2677649,
-      "output_tokens": 806964,
-      "cache_read_input_tokens": 112838580,
+      "input_tokens": 2719224,
+      "output_tokens": 831916,
+      "cache_read_input_tokens": 117478717,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 241,
-    "Read": 201,
-    "Edit": 90,
-    "Write": 59,
-    "update_steps": 17,
+    "Bash": 246,
+    "Read": 202,
+    "Edit": 98,
+    "Write": 60,
+    "update_steps": 18,
     "manage_task": 13
   },
   "files_touched": [
@@ -75,7 +75,8 @@
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/build.rs",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/src/lib.rs",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/tests/inspect.rs",
-    "~/.cache/in-the-loop/reports/lc-2-q115-L-C-2.md"
+    "~/.cache/in-the-loop/reports/lc-2-q115-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q141-L-C-2.md"
   ],
   "context_windows": [
     {
@@ -123,24 +124,24 @@
     {
       "index": 3,
       "started": "2026-12-27T14:55:50Z",
-      "ended": "2026-12-27T17:30:50Z",
+      "ended": "2026-12-27T17:35:42Z",
       "turns": 1,
-      "api_calls": 50,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 686762,
-        "output_tokens": 208589,
-        "cache_read_input_tokens": 10276893,
+        "input_tokens": 728337,
+        "output_tokens": 233541,
+        "cache_read_input_tokens": 14917030,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 405461
+      "peak_context_tokens": 437889
     }
   ],
   "log": {
-    "sha256": "9311609efa78f6064a6ad39dbcfa5ff2cab6ecc2e91ba5e4a337284eafbcb53b",
-    "bytes": 4943355,
-    "lines": 1166,
+    "sha256": "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8",
+    "bytes": 5037683,
+    "lines": 1195,
     "gzip_bytes": null,
-    "cutId": "91c4f1d96cdd26bcfb5583d59a61ba127f27160a121af448daaa9f1d942a6539",
+    "cutId": "7701309ab46d042f16e4172da6f1b83b80ce544ca7c851ada0e6071da86980e0",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -209,6 +210,14 @@
       "summary": "Add opt-in native non-vacuity probe admission diagnostic (Q141)",
       "body": "Add an isolated, opt-in diagnostic under verification/experiments/probe-admission/ that checks whether the raw typed non-vacuity witness found by equivalence::vacuity on harness.probe satisfies the preserved deciding-pass input relation of a Verified native property::run proof without mutating the live solver or including the failed-assertion query.\n\nBind the actual deciding pass(es) after cycles::check restarts, one_by_one::in_parts partitions, and calls_as_written retries; validate deciding-pass completeness, path coverage, 64-bit long slot-0 bindings, topological gate-cone integrity, probe linkage, and explicit raw_inputs[0] presence before solver access; label witness overrides and polarity flips CONTROL_QUERY_ONLY; and refuse CONFIRMED_FALSE_PRODUCTION_VERDICT on synthetic or disposable evidence. Verified via check_admission.py (10 quick checks + real-JVM GuardOracle), doc_links.py --changed, test_costs.py run --changed (231 replays agree; nested bwrap limitation on verification/test_workflow_replay.py), and sync.py scan; 4 GiB systemd-scoped live scratch run left open for reviewer environment.",
       "log_sha256": "9311609efa78f6064a6ad39dbcfa5ff2cab6ecc2e91ba5e4a337284eafbcb53b"
+    },
+    {
+      "change_id": "uumynlnnmottlnqyoosutwzmmyzptvxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check vacuity probe verdict before call paths and scope mutation (Q141)",
+      "body": "Validate vacuity-probe presence, linkage, and Verified/Unverifiable verdicts before requiring non-empty call_entry_paths in both probe_driver.rs and admission_core.py so a contradictory guard whose main pass reaches zero target calls is classified as PROBE_FAILURE_OR_VACUOUS (vacuous_guard) rather than incomplete_call_entry_paths.\n\nScope PROBE_ADMISSION_MUTATION explicitly to main runs (!in_vacuity_probe) via should_apply_main_only_mutation(), assert matching guard, probe harness SHA-256, and raw witness between the positive and main-only negative live runs, and clarify live disjunctive guard path merging at merge_after = 0. Verified via check_admission.py (11 tests), doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
+      "log_sha256": "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8"
     }
   ],
   "logs": {
@@ -272,6 +281,15 @@
       "lines": 1166,
       "gzip_bytes": null,
       "cutId": "91c4f1d96cdd26bcfb5583d59a61ba127f27160a121af448daaa9f1d942a6539",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8": {
+      "url": null,
+      "bytes": 5037683,
+      "lines": 1195,
+      "gzip_bytes": null,
+      "cutId": "7701309ab46d042f16e4172da6f1b83b80ce544ca7c851ada0e6071da86980e0",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

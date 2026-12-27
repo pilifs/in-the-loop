@@ -253,6 +253,19 @@ pub fn enter_vacuity_probe() -> VacuityScopeGuard {
     VacuityScopeGuard
 }
 
+/// Returns `Some("drop_nonpositive_cycles")` ONLY during the main proof (`!in_vacuity_probe`),
+/// never during `equivalence::vacuity`, even if a probe harness ever triggered cycle rewriting.
+pub fn should_apply_main_only_mutation() -> Option<String> {
+    let in_probe = STATE.with(|s| s.borrow().in_vacuity_probe);
+    if in_probe {
+        return None;
+    }
+    match std::env::var("PROBE_ADMISSION_MUTATION").ok().as_deref() {
+        Some("drop_nonpositive_cycles") => Some(String::from("drop_nonpositive_cycles")),
+        _ => None,
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn record_property_context(
     target_class: &str,
@@ -1621,115 +1634,10 @@ pub fn evaluate_admission_on_packet(
         );
     }
 
-    // 3. Per-deciding-pass unconditional validation (before solver access!)
-    let mut deciding_passes: Vec<(&PassRecord, &SlotBindingRecord)> = Vec::new();
-    for pid in &packet.deciding_pass_ids {
-        let matches: Vec<&PassRecord> = packet.passes.iter().filter(|p| &p.pass_id == pid).collect();
-        if matches.len() != 1 {
-            return finish_early(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "missing_deciding_pass_record",
-                is_control_query,
-                format!("Deciding pass `{pid}` missing or duplicated in `packet.passes`."),
-                json!({ "pass_id": pid }),
-            );
-        }
-        let dp = matches[0];
-        if dp.check_id != dcid
-            || !dp.is_deciding_pass
-            || dp.is_vacuity_probe_check
-            || dp.wanted_restart.is_some()
-            || dp.pass_verdict != "Verified"
-            || dp.calls_as_one_function != !main_check.calls_as_written
-            || dp.is_partitioned_part != (main_check.parts_count > 0)
-        {
-            return finish_early(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "wrong_pass_identity",
-                is_control_query,
-                format!(
-                    "Deciding pass `{}` failed unconditional identity/finality invariants (check_id={}, is_deciding={}, is_probe={}, wanted_restart={:?}, verdict={}).",
-                    dp.pass_id,
-                    dp.check_id,
-                    dp.is_deciding_pass,
-                    dp.is_vacuity_probe_check,
-                    dp.wanted_restart,
-                    dp.pass_verdict
-                ),
-                json!({ "pass_id": dp.pass_id }),
-            );
-        }
-        if dp.harness_class != "PropertyHarness"
-            || dp.harness_method != "check"
-            || dp.harness_descriptor != "(J)V"
-            || dp.harness_file_sha256.as_deref() != Some(ctx.main_harness_sha256.as_str())
-        {
-            return finish_early(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "harness_digest_mismatch",
-                is_control_query,
-                format!(
-                    "Deciding pass `{}` harness metadata or SHA-256 did not match main PropertyHarness.check(J)V.",
-                    dp.pass_id
-                ),
-                json!({
-                    "pass_id": dp.pass_id,
-                    "harness_class": dp.harness_class,
-                    "harness_descriptor": dp.harness_descriptor,
-                    "harness_file_sha256": dp.harness_file_sha256,
-                }),
-            );
-        }
-        let Some(target_pc) = dp.target_call_pc else {
-            return finish_early(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "incomplete_call_entry_paths",
-                is_control_query,
-                format!("Deciding pass `{}` has no resolved `target_call_pc`.", dp.pass_id),
-                json!({ "pass_id": dp.pass_id }),
-            );
-        };
-        if !dp.complete_path_coverage
-            || dp.unaccounted_paths > 0
-            || dp.paths == 0
-            || dp.call_entry_paths.is_empty()
-            || dp.call_entry_paths.iter().any(|cep| cep.pc != target_pc)
-        {
-            return finish_early(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "incomplete_call_entry_paths",
-                is_control_query,
-                format!(
-                    "Deciding pass `{}` has incomplete or unaccounted call-entry path coverage (complete={}, unaccounted={}, paths={}, entry_paths={}).",
-                    dp.pass_id,
-                    dp.complete_path_coverage,
-                    dp.unaccounted_paths,
-                    dp.paths,
-                    dp.call_entry_paths.len()
-                ),
-                json!({
-                    "pass_id": dp.pass_id,
-                    "complete_path_coverage": dp.complete_path_coverage,
-                    "unaccounted_paths": dp.unaccounted_paths,
-                }),
-            );
-        }
-        let slot0 = match validate_pass_cone_and_slots(dp) {
-            Ok(s) => s,
-            Err((sub, msg)) => {
-                return finish_early(
-                    "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                    sub,
-                    is_control_query,
-                    msg,
-                    json!({ "pass_id": dp.pass_id }),
-                );
-            }
-        };
-        deciding_passes.push((dp, slot0));
-    }
-
-    // 4. Vacuity probe linkage & verdict validation (unconditional, before solver access!)
+    // 3. Vacuity probe linkage & verdict validation BEFORE requiring non-empty call-entry paths!
+    // (On a contradictory vacuous guard, the main pass proves all paths infeasible before any
+    // target call is reached, so `call_entry_paths` is legitimately empty while the probe proves
+    // `Verified` -> `PROBE_FAILURE_OR_VACUOUS / vacuous_guard`.)
     if opts.drop_probe || packet.vacuity_probe.is_none() {
         return finish_early(
             "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
@@ -1805,6 +1713,69 @@ pub fn evaluate_admission_on_packet(
         );
     }
 
+    // Validate deciding-pass identity, harness digest, slot bindings, and gate cone unconditionally
+    // even before checking probe verdict; require non-empty `call_entry_paths` once probe is Violation.
+    let mut deciding_passes_raw: Vec<&PassRecord> = Vec::new();
+    for pid in &packet.deciding_pass_ids {
+        let matches: Vec<&PassRecord> = packet.passes.iter().filter(|p| &p.pass_id == pid).collect();
+        if matches.len() != 1 {
+            return finish_early(
+                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                "missing_deciding_pass_record",
+                is_control_query,
+                format!("Deciding pass `{pid}` missing or duplicated in `packet.passes`."),
+                json!({ "pass_id": pid }),
+            );
+        }
+        let dp = matches[0];
+        if dp.check_id != dcid
+            || !dp.is_deciding_pass
+            || dp.is_vacuity_probe_check
+            || dp.wanted_restart.is_some()
+            || dp.pass_verdict != "Verified"
+            || dp.calls_as_one_function != !main_check.calls_as_written
+            || dp.is_partitioned_part != (main_check.parts_count > 0)
+        {
+            return finish_early(
+                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                "wrong_pass_identity",
+                is_control_query,
+                format!(
+                    "Deciding pass `{}` failed unconditional identity/finality invariants (check_id={}, is_deciding={}, is_probe={}, wanted_restart={:?}, verdict={}).",
+                    dp.pass_id,
+                    dp.check_id,
+                    dp.is_deciding_pass,
+                    dp.is_vacuity_probe_check,
+                    dp.wanted_restart,
+                    dp.pass_verdict
+                ),
+                json!({ "pass_id": dp.pass_id }),
+            );
+        }
+        if dp.harness_class != "PropertyHarness"
+            || dp.harness_method != "check"
+            || dp.harness_descriptor != "(J)V"
+            || dp.harness_file_sha256.as_deref() != Some(ctx.main_harness_sha256.as_str())
+        {
+            return finish_early(
+                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                "harness_digest_mismatch",
+                is_control_query,
+                format!(
+                    "Deciding pass `{}` harness metadata or SHA-256 did not match main PropertyHarness.check(J)V.",
+                    dp.pass_id
+                ),
+                json!({
+                    "pass_id": dp.pass_id,
+                    "harness_class": dp.harness_class,
+                    "harness_descriptor": dp.harness_descriptor,
+                    "harness_file_sha256": dp.harness_file_sha256,
+                }),
+            );
+        }
+        deciding_passes_raw.push(dp);
+    }
+
     match probe.verdict.as_str() {
         "Verified" => {
             return finish_early(
@@ -1851,6 +1822,59 @@ pub fn evaluate_admission_on_packet(
                 json!({ "probe_verdict": other }),
             );
         }
+    }
+
+    // 4. Per-deciding-pass call-entry path coverage, slot binding, and gate-cone validation
+    //    (now that we know the vacuity probe reported a reachable Violation witness!)
+    let mut deciding_passes: Vec<(&PassRecord, &SlotBindingRecord)> = Vec::new();
+    for dp in deciding_passes_raw {
+        let Some(target_pc) = dp.target_call_pc else {
+            return finish_early(
+                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                "incomplete_call_entry_paths",
+                is_control_query,
+                format!("Deciding pass `{}` has no resolved `target_call_pc`.", dp.pass_id),
+                json!({ "pass_id": dp.pass_id }),
+            );
+        };
+        if !dp.complete_path_coverage
+            || dp.unaccounted_paths > 0
+            || dp.paths == 0
+            || dp.call_entry_paths.is_empty()
+            || dp.call_entry_paths.iter().any(|cep| cep.pc != target_pc)
+        {
+            return finish_early(
+                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                "incomplete_call_entry_paths",
+                is_control_query,
+                format!(
+                    "Deciding pass `{}` has incomplete or unaccounted call-entry path coverage (complete={}, unaccounted={}, paths={}, entry_paths={}).",
+                    dp.pass_id,
+                    dp.complete_path_coverage,
+                    dp.unaccounted_paths,
+                    dp.paths,
+                    dp.call_entry_paths.len()
+                ),
+                json!({
+                    "pass_id": dp.pass_id,
+                    "complete_path_coverage": dp.complete_path_coverage,
+                    "unaccounted_paths": dp.unaccounted_paths,
+                }),
+            );
+        }
+        let slot0 = match validate_pass_cone_and_slots(dp) {
+            Ok(s) => s,
+            Err((sub, msg)) => {
+                return finish_early(
+                    "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                    sub,
+                    is_control_query,
+                    msg,
+                    json!({ "pass_id": dp.pass_id }),
+                );
+            }
+        };
+        deciding_passes.push((dp, slot0));
     }
 
     if probe.has_raw_arrays || probe.has_raw_same {

@@ -62,7 +62,10 @@ before solver access**:
    `PureSatSolver` for offline packet rechecks), constrains **only** the 64-bit original parameter
    word (`param_lits[k]` matched to LSB-first two's-complement bit `(w >> k) & 1`), leaves **all**
    internal variables (`cycles`, `p`, unit remainders, selector bits) unconstrained, and checks
-   existential satisfiability across every captured call-entry path.
+   existential satisfiability across every captured call-entry path. (In a live cyclic pass,
+   `cycles::check` sets `merge_after = 0`, so a disjunctive `||` guard merges at the expression join
+   before `target_call_pc` into one disjunctive call-entry path condition; unmerged multiple
+   `call_entry_paths` are also supported existentially.)
 
 > **Important limitation**: admitting one non-vacuity witness confirms only that this specific
 > typed witness is representable in the deciding pass; it **never** establishes full domain coverage.

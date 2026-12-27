@@ -313,6 +313,34 @@ class ProbeAdmissionQuickChecks(unittest.TestCase):
             "INCONCLUSIVE_SOLVER_OR_SCOPE",
         )
 
+    def test_vacuous_guard_with_zero_call_entry_paths_precedes_call_path_requirement(
+        self,
+    ) -> None:
+        # On a contradictory vacuous guard (`millis > 0L && millis < 0L`), the main pass proves all
+        # paths infeasible before reaching `target_call_pc` (`call_entry_paths == []`) while the
+        # vacuity probe proves `Verified`. Must classify as `PROBE_FAILURE_OR_VACUOUS / vacuous_guard`!
+        pkt_vac = admission_core.build_captured_cycled_packet(
+            assume_text=run_admission.VACUOUS_GUARD,
+            probe_witness_i64=None,
+            probe_verdict="Verified",
+        )
+        self.assertEqual(pkt_vac["passes"][1]["call_entry_paths"], [])
+        res_vac = admission_core.evaluate_packet_in_python(pkt_vac)
+        self.assertEqual(res_vac["category"], "PROBE_FAILURE_OR_VACUOUS")
+        self.assertEqual(res_vac["subkind"], "vacuous_guard")
+
+        # Conversely, if the probe reported `Violation` (non-vacuous) while `call_entry_paths` is empty,
+        # the diagnostic MUST refuse with `incomplete_call_entry_paths` rather than claiming lost input!
+        pkt_nonvac_empty_paths = admission_core.build_captured_cycled_packet(
+            assume_text=run_admission.BROAD_GUARD,
+            probe_witness_i64=15,
+            probe_verdict="Violation",
+        )
+        pkt_nonvac_empty_paths["passes"][1]["call_entry_paths"] = []
+        res_empty_paths = admission_core.evaluate_packet_in_python(pkt_nonvac_empty_paths)
+        self.assertEqual(res_empty_paths["category"], "UNSUPPORTED_OR_MISMATCHED_EVIDENCE")
+        self.assertEqual(res_empty_paths["subkind"], "incomplete_call_entry_paths")
+
     def test_baseline_vs_observed_parity_helper_checks_snake_case_stats(self) -> None:
         sample_native = {
             "paths": 4,

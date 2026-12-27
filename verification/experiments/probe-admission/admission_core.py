@@ -890,8 +890,12 @@ def evaluate_packet_in_python(
             {"expected_harness_sha256": exp_sha, "main_harness_sha256": main_sha},
         )
 
-    # 3. Per-deciding-pass unconditional validation (before solver access!)
-    deciding_passes: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    # 3. Deciding-pass identity & harness digest validation (unconditional), followed by
+    #    vacuity-probe presence/linkage/verdict BEFORE requiring non-empty `call_entry_paths`!
+    #    (On a contradictory vacuous guard, the main pass proves all paths infeasible before any
+    #    target call is reached, so `call_entry_paths` is legitimately empty while the probe
+    #    proves `Verified` -> `PROBE_FAILURE_OR_VACUOUS / vacuous_guard`.)
+    deciding_passes_raw: list[dict[str, Any]] = []
     for pid in deciding_ids:
         matches = [p for p in all_passes if p.get("pass_id") == pid]
         if len(matches) != 1:
@@ -939,42 +943,8 @@ def evaluate_packet_in_python(
                 f"Deciding pass `{pid}` harness metadata or SHA-256 did not match main PropertyHarness.check(J)V.",
                 {"pass_id": pid, "pass_sha256": dp.get("harness_file_sha256")},
             )
+        deciding_passes_raw.append(dp)
 
-        target_pc = dp.get("target_call_pc")
-        ceps = dp.get("call_entry_paths") or []
-        if (
-            target_pc is None
-            or not dp.get("complete_path_coverage", False)
-            or dp.get("unaccounted_paths", 0) != 0
-            or dp.get("paths", 0) <= 0
-            or not ceps
-            or any(cep.get("pc") != target_pc for cep in ceps)
-        ):
-            return finish(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                "incomplete_call_entry_paths",
-                is_control_query,
-                f"Deciding pass `{pid}` has incomplete or unaccounted call-entry path coverage.",
-                {
-                    "pass_id": pid,
-                    "complete_path_coverage": dp.get("complete_path_coverage"),
-                    "unaccounted_paths": dp.get("unaccounted_paths"),
-                    "entry_paths_count": len(ceps),
-                },
-            )
-
-        slot0, err_sub, err_msg = _validate_pass_cone_and_slots(dp)
-        if slot0 is None:
-            return finish(
-                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
-                err_sub,
-                is_control_query,
-                err_msg,
-                {"pass_id": pid},
-            )
-        deciding_passes.append((dp, slot0))
-
-    # 4. Vacuity probe linkage & verdict validation (unconditional, before solver access!)
     probe = None if drop_probe else packet.get("vacuity_probe")
     if probe is None:
         return finish(
@@ -1064,6 +1034,44 @@ def evaluate_packet_in_python(
             f"Vacuity probe verdict `{pverdict}` is invalid; expected Verified, Violation, or Unverifiable.",
             {"probe_verdict": pverdict},
         )
+
+    # 4. Per-deciding-pass call-entry path coverage, slot binding, and gate-cone validation
+    deciding_passes: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for dp in deciding_passes_raw:
+        pid = dp["pass_id"]
+        target_pc = dp.get("target_call_pc")
+        ceps = dp.get("call_entry_paths") or []
+        if (
+            target_pc is None
+            or not dp.get("complete_path_coverage", False)
+            or dp.get("unaccounted_paths", 0) != 0
+            or dp.get("paths", 0) <= 0
+            or not ceps
+            or any(cep.get("pc") != target_pc for cep in ceps)
+        ):
+            return finish(
+                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                "incomplete_call_entry_paths",
+                is_control_query,
+                f"Deciding pass `{pid}` has incomplete or unaccounted call-entry path coverage.",
+                {
+                    "pass_id": pid,
+                    "complete_path_coverage": dp.get("complete_path_coverage"),
+                    "unaccounted_paths": dp.get("unaccounted_paths"),
+                    "entry_paths_count": len(ceps),
+                },
+            )
+
+        slot0, err_sub, err_msg = _validate_pass_cone_and_slots(dp)
+        if slot0 is None:
+            return finish(
+                "UNSUPPORTED_OR_MISMATCHED_EVIDENCE",
+                err_sub,
+                is_control_query,
+                err_msg,
+                {"pass_id": pid},
+            )
+        deciding_passes.append((dp, slot0))
 
     if probe.get("has_raw_arrays", False) or probe.get("has_raw_same", False):
         return finish(
@@ -1607,11 +1615,8 @@ def build_captured_cycled_packet(
         and "0L" in assume_text
         and ">=" not in assume_text
     ):
-        c_gt = gb.slt(gb.constant(0, width), word)
-        c_lt = gb.slt(word, gb.constant(0, width))
-        call_entry_paths.append(
-            {"path_index": 0, "pc": 24, "cond": [*initial_conditions, c_gt, c_lt]}
-        )
+        # Match live contradictory guard behavior: main pass proves branch infeasible before any call!
+        call_entry_paths = []
     elif "&&" in assume_text and "<" in assume_text and "<=" not in assume_text:
         left_s, right_s = [part.strip() for part in assume_text.split("&&", 1)]
         lo = int(left_s.split(">=")[1].strip().rstrip("Ll"))
@@ -1688,7 +1693,7 @@ def build_captured_cycled_packet(
         "harness_descriptor": "(J)V",
         "harness_file_sha256": main_sha,
         "method_bytecode_sha256": "c333333333333333333333333333333333333333333333333333333333333333",
-        "target_call_pc": call_entry_paths[0]["pc"],
+        "target_call_pc": call_entry_paths[0]["pc"] if call_entry_paths else 24,
         "complete_path_coverage": True,
         "unaccounted_paths": 0,
         "input_slots": [
@@ -1706,7 +1711,7 @@ def build_captured_cycled_packet(
         "gate_cone": gb.to_gate_cone_record(),
         "pass_verdict": "Verified",
         "wanted_restart": None,
-        "paths": len(call_entry_paths),
+        "paths": max(1, len(call_entry_paths)),
         "merges": 0,
         "variables": gb.next_var - 1,
         "clauses": len(gb.gates) * 4,

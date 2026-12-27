@@ -338,8 +338,8 @@ INVOKE_SITE_REPL = """            Insn::InvokeStatic(index) => {
 CYCLES_BOUNDS_TARGET = """        let [first, last, from] = [first as i64, last as i64, shape.offset].map(|n| self.constant(n, width));"""
 
 CYCLES_BOUNDS_REPL = """        let (_adm_eff_first, _adm_eff_last, _adm_mut): (i128, i128, Option<String>) =
-            if std::env::var("PROBE_ADMISSION_MUTATION").ok().as_deref() == Some("drop_nonpositive_cycles") {
-                (first.max(1), last, Some(String::from("drop_nonpositive_cycles")))
+            if let Some(m) = crate::bmc::probe_admission::should_apply_main_only_mutation() {
+                (first.max(1), last, Some(m))
             } else {
                 (first, last, None)
             };
@@ -1113,7 +1113,7 @@ def run_live_scoped_suite(work_root: Path, cap_prefix: list[str]) -> dict[str, A
     assert int(raw_w_neg) < -(1 << 31), f"expected witness outside i32, got {raw_w_neg}"
     assert jvm_neg["guard_holds"] is True and jvm_neg["up_to_twelve"] is True, jvm_neg
 
-    # 2c. Positive multi-path disjunctive guard case
+    # 2c. Positive disjunctive `||` guard case (merged at expression join when `merge_after = 0` in live cyclic pass)
     pos_disj_pkt_path = runs_dir / "packet_pos_disjoint.json"
     pos_disj_rep_path = runs_dir / "report_pos_disjoint.json"
     run_capped(
@@ -1303,8 +1303,28 @@ def run_live_scoped_suite(work_root: Path, cap_prefix: list[str]) -> dict[str, A
         timeout=120,
     )
     neg_lost_rep = json.loads(neg_lost_rep_path.read_text(encoding="utf-8"))
+    neg_lost_pkt = json.loads(neg_lost_pkt_path.read_text(encoding="utf-8"))
     assert neg_lost_rep["verdict"] == "verified", neg_lost_rep
     assert neg_lost_rep["vacuous"] is None, neg_lost_rep
+    # Confirm main-only mutation preserved the exact same guard, probe class SHA-256, and raw probe witness!
+    assert (
+        neg_lost_pkt["property_context"]["assume_text"]
+        == pos_broad_pkt["property_context"]["assume_text"]
+        == BROAD_GUARD
+    )
+    assert (
+        neg_lost_pkt["vacuity_probe"]["probe_harness_sha256"]
+        == pos_broad_pkt["vacuity_probe"]["probe_harness_sha256"]
+    )
+    assert (
+        neg_lost_pkt["vacuity_probe"]["raw_inputs"]
+        == pos_broad_pkt["vacuity_probe"]["raw_inputs"]
+    )
+    assert all(
+        all(sh.get("mutation_applied") is None for sh in p.get("effective_shapes", []))
+        for p in neg_lost_pkt["passes"]
+        if p.get("is_vacuity_probe_check")
+    )
     assert (
         neg_lost_rep["admission"]["category"],
         neg_lost_rep["admission"]["subkind"],
@@ -1338,8 +1358,20 @@ def run_live_scoped_suite(work_root: Path, cap_prefix: list[str]) -> dict[str, A
         timeout=120,
     )
     neg_false_rep = json.loads(neg_false_rep_path.read_text(encoding="utf-8"))
+    neg_false_pkt = json.loads(neg_false_pkt_path.read_text(encoding="utf-8"))
     assert neg_false_rep["verdict"] == "verified", neg_false_rep
     assert neg_false_rep["vacuous"] is None, neg_false_rep
+    assert (
+        neg_false_pkt["property_context"]["assume_text"]
+        == pos_broad_pkt["property_context"]["assume_text"]
+        == BROAD_GUARD
+    )
+    assert "0" in neg_false_pkt["vacuity_probe"]["raw_inputs"]
+    assert all(
+        all(sh.get("mutation_applied") is None for sh in p.get("effective_shapes", []))
+        for p in neg_false_pkt["passes"]
+        if p.get("is_vacuity_probe_check")
+    )
     assert (
         neg_false_rep["admission"]["category"],
         neg_false_rep["admission"]["subkind"],
