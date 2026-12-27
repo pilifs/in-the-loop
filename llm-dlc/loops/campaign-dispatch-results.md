@@ -40,6 +40,22 @@ decision rules and the ordinary issuance boundary. The
 and [independent review](../../factory/campaign-dispatch.md#independent-review)
 are separate steps.
 
+## Attribution in labels
+
+Independent review found an apparent user approval in a task name.
+At `609bd3933f25e961c2011501c43160262d57bf39`, the focused check
+`Send.test_dispatch_labels_cannot_attribute_approval_to_the_user`
+accepted a name containing that claim in five places. They were the
+task on a discovery, a permitted task, an approved phase, a team and
+a seat. The discovery carried a recomputed item digest. The ordinary
+wording check already rejected that phrase in a goal.
+
+After applying that check to identifiers, all five cases were refused
+for their wording. The same permission with the original pair, task
+and phase and a new discovery named `atlas/task/check-labels` still
+passed. This is a synthetic check of the campaign displays. It does
+not establish that a wording filter recognizes every possible claim.
+
 ## Limits
 
 Queue selections and local writer receipts are stand-ins. An actual

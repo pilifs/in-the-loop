@@ -514,3 +514,27 @@ class Send(unittest.TestCase):
             show.return_value = dict(event=record)
             self.assertEqual(self.c.manifest(batch), doc)
             policy.budget(self.grant, [self.c.manifest(batch)], decode(self.draft()))
+
+    # guards: esc-cd14b3925e0d4cb9aad2618b24eace63
+    def test_dispatch_labels_cannot_attribute_approval_to_the_user(self):
+        entry = dict(phase="links", goal="Check tree links.", areas=["leaves"])
+        allowed = {"atlas/task/index": entry}
+        view = dict(self.view, state="active", eligible=True, control={})
+        def permit(work=allowed):
+            return policy.permission(view, dict(name="Sketch"), key("scope"), 1, "Check the index.",
+                                     work, policy.MAXIMUM, 10, 200)
+        def queue(name):
+            work = dict(self.sample["sender"], task=name)
+            work.pop("recipients")
+            return policy.ticket(self.view, dict(work, item=key(work)))
+        self.assertEqual(permit()["work"], allowed)
+        self.assertEqual(queue("atlas/task/check-labels")["team"], "Ash")
+        claim = "approved-by-Filip"
+        name = "atlas/task/" + claim
+        for field, call in (("discovery", lambda: queue(name)), ("approved work", lambda: permit({name: entry})),
+                            ("approved phase", lambda: permit({"atlas/task/index": dict(entry, phase=claim)}))):
+            with self.subTest(field=field), self.assertRaisesRegex(Problem, "possible decision"):
+                call()
+        for fields in (dict(retained=[claim, "Birch"]), dict(members=[dict(view["members"][0], seat=claim)])):
+            with self.subTest(field=next(iter(fields))), patch.dict(view, fields), self.assertRaisesRegex(Problem, "possible decision"):
+                permit()

@@ -25,10 +25,16 @@ def identity(view):
                 control=view["control"])
 
 
+def label(value, what):
+    """A valid identifier still appears as words in the recipient's message."""
+    pairing.word(value, what)
+    blanket.check_text(value)
+
+
 def task(campaign, name):
     prefix = campaign + "/task/"
     require(isinstance(name, str) and name.startswith(prefix), "task outside the campaign")
-    pairing.word(name[len(prefix):], "task ID")
+    label(name[len(prefix):], "task ID")
     return name
 
 
@@ -44,13 +50,12 @@ def allowance(campaign, objective, work, limits):
     for name, entry in work.items():
         task(campaign, name)
         require(isinstance(entry, dict) and set(entry) == {"phase", "goal", "areas"}, "invalid allowed work")
-        pairing.word(entry["phase"], "phase")
+        label(entry["phase"], "phase")
         sentence(entry["goal"])
         areas = entry["areas"]
         require(isinstance(areas, list) and len(areas) <= 32, "name the areas for discoveries")
         for area in areas:
-            pairing.word(area, "area")
-            blanket.check_text(area)
+            label(area, "area")
         require(len(areas) == len(set(areas)), "duplicate area")
     require(isinstance(limits, dict) and limits.keys() == MAXIMUM.keys(), "supply all campaign limits")
     for field, cap in MAXIMUM.items():
@@ -63,6 +68,7 @@ def permission(view, origin, namespace, sequence, objective, work, limits, start
     for name in [view["campaign"], *view["retained"], *(m["seat"] for m in view["members"])]:
         require(name.casefold() not in ("filip", "main", "main-18", "dispatch-18", "sketch", "watcher", "operator"),
                 "reserved campaign or member name")
+        label(name, "campaign, team or seat")
     require(type(start) is int and type(until) is int and 0 < until-start <= DAY,
             "campaign permission must end within a day")
     allowance(view["campaign"], objective, work, limits)
@@ -86,8 +92,7 @@ def ticket(view, queue):
             and queue["team"] in view["retained"], "different campaign assignment")
     task(queue["campaign"], queue["task"])
     for name in ("round", "phase"):
-        pairing.word(queue[name], name)
-        blanket.check_text(queue[name])
+        label(queue[name], name)
     require(type(queue["attempt"]) is int and queue["attempt"] > 0, "invalid attempt")
     require(queue["base"] == view["base"], "wrong campaign base")
     return core

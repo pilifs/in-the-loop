@@ -273,6 +273,15 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_approval_at_item_opening_allows_an_exception_and_a_later_start"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_dispatch_labels_cannot_attribute_approval_to_the_user"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every label printed as campaign work must meet the same attribution rule as a goal.",
+      "reason": "Keep the pair, signed work and a second task as controls. Repeat one claim as a newly digested discovery ID, approved task or phase, team and seat. This finite set cannot detect every phrase.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_dispatch_labels_cannot_attribute_approval_to_the_user"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]

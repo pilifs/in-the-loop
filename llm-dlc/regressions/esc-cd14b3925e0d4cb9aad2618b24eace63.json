@@ -1,0 +1,43 @@
+{
+  "id": "esc-cd14b3925e0d4cb9aad2618b24eace63",
+  "paths": [
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "stage": "review",
+  "head": "609bd3933f25e961c2011501c43160262d57bf39",
+  "date": "2026-12-27",
+  "symptom": "A campaign task label could attribute an approval to the operator in a manager-authored follow-up. The approved phase also lacked the wording check.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#attribution-in-labels",
+  "next": "Keep the newly digested discovery and the ordinary label controls in the same check.",
+  "classification": "escape",
+  "component": "Campaign dispatch attribution",
+  "firstFailure": "609bd3933f25e961c2011501c43160262d57bf39",
+  "submitted": "609bd3933f25e961c2011501c43160262d57bf39",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 independent review and first handoff confirmation",
+  "expected": "Reject an apparent decision of the operator in every displayed task label, including a newly discovered task.",
+  "invariant": "An assignment cannot attribute a manager message to the operator through a label.",
+  "cause": "The task suffix and some signed labels were validated only as short identifiers.",
+  "miss": "missing scenario",
+  "whyMissed": "The scope checks varied the task owner and phase but changed attribution only in ordinary sentences.",
+  "lesson": "Vary the same wording in every displayed label and recompute the assignment digest when checking a discovery.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_dispatch_labels_cannot_attribute_approval_to_the_user",
+      "strategy": "unit",
+      "claim": "Campaign labels containing the same approval claim as a forbidden goal are refused.",
+      "control": "Allow the original signed work and an ordinary discovery with its new digest. Keep the refusal specific to the wording.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#attribution-in-labels"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#attribution-in-labels",
+    "failure": "All five kinds of label containing the claim passed validation.",
+    "fixed": "All five were refused for attribution while both ordinary inputs passed."
+  }
+}
