@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "jobs"), str(ROOT / "llm-dlc/tools"), str(ROOT / "lib/tools")]
@@ -37,6 +37,45 @@ class ReadOnly:
 
 
 class CandidateNames(unittest.TestCase):
+    def test_split_or_oversized_patterns_keep_the_original_arguments(self):
+        for bases in (["a\nb", "z"], [str(i) + "é" * 100 for i in range(330)]):
+            expected = ["-F", "-z"]
+            for base in bases:
+                expected.extend(("-e", base))
+            self.assertEqual(writer_projections._script_patterns(bases), expected)
+
+    def test_failed_or_interrupted_search_cannot_render_an_empty_inventory(self):
+        reader = Mock()
+        tree = (["verification/demo/tool.py"], {"jobs/script_inventory.py"})
+        with patch.object(writer_projections, "_tree_entries", return_value=tree):
+            for status in (2, -15):
+                reader.command.return_value = subprocess.CompletedProcess([], status, b"partial")
+                with self.assertRaisesRegex(writer_projections.WriterError, "script callers"):
+                    writer_projections.script_outputs(reader, "rev", None)
+            reader.command.side_effect = subprocess.TimeoutExpired("git", 1)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                writer_projections.script_outputs(reader, "rev", None)
+        self.assertEqual(reader.command.call_count, 3)
+
+    def test_missing_inventory_no_scripts_and_no_matches_remain_distinct(self):
+        reader = Mock()
+        reader.command.return_value = subprocess.CompletedProcess([], 1, b"")
+        marker = {"jobs/script_inventory.py"}
+        with patch.object(writer_projections, "_tree_entries") as listing, \
+                patch("factory.landing.writer_outputs.materialize"), tempfile.TemporaryDirectory() as tmp:
+            def rows(entries):
+                listing.return_value = entries, marker
+                files = writer_projections.script_outputs(reader, "rev", Path(tmp))
+                return json.loads(files["verification/scripts.json"])["scripts"]
+
+            listing.return_value = [], set()
+            self.assertIsNone(writer_projections.script_outputs(reader, "rev", Path(tmp)))
+            self.assertEqual(rows([]), [])
+            reader.command.assert_not_called()
+            row, = rows(["verification/demo/tool.py"])
+            self.assertEqual(row["pages"], [])
+            reader.command.assert_called_once()
+
     def test_overlaps_and_unusual_executables_keep_the_same_matches(self):
         names = ["verification/demo/" + s for s in ("aa.py", "a.py", "a.py.py", "+x", "y", "piñata.sh")]
         matches = inventory._base_candidates(names)
@@ -110,6 +149,50 @@ class AtCommit(unittest.TestCase):
     def writer(self, commit):
         with git_objects.offline(), tempfile.TemporaryDirectory() as folder:
             return writer_projections.script_outputs(ReadOnly(self.root), commit, Path(folder))
+
+    @cost("tool")
+    def test_writer_search_keeps_literal_hits_in_order_and_both_files(self):
+        self.git("config", "grep.patternType", "basic")
+        literals = [r"-.[x]\1($)^+*?{2}|", "--", "a b", "piñata.sh", "a.py", "a.py.py", "aa.py", "y"]
+        for base in literals:
+            self.write("verification/demo/" + base, "").chmod(0o755)
+        self.write("verification/other/tool.py", "")
+        page = self.write("é: notes.md", "")
+        page.write_bytes(b"demo \xfftool.pytool.py aa.py.py toolXpy\r\n" + " ".join(literals).encode())
+        for path in ("binary.md", "verification/scripts.json", "verification/jobs/job.md",
+                     "verification/results/page.md"):
+            self.write(path, ("\0" if path == "binary.md" else "") + "tool.py")
+        (self.root / "link.md").symlink_to("tool.py")
+        revision = self.pin()
+        page.unlink()
+        searches = []
+        command = ReadOnly.command
+
+        def capture(reader, *args):
+            result = command(reader, *args)
+            if args[0] == "grep":
+                searches.append((args, result.returncode, result.stdout))
+            return result
+
+        old = ["-F", "-z"]
+        for base in sorted([*literals, "tool.py"]):
+            old.extend(("-e", base))
+        with patch.object(ReadOnly, "command", capture):
+            with patch.object(writer_projections, "_script_patterns", return_value=old):
+                expected = self.writer(revision)
+            actual = self.writer(revision)
+        previous, current = searches
+        self.assertIn("-E", current[0])
+        self.assertEqual(current[0].count("-e"), 1)
+        hits = ["tool.py", "tool.py", "aa.py", "y", "y", *literals]
+        self.assertEqual(previous[1:], (0, b"".join(f"{revision}:{page.name}\0{s}\n".encode() for s in hits)))
+        self.assertEqual(current[1:], previous[1:])
+        self.assertEqual(actual, expected)
+        rows = json.loads(actual["verification/scripts.json"])["scripts"]
+        # The second line admits both shorter candidates. The classifier
+        # then finds their text on the first line alongside the folder.
+        self.assertEqual([r["script"] for r in rows if r["pages"] == [page.name]],
+                         ["verification/demo/" + name for name in ("a.py", "a.py.py", "aa.py", "tool.py", "y")])
 
     @cost("tool")
     def test_exact_pair_from_one_tree_beyond_the_sample(self):

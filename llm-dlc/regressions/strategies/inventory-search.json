@@ -1,0 +1,40 @@
+{
+  "id": "inventory-search",
+  "behavior": "Search the admitted Git tree once for literal script basenames and preserve both inventory files.",
+  "paths": [
+    "llm-dlc/tools/writer_projections.py",
+    "jobs/test_script_inventory_commit.py"
+  ],
+  "blocker": "Saved landings record demand for the inventory. They omit the searched pages, ordered Git matches and exit status. Replaying a list of matches would bypass the changed search.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Git emits identical ordered bytes for overlapping, repeated and punctuation-rich names. The two rendered files also agree.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::AtCommit.test_writer_search_keeps_literal_hits_in_order_and_both_files"
+      ],
+      "reason": "Only Git exercises the actual pattern parser, match selection, binary handling and pinned path filters. Check the original fixed strings and an independent expected stream.",
+      "alternative": "jobs/test_script_inventory_commit.py::CandidateNames.test_overlaps_and_unusual_executables_keep_the_same_matches",
+      "shrink": "Pin two names where one extends the other. Delete the page from disk and compare both searches on its committed bytes."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Newline and oversized patterns keep the fixed-string argument list.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::CandidateNames.test_split_or_oversized_patterns_keep_the_original_arguments"
+      ],
+      "reason": "Check the original arguments directly, including a multibyte example. This does not measure a host's argument limit.",
+      "alternative": "jobs/test_script_inventory_commit.py::AtCommit.test_writer_search_keeps_literal_hits_in_order_and_both_files"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A failed or stopped search propagates. An absent inventory, no scripts and no hits each keep their own outcome.",
+      "tests": [
+        "jobs/test_script_inventory_commit.py::CandidateNames.test_failed_or_interrupted_search_cannot_render_an_empty_inventory",
+        "jobs/test_script_inventory_commit.py::CandidateNames.test_missing_inventory_no_scripts_and_no_matches_remain_distinct"
+      ],
+      "reason": "Supply precise exit codes, a timeout and tree listings at the Git boundary. This isolates the writer's decision without depending on process timing.",
+      "alternative": "jobs/test_script_inventory_commit.py::AtCommit.test_writer_search_keeps_literal_hits_in_order_and_both_files"
+    }
+  ]
+}

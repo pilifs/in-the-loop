@@ -137,6 +137,18 @@ def _tree_entries(authority, revision):
     return tracked_entries, regular_paths
 
 
+def _script_patterns(bases):
+    # One POSIX ERE keeps grep -o's leftmost, then longest match across all
+    # names. Escape only operators outside bracket expressions and intervals.
+    escapes = str.maketrans({c: "\\" + c for c in r"\.^$|?*+()[{"})
+    pattern = "|".join(base.translate(escapes) for base in bases)
+    # Git splits -e at newlines. Keep the old arguments in that case, and
+    # before a combined argument could hit the OS per-argument size limit.
+    if "\n" in pattern or len(os.fsencode(pattern)) >= 64 * 1024:
+        return ["-F", "-z", *(arg for base in bases for arg in ("-e", base))]
+    return ["-E", "-z", "-e", pattern]
+
+
 def script_outputs(authority, revision, folder):
     from factory.landing import writer_outputs
 
@@ -152,10 +164,8 @@ def script_outputs(authority, revision, folder):
     bases = sorted({Path(name).name for name in names})
     page_hits = {}
     if bases:
-        cmd = ["grep", "-o", "-I", "-F", "-z"]
-        for base in bases:
-            cmd += ["-e", base]
-        cmd += [
+        cmd = [
+            "grep", "-o", "-I", *_script_patterns(bases),
             revision,
             "--",
             "*.md",
