@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T12:06:25.509Z",
-  "duration_seconds": 355685,
+  "ended": "2026-12-27T12:07:43.324Z",
+  "duration_seconds": 355763,
   "stats": {
     "turns": 45,
-    "api_calls": 6256,
-    "tool_calls": 12805,
+    "api_calls": 6264,
+    "tool_calls": 12823,
     "tool_errors": 157,
     "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7649727,
-      "output_tokens": 1972033,
-      "cache_read_input_tokens": 1767254619,
+      "input_tokens": 7653181,
+      "output_tokens": 1973295,
+      "cache_read_input_tokens": 1770352688,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6147,
-    "exec": 5995,
-    "apply_patch": 455,
+    "Bash": 6155,
+    "exec": 6003,
+    "apply_patch": 457,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -536,24 +536,24 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T12:06:25.509Z",
+      "ended": "2026-12-27T12:07:43.324Z",
       "turns": 4,
-      "api_calls": 395,
+      "api_calls": 403,
       "usage": {
-        "input_tokens": 535212,
-        "output_tokens": 124496,
-        "cache_read_input_tokens": 82957446,
+        "input_tokens": 538666,
+        "output_tokens": 125758,
+        "cache_read_input_tokens": 86055515,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 385865
+      "peak_context_tokens": 389237
     }
   ],
   "log": {
-    "sha256": "449d4b7121723c7156c99838d0199e163e4736c059fb001e907c72782c0609fa",
-    "bytes": 58436181,
-    "lines": 51087,
+    "sha256": "6cae2fb70a34a69d0bfeccfbc5c3ee16ec0d7aee2bc96a618dabdcb7c1916d3b",
+    "bytes": 58480222,
+    "lines": 51157,
     "gzip_bytes": null,
-    "cutId": "fb7bd8b0790c0a3f4629a95d7c05d29accfd7c6d6528073786bb26bec8ba7bcd",
+    "cutId": "acf5839bc12b7b898271fd8a472ddd09a143cf1945488bfd3b2ae1989b222160",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1670,6 +1670,14 @@
       "summary": "Pin eligible merge members and replay recorded requests after drift",
       "body": "The isolated writer now checks refusal evidence in Git before admitting each member and retains that selection in its receipt. Ordinary side requests can later fail without contradicting their satisfaction through the merge. Recover a durable request with historical evidence and leave superseded unsent work outside Git. Review found both failures in a4523b7022c9. Quick run e4082e3a68e1415d89d32836e4822813 reproduced four errors. All four tests and their controls passed in dd3a73d2781b4b77af70903868f65969 with 2,572 tests and 226 saved cases in the series.",
       "log_sha256": "449d4b7121723c7156c99838d0199e163e4736c059fb001e907c72782c0609fa"
+    },
+    {
+      "change_id": "ztxmttmpntlmktqnotposzxoyszqptum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both session recovery regressions to the verified repair",
+      "body": "Identify the exact repair for the two defects found during review. All four guards matched 416e55ec1281. Quick series 4fc0ca8c4cca4eb9ae853771ce0f7205 also passed with the references in place. It executed 2,572 tests and agreed with 226 replays. Slower and timing tests were left out.",
+      "log_sha256": "6cae2fb70a34a69d0bfeccfbc5c3ee16ec0d7aee2bc96a618dabdcb7c1916d3b"
     }
   ],
   "logs": {
@@ -2822,6 +2830,15 @@
       "lines": 51087,
       "gzip_bytes": null,
       "cutId": "fb7bd8b0790c0a3f4629a95d7c05d29accfd7c6d6528073786bb26bec8ba7bcd",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "6cae2fb70a34a69d0bfeccfbc5c3ee16ec0d7aee2bc96a618dabdcb7c1916d3b": {
+      "url": null,
+      "bytes": 58480222,
+      "lines": 51157,
+      "gzip_bytes": null,
+      "cutId": "acf5839bc12b7b898271fd8a472ddd09a143cf1945488bfd3b2ae1989b222160",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
