@@ -123,6 +123,25 @@
         "factory/test_session_occurrences.py::Local.test_a_file_that_nobody_captured_is_reported"
       ],
       "alternative": "factory/test_session_occurrences.py::Local.test_a_rewrite_keeps_every_member_with_its_parent"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preserve separate decisions while withholding a shared address across policy changes.",
+      "reason": "Independently approved identical representations keep their original links. The older approval, its removal and a withdrawal each withhold the shared address. No external object is requested.",
+      "tests": [
+        "factory/test_session_occurrences.py::Local.test_a_shared_address_keeps_the_old_and_new_decisions_separate",
+        "factory/test_session_occurrences.py::Local.test_the_same_bytes_approved_again_never_undo_a_withdrawal"
+      ],
+      "alternative": "factory/test_session_occurrences.py::Local.test_a_new_policy_edition_holds_only_what_it_changes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Distinguish incomplete append bytes from a different complete input.",
+      "reason": "The same seal is observed again after an incomplete append and after an equal-length change to the complete portion. The input is synthetic.",
+      "tests": [
+        "factory/test_session_occurrences.py::Occurrences.test_one_cut_cannot_stand_for_two_complete_inputs"
+      ],
+      "alternative": "factory/test_session_occurrences.py::Local.test_a_killed_session_with_an_incomplete_last_record_is_accounted_for"
     }
   ]
 }

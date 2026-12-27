@@ -75,7 +75,7 @@ class Example:
         prefix = session_journal.Prefix(digest(encode(self.events)), len(self.events), view)
         detail = dict(identity=key("protected"), members=self.members, accepted=self.accepted)
         doc = dict(form=1, repo=REPO, line=REVISION, head=prefix.head, seq=prefix.seq, prefix=prefix.digest(),
-                   journal="d"*40, sources={cut: key(source) for cut, source in self.expected.sources.items()},
+                   journal="d"*40, providers={}, blocked={}, sources={cut: key(source) for cut, source in self.expected.sources.items()},
                    revisions={REVISION: detail},
                    attempts={ref(51): dict(revision=REVISION, request=key("writer"),
                                            status="accepted", preparation=ref(21))})
@@ -242,6 +242,7 @@ class Occurrences(unittest.TestCase):
         row = case.second_attempt(pins=case.prepared()["pins"][:1])
         self.refused(case, case.changed(lambda doc: doc["attempts"].update({ref(53): row})))
 
+    # guards: esc-3917016d1b4d4c589e085056a5fd8561
     def test_a_supplement_that_agrees_only_with_itself_is_refused(self):
         def other_status(doc):
             doc["attempts"][ref(51)]["status"] = "satisfied"
@@ -249,13 +250,27 @@ class Occurrences(unittest.TestCase):
         def no_binding(doc):
             del doc["revisions"][REVISION]["accepted"]
 
-        for edit in (other_status, no_binding):
+        def no_blocks(doc):
+            del doc["blocked"]
+
+        def no_providers(doc):
+            del doc["providers"]
+
+        for edit in (other_status, no_binding, no_blocks, no_providers):
             case = Example()
             self.refused(case, case.changed(edit))
         for field, value in (("line", "e"*40), ("head", key("other")), ("seq", 3), ("repo", ref(9)), ("form", 2)):
             case = Example()
             with self.subTest(field=field):
                 self.refused(case, case.changed(lambda doc: doc.update({field: value})), "mixed selection")
+
+    def test_one_cut_cannot_stand_for_two_complete_inputs(self):
+        case = Example()
+        seal = Seal(previous=None, revises=None, **events.replay(REPO, case.events).cut(SILENT))
+        frozen, descriptor = Frozen(seal.stream, seal.session, "main", seal), key(seal.cut)
+        case.expected.observe(frozen, "claude-code", b"x"*seal.boundary + b"half", descriptor)
+        with self.assertRaisesRegex(Incomplete, "changed complete input"):
+            case.expected.observe(frozen, "claude-code", b"y"*seal.boundary, descriptor)
 
     def test_a_child_needs_a_parent_of_its_own_session(self):
         # Here also the independent expectation is wrong. The sessions in the journal still say so.
@@ -719,6 +734,10 @@ class Local(unittest.TestCase):
         self.assertNotIn(revision, reader.release_inputs()["coverage"])
         self.assertEqual(reader.coverage()["attempts"], dict(accepted=1, superseded=1))
 
+        self.owner.db.execute("UPDATE attempts SET outcome=NULL WHERE id=?", (attempt,))
+        with self.assertRaisesRegex(Incomplete, "unverified supersession"):
+            self.open()  # still open, so the producer may yet send it
+        self.owner.db.execute("UPDATE attempts SET outcome='superseded' WHERE id=?", (attempt,))
         self.git.requests[attempt] = dict(self.git.requests[self.expected_attempt(fresh)], attempt=attempt)
         with self.assertRaises(Incomplete):
             self.open()  # the writer did get it, only the answer was lost
@@ -776,6 +795,52 @@ class Local(unittest.TestCase):
         self.assertEqual(current.occurrence(cut)["releaseReason"], "withdrawn")
         self.assertEqual(current.release_inputs()["decisions"], {"denied": [cut]})
         self.assertEqual(json.loads(current.approved_history())["history"]["objects"], {})
+
+    def approved_before_and_after_a_new_edition(self):
+        """One session, committed and approved under two policy editions. Its bytes stay the same."""
+        first = self.observe()["alpha", "main"]
+        old = self.commit([(first, None)])["candidate"]
+        self.publish(501, first, old)
+        self.state = replace(self.state, policy=replace(self.state.policy, edition=ref(77)))
+        second = self.observe()["alpha", "main"]
+        self.assertEqual(self.owner.lookup(first).digest, self.owner.lookup(second).digest)
+        new = self.commit([(second, None)])["candidate"]
+        self.assertEqual(self.open().occurrence(first)["releaseReason"], "policy changed")
+        self.publish(601, second, new)
+        self.decisions[second]["grant"]["id"] = self.decisions[first]["grant"]["id"]
+        return first, second, old, new
+
+    # guards: esc-6fa0869ba661414ca6876d4e7fb7dd95
+    def test_a_shared_address_keeps_the_old_and_new_decisions_separate(self):
+        first, second, old, new = self.approved_before_and_after_a_new_edition()
+        self.put("neighbor.jsonl", line("neighbor"))
+        neighbor = self.observe()["neighbor", "main"]
+        self.decisions[neighbor] = dict(authority=ref(711), disposition="private")
+        reader = self.open()
+        self.assertEqual([(reader.occurrence(cut)["visibility"], reader.occurrence(cut)["releaseReason"])
+                          for cut in (first, second)], [("held", "policy changed"), ("held", "shared address held")])
+        self.assertEqual([reader.occurrence(cut)["releaseDecision"] for cut in (first, second)], ["eligible"]*2)
+        self.assertEqual([reader.revision(revision)["trace"]["state"] for revision in (old, new)], ["held"]*2)
+        self.assertEqual(reader.occurrence(neighbor)["visibility"], "private")
+        self.assertEqual(json.loads(reader.approved_history())["history"]["objects"], {})
+        reader_mapping = reader.mapping()
+        for previous in (None, "private"):
+            self.decisions.pop(first, None)
+            if previous:
+                self.decisions[first] = dict(authority=ref(712), disposition=previous)
+            current = self.open()
+            self.assertEqual(current.occurrence(first)["releaseDecision"], previous)
+            self.assertEqual(current.occurrence(second)["releaseReason"], "shared address held")
+            self.assertEqual(current.occurrence(second)["releaseDecision"], "eligible")
+            self.assertEqual(current.mapping(), reader_mapping)
+
+    def test_the_same_bytes_approved_again_never_undo_a_withdrawal(self):
+        first, second, _, _ = self.approved_before_and_after_a_new_edition()
+        self.state = replace(self.state, withdrawn=frozenset({first}))
+        reader = self.open()
+        self.assertEqual([(reader.occurrence(cut)["visibility"], reader.occurrence(cut)["releaseReason"])
+                          for cut in (first, second)], [("held", "withdrawn")]*2)
+        self.assertEqual(json.loads(reader.approved_history())["history"]["objects"], {})
 
     # guards: esc-7e7846029d7c469190987ff7fab6feb9
     def test_a_killed_session_with_an_incomplete_last_record_is_accounted_for(self):

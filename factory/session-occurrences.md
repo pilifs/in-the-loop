@@ -89,6 +89,20 @@ unbound observation an authority and evidence for each purpose have yet to be na
 Both stay unresolved for transfer. The release selector cannot express a retained-only
 obligation under v1. The adapter refuses such a plan even if primary trailers match.
 
+The history reader also vetoes a public address shared with a nonpublic occurrence
+of the same session. The protected comparison withholds that address before asking
+for a history. It preserves the independent decisions, records `shared address held`
+on the affected approval and leaves unrelated sessions readable. This applies to
+earlier public targets as well as the captured digest. A helper whose selected parent
+is withheld stays withheld.
+
+For switchover, count an unchanged rendering across policy editions as a potential
+address collision. Even a separately approved new occurrence cannot clear an old
+hold. A pending or private earlier occurrence also blocks the address. The original
+and paged readers retain their existing rules. Treating a pending or private alias
+differently, or revalidating an old approval under the new policy, needs an explicit
+decision before changing eligibility.
+
 ## Reproduce the comparison
 
 Use Bash from the checkout root with the local ITL and jj programs already available.
@@ -150,3 +164,12 @@ checks pass with the revised module.
 | A portable copy silently omitted the retained links. | Check the supplement digest, zero and two retained edges respectively, and the sole approved object. |
 | A replaced local outcome survived a new freeze. | Clearing an accepted outcome stops fresh and cached reads. |
 | Undecided and explicitly pending occurrences looked identical. | Inspect both decisions even though both release groups say pending. |
+
+Review of the next handoff, `452b433a9d3c`, identified two more cases in
+`6600d03d9d56`. The handoff had added only the links to that fix. Both checks
+failed with its original module and passed with the revised projection.
+
+| First observation | Control in the revised comparison |
+|---|---|
+| A separately approved new edition with unchanged bytes collided with an older hold and prevented all history reads. | Withhold both at the common address and retain the separate decisions and revision links. Removing the older approval or making it private cannot lift the veto. |
+| An independently pinned supplement without a holds section or provider census looked complete. | Omit each section in turn. Require a gap even though explicitly empty sections are valid. |

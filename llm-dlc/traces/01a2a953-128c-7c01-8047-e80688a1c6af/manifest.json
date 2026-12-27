@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T15:10:35.495Z",
-  "duration_seconds": 247000,
+  "ended": "2026-12-27T15:20:48.975Z",
+  "duration_seconds": 247614,
   "stats": {
     "turns": 46,
-    "api_calls": 2777,
-    "tool_calls": 5833,
+    "api_calls": 2813,
+    "tool_calls": 5931,
     "tool_errors": 86,
     "compactions": 6,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 5252534,
-      "output_tokens": 1006275,
-      "cache_read_input_tokens": 812393631,
+      "input_tokens": 5278284,
+      "output_tokens": 1016768,
+      "cache_read_input_tokens": 819615833,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2861,
-    "exec": 2719,
-    "apply_patch": 246,
-    "request_user_input_async": 4,
+    "Bash": 2920,
+    "exec": 2754,
+    "apply_patch": 249,
+    "request_user_input_async": 5,
     "send_message_to_user_async": 3
   },
   "files_touched": [
@@ -218,24 +218,24 @@
     {
       "index": 6,
       "started": "2026-12-27T14:32:25.683Z",
-      "ended": "2026-12-27T15:10:35.495Z",
+      "ended": "2026-12-27T15:20:48.975Z",
       "turns": 0,
-      "api_calls": 125,
+      "api_calls": 161,
       "usage": {
-        "input_tokens": 184892,
-        "output_tokens": 39736,
-        "cache_read_input_tokens": 15803395,
+        "input_tokens": 210642,
+        "output_tokens": 50229,
+        "cache_read_input_tokens": 23025597,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188084
+      "peak_context_tokens": 213420
     }
   ],
   "log": {
-    "sha256": "297361d1d1c6c6ee73cd1c97678b51a2e5ee12f99e1dc3923e1a6147c7a16c51",
-    "bytes": 41617714,
-    "lines": 23061,
+    "sha256": "fc811cf68f0b3069e821ccd9af51d616838109ddbff88017a204f57e1810a26e",
+    "bytes": 42216427,
+    "lines": 23388,
     "gzip_bytes": null,
-    "cutId": "bf6e4d074ab2921b359f7be612608de7d03f5c4ee82f81e3ae6c23f430bdb8c3",
+    "cutId": "4d26ffe627b22ae452a5df79a6e600f812c6175a402006cb875deedeabd90991",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -952,6 +952,14 @@
       "summary": "Link session occurrence review findings to the verified fixes",
       "body": "Record the exact repair revision for seven failures found in review before integration. Preserve the first handoff, expected behavior and independent checks for each.\n\nThe regression register reports no outstanding work across seven records. All seven checks matched on the repair. The metadata change passed 29 quick checks and 231 replays.",
       "log_sha256": "297361d1d1c6c6ee73cd1c97678b51a2e5ee12f99e1dc3923e1a6147c7a16c51"
+    },
+    {
+      "change_id": "snrvompukrsyspymoqnvnuykwxlmqmyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve private history when a release address is withheld",
+      "body": "A separately approved successor can share an address with an earlier withheld rendition. Apply the existing address veto before building the history projection so that neither approval changes and unrelated history stays readable. Require both hold and provider evidence in the protected supplement.\n\nBoth new checks reproduced the original failures. The isolated comparison, 57 quick checks and 231 replays passed. Eight linked checks matched and the time filter omitted one of the earlier checks along with three other slower cases.",
+      "log_sha256": "fc811cf68f0b3069e821ccd9af51d616838109ddbff88017a204f57e1810a26e"
     }
   ],
   "logs": {
@@ -1690,6 +1698,15 @@
       "lines": 23061,
       "gzip_bytes": null,
       "cutId": "bf6e4d074ab2921b359f7be612608de7d03f5c4ee82f81e3ae6c23f430bdb8c3",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "fc811cf68f0b3069e821ccd9af51d616838109ddbff88017a204f57e1810a26e": {
+      "url": null,
+      "bytes": 42216427,
+      "lines": 23388,
+      "gzip_bytes": null,
+      "cutId": "4d26ffe627b22ae452a5df79a6e600f812c6175a402006cb875deedeabd90991",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

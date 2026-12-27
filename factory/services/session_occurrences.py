@@ -376,10 +376,54 @@ def _review(view, cut, source, decision):
     return "public", decision["grant"], decision["page"]
 
 
+def _withhold_conflicts(view, records, grants, pages, statuses):
+    """Preserve Q104's veto on a shared address without losing unrelated history."""
+    targets, approved, children = defaultdict(set), defaultdict(list), defaultdict(list)
+    for event in view.events.values():
+        if event["kind"] == "CutPermission":
+            target = event["data"]["target"]
+            if target["access"] == "public":
+                targets[target["cut"]].add(target["digest"])
+    waiting = []
+    for row in records:
+        cut, session = row["cut"], row["session"]
+        if cut not in grants:
+            waiting.append(row)
+            continue
+        history._authorize(view, row, grants[cut])
+        for sha in {row["sha256"], grants[cut]["sha256"]}:
+            approved[session, sha].append(row)
+        if row["kind"] == "helper":
+            children[session].append(row)
+
+    def withhold(row, reason):
+        cut = row["cut"]
+        if cut in grants:
+            del grants[cut], pages[cut]
+            row["visibility"] = "held"
+            statuses[cut].update(visibility="held", releaseReason=reason)
+            waiting.append(row)
+
+    # Withholding also blocks earlier public representations of the same cut.
+    # Each occurrence enters the queue at most once. A digest never grants access.
+    while waiting:
+        row = waiting.pop()
+        session = row["session"]
+        for sha in targets[row["cut"]] | {row["sha256"]}:
+            for other in approved.pop((session, sha), ()):
+                withhold(other, "shared address held")
+        if row["current"]:
+            for child in children[session]:
+                withhold(child, "parent withheld")
+
+
 def _materials(doc, view, expected, decisions, primary, memberships):
     """Keep v1's accepted pins as they are. The private edge table supplies the additional memberships."""
     records, grants, pages, statuses = [], {}, {}, {}
     require(doc["sources"].keys() == expected.sources.keys() and decisions.keys() <= expected.sources.keys())
+    blocked = doc["blocked"]
+    require(blocked.keys() <= decisions.keys() and
+            all(reason in ("policy changed", "withdrawn", "correction pending") for reason in blocked.values()))
     for cut in view.events:
         if cut not in expected.sources:
             continue
@@ -391,7 +435,7 @@ def _materials(doc, view, expected, decisions, primary, memberships):
                 and source["size"] >= source["boundary"] == fact["boundary"], "changed source")
         decision = decisions.get(cut)
         visibility, grant, page = _review(view, cut, source, decision)
-        reason = doc.get("blocked", {}).get(cut)
+        reason = blocked.get(cut)
         if reason:
             require(visibility == "public")
             visibility = "held"
@@ -425,6 +469,7 @@ def _materials(doc, view, expected, decisions, primary, memberships):
                              archivePermission=permission, archiveReceipt=receipt,
                              revisionLinks=sorted({rev for rev, _ in memberships[cut]}),
                              previous=fact.get("previous"), revises=fact.get("revises"))
+    _withhold_conflicts(view, records, grants, pages, statuses)
     return records, grants, pages, statuses
 
 
@@ -442,6 +487,8 @@ class Reader:
             require(doc["form"] == FORM and (doc["repo"], doc["line"], doc["head"], doc["seq"], doc["prefix"])
                     == (pin.repo, pin.revision, pin.head, pin.seq, pin.prefix), "mixed selection")
             require(doc["journal"] == pin.writer and type(pin.form) is int)
+            require(type(doc["providers"]) is dict and
+                    all(type(n) is int and n >= 0 for n in doc["providers"].values()), "missing coverage")
             boundary = history.Pin(pin.repo, pin.revision, pin.head, pin.seq, pin.prefix, "", "")
             view = history._replay(boundary, prefix)
             primary, members = _join(doc, view, expected)
@@ -477,7 +524,7 @@ class Reader:
     def coverage(self):
         self.check()
         result = dict(history=self._history.coverage(), inputs=dict(self._originals), originals=dict(self._custody),
-                      excluded=self._excluded, pendingBytes=self._pending, providers=dict(self._doc.get("providers", {})),
+                      excluded=self._excluded, pendingBytes=self._pending, providers=dict(self._doc["providers"]),
                       custody=dict(Counter(v["archive"] for v in self._statuses.values())),
                       release=dict(Counter(v["visibility"] for v in self._statuses.values())),
                       attempts=dict(Counter(a["status"] for a in self._doc["attempts"].values())))
