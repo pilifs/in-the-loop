@@ -39,6 +39,32 @@ class ReturnExample(unittest.TestCase):
         self.assertEqual(len([r for r in records if r["kind"] == "CampaignDispatch"]), 2)
         self.assertTrue(all(r["data"]["operation"] == "start" for r in records if r["kind"] == "CampaignDispatch"))
         self.assertRaisesRegex(Problem, "dispatcher pause", model.observation, dict(self.source, rows=records[:-1]))
+        for fault, reason in (("line", "private head or line"), ("head", "private head or line"),
+                              ("report", "individual report"), ("refusal", "observed revision refusal"),
+                              ("tree", "different failing tree"), ("first", "individually passing"),
+                              ("second", "individually passing")):
+            # Corrupt only the in-memory observation. The original journal and both reviews stay intact.
+            with self.subTest(fault=fault), self.assertRaisesRegex(Problem, reason):
+                doc = deepcopy(self.source)
+                rows = doc["rows"]
+                if fault == "line":
+                    rows.insert(-4, dict(kind="Line", id="unexpected", data={}))
+                elif fault == "head":
+                    ref = next(row for row in rows if row["kind"] == "Ref")
+                    ref["data"]["head"] = "b" * 40
+                elif fault == "report":
+                    review = next(row for row in rows if row["id"] == doc["second"])
+                    ref = review["doc"]["reports"]["worker"]["report"]
+                    next(row for row in rows if row["id"] == ref)["data"]["state"] = "blocked"
+                elif fault == "refusal":
+                    del rows[-2]
+                elif fault == "tree":
+                    doc["tree"] = key("a different tree")
+                else:
+                    review = next(row for row in rows if row["id"] == doc[fault])
+                    review["doc"]["positive"] = False
+                    review["data"]["document"] = key(review["doc"])
+                model.observation(doc)
         self.recording["revocationControl"]["stop"].clear()
         self.assertRaises(Problem, model.replay, self.recording)
 
