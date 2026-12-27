@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T18:59:54Z",
-  "duration_seconds": 38782,
+  "ended": "2026-12-27T20:33:38Z",
+  "duration_seconds": 44406,
   "stats": {
     "turns": 2,
-    "api_calls": 448,
-    "tool_calls": 620,
+    "api_calls": 487,
+    "tool_calls": 675,
     "tool_errors": 22,
     "compactions": 4,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 3149534,
-      "output_tokens": 869620,
-      "cache_read_input_tokens": 117463856,
+      "input_tokens": 3413762,
+      "output_tokens": 1000026,
+      "cache_read_input_tokens": 130272315,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 280,
-    "Bash": 212,
-    "Edit": 47,
-    "update_steps": 35,
-    "Write": 30,
-    "manage_task": 16
+    "Read": 294,
+    "Bash": 234,
+    "Edit": 53,
+    "update_steps": 41,
+    "Write": 36,
+    "manage_task": 17
   },
   "files_touched": [
     "lib/tests/summary_adapter_routes.rs",
@@ -47,6 +47,10 @@
     "verification/experiments/lift-equivalence/check_lift_equivalence.py",
     "verification/experiments/lift-equivalence/extract_lifts.py",
     "verification/experiments/lift-equivalence/validate_lift.py",
+    "verification/experiments/relocation-check/README.md",
+    "verification/experiments/relocation-check/check_relocation.py",
+    "verification/experiments/relocation-check/extract_relocations.py",
+    "verification/experiments/relocation-check/validate_relocation.py",
     "verification/experiments/watcher-topology/README.md",
     "verification/experiments/watcher-topology/check_topology.py",
     "verification/experiments/watcher-topology/run_study.py",
@@ -56,7 +60,8 @@
     "~/.cache/in-the-loop/reports/lc-5-q118-L-C-5.md",
     "~/.cache/in-the-loop/reports/lc-5-q144-L-C-5.md",
     "~/.cache/in-the-loop/reports/lc-5-q170-L-C-5.md",
-    "~/.cache/in-the-loop/reports/lc-5-q182-L-C-5.md"
+    "~/.cache/in-the-loop/reports/lc-5-q182-L-C-5.md",
+    "~/.cache/in-the-loop/reports/lc-5-q204-L-C-5.md"
   ],
   "context_windows": [
     {
@@ -118,24 +123,24 @@
     {
       "index": 4,
       "started": "2026-12-27T18:39:03Z",
-      "ended": "2026-12-27T18:59:54Z",
+      "ended": "2026-12-27T20:33:38Z",
       "turns": 0,
-      "api_calls": 40,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 259172,
-        "output_tokens": 80860,
-        "cache_read_input_tokens": 5088002,
+        "input_tokens": 523400,
+        "output_tokens": 211266,
+        "cache_read_input_tokens": 17896461,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218262
+      "peak_context_tokens": 445469
     }
   ],
   "log": {
-    "sha256": "bf789d65bf24a7f3726ed11cd0180050b2f9edcf28d9b9664b716ce2f29c1c25",
-    "bytes": 6586960,
-    "lines": 1162,
+    "sha256": "9310b1cc07f6665b6b5ed928a5f1b259e88efbaaf553abfb509ac46615703e12",
+    "bytes": 7223322,
+    "lines": 1267,
     "gzip_bytes": null,
-    "cutId": "10fe21b894e67f614ba68b29566d2e8759373ba283221b3fad74a523a38aec9f",
+    "cutId": "2303908bbf80875da14019712dc9c35c88be7d74b867a41eeb9c590c7935d94a",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -244,6 +249,22 @@
       "summary": "Harden Q182 lift validator pins, callee scope, and saved-case checks",
       "body": "Incorporate pre-handoff review advice (q182-evidence, q182-scope, q182-cap): derive caller-owned liftedMethod independently of producer output in extract_lifts.py, tie --verify-saved strictly to filename stems, requestIds, and pairwise-distinct per-case SHA-256 artifact identities, separate classBytePinsVerified from provenanceMetadataRecorded, replace owner-only JDK wildcards with an explicit pure total method allowlist, refuse volatile receiver fields, preserve committed checkout evidence by default (--no-write / --output-dir), and remove the unscoped non-systemd regeneration fallback from README.md.",
       "log_sha256": "bf789d65bf24a7f3726ed11cd0180050b2f9edcf28d9b9664b716ce2f29c1c25"
+    },
+    {
+      "change_id": "xmnpvmsvytuwsuuupnrtworwnkqrmrrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Q204 relocation validator for two-version dependency closures",
+      "body": "Add an isolated independent Python 3 stdlib relocation validator (validate_relocation.py), genuine relocate::with_closure extraction and physical-JVM class-digest corroborator (extract_relocations.py), fast unit suite (check_relocation.py), and reproducible requests/bundles/receipts under verification/experiments/relocation-check/.\n\nIndependently derives caller-ordered old/new provider bindings, 2-level transitive closures (including transitive old-only classes, intentionally extra build/literal-mention copies, and absent new-only references), shared CONSTANT_Utf8 literal vs class/descriptor splitting, catch-type and operand rewriting, harmless constant-pool renumbering, 7 JVM-corroborated behavioral mismatches (including lc-r-5 transitive edge perturbation), invalid/unsupported/unresolved separation, and second-tree directory replay.",
+      "log_sha256": "850167bd3950b27fa1cd0c04cedb3291ab63ab45ff6dc02e81a4e8212f2da2a9"
+    },
+    {
+      "change_id": "wykxxlxlrqwzkpmnrumyutwqkkvlzxtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden Q204 new-side JVM class-digest bindings and saved checks",
+      "body": "Incorporate pre-handoff review advice (q204-jvm): assert expected new-deployment marker NEW_SCORE_5 (24679) and bind in-JVM loaded-class SHA-256 digests for new-side classes (app.OrderScorer, dep.Hop1, dep.ProviderCodec, newonly.FutureGate) against pinned provider digests in both live extraction and --verify-saved cross-checks, record validatorScriptSha256, and document script provenance and live JVM rerun steps.",
+      "log_sha256": "9310b1cc07f6665b6b5ed928a5f1b259e88efbaaf553abfb509ac46615703e12"
     }
   ],
   "logs": {
@@ -361,6 +382,24 @@
       "lines": 1162,
       "gzip_bytes": null,
       "cutId": "10fe21b894e67f614ba68b29566d2e8759373ba283221b3fad74a523a38aec9f",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "850167bd3950b27fa1cd0c04cedb3291ab63ab45ff6dc02e81a4e8212f2da2a9": {
+      "url": null,
+      "bytes": 7177276,
+      "lines": 1255,
+      "gzip_bytes": null,
+      "cutId": "b1cc41dd97043a14f7b95aa6c89fba596417a523369ede999e60c65668acc6b8",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "9310b1cc07f6665b6b5ed928a5f1b259e88efbaaf553abfb509ac46615703e12": {
+      "url": null,
+      "bytes": 7223322,
+      "lines": 1267,
+      "gzip_bytes": null,
+      "cutId": "2303908bbf80875da14019712dc9c35c88be7d74b867a41eeb9c590c7935d94a",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
