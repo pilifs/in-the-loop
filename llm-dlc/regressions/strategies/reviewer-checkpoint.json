@@ -1,0 +1,24 @@
+{
+  "id": "reviewer-checkpoint",
+  "behavior": "What does a checkpoint between two reviewers or two workers establish about a commit?",
+  "paths": ["engine/cli/src/provenance/collaboration/advice.rs", "engine/cli/src/provenance/collaboration.rs"],
+  "blocker": "Replaying a saved answer alone cannot exercise selection by Git range or reconstruct the event chain that produced it.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Link exactly one decline at a same-round checkpoint and preserve both saved cutoffs.",
+      "tests": ["engine/cli/tests/agents.rs::same_role_checkpoint_declines_survive_replay_at_the_right_cutoff"],
+      "reason": "The CLI must select a real range, consume the shared events, and replay each saved account against its original cutoff.",
+      "alternative": "factory/test_pairs.py::Policy.test_only_the_editors_of_a_round_can_request_a_checkpoint",
+      "shrink": "Use an isolated journal with invented events, an interior commit and two saved accounts. No client, private notes or writer required."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Peer decisions cannot turn an independent preparation into an accepted fix or correction.",
+      "tests": ["engine/cli/tests/agents.rs::same_role_checkpoints_do_not_turn_independent_preparations_into_fixes"],
+      "reason": "A replay of the decision alone misses its interaction with preparations and ancestry.",
+      "alternative": "engine/cli/tests/agents.rs::a_later_review_closes_only_the_added_range_and_the_earlier_answer_stays_pinned",
+      "shrink": "Use two prepared commits in a temporary repository and compare attribution before and after the decisions."
+    }
+  ]
+}

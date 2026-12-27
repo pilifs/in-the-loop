@@ -12,35 +12,41 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T02:37:09.334Z",
-  "duration_seconds": 6427,
+  "ended": "2026-12-27T05:50:06.986Z",
+  "duration_seconds": 18005,
   "stats": {
-    "turns": 4,
-    "api_calls": 136,
-    "tool_calls": 230,
-    "tool_errors": 9,
+    "turns": 6,
+    "api_calls": 230,
+    "tool_calls": 400,
+    "tool_errors": 14,
     "compactions": 0,
-    "peak_context_tokens": 201660,
+    "peak_context_tokens": 331919,
     "usage": {
-      "input_tokens": 194194,
-      "output_tokens": 39025,
-      "cache_read_input_tokens": 17781529,
+      "input_tokens": 325310,
+      "output_tokens": 75927,
+      "cache_read_input_tokens": 43967609,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 132,
-    "Bash": 88,
-    "apply_patch": 10
+    "exec": 225,
+    "Bash": 155,
+    "apply_patch": 20
   },
   "files_touched": [
+    "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
+    "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration/advice.rs",
+    "~/code/in-the-loop-tec/engine/cli/tests/agents.rs",
+    "~/code/in-the-loop-tec/engine/cli/tests/agents/collaboration.rs",
     "~/code/in-the-loop-tec/factory/base/headings.py",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
     "~/code/in-the-loop-tec/llm-dlc/tools/test_finding_numbers.py",
     "~/code/in-the-loop-tec/llm-dlc/tools/writer_projections.py",
     "~/code/in-the-loop-tec/replays/numbers/component.py"
@@ -49,24 +55,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T02:37:09.334Z",
-      "turns": 4,
-      "api_calls": 136,
+      "ended": "2026-12-27T05:50:06.986Z",
+      "turns": 6,
+      "api_calls": 230,
       "usage": {
-        "input_tokens": 194194,
-        "output_tokens": 39025,
-        "cache_read_input_tokens": 17781529,
+        "input_tokens": 325310,
+        "output_tokens": 75927,
+        "cache_read_input_tokens": 43967609,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 201660
+      "peak_context_tokens": 331919
     }
   ],
   "log": {
-    "sha256": "ab3d2d54d21520950804766d4419da46aa3c6d20f71913b3a9ba1a560f6a11be",
-    "bytes": 1585473,
-    "lines": 1052,
+    "sha256": "65ee479b23e9131dd214e37384541c2d46e3b984d77839f1a1ab99e8a6f9be41",
+    "bytes": 2725516,
+    "lines": 1808,
     "gzip_bytes": null,
-    "cutId": "04fd6107e933d3ce639bbbc408fe3f99733651676fb76047580cd3b69682eec6",
+    "cutId": "6e99c71d66f3ae5d4140c7a26ec1487b9651b9849b63144c6b90a05ffbed5f3f",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -119,6 +125,14 @@
       "summary": "older-answers-beside-the-route · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-231000-older-answers-beside-288-1-2e1a1682: passed: 2 passed step(s) in 4m14s, peak 555.2 MiB (estimated 25m00s, 4.0 GiB); 10 output file(s) changed; signals: jvmcontract:holds×1 Applied 10 output(s). Collected by the shared verification keeper.",
       "log_sha256": "ab3d2d54d21520950804766d4419da46aa3c6d20f71913b3a9ba1a560f6a11be"
+    },
+    {
+      "change_id": "upyuutqkponmvqqxpwkxlrsntpsknlxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep same-role checkpoint decisions in collaboration history",
+      "body": "A fresh account lost a decline between distinct reviewers or workers. Factory permits these checkpoints within one team and round. Retain the decision once the reader has verified both assignments, the effective delivery limit, the offer and the recipient. Keep the later limits and the report format unchanged.\n\nCarry the consideration-only status through deferral so peer decisions cannot supply evidence of an accepted fix or correction. Independent writer records and review coverage stand on their own.\n\nBoth synthetic CLI cases failed against the starting reader and passed after the correction. Four earlier snapshots replayed byte for byte. The existing worker adoption case passed. Quick run f9f0cacf9c7a40428e7e6f3c8c693ea8 executed 490 checks and matched 218 saved replays. Slower tests and full replay history were left out.",
+      "log_sha256": "65ee479b23e9131dd214e37384541c2d46e3b984d77839f1a1ab99e8a6f9be41"
     }
   ],
   "logs": {
@@ -173,6 +187,15 @@
       "lines": 1052,
       "gzip_bytes": null,
       "cutId": "04fd6107e933d3ce639bbbc408fe3f99733651676fb76047580cd3b69682eec6",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "65ee479b23e9131dd214e37384541c2d46e3b984d77839f1a1ab99e8a6f9be41": {
+      "url": null,
+      "bytes": 2725516,
+      "lines": 1808,
+      "gzip_bytes": null,
+      "cutId": "6e99c71d66f3ae5d4140c7a26ec1487b9651b9849b63144c6b90a05ffbed5f3f",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

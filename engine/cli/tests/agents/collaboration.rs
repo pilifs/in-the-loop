@@ -15,6 +15,16 @@ pub struct Pair<'a> {
     pub reviewer: String,
 }
 
+pub struct Suggestion<'a> {
+    pub id: String,
+    pub boundary: String,
+    pub offer: String,
+    sender: &'a str,
+    recipient: &'a str,
+    who: &'a str,
+    topic: &'a str,
+}
+
 impl<'a> Pair<'a> {
     pub fn new(m: &'a Machine) -> Self {
         let repo = m.repository("project");
@@ -24,14 +34,14 @@ impl<'a> Pair<'a> {
         fs::write(repo.join(".itl/events/pairs.toml"), include_str!("../../../../.itl/events/pairs.toml")).unwrap();
         m.read(&repo, &["work", "kinds", "update", "--by", "person"]);
         let mut pair = Self { m, repo, base, worker:String::new(), reviewer:String::new() };
-        pair.worker = pair.join("Maker", "worker", WORKER);
-        pair.reviewer = pair.join("Checker", "reviewer", REVIEWER);
+        pair.worker = pair.join("Maker", "worker", WORKER, "day-1");
+        pair.reviewer = pair.join("Checker", "reviewer", REVIEWER, "day-1");
         pair
     }
 
-    fn join(&self, seat: &str, role: &str, who: &str) -> String {
-        let data = json!({"seat":seat,"team":"test","round":"day-1","role":role});
-        let id = digest(json!(["assignment",seat,"test","day-1"]));
+    pub fn join(&self, seat: &str, role: &str, who: &str, round: &str) -> String {
+        let data = json!({"seat":seat,"team":"test","round":round,"role":role});
+        let id = digest(json!(["assignment",seat,"test",round]));
         self.emit(who, "PairAssigned", &id, &[], data);
         id
     }
@@ -46,8 +56,12 @@ impl<'a> Pair<'a> {
         good(child.wait_with_output().unwrap());
     }
 
+    pub fn member(&self, who: &str) -> &str {
+        match who { WORKER => &self.worker, REVIEWER => &self.reviewer, _ => panic!("unknown fixture session") }
+    }
+
     pub fn status(&self, who: &str, state: &str, phase: &str, base: &str, head: &str) -> String {
-        let member = if who == WORKER { &self.worker } else { &self.reviewer };
+        let member = self.member(who);
         let hash = digest(json!([member,state,phase,base,head]));
         let id = &hash[..32];
         self.emit(who, "PairHandoff", id, &[member], json!({
@@ -56,23 +70,37 @@ impl<'a> Pair<'a> {
         id.to_owned()
     }
 
-    pub fn decision(&self, topic: &str, subject: &str, revision: &str, decision: &str, release: bool) -> String {
+    pub fn suggest<'b>(&'b self, from: &str, (recipient, who): (&'b str, &'b str), topic: &'b str,
+                       subject: &str, earliest: &str) -> Suggestion<'b> {
+        let sender = self.member(from);
         let hash = digest(json!(topic));
-        let data = json!({"sender":self.reviewer,"recipient":self.worker,"topic":topic,"earliest":"checkpoint",
+        let data = json!({"sender":sender,"recipient":recipient,"topic":topic,"earliest":earliest,
             "revision":subject,"digest":hash,"note":{"in":"pairs","id":hash}});
         let id = digest(json!(["advice",data]));
-        self.emit(REVIEWER, "PairAdvice", &id, &[&self.worker, &self.reviewer], data);
+        self.emit(from, "PairAdvice", &id, &[recipient, sender], data);
+        let boundary = digest(json!(["boundary",recipient,topic]));
+        Suggestion { offer: format!("offer-{id}"), id, boundary, sender, recipient, who, topic }
+    }
+
+    pub fn offer(&self, s: &Suggestion, point: &str) {
+        self.emit(s.who, "PairBoundary", &s.boundary, &[s.recipient], json!({"member":s.recipient,"point":point}));
+        self.emit(s.who, "PairOffer", &s.offer, &[&s.id,&s.boundary],
+            json!({"member":s.recipient,"advice":s.id,"boundary":s.boundary}));
+    }
+
+    pub fn answer(&self, s: &Suggestion, revision: &str, decision: &str) {
+        self.emit(s.who, "PairDecision", &format!("decision-{}",s.id), &[&s.offer], json!({
+            "sender":s.sender,"recipient":s.recipient,"advice":s.id,"topic":s.topic,"decision":decision,"revision":revision
+        }));
+    }
+
+    pub fn decision(&self, topic: &str, subject: &str, revision: &str, decision: &str, release: bool) -> String {
+        let s = self.suggest(REVIEWER, (&self.worker, WORKER), topic, subject, "checkpoint");
         if release {
-            let boundary = digest(json!(["boundary",self.worker,topic]));
-            self.emit(WORKER,"PairBoundary",&boundary,&[&self.worker],json!({"member":self.worker,"point":"checkpoint"}));
-            let offer = format!("offer-{id}");
-            self.emit(WORKER, "PairOffer", &offer, &[&id,&boundary],
-                json!({"member":self.worker,"advice":id,"boundary":boundary}));
-            self.emit(WORKER, "PairDecision", &format!("decision-{id}"), &[&offer], json!({
-                "sender":self.reviewer, "recipient":self.worker,"advice":id,"topic":topic,"decision":decision,"revision":revision
-            }));
+            self.offer(&s, "checkpoint");
+            self.answer(&s, revision, decision);
         }
-        id
+        s.id
     }
 
     pub fn commit(&self, parents: &[&str], text: &str) -> String {
