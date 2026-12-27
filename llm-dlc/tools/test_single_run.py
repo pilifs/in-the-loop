@@ -898,8 +898,10 @@ try malformed 'reply=none CYCLE_RULE="print(42)"'
             self.ASKED + "made-up", "Stopped now: the rule for the end of cycle 1 failed; session fixture needs attention.", "status 1"])
 
 
-class SingleRunTest(unittest.TestCase):
-    def setUp(self):
+class SingleRunFixture(unittest.TestCase):
+    """A temporary checkout and stand-in clients shared by loop tests."""
+
+    def prepare_run(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
@@ -1006,6 +1008,28 @@ class SingleRunTest(unittest.TestCase):
 
     def run_dir(self, name="thing"):
         return self.root / "llm-dlc/loop-summaries" / f"single-{name}"
+
+    def codex(self, **more):
+        self.codex_log = self.tmp / "codex.jsonl"
+        return {"AGENT_CLIENT_CODEX": CODEX_STANDIN, "CODEX_HOME": str(self.tmp / "codex-home"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
+                "CODEX_STANDIN_LOG": str(self.codex_log), **more}
+
+    def codex_logged(self, log=None):
+        """The stand-in's log: how it was called (`argv`) and, between those, what its app server was asked (`method`)."""
+        return [json.loads(line) for line in (log or self.codex_log).read_text().splitlines()]
+
+    def codex_argv(self, log=None):
+        return [entry["argv"] for entry in self.codex_logged(log) if "argv" in entry]
+
+    def codex_calls(self):
+        """What the stand-in was run for, the check of the instructions before the run (`debug prompt-input`) left out."""
+        calls = [json.loads(line).get("argv") for line in self.codex_log.read_text().splitlines()]
+        return [argv[0] for argv in calls if argv and argv[0] != "debug"]
+
+
+class SingleRunTest(SingleRunFixture):
+    def setUp(self):
+        self.prepare_run()
 
     @cost("tool")
     def test_the_first_cycle_takes_the_prompt_every_later_one_the_continue_message_and_the_watcher_ends_the_run(self):
@@ -1272,24 +1296,6 @@ class SingleRunTest(unittest.TestCase):
         self.wait()
         self.tool("answer", "thing", "stop", "--reason", "Done.")
         self.wait(kind="ended")
-
-    def codex(self, **more):
-        self.codex_log = self.tmp / "codex.jsonl"
-        return {"AGENT_CLIENT_CODEX": CODEX_STANDIN, "CODEX_HOME": str(self.tmp / "codex-home"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
-                "CODEX_STANDIN_LOG": str(self.codex_log), **more}
-
-    def codex_logged(self, log=None):
-        """The stand-in's log: how it was called (`argv`) and, between those, what its app server was asked (`method`)."""
-        return [json.loads(line) for line in (log or self.codex_log).read_text().splitlines()]
-
-    def codex_argv(self, log=None):
-        return [entry["argv"] for entry in self.codex_logged(log) if "argv" in entry]
-
-    def codex_calls(self):
-        """What the stand-in was run for, the check of the instructions before the run (`debug prompt-input`) left out.
-        It reads the log by itself: test_sign_in.py takes this method alone for a fixture of its own."""
-        calls = [json.loads(line).get("argv") for line in self.codex_log.read_text().splitlines()]
-        return [argv[0] for argv in calls if argv and argv[0] != "debug"]
 
     @cost("tool")
     def test_a_working_copy_another_session_left_stale_after_a_turn_is_recovered_and_the_run_goes_on(self):

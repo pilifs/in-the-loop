@@ -1122,7 +1122,7 @@ class ALandingThatLeavesAConflict(Checkout):
 
 class TheHandover(unittest.TestCase):
     """Two briefs, from the inbox and from `add`, run one after the other through `next`."""
-    setUp_runs = test_single_run.SingleRunTest.setUp
+    setUp_runs = test_single_run.SingleRunFixture.prepare_run
     jj = test_single_run.SingleRunTest.jj
     end = test_single_run.SingleRunTest.end
     tool = test_single_run.SingleRunTest.tool
