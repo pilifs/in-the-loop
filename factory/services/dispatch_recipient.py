@@ -1,12 +1,15 @@
-"""A single background inbox wait per Antigravity conversation."""
+"""Protected receipt of ordinary instructions and the single Antigravity background wait."""
 from contextlib import contextmanager
 import fcntl
 import os
+import re
 import stat
 import time
 
+from engine.python import itl_work as itl
 from factory.base import pairing
 from factory.base.problem import Problem
+from factory.base.refs import key
 from factory.rules.pair_dispatch import identity, require
 
 COLLECTION_SECONDS = 300
@@ -89,3 +92,207 @@ def reminder(program):
     return ("Antigravity · Leave an existing inbox wait running. If none is running, start one now.\n"
             "Run this as a background command. Continue your work without polling it.\n"
             f"{program} wait --seconds 28800")
+
+
+# The signed source of the ordinary mailbox. Keep this in the protected reader.
+# The peer mailbox can compare locators. Only Deliveries.read can present instructions.
+EVIDENCE_ERRORS = (itl.WorkError, OSError, ValueError, TypeError, LookupError, AttributeError)
+UNREAD = "unread"
+RECOVERY = "read"
+
+
+def _binding(desk, actor):
+    """Resolve both directions, also for a prior reader whose last seat has closed."""
+    from .pair_dispatch import CONTROL
+    session = pairing.session(actor)
+    name, generation = desk.work.value(session)
+    require(name and generation, "missing recipient")
+    status, control, reverse, forward, active, moving = desk.work.ask(
+        {"status": {}}, {"value": CONTROL}, {"value": session}, {"value": "pairs/owner/" + name},
+        {"value": pairing.active(name)}, {"value": "pairs/moving/" + name})["answers"]
+    require(not status["paused"] and control["value"] is None, "dispatch unavailable")
+    require((reverse["value"], reverse["generation"]) == (name, generation)
+            and forward["value"] == session and forward["generation"] and active["generation"],
+            "recipient changed")
+    if desk.d.programs:
+        desk.d.programs.check(desk.d, name, actor)
+    return key([desk.d.scope, status["generation"], control["generation"], reverse, forward, active, moving["value"]])
+
+
+def _cursor(binding, lane, position):
+    # A position in one owner's index. No ticket, content or authority is carried forward.
+    return f"{lane}.{position:x}." + key([binding, lane, position])
+
+
+def _position(lane, token):
+    if not token:
+        return 0
+    match = re.fullmatch(lane + r"\.([1-9a-f][0-9a-f]{0,15})\.[0-9a-f]{64}", token)
+    require(match, "use a cursor from the same mailbox operation")
+    return int(match[1], 16)
+
+
+def _page(status, *, binding="", items=(), cursor="", held=False, gap=False, text=None, fresh=True):
+    gap = gap or status in ("unavailable", "ownership-changed")
+    result = dict(status=status, items=list(items), held=held, gap=gap, more=bool(cursor), cursor=cursor,
+                  empty=fresh and status == "complete" and not (items or held or cursor),
+                  evidence=key([binding, status, items, held, gap, cursor]))
+    if text is not None:
+        result.update(text=text, delivery=items[0]["identity"])
+    return result
+
+
+OLD_DRAFT = "draft from another activation, ask for a new line"
+
+
+def _prior_activation(desk, row):
+    """A grant or group can fail before the native reader reaches the draft.
+
+    Ask the dispatcher about that exact draft. A compound refusal alone cannot
+    distinguish a retired activation from bad evidence on the current one.
+    """
+    try:
+        delivery = pairing.event(desk.work, identity(row["event"]["id"]), "DispatchDelivery")
+        approval = desk.work.show(identity(delivery["data"]["batch"]))["event"]
+        desk.d.proposal(identity(approval["data"]["draft"]))
+    except Problem as error:
+        return str(error) == OLD_DRAFT
+    except EVIDENCE_ERRORS:
+        pass
+    return False
+
+
+def _refusal(desk, row, error):
+    """Only a known negative can disappear. Never relay ticket diagnostics, identities or conditions."""
+    from . import dispatch_blanket, dispatch_close, dispatch_standing, dispatch_list, dispatch_permission
+    why = str(error)
+    if why.startswith("waiting for the landing of "):
+        return "held"
+    if isinstance(error, dispatch_close.Finished) or (
+            why.startswith("recipient changed for ") and why.endswith(", exclude that seat or refresh the draft")):
+        return "ended"
+    if why in ("wrong list or activation", "wrong group or activation", "invalid blanket window or activation",
+               "not a standing permission", "not a permission for this dispatcher"):
+        return "ended" if _prior_activation(desk, row) else "gap"
+    if why in ("delivery cancelled or superseded", "section withdrawn", "approval expired",
+               OLD_DRAFT, "message from another activation, ask for a new draft",
+               "delivery is no longer selected", "only the intended session may collect this message",
+               "only the original Claude actions session can handle this message",
+               "outside the opening seats or changed recipient", "this question was already answered",
+               "close replaced", "work already assigned", "pair has other work",
+               "This round is already closed. Nothing to do.", dispatch_standing.LAPSED,
+               "This unread notice ended with its standing permission. Nothing to do.",
+               dispatch_blanket.ENDED, dispatch_list.CLOSED, dispatch_permission.CLOSED, "chat permission expired"):
+        return "ended"
+    return "gap"
+
+
+def _collect(desk, actor, delivery):
+    """Use the direct reader, including its state races and original signed attribution."""
+    try:
+        text = desk.read(delivery, actor, with_receipt=True)
+    except (itl.Unrecorded, InterruptedError):
+        # The transition may already be durable. Only a verified original read permits recovery.
+        if desk.ticket(delivery, actor).state != "read":
+            raise
+        text = desk.read(delivery, actor, with_receipt=True)
+    # A concurrent acknowledgment can turn a direct read into an explicit reread.
+    # Completed items are never part of ID-free collection.
+    ticket = desk.ticket(delivery, actor)
+    if ticket.state == "completed":
+        return None
+    require(ticket.state == "read" and ticket.answer == key(["receipt", delivery, "read"]), "missing receipt")
+    return text
+
+
+def _candidates(desk, owner, lane, position, limit):
+    from .dispatch_delivery import STATES
+    states = STATES - {"completed"}
+    if lane == UNREAD:
+        states = states - {"read"}
+    elif lane == RECOVERY:
+        states = {"read"}
+    return list(desk.work.events(kind="DispatchDelivery", owner=owner, newest=True,
+                                 command_state=sorted(states), after=position, limit=limit+1, data=False))
+
+
+def mailbox(desk, actor, *, collect=False, recover=False, cursor="", limit=16, deadline=None):
+    """A bounded page of eligible locators or one verified instruction. No transport or wait lock.
+
+    Discovery is newest first. Collection looks for unread work first, with a separate recovery pass.
+    The deadline is absolute monotonic time, for read-only probes only.
+    """
+    require(type(limit) is int and 1 <= limit <= 64, "use a page size from 1 to 64")
+    require(collect or not recover, "recovery requires collection")
+    require(not collect or deadline is None, "only availability takes a deadline")
+
+    def late():
+        return deadline is not None and time.monotonic() >= deadline
+
+    items, held, gap, more, text = [], False, False, "", None
+    attempted = False
+    lanes = ["available"]
+    if collect:
+        lanes = [RECOVERY] if recover or cursor.startswith(RECOVERY + ".") else [UNREAD, RECOVERY]
+    position = _position(lanes[0], cursor)
+    try:
+        if late():
+            return _page("unavailable")
+        binding = _binding(desk, actor)
+        if cursor and cursor != _cursor(binding, lanes[0], position):
+            return _page("ownership-changed")
+        owner = pairing.session(actor).split("/")[-1]
+        for lane in lanes:
+            if late():
+                return _page("unavailable")
+            rows = _candidates(desk, owner, lane, position, limit)
+            for i, row in enumerate(rows[:limit]):
+                if late():
+                    return _page("unavailable")
+                more = _cursor(binding, lane, row["seq"]) if i+1 < len(rows) else ""
+                try:
+                    delivery = identity(row["event"]["id"])
+                    ticket = desk.ticket(delivery, actor)
+                    if ticket.state == "completed":
+                        continue
+                    state = RECOVERY if ticket.state == "read" else UNREAD
+                    if state == RECOVERY:
+                        require(ticket.answer == key(["receipt", delivery, "read"]), "missing receipt")
+                    if collect and lane != state:
+                        continue  # A concurrent reader took this item. Recovery is separate.
+                except Problem as error:
+                    reason = _refusal(desk, row, error)
+                    held |= reason == "held"
+                    gap |= reason == "gap"
+                    continue
+                except EVIDENCE_ERRORS:
+                    gap = True
+                    continue
+                if collect:
+                    if binding != _binding(desk, actor):
+                        return _page("ownership-changed")
+                    # Never attempt a second instruction after entering the reader. Even
+                    # a failure presenting this one could be after a committed read.
+                    attempted = True
+                    try:
+                        text = _collect(desk, actor, delivery)
+                    except (Problem, *EVIDENCE_ERRORS):
+                        gap = True
+                    if text is None:
+                        break
+                items.append(dict(kind="delivery", identity=delivery, version=state, state=state))
+                if collect:
+                    break
+            if items or more or cursor or attempted:
+                break
+        if late():
+            return _page("unavailable")
+        if binding != _binding(desk, actor):
+            return _page("ownership-changed")
+        if late():
+            return _page("unavailable")
+    except (Problem, *EVIDENCE_ERRORS):
+        return _page("unavailable")
+    status = "unavailable" if gap and not items and not more else "partial" if gap or more else "complete"
+    return _page(status, binding=binding, items=items, held=held, gap=gap, text=text, cursor=more,
+                 fresh=not (cursor or recover or attempted))

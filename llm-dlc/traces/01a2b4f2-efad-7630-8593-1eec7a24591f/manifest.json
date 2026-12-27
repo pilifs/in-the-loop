@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T19:59:25.749Z",
-  "duration_seconds": 68964,
+  "ended": "2026-12-27T20:48:19.695Z",
+  "duration_seconds": 71898,
   "stats": {
-    "turns": 16,
-    "api_calls": 966,
-    "tool_calls": 1772,
-    "tool_errors": 33,
-    "compactions": 1,
-    "peak_context_tokens": 548623,
+    "turns": 18,
+    "api_calls": 1173,
+    "tool_calls": 2191,
+    "tool_errors": 37,
+    "compactions": 2,
+    "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2078994,
-      "output_tokens": 304015,
-      "cache_read_input_tokens": 272306102,
+      "input_tokens": 2325643,
+      "output_tokens": 375142,
+      "cache_read_input_tokens": 323389016,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 950,
-    "Bash": 747,
-    "apply_patch": 75
+    "exec": 1154,
+    "Bash": 939,
+    "apply_patch": 98
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -42,6 +42,8 @@
     "~/code/in-the-loop-tec/factory/base/pairing.py",
     "~/code/in-the-loop-tec/factory/campaign-dispatch.md",
     "~/code/in-the-loop-tec/factory/campaigns.md",
+    "~/code/in-the-loop-tec/factory/commands/dispatch.py",
+    "~/code/in-the-loop-tec/factory/dispatch-mailbox.md",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
@@ -51,7 +53,9 @@
     "~/code/in-the-loop-tec/factory/services/campaign_preview.py",
     "~/code/in-the-loop-tec/factory/services/campaign_retention.py",
     "~/code/in-the-loop-tec/factory/services/campaign_workspaces.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_recipient.py",
     "~/code/in-the-loop-tec/factory/test_campaign_preview.py",
+    "~/code/in-the-loop-tec/factory/test_dispatch_mailbox.py",
     "~/code/in-the-loop-tec/jobs/README.md",
     "~/code/in-the-loop-tec/jobs/job_times.py",
     "~/code/in-the-loop-tec/jobs/pipeline.py",
@@ -64,15 +68,18 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4a9d792d29ce4bbcb385272810604b22.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4b1af724bf2c4d84861168bd93d84250.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-542412d6f82e4c51b5f3a6634d9524ac.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-5c25b7daf0f04e03901f41b19d60fac3.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-62b5e82c00ec4a54b047d4e7f217c508.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-81e94bda96f8443eba1b6f18ae4b08a0.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-926768f0bb184940b8b1e2370eb49389.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-a9e41d9598d247f9a7e3d9f5d01d3159.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-preview.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-retention.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-mailbox.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/job-announcement.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
@@ -103,24 +110,38 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:13.058Z",
-      "ended": "2026-12-27T19:59:25.749Z",
-      "turns": 3,
-      "api_calls": 514,
+      "ended": "2026-12-27T20:22:36.427Z",
+      "turns": 5,
+      "api_calls": 585,
       "usage": {
-        "input_tokens": 782957,
-        "output_tokens": 150436,
-        "cache_read_input_tokens": 132728395,
+        "input_tokens": 875569,
+        "output_tokens": 187141,
+        "cache_read_input_tokens": 167857451,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 457887
+      "peak_context_tokens": 550112
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T20:22:36.572Z",
+      "ended": "2026-12-27T20:48:19.695Z",
+      "turns": 0,
+      "api_calls": 136,
+      "usage": {
+        "input_tokens": 154037,
+        "output_tokens": 34422,
+        "cache_read_input_tokens": 15953858,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 159554
     }
   ],
   "log": {
-    "sha256": "4fadf570014af4015b793784808e3f7abcbcf4403b31689becc2aff33636b61a",
-    "bytes": 8892998,
-    "lines": 7791,
+    "sha256": "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557",
+    "bytes": 11119665,
+    "lines": 9450,
     "gzip_bytes": null,
-    "cutId": "f81f43087aee76d44ba877db93a275818256d13f3a9cc93ea03b366535dcc34f",
+    "cutId": "381af02eaa411f00012bf0419ff656412aa162a1a0ad5b0071384f409b837dad",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -341,6 +362,30 @@
       "summary": "Record the verified root, range and guide correction",
       "body": "Link both new controls and the expanded documentation check to their verified correction. All three guards matched that revision. The record update passed 29 quick tests and 236 saved replays.",
       "log_sha256": "4fadf570014af4015b793784808e3f7abcbcf4403b31689becc2aff33636b61a"
+    },
+    {
+      "change_id": "mzlnnpnvvzzvklszqkmzllnonywuwnvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Collect verified Pairs instructions without a delivery ID",
+      "body": "Give the protected inbox an owner-scoped availability probe and let read --next prefer unread work or recover a previous read. Preserve direct attribution, native ticket gates and explicit acknowledgment. A failed presentation can leave a durable receipt, so stop after one delivery and use the original reader for recovery.\n\nCompared the isolated bundle for all three clients, signed intake trials, changed owners, races, a conditional landing and earlier receipt and paste guards. Quick tests passed across 281 targets and 238 saved replays agreed. The final named selection excluded slower tests, including the previously exercised bundle case. No deployment or client change.",
+      "log_sha256": "511a6481bc2729d5afda434c890f8f00b3415617f03074795f96389d70619d12"
+    },
+    {
+      "change_id": "nurwvuxzwryuykwopnpsypsmloypuvkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep retired deliveries out of mailbox gap reports",
+      "body": "A retired assignment or a previous activation could leave a working inbox reporting unavailable indefinitely. Count definite native exclusions as ended. When an activation check can also indicate missing evidence, ask the dispatcher about the original draft. Keep unknown refusals and transient failures visible.\n\nReject malformed and wrong-operation continuations before comparing ownership. Verified the three failing checks from the initial review and the controls for current work, ambiguous evidence and stale bindings. Quick run 4d0ebe070dbb4c239519b8e608e29408 passed 281 targets, five exact guards and 238 saved replays. Slower tests stayed out.",
+      "log_sha256": "ae7785068f67becb74f13d18767bb95d80d821afa4540ec01822c3945d7374bf"
+    },
+    {
+      "change_id": "vrsptvwrvlrklrwrtlvzporosytxwpmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the two mailbox regressions to their verified fix",
+      "body": "Record 4d98e9ceb15a02f9af373a532702f4326ac8091d as the implementation that corrected stale delivery and cursor classification. The original handoff and three failing checks remain in the records. The final quick selection of the same 315 reached files passed 281 targets in run 9f7c649497eb4832b4a427c8beba930c, with 238 saved replays in agreement. The five mailbox cases over the quick cutoff stayed out.",
+      "log_sha256": "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557"
     }
   ],
   "logs": {
@@ -557,6 +602,33 @@
       "lines": 7791,
       "gzip_bytes": null,
       "cutId": "f81f43087aee76d44ba877db93a275818256d13f3a9cc93ea03b366535dcc34f",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "511a6481bc2729d5afda434c890f8f00b3415617f03074795f96389d70619d12": {
+      "url": null,
+      "bytes": 10665779,
+      "lines": 8892,
+      "gzip_bytes": null,
+      "cutId": "9bc7e4a6229ff8d103b722ebb434aa1b4c63580d9c2b31ab09df23d5e09369dd",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "ae7785068f67becb74f13d18767bb95d80d821afa4540ec01822c3945d7374bf": {
+      "url": null,
+      "bytes": 11029713,
+      "lines": 9295,
+      "gzip_bytes": null,
+      "cutId": "724c2834c41013a79ab9d11326ba5abf17918e373f0d04e0a2c083cbf1ac5c4c",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557": {
+      "url": null,
+      "bytes": 11119665,
+      "lines": 9450,
+      "gzip_bytes": null,
+      "cutId": "381af02eaa411f00012bf0419ff656412aa162a1a0ad5b0071384f409b837dad",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

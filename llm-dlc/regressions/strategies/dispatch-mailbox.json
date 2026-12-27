@@ -1,0 +1,109 @@
+{
+  "id": "dispatch-mailbox",
+  "behavior": "Can an exact conversation collect a verified instruction after missing its notice?",
+  "paths": [
+    "factory/commands/dispatch.py",
+    "factory/services/dispatch_recipient.py"
+  ],
+  "blocker": "A receipt cannot show that discovery withheld a body, which ticket failed, when the reply was lost or whether a concurrent wait held its lock. Exercise those boundaries in a disposable reader and compare native reads and journal writes with the mailbox contract.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Newest-first pages retain valid neighbors, bound every probe and distinguish missing evidence from an empty mailbox.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Mailbox.test_owner_pages_drain_in_order_and_recovery_cannot_starve_unread_work",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_cancelled_or_unreadable_neighbour_has_no_locator_or_body",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_gaps_and_valid_neighbours_survive_unrelated_writes_but_not_owner_loss",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_timeout_and_unavailable_source_never_report_empty"
+      ],
+      "reason": "Compare explicit identities, cutoffs, changed ownership and a clock at the deadline. Count writes and test adjacent uncertainty. A fixed event stream cannot check the native index.",
+      "alternative": "factory/test_dispatch_mailbox.py::Bundle.test_all_three_clients_collect_from_the_isolated_bundle_without_a_notice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the exact root reader can recover an existing receipt across an assignment change.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Mailbox.test_original_reader_after_one_close_and_then_a_new_round",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_changed_role_move_grant_and_switch_never_expose_an_item",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_cli_excludes_an_id_with_next_and_codex_child_sessions"
+      ],
+      "reason": "Vary owner, active round, role, movement, switch, permission and expiry independently. The fixture supplies verified documents and cannot establish the signature path.",
+      "alternative": "factory/test_dispatch_mailbox.py::Intake.test_standing_permission_replacement_preserves_the_previous_reader_only"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An attempt or lost reply can leave at most one new read for the selected instruction. Only explicit acknowledgment completes it.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Mailbox.test_missed_notice_and_late_offer_share_one_read_and_one_explicit_ack",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_concurrent_offer_wins_the_first_transition_without_duplicate_effects",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_lost_reply_is_recovered_by_the_original_receipt",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_a_late_failure_never_reads_a_second_instruction",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_missing_frozen_pages_never_create_a_read_or_substitute_live_text"
+      ],
+      "reason": "Inject the offer and failure on either side of the write, compare receipt IDs, and count transport calls. The scheduled interleavings cannot show all process timings.",
+      "alternative": "factory/test_dispatch_mailbox.py::Intake.test_uncertain_relay_retains_delegated_attribution_and_one_attempt"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The isolated entry point presents the same signed section on all three clients without displacing an Antigravity wait.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Bundle.test_all_three_clients_collect_from_the_isolated_bundle_without_a_notice"
+      ],
+      "reason": "Invoke a fresh bundle for each invented client and compare the text, lock, receipt and unchanged probe head. A local import would assume isolation.",
+      "alternative": "factory/test_dispatch_mailbox.py::Mailbox.test_cli_excludes_an_id_with_next_and_codex_child_sessions",
+      "shrink": "One trial, one signed batch and three assigned conversations share one disposable journal."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only a currently landed instruction can be read, even immediately before expiry. Advice and receipts remain independent.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Bundle.test_contract_landing_can_move_back_then_land_just_before_expiry"
+      ],
+      "reason": "Move the actual trial line and compare each state and write to the frozen mixed trace. An ancestry stub cannot test a reverted ref.",
+      "alternative": "factory/test_dispatch_mailbox.py::Mailbox.test_owner_pages_drain_in_order_and_recovery_cannot_starve_unread_work",
+      "shrink": "Use one conditional delivery, one Git parent and two peer notes."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the committed intake selection appears and a later hold prevents a first read.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Intake.test_declined_and_unsubmitted_pages_stay_out_and_a_hold_stops_a_first_read"
+      ],
+      "reason": "Compare native reads, receipt counts and text around a real selection and hold. A fixture ticket alone would assume the intake gates.",
+      "alternative": "factory/test_dispatch_mailbox.py::Mailbox.test_missing_frozen_pages_never_create_a_read_or_substitute_live_text",
+      "shrink": "One accepted page, one decline and one unsubmitted file in the disposable intake fixture."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Standing and delegated instructions retain their own attribution and gates after grant replacement or uncertain relay.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Intake.test_standing_permission_replacement_preserves_the_previous_reader_only",
+        "factory/test_dispatch_mailbox.py::Intake.test_uncertain_relay_retains_delegated_attribution_and_one_attempt"
+      ],
+      "reason": "Use the disposable signers, replace the standing grant and record an uncertain relay. Direct reader text and the actual transitions expose any change in scope or repeated transport.",
+      "alternative": "factory/test_dispatch_mailbox.py::Mailbox.test_original_reader_after_one_close_and_then_a_new_round",
+      "shrink": "One plan and one pair per permission path. The fixture has no live transports."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A definite refusal about retired work leaves a healthy mailbox complete. A new owner and invalid arguments give distinct results.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Mailbox.test_expired_assignment_leaves_complete_evidence_for_the_new_round",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_invalid_cursor_is_not_an_ownership_change",
+        "factory/test_dispatch_mailbox.py::Mailbox.test_final_refusals_and_temporary_conditions_are_distinct"
+      ],
+      "reason": "Change the assignment, role, token format and operation separately. Inspect completeness, the current neighbor and write counts. These cases use a fixed set of native denials.",
+      "alternative": "factory/test_dispatch_mailbox.py::Bundle.test_prior_activation_stays_out_even_after_expiry"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A fresh activation excludes the original signed delivery even after expiry, without hiding failures on the current scope.",
+      "tests": [
+        "factory/test_dispatch_mailbox.py::Bundle.test_prior_activation_stays_out_even_after_expiry"
+      ],
+      "reason": "Change the scope of the disposable dispatcher after signing and observe the native verifier before expiry and after it. A ticket stub would assume the order of the gates.",
+      "alternative": "factory/test_dispatch_mailbox.py::Mailbox.test_expired_assignment_leaves_complete_evidence_for_the_new_round",
+      "shrink": "One signed batch, a controlled clock, a second scope and no attempted transport."
+    }
+  ]
+}
