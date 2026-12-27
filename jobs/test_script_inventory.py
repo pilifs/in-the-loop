@@ -13,11 +13,13 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -54,6 +56,12 @@ def pending_scripts(root):
         if parent != shared:
             pending.difference_update(authority.changes(shared, parent))
     return pending
+
+
+def check_totals(case, document):
+    case.assertEqual({row["class"] for row in document["scripts"]} - set(inventory.CLASSES), set())
+    totals = document["totals"]
+    case.assertEqual((totals["unit"], sum(totals["byClass"].values())), ("scripts", totals["of"]))
 
 
 class TheInventoryAsCommitted(unittest.TestCase):
@@ -104,9 +112,18 @@ class TheInventoryAsCommitted(unittest.TestCase):
             self.assertFalse(pending_scripts(private))
 
     def test_every_row_has_one_of_the_classes_and_the_totals_add_up(self):
-        document = json.loads((ROOT / "verification/scripts.json").read_text())
-        self.assertEqual({row["class"] for row in document["scripts"]} - set(inventory.CLASSES), set())
-        self.assertEqual((document["totals"]["unit"], sum(document["totals"]["byClass"].values())), ("scripts", document["totals"]["of"]))
+        check_totals(self, json.loads((ROOT / "verification/scripts.json").read_text()))
+
+
+CAMPAIGN = ["verification/merged-pr-links/audit.py", "verification/merged-pr-links/qualify.py"]
+QUALIFICATION = "verification/test_merged_pr_qualification.py"
+
+
+def check_imports(case, root):
+    callers = inventory.text_callers(root, [QUALIFICATION], CAMPAIGN)
+    for name in CAMPAIGN:
+        case.assertEqual(callers[name]["tests"], [QUALIFICATION], "missing import of " + name)
+        case.assertEqual(inventory.classify(name, [], callers[name])[0], "supported campaign replay")
 
 
 class TheTwoControls(unittest.TestCase):
@@ -122,11 +139,7 @@ class TheTwoControls(unittest.TestCase):
         self.assertEqual([name for name in names if rows[name]["class"] == "orphan candidate" or not rows[name]["jobs"]], [])
 
     def test_a_test_that_puts_a_campaigns_folder_on_the_import_path_is_a_caller_of_what_it_imports(self):
-        names = ["verification/merged-pr-links/audit.py", "verification/merged-pr-links/qualify.py"]
-        callers = inventory.text_callers(ROOT, ["verification/test_merged_pr_qualification.py"], names)
-        for name in names:
-            self.assertEqual(callers[name]["tests"], ["verification/test_merged_pr_qualification.py"], name)
-            self.assertEqual(inventory.classify(name, [], callers[name])[0], "supported campaign replay")
+        check_imports(self, ROOT)
 
 
 class AClass(unittest.TestCase):
@@ -197,14 +210,11 @@ class AClass(unittest.TestCase):
                              {"verification/x/tool.py": ["20260101"], "verification/y/tool.py": ["20260102", "20260103"]})
 
 
-class PinnedCallers(unittest.TestCase):
-    script = "verification/boxes/box_reader.py"
-
+class GitFixture(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.git("init", "-q", "-b", "fixture")
         self.parents = []
-        self.write(self.script, 'raise AssertionError("historical program ran")\n')
 
     def git(self, *args):
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
@@ -216,12 +226,23 @@ class PinnedCallers(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
 
-    def pin(self):
-        self.git("add", "-A")
-        commit = self.git("commit-tree", self.git("write-tree"), *self.parents, "-m", "fixture")
-        self.git("update-ref", "HEAD", commit)
-        self.parents = ["-p", commit]
+    def pin(self, worker=None):
+        where = ("-C", str(worker)) if worker else ()
+        self.git(*where, "add", "-A")
+        parents = ["-p", self.git(*where, "rev-parse", "HEAD")] if worker else self.parents
+        commit = self.git(*where, "commit-tree", self.git(*where, "write-tree"), *parents, "-m", "fixture")
+        self.git(*where, "update-ref", "HEAD", commit)
+        if not worker:
+            self.parents = ["-p", commit]
         return commit
+
+
+class PinnedCallers(GitFixture):
+    script = "verification/boxes/box_reader.py"
+
+    def setUp(self):
+        super().setUp()
+        self.write(self.script, 'raise AssertionError("historical program ran")\n')
 
     def lookup(self, rev, script=None, status=0):
         out = io.StringIO()
@@ -332,6 +353,240 @@ class PinnedCallers(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             inventory.main(["--callers", self.script, "--at", first, "--write"], root=self.root)
         self.assertFalse((self.root / "verification/scripts.json").exists())
+
+
+class ScriptWorkflow(GitFixture):
+    """Prospective checks on tiny repositories only. TheInventoryAsCommitted still governs the checkout."""
+
+    def setUp(self):
+        self.top = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        env = {key: str(self.top / folder) for key, folder in (
+            ("HOME", "home"), ("XDG_STATE_HOME", "state"), ("XDG_DATA_HOME", "data"), ("XDG_CACHE_HOME", "cache"),
+            ("XDG_CONFIG_HOME", "config"), ("ITL_ORIGINALS_HOME", "archive"), ("ITL_ORIGINALS_CACHE", "list-cache"),
+            ("ITL_TRANSFERS_HOME", "transfers"), ("TMPDIR", "tmp"))}
+        for path in env.values():
+            Path(path).mkdir()
+        env.update(PATH=os.environ["PATH"], LANG="C.UTF-8", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                   GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", ITL_ORIGINALS_OFF="1", ITL_LANDING_RELAY="off", ITL_HOOKS="off")
+        self.enterContext(patch.dict(os.environ, env, clear=True))
+        super().setUp()
+        sys.path.append(str(ROOT / "llm-dlc/tools"))
+        self.write("jobs/script_inventory.py", 'raise AssertionError("target code ran")\n')
+        self.triage = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "verification/triage").glob("*.sh"))
+        self.assertEqual(len(self.triage), 5)
+        self.jobs = []
+        for i, name in enumerate(self.triage):
+            self.write(name, "exit 9\n")
+            job = f"20260101-00000{i}-triage"
+            self.jobs.append(f"verification/jobs/{job}.json")
+            self.write(self.jobs[-1], json.dumps({"id": job, "steps": [{"run": "sh " + name}]}))
+        for name in CAMPAIGN:
+            self.write(name, 'raise AssertionError("target code ran")\n')
+        self.write(QUALIFICATION, (ROOT / QUALIFICATION).read_text())
+
+    def current(self, root):
+        """The worker needs tracked paths, modes, jobs and one import site. No snapshot or writer state."""
+        tracked = inventory.tracked(root)
+        discovered = set(inventory.scripts(tracked))
+        triage = sorted(p.relative_to(root).as_posix() for p in (root / "verification/triage").glob("*.sh"))
+        self.assertEqual(len(triage), 5, "missing script in verification/triage")
+        for path in [*triage, *CAMPAIGN, QUALIFICATION]:
+            self.assertIn(path, discovered, "missing script " + path)
+            self.assertTrue((root / path).is_file(), "missing source " + path)
+        jobs = {Path(p).stem for p in tracked if p.startswith("verification/jobs/") and p.endswith(".json")}
+        callers = inventory.job_callers(root, triage)
+        for name in triage:
+            ran = callers[name]
+            self.assertTrue(jobs.intersection(r["job"] for r in ran), "missing committed job for " + name)
+            self.assertEqual(inventory.classify(name, ran, {"tests": [], "code": [], "pages": [], "records": []})[0],
+                             "historical-only tool")
+        check_imports(self, root)
+        return discovered
+
+    @cost("tool")
+    def test_the_source_checks_reject_a_missing_script_job_caller_or_import_without_a_pair(self):
+        self.pin()
+        self.current(self.root)
+        wrong = json.loads((self.root / self.jobs[0]).read_bytes())
+        wrong["steps"][0]["run"] = "sh " + self.triage[1]
+        lost = (self.root / QUALIFICATION).read_text().replace("import qualify\n", "")
+        for path, replacement, reason in ((self.triage[0], None, "missing script"),
+                                          (CAMPAIGN[1], None, "missing script"),
+                                          (self.jobs[0], json.dumps(wrong), "missing committed job"),
+                                          (QUALIFICATION, lost, "missing import")):
+            with self.subTest(path=path):
+                if replacement is None:
+                    (self.root / path).unlink()
+                else:
+                    self.write(path, replacement)
+                self.git("add", "-A")
+                with self.assertRaisesRegex(AssertionError, reason):
+                    self.current(self.root)
+                self.git("restore", "--staged", "--worktree", "--", path)
+        # A job left on disk but dropped from the index cannot supply a committed caller.
+        self.git("rm", "--cached", "--", self.jobs[0])
+        with self.assertRaisesRegex(AssertionError, "missing committed job"):
+            self.current(self.root)
+        self.git("add", self.jobs[0])
+        self.current(self.root)
+
+    def admission(self, writer, name, revision):
+        from factory.landing.commit_writer import LINE
+
+        request = writer.request("commit/" + name, writer.ref(LINE), revision)
+        answer = writer.admit(request["attempt"], lambda row, _: {"changedPaths": row["paths"]})
+        self.assertEqual(answer["state"], "accepted")
+        self.assertEqual(answer["after"], revision)
+        return answer
+
+    def select(self, writer):
+        """Relay only the disposable writer's admissions to its own empty ITL journal."""
+        from engine.python import itl_work
+        from factory.landing import landing_record, landing_relay
+
+        for args in (("init",), ("kinds", "update", "--by", "service:fixture")):
+            subprocess.run(["itl", "work", *args], cwd=self.root, timeout=5, check=True, capture_output=True)
+        work = itl_work.Work(self.root, by=landing_relay.RECORDER, attempts=1, timeout=5)
+        self.assertTrue(landing_relay.installed(work))
+        self.assertEqual(work.value(landing_relay.CURSOR), (None, 0))
+        records = landing_relay.suffix(writer.command, writer.ref(landing_record.CHAIN), None, False)
+        landing_relay.publish(work, records, 0)
+        self.assertEqual(list(work.events(consumer="script-inventory")), [])
+        with writer.ledger() as ledger:
+            self.assertEqual(ledger.lookup(consumer="script-inventory", deliveries=True), [])
+
+        def selected(name):
+            row, = work.events(kind="CommitLanded", item="landing/commit/" + name)
+            self.assertEqual(row["recorded"]["by"], landing_relay.RECORDER)
+            return row["event"]["data"]["line"]
+
+        with self.assertRaises(ValueError):
+            selected("unknown")
+        return selected("source"), selected("integrated")
+
+    def snapshots(self, source, current, reference, expected, added, caller):
+        """Only the snapshot check needs the complete render, once per selected input."""
+        page, data = "verification/scripts.md", "verification/scripts.json"
+        frozen = inventory.inventory_at(self.root, source)
+        self.assertEqual(frozen.commit, source)
+        self.assertEqual(frozen.tree, self.git("rev-parse", source + "^{tree}"))
+        self.assertEqual(set(frozen.outputs), {page, data})
+
+        def check(pair):
+            self.assertEqual(set(pair), set(frozen.outputs))
+            for path, content in pair.items():
+                self.assertEqual(hashlib.sha256(content).hexdigest(), frozen.digests[path], path)
+            document = json.loads(pair[data])
+            check_totals(self, document)
+            self.assertEqual(document["totals"]["of"], len(document["scripts"]))
+
+        check(reference)
+        self.assertEqual(reference, frozen.outputs)
+        latest = inventory.inventory_at(self.root, current)
+        self.assertEqual(latest.commit, current)
+        self.assertEqual(latest.tree, self.git("rev-parse", "HEAD^{tree}"))
+        rows = {r["script"]: r for r in json.loads(latest.outputs[data])["scripts"]}
+        self.assertEqual(set(rows), expected)
+        self.assertEqual(rows[added]["code"], [caller])
+        for script in CAMPAIGN:
+            self.assertEqual(rows[script]["tests"], [QUALIFICATION])
+        for script, job in zip(self.triage, self.jobs, strict=True):
+            self.assertEqual((rows[script]["jobs"], rows[script]["lastJob"]), (1, Path(job).stem))
+            self.assertNotEqual(rows[script]["class"], "orphan candidate")
+
+        # Damage copies in memory only. Both intact pairs have valid bytes at their own inputs.
+        missing = json.loads(reference[data])
+        missing["scripts"].pop()
+        wrong = json.loads(reference[data])
+        wrong["totals"]["of"] += 1
+        for damage in (missing, wrong):
+            with self.assertRaises(AssertionError):
+                check({page: reference[page], data: (json.dumps(damage, indent=1) + "\n").encode()})
+        with self.assertRaises(AssertionError):
+            check({page: latest.outputs[page], data: reference[data]})
+        with self.assertRaises(AssertionError):
+            check({data: reference[data]})
+        with self.assertRaises(inventory.InventoryError):
+            inventory.inventory_at(self.root, "0" * 40)
+        check(reference)
+
+    def workflow(self, with_pair):
+        from factory.landing.commit_writer import Authority
+        from factory.rules import landings
+        import writer_projections
+
+        declaration = ".itl/events/landings.toml"
+        self.write(declaration, (ROOT / declaration).read_text())
+        writer = Authority(self.root)
+        writer.initialize(self.pin(), "fixture")
+        moved, tool = "verification/move.py", "verification/tool"
+        self.write(moved, "pass\n")
+        self.write(tool, "exit 9\n")
+        source = self.pin()
+        self.admission(writer, "source", source)
+        # Only the reference run produces a pair. The worker starts from a separate checkout.
+        reference = writer_projections.script_outputs(writer, source, self.top / "reference")
+        if with_pair:
+            for name, contents in reference.items():
+                (self.root / name).write_bytes(contents)
+        start = self.pin() if with_pair else source
+        worker, review = self.top / "worker", self.top / "review"
+        self.git("worktree", "add", "-q", "--detach", str(worker), start)
+        self.write("parallel.txt", "independent edit\n")
+        line = self.pin()
+        self.admission(writer, "parallel", line)
+        added, renamed, caller = "verification/added.py", "verification/renamed.py", "client.py"
+        expected = set(self.triage + CAMPAIGN + [QUALIFICATION, moved])
+        self.assertEqual(self.current(worker), expected)
+        tip = start
+        for edit, paths, new, gone in (
+            (lambda: (worker / added).write_text("pass\n"), [added], [added], []),
+            (lambda: (worker / tool).chmod(0o755), [tool], [tool], []),
+            (lambda: (worker / moved).rename(worker / renamed), [moved, renamed], [renamed], [moved]),
+            (lambda: (worker / caller).write_text(f'path = "{added}"\n'), [caller], [], []),
+        ):
+            edit()
+            previous, tip = tip, self.pin(worker)
+            self.assertEqual(sorted(writer.changes(previous, tip)), sorted(paths))
+            expected = (expected - set(gone)) | set(new)
+            self.assertEqual(self.current(worker), expected)
+            # Compare today's request decisions without scheduling or delivering any work.
+            event = {"before": previous, "after": tip, "evidence": {"changedPaths": paths}}
+            self.assertEqual(landings.wanted(writer, event)[1], {"script-inventory"} if new else set())
+        tree = self.git("merge-tree", "--write-tree", line, tip)
+        merged = self.git("commit-tree", tree, "-p", line, "-p", tip, "-m", "review")
+        self.git("worktree", "add", "-q", "--detach", str(review), merged)
+        self.assertEqual(self.git("-C", str(review), "show", "-s", "--format=%P", "HEAD").split(), [line, tip])
+        self.assertCountEqual(writer.changes(line, merged), [added, tool, moved, renamed, caller])
+        self.assertEqual(self.current(review), expected)
+        admission = self.admission(writer, "integrated", merged)
+        self.assertEqual(landings.wanted(writer, admission)[1], {"script-inventory"})
+        old, current = self.select(writer)
+        self.assertEqual((old, current), (source, merged))
+        self.git("switch", "-q", "--detach", current)
+        self.assertEqual(self.current(self.root), expected)
+        self.assertEqual(inventory.text_callers(self.root, [caller], [added])[added]["code"], [caller])
+
+        # Demonstrate the mismatch the old membership assertion sees, independently of the worker checks.
+        listed = {row["script"] for row in json.loads(reference["verification/scripts.json"])["scripts"]}
+        self.assertEqual(listed - expected, {moved})
+        self.assertEqual(expected - listed, {added, tool, renamed})
+        self.snapshots(old, current, reference, expected, added, caller)
+        for root in (worker, review, self.root):
+            self.assertEqual(self.git("-C", str(root), "status", "--porcelain"), "")
+            for name, contents in reference.items():
+                path = root / name
+                self.assertEqual(path.read_bytes() if path.exists() else None, contents if with_pair else None)
+
+    @cost("tool")
+    @unittest.skipUnless(shutil.which("itl"), "needs the local ITL client")
+    def test_worker_and_two_parent_review_with_an_older_snapshot(self):
+        self.workflow(True)
+
+    @cost("tool")
+    @unittest.skipUnless(shutil.which("itl"), "needs the local ITL client")
+    def test_worker_and_two_parent_review_without_a_snapshot(self):
+        self.workflow(False)
 
 
 if __name__ == "__main__":
