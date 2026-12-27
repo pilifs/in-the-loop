@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+  "title": "Resolve readiness 924fe5293790: Read the two JDKs, Bitwuzla and the cached JARs that the older example answers were decided with",
+  "description": "Makes the operation in verification/readiness/924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261227-000822-trial-of-the-declared-inputs-decide-3-ol-b42320703566"
+    ],
+    "paths": [
+      "verification/readiness/924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "older-proofs-again",
+  "submitted": {
+    "at": "2026-12-27T00:10:08+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57.json --receipt verification/readiness/receipts/924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
