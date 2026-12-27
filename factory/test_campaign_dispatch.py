@@ -278,6 +278,7 @@ class Send(unittest.TestCase):
         work = dict(parent["assignment"], team="Birch", task="atlas/task/leaves", round="Birch-1")
         with (patch.object(policy, "assignment", return_value=(work, "open", "finding")),
               patch.object(self.c.evidence, "get", return_value=(event, area)),
+              patch.object(self.c, "_same_scope", return_value=False),
               patch.object(self.c, "manifest", return_value=parent), patch.object(self.c, "started") as original):
             def follow():
                 return decode(self.c.draft(self.actor, "grant", "follow-up", item=key(work)))
@@ -417,3 +418,99 @@ class Send(unittest.TestCase):
             self.assertEqual(issue["id"], fresh)
             self.assertEqual(issue["data"], dict(data, previous=prior))
             self.assertEqual(apply.call_args.kwargs["expect"], "head")
+
+    def test_a_new_signature_can_continue_after_control_refresh_but_not_after_manager_replacement(self):
+        before = self.grant
+        before.update(origin=dict(name="Sketch"), objective="Check the album.")
+        commission = dict(before["commission"], control={"dispatchGeneration":3})
+        after = dict(before, commission=commission)
+        with patch.object(self.c, "signed", side_effect={"old":before,"new":after}.__getitem__):
+            self.assertTrue(self.c._same_scope("old", "new"))
+            for fields in (dict(generation=2), dict(manager=key("other")), dict(frozen=key("revised"))):
+                with patch.dict(commission, fields):
+                    self.assertFalse(self.c._same_scope("old", "new"))
+            for fields in (dict(work={}), dict(origin={}), dict(objective="Other")):
+                with patch.dict(after, fields):
+                    self.assertFalse(self.c._same_scope("old", "new"))
+
+    def test_a_dependent_start_waits_for_private_evidence_at_the_recipient(self):
+        work = decode(self.draft())["assignment"]
+        review = dict(work, item=self.item, revision="c"*40)
+        with (patch.object(self.c.evidence, "get", return_value=({}, review)),
+              patch.object(self.c, "started", return_value="earlier"),
+              patch.object(self.c, "manifest", return_value=dict(assignment=work)),
+              patch.object(self.c.evidence, "reviewed"),
+              patch.object(self.c.evidence, "integrated", side_effect=Problem("local acceptance missing")) as check):
+            condition = dict(local="review")
+            self.assertEqual(self.c._dependency(self.view, "grant", condition, delivering=False), "review")
+            check.assert_not_called()
+            with self.assertRaisesRegex(Problem, "local acceptance missing"):
+                self.c._dependency(self.view, "grant", condition, delivering=True)
+            with self.assertRaisesRegex(Problem, "after.local"):
+                self.c._dependency(self.view, "grant", dict(landed=["c"*40]), delivering=False)
+            with patch.dict(review, campaign="other"), self.assertRaisesRegex(Problem, "outside"):
+                self.c._dependency(self.view, "grant", condition, delivering=False)
+
+    def test_an_attempt_cannot_cross_a_hold_pause_or_global_stop(self):
+        c = self.c
+        with patch.object(c, "_inspect", return_value=self.view), patch.object(self.d.work, "value", return_value=("g",1)):
+            grant = dict(self.grant, sequence=1)
+            self.view.update(state="active", eligible=True, control=dict(paused=False, stopped=False))
+            for change, why in ((dict(state="paused"), "paused"), (dict(holds=["hold"]), "on hold"),
+                                (dict(control=dict(stopped=True)), "stopped")):
+                with self.subTest(reason=why), patch.dict(self.view, change), self.assertRaisesRegex(Problem, why):
+                    c._check("atlas", "g", grant)
+
+    def test_a_foreign_write_rechecks_the_signed_grant_without_a_second_signature(self):
+        d = self.d
+        d.scope = key("scope")
+        self.view.update(snapshot="head")
+        doc = dict(format=policy.FORMAT, action="approve", namespace=d.scope, sequence=1, start=1,
+                   until=100, commission={"campaign":"atlas"})
+        raw = canonical(doc)
+        d.verifier.verify.return_value = doc
+        d.vault.save.return_value = key("saved")
+        with (patch.object(self.c, "_inspect", return_value=self.view),
+              patch.object(self.c, "prepare_at", return_value=raw) as rebuild,
+              patch.object(d.work, "show", return_value=None),
+              patch.object(d.work, "apply", side_effect=[itl.Refused("headMoved", "other team"), {}])):
+            self.c.commit(raw, b"trial")
+            self.assertEqual(rebuild.call_count, 2)
+            self.assertEqual(d.verifier.verify.call_count, 2)
+
+    def test_status_rechecks_both_members_when_one_receives_a_replacement(self):
+        doc = decode(self.draft())
+        batch = channel.batch_id(doc)
+        old = dict(value=None)
+        first = channel.recipient_id(batch, doc["recipients"][0]["owner"])
+        pending = dict(command=dict(state="pending"))
+        done = dict(command=dict(state="completed"))
+        reads = [dict(head="old", answers=[old, old]), dict(head="new", answers=[done, done]),
+                 dict(head="new", answers=[old, dict(value="replacement")]),
+                 dict(head="new", answers=[done, pending])]
+        with (patch.object(self.c, "manifest", return_value=doc),
+              patch.object(self.d.work, "ask", side_effect=reads),
+              patch.object(self.c, "_verify_receipt") as verify):
+            rows = self.c.status(batch)
+            self.assertEqual([r["delivery"] for r in rows], [first, "replacement"])
+            self.assertEqual([r["state"] for r in rows], ["completed", "pending"])
+            self.assertEqual(verify.call_count, 2)
+
+    def test_approval_at_item_opening_allows_an_exception_and_a_later_start(self):
+        opening = self.opened["id"]
+        self.grant.update(membership=opening, origin=dict(name="Sketch", owner=key("advisor")))
+        raw = self.c.draft(self.actor, "grant", "exception", item=self.item, reason="decision")
+        doc = decode(raw)
+        self.assertEqual(doc["evidence"], [opening])
+        queue = self.read.return_value
+        self.read.side_effect = {key("queue"):queue, key(doc):doc}.__getitem__
+        self.d.vault.save.return_value = key(doc)
+        work = self.d.work
+        with (patch.object(work, "show", return_value=None) as show, patch.object(work, "apply") as apply,
+              patch.object(work, "events", return_value=[])):
+            batch = self.c.issue(self.actor, raw)
+            record = apply.call_args.args[0]["record"]
+            self.assertEqual(record["inputs"], sorted({opening, "grant"}))
+            show.return_value = dict(event=record)
+            self.assertEqual(self.c.manifest(batch), doc)
+            policy.budget(self.grant, [self.c.manifest(batch)], decode(self.draft()))

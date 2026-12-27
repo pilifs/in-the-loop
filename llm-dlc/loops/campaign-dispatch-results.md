@@ -1,0 +1,50 @@
+# Campaign dispatch in a disposable journal
+
+On 27 December 2026 the [CAM-02 comparison](../../factory/campaign-dispatch.md#exercise-two-managers-and-ordinary-delivery)
+used two invented managers, four reserved pairs and a fifth ordinary pair.
+The tests used a disposable Git repository, ITL journal, adjustable clock and
+trial signer. A stopped recipient was represented by withholding collection.
+No client was started or contacted.
+
+## Observed results
+
+Atlas used six decisions. They were a start, an exception, a question,
+a derived follow-up, a close and a summary. Orchard used one start.
+While the first reviewer's delivery was uncertain, Orchard's pair read
+its start and the ordinary worker read and acknowledged its message.
+The unanswered decision remained open. Reopening the dispatcher showed
+one completed command and one unknown outcome. Withdrawal and explicit
+replacement gave just the missing recipient a new ID, with one charge
+for the original pair. After the reviewer closed independently, only the
+worker received the close. Revoking Orchard left Atlas able to report.
+
+Additional exercises used the same [fixture](../../factory/services/dispatch_campaign_lab.py)
+with one condition changed at a time.
+
+| Condition | Observation |
+|---|---|
+| Ordinary draft prepared before reservation | The original ordinary issue path wrote one command in the disposable journal. Comparing the reservations in that transaction reduced this to zero. A disjoint ordinary message still passed. |
+| Reassigned task, paused campaign, hold, replaced manager or revoked grant | The stale start could no longer be collected. A different campaign and ordinary traffic could proceed through a campaign-specific restriction. |
+| Global stop and restart | All three routes stopped. The old grant stayed unusable. Fresh protections and a fresh signature allowed the unchanged manager to recover the missing seat. |
+| Expiry with a pending, attempting, accepted or unknown delivery | A prior reader could confirm. The unread member needed withdrawal and a fresh approval. The old ID stayed unusable and the new one returned the original text. |
+| Lost reply after issue, offer or acknowledgment | Reopening the dispatcher recovered the recorded effect once. In a race between first read and withdrawal, only one took effect. |
+| Signing at the opening of an item | An exception originally cited three inputs where the journal kept two distinct records. That broke the next start. With one reference per record the exception and start succeeded. A fresh grant with identical scope also allowed the original finding to support a follow-up. |
+| Work allowance of one and exchange allowance of one | A question exceeded the work limit after the start. One exception and a close still fit. A second exchange failed. |
+| Discovery and revision | A finding in a signed area could supply the follow-up. An unrelated area failed. A negative review allowed a revision request until the next handoff. |
+| Private acceptance and ordinary landing | Advancing the synthetic writer line alone left the follow-up waiting. Private acceptance alone let it proceed while the ordinary condition still waited. Supersession then prevented first read. |
+| Parent exchange | Only the advisor could forward the parent. Exceptions and summaries returned only to the advisor. A watcher, an editor and a purported answer failed the route checks. |
+
+The [focused checks](../../factory/test_campaign_dispatch.py) exercise the
+decision rules and the ordinary issuance boundary. The
+[operator approval](../../factory/campaign-dispatch.md#proposed-operator-approval)
+and [independent review](../../factory/campaign-dispatch.md#independent-review)
+are separate steps.
+
+## Limits
+
+Queue selections and local writer receipts are stand-ins. An actual
+merge, canonical admission, live publication, installation and operating
+approval are outside this comparison. The fixture uses conservative
+per-grant limits and structured discoveries. A replacement manager
+needs a new attempt and round. Whether to transfer an ongoing assignment
+is an open queue decision.

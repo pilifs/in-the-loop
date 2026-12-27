@@ -219,6 +219,60 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_retry_fences_the_exact_withdrawn_command_and_changes_only_its_id"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_new_signature_can_continue_after_control_refresh_but_not_after_manager_replacement"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "After a global stop the same exact work can continue only under independently restored protections and a fresh grant.",
+      "reason": "Vary the earlier control generation alone, then each manager and authority binding. The journal exercise separately proves that the old signature remains unusable.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_new_signature_can_continue_after_control_refresh_but_not_after_manager_replacement"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_dependent_start_waits_for_private_evidence_at_the_recipient"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Private acceptance can defer a dependent start and remains mandatory at collection.",
+      "reason": "Distinguish drafting from delivery, then offer a canonical condition and an unrelated campaign against the same review.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_dependent_start_waits_for_private_evidence_at_the_recipient"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_attempt_cannot_cross_a_hold_pause_or_global_stop"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Permission checks refuse a held or paused campaign and a stopped dispatcher.",
+      "reason": "Keep the slot and grant sequence constant and vary the lifetime and stop evidence independently.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_attempt_cannot_cross_a_hold_pause_or_global_stop"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_foreign_write_rechecks_the_signed_grant_without_a_second_signature"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unrelated write at activation rechecks the original signed bytes rather than asking the operator again.",
+      "reason": "Inject an explicit journal refusal and count the verification and reconstruction attempts with one signature.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_foreign_write_rechecks_the_signed_grant_without_a_second_signature"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_status_rechecks_both_members_when_one_receives_a_replacement"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A recipient view keeps both commands and their selected delivery IDs at the same journal head.",
+      "reason": "Replace only the second command between queries. The view must retain the completed member and show the replacement's state.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_status_rechecks_both_members_when_one_receives_a_replacement"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_approval_at_item_opening_allows_an_exception_and_a_later_start"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A permission signed on the opening can report an exception without preventing further messages.",
+      "reason": "Use a single journal ID for both roles. Compare the written inputs to the journal's set representation and use the recovered decision in the next start budget.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_approval_at_item_opening_allows_an_exception_and_a_later_start"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]

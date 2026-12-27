@@ -63,6 +63,9 @@ class Trial:
 def rehearsal(teams=lab.TEAMS[:5]):
     with lab.rehearsal(teams) as work:
         top = work.root.parent
+        # The ordinary rehearsal reader locates the fixture Git repository
+        # beside its vault under this name. Both use the same disposable Git.
+        (top / "git").symlink_to(work.root, target_is_directory=True)
         env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top), XDG_STATE_HOME=str(top / "state"),
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
         actors = dispatch_lab.fixtures(work, dict(seats=[]), {})
@@ -71,3 +74,93 @@ def rehearsal(teams=lab.TEAMS[:5]):
             trial = Trial(dispatch_lab.Lab(d, top / "packet.json", actors, child), int(time.time()))
             d.clock = lambda: trial.now
             yield trial
+
+
+def comparison():
+    """Exercise a stopped seat, its active partner, a second campaign and ordinary delivery together."""
+    from .dispatch_campaign import CampaignDispatch
+    from .dispatch_delivery import Deliveries
+    from .dispatch_campaign_evidence import WRITER
+    from factory.rules.pair_dispatch import require
+
+    with rehearsal() as x:
+        x.admit()
+        x.admit("orchard", "Q802", lab.TEAMS[2:4])
+        manager, other = lab.agent("atlas"), lab.agent("orchard")
+        desk = CampaignDispatch(x.d)
+        grants = {name:x.sign(x.proposal(name)) for name in ("atlas", "orchard")}
+        a, b = grants["atlas"], grants["orchard"]
+        origin = x.assign("atlas", "Ash", "atlas/task/index", "Ash-7")
+        neighbor = x.assign("orchard", "Elm", "orchard/task/index", "Elm-3")
+
+        def send(actor, grant, kind, **args):
+            raw = desk.draft(actor, grant, kind, **args)
+            return desk.issue(actor, raw)
+
+        def receive(actor, row, recipient):
+            ref = row["delivery"]
+            require(desk.offer(actor, ref) == ref, "expected one new notice")
+            desk.outcome(actor, ref, "accepted")
+            text = desk.read(recipient, ref)
+            require(desk.ack(recipient, ref), "expected one acknowledgment")
+            return text
+
+        def pair(batch, actor):
+            for row in desk.status(batch):
+                if not row["closed"]:
+                    receive(actor, row, lab.agent(row["name"]))
+
+        first = send(manager, a, "start", item=origin)
+        worker, stopped = desk.status(first)
+        receive(manager, worker, lab.agent("Ash-W"))
+        pending = stopped["delivery"]
+        require(desk.offer(manager, pending) == pending, "missing offer")
+        desk.outcome(manager, pending, "unknown")
+        parent = send(manager, a, "exception", item=origin, reason="decision")
+        receive(manager, desk.status(parent)[0], x.advisor)
+
+        # No polling or wake in the stopped conversation. Neither neighbor waits for it.
+        second = send(other, b, "start", item=neighbor)
+        pair(second, other)
+        x.operator.packet.write_bytes(canonical(dict(message="Check leaves.", everybody="Read the note.",
+            seats=["Fir-W"], sections=[dict(members=["Fir-W"], text="Which color?")])))
+        draft = x.d.draft(x.operator.packet, dispatch_lab.ADVISOR, x.advisor)
+        raw = canonical(x.d.review(draft, x.now + 600))
+        regular = x.d.release(raw, x.operator.sign(raw))
+        ordinary = Deliveries(x.d)
+        oid = ordinary.status(regular)[0]["delivery"]
+        user = lab.agent("Fir-W")
+        require("Which color?" in ordinary.read(oid, user), "ordinary text changed")
+        ordinary.read(oid, user, acknowledge=True)
+
+        # Recreate the manager after an interruption. Resolve the uncertain side only.
+        desk = CampaignDispatch(x.d)
+        require(desk.status(first)[0]["state"] == "completed" and desk.status(first)[1]["state"] == "unknown",
+                "partial delivery missing")
+        require(desk.withdraw(manager, pending) == "withdrawn", "cannot reconcile")
+        new = desk.retry(manager, pending, a)
+        require(new != pending and desk.status(first)[1]["delivery"] == new, "replacement missing")
+        receive(manager, desk.status(first)[1], lab.agent("Ash-R"))
+        question = send(manager, a, "question", item=origin, seat="Ash-R", question="Which tree?")
+        receive(manager, desk.status(question)[0], lab.agent("Ash-R"))
+
+        def evidence(kind, actor, **fields):
+            return desk.evidence.supply("atlas", origin, kind, actor, **fields)
+        finding = evidence("finding", lab.agent("Ash-W"), area="leaves", issue="mismatch")
+        follow = x.assign("atlas", "Birch", "atlas/task/leaf", "Birch-4", source=finding)
+        pair(send(manager, a, "follow-up", item=follow), manager)
+        handoff = evidence("handoff", lab.agent("Ash-W"), revision="a"*40)
+        review = evidence("review", lab.agent("Ash-R"), handoff=handoff, positive=True)
+        close = send(manager, a, "close", item=origin, after=dict(local=review))
+        receipt = evidence("local-acceptance", WRITER, review=review, checks=key("checks"))
+        evidence("closed", lab.agent("Ash-R"), review=review)
+        require(desk.status(close)[1]["closed"], "missing independent close")
+        pair(close, manager)
+        x.revoke("orchard", b)
+        summary = send(manager, a, "summary")
+        receive(manager, desk.status(summary)[0], x.advisor)
+        counts = {n: len(desk._usage(g)) for n, g in grants.items()}
+        require(counts == {"atlas": 6, "orchard": 1}, "unexpected campaign message count")
+        return dict(starts=[first, second], ordinary=regular, recovered=new, finding=finding,
+                    receipt=receipt, question=question, close=close, exception=parent, summary=summary,
+                    counts=counts)

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T09:48:22.902Z",
-  "duration_seconds": 217481,
+  "ended": "2026-12-27T09:58:57.286Z",
+  "duration_seconds": 218115,
   "stats": {
     "turns": 35,
-    "api_calls": 3590,
-    "tool_calls": 6407,
-    "tool_errors": 109,
-    "compactions": 8,
+    "api_calls": 3646,
+    "tool_calls": 6510,
+    "tool_errors": 112,
+    "compactions": 9,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6030382,
-      "output_tokens": 1473880,
-      "cache_read_input_tokens": 1046838775,
+      "input_tokens": 6138461,
+      "output_tokens": 1496919,
+      "cache_read_input_tokens": 1061819094,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3539,
-    "Bash": 2754,
-    "apply_patch": 103,
+    "exec": 3594,
+    "Bash": 2794,
+    "apply_patch": 111,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -39,6 +39,7 @@
   },
   "files_touched": [
     "docs/architecture.md",
+    "factory/campaign-dispatch.md",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
     "factory/dispatch_bundle.py",
@@ -82,6 +83,7 @@
     "factory/test_dispatch_standing.py",
     "factory/test_pair_dispatch.py",
     "factory/test_run.py",
+    "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-q39-results.md"
@@ -202,24 +204,38 @@
     {
       "index": 8,
       "started": "2026-12-27T06:23:15.142Z",
-      "ended": "2026-12-27T09:48:22.902Z",
+      "ended": "2026-12-27T09:55:14.618Z",
       "turns": 1,
-      "api_calls": 489,
+      "api_calls": 513,
       "usage": {
-        "input_tokens": 874779,
-        "output_tokens": 188118,
-        "cache_read_input_tokens": 147275497,
+        "input_tokens": 894929,
+        "output_tokens": 203820,
+        "cache_read_input_tokens": 160230188,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 529436
+      "peak_context_tokens": 549327
+    },
+    {
+      "index": 9,
+      "started": "2026-12-27T09:55:14.633Z",
+      "ended": "2026-12-27T09:58:57.286Z",
+      "turns": 0,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 87929,
+        "output_tokens": 7337,
+        "cache_read_input_tokens": 2025628,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 89186
     }
   ],
   "log": {
-    "sha256": "385c9f2f31276380fd32f132797386742a0abcc9603df1dca657554b3b03f563",
-    "bytes": 35879757,
-    "lines": 29021,
+    "sha256": "25dea19d0df63155bcafa3a494de7e7b52f94c68704d86cad128adea6dd2a394",
+    "bytes": 36674028,
+    "lines": 29465,
     "gzip_bytes": null,
-    "cutId": "f66af6a693ce7d6e87d5c3f589a73a5eff0daf45141381245271dffcdca0b617",
+    "cutId": "27ef7245c2ff32978d4d2cf1fafa44de3ca6ea9c032ffbe27444901d4fa49bbb",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1296,6 +1312,14 @@
       "summary": "Recover only a campaign recipient’s withdrawn delivery",
       "body": "Replace a withdrawn command under a valid permission without substituting an assignment or repeating the other seat. A previous reader can confirm the original text, including after expiry. Count one logical message per grant and keep a separate capped parent exchange for reporting a spent work budget.\n\nRaced a read and withdrawal and exercised four unread states across expiry, disjoint traffic, explicit stop, hold, pause and replacement. Passed 55 quick checks and 222 replays. The four earlier commit descriptions understated the replay count as 218. Each recorded 222 matches. No slow tests ran.",
       "log_sha256": "385c9f2f31276380fd32f132797386742a0abcc9603df1dca657554b3b03f563"
+    },
+    {
+      "change_id": "kmxtxmnvpwwztoryowpuwxwkvrsrqkks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse campaign recovery alongside ordinary dispatch",
+      "body": "Keep a first read conditional on current ownership and private acceptance. Recheck an unchanged signed selection after a competing journal write. A fresh signature and fresh protections can resume a round after a stop. A manager change still needs a new attempt.\n\nCompare two managers with ordinary traffic and a stopped seat in a disposable journal. Normalize repeated evidence at an item opening and verify the stored document before issuance. The quick selection passed 57 checks with 222 matching replays. The comparison counted six decisions for one grant and one for the other, including recovery of one recipient.",
+      "log_sha256": "25dea19d0df63155bcafa3a494de7e7b52f94c68704d86cad128adea6dd2a394"
     }
   ],
   "logs": {
@@ -2430,6 +2454,15 @@
       "lines": 29021,
       "gzip_bytes": null,
       "cutId": "f66af6a693ce7d6e87d5c3f589a73a5eff0daf45141381245271dffcdca0b617",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "25dea19d0df63155bcafa3a494de7e7b52f94c68704d86cad128adea6dd2a394": {
+      "url": null,
+      "bytes": 36674028,
+      "lines": 29465,
+      "gzip_bytes": null,
+      "cutId": "27ef7245c2ff32978d4d2cf1fafa44de3ca6ea9c032ffbe27444901d4fa49bbb",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

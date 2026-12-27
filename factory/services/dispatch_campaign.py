@@ -39,6 +39,7 @@ class Permissions:
         return canonical(dict(format=rules.FORMAT, action="revoke", namespace=self.d.scope,
                               campaign=pairing.word(campaign), grant=grant))
 
+    @reconcile
     def commit(self, raw, signature):
         """Activate or revoke only the exact selection signed by the trial operator."""
         doc = self.d.verifier.verify(raw, signature)
@@ -52,7 +53,7 @@ class Permissions:
         if self.work.show(ref):
             return ref  # Never reselect an old permission on retry.
         if action == "approve":
-            view = self.campaigns.inspect(campaign)
+            view = self._inspect(campaign)
             cut, prior = view["snapshot"], view["head"]
             require(self.prepare_at(view, doc) == raw, "campaign or selection changed since signing")
             require(doc["start"] <= self.d.clock() < doc["until"], "campaign permission expired")
@@ -66,6 +67,8 @@ class Permissions:
             value = None
         data = dict(campaign=campaign, action=action, document=self.d.vault.save(raw),
                     proof=self.d.vault.save(signature))
+        if action == "approve":
+            self.check_time(doc)
         self.work.apply(itl.record(ref, "CampaignPermission", 1, marker, data, actor=OPERATOR, inputs=[prior]),
                         itl.put(marker, value, generation), expect=cut, id=ref)
         return ref
@@ -91,13 +94,16 @@ class Permissions:
     def current(self, campaign, ref):
         return self._check(campaign, ref, self.signed(ref))
 
-    def _check(self, campaign, ref, g):
+    def _inspect(self, campaign):
         try:
-            view = self.campaigns.inspect(campaign)
+            return self.campaigns.inspect(campaign)
         except Problem as exc:
             if str(exc) in ("journal changed during inspection", "campaign history changed"):
                 raise itl.Refused("headMoved", str(exc)) from None
             raise
+
+    def _check(self, campaign, ref, g):
+        view = self._inspect(campaign)
         require(self.work.value(permission_slot(campaign)) == (ref, g["sequence"]),
                 "campaign permission revoked or replaced")
         require(not view["control"]["stopped"] and not view["control"]["paused"], "dispatch stopped or journal paused")
@@ -116,6 +122,10 @@ class Permissions:
 
 def batch_id(doc):
     return key([PREFIX, "message", doc])
+
+
+def inputs(doc):
+    return sorted({doc["grant"], *doc["evidence"]})
 
 
 def recipient_id(batch, owner):
@@ -194,6 +204,21 @@ class CampaignDispatch(Permissions):
             cut = self._authorize(view, actor, team)
         return rules.message(g, ref, actor, kind, args, [target], body, evidence=evidence), g, cut
 
+    def _dependency(self, view, grant, after, *, delivering):
+        """Manager scheduling may narrow a start to an earlier private review."""
+        require(isinstance(after, dict) and set(after) == {"local"}, "expected a private after.local condition")
+        review = after["local"]
+        _, fact = self.evidence.get(review, "review")
+        require(rules.scope(fact) == rules.scope(view), "dependency outside the campaign")
+        pair = rules.recipients(view, fact["team"])
+        start = self.started(fact["item"], pair, grant)
+        original = self.manifest(start)["assignment"]
+        require(key(original) == fact["item"], "wrong prior assignment")
+        self.evidence.reviewed(original, review, positive=True)
+        if delivering:
+            self.evidence.integrated(original, review)
+        return review
+
     def _build(self, actor, grant, kind, args, *, delivery=None):
         g, view, advisor = self._current(grant)
         require(isinstance(kind, str) and kind in g["operations"], "operation outside this permission")
@@ -209,7 +234,7 @@ class CampaignDispatch(Permissions):
         to = pair
         evidence = [opened]
         if kind == "start":
-            require(set(args) == {"item"} and source is None and work["task"] in g["work"],
+            require(args.keys() <= {"item", "after"} and source is None and work["task"] in g["work"],
                     "start outside signed work")
             root = g["work"][work["task"]]
             require(work["phase"] == root["phase"], "phase outside signed work")
@@ -224,12 +249,13 @@ class CampaignDispatch(Permissions):
             body = "Information only. " + rules.question(work, args["seat"], args["question"])
             evidence.append(self.started(item, pair, grant))
         elif kind == "follow-up":
-            require(set(args) == {"item"} and source, "a discovery requires a recorded finding")
+            require(args.keys() <= {"item", "after"} and source, "a discovery requires a recorded finding")
             finding, fact = self.evidence.get(source, "finding")
             require(len(finding["inputs"]) == 1, "missing origin")
             earlier = self.manifest(finding["inputs"][0])
             original = earlier["assignment"]
-            require(earlier["operation"] == "start" and earlier["grant"] == grant
+            require(earlier["operation"] == "start" and (earlier["grant"] == grant or
+                    self._same_scope(earlier["grant"], grant))
                     and rules.scope(original) == rules.scope(view)
                     and fact["item"] == key(original) and all(fact[k] == v for k, v in original.items())
                     and owner(finding["actor"]) in {m["owner"] for m in earlier["recipients"]},
@@ -269,6 +295,10 @@ class CampaignDispatch(Permissions):
                 require(any(m["owner"] not in closed for m in pair), "both members already closed")
         elif self.evidence.closed(item):
             raise Problem("round is closing")
+        if kind in ("start", "follow-up") and "after" in args:
+            review = self._dependency(view, grant, args["after"], delivering=delivery is not None)
+            evidence.append(review)
+            body += f" Depends on private acceptance of review {review}."
         return rules.message(g, grant, actor, kind, args, to, body, work=work, evidence=evidence), g, cut
 
     @reconcile
@@ -276,18 +306,25 @@ class CampaignDispatch(Permissions):
         return canonical(self._build(actor, grant, kind, args)[0])
 
     def manifest(self, batch):
-        event = pairing.event(self.work, batch, "CampaignDispatch")
+        return self._decision(batch, pairing.event(self.work, batch, "CampaignDispatch"))
+
+    def _decision(self, batch, event):
         facts = event["data"]
         doc = self.document(facts["document"])
         require(batch == batch_id(doc) and event["actor"]["kind"] == "agent"
                 and owner(event["actor"]) == doc["sender"] and facts["grant"] == doc["grant"]
-                and facts["operation"] == doc["operation"] and event["inputs"] == sorted([doc["grant"], *doc["evidence"]]),
+                and facts["operation"] == doc["operation"] and event["inputs"] == inputs(doc),
                 "inconsistent campaign decision")
         return doc
 
     def _same_scope(self, earlier, current):
         before, after = self.signed(earlier), self.signed(current)
-        return all(before[field] == after[field] for field in ("commission", "origin", "objective", "work"))
+        # Only a freshly validated current grant can resume after a stop.
+        # Compare identity here, leaving its independently verified stop
+        # generation intact in _check and the final journal head comparison.
+        prior = dict(before["commission"], control=after["commission"]["control"])
+        return (prior == after["commission"] and
+                all(before[field] == after[field] for field in ("origin", "objective", "work")))
 
     def started(self, item, pair, grant=None):
         batch = self.work.value(PREFIX + "start/" + item)[0]
@@ -321,12 +358,13 @@ class CampaignDispatch(Permissions):
         campaign = g["commission"]["campaign"]
         digest = self.d.vault.save(raw)
         facts = dict(campaign=campaign, document=digest, grant=grant, operation=doc["operation"])
-        changes = [itl.record(batch, "CampaignDispatch", 1, PREFIX + batch, facts,
-                              actor=actor, inputs=[grant, *doc["evidence"]])]
+        decision = itl.record(batch, "CampaignDispatch", 1, PREFIX + batch, facts, actor=actor, inputs=inputs(doc))
+        self._decision(batch, decision["record"])
+        changes = [decision]
         if doc["operation"] in ("start", "follow-up"):
             names = [*exclusive(doc), PREFIX + "start/" + doc["arguments"]["item"]]
             if doc["operation"] == "follow-up":
-                names.append(PREFIX + "finding/" + doc["evidence"][-1])
+                names.append(PREFIX + "finding/" + doc["evidence"][1])
             for name in names:
                 require(not self.work.value(name)[0], "campaign assignment already issued")
                 changes.append(itl.put(name, batch, 0))
@@ -351,15 +389,21 @@ class CampaignDispatch(Permissions):
                 continue
             raise Problem("check the earlier campaign receipt")
 
+    @reconcile
     def status(self, batch):
         """Read all recipient states at one journal cut, without making any new offer."""
         doc = self.manifest(batch)
         people = doc["recipients"]
-        ids = [self.latest(batch, seat["owner"]) for seat in people]
-        rows = self.work.ask(*({"show": delivery} for delivery in ids))["answers"]
+        originals = [recipient_id(batch, seat["owner"]) for seat in people]
+        selected = self.work.ask(*({"value": PREFIX + "recipient/" + ref} for ref in originals))
+        ids = [r["value"] or ref for r, ref in zip(selected["answers"], originals, strict=True)]
+        closed = self.evidence.closed(doc["arguments"]["item"]) if doc["operation"] == "close" else set()
+        snapshot = self.work.ask(*({"show": delivery} for delivery in ids))
+        if snapshot["head"] != selected["head"]:
+            raise itl.Refused("headMoved", "recipient state changed during inspection")
+        rows = snapshot["answers"]
         for seat, delivery, row in zip(people, ids, rows, strict=True):
             self._verify_receipt(delivery, row, seat["owner"], doc)
-        closed = self.evidence.closed(doc["arguments"]["item"]) if doc["operation"] == "close" else set()
         return [dict(name=seat["seat"], delivery=delivery, state=row["command"]["state"],
                      receipt=row["command"].get("answer"), closed=seat["owner"] in closed)
                 for seat, delivery, row in zip(people, ids, rows, strict=True)]

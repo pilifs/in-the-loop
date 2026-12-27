@@ -137,8 +137,10 @@ def message(g, ref, actor, kind, args, to, body, *, work=None, evidence=()):
     if work:
         header += (f"\n{work['task']} · attempt {work['attempt']} · {work['team']}/{work['round']} · "
                    f"phase {work['phase']} · base {work['base']}")
+    # The same membership head can be both an opening and the point of
+    # approval. Keep one reference in its first position, as ITL inputs form a set.
     return dict(grant=ref, operation=kind, arguments=args, assignment=work,
-                recipients=to, evidence=list(evidence), sender=campaigns.owner(actor), text=header+"\n"+body)
+                recipients=to, evidence=list(dict.fromkeys(evidence)), sender=campaigns.owner(actor), text=header+"\n"+body)
 
 
 def budget(g, earlier, doc):
