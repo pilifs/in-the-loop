@@ -1,0 +1,40 @@
+{
+  "id": "inventory-snapshot",
+  "behavior": "Which script inventory pair can an explicit disposable snapshot request commit?",
+  "paths": ["factory/services/inventory_snapshot.py", "factory/services/inventory_snapshot_lab.py", "factory/services/inventory-snapshot.toml"],
+  "blocker": "The old ledger has no explicit inventory request, selected prefix or rejected preview. Replaying a handler request would assume a cause which a caller-only change lacks. The disposable exercise creates real ITL events and local Git receipts.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a contiguous feed through an admitted landing can identify a cutoff. A later arrival cannot revise an earlier interval.",
+      "tests": [
+        "factory/test_inventory_snapshot.py::Selection.test_late_arrivals_stay_outside_the_selected_prefix",
+        "factory/test_inventory_snapshot.py::Selection.test_a_missing_boundary_is_not_an_empty_interval",
+        "factory/test_inventory_snapshot.py::Selection.test_the_feed_needs_every_record_and_the_right_recorder"
+      ],
+      "reason": "Invented sequences distinguish a changed prefix from a late event and an empty interval from missing evidence. The real relay and writer are exercised separately.",
+      "alternative": "factory/test_inventory_snapshot.py::Pair.test_replacement_is_stale_even_if_the_tip_matches"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed parent, private control or repository cannot retarget a preview. Only the complete selected files and public provenance belong in the commit.",
+      "tests": [
+        "factory/test_inventory_snapshot.py::Selection.test_only_a_disposable_owner_can_open_this_operation",
+        "factory/test_inventory_snapshot.py::Pair.test_both_regular_outputs_are_required",
+        "factory/test_inventory_snapshot.py::Pair.test_missing_or_nonregular_renderer_is_refused_before_render",
+        "factory/test_inventory_snapshot.py::Pair.test_admission_checks_the_actual_parent_delta_and_blobs",
+        "factory/test_inventory_snapshot.py::Pair.test_replacement_is_stale_even_if_the_tip_matches",
+        "factory/test_inventory_snapshot.py::Pair.test_public_provenance_excludes_request_metadata"
+      ],
+      "reason": "Hold the intended digests constant while changing one observed fact at a time. The opt-in inventory_snapshot_lab exercise checks the actual local admission, lost reply and offline readback. No remote is involved.",
+      "alternative": "factory/test_inventory_snapshot.py::Selection.test_late_arrivals_stay_outside_the_selected_prefix"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A retry settles a partial ref transaction before interpreting a missing receipt as a stale selection.",
+      "tests": ["factory/test_inventory_snapshot.py::Pair.test_recovery_settles_the_interrupted_step_before_reading_the_receipt"],
+      "reason": "An injected settlement makes a previously absent receipt readable. An uncertain settlement must stop the read. The disposable exercise checks replay across an actual writer restart.",
+      "alternative": "factory/test_inventory_snapshot.py::Pair.test_replacement_is_stale_even_if_the_tip_matches"
+    }
+  ]
+}
