@@ -1955,6 +1955,22 @@ The checks for area imports, queue and credential ownership, and workflow replay
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. The import doesn't count. A test that hasn't run three times yet also runs, and so does one whose own text changed.
 
+For a quick run of changed or named files, the preview and execution each read the timing file once for selection.
+The cache is `XDG_CACHE_HOME` when set, otherwise `~/.cache`. Each established Python file subject to filtering
+needs a usable timing for at least one default-tier method in it. One to three finite, nonnegative durations count.
+A damaged entry for a candidate also stops the entire request before any tests, builds or replays start.
+The command exits unsuccessfully without a pass receipt or timing update. The count estimates known methods
+without usable times in the affected files. Discovery gaps appear separately. An unknown time says nothing about speed.
+A single missing row beside usable timings is indistinguishable from a method that has never run and stays eligible.
+Always-run checks and genuinely new files need no history. A file already registered in this edit must be absent
+at the comparison base (the working copy's parent for named files) to count as new.
+
+For recovery, put an **already permitted timing-only baseline** at `in-the-loop/python-case-seconds.json` under
+the selected cache. Keep isolation in place. The optional list of tests that were quick once supplies no durations.
+Repeat the same selection with `--dry-run` and check the omissions before running it. If no such baseline is permitted,
+report the block and ask for direction. For a new file in a blocked request, preview just that file with
+`python3 lib/tools/test_costs.py run FILE --dry-run`. If that scope is safe, run it with `python3 factory test run FILE`.
+
 Three slow times can all come from the same busy hours, and a test that is left out gets no new one. So `run --changed` also has
 one second for tests that were quick at least once on this machine. Each of them that the change reaches has a chance of one in ten
 to be drawn, as long as there is room by its least recorded time. The run names them: `usually left out, now measured again`. One

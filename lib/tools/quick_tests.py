@@ -13,6 +13,7 @@ import ast
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import contextlib
+from dataclasses import dataclass, field
 import fcntl
 import json
 import math
@@ -29,19 +30,50 @@ LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --
 TRIES = 3  # times that are kept, and that a test needs before it can count as slow
 AGAIN = 1  # second. At most so much of the tests left out that were quick once, by their least time, runs with a change for a new time.
 CHANCE = 0.1  # of each to be drawn in one run, or a small change would run its one slow test every time
-TIMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/python-case-seconds.json"
+TIMES = Path("in-the-loop/python-case-seconds.json")
 PART = 10  # seconds. A test file that takes less isn't worth a second process.
 # These read the whole repository, so no import tells when a change concerns them. They run whole with every change.
 EVERYWHERE = ("factory/test_borders.py", "llm-dlc/tools/test_architecture.py", "verification/test_workflow_replay.py")
 
 
-def times(path=TIMES):
-    """{test file: {test: its last times}}"""
+def timing_path():
+    """Resolve the active cache at the call, also when a caller redirects it after import."""
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / TIMES
+
+
+@dataclass
+class TimingProblems:
+    reason: str = ""
+    invalid: dict[str, dict | None] = field(default_factory=dict)  # None for an entire file's bucket
+
+
+def _unique(pairs):
+    """A repeated file or method key cannot choose between two different scheduling histories."""
+    result = {}
+    for key, value in pairs:
+        result[key] = None if key in result else value
+    return result
+
+
+def times(path=None, *, problems=None):
+    """Validated {file: {test: samples}}. Record problems from this same read for quick selection."""
+    if problems is None:
+        problems = TimingProblems()
     try:
-        known = json.loads(path.read_bytes())
-    except (OSError, ValueError):
+        raw = (path or timing_path()).read_bytes()
+    except FileNotFoundError:
+        problems.reason = "missing"
         return {}
-    if not isinstance(known, dict):
+    except OSError:
+        problems.reason = "unreadable"
+        return {}
+    try:
+        known = json.loads(raw, object_pairs_hook=_unique) if raw.strip() else {}
+    except (ValueError, RecursionError):
+        problems.reason = "invalid"
+        return {}
+    if not isinstance(known, dict) or not known:
+        problems.reason = "empty" if known == {} else "invalid"
         return {}
 
     # This is a scheduling hint. An invalid sample must never suppress a test.
@@ -49,21 +81,29 @@ def times(path=TIMES):
         return (isinstance(samples, list) and 1 <= len(samples) <= TRIES
                 and all(type(t) in (int, float) and 0 <= t < math.inf for t in samples))
 
-    return {file: {key: values for key, values in tests.items() if valid(values)}
-            for file, tests in known.items() if isinstance(tests, dict)}
+    usable = {}
+    for file, tests in known.items():
+        if not isinstance(tests, dict):
+            problems.invalid[file] = None
+            continue
+        usable[file] = {key: values for key, values in tests.items() if valid(values)}
+        if rejected := tests.keys() - usable[file].keys():
+            problems.invalid[file] = {key: tests[key] for key in rejected}
+    return usable
 
 
-def quick_once(path=TIMES):
+def quick_once(path=None):
     """{test file: its tests that once took at most LIMIT}, as `save` remembers them beside the times"""
     try:
-        known = json.loads(path.with_name("python-cases-once-quick.json").read_bytes())
-    except (OSError, ValueError):
+        known = json.loads((path or timing_path()).with_name("python-cases-once-quick.json").read_bytes())
+    except (OSError, ValueError, RecursionError):
         return {}
     return {file: {test for test in tests if isinstance(test, str)} for file, tests in known.items() if isinstance(tests, list)} if isinstance(known, dict) else {}
 
 
-def remember(found, path=TIMES):
+def remember(found, path=None):
     """Add the tests FOUND to be quick, {test file: tests}. The caller holds the lock of the times."""
+    path = path or timing_path()
     once = quick_once(path)
     new = {file: tests | once.get(file, set()) for file, tests in found.items() if tests - once.get(file, set())}
     if new:
@@ -75,18 +115,26 @@ def seconds(row):
     return {name(c["name"]): round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3) for c in row["cases"] if c["status"] == "passed"}
 
 
-def save(rows, path=TIMES):
+def save(rows, path=None):
     """Add the times of finished test files, ROWS as run_evidence records them."""
+    path = path or timing_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        known = times(path)
+        problems = TimingProblems()
+        known = times(path, problems=problems)
         # Before the oldest times go. A new one is still there the next time.
         remember({file: {test for test, took in tests.items() if min(took) <= LIMIT} for file, tests in known.items()}, path)
         for row in rows:
             old = known.get(row["target"], {})
             took = {test: [*old.get(test, []), new][-TRIES:] for test, new in seconds(row).items()}
             known[row["target"]] = {**old, **took} if row["leftOut"] else took  # a whole run also tells what is gone
+            if not row["leftOut"]:
+                problems.invalid.pop(row["target"], None)
+        # Saving a different file must not turn a damaged method into an ordinary untimed one.
+        for file, rejected in problems.invalid.items():
+            if rejected:
+                known[file] = {**rejected, **known[file]}
         run_evidence.save(path, known)
 
 
@@ -101,8 +149,9 @@ def quick_in(folder):
     return found
 
 
-def learn(path=TIMES, jobs=1):
+def learn(path=None, jobs=1):
     """Remember what the recorded runs know of quick tests, for a machine whose tests went out before `save` did. How many there are now."""
+    path = path or timing_path()
     folders, found = list(run_evidence.home().iterdir()), defaultdict(set)
     with ProcessPoolExecutor(jobs, multiprocessing.get_context("fork")) if jobs > 1 else contextlib.nullcontext() as pool:
         for one in pool.map(quick_in, folders, chunksize=20) if pool else map(quick_in, folders):
@@ -130,6 +179,66 @@ def rewritten(root, file, parents):
         before = {} if shown.returncode else texts(shown.stdout)
         now = {test: text for test, text in now.items() if before.get(test) != text}
     return set(now)
+
+
+def _new_files(root, files, parents):
+    """A file can already be registered in this edit. Require positive evidence of absence at its base."""
+    if not files or not (root / ".jj").exists():
+        return set()
+    try:
+        for parent in parents or ("@-",):
+            listing = subprocess.run(["jj", "--ignore-working-copy", "--quiet", "file", "list", "-r", parent,
+                                      "-T", 'path ++ "\\0"', *(f"root:{json.dumps(f, ensure_ascii=False)}" for f in sorted(files))],
+                                     cwd=root, capture_output=True, text=True)
+            if listing.returncode:
+                return set()
+            files = files - set(listing.stdout.split("\0"))
+            if not files:
+                break
+    except (OSError, UnicodeError):
+        return set()
+    return files
+
+
+def timing_stop(runs, registered, discovered, known, problems, root, direct, parents):
+    """Check the same samples that only() will filter. Never count other files, tiers or discovery markers."""
+    reached = {label for label, *_ in runs if label.endswith(".py") and label not in EVERYWHERE}
+    candidates = {}
+    for row in registered:
+        file = row["file"]
+        if file in reached and (row["tier"] in ("unit", "tool") or row["tier"] == "proof" and row.get("retier") == "pending"):
+            names = candidates.setdefault(file, set())
+            if row["name"]:
+                names.add(row["name"])
+    # If an existing suite is missing from the register, discovery alone doesn't prove it new.
+    if (root / ".jj").exists():
+        unregistered = reached - {r["file"] for r in registered}
+        for row in discovered:
+            if row["file"] in unregistered:
+                names = candidates.setdefault(row["file"], set())
+                if row["name"]:
+                    names.add(row["name"])
+    damaged, affected = set(), {}
+    for file, names in candidates.items():
+        bad = problems.invalid.get(file, {})
+        if bad is None or bad.keys() & names:
+            damaged.add(file)
+        timed = names & known.get(file, {}).keys()
+        if not timed or file in damaged:
+            affected[file] = len(names - timed)
+    if not affected:
+        return None
+    # A newly registered file alone must remain runnable without a local baseline.
+    for file in _new_files(root, affected.keys() & set(direct), parents):
+        del affected[file]
+    if not affected:
+        return None
+    unresolved = {r["file"] for rows in (registered, discovered) for r in rows if r["file"] in affected and not r["name"]}
+    reason = problems.reason or ("invalid" if damaged & affected.keys() else "no usable")
+    return (f"Quick tests stopped before launch · {reason} timing history · {len(affected)} affected Python file(s) · "
+            f"estimated {sum(affected.values())} known methods without usable timings · unresolved discovery in {len(unresolved)} file(s)\n"
+            f"Supply an already permitted timing-only baseline at {TIMES} under the selected cache and preview again with --dry-run. "
+            "Otherwise report the block and ask for direction. Preview a new file alone with python3 lib/tools/test_costs.py run FILE --dry-run.")
 
 
 def only(runs, inventory, changed, parents, root, known, once):

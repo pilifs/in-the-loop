@@ -1,0 +1,216 @@
+"""Quick selection with disposable timing files and every launch point disabled."""
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from factory import run as cli
+from factory.commands import changes, tests
+import default_run
+import guard_links
+import quick_tests as quick
+import test_costs as runner
+
+
+class TimingHistory(unittest.TestCase):
+    file = "test_first.py"
+    fast, slow = "T.test_fast", "T.test_slow"
+    source = "import unittest\nclass T(unittest.TestCase):\n    def test_fast(self): pass\n    def test_slow(self): pass\n"
+
+    def setUp(self):
+        top = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root = top / "root"
+        self.root.mkdir()
+        self.path = top / "isolated/in-the-loop/python-case-seconds.json"
+        self.warm = top / "home/.cache/in-the-loop/python-case-seconds.json"
+        self.samples = {self.file: {self.fast: [0.01], self.slow: [5] * 3}}
+        self.warm.parent.mkdir(parents=True)
+        self.warm.write_text(json.dumps(self.samples))
+        self.path.parent.mkdir(parents=True)
+        self.inventory = self.root / "inventory.json"
+        self.rows = [dict(file=self.file, name=name, tier="unit") for name in (self.fast, self.slow)]
+        (self.root / self.file).write_text(self.source)
+        self.enterContext(patch.dict(os.environ, HOME=str(top / "home"), XDG_CACHE_HOME=str(top / "isolated"),
+                                     ITL_UNDER_TEST="1", VERIFY_JOB_ID="", ITL_TEST_CONTEXT=""))
+        self.enterContext(patch.multiple(runner, ROOT=self.root, INVENTORY=self.inventory, join_kill_order=lambda: None,
+                                        changed_paths=lambda *_: ["helper.py"], parents_of=lambda *_: ["parent"],
+                                        changed_selection=lambda *_: ([], {r["file"]: "fixture" for r in self.rows})))
+        self.enterContext(patch.object(guard_links, "validate", return_value=[]))
+        self.enterContext(patch.object(default_run, "lock"))
+        self.enterContext(patch.object(tests, "ROOT", self.root))
+        self.save_fixture = quick.save
+        for module, name in ((runner, "python_results"), (runner.rust_test_run, "run"), (runner.subprocess, "Popen"),
+                             (runner.run_evidence, "Run"), (quick, "save"), (default_run, "Started"), (default_run, "attempted")):
+            self.enterContext(patch.object(module, name, side_effect=AssertionError(f"started {name}")))
+
+    def invoke(self, *args):
+        self.inventory.write_text(json.dumps(dict(python=self.rows, rust=[])))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = runner.main(["run", *args])
+        return tests.Said(code, out.getvalue(), self.root / "log")
+
+    def preview(self, *args):
+        result = self.invoke(*args, "--dry-run")
+        self.assertEqual(result.code, 0, result.text)
+        return result.text
+
+    def refused(self, reason, *args, unknown=2, files=1):
+        for ending in (["--dry-run"], []):
+            result = self.invoke(*args, *ending)
+            self.assertEqual(result.code, 1)
+            for expected in (reason, f"{files} affected Python file", f"{unknown} known methods without usable timings",
+                             "in-the-loop/python-case-seconds.json", "--dry-run"):
+                self.assertIn(expected, result.text)
+            for unexpected in ("ITL test evidence", "nothing to run", "python3 -m unittest", "cargo test --manifest", "replay.py run"):
+                self.assertNotIn(unexpected, result.text)
+        return result
+
+    def test_a_lost_snapshot_stops_named_changed_and_mixed_requests_before_launch(self):
+        self.path.write_text(json.dumps(self.samples))
+        read, reads = Path.read_bytes, []
+
+        def observe(p):
+            reads.append(p)
+            return read(p)
+
+        with patch.object(Path, "read_bytes", observe):
+            warm = self.preview(self.file)
+            self.assertIn("ITL_TESTS_LEFT_OUT=" + self.slow, warm)
+            self.assertNotIn(self.fast, warm)
+            self.assertEqual(reads.count(self.path), 1)
+            self.path.unlink()
+            self.assertEqual(self.invoke(self.file).code, 1)  # no failed preview in between
+            self.assertEqual(reads.count(self.path), 2)
+            self.refused("missing", self.file)
+            self.path.with_name("python-cases-once-quick.json").write_text(json.dumps({self.file: [self.slow]}))
+            for args in (["--changed"], ["--from", "base"], [self.file]):
+                self.refused("missing", *args)
+            self.assertFalse(self.path.exists())
+            self.assertNotIn(self.warm, reads)
+            with patch.dict(os.environ, XDG_CACHE_HOME=""):
+                self.assertIn(self.slow, self.preview(self.file))
+            self.assertEqual(reads.count(self.warm), 1)
+            self.path.write_text(json.dumps(self.samples))
+            self.assertEqual(self.preview(self.file), warm)
+
+    def test_only_usable_reached_default_tier_samples_count(self):
+        always = quick.EVERYWHERE[0]
+        self.rows.extend([dict(file=always, name=self.fast, tier="unit"), dict(file=self.file, name="T.test_proof", tier="proof"),
+                          dict(file=self.file, name="T.test_timing", tier="timing")])
+        unrelated = {"test_other.py": {self.fast: [1]}, always: {self.fast: [1]},
+                     self.file: {"T.test_gone": [1], "T.test_proof": [1], "T.test_timing": [1]}}
+        for text, reason in [("", "empty"), ("{}", "empty"), ("{", "invalid"), ("[]", "invalid"),
+                             (json.dumps(unrelated), "no usable"), (json.dumps({self.file: []}), "invalid"),
+                             (json.dumps({self.file: {self.fast: [], self.slow: [False]}}), "invalid")]:
+            with self.subTest(text=text):
+                self.path.write_text(text)
+                self.refused(reason, "--changed")
+        self.path.unlink()
+        self.path.mkdir()
+        self.refused("unreadable", "--changed")
+        self.assertTrue(self.path.is_dir())
+
+    def test_coverage_is_per_file_and_excludes_discovery_markers(self):
+        other = "test_other.py"
+        self.rows.extend([dict(file=other, name=self.fast, tier="tool"),
+                          dict(file=other, name=self.slow, tier="proof", retier="pending")])
+        self.refused("missing", "--changed", unknown=4, files=2)
+        self.path.write_text(json.dumps(self.samples))
+        self.refused("no usable", "--changed")
+        self.rows.append(dict(file=other, name="", tier="unit"))
+        stop = self.refused("no usable", "--changed")
+        self.assertIn("unresolved discovery in 1 file", stop.text)
+        self.path.write_text(json.dumps({**self.samples, other: {self.fast: [0]}}))
+        self.assertIn(self.slow, self.preview("--changed"))
+
+    def test_a_damaged_sibling_cannot_disappear_beside_a_valid_sample(self):
+        for bad in (None, [], [1]*4, [False], [True], [-1], ["0.1"], [float("nan")], [float("inf")], [float("-inf")]):
+            with self.subTest(bad=bad):
+                text = json.dumps({self.file: {self.fast: [0.02], self.slow: bad}})
+                self.path.write_text(text)
+                self.refused("invalid", self.file, unknown=1)
+                self.assertEqual(self.path.read_text(), text)
+        self.path.write_text('{"test_first.py":{"T.test_fast":[0.1],"T.test_slow":[5,5,5],"T.test_slow":[0]}}')
+        self.refused("invalid", self.file, unknown=1)
+        self.save_fixture([{"target": "test_other.py", "leftOut": False, "setup": {}, "cases": []}], self.path)
+        self.refused("invalid", self.file, unknown=1)
+        self.path.write_text(json.dumps({self.file: {self.fast: [3, 4], "T.test_gone": [None]}, "other.py": False}))
+        self.assertNotIn("ITL_TESTS_LEFT_OUT=" + self.fast, self.preview(self.file))
+
+    def test_a_newly_registered_file_must_be_absent_from_the_base(self):
+        (self.root / ".jj").mkdir()
+        with patch.object(quick.subprocess, "run") as listing, patch.object(runner, "changed_paths", return_value=[self.file]):
+            listing.return_value = unittest.mock.Mock(returncode=0, stdout="")
+            self.assertIn("unittest test_first", self.preview(self.file))
+            self.assertIn("@-", listing.call_args.args[0])
+            self.assertIn("unittest test_first", self.preview("--from", "base"))
+            self.assertIn("base", listing.call_args.args[0])
+            listing.return_value.stdout = self.file + "\0"
+            self.refused("missing", self.file)
+            listing.return_value = unittest.mock.Mock(returncode=1, stdout="")
+            self.refused("missing", self.file)
+            self.rows.clear()
+            self.refused("missing", self.file)
+
+    def test_discovery_and_the_quick_draw_keep_their_existing_rules(self):
+        new = "test_new.py"
+        (self.root / new).write_text(self.source)
+        self.assertIn("unittest test_new", self.preview(new))
+        self.refused("missing", self.file, new)
+        self.path.write_text(json.dumps({self.file: {self.fast: [5]*3, self.slow: [5]*3}}))
+        self.assertIn("nothing to run", self.preview(self.file))
+        (self.root / self.file).write_text(self.source + "    def test_new(self): pass\n")
+        self.assertIn("unittest test_first", self.preview(self.file))
+        self.assertIn(self.slow, self.preview(self.file))
+        with patch.object(runner, "changed_paths", return_value=[self.file]), \
+                patch.object(quick.subprocess, "run", return_value=unittest.mock.Mock(returncode=0, stdout=self.source.replace("test_fast", "test_before"))):
+            rewritten = self.preview("--changed")
+            self.assertIn(self.slow, rewritten)
+            self.assertNotIn(self.fast, rewritten)
+        (self.root / self.file).write_text(self.source)
+        self.path.write_text(json.dumps({self.file: {self.fast: [0.6]*3, self.slow: [5]*3}}))
+        self.path.with_name("python-cases-once-quick.json").write_text(json.dumps({self.file: [self.fast, self.slow]}))
+        with patch.object(quick.random, "random", return_value=0):
+            drawn = self.preview("--changed")
+            self.assertIn("now measured again: " + self.file + "::" + self.fast, drawn)
+            self.assertIn(self.slow, drawn)
+            self.assertIn("nothing to run", self.preview(self.file))
+
+    def test_unaffected_scopes_and_whole_run_authority(self):
+        self.assertIn("cargo test", self.preview("--changed", "--only", "rust"))
+        with patch.object(runner, "changed_selection", return_value=(None, {})):
+            self.assertIn("nothing to run", self.preview("--changed"))
+        self.rows = [dict(file=quick.EVERYWHERE[0], name=self.fast, tier="unit")]
+        self.assertIn("unittest", self.preview("--changed"))
+        self.rows = [dict(file=self.file, name=self.fast, tier="unit")]
+        with patch.object(quick, "timing_stop", side_effect=AssertionError("filtered an unrestricted request")):
+            with patch.object(runner.person, "in_agent_session", return_value=True):
+                self.assertEqual(self.invoke().code, 2)
+            self.assertIn("unittest", self.preview("--changed", "--slow"))
+            self.assertIn("unittest", self.preview("--whole"))
+
+    def test_both_short_factory_answers_lead_with_the_stop_and_keep_the_failure(self):
+        stop = self.refused("missing", "--changed")
+        good = tests.Said(0, "", self.root / "log")
+        with patch.object(tests, "tool", return_value=stop), \
+                patch.object(changes, "tool", side_effect=lambda path, *args: stop if path == changes.RUNNER else good):
+            for args in (["test", "run", self.file], ["change", "check"]):
+                shown = []
+                self.assertEqual(cli.run(args, out=shown.append), 1)
+                first = shown[0].splitlines()[0]
+                self.assertIn("missing timing history", first)
+                self.assertIn("1 affected Python file", first)
+                self.assertIn("2 known methods", first)
+                self.assertIn("in-the-loop/python-case-seconds.json", shown[0])
+                self.assertNotIn("change commit", shown[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

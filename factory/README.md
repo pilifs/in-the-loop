@@ -160,6 +160,11 @@ If the workspace cannot refresh or list the remaining edits, the receipt include
 `leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
 readable receipt, check the writer's history before retrying.
 
+`python3 factory test run` and `python3 factory change check` stop the quick tests before launch if lost or damaged
+timings could expand the selection. The answer estimates how many known methods lack usable timings in the affected
+Python files. Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
+with an already permitted timing file. If none is available, report the block and ask for direction.
+
 Use `python3 factory test` to list the test commands. To [follow first-attempt Python failures](../lib/README.md#recover-from-a-failed-check)
 across two saved runs, use `python3 factory test failures ORIGINAL LATER`. It reads the exact cases and
 retries, including failures that a passing file summary can hide. It never starts work or clears an investigation.
