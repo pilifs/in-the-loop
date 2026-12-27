@@ -1597,8 +1597,10 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     assert!(left[3].contains("required checks before committing"));
     assert_eq!(left[4], format!("3. {setup} the line that points to the guide. This checkout uses Git, on branch main."));
     assert!(left[5].contains(record) && left[7].ends_with("':(top,literal)AGENTS.md'"));
-    assert!(left[8].contains("Link only a run that supported this commit"));
-    assert_eq!(left[9], "itl link --invocation INVOCATION HEAD");
+    let question = "Which changed files did this run exercise?";
+    assert_eq!(left[8], format!("5. {question}"));
+    assert!(left[9].contains("Link only a run that supported this commit"));
+    assert_eq!(left[10], "itl link --invocation INVOCATION HEAD");
 
     // Follow the list. Only Git keeps a branch checked out in a checkout set up for both.
     fs::write(&rules, format!("Rules\n{}\n", left[2])).unwrap();
@@ -1609,7 +1611,8 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     fs::create_dir(repo.join(".jj")).unwrap();
     let left = init();
     assert_eq!(left[2], commit("jj"));
-    assert!(left[5].ends_with("':(top,literal)docs/rules.md'") && left[6].contains("HEAD as shown, it is jj's @-"));
+    assert!(left[5].ends_with("':(top,literal)docs/rules.md'") && left[6].ends_with(question));
+    assert!(left[7].contains("HEAD as shown, it is jj's @-"));
     git(&repo, &["checkout", "-q", "main"]);
     let save = |files: &[&str]| save_setup(&repo, files);
     save(&[".itl/README.md", "CLAUDE.md", "docs"]);
@@ -1632,12 +1635,14 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     good(itl(&repo, &["run", "--label", "type check", "--", "true"]).output().unwrap());
     let left = init();
     assert!(left[1].contains("Inspect this candidate") && left[2].contains("label \"type check\""));
+    assert!(left[4].contains("try this instead") && left[8].ends_with(question));
     let candidate = left[3].strip_prefix("itl show ").unwrap();
     let link = || read(&repo, &["link", "--invocation", candidate, "HEAD"]);
     let assertion = link();
     let head = git(&repo, &["rev-parse", "--short=12", "HEAD"]);
     let ready = init();
     assert!(ready[0].starts_with("Ready.") && ready[0].contains(head.trim()));
+    assert!(!ready.iter().any(|line| line.contains(question)));
     assert!(ready[1].contains("exit 0") && ready[1].contains("label \"type check\""));
     assert!(ready[2].contains(&format!("links directly to commit {}", head.trim())));
     // Moving the pointer locally must not hide the one in HEAD.
@@ -1654,7 +1659,7 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     fs::rename(&marker, tmp.path().join("missing")).unwrap();
     let incomplete = init().join("\n");
     assert!(incomplete.contains("Incomplete session details") && incomplete.contains(record)
-        && incomplete.contains("itl link --invocation INVOCATION HEAD"), "{incomplete}");
+        && incomplete.contains(question) && incomplete.contains("itl link --invocation INVOCATION HEAD"), "{incomplete}");
     fs::rename(tmp.path().join("missing"), &marker).unwrap();
     assert_eq!(init(), left);
     // An explicit link keeps naming its original commit after the branch advances.
