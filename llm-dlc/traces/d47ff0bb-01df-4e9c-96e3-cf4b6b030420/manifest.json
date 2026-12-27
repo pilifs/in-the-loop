@@ -2052,6 +2052,22 @@
       "log_sha256": "d7513b348e74b348a75f1abe1b001a283deda3b828a9cf84ae5f083227543240"
     },
     {
+      "change_id": "wzwpsrpmrklqxtvskquzywmzrrpntvoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a taken name for every job that is submitted again",
+      "body": "A new job is named after the second and its title. resubmit looked whether the name was taken only for a row of a batch, so of two jobs with one title in the same second the first was lost without a word. resolve did the same with the jobs that answer readiness requests.\n\nBoth now look under the lock that submit already takes and write nothing if a job has the name. resubmit says to try again in the next second. resolve skips that request, also in its preview, and goes on with the others.\n\nThree new quick tests fail on the old code and pass with the repair. Fourteen deliberate faults are noticed. Eight simultaneous processes in a throwaway repository lost seven of eight jobs before and none now. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2e99480673f5e4cd394eac328503219d6353b0868370478a69d64aa2e4ae7ab6"
+    },
+    {
+      "change_id": "nkqxuknkutrrkwwzowzmxlplwytrrvtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the two records of taken job names",
+      "body": "Both defect records now name ebdb3f29ffb9 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1c62cb48d887c68d5a4e2f10288f09f3ef39aadd8b69b9d145e0e821d0da4697"
+    },
+    {
       "change_id": "lqyssvlkyxrntzpxvxsuynyutrpvmvlv",
       "commit_id": null,
       "immutable": false,
@@ -2178,6 +2194,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a4f0c98dbe92293b4",
       "generation": 1
     },
+    "1c62cb48d887c68d5a4e2f10288f09f3ef39aadd8b69b9d145e0e821d0da4697": {
+      "bytes": 22679239,
+      "lines": 18535,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "32d4d7c91cc23d8a359cc0e51a1f1c1f9005bfcd64d3325d99effcaea54a1f9d",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "1ebc29bec2ea85727625762da33d6118d989a3526324bd98e2d6a8791ae18ad8": {
       "bytes": 13336426,
       "lines": 11291,
@@ -2277,6 +2302,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "2e99480673f5e4cd394eac328503219d6353b0868370478a69d64aa2e4ae7ab6": {
+      "bytes": 22664255,
+      "lines": 18525,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5bb79e1aa94260d48edea324c7020afaf9de7f820932af75b867e0aad5e955d7",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221": {
       "bytes": 10168114,
       "lines": 8727,
@@ -2319,6 +2353,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "38f90cb24d4c6263f37233175dfb375dcc1466612c6376fbf21c54253ff4e25e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "38c4f4b15fa1732e8a935c3a5b06255097c4e729fc1a82a9d8aa69967cbc6123": {
+      "bytes": 22754159,
+      "lines": 18621,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "89caeec62cdd4f24b50ba2a07a6a3bfef266a42a9860b7f7d31263a8d9f353b5",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -3204,6 +3247,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "d7513b348e74b348a75f1abe1b001a283deda3b828a9cf84ae5f083227543240": {
+      "bytes": 22210111,
+      "lines": 18262,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "241be8bd5233addfe6371b5ca41e796d5a7041274289e790df524586e5bc5c88",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "d7cf132d5ef7ec3d60adc709b07d930abaddbf058e5286e890bb76f5e271b801": {
       "bytes": 15670567,
       "lines": 12964,
@@ -3489,24 +3541,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "335a400fe7640ab4f21da27e129a93a67ae02ad48c2e5fa8df25754c3c1197f2",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "d7513b348e74b348a75f1abe1b001a283deda3b828a9cf84ae5f083227543240": {
-      "url": null,
-      "bytes": 22210111,
-      "lines": 18262,
-      "gzip_bytes": null,
-      "cutId": "241be8bd5233addfe6371b5ca41e796d5a7041274289e790df524586e5bc5c88",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "38c4f4b15fa1732e8a935c3a5b06255097c4e729fc1a82a9d8aa69967cbc6123": {
-      "url": null,
-      "bytes": 22754159,
-      "lines": 18621,
-      "gzip_bytes": null,
-      "cutId": "89caeec62cdd4f24b50ba2a07a6a3bfef266a42a9860b7f7d31263a8d9f353b5",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

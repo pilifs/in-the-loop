@@ -22,9 +22,34 @@
   "miss": "missing scenario",
   "whyMissed": "The test of a name that is taken uses a row of a batch.",
   "lesson": "If a name is made from the time, try two in the same moment.",
-  "guards": [],
-  "gap": "The first of two such jobs is still lost without a word.",
-  "owner": "Job runner maintainer",
-  "next": "Refuse a name that is taken for every job, as for a row of a batch.",
-  "settledBy": "Of two made-up jobs with the same title in one second, the second is refused and the first stays."
+  "guards": [
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_never_takes_the_file_of_another_one",
+      "strategy": "unit",
+      "claim": "Of two jobs with one title in the same second the second is refused, and no file changes. Ordinary jobs, rows and resolution jobs are tried in every pair.",
+      "control": "The first one is written in each pair.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-12-job-names-results.md#how-it-was-checked"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_another_command_writes_while_this_one_waits_for_its_turn_stays_too",
+      "strategy": "unit",
+      "claim": "The look counts only under the lock, so a job that another command writes just before stays.",
+      "control": "Without the lock or with the look before it, the test fails.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-12-job-names-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "next": "Look under the submission lock whether a job has the name, before anything of the new job is written.",
+  "differential": {
+    "kind": "historical",
+    "failure": "SystemExit not raised: the second job took the file of the first.",
+    "fixed": "The second is refused with the taken name, and the first stays unchanged.",
+    "evidence": "llm-dlc/loops/ink-12-job-names-results.md#how-it-was-checked"
+  },
+  "fix": "ebdb3f29ffb9a9c1708de5dd4b57cbee5887d0f8"
 }

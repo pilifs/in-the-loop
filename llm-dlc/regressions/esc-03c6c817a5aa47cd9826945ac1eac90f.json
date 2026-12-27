@@ -1,0 +1,48 @@
+{
+  "id": "esc-03c6c817a5aa47cd9826945ac1eac90f",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Job submission",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_resolve",
+    "jobs/pipeline.py::new_id"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "ink-12",
+  "head": "9580aaa6567535162e8058f000ac8575c7e89a87",
+  "expected": "Every job that resolve says it wrote is there afterwards.",
+  "symptom": "Six made-up resolve commands answered one request at the same time. Three said that they wrote the job, and one file was there.",
+  "evidence": "llm-dlc/loops/ink-12-job-names-results.md#what-went-wrong",
+  "invariant": "Writing a job never replaces another one.",
+  "cause": "The name is made of the second and the title, and resolve wrote over a file of that name.",
+  "miss": "missing scenario",
+  "whyMissed": "One older test replaced its own jobs within a second and counted on it.",
+  "lesson": "If a name is made from the time, try two in the same moment.",
+  "next": "Skip the request whose job name is taken, also in the preview, and go on with the others.",
+  "related": [
+    "esc-b53e581f89734bd5be5160aa37231cc0"
+  ],
+  "guards": [
+    {
+      "selector": "jobs/test_delayed_setup.py::RequestFiles.test_an_answer_never_takes_the_file_of_another_job",
+      "strategy": "unit",
+      "claim": "A request whose job name is taken is skipped by the command and its preview, and nothing of it is written.",
+      "control": "Another request in the same look gets its job, and both do once the name is free.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/ink-12-job-names-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The request counts as written, and the other command's job is not left there.",
+    "fixed": "The request is skipped with the taken name, and the other job stays.",
+    "evidence": "llm-dlc/loops/ink-12-job-names-results.md#how-it-was-checked"
+  },
+  "fix": "ebdb3f29ffb9a9c1708de5dd4b57cbee5887d0f8"
+}
