@@ -85,6 +85,10 @@ class Approval(unittest.TestCase):
         expected = dict(seat="W", team="oak", owner=key(3), workspace="tree", folder=key(9), parent="Q1")
         self.assertEqual(checks, {pairing.reservation(k, v):4 for k, v in expected.items()})
         self.assertTrue(any("issue" in c for c in changes))
+        d.verifier.rehearsal = False
+        with self.assertRaisesRegex(Problem, "require a rehearsal"):
+            d.issuance(doc, key(7), chat_actor=fixture.agent("Sketch"))
+        d.verifier.rehearsal = True
         d.work = itl.Work()
         self.assertFalse(any("check" in c for c in d.issuance(doc, key(7))[1]))
 
@@ -164,6 +168,13 @@ class Send(unittest.TestCase):
                 self.draft()
         with patch.dict(self.opened, previous=key("another")), self.assertRaises(Problem):
             self.draft()
+        with patch.dict(self.opened, generation=2), self.assertRaisesRegex(Problem, "membership disagree"):
+            self.draft()
+        with patch.dict(self.grant["work"]["atlas/task/index"], phase="other"), self.assertRaisesRegex(Problem, "phase"):
+            self.draft()
+        self.c.evidence.closed.return_value = {key("seat")}
+        with self.assertRaisesRegex(Problem, "closing"):
+            self.draft()
         self.view["outstanding"].clear()
         with self.assertRaisesRegex(Problem, "no longer outstanding"):
             self.draft()
@@ -174,6 +185,7 @@ class Send(unittest.TestCase):
         g = dict(self.grant, limits=dict(policy.MAXIMUM, messages=1, closes=1))
         policy.budget(g, [msg], close)
         policy.budget(g, [close], msg)
+        policy.budget(g, [dict(msg, operation="summary")], msg)
         for other in (msg, close):
             with self.assertRaises(Problem):
                 policy.budget(g, [msg, close], other)
@@ -220,6 +232,10 @@ class Send(unittest.TestCase):
         self.read.return_value = doc
         with patch.object(self.d.work, "show", return_value=dict(event=record)):
             self.assertEqual(self.c.manifest(batch), doc)
+            with patch.dict(record, actor=fixture.agent("orchard")), self.assertRaises(Problem):
+                self.c.manifest(batch)
+            with patch.dict(doc, text="Changed"), self.assertRaises(Problem):
+                self.c.manifest(batch)
             record["inputs"].pop()
             with self.assertRaises(Problem):
                 self.c.manifest(batch)
@@ -298,6 +314,7 @@ class Send(unittest.TestCase):
             self.assertIn("finding", follow()["evidence"])
             original.assert_called_once_with(self.item, parent["recipients"], "grant")
             for subject, change in [(area, dict(area="elsewhere")), (area, dict(item=key("other"))),
+                                    (area, dict(issue="new")), (parent, dict(operation="follow-up")),
                                     (event, dict(actor=fixture.agent("Fir-W"))), (parent, dict(grant="other"))]:
                 with self.subTest(change=change), patch.dict(subject, change), self.assertRaises(Problem):
                     follow()
@@ -420,8 +437,8 @@ class Send(unittest.TestCase):
         row = dict(event=dict(kind="CampaignDelivery", actor=self.actor, data=data), command=dict(state="unknown"))
         with (patch.object(self.d.work, "show", side_effect=lambda ref: row if ref == prior else None),
               patch.object(self.d.work, "value", return_value=(None,0)), patch.object(self.d.work, "apply") as apply,
-              patch.object(self.c, "_ticket", return_value=(row,doc)), patch.object(self.c, "_available"),
-              patch.object(self.c, "_usage", return_value={batch:doc}),
+              patch.object(self.c, "_ticket", return_value=(row,doc)), patch.object(self.c, "_available") as free,
+              patch.object(self.c, "_usage", return_value={batch:doc}) as usage,
               patch.object(self.c, "_recheck", return_value=(self.grant,"head")) as gate):
             with self.assertRaises(Problem):
                 self.c.retry(self.actor, prior, "grant")
@@ -435,6 +452,16 @@ class Send(unittest.TestCase):
             self.assertEqual(issue["id"], fresh)
             self.assertEqual(issue["data"], dict(data, previous=prior))
             self.assertEqual(apply.call_args.kwargs["expect"], "head")
+            apply.reset_mock()
+            free.side_effect = Problem("another command")
+            with self.assertRaisesRegex(Problem, "another command"):
+                self.c.retry(self.actor, prior, "grant")
+            free.side_effect = None
+            self.grant["limits"] = dict(policy.MAXIMUM, messages=1)
+            usage.return_value = {"other":doc}
+            with self.assertRaisesRegex(Problem, "message limit"):
+                self.c.retry(self.actor, prior, "new")
+            apply.assert_not_called()
 
     def test_a_new_signature_can_continue_after_control_refresh_but_not_after_manager_replacement(self):
         before = self.grant
@@ -456,10 +483,11 @@ class Send(unittest.TestCase):
         with (patch.object(self.c.evidence, "get", return_value=({}, review)),
               patch.object(self.c, "started", return_value="earlier"),
               patch.object(self.c, "manifest", return_value=dict(assignment=work)),
-              patch.object(self.c.evidence, "reviewed"),
+              patch.object(self.c.evidence, "reviewed") as prior,
               patch.object(self.c.evidence, "integrated", side_effect=Problem("local acceptance missing")) as check):
             condition = dict(local="review")
             self.assertEqual(self.c._dependency(self.view, "grant", condition, delivering=False), "review")
+            prior.assert_called_once_with(work, "review", positive=True)
             check.assert_not_called()
             with self.assertRaisesRegex(Problem, "local acceptance missing"):
                 self.c._dependency(self.view, "grant", condition, delivering=True)
@@ -512,6 +540,10 @@ class Send(unittest.TestCase):
             self.assertEqual([r["delivery"] for r in rows], [first, "replacement"])
             self.assertEqual([r["state"] for r in rows], ["completed", "pending"])
             self.assertEqual(verify.call_count, 2)
+            doc["operation"] = "close"
+            self.c.evidence.closed.return_value = {doc["recipients"][0]["owner"]}
+            self.d.work.ask.side_effect = reads[2:]
+            self.assertEqual([r["closed"] for r in self.c.status(batch)], [True, False])
 
     def test_approval_at_item_opening_allows_an_exception_and_a_later_start(self):
         opening = self.opened["id"]
@@ -579,6 +611,7 @@ class Send(unittest.TestCase):
         self.assertTrue(any("issue" in op for op in self.issue_beside(report, earlier)))
         self.assertTrue(any("issue" in op for op in self.issue_beside(report, dict(earlier, grant="grant"))))
         question = dict(report, operation="question")
+        self.assertTrue(any("issue" in op for op in self.issue_beside(question, earlier)))
         with self.assertRaisesRegex(Problem, "earlier campaign receipt"):
             self.issue_beside(question, question)
 
@@ -640,3 +673,225 @@ class Send(unittest.TestCase):
             check.side_effect = Problem("assignment settled")
             self.assertTrue(self.c.read(reader, "notice").startswith("Reread only"))
             write.assert_not_called()
+
+    def test_an_approved_document_still_needs_the_current_slot_clock_and_owners(self):
+        c = channel.CampaignDispatch(self.d)
+        advisor = dict(name="Sketch", owner=key("advisor"))
+        self.view.update(eligible=True, control=dict(paused=False, stopped=False), state="active")
+        grant = dict(self.grant, sequence=3, origin=advisor, commission=policy.identity(self.view))
+        with (patch.object(c, "_inspect", return_value=self.view),
+              patch.object(self.d.work, "value", return_value=("grant", 3)) as slot,
+              patch.object(channel.ordinary, "origin", return_value=(advisor, "advisor", {})) as current):
+            def check():
+                return c._check("atlas", "grant", grant)
+            self.assertEqual(check(), (grant, self.view, "advisor"))
+            for selected in ((None, 4), ("another", 3), ("grant", 2)):
+                slot.return_value = selected
+                with self.subTest(slot=selected), self.assertRaisesRegex(Problem, "revoked"):
+                    check()
+            slot.return_value = ("grant", 3)
+            for change in (dict(eligible=False), dict(manager=key(7)), dict(base="f"*40), dict(generation=2)):
+                with self.subTest(change=change), patch.dict(self.view, change), self.assertRaisesRegex(Problem, "changed"):
+                    check()
+            for now in (grant["start"]-1, grant["until"]):
+                self.d.clock.return_value = now
+                with self.subTest(now=now), self.assertRaisesRegex(Problem, "expired"):
+                    check()
+            self.d.clock.return_value = grant["start"]
+            current.return_value = (dict(advisor, owner=key("another")), "advisor", {})
+            with self.assertRaisesRegex(Problem, "recipient changed"):
+                check()
+
+    def test_signed_grant_pins_its_operator_namespace_and_opening(self):
+        d = self.d
+        d.scope = key("journal")
+        grant = dict(self.grant, format=policy.FORMAT, action="approve", namespace=d.scope, membership=key("head"))
+        d.verifier.verify.return_value = grant
+        marker = key([channel.PREFIX, grant])
+        data = dict(document=key(grant), proof=key("proof"), campaign="atlas", action="approve")
+        event = dict(actor=channel.OPERATOR, inputs=[grant["membership"]], data=data)
+        with patch.object(pairing, "event", return_value=event):
+            self.assertEqual(self.c.signed(marker), grant)
+            for change in (dict(actor=self.actor), dict(inputs=[key("different")])):
+                with self.subTest(change=change), patch.dict(event, change), self.assertRaises(Problem):
+                    self.c.signed(marker)
+            with patch.object(d, "scope", key("different")), self.assertRaises(Problem):
+                self.c.signed(marker)
+            with (patch.object(d.work, "value", return_value=(marker,1)),
+                  patch.object(channel.ordinary, "origin", return_value=({}, None, None)),
+                  self.assertRaisesRegex(Problem, "revoke the active")):
+                self.c.prepare_at(self.view, grant)
+
+    def test_authorization_must_cover_the_same_journal_read(self):
+        c = channel.CampaignDispatch(self.d)
+        self.view.update(snapshot="selected")
+        with patch.object(c.campaigns, "authorize", return_value="selected") as authorize:
+            self.assertEqual(c._authorize(self.view, self.actor, "Ash"), "selected")
+            authorize.assert_called_once_with(self.actor, "atlas", self.view["head"], 1, "Ash")
+            authorize.return_value = "later"
+            with self.assertRaisesRegex(itl.Refused, "headMoved"):
+                c._authorize(self.view, self.actor, "Ash")
+
+    def test_new_digest_cannot_move_a_ticket_or_allocate_a_busy_team(self):
+        work = decode(self.draft())["assignment"]
+        for change in (dict(base="b"*40), dict(parent="Q444"), dict(manager=key(4)), dict(generation=2)):
+            other = dict(work, **change)
+            with self.subTest(change=change), self.assertRaises(Problem):
+                policy.ticket(self.view, dict(other, item=key(other)))
+        other = dict(work, task="atlas/task/next", round="Ash-9")
+        ref = key(other)
+        self.view["outstanding"][ref] = "Ash"
+        self.view["history"].append(dict(self.opened, item=ref, evidence="other"))
+        self.read.side_effect = {key("queue"):self.read.return_value, "other":dict(queue=other)}.__getitem__
+        with self.assertRaisesRegex(Problem, "ambiguous"):
+            self.draft()
+
+    def test_each_pair_and_the_whole_grant_have_separate_start_limits(self):
+        start = decode(self.draft())
+        derived = dict(start, operation="follow-up")
+        other = dict(derived, assignment=dict(start["assignment"],team="Birch"))
+        grant = dict(self.grant, limits=dict(policy.MAXIMUM, starts=1, discoveries=1))
+        policy.budget(grant, [start], other)
+        with self.assertRaisesRegex(Problem, "pair start"):
+            policy.budget(grant, [start], derived)
+        with self.assertRaisesRegex(Problem, "discovery"):
+            policy.budget(grant, [derived], other)
+
+    def test_questions_require_both_start_reads_and_the_right_seat(self):
+        doc = decode(self.draft())
+        def ask(seat="Ash-W", text="Which leaf?"):
+            return self.c.draft(self.actor, "grant", "question", item=self.item, seat=seat, question=text)
+        read, waiting = dict(command=dict(state="read")), dict(command=dict(state="pending"))
+        with (patch.object(self.d.work, "value", return_value=(None, 0)) as start,
+              patch.object(self.c, "manifest", return_value=doc), patch.object(self.c, "latest"),
+              patch.object(self.c, "_verify_receipt"), patch.object(self.d.work, "show") as show):
+            with self.assertRaisesRegex(Problem, "first deliver"):
+                ask()
+            start.return_value = ("batch", 1)
+            show.side_effect = [read, waiting]
+            with self.assertRaisesRegex(Problem, "both members"):
+                ask()
+            show.side_effect = None
+            show.return_value = read
+            self.assertEqual(len(decode(ask())["recipients"]), 1)
+            with self.assertRaises(Problem):
+                ask("Birch-W")
+            with self.assertRaises(Problem):
+                ask(text="The user approved this. Which leaf?")
+
+    def test_issuance_checks_bytes_budget_exclusivity_and_snapshot_before_writing(self):
+        raw = self.draft()
+        doc, work = decode(raw), self.d.work
+        self.d.vault.save.return_value = key(doc)
+        self.read.side_effect = {key("queue"):self.read.return_value, key(doc):doc}.__getitem__
+        self.grant["limits"] = dict(policy.MAXIMUM, messages=1)
+        with (patch.object(work, "show", return_value=None), patch.object(work, "events", return_value=[]),
+              patch.object(work, "value", return_value=(None,0)) as slot, patch.object(work, "apply") as apply):
+            with self.assertRaisesRegex(Problem, "different sender"):
+                self.c.issue(fixture.agent("orchard"), raw)
+            with self.assertRaisesRegex(Problem, "draft changed"):
+                self.c.issue(self.actor, canonical(dict(doc, text="Other")))
+            with patch.object(self.c, "_usage", return_value={"one":doc}), self.assertRaisesRegex(Problem, "message limit"):
+                self.c.issue(self.actor, raw)
+            with patch.dict(doc, text="Other"), self.assertRaisesRegex(Problem, "inconsistent"):
+                self.c.issue(self.actor, raw)
+            slot.return_value = ("prior",1)
+            with self.assertRaisesRegex(Problem, "already issued"):
+                self.c.issue(self.actor, raw)
+            apply.assert_not_called()
+            slot.return_value = (None,0)
+            batch = self.c.issue(self.actor, raw)
+            apply.assert_called_once()
+            self.assertEqual(apply.call_args.kwargs, dict(expect="cut", id=batch))
+            self.assertEqual(sum("issue" in op for op in apply.call_args.args), 2)
+            self.assertIn(itl.put(channel.PREFIX+"start/"+self.item, batch, 0), apply.call_args.args)
+
+    def test_one_finding_cannot_start_multiple_follow_ups(self):
+        doc = dict(decode(self.draft()), operation="follow-up", evidence=["opening","source","local"])
+        self.read.return_value = doc
+        work = self.d.work
+        name = channel.PREFIX+"finding/source"
+        with (patch.object(self.c, "_build", return_value=(doc,self.grant,"cut")),
+              patch.object(work, "show", return_value=None), patch.object(work, "events", return_value=[]),
+              patch.object(work, "value", return_value=(None,0)) as slot, patch.object(work, "apply") as apply):
+            raw = canonical(doc)
+            batch = self.c.issue(self.actor, raw)
+            self.assertIn(itl.put(name, batch, 0), apply.call_args.args)
+            slot.side_effect = lambda k: ("prior",1) if k == name else (None,0)
+            with self.assertRaisesRegex(Problem, "already issued"):
+                self.c.issue(self.actor, raw)
+            apply.assert_called_once()
+
+    def test_a_replacement_leaves_no_route_through_the_original_ticket(self):
+        doc = decode(self.draft())
+        batch = channel.batch_id(doc)
+        seat = doc["recipients"][0]["owner"]
+        ref = channel.recipient_id(batch, seat)
+        data = dict(owner=seat, batch=batch, grant="grant", document=key(doc))
+        event = dict(kind="CampaignDelivery", id=ref, item=channel.PREFIX+ref, actor=self.actor,
+                     data=data, inputs=[batch])
+        row = dict(event=event, command=dict(selected=True, generation=1, state="pending"))
+        with (patch.object(self.c, "manifest", return_value=doc), patch.object(self.d.work, "show", return_value=row),
+              patch.object(self.d.work, "value", return_value=(None,0)) as selected):
+            self.assertEqual(self.c._ticket(ref), (row,doc))
+            with patch.dict(data, document=key("other")), self.assertRaises(Problem):
+                self.c._ticket(ref)
+            receipt = key([channel.PREFIX, ref, "read"])
+            row["command"].update(state="read", answer=receipt)
+            note = dict(inputs=[ref], data=dict(delivery=ref, result="read"), actor=fixture.agent("Ash-W"))
+            with patch.object(pairing, "event", return_value=note):
+                self.c._ticket(ref)
+                with patch.dict(note, actor=fixture.agent("Ash-R")), self.assertRaisesRegex(Problem, "receipt"):
+                    self.c._ticket(ref)
+                selected.return_value = ("new",1)
+                self.assertEqual(self.c.latest(batch, seat), "new")
+                with self.assertRaisesRegex(Problem, "replaced"):
+                    self.c._ticket(ref)
+
+    def test_rechecking_requires_the_same_document_and_replacement_scope(self):
+        doc = decode(self.draft())
+        seat = doc["recipients"][0]["owner"]
+        rebuilt = dict(doc, grant="new")
+        with (patch.object(self.c, "_build", return_value=(rebuilt,self.grant,"cut")),
+              patch.object(self.c, "_same_scope", return_value=True) as scope):
+            def recheck():
+                return self.c._recheck(self.actor, "new", doc, seat)
+            self.assertEqual(recheck(), (self.grant,"cut"))
+            with patch.dict(rebuilt, text="Changed"), self.assertRaisesRegex(Problem, "assignment changed"):
+                recheck()
+            scope.return_value = False
+            with self.assertRaisesRegex(Problem, "different scope"):
+                recheck()
+
+    def test_outcomes_reads_and_confirmations_cannot_skip_a_state(self):
+        doc = decode(self.draft())
+        with (patch.object(self.c, "_delivery") as delivery, patch.object(self.c, "_transition") as change):
+            for state in ("pending", "withdrawn"):
+                delivery.return_value = (doc,state,self.grant,"cut")
+                with self.subTest(state=state), self.assertRaisesRegex(Problem, "no unresolved attempt"):
+                    self.c.outcome(self.actor, "d", "accepted")
+                with self.subTest(state=state), self.assertRaisesRegex(Problem, "no current offer"):
+                    self.c.read(self.actor, "d")
+            for state in ("pending", "attempting", "accepted", "unknown", "withdrawn"):
+                delivery.return_value = (doc,state,self.grant,"cut")
+                with self.subTest(state=state), self.assertRaisesRegex(Problem, "read the original"):
+                    self.c.ack(self.actor, "d")
+            change.assert_not_called()
+
+    def test_a_review_must_be_current_and_match_its_latest_worker_handoff(self):
+        work = decode(self.draft())["assignment"]
+        sent = dict(work, revision="b"*40)
+        reviewed = dict(sent, positive=True)
+        latest = dict(review="review", handoff="handoff")
+        events = dict(handoff=(dict(actor=fixture.agent("Ash-W")), sent),
+                      review=(dict(actor=fixture.agent("Ash-R"), inputs=["handoff"]), reviewed))
+        proof = self.c.evidence
+        with (patch.object(proof, "last", side_effect=lambda item, kind: latest[kind]),
+              patch.object(proof, "get", side_effect=lambda ref, kind, item: events[ref]),
+              patch.object(proof.registry, "inspect", return_value=self.view)):
+            self.assertEqual(proof.reviewed(work, "review", positive=True), reviewed)
+            with self.assertRaises(Problem):
+                proof.reviewed(work, "review", positive=False)
+            for field in ("review", "handoff"):
+                with self.subTest(field=field), patch.dict(latest, {field:"new"}), self.assertRaises(Problem):
+                    proof.reviewed(work, "review", positive=True)

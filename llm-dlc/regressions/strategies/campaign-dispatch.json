@@ -318,6 +318,114 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_acknowledging_a_start_does_not_finish_the_assignment"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_approved_document_still_needs_the_current_slot_clock_and_owners"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A verified operator document cannot replace selection, expiry, roster and advisor checks.",
+      "reason": "Vary the selected generation and ID, exact time, manager, eligibility, base and advisor separately. Keep the valid document as the positive control.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_approved_document_still_needs_the_current_slot_clock_and_owners"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_signed_grant_pins_its_operator_namespace_and_opening"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A grant must originate with the operator at its own membership head and cannot displace an active one.",
+      "reason": "Change the author, activation or scope while keeping the verifier answer fixed. Check an attempted replacement during the active interval.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_signed_grant_pins_its_operator_namespace_and_opening"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_authorization_must_cover_the_same_journal_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The campaign authorization and ownership inspection must agree at the same head.",
+      "reason": "Assert the exact caller and arguments, then move the head returned by the membership service.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_authorization_must_cover_the_same_journal_read"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_new_digest_cannot_move_a_ticket_or_allocate_a_busy_team"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A correctly digested item remains bound to the admitted commission and a free pair.",
+      "reason": "Recompute the digest for each changed field. Challenge the same pair with two outstanding items.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_new_digest_cannot_move_a_ticket_or_allocate_a_busy_team"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_each_pair_and_the_whole_grant_have_separate_start_limits"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Start limits per pair and discovery limits across the grant are independent.",
+      "reason": "Use a second reserved pair to separate the global discovery counter from the per-pair start counter.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_each_pair_and_the_whole_grant_have_separate_start_limits"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_questions_require_both_start_reads_and_the_right_seat"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only both original reads enable an informational question to an original recipient.",
+      "reason": "Hold one member pending, complete the read and then vary the seat and the wording.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_questions_require_both_start_reads_and_the_right_seat"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_issuance_checks_bytes_budget_exclusivity_and_snapshot_before_writing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Issue checks the sender, stored bytes, prior decisions and budget at the authorized journal head.",
+      "reason": "Compare the final transaction with a clean start. Fail each altered input before a write, including a changed copy in the vault.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_issuance_checks_bytes_budget_exclusivity_and_snapshot_before_writing"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_finding_cannot_start_multiple_follow_ups"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A finding can support only one follow-up even when a separate private condition is present.",
+      "reason": "Check the recorded reservation and refuse a conflicting source while leaving every other slot empty.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_finding_cannot_start_multiple_follow_ups"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_replacement_leaves_no_route_through_the_original_ticket"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A current delivery requires its original document, exact receipt actor and latest selection.",
+      "reason": "Verify a pending ticket, a first read, another member's receipt and replacement of the selected command.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_replacement_leaves_no_route_through_the_original_ticket"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_rechecking_requires_the_same_document_and_replacement_scope"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recovery must reproduce the original message under equivalent signed scope.",
+      "reason": "Compare a revised grant ID with changed text and an incompatible grant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_rechecking_requires_the_same_document_and_replacement_scope"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_outcomes_reads_and_confirmations_cannot_skip_a_state"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Campaign outcome, first read and acknowledgment each have a required predecessor.",
+      "reason": "Supply a pending or withdrawn command to outcome and read. Try every unconfirmed state at acknowledgment and check that none writes.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_outcomes_reads_and_confirmations_cannot_skip_a_state"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_review_must_be_current_and_match_its_latest_worker_handoff"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Private review is bound to the latest handoff and the exact verdict.",
+      "reason": "Validate a positive review, demand a negative result and advance the handoff or review independently.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_review_must_be_current_and_match_its_latest_worker_handoff"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]
