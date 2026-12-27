@@ -1,0 +1,31 @@
+{
+  "id": "capture-decisions",
+  "behavior": "When can a newly captured prefix reuse an earlier rendering of a record?",
+  "paths": ["llm-dlc/tools/capture_store.py"],
+  "blocker": "A saved cut lacks the original input and the effective decisions at each marking pass. Reconstructing that history from real material would require private values. The tests generate both the input and the decisions.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Every new and corrected prefix matches a fresh rendering after a value approval or either form of review changes. Reopening the store preserves earlier bindings.",
+      "tests": [
+        "llm-dlc/tools/test_capture_decisions.py::Decisions.test_value",
+        "llm-dlc/tools/test_capture_decisions.py::Decisions.test_current_review",
+        "llm-dlc/tools/test_capture_decisions.py::Decisions.test_legacy_review",
+        "llm-dlc/tools/test_capture_decisions.py::Decisions.test_each_variant_keeps_its_own_marking_path"
+      ],
+      "reason": "A separate parser and fresh rules give the expected bytes before a separate scan. Changing one decision at a time covers later matches and reversals on invented records. This does not exercise publication.",
+      "alternative": "llm-dlc/tools/test_capture_store.py::Cuts.test_a_new_policy_corrects_every_earlier_cut_in_one_pass"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "An old index and checkpoint cannot establish agreement. Missing evidence prevents reuse and a full audit detects disagreement.",
+      "tests": [
+        "llm-dlc/tools/test_capture_decisions.py::Decisions.test_an_old_checkpoint_and_index_cannot_qualify_a_record",
+        "llm-dlc/tools/test_capture_decisions.py::Decisions.test_full_audit_compares_with_the_qualified_segment"
+      ],
+      "reason": "Only the real checkpoint, binding and segment readers show whether an old result can survive a restart.",
+      "shrink": "Use one invented record in a disposable store, with a missing source, a missing successor or a different segment digest.",
+      "alternative": "llm-dlc/tools/test_capture_store.py::Cuts.test_checkpoint_damage_forces_reparse_and_segment_damage_blocks_append_even_in_background"
+    }
+  ]
+}

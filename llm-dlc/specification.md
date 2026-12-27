@@ -864,8 +864,11 @@ original custody even when distinct private inputs produce the same public diges
 `sync.py check` scans verified prepared bytes before transfer and reports pending admission.
 A missing or damaged segment still fails. `check --rendered` requires the corresponding pages.
 A cut binds the exact scanner, generation, offsets, per-record digest and predecessor, and the uncompressed
-JSONL digest and length. The restricted index identifies which source records a decision affects. Each rendition
-keeps its own immutable identity. A later append or correction can reuse unchanged redacted segments.
+JSONL digest and length. For each rendering, the restricted index keeps keyed references to the decisions
+consulted on every marking pass. A later pass can find a value that the first pass could not see.
+Reuse checks value approvals and both forms of review ID against the current decisions. A record from an
+older index must be rendered from source before it can supply a new correction. Each rendition keeps its
+own immutable identity. A later append or correction can reuse unchanged redacted segments.
 An explicit [offline worker capture](../factory/clients/README.md#seal-and-verify-a-private-trace) uses the same
 store for a verified provider prefix and does not register a session for publication.
 
