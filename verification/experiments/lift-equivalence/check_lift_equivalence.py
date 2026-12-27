@@ -92,7 +92,8 @@ class LiftEquivalenceValidatorTests(unittest.TestCase):
             )
             self.assertEqual(res["verdict"], "accepted", f"{cid} failed: {res}")
             self.assertEqual(res["exitCode"], 0)
-            self.assertTrue(res["artifacts"]["pinsVerified"])
+            self.assertTrue(res["artifacts"]["classBytePinsVerified"])
+            self.assertTrue(res["artifacts"]["provenanceMetadataRecorded"])
 
             inv = res["instructionInventory"]
             exp_orig_cnt, exp_reads, exp_steps = expected_read_sites[cid]
@@ -198,7 +199,34 @@ class LiftEquivalenceValidatorTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             parsed = json.loads(buf.getvalue())
             self.assertEqual(parsed["verdict"], "accepted")
-            self.assertTrue(parsed["artifacts"]["pinsVerified"])
+            self.assertTrue(parsed["artifacts"]["classBytePinsVerified"])
+            self.assertTrue(parsed["artifacts"]["provenanceMetadataRecorded"])
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+    def test_verify_saved_rejects_duplicate_case_substitution_and_id_mismatch(self) -> None:
+        self.assertEqual(extract_lifts.verify_saved_evidence(HERE), 6)
+        scratch = extract_lifts.create_scratch_dir("lc-5-q182-verify-saved-")
+        try:
+            for sub in ("requests", "artifacts", "results"):
+                shutil.copytree(HERE / sub, scratch / sub)
+            self.assertEqual(extract_lifts.verify_saved_evidence(scratch), 6)
+
+            # 1. Overwrite `rates-capped.json` directly with `rates-indexed.json` (mismatched requestId vs filename).
+            shutil.copy2(scratch / "requests" / "rates-indexed.json", scratch / "requests" / "rates-capped.json")
+            with self.assertRaisesRegex(ValueError, "requestId"):
+                extract_lifts.verify_saved_evidence(scratch)
+
+            # 2. Rewrite `requestId` & `artifactBundle` on a duplicated valid case so count is still 6 -> caught via artifact/signature identity!
+            dup_req = json.loads((scratch / "requests" / "rates-indexed.json").read_text())
+            dup_req["requestId"] = "rates-capped"
+            dup_req["artifactBundle"] = "../artifacts/rates-capped.artifact.json"
+            (scratch / "requests" / "rates-capped.json").write_text(json.dumps(dup_req))
+            dup_art = json.loads((scratch / "artifacts" / "rates-indexed.artifact.json").read_text())
+            dup_art["caseId"] = "rates-capped"
+            (scratch / "artifacts" / "rates-capped.artifact.json").write_text(json.dumps(dup_art))
+            with self.assertRaisesRegex(ValueError, "originalClassesSha256|liftedClassSha256|duplicate"):
+                extract_lifts.verify_saved_evidence(scratch)
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
 
@@ -477,6 +505,77 @@ class LiftEquivalenceValidatorTests(unittest.TestCase):
         )
         self.assertEqual((ud_res["verdict"], ud_res["exitCode"]), ("unsupported_fragment", 3))
         self.assertEqual(ud_res["firstOffendingInstruction"]["originalPc"], 2)
+
+    def test_scope_refusals_volatile_field_throwing_jdk_callee_and_lifted_frame_bounds(self) -> None:
+        scratch = extract_lifts.create_scratch_dir("lc-5-q182-scope-check-")
+        try:
+            _, _, idx_lift = self.loaded_cases["rates-indexed"]
+
+            # 1. Volatile receiver field (`volatile long base`) -> refused as unsupported_fragment (exit 3).
+            vol_classes = extract_lifts.compile_java_sources(
+                scratch,
+                "volatile-field",
+                {"v/Vol.java": "package v; public class Vol { volatile long base; long fee(int n) { return base + n; } }"},
+            )
+            vol_req = {
+                "requestId": "U-volatile-field",
+                "targetMethod": {"owner": "v/Vol", "name": "fee", "descriptor": "(I)J"},
+                "liftedMethod": {"owner": "v/Vol$Footprint$fee", "name": "fee", "descriptor": "(IJ)J"},
+                "fieldOrder": [{"declaredBy": "v/Vol", "name": "base", "descriptor": "J"}],
+            }
+            vol_res = validate_lift.validate_pair(
+                original_class_bytes_list=[vol_classes["v/Vol"]],
+                lifted_class_bytes=idx_lift,
+                request=vol_req,
+                verify_pins=False,
+            )
+            self.assertEqual((vol_res["verdict"], vol_res["exitCode"]), ("unsupported_fragment", 3))
+            self.assertIn("volatile", vol_res["reason"])
+
+            # 2. Non-allowlisted JDK method `Math.addExact(JJ)J` (may throw ArithmeticException) -> unsupported_fragment (exit 3).
+            exact_classes = extract_lifts.compile_java_sources(
+                scratch,
+                "math-add-exact",
+                {"v/Ex.java": "package v; public class Ex { long base; long fee(int n) { return Math.addExact(base, (long) n); } }"},
+            )
+            ex_req = {
+                "requestId": "U-math-add-exact",
+                "targetMethod": {"owner": "v/Ex", "name": "fee", "descriptor": "(I)J"},
+                "liftedMethod": {"owner": "v/Ex$Footprint$fee", "name": "fee", "descriptor": "(IJ)J"},
+                "fieldOrder": [{"declaredBy": "v/Ex", "name": "base", "descriptor": "J"}],
+            }
+            ex_res = validate_lift.validate_pair(
+                original_class_bytes_list=[exact_classes["v/Ex"]],
+                lifted_class_bytes=idx_lift,
+                request=ex_req,
+                verify_pins=False,
+            )
+            self.assertEqual((ex_res["verdict"], ex_res["exitCode"]), ("unsupported_fragment", 3))
+            self.assertIn("addExact", ex_res["reason"])
+
+            # 3. Decodable lifted class with matching instructions but verifier-invalid max_stack=1 -> mismatch (exit 1), NOT invalid_classfile.
+            idx_req, idx_orig, _ = self.loaded_cases["rates-indexed"]
+            pcls = validate_lift.parse_class_bytes(idx_lift, "idx_lift")
+            low_stack_lift = extract_lifts.build_single_method_class_bytes(
+                class_name="a/Rates$Footprint$fee",
+                method_name="fee",
+                method_descriptor="(IJ[I)J",
+                method_access=0x0009,
+                max_stack=1,  # too small for 2-slot long `lload 1`!
+                max_locals=pcls.methods[0].code.max_locals,
+                code_bytes=pcls.methods[0].code.code_bytes,
+            )
+            ls_req = copy.deepcopy(idx_req)
+            ls_req["pins"]["liftedClassSha256"] = sha256_bytes(low_stack_lift)
+            ls_res = validate_lift.validate_pair(
+                original_class_bytes_list=idx_orig,
+                lifted_class_bytes=low_stack_lift,
+                request=ls_req,
+                verify_pins=True,
+            )
+            self.assertEqual((ls_res["verdict"], ls_res["exitCode"], ls_res["category"]), ("mismatch", 1, "frame_type_or_bounds"))
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
 
     def test_physical_jvm_corroboration_boundaries_and_reviewer_predictions(self) -> None:
         """Corroborate saved genuine bytes and reviewer-predicted mutants on `java -Xverify:all` without Cargo."""

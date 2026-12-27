@@ -164,6 +164,7 @@ POSITIVE_CASES: list[dict[str, Any]] = [
         "description": "Original indexed-loop a.Rates.fee(I)J lifted over [base:J, tiers:[I] -> (IJ[I)J",
         "sources": {"a/Rates.java": RATES_INDEXED_JAVA},
         "targetMethod": {"owner": "a/Rates", "name": "fee", "descriptor": "(I)J"},
+        "liftedMethod": {"owner": "a/Rates$Footprint$fee", "name": "fee", "descriptor": "(IJ[I)J"},
         "fieldOrder": [
             {"declaredBy": "a/Rates", "name": "base", "descriptor": "J"},
             {"declaredBy": "a/Rates", "name": "tiers", "descriptor": "[I"},
@@ -174,6 +175,7 @@ POSITIVE_CASES: list[dict[str, Any]] = [
         "description": "Rewritten for-each a.Rates.fee(I)J keeping tiers:[I in a local, lifted over [base:J, tiers:[I] -> (IJ[I)J",
         "sources": {"a/Rates.java": RATES_FOREACH_JAVA},
         "targetMethod": {"owner": "a/Rates", "name": "fee", "descriptor": "(I)J"},
+        "liftedMethod": {"owner": "a/Rates$Footprint$fee", "name": "fee", "descriptor": "(IJ[I)J"},
         "fieldOrder": [
             {"declaredBy": "a/Rates", "name": "base", "descriptor": "J"},
             {"declaredBy": "a/Rates", "name": "tiers", "descriptor": "[I"},
@@ -184,6 +186,7 @@ POSITIVE_CASES: list[dict[str, Any]] = [
         "description": "Capped variant a.Rates.fee(I)J (i < tiers.length && i < 8) compared to its OWN lift -> (IJ[I)J",
         "sources": {"a/Rates.java": RATES_CAPPED_JAVA},
         "targetMethod": {"owner": "a/Rates", "name": "fee", "descriptor": "(I)J"},
+        "liftedMethod": {"owner": "a/Rates$Footprint$fee", "name": "fee", "descriptor": "(IJ[I)J"},
         "fieldOrder": [
             {"declaredBy": "a/Rates", "name": "base", "descriptor": "J"},
             {"declaredBy": "a/Rates", "name": "tiers", "descriptor": "[I"},
@@ -194,6 +197,7 @@ POSITIVE_CASES: list[dict[str, Any]] = [
         "description": "Indexed a.Rates.fee(I)J lifted over union field list [base:J, floor:J, tiers:[I] -> (IJJ[I)J with unread floor:J",
         "sources": {"a/Rates.java": RATES_SUPERSET_JAVA},
         "targetMethod": {"owner": "a/Rates", "name": "fee", "descriptor": "(I)J"},
+        "liftedMethod": {"owner": "a/Rates$Footprint$fee", "name": "fee", "descriptor": "(IJJ[I)J"},
         "fieldOrder": [
             {"declaredBy": "a/Rates", "name": "base", "descriptor": "J"},
             {"declaredBy": "a/Rates", "name": "floor", "descriptor": "J"},
@@ -208,6 +212,7 @@ POSITIVE_CASES: list[dict[str, Any]] = [
             "b/WindowLedger.java": HELDBACK_WINDOW_LEDGER_JAVA,
         },
         "targetMethod": {"owner": "b/WindowLedger", "name": "checksum", "descriptor": "(IJ)J"},
+        "liftedMethod": {"owner": "b/WindowLedger$Footprint$checksum", "name": "checksum", "descriptor": "(IJJS[I)J"},
         "fieldOrder": [
             {"declaredBy": "b/WindowLedger", "name": "bias", "descriptor": "J"},
             {"declaredBy": "b/WindowLedger", "name": "scale", "descriptor": "S"},
@@ -222,6 +227,7 @@ POSITIVE_CASES: list[dict[str, Any]] = [
             "b/WindowLedger.java": HELDBACK_WINDOW_LEDGER_JAVA,
         },
         "targetMethod": {"owner": "b/WindowLedger", "name": "elementAt", "descriptor": "(I)J"},
+        "liftedMethod": {"owner": "b/WindowLedger$Footprint$elementAt", "name": "elementAt", "descriptor": "(IJSJ[I)J"},
         "fieldOrder": [
             {"declaredBy": "b/WindowLedger", "name": "bias", "descriptor": "J"},
             {"declaredBy": "b/WindowLedger", "name": "scale", "descriptor": "S"},
@@ -942,7 +948,12 @@ def run_jvm_corroboration(
     }
 
 
-def extract_and_validate_all(*, write_outputs: bool = True, keep_scratch: bool = False) -> dict[str, Any]:
+def extract_and_validate_all(
+    *,
+    write_outputs: bool = True,
+    output_dir: Path | None = None,
+    keep_scratch: bool = False,
+) -> dict[str, Any]:
     t0 = time.perf_counter()
     scratch = create_scratch_dir()
     try:
@@ -971,9 +982,10 @@ def extract_and_validate_all(*, write_outputs: bool = True, keep_scratch: bool =
         ran = subprocess.run([str(extractor_bin), str(spec_file)], capture_output=True, text=True, check=True)
         rust_outputs = json.loads(ran.stdout)
 
-        artifacts_dir = HERE / "artifacts"
-        requests_dir = HERE / "requests"
-        results_dir = HERE / "results"
+        dest_root = (output_dir or HERE).resolve()
+        artifacts_dir = dest_root / "artifacts"
+        requests_dir = dest_root / "requests"
+        results_dir = dest_root / "results"
         if write_outputs:
             artifacts_dir.mkdir(parents=True, exist_ok=True)
             requests_dir.mkdir(parents=True, exist_ok=True)
@@ -997,6 +1009,14 @@ def extract_and_validate_all(*, write_outputs: bool = True, keep_scratch: bool =
             orig_map = compiled_by_case[cid]
             lifted_bytes = bytes.fromhex(rout["liftedBytesHex"])
             lifted_sha = sha256_bytes(lifted_bytes)
+            expected_lifted = dict(case["liftedMethod"])
+            emitted_lifted = {
+                "owner": rout["liftedOwner"],
+                "name": rout["liftedName"],
+                "descriptor": rout["liftedDescriptor"],
+            }
+            if emitted_lifted != expected_lifted:
+                raise RuntimeError(f"producer emitted identity {emitted_lifted} != caller-owned {expected_lifted} on {cid}")
 
             bundle = {
                 "schema": "lift-equivalence-artifact-bundle/v1",
@@ -1021,18 +1041,15 @@ def extract_and_validate_all(*, write_outputs: bool = True, keep_scratch: bool =
                     "bytesHex": lifted_bytes.hex(),
                 },
             }
+            # Caller-owned request takes `liftedMethod` strictly from `case["liftedMethod"]`, never from `rout`.
             req = {
                 "schema": "lift-equivalence-request/v1",
                 "requestId": cid,
                 "description": case["description"],
                 "artifactBundle": f"../artifacts/{cid}.artifact.json",
-                "targetMethod": case["targetMethod"],
-                "liftedMethod": {
-                    "owner": rout["liftedOwner"],
-                    "name": rout["liftedName"],
-                    "descriptor": rout["liftedDescriptor"],
-                },
-                "fieldOrder": case["fieldOrder"],
+                "targetMethod": dict(case["targetMethod"]),
+                "liftedMethod": expected_lifted,
+                "fieldOrder": [dict(f) for f in case["fieldOrder"]],
                 "pins": {
                     "originalClassSha256ByInternalName": {
                         name: sha256_bytes(blob) for name, blob in sorted(orig_map.items())
@@ -1350,42 +1367,126 @@ def extract_and_validate_all(*, write_outputs: bool = True, keep_scratch: bool =
             shutil.rmtree(scratch, ignore_errors=True)
 
 
+def verify_saved_evidence(root_dir: Path = HERE) -> int:
+    """Strictly verify saved requests, artifacts, and summary without Cargo, tying filenames, IDs, and digests."""
+    req_dir = root_dir / "requests"
+    art_dir = root_dir / "artifacts"
+    summary_path = root_dir / "results" / "summary.json"
+    saved_summary = json.loads(summary_path.read_text())
+
+    cases_by_id = {c["caseId"]: c for c in POSITIVE_CASES}
+    expected_ids = set(cases_by_id.keys())
+
+    found_req_files = {p.name: p for p in sorted(req_dir.glob("*.json"))}
+    expected_req_files = {f"{cid}.json" for cid in expected_ids}
+    if set(found_req_files.keys()) != expected_req_files:
+        raise ValueError(f"request filename set {sorted(found_req_files)} != expected {sorted(expected_req_files)}")
+
+    found_art_files = {p.name: p for p in sorted(art_dir.glob("*.artifact.json"))}
+    expected_art_files = {f"{cid}.artifact.json" for cid in expected_ids}
+    if set(found_art_files.keys()) != expected_art_files:
+        raise ValueError(f"artifact filename set {sorted(found_art_files)} != expected {sorted(expected_art_files)}")
+
+    summary_rows = saved_summary.get("genuinePositivePairs", [])
+    summary_by_id = {row["caseId"]: row for row in summary_rows}
+    if len(summary_rows) != len(summary_by_id) or set(summary_by_id.keys()) != expected_ids:
+        raise ValueError(f"summary genuinePositivePairs IDs {sorted(summary_by_id)} != expected {sorted(expected_ids)}")
+
+    seen_lifted_shas: set[str] = set()
+    for cid in sorted(expected_ids):
+        case = cases_by_id[cid]
+        req_file = found_req_files[f"{cid}.json"]
+        art_file = found_art_files[f"{cid}.artifact.json"]
+        req = json.loads(req_file.read_text())
+        bundle = json.loads(art_file.read_text())
+
+        if req.get("requestId") != cid:
+            raise ValueError(f"{req_file.name}: requestId {req.get('requestId')!r} != filename stem {cid!r}")
+        expected_bundle_rel = f"../artifacts/{cid}.artifact.json"
+        if req.get("artifactBundle") != expected_bundle_rel:
+            raise ValueError(f"{req_file.name}: artifactBundle {req.get('artifactBundle')!r} != {expected_bundle_rel!r}")
+        if bundle.get("caseId") != cid:
+            raise ValueError(f"{art_file.name}: bundle caseId {bundle.get('caseId')!r} != {cid!r}")
+        if req.get("targetMethod") != case["targetMethod"]:
+            raise ValueError(f"{req_file.name}: targetMethod {req.get('targetMethod')} != expected {case['targetMethod']}")
+        if req.get("liftedMethod") != case["liftedMethod"]:
+            raise ValueError(f"{req_file.name}: liftedMethod {req.get('liftedMethod')} != expected {case['liftedMethod']}")
+        if req.get("fieldOrder") != case["fieldOrder"]:
+            raise ValueError(f"{req_file.name}: fieldOrder {req.get('fieldOrder')} != expected {case['fieldOrder']}")
+
+        orig_blobs, lifted_raw = validate_lift.load_artifacts_from_request(req_file, req)
+        res = validate_lift.validate_pair(
+            original_class_bytes_list=orig_blobs,
+            lifted_class_bytes=lifted_raw,
+            request=req,
+            verify_pins=True,
+        )
+        if res["verdict"] != "accepted" or not res["artifacts"].get("classBytePinsVerified"):
+            raise ValueError(f"SAVED VERIFY FAILED on {req_file.name}: {res}")
+
+        sum_art = summary_by_id[cid]["validator"]["artifacts"]
+        if res["artifacts"]["originalClassesSha256"] != sum_art["originalClassesSha256"]:
+            raise ValueError(f"{cid}: originalClassesSha256 mismatch against results/summary.json")
+        if res["artifacts"]["liftedClassSha256"] != sum_art["liftedClassSha256"]:
+            raise ValueError(f"{cid}: liftedClassSha256 mismatch against results/summary.json")
+        seen_lifted_shas.add(res["artifacts"]["liftedClassSha256"])
+
+    if len(seen_lifted_shas) != len(expected_ids):
+        raise ValueError("duplicate liftedClassSha256 across distinct genuine positive cases")
+    return len(expected_ids)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--verify-saved", action="store_true", help="Replay validate_lift.py offline on committed requests without Cargo")
-    parser.add_argument("--keep-scratch", action="store_true", help="Keep disposable scratch directory")
+    parser.add_argument("--no-write", action="store_true", help="Run full extraction and JVM corroboration in scratch without writing outputs")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help="Write regenerated artifacts/requests/results to DIR (use scratch to preserve committed checkout evidence)",
+    )
+    parser.add_argument(
+        "--write-checkout",
+        action="store_true",
+        help="Explicitly overwrite artifacts/, requests/, and results/summary.json in the checkout directory",
+    )
+    parser.add_argument("--keep-scratch", action="store_true", help="Keep disposable build scratch directory")
     args = parser.parse_args(argv)
 
     if args.verify_saved:
-        req_dir = HERE / "requests"
-        summary_path = HERE / "results" / "summary.json"
-        saved_summary = json.loads(summary_path.read_text())
-        checked = 0
-        for req_file in sorted(req_dir.glob("*.json")):
-            req = json.loads(req_file.read_text())
-            orig_blobs, lifted_raw = validate_lift.load_artifacts_from_request(req_file, req)
-            res = validate_lift.validate_pair(
-                original_class_bytes_list=orig_blobs,
-                lifted_class_bytes=lifted_raw,
-                request=req,
-                verify_pins=True,
-            )
-            if res["verdict"] != "accepted":
-                print(f"SAVED VERIFY FAILED on {req_file.name}: {res}", file=sys.stderr)
-                return 1
-            checked += 1
-        if checked != len(saved_summary["genuinePositivePairs"]):
-            print(f"expected {len(saved_summary['genuinePositivePairs'])} requests, found {checked}", file=sys.stderr)
+        try:
+            checked = verify_saved_evidence(HERE)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
             return 1
-        print(f"verified {checked} genuine producer lift pairs offline against saved requests & pins")
+        print(f"verified {checked} genuine producer lift pairs offline against saved requests, filenames, and pins")
         return 0
 
-    summary = extract_and_validate_all(write_outputs=True, keep_scratch=args.keep_scratch)
+    if args.no_write:
+        write_outputs = False
+        out_dir = None
+    elif args.output_dir is not None:
+        write_outputs = True
+        out_dir = args.output_dir.resolve()
+    elif args.write_checkout:
+        write_outputs = True
+        out_dir = HERE
+    else:
+        # Preserve initial checkout evidence by default when invoked without --write-checkout / --output-dir.
+        write_outputs = False
+        out_dir = None
+
+    summary = extract_and_validate_all(
+        write_outputs=write_outputs,
+        output_dir=out_dir,
+        keep_scratch=args.keep_scratch,
+    )
+    dest_note = f" (written to {out_dir})" if write_outputs and out_dir is not None else " (scratch only; checkout untouched)"
     print(
         f"extracted & verified {len(summary['genuinePositivePairs'])} genuine pairs, "
         f"1 harmless-encoding control, {len(summary['semanticMismatchControls'])} JVM-corroborated semantic mutants, "
         f"{len(summary['invalidClassfileControls'])} invalid-classfile controls, and "
-        f"{len(summary['unsupportedFragmentControls'])} unsupported-fragment controls in {summary['elapsedSeconds']}s"
+        f"{len(summary['unsupportedFragmentControls'])} unsupported-fragment controls in {summary['elapsedSeconds']}s{dest_note}"
     )
     return 0
 

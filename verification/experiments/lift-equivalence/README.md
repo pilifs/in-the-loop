@@ -39,21 +39,26 @@ All committed artifacts and results in [`results/summary.json`](results/summary.
   - [`lib/src/classfile/writer.rs`](../../../lib/src/classfile/writer.rs): `eb10007762867f986a2b51dbf0621f48eaaef906b61c8c91afbf5bb5338c1649`
   - [`lib/src/equivalence.rs`](../../../lib/src/equivalence.rs): `c6cb80df12267ee724d19773e46f9c879604832620ba5b100c1942d30a06d841`
 
-Unless `--skip-pins` is explicitly passed, [`validate_lift.py`](validate_lift.py) requires `request.pins` to pin every supplied original `.class` file, the lifted `.class` file, Java source SHA-256 digests, producer Rust file digests, and tool identities; missing, empty, or stale entries fail immediately as `mismatch` (`missing_pin`, `source_pin_mismatch`, or `lifted_pin_mismatch`) and are never inferred from a nearby checkout.
+Unless `--skip-pins` is explicitly passed, [`validate_lift.py`](validate_lift.py) requires `request.pins` and separates two provenance checks in `artifacts`:
+
+- **Cryptographically verified `.class` byte pins (`classBytePinsVerified`)**: exact class-set equality and SHA-256 comparison of every supplied original `.class` file (`originalClassSha256ByInternalName`) and the lifted `.class` file (`liftedClassSha256`) against the decoded bytes in memory.
+- **Recorded provenance metadata (`provenanceMetadataRecorded`)**: `javaSourceSha256`, `producerRustFiles`, and `toolIdentities` are checked to be present and non-empty in `request.pins` as recorded metadata; [`validate_lift.py`](validate_lift.py) never infers missing entries from or hashes a nearby checkout.
+
+Missing, empty, or stale entries fail immediately as `mismatch` (`missing_pin`, `source_pin_mismatch`, or `lifted_pin_mismatch`).
 
 ## Supported Bytecode Fragment and Verdict Taxonomy
 
 [`validate_lift.py`](validate_lift.py) emits four distinct machine-readable verdicts and exit codes:
 
-1. `accepted` (exit `0`): valid class files, original helper within the supported read-only fragment, provenance pins verified, and 100% of original and lifted instructions reconciled under the checked slot and control-flow bijection.
-2. `mismatch` (exit `1`): valid class files and eligible original helper, but the lifted class/method or provenance pins violate the lift specification (reports `category` and `firstOffendingInstruction`).
-3. `invalid_classfile` (exit `2`): malformed `.class` magic/version/constant pool, truncated or trailing bytes, invalid UTF-8/descriptors, category-2 `ldc` misuse, unknown opcodes, or out-of-bounds / mid-instruction branch or exception targets.
-4. `unsupported_fragment` (exit `3`): valid `.class` file, but the original helper (or a reachable static callee) falls outside the supported read-only fragment:
+1. `accepted` (exit `0`): decodable class files, original helper within the supported read-only fragment, `.class` byte pins verified and provenance metadata recorded, abstract frames verified on the target helper, reachable static application callees, and lifted method, and 100% of original and lifted instructions reconciled under the checked slot and control-flow bijection.
+2. `mismatch` (exit `1`): structurally decodable class files and eligible original helper, but the lifted class/method violates the lift specification, fails lifted frame/slot-bounds checking (`frame_type_or_bounds`, e.g., under-allocated `max_stack`/`max_locals` or slot mapping mismatch), or fails provenance pin checks (reports `category` and `firstOffendingInstruction`).
+3. `invalid_classfile` (exit `2`): malformed `.class` binary structure (magic/version/constant pool, truncated or trailing bytes, invalid UTF-8/descriptors) or undecodable JVMS Ch. 6 instruction stream (category-2 `ldc` misuse, unknown opcodes, out-of-bounds or mid-instruction branch/exception targets). Note that `invalid_classfile` is a structural/instruction-decoding check and does not claim full JVMS `4.10` `StackMapTable` verification of arbitrary non-target methods on every supplied class; verifier-invalid local/stack frame or slot-mapping defects on decodable target bytecode report `unsupported_fragment` (on the original) or `mismatch` (on the lift).
+4. `unsupported_fragment` (exit `3`): structurally decodable `.class` file, but the original helper (or a reachable static callee) falls outside the supported read-only fragment:
    - Concrete, non-static, non-synchronized, non-native, non-abstract class method with non-float primitive parameters (`Z`, `B`, `C`, `S`, `I`, `J`), non-void non-float primitive return type, and empty `exception_table`.
    - Non-overridable on the supplied application classpath (private, final, final class, or no overriding subclass on the classpath, with all `PermittedSubclasses` present) and no field-name hiding along the superclass chain.
-   - Local slot `0` (`this`) is never overwritten or incremented and is loaded **only** in contiguous `aload_0; getfield` pairs whose `getfield` PC is never a branch target and resolves to a non-static receiver field of non-float primitive or 1D non-float primitive array type (`[Z`, `[B`, `[C`, `[S`, `[I`, `[J`).
-   - Allowed operations: integer/long constant pushes, typed local loads/stores (`Int`, `Long`, and `Ref` holding a tagged receiver-field 1D primitive array), `iinc`, 32/64-bit two's-complement integer arithmetic and bitwise shifts (`Add`, `Sub`, `Mul`, `Neg`, `Shl`, `Shr`, `Ushr`, `And`, `Or`, `Xor`), `Div`/`Rem` **only** when immediately preceded by an unbranched non-zero literal push of matching kind, integer conversions (`i2l`, `l2i`, `i2b`, `i2c`, `i2s`), `lcmp`, `arraylength` and typed primitive `ArrayLoad` matching the tagged receiver-field array's element descriptor, category-safe stack manipulation (`pop`, `pop2`, `dup*`, `swap`), `IfZero`, `IfICmp`, `Goto`, `ireturn`/`lreturn`, and `invokestatic` either to approved pure JDK arithmetic (`java/lang/{Math,StrictMath,Integer,Long,Short,Byte}` with non-float primitive signature) or to non-recursive, `<clinit>`-free concrete static application methods verified in the same pure primitive sub-fragment.
-   - Explicitly refused: `putfield`, `getstatic`, `putstatic`, `aaload`, `ArrayStore`, object/array allocation (`new`, `newarray`, `anewarray`, `multianewarray`), `athrow`, exception handlers, `monitorenter`/`monitorexit`, `invokevirtual`/`invokespecial`/`invokeinterface`/`invokedynamic`, floating-point operations, `tableswitch`/`lookupswitch`/`jsr`/`ret`, reference equality/null branches (`if_acmpeq`/`if_acmpne`/`ifnull`/`ifnonnull`), variable divisors (potential `ArithmeticException`), and control-flow joins merging two distinct receiver array fields (`("Array", f_1) != ("Array", f_2)`).
+   - Local slot `0` (`this`) is never overwritten or incremented and is loaded **only** in contiguous `aload_0; getfield` pairs whose `getfield` PC is never a branch target and resolves to a **non-static, non-`volatile`** (`ACC_VOLATILE` excluded) receiver field of non-float primitive or 1D non-float primitive array type (`[Z`, `[B`, `[C`, `[S`, `[I`, `[J`).
+   - Allowed operations: integer/long constant pushes, typed local loads/stores (`Int`, `Long`, and `Ref` holding a tagged receiver-field 1D primitive array), `iinc`, 32/64-bit two's-complement integer arithmetic and bitwise shifts (`Add`, `Sub`, `Mul`, `Neg`, `Shl`, `Shr`, `Ushr`, `And`, `Or`, `Xor`), `Div`/`Rem` **only** when immediately preceded by an unbranched non-zero literal push of matching kind, integer conversions (`i2l`, `l2i`, `i2b`, `i2c`, `i2s`), `lcmp`, `arraylength` and typed primitive `ArrayLoad` matching the tagged receiver-field array's element descriptor, category-safe stack manipulation (`pop`, `pop2`, `dup*`, `swap`), `IfZero`, `IfICmp`, `Goto`, `ireturn`/`lreturn`, and `invokestatic` either to an explicit symbol allowlist of pure, total, state-free JDK integer/long functions (`APPROVED_JDK_PURE_STATIC_METHODS`, such as `Math.{min,max}(II)I`, `Math.{min,max}(JJ)J`, and total `Integer`/`Long` bit-twiddling/comparison helpers — excluding throwing `*Exact` / `divideUnsigned` methods) or to non-recursive, `<clinit>`-free concrete static application methods verified in the same pure primitive sub-fragment.
+   - Explicitly refused: `volatile` receiver fields (whose JMM acquire semantics on repeated reads are not preserved by one-time parameter lifting), `putfield`, `getstatic`, `putstatic`, `aaload`, `ArrayStore`, object/array allocation (`new`, `newarray`, `anewarray`, `multianewarray`), `athrow`, exception handlers, `monitorenter`/`monitorexit`, `invokevirtual`/`invokespecial`/`invokeinterface`/`invokedynamic`, non-allowlisted JDK calls (e.g., `Math.addExact`), floating-point operations, `tableswitch`/`lookupswitch`/`jsr`/`ret`, reference equality/null branches (`if_acmpeq`/`if_acmpne`/`ifnull`/`ifnonnull`), variable divisors (potential `ArithmeticException`), and control-flow joins merging two distinct receiver array fields (`("Array", f_1) != ("Array", f_2)`).
 
 ## Step-Preservation Argument, Assumptions, and Trust Boundary
 
@@ -72,7 +77,7 @@ Under the following explicit environment preconditions:
 1. **Non-null receiver** $r \ne \text{null}$ at the original instance call site (null-receiver `NullPointerException` is the caller/adapter's responsibility prior to helper entry),
 2. **Same initial arguments and live field values** (each lifted field parameter $F_r$ is passed the current value $r.F_r$ at call entry, including the identical heap reference for any 1D primitive array field, even if array elements were mutated between earlier and current calls),
 3. **Fixed resolution and verified, already-initialized classes** (no dynamically loaded overriding subclass; reachable application static callees have no `<clinit>`),
-4. **No concurrent heap interference or side effects** during the call (guaranteed internally because neither the helper nor its verified static callees write fields, arrays, or locks), and
+4. **Non-`volatile` fields and no concurrent heap interference or side effects** during the call (`ACC_VOLATILE` fields are explicitly refused, and neither the helper nor its verified static callees write fields, arrays, or locks), and
 5. **Sufficient JVM stack and heap resources** (modulo asynchronous `VirtualMachineError`),
 
 induction on execution step $t$ relates original JVM frame $(k_t, S_t, L_t)$ and lifted JVM frame $(k_t, S'_t, L'_t)$ at identical logical step index $k_t$:
@@ -143,18 +148,26 @@ Before reading any worker output, reviewer `lc-r-5` recorded two independent pre
    python3 -B verification/experiments/lift-equivalence/check_lift_equivalence.py -v
    ```
 
-3. **Full scratch regeneration from unmodified `jvmcontract::reuse::footprint::lift` + physical JVM sweep (~83 s, within the 5-minute / 4 GiB inline probe cap)**:
-   ```sh
-   systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
-     choom -n 500 -- timeout 300 \
-     python3 -B verification/experiments/lift-equivalence/extract_lifts.py
-   ```
-   *(In container sandboxes without a user D-Bus session bus for `systemd-run --user`, run `choom -n 500 -- timeout 300 python3 -B verification/experiments/lift-equivalence/extract_lifts.py`.)*
+3. **Full scratch regeneration from unmodified `jvmcontract::reuse::footprint::lift` + physical JVM sweep (~83 s, enforcing the required 5-minute / 4 GiB cgroup cap)**:
+   - Verify live regeneration without modifying the committed checkout evidence (`--no-write`), or write copies to a scratch directory (`--output-dir` under `~/.cache/in-the-loop/`):
+     ```sh
+     systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+       choom -n 500 -- timeout 300 \
+       python3 -B verification/experiments/lift-equivalence/extract_lifts.py --no-write
+     ```
+     ```sh
+     systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+       choom -n 500 -- timeout 300 \
+       python3 -B verification/experiments/lift-equivalence/extract_lifts.py \
+       --output-dir ~/.cache/in-the-loop/lift-equivalence-regen
+     ```
+   - Passing `--write-checkout` overwrites `artifacts/`, `requests/`, and `results/summary.json` in place; omit `--write-checkout` whenever preserving the initial committed evidence.
+   - In a container or session without a user D-Bus bus for `systemd-run --user`, do **not** run unscoped Cargo regeneration (which lacks the 4 GiB cgroup cap); leave live regeneration to a host user-`systemd` session and run the offline replay commands (steps 1 and 2) instead.
 
 ## What Reopens This Evidence
 
-Re-run [`extract_lifts.py`](extract_lifts.py) and [`check_lift_equivalence.py`](check_lift_equivalence.py) (or extend the fragment explicitly) if any of the following change:
+Re-run [`extract_lifts.py`](extract_lifts.py) (under the `systemd-run --user` 4 GiB scope) and [`check_lift_equivalence.py`](check_lift_equivalence.py) (or extend the fragment explicitly) if any of the following change:
 
-1. Any byte in [`lib/src/reuse/footprint.rs`](../../../lib/src/reuse/footprint.rs), [`lib/src/reuse.rs`](../../../lib/src/reuse.rs), [`lib/src/classfile/mod.rs`](../../../lib/src/classfile/mod.rs), [`lib/src/classfile/bytecode.rs`](../../../lib/src/classfile/bytecode.rs), [`lib/src/classfile/writer.rs`](../../../lib/src/classfile/writer.rs), or [`lib/src/equivalence.rs`](../../../lib/src/equivalence.rs) (`APPROVED_JDK_ARITH_CLASSES`).
+1. Any byte in [`lib/src/reuse/footprint.rs`](../../../lib/src/reuse/footprint.rs), [`lib/src/reuse.rs`](../../../lib/src/reuse.rs), [`lib/src/classfile/mod.rs`](../../../lib/src/classfile/mod.rs), [`lib/src/classfile/bytecode.rs`](../../../lib/src/classfile/bytecode.rs), [`lib/src/classfile/writer.rs`](../../../lib/src/classfile/writer.rs), or [`lib/src/equivalence.rs`](../../../lib/src/equivalence.rs).
 2. Any change to the Java source or compiled `.class` bytes of a validated helper or its reachable static callees, or to the caller-requested `fieldOrder`.
 3. Any JDK (`javac` / `java`) or Rust (`rustc`) upgrade that alters emitted bytecode shapes or widens `footprint.rs` eligibility beyond the fragment checked here (e.g., floating-point arithmetic, switches, multi-dimensional or reference arrays, or object-taking helpers).

@@ -12,11 +12,14 @@ methods, reconciles 100% of the instruction inventory on both sides, and reports
 one of four distinct verdicts:
 
   - `accepted`             (exit 0): valid original fragment and valid step-preserving static lift
-  - `mismatch`             (exit 1): valid class files and original fragment, but lifted method
-                                     violates the lift translation or provenance pins
-  - `invalid_classfile`    (exit 2): malformed `.class` structure, constant pool, or bytecode stream
-  - `unsupported_fragment` (exit 3): valid `.class` file, but original (or static callee) uses
-                                     features outside the supported read-only lift fragment
+  - `mismatch`             (exit 1): decodable class files and supported original fragment, but lifted
+                                     method violates the lift translation, lifted frame/slot bounds, or pins
+  - `invalid_classfile`    (exit 2): malformed `.class` binary structure, constant pool, or bytecode stream
+                                     (JVMS Ch. 4 format / Ch. 6 instruction decoding; does not claim full
+                                     JVMS 4.10 StackMapTable verification of arbitrary non-target methods)
+  - `unsupported_fragment` (exit 3): decodable `.class` file, but original (or static callee) uses
+                                     features outside the supported read-only lift fragment (including
+                                     `volatile` fields or non-allowlisted JDK callees)
 """
 from __future__ import annotations
 
@@ -29,14 +32,41 @@ import struct
 import sys
 from typing import Any
 
-APPROVED_JDK_ARITH_CLASSES = frozenset(
+# Exact pure, total, state-free JDK integer/long static methods (excluding throwing `*Exact` / `divideUnsigned`).
+APPROVED_JDK_PURE_STATIC_METHODS = frozenset(
     {
-        "java/lang/Math",
-        "java/lang/StrictMath",
-        "java/lang/Integer",
-        "java/lang/Long",
-        "java/lang/Short",
-        "java/lang/Byte",
+        ("java/lang/Math", "max", "(II)I"),
+        ("java/lang/Math", "max", "(JJ)J"),
+        ("java/lang/Math", "min", "(II)I"),
+        ("java/lang/Math", "min", "(JJ)J"),
+        ("java/lang/StrictMath", "max", "(II)I"),
+        ("java/lang/StrictMath", "max", "(JJ)J"),
+        ("java/lang/StrictMath", "min", "(II)I"),
+        ("java/lang/StrictMath", "min", "(JJ)J"),
+        ("java/lang/Integer", "compare", "(II)I"),
+        ("java/lang/Integer", "compareUnsigned", "(II)I"),
+        ("java/lang/Integer", "bitCount", "(I)I"),
+        ("java/lang/Integer", "numberOfLeadingZeros", "(I)I"),
+        ("java/lang/Integer", "numberOfTrailingZeros", "(I)I"),
+        ("java/lang/Integer", "highestOneBit", "(I)I"),
+        ("java/lang/Integer", "lowestOneBit", "(I)I"),
+        ("java/lang/Integer", "reverse", "(I)I"),
+        ("java/lang/Integer", "reverseBytes", "(I)I"),
+        ("java/lang/Integer", "rotateLeft", "(II)I"),
+        ("java/lang/Integer", "rotateRight", "(II)I"),
+        ("java/lang/Integer", "signum", "(I)I"),
+        ("java/lang/Long", "compare", "(JJ)I"),
+        ("java/lang/Long", "compareUnsigned", "(JJ)I"),
+        ("java/lang/Long", "bitCount", "(J)I"),
+        ("java/lang/Long", "numberOfLeadingZeros", "(J)I"),
+        ("java/lang/Long", "numberOfTrailingZeros", "(J)I"),
+        ("java/lang/Long", "highestOneBit", "(J)J"),
+        ("java/lang/Long", "lowestOneBit", "(J)J"),
+        ("java/lang/Long", "reverse", "(J)J"),
+        ("java/lang/Long", "reverseBytes", "(J)J"),
+        ("java/lang/Long", "rotateLeft", "(JI)J"),
+        ("java/lang/Long", "rotateRight", "(JI)J"),
+        ("java/lang/Long", "signum", "(J)I"),
     }
 )
 
@@ -48,6 +78,7 @@ ACC_PROTECTED = 0x0004
 ACC_STATIC = 0x0008
 ACC_FINAL = 0x0010
 ACC_SYNCHRONIZED = 0x0020
+ACC_VOLATILE = 0x0040
 ACC_NATIVE = 0x0100
 ACC_INTERFACE = 0x0200
 ACC_ABSTRACT = 0x0400
@@ -310,6 +341,10 @@ class FieldInfo:
     def is_static(self) -> bool:
         return bool(self.access & ACC_STATIC)
 
+    @property
+    def is_volatile(self) -> bool:
+        return bool(self.access & ACC_VOLATILE)
+
 
 @dataclass
 class MethodInfo:
@@ -321,6 +356,10 @@ class MethodInfo:
     @property
     def is_static(self) -> bool:
         return bool(self.access & ACC_STATIC)
+
+    @property
+    def is_volatile(self) -> bool:
+        return bool(self.access & ACC_VOLATILE)
 
     @property
     def is_private(self) -> bool:
@@ -1093,6 +1132,10 @@ class ApplicationHierarchy:
                         raise UnsupportedFragmentError(
                             f"field {cls.name}.{f.name}:{f.descriptor} is static, read via getfield"
                         )
+                    if f.is_volatile:
+                        raise UnsupportedFragmentError(
+                            f"field {cls.name}.{f.name}:{f.descriptor} is volatile (acquire semantics not preserved by parameter lifting)"
+                        )
                     return QualifiedField(declared_by=cls.name, name=f.name, descriptor=f.descriptor)
         raise UnsupportedFragmentError(
             f"field {sym.owner}.{sym.name}:{sym.descriptor} not declared on supplied class hierarchy"
@@ -1546,7 +1589,7 @@ def _validate_static_callee(
     call_stack: list[tuple[str, str, str]],
     verified_callees: set[tuple[str, str, str]],
 ) -> tuple[str, str, str]:
-    if sym.owner in APPROVED_JDK_ARITH_CLASSES:
+    if (sym.owner, sym.name, sym.descriptor) in APPROVED_JDK_PURE_STATIC_METHODS:
         c_params, c_ret = parse_method_descriptor(sym.descriptor)
         _check_supported_signature(c_params, c_ret, f"JDK arithmetic callee {sym.owner}.{sym.name}")
         return (sym.owner, sym.name, sym.descriptor)
@@ -1554,7 +1597,7 @@ def _validate_static_callee(
     found = hierarchy.find_method(sym.owner, sym.name, sym.descriptor)
     if found is None:
         raise UnsupportedFragmentError(
-            f"calls {sym.owner}.{sym.name}{sym.descriptor}, which is outside application classes and approved JDK arithmetic"
+            f"calls {sym.owner}.{sym.name}{sym.descriptor}, which is outside application classes and allowlisted pure JDK methods"
         )
     decl_cls, decl_m = found
     declared_id = (decl_cls.name, decl_m.name, decl_m.descriptor)
@@ -1870,7 +1913,7 @@ def _check_direct_callee_accessibility_from_lifted(
 ) -> None:
     lifted_pkg = package_of(lifted_class_name)
     for sym in direct_callees:
-        if sym.owner in APPROVED_JDK_ARITH_CLASSES:
+        if (sym.owner, sym.name, sym.descriptor) in APPROVED_JDK_PURE_STATIC_METHODS:
             continue
         found = hierarchy.find_method(sym.owner, sym.name, sym.descriptor)
         assert found is not None
@@ -2331,7 +2374,8 @@ def validate_pair(
             "artifacts": {
                 "originalClassesSha256": orig_digests,
                 "liftedClassSha256": lifted_cls.sha256,
-                "pinsVerified": pins_checked,
+                "classBytePinsVerified": pins_checked,
+                "provenanceMetadataRecorded": pins_checked,
             },
             "derivedFootprint": {
                 "reads": [qf.to_dict() for qf in derived_reads],
@@ -2359,10 +2403,10 @@ def validate_pair(
                 "harmlessEncodingDifferencesSample": harmless_changes[:12],
             },
             "trustedAssumptions": [
-                "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+                "Independent Python JVMS Ch. 4/6 decoder and abstract frame verifier on target, reachable static callees, and lifted method (not full JVMS 4.10 verification of unrelated methods)",
                 "Non-null receiver at original call site (null receiver handled by caller/adapter)",
                 "Fixed classpath resolution with no dynamically loaded overriding subclasses",
-                "Verified, already-initialized classes and interference-free heap during the call",
+                "Verified, already-initialized classes, non-volatile fields, and interference-free heap during the call",
                 "Sufficient JVM stack and heap resources (no VirtualMachineError)",
                 "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution",
             ],
