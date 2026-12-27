@@ -12,7 +12,8 @@ This round checked whether the tests around setup and test evidence notice the f
   [one more](#a-first-job-without-its-level), which round spy-12 repaired. Round spy-13 repaired
   [what `resubmit` did with a request](#a-job-that-is-submitted-again), and round spy-14 the case of
   [a job that names a commit without its request](#a-job-that-names-a-commit-without-its-request). Round spy-15 repaired
-  [a test that watched how a job is written](#a-test-that-watched-how-a-job-is-written).
+  [a test that watched how a job is written](#a-test-that-watched-how-a-job-is-written). Round spy-q89 repaired
+  [a job's commit that moved, and its level](#a-commit-that-moved-and-a-level-that-was-too-low).
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -347,8 +348,8 @@ machine and the day, so the commands refuse it all the same.
 In made-up repositories with real Git, 60 of 96 combinations went wrong before. Exactly these are refused now, and the other 36 are
 accepted as before.
 
-A name that moves, such as `HEAD~1`, is looked up when the job is submitted. Once the job itself is committed, it can mean another
-commit, which may lack the request. sp-r showed this. It was so before and hasn't changed.
+The job still had a name that moves, such as `HEAD~1`, and once it was committed itself, the name could mean another commit. sp-r showed
+this. [Round spy-q89 repaired it](#a-commit-that-moved-and-a-level-that-was-too-low).
 
 These tests hold it, and each fails on `7336d9fb0dd1`. Only the last one starts processes, for its real commits:
 
@@ -385,6 +386,61 @@ of them the job in memory was right and only the file lacked the commit. The old
 the same file leave it passing.
 
 Four more tests replace `pipeline.write_json`. They cut off `submit --manifest` or collect what `resolve` writes, and both still use it.
+
+### A commit that moved and a level that was too low
+
+Round spy-q89, 27 December, on `73cb266d64bb`. sp-r found both in the review of round spy-14:
+
+- `submit` and `resubmit` stored a named commit as it was typed, and the runner looked it up later. The job's own commit moves a branch on,
+  so the job ran at another commit than the one that was checked. This is [esc-f7e765c55f094bc5a84078c2b8f9d4e5](../regressions/esc-f7e765c55f094bc5a84078c2b8f9d4e5.json).
+- They looked for the level of a request only in this checkout. If only the named commit has the request, the job stated a level that was too low,
+  and an older runner would have taken it. This is [esc-e964277f4c0444f39f69b82b204e38e0](../regressions/esc-e964277f4c0444f39f69b82b204e38e0.json).
+
+Both commands now replace the name by the full ID first. The level, the look at the requests and the job's name follow from that commit.
+Each request is read there once, for its level and to see that it is there. If Git can't read it, the job is refused.
+
+A script tried seven ways to submit with seven kinds of names, in made-up repositories with real Git. The branch moved on afterwards:
+
+| The commit is named by | Before | Now |
+|---|---|---|
+| Its full ID | Kept | Kept |
+| A short ID or a tag | Kept, stored as it was typed | Kept, stored as the full ID |
+| `main`, `HEAD`, `HEAD~1` or `main@{0}` | All 28 jobs ran at another commit | Kept, stored as the full ID |
+| Something that is no commit, such as `nowhere` or `^main` | Refused only if the job has a request | Refused |
+
+In the six cases where only the named commit had the request, the job stated level 1 instead of 7. Now it states 7.
+
+A row's work includes the text that names its commit, and two rules follow:
+
+- The same manifest gives the same jobs, also after the branch has moved. The commits that its names meant are kept in the batch's history
+  before the first job is written, so a submission that is cut off goes on with them. A changed manifest is looked up again.
+- Rows from before keep their text. Old code wrote the batches and the new one went on with them. A row whose text is unchanged gets the same
+  answer as before, and only a job that is really new gets the full ID. Another name for the same commit no longer starts the work again.
+
+A retry of an older row with a short ID gets a job with that short ID too. The row's registered work is a digest over this text, and with the
+full ID the next retry would count as other work. A short ID doesn't move, so the job still runs at the same commit.
+
+`resubmit` refuses a row or a resolution that was saved with a name that moves. Which commit it meant is for the submitter to say, so the
+refusal has the choices and nothing is written. Saved jobs stay as they are.
+
+`resolve` had neither fault. It writes full IDs, and a resolution job makes what its request needs with the code of its own commit.
+
+These tests hold it, and each fails on `73cb266d64bb`. Only the last two start processes, for their real commits:
+
+- `jobs/test_formats.py::Submission.test_a_job_keeps_the_commit_that_a_name_means_when_it_is_submitted`
+- `jobs/test_formats.py::Submission.test_a_job_states_the_level_that_its_request_has_at_the_commit_that_it_names`
+- `jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_keeps_the_commit_that_a_name_means`
+- `jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_states_the_level_of_its_request_at_the_commit_that_it_names`
+- `jobs/test_batch.py::WorkThatChangedAndWorkThatWasTriedAgain.test_a_row_keeps_its_commit_while_the_manifest_is_the_same`
+- `jobs/test_batch.py::WorkThatChangedAndWorkThatWasTriedAgain.test_a_submission_that_was_cut_off_goes_on_with_the_commits_that_it_began_with`
+- `jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at`
+- `jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_that_is_submitted_again_still_has_its_commit`
+
+sp-r's review found three gaps in the first version, which never left the pair: the submission that is cut off, one failed read of Git that
+gave a job too low a level, and an answer that lacked the commit of a row's newer job.
+
+Forty-two planted faults were all noticed. A preview of 400 rows that each name a commit and a request takes 1.7 s in a small repository,
+and took 2.5 s before.
 
 ## Planted faults
 

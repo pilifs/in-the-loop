@@ -35,6 +35,8 @@ class Batches(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(mock.patch.object(pipeline, "ROOT", self.root))
         self.manifest = copy.deepcopy(FIXTURE)
+        self.commits = {"0123abcd": "0123abcd" + "0" * 32}      # by a name that Git knows. A full ID is its own name
+        self.enterContext(mock.patch.object(pipeline, "resolve", lambda name: self.commits.get(name, name)))
 
     def files(self):
         """Every file under the repository's folder with the digest of its bytes (but the locks)."""
@@ -169,6 +171,16 @@ class SubmittingItAgain(Batches):
 
 
 class WorkThatChangedAndWorkThatWasTriedAgain(Batches):
+    def named(self, step="true", **names):
+        """Submits a manifest with a row for each NAME of a commit. What was done with each row, and how its job names the commit."""
+        template = {**self.manifest["template"], "steps": [{"name": "one", "run": step}]}
+        rows = [{**self.row("R01"), "row": row, "override": {"source": {"revision": name}}} for row, name in names.items()]
+        with mock.patch.object(os, "fsync"):      # nothing here is about a power cut
+            said = batch.submit({**self.manifest, "template": template, "rows": rows}, pipeline)
+        self.answered = {row["row"]: row.get("source") for row in said["rows"]}
+        files = {row["row"]: pipeline.layout.find_job(self.root, row["job"]).read_text() for row in said["rows"]}
+        return {row["row"]: (row["did"], (text := files[row["row"]]) and json.loads(text)["source"]["revision"]) for row in said["rows"]}
+
     def test_reusing_a_row_cannot_remove_its_wait_for_a_landing(self):
         self.manifest["rows"] = self.manifest["rows"][:1]
         self.manifest["template"]["links"] = {"afterBriefs": ["first", "second"]}
@@ -203,9 +215,90 @@ class WorkThatChangedAndWorkThatWasTriedAgain(Batches):
         self.assertEqual([(h["job"], h["why"]) for h in history], [(old["R40"], "submitted"), (said["R40"]["job"], "the row's work changed")])
         self.assertNotEqual(history[0]["work"], history[1]["work"])
 
+    # guards: esc-f7e765c55f094bc5a84078c2b8f9d4e5
+    def test_a_row_keeps_its_commit_while_the_manifest_is_the_same(self):
+        """Its jobs named the branch, and ran wherever that was by then. The same manifest still has to give the same jobs."""
+        first, moved = "a" * 40, "b" * 40
+        self.commits |= {"main": first, "aaaaaaaa": first}
+
+        def resolve(name):      # main moves on after the first look at it, so also between two rows
+            found = self.commits.get(name, name)
+            self.commits["main"] = moved if name == "main" else self.commits["main"]
+            return found
+        self.enterContext(mock.patch.object(pipeline, "resolve", resolve))
+        rows = {"branch": "main", "twin": "main", "short": "aaaaaaaa"}
+        self.assertEqual(self.named(**rows), dict.fromkeys(rows, ("written", first)))
+        before = self.files()
+        self.assertEqual(self.named(**rows), dict.fromkeys(rows, ("there", first)))
+        self.assertEqual(self.files(), before)
+        # That holds for one that wrote no job too, because only an estimate is new.
+        self.commits["main"] = first
+        self.manifest["template"]["resources"]["memory"] = "512M"
+        for _ in range(2):
+            self.assertEqual(self.named(**rows), dict.fromkeys(rows, ("there", first)))
+        # A changed manifest is looked up again. Another name of the same commit is no other work.
+        self.assertEqual(self.named(branch="main", short=first, new="main"), {"branch": ("superseded", moved), "short": ("there", first), "new": ("written", moved)})
+        # A late copy of an earlier manifest changes nothing. Its answer has the commit of the job that each row has now, if that can be read.
+        self.assertEqual(self.named(**rows), {"branch": ("there", moved), "twin": ("there", first), "short": ("there", first)})
+        self.assertEqual(self.answered, {"branch": moved, "twin": first, "short": first})
+        pipeline.layout.find_job(self.root, batch.read_map(self.root, "fixture-49")["rows"]["branch"]["current"]).write_text("")
+        self.named(**rows)
+        self.assertEqual(self.answered, {"branch": None, "twin": first, "short": first})
+
+    # guards: esc-f7e765c55f094bc5a84078c2b8f9d4e5
+    def test_a_submission_that_was_cut_off_goes_on_with_the_commits_that_it_began_with(self):
+        """The branch moves on before the next try. Looked up again, it would leave the jobs that are already written without a row."""
+        first, moved, rows = "a" * 40, "b" * 40, {"one": "main", "two": "main"}
+        self.commits["main"] = first
+        write = pipeline.write_json
+
+        def cut_off(path, document):      # right after the first job
+            write(path, document)
+            raise KeyboardInterrupt
+        with mock.patch.object(pipeline, "write_json", cut_off), self.assertRaises(KeyboardInterrupt):
+            self.named(**rows)
+        self.commits["main"] = moved
+        self.assertEqual(self.named(**rows), {"one": ("there", first), "two": ("written", first)})
+        self.assertEqual(len(self.job_files()), 2)
+
+    def test_the_commits_of_a_manifest_are_kept_only_with_its_jobs(self):
+        """What a name meant in a preview or a refused submission is no choice. If two submissions run at once, the first one's commits count."""
+        first, moved, rows = "a" * 40, "b" * 40, {"one": "main"}
+        self.commits["main"] = first
+        self.named(id=first, short="0123abcd")      # an ID can't move
+        self.assertEqual([name for name in self.files() if "/commits/" in name], [])
+        before = self.files()
+        manifest = {**self.manifest, "template": {**self.manifest["template"], "source": {"revision": "main"}}, "rows": self.manifest["rows"][:1]}
+        batch.submit(manifest, pipeline, dry_run=True)
+        with self.assertRaisesRegex(batch.Problem, "was created"):
+            batch.submit({**manifest, "created": "2026-12-27T00:00:00+00:00"}, pipeline)
+        self.assertEqual(self.files(), before)
+
+        def slow(name):      # another session is through with the same manifest before this one has its answer from Git
+            self.commits["main"] = moved
+            with mock.patch.object(pipeline, "resolve", self.commits.get):
+                self.named(**rows)
+            return first
+        with mock.patch.object(pipeline, "resolve", slow), self.assertRaisesRegex(batch.Problem, "another submission of this manifest was first"):
+            self.named(**rows)
+        self.assertEqual(self.named(**rows), {"one": ("there", moved)})
+
+    def test_an_older_row_stays_as_it_named_its_commit_and_a_new_job_gets_the_id(self):
+        """Until December 2026 a job had the name that the manifest gave. The text is part of the row's work."""
+        self.commits |= {"main": "a" * 40, "aaaaaaaa": "a" * 40}
+        with mock.patch.object(pipeline, "fix_commit", return_value=None):      # as it was
+            self.named(branch="main", short="aaaaaaaa")
+        self.commits["main"] = "b" * 40
+        stays = {"branch": ("there", "main"), "short": ("there", "aaaaaaaa")}
+        self.assertEqual(self.named(branch="main", short="aaaaaaaa"), stays)
+        self.assertEqual(self.named(branch="main", short="a" * 40, new="main"), {**stays, "new": ("written", "b" * 40)})
+        self.assertEqual(self.named("true again", branch="main", short="aaaaaaaa"), {"branch": ("superseded", "b" * 40), "short": ("superseded", "a" * 40)})
+
     def test_a_resubmission_with_other_resources_is_the_same_work_and_the_map_follows_it(self):
         self.manifest["rows"] = [self.row("R12"), self.row("R13")]
         self.row("R13")["override"] = {"source": {"revision": "0123abcd"}}
+        self.commits["different"] = "d" * 40
+        self.enterContext(mock.patch.object(os, "fsync"))      # nothing here is about a power cut
         plain, old_id = batch.submit(self.manifest, pipeline)["jobs"]
         old = json.loads(pipeline.layout.find_job(self.root, old_id).read_text())
         self.assertEqual(old["batch"]["row"], "R13")
@@ -245,7 +338,7 @@ class WorkThatChangedAndWorkThatWasTriedAgain(Batches):
         self.assertEqual((said["R13"]["did"], said["R13"]["job"]), ("there", new_id))
         self.assertFalse(batch.follow(self.root, pipeline, old, "20261128-110000-again", "a second time, from the old job"))   # it is not the row's current job any more
         self.assertFalse(batch.follow(self.root, pipeline, {"id": "20261128-120000-not-a-batchs"}, "x", "y"))
-        args.id, args.revision = new_id, old["source"]["revision"]
+        args.id, args.revision = new_id, "0123abcd"      # another name of the same commit
         with self.assertRaisesRegex(SystemExit, "already exists"):
             pipeline.cmd_resubmit(args)  # the same timestamp would overwrite the job being superseded
         names.return_value = "20261128-110000-again"

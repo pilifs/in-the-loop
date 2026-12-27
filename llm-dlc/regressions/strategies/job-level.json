@@ -20,6 +20,17 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A job that names a commit states the level of its requests there, also if this checkout lacks them. If one can't be read there, the job is refused.",
+      "tests": [
+        "jobs/test_formats.py::Submission.test_a_job_states_the_level_that_its_request_has_at_the_commit_that_it_names",
+        "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_states_the_level_of_its_request_at_the_commit_that_it_names",
+        "jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at"
+      ],
+      "reason": "The request is only at the commit. The first two tests make the commit up, and the last one asks real Git.",
+      "alternative": "jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Every word of a job or a request has the level that it came with. A higher level that the job already states stays.",
       "tests": [
         "jobs/test_view.py::ARunnersCode.test_every_word_of_a_jobs_schema_has_the_level_it_came_with"

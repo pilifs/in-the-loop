@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T06:11:24.867Z",
-  "duration_seconds": 466301,
+  "ended": "2026-12-27T07:25:44.493Z",
+  "duration_seconds": 470761,
   "stats": {
     "turns": 135,
-    "api_calls": 3982,
-    "tool_calls": 6108,
+    "api_calls": 4072,
+    "tool_calls": 6234,
     "tool_errors": 79,
-    "compactions": 52,
+    "compactions": 54,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8232,
-      "output_tokens": 8695385,
-      "cache_read_input_tokens": 1347648868,
-      "cache_creation_input_tokens": 26306294
+      "input_tokens": 8416,
+      "output_tokens": 9035944,
+      "cache_read_input_tokens": 1377309669,
+      "cache_creation_input_tokens": 27165985
     }
   },
   "tools": {
-    "Bash": 5933,
+    "Bash": 6057,
     "Write": 50,
     "Read": 35,
-    "ToolSearch": 25,
+    "ToolSearch": 26,
     "Agent": 21,
-    "TaskStop": 15,
+    "TaskStop": 16,
     "WebSearch": 10,
     "SendMessage": 9,
     "ListAgents": 3,
@@ -822,24 +822,52 @@
     {
       "index": 52,
       "started": "2026-12-27T03:29:47.464Z",
-      "ended": "2026-12-27T06:11:24.867Z",
+      "ended": "2026-12-27T06:26:39.538Z",
       "turns": 2,
-      "api_calls": 99,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 210,
-        "output_tokens": 200866,
-        "cache_read_input_tokens": 37071387,
-        "cache_creation_input_tokens": 534547
+        "input_tokens": 216,
+        "output_tokens": 212502,
+        "cache_read_input_tokens": 38184121,
+        "cache_creation_input_tokens": 537178
       },
-      "peak_context_tokens": 556098
+      "peak_context_tokens": 558729
+    },
+    {
+      "index": 53,
+      "started": "2026-12-27T06:26:41.158Z",
+      "ended": "2026-12-27T07:01:41.010Z",
+      "turns": 0,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 92,
+        "output_tokens": 226663,
+        "cache_read_input_tokens": 18070436,
+        "cache_creation_input_tokens": 542300
+      },
+      "peak_context_tokens": 563851
+    },
+    {
+      "index": 54,
+      "started": "2026-12-27T07:01:42.428Z",
+      "ended": "2026-12-27T07:25:44.493Z",
+      "turns": 0,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 86,
+        "output_tokens": 102260,
+        "cache_read_input_tokens": 10477631,
+        "cache_creation_input_tokens": 314760
+      },
+      "peak_context_tokens": 336311
     }
   ],
   "log": {
-    "sha256": "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450",
-    "bytes": 56377695,
-    "lines": 47267,
+    "sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba",
+    "bytes": 57872592,
+    "lines": 48280,
     "gzip_bytes": null,
-    "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
+    "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3478,6 +3506,46 @@
       "summary": "older-example-proofs · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-225600-older-example-proofs-319-972e6d34: passed: 1 passed step(s) in 1m29s, peak 574.5 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-225600-older-example-proofs-336-81522942: passed: 1 passed step(s) in 1m34s, peak 470.4 MiB (estimated 8m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450"
+    },
+    {
+      "change_id": "orzylyolpkwywxvvwrptqsxpknkymmxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the commit that a job was submitted with, and its level",
+      "body": "submit and resubmit stored a named commit as it was typed. The runner looked it up later, and by then the job's own commit had moved a branch or HEAD~1 on. The job ran at another commit than the one that was checked. If only the named commit had the job's setup request, the job also stated a format level that was too low.\n\nBoth commands now replace the name by the full commit ID first. The level, the look at the requests and the job's name follow from that commit. This holds for options, job files and manifests in both formats, and a preview shows the ID. A name that Git doesn't know is always refused.\n\nThe same manifest still gives the same jobs after the branch has moved, and a row's retry can give its commit any name. Rows from before keep their text. resubmit refuses an older row or resolution whose name can move, and says what to do instead.\n\nIn made-up repositories 28 of 49 jobs ran at another commit before, and none does now. Six jobs stated too low a level, and now state the right one. 28 planted faults were all noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c"
+    },
+    {
+      "change_id": "ztlysxzyqwksnpsyqtvoxqpkttpptoks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the records of a moved commit and its level",
+      "body": "Both records of round spy-q89 now name 2506add0b216 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4"
+    },
+    {
+      "change_id": "twnkpyonkpstkmxtlmzskxqnqyqmzyrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a manifest's commits even if its submission is cut off",
+      "body": "A manifest that names a branch looked it up again after a first submission that was cut off. If the branch had moved, the jobs that were already written stayed without a row. What the names meant now goes into the batch's history (verification/batches/history/BATCH/commits) before the first job is written, and every later submission of the same manifest reads it there. A preview or a refused submission keeps nothing.\n\nA job's level and the look for a missing request now go by one read of the request at the named commit. If that read fails, the job is refused. Before, one failed read could give it too low a level.\n\nThe answer for each row has the commit of the job that the row really has, also if another manifest or a resubmission made it.\n\nsp-r found all three in the review of the first version. 42 planted faults were all noticed, and the answers for batches of the old code are the same as before. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255"
+    },
+    {
+      "change_id": "uzzvuponwtukwzutrqwowxlpknkslsvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the completed repair in both records of round spy-q89",
+      "body": "The records of the moved commit and its level now name e5066d565c67 as their fix. It has the guards for a submission that is cut off and for a failed read too.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a"
+    },
+    {
+      "change_id": "ykstlssnrzkvkomwzmzpqmonrwqsxlmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Work out a manifest's digest only once when its jobs are written",
+      "body": "The commits that a manifest's names meant are kept before its first job. The look at their file worked out the digest of the whole manifest again for every job, which is quadratic in the number of rows. Now it happens once for a submission. sp-r found it by counting.\n\nThe test of the merged-proof manifests names a made-up commit. Its stand-in for that commit now reads nothing, and before it took this checkout's request files.\n\nWriting 400 made-up rows takes as long as before the round. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba"
     }
   ],
   "logs": {
@@ -5548,6 +5616,51 @@
       "lines": 47267,
       "gzip_bytes": null,
       "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c": {
+      "url": null,
+      "bytes": 57250911,
+      "lines": 47750,
+      "gzip_bytes": null,
+      "cutId": "f649f981c0f952689bc2ba37a7379caae7f17aa3856d4f83d2184a4497bef931",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4": {
+      "url": null,
+      "bytes": 57257174,
+      "lines": 47757,
+      "gzip_bytes": null,
+      "cutId": "44bbf72b4acfb0a653817e13f0f679d53b53b28c2a583907ce5ca28cf2080494",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255": {
+      "url": null,
+      "bytes": 57819668,
+      "lines": 48232,
+      "gzip_bytes": null,
+      "cutId": "8e42e36b79252fe182cf04726e2009f84cd4cac652611d84217e05704aa54ccb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a": {
+      "url": null,
+      "bytes": 57827690,
+      "lines": 48240,
+      "gzip_bytes": null,
+      "cutId": "1e0da9d7a950d62cfa0ff6c5aaf3d6739fdf1be7a6e2730a840a235db2d7b885",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba": {
+      "url": null,
+      "bytes": 57872592,
+      "lines": 48280,
+      "gzip_bytes": null,
+      "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

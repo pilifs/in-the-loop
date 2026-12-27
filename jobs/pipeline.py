@@ -377,16 +377,16 @@ def requested_readers(job):
                    and isinstance(reader := ((step.get("promises") or {}).get("tests") or {}).get("reader"), str)})
 
 
-def stamp_format(job, keep=True, operations=()):
+def stamp_format(job, keep=True, operations=None):
     """Write into a job the level it needs, or take the word out of one that needs the first: a job that uses no
     later field is then read by every runner, of whatever line. A level the job states above what its words explain
     stays (a manifest's or a newer line's own word for what it needs of the runner), unless KEEP is false. OPERATIONS
-    are those of its requests that may have no file yet."""
+    has, by key, those that may have no file here: of a new request, or as the commit that the job names has them."""
     stated = job.pop("format", None)
     level, _ = format_needed(job)
     # What its readiness asks of the runner: the runner makes the view and the door the steps run behind, so an
     # operation with a word of a later level is a job of that level, whatever the job's own words are.
-    level = max(level, readiness_level(job), *map(operation_level, operations))
+    level = max(level, readiness_level(job), *map(operation_level, filter(None, map((operations or {}).get, asks_for(job)))))
     if keep and isinstance(stated, int) and not isinstance(stated, bool) and stated > level:
         level = stated
     # The word itself came with a level: a job that needs less is known by its words alone (`resources.disk`), and
@@ -525,7 +525,29 @@ def format_read(pid, mine, away, away_record):
 
 def job_revision(job):
     """The commit a job names to run at, or None: it then runs at the last commit that touched its file."""
-    return ((job.get("source") or {}).get("revision") if is_v2(job) else job.get("revision")) or None
+    names = job.get("source") if is_v2(job) else job
+    return (names.get("revision") if isinstance(names, dict) else None) or None
+
+
+def commit_id(name):
+    """The full ID of the commit that a name means here and now, or None. Git's answer to `^main` is no ID."""
+    with suppress(RuntimeError, ValueError):
+        if re.fullmatch("[0-9a-f]{40,64}", commit := resolve(name)):
+            return commit
+    return None
+
+
+def fix_commit(job, look=commit_id):
+    """Write into a job the ID of the commit that it names. A branch moves on, and HEAD is another commit in another workspace. The answer is
+    why there is no such commit, or None."""
+    named = job_revision(job)
+    if not isinstance(named, str):      # it names none, or `validate` says what is wrong with it
+        return None
+    if not (commit := look(named)):
+        needed = " and ".join(f"{readiness.FOLDER}/{key}.json" for key in requests_of(job))
+        return f"{named!r} is not a commit of this repository. Name one that {f'has {needed}' if needed else 'is'}, or none"
+    (job["source"] if is_v2(job) else job)["revision"] = commit
+    return None
 
 
 # What the runner alone tells a job's steps: which sources the machine may fetch from and how it asks them, the
@@ -3726,13 +3748,13 @@ def request_operation(key, commits=(), here=True):
 
 def asks_for(job):
     """The keys of the requests that a job asks for."""
-    return [need["readiness"] for need in job.get("needs") or [] if "readiness" in need]
+    return [need["readiness"] for need in job.get("needs") or [] if isinstance(need, dict) and isinstance(need.get("readiness"), str)]
 
 
 def requests_of(job):
     """The keys of the requests that the commit a job runs at has to hold: what it asks for, and what a resolution job resolves."""
     resolves = (job.get("labels") or {}).get("readiness") if workload_name(job) == "resolution" else None
-    return [*asks_for(job), *(resolves or [])]
+    return [*asks_for(job), *(key for key in resolves or [] if isinstance(key, str))]
 
 
 def requests_here(job):
@@ -3740,18 +3762,19 @@ def requests_here(job):
     return asks_for(job) if job_revision(job) else requests_of(job)
 
 
-def misplaced_requests(job):
+def requests_there(job):
+    """A job's requests as the commit that it names has them, by key, and None for one that it lacks. Nothing for a job that names no commit.
+    Its level and the look for what is missing go by the same read."""
+    commit = job_revision(job)
+    return {key: request_operation(key, [commit], here=False) for key in requests_of(job)} if commit else {}
+
+
+def misplaced_requests(job, there):
     """Why a job would run at a commit without its requests: the files here don't fit (readiness.misplaced), or the commit
-    that the job names lacks one."""
+    that the job names lacks one (THERE, from requests_there)."""
     wrong = [why for key in requests_here(job) if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
-    named, keys, commit = job_revision(job), requests_of(job), None
-    if not named or not keys:
-        return wrong
-    with suppress(RuntimeError):      # Git doesn't know such a commit
-        commit = resolve(named)
-    lacks = f"commit {commit} lacks" if commit else f"{named!r} is not a commit of this repository, so it lacks"
-    return [*wrong, *(f"{lacks} the request {readiness.FOLDER}/{key}.json, which would be read there. Name a commit that has it, or none"
-                      for key in keys if not (commit and request_operation(key, [commit], here=False)))]
+    return [*wrong, *(f"commit {job_revision(job)} lacks the request {readiness.FOLDER}/{key}.json, which would be read there. Name a commit that has it, or none"
+                      for key, operation in there.items() if not operation)]
 
 
 def lost_requests(job, old, path):
@@ -6903,6 +6926,8 @@ def cmd_submit_manifest(args):
                 print(f"  would write {did[key]} " + ("replacement job(s)" if key == "superseded" else "new job(s)"))
             else:
                 print(f"  {did[key]} {words[key]}")
+    for commit, count in Counter(row["source"] for row in said["rows"] if "source" in row).items():
+        print(f"  {count} row(s) at commit {commit}")
     if said["withdrawn"]:
         print(f"  {len(said['withdrawn'])} row(s) the manifest no longer has keep their jobs: {', '.join(said['withdrawn'])}")
     if not args.dry_run:
@@ -7097,8 +7122,12 @@ def cmd_submit(args):
     if args.stop_on_failure is not None:
         job["stopOnFailure"] = args.stop_on_failure == "yes"
     setup_submission(job)
+    # Everything below is about this one commit: the level, the job's name and the look at its requests.
+    if unknown := fix_commit(job):
+        sys.exit(f"nothing was submitted:\n  {unknown}")
     # The level of the job format it needs, where that is above the first. A new request gets its file only below.
-    stamp_format(job, operations=operations.values())
+    there = requests_there(job)
+    stamp_format(job, operations={**operations, **there})
     if not supplied_id:
         work = (batch.work_identity(job) if v2 else sha256(json.dumps(
             {k: v for k, v in job.items() if k not in ("id", "submitted", "$schema")}, sort_keys=True).encode()))
@@ -7107,7 +7136,7 @@ def cmd_submit(args):
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
-    if misplaced := misplaced_requests(job):
+    if misplaced := misplaced_requests(job, there):
         sys.exit("nothing was submitted:\n  " + "\n  ".join(misplaced))
     path = layout.new_job(ROOT, job["id"])
     job = ordered({"$schema": schema_ref(path, "job.schema.json", v2), **job})
@@ -7144,7 +7173,8 @@ def cmd_submit(args):
     job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
     observe_submission(job, "write", attempt=attempt)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
-          f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
+          f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})"
+          + (f". It runs at commit {job_revision(job)}" if args.revision else ""))
     for n, word in unfound_commands(job["steps"]):
         print(f"warn  step {n} calls `{word}`, which is on no folder of this machine's PATH: "
               "install it in the runner tool environment or provide it in the step", file=sys.stderr)
@@ -7176,10 +7206,21 @@ def cmd_resubmit(args):
     # A batch source pin belongs to the row's work identity, even for ordinary build jobs.
     if getattr(args, "refresh_source", False) or ("batch" not in job and workload_name(job) != "resolution"):
         job.pop("source" if is_v2(job) else "revision", None)
+    kept = job_revision(job)
     if args.revision and is_v2(job):
         job["source"] = {"revision": args.revision}
     elif args.revision:
         job["revision"] = args.revision
+    elif isinstance(kept, str) and not (commit := commit_id(kept) or "").startswith(kept.lower()):
+        # `submit` stored a name as it was typed until December 2026. What an older job meant by it is for the submitter to say.
+        sys.exit(f"nothing was submitted: {args.id} names its commit as {kept!r}, " +
+                 (f"which is {commit} now and can have been another one then" if commit else "which is not a commit of this repository") + ". " +
+                 ("Write the ID of the commit into the row's manifest and use submit --manifest." if "batch" in job else
+                  "Say which one with --revision, or use --refresh-source for the commit that adds the new job."))
+    if unknown := fix_commit(job):
+        sys.exit(f"nothing was submitted:\n  {unknown}")
+    if "batch" in job:
+        batch.keep_text(job, job_revision(old), [job["batch"]["work"]])
     resources = job.setdefault("resources", {})
     for flag, key in [("cpus", "cpus"), ("memory", "memory"), ("duration", "duration"), ("memory_limit", "memoryLimit"),
                       ("timeout", "timeout"), ("disk", "disk"), ("estimate_notes", "notes")]:
@@ -7204,8 +7245,8 @@ def cmd_resubmit(args):
             sys.exit(f"--drop {path}: {args.id} has no such word")
         del node[parts[-1]]
     # The old job's commit had its requests. `resolve` no longer looks there, so the new one has to bring them along.
-    lost = lost_requests(job, old, old_path)
-    stamp_format(job, keep=stated_beyond or not args.drop, operations=[lost[key] for key in asks_for(job) if key in lost])
+    lost, there = lost_requests(job, old, old_path), requests_there(job)
+    stamp_format(job, keep=stated_beyond or not args.drop, operations={**lost, **there})
     if "batch" in job:
         try:
             batch.check_retry(ROOT, old, job)
@@ -7214,7 +7255,7 @@ def cmd_resubmit(args):
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
-    if misplaced := misplaced_requests(job):
+    if misplaced := misplaced_requests(job, there):
         sys.exit("nothing was submitted:\n  " + "\n  ".join(misplaced))
     path = layout.new_job(ROOT, job["id"])
     if "$schema" in job:
@@ -7243,6 +7284,7 @@ def cmd_resubmit(args):
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")
+          + (f" It runs at commit {job_revision(job)}." if args.revision else "")
           + (f" It needs job format level {job['format']}." if job.get("format") else "")
           + "".join(f" {readiness.FOLDER}/{key}.json was missing and is written again: commit it too." for key in lost))
     if not followed and (old.get("batch") or {}).get("id"):
@@ -7486,7 +7528,8 @@ def main(argv=None):
                    help="pin this canonical receipt and export its result tree to the job, repeatable")
     p.add_argument("--requires", action="append", help="java javac jbmc tlc cargo jvmcontract gradle maven, or any command; repeatable")
     p.add_argument("--priority", type=int, help="higher runs first (default 0)")
-    p.add_argument("--revision", help="run at this commit instead of the one that commits the job file. It must have the job's readiness requests")
+    p.add_argument("--revision", help="run at this commit instead of the one that commits the job file. The job keeps the commit that "
+                   "a name such as a branch means now. It must have the job's readiness requests")
     p.add_argument("--after-brief", action="append", metavar="NAME",
                    help="take the first committed source including this job and all named domain landings (repeatable)")
     p.add_argument("--session", help="the submitting session's id (defaults to the current client session, if known)")
@@ -7522,7 +7565,8 @@ def main(argv=None):
     p = sub.add_parser("resubmit", help="a new job from an old one, with other resources")
     p.add_argument("id")
     source = p.add_mutually_exclusive_group()
-    source.add_argument("--revision", help="source revision (a batch retry must keep its registered source). It must have the job's readiness requests")
+    source.add_argument("--revision", help="run at this commit. The job keeps the one that a name such as a branch means now. It must have "
+                        "the job's readiness requests, and for a batch retry it must be the registered commit")
     source.add_argument("--refresh-source", action="store_true", help="release a standalone resolution's source pin and use the new submission commit")
     p.add_argument("--drop", action="append", metavar="FIELD", help="take a word out of the new job, by its path (resources.disk): one the runner at "
                    "work does not know; repeatable. What the job is (its steps, its outputs, its needs) cannot be dropped")

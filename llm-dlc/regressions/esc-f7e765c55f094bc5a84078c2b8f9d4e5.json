@@ -1,0 +1,108 @@
+{
+  "id": "esc-f7e765c55f094bc5a84078c2b8f9d4e5",
+  "strategy": "request-admission",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Job submission",
+  "paths": [
+    "jobs/pipeline.py",
+    "jobs/batch.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_submit",
+    "jobs/pipeline.py::cmd_resubmit",
+    "jobs/batch.py::expand",
+    "jobs/batch.py::keep_names"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-14",
+  "head": "abae53ff363d3b3196bf9c00bbe296ebf8adfc3b",
+  "expected": "A job runs at the commit that its name meant when it was submitted.",
+  "symptom": "A made-up job was submitted with --revision HEAD~1 and committed. The runner then took another commit than the one that was checked.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low",
+  "invariant": "What was checked at submission is what runs.",
+  "cause": "submit and resubmit stored the name as it was typed, and the runner looks it up again.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests gave a job a full ID, or a made-up name that never moved.",
+  "lesson": "Store what a name means, not the name. Let a test's branch move on between the check and the use.",
+  "next": "Call fix_commit when another command writes a job that names a commit.",
+  "related": [
+    "esc-48f70e8fc80c4db7913d934bf350a7c4",
+    "esc-e964277f4c0444f39f69b82b204e38e0"
+  ],
+  "guards": [
+    {
+      "selector": "jobs/test_formats.py::Submission.test_a_job_keeps_the_commit_that_a_name_means_when_it_is_submitted",
+      "strategy": "unit",
+      "claim": "submit stores and previews the full ID of the first look at a branch that moves on with every look. That holds for options and files of both formats and for a manifest.",
+      "control": "Two names of one commit give the same work. A name that isn't a commit is refused, and nothing is written.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_keeps_the_commit_that_a_name_means",
+      "strategy": "unit",
+      "claim": "resubmit stores the full ID for --revision, and a row takes any name of its own commit. An older name that can move is refused with the choices.",
+      "control": "Another commit is still refused for a row, and a short ID that a row was saved with stays.",
+      "reason": "resubmit has its own way to the commit, and a row's work must not change.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_batch.py::WorkThatChangedAndWorkThatWasTriedAgain.test_a_row_keeps_its_commit_while_the_manifest_is_the_same",
+      "strategy": "unit",
+      "claim": "Two rows with one name get one commit, and the same manifest gives the same jobs after the branch has moved.",
+      "control": "In a changed manifest the row that names the branch gets a new job at its new commit.",
+      "reason": "A manifest is submitted again to be sure, and that must not start its work once more.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_batch.py::WorkThatChangedAndWorkThatWasTriedAgain.test_a_submission_that_was_cut_off_goes_on_with_the_commits_that_it_began_with",
+      "strategy": "unit",
+      "claim": "A manifest whose submission stopped right after its first job goes on with the commits that it began with, although the branch has moved.",
+      "control": "The first job is left as it is, the second one is written, and there is no third.",
+      "reason": "The map that says what a row has is written only at the end.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at",
+      "strategy": "tool",
+      "claim": "The submitted job's own commit moves main on, and the queue still gives the job the commit that main was before.",
+      "control": "main is another commit by then.",
+      "reason": "The other tests make up what Git answers and don't ask the queue.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_that_is_submitted_again_still_has_its_commit",
+      "strategy": "tool",
+      "claim": "The own commit of a job that is submitted again moves main on, and the queue still gives the job the commit that main was before.",
+      "control": "main is another commit by then.",
+      "reason": "resubmit has its own way to the commit and to the request.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 73cb266d64bb all 28 made-up jobs that name main, HEAD, HEAD~1 or main@{0} run at another commit after their own commit.",
+    "fixed": "All of them keep the commit that was looked at, and so do the 21 jobs that name it by its ID or a tag.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+  },
+  "fix": "e5066d565c67cd0b6a10e7f511e517a7b9db3551"
+}
