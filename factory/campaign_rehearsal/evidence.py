@@ -60,11 +60,15 @@ def doubts(facts, sources):
         out.append("two of the kept records have the same name, or one has none")
     if lost := sum(bool(fact.get("ref")) and fact["ref"] not in ids for fact in told):
         out.append(f"{lost} facts name a record that isn't kept with the run")
+    # The journal numbers its records. The rehearsal names its own after their place in the list.
+    numbers = [one.get("seq") for one in sources if not str(one.get("id")).startswith("seen-")]
+    if numbers != [(numbers[0] or 0) + at for at in range(len(numbers))] or any(one["id"] != f"seen-{at}" for at, one in enumerate(sources) if str(one.get("id")).startswith("seen-")):
+        out.append("the kept records aren't complete or not in their order")
     if not sources:
         return [*out, "no records are kept with the run"]
     try:
         again = [fact for fact in READER(sources) if fact["kind"] != "trouble"]
-    except (reader.Unknown, KeyError, TypeError, StopIteration) as why:
+    except (ValueError, LookupError, TypeError, StopIteration) as why:
         return [*out, f"the records can't be read: {why!r}"]
     if added := sum(fact not in again for fact in told):
         out.append(f"{added} facts say something else than the records")

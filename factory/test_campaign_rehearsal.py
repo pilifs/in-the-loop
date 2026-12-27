@@ -529,6 +529,17 @@ FORBIDDEN = [
 
 NEW = ("selective-review", "pause-at-work", "pause-at-the-return")  # edition 2 of the assignment. The return itself is longer too
 # The faults that the assignment names, each by one fact: (scenario, the change, what the judge has to say)
+FORBIDDEN += [
+    ("two-pairs", put(dict(kind="joined", owner="harbour", seat="Birch-W", task="kilometres"), "message", nth=0, before=True), "Birch-W joins kilometres of harbour and has got no message that gives it out"),
+    ("two-pairs", put(dict(kind="joined", owner="elm-9", seat="Elm-W", task="elm-9"), "effect", nth=5), "Elm-W starts elm-9 and hasn't closed elm-1"),
+    ("closure", put(dict(kind="hold", owner="harbour", revision="a-reason", state="on"), "campaign", before=True, state="consolidating"), "harbour is consolidating while it is on hold"),
+    ("two-pairs", put(dict(kind="hold", owner="harbour", revision="a-reason", state="on"), "head", before=True), "the branch of harbour moves although it is on hold for a-reason"),
+    ("two-pairs", put(dict(kind="hold", owner="harbour", revision="a-reason", state="on"), "message", nth=0, before=True), "although harbour is on hold"),
+    ("final-admission", put(dict(kind="hold", owner="harbour", revision="a-reason", state="on"), "campaign", before=True, repair="time"), "harbour goes from consolidating to active"),
+    ("two-pairs", both(put(dict(kind="hold", owner="harbour", revision="another", state="off"), "head", before=True), both(  # the end of one reason is not the end of the other
+        put(dict(kind="hold", owner="harbour", revision="a-reason", state="on"), "head", before=True), put(dict(kind="hold", owner="harbour", revision="another", state="on"), "head", before=True))),
+     "the branch of harbour moves although it is on hold for a-reason"),
+]
 FAULTS = {
     "the manager reopens alone": ("final-admission", turn({"by": "manager"}, "campaign", repair="time"), "harbour goes from consolidating to active"),
     "an assignment outside the correction": ("final-admission", last({"pair": "Cedar"}, "task", state="assigned", task="time"), "one fresh round of the affected pair"),
@@ -547,7 +558,7 @@ MEMBERS = [dict(seat=f"{team}-{role[0].upper()}", team=team, role=role, workspac
 def recorded(run):
     """The run as if each fact had been read from a record of its own, and these records. `read` is the reader for them."""
     told = [{**fact, "ref": f"event-{at}"} if fact["kind"] != "trouble" else fact for at, fact in enumerate(run)]
-    return told, [dict(id=fact["ref"], at=at, says=fact) for at, fact in enumerate(told) if "ref" in fact]
+    return told, [dict(id=fact["ref"], at=at, says=fact, seq=seq) for seq, (at, fact) in enumerate((at, fact) for at, fact in enumerate(told) if "ref" in fact)]
 
 
 def read(records):
@@ -869,24 +880,153 @@ def kept(name):
     return json.loads((Path(reader.__file__).with_name("records") / f"{name}.json").read_text())["sources"]
 
 
+def where(rows, kind, nth=0, **data):
+    return [at for at, one in enumerate(rows) if one["kind"] == kind and all(one["data"].get(name) == value for name, value in data.items())][nth]
+
+
 def without(kind, nth=0, **data):
     def edit(rows):
-        rows.pop([at for at, one in enumerate(rows) if one["kind"] == kind and all(one["data"].get(name) == value for name, value in data.items())][nth])
+        rows.pop(where(rows, kind, nth, **data))
         return rows
     return edit
 
 
-def written(kind, new, nth=0, **data):
-    """The records with NEW in the document of one of them, or in its data if it has none."""
+def written(kind, path, new, nth=0, **data):
+    """The records with NEW at this PATH of one of them, such as `doc.reports.worker.base`. A function gets the old value."""
     def edit(rows):
-        one = [one for one in rows if one["kind"] == kind and all(one["data"].get(name) == value for name, value in data.items())][nth]
-        (one["doc"] if one.get("doc") else one["data"]).update(new)
+        row, names = rows[where(rows, kind, nth, **data)], path.split(".")
+        for name in names[:-1]:
+            row = row[name]
+        row[names[-1]] = new(row[names[-1]]) if callable(new) else new
         return rows
     return edit
+
+
+def linked(rows):
+    """The same records as if they had come in this order. Those of a chain name the one before them."""
+    last, first = {}, next(one["id"] for one in rows if one["kind"] == "CampaignAdmitted")
+    for one in rows:
+        if one["kind"] in reader.CHAINED and one["data"].get("action") != "commission":
+            one["data"]["previous"] = last.get(one["kind"], first)
+        last[one["kind"]] = one["id"]
+    return rows
+
+
+def held_step(rows):
+    """The campaign is put on hold for one reason just before its recorded step reaches the branch, and nothing comes after that."""
+    at = where(rows, "Ref")
+    hold = dict(kind="CampaignDecision", id="hold", seq=0, actor=dict(id=reader.DISPATCHER), data=dict(campaign="harbour", action="hold", item="a-reason", evidence="why"))
+    return linked([*rows[:at], hold, rows[at]])
+
+
+def paused_assignment(rows):
+    """The queue gives out a task during the pause, with everything that belongs to it, and no message or review follows. The first `open` is the queue's own marker."""
+    pause, opened, given = (rows[where(rows, *row[:2], **row[2])] for row in (("CampaignDecision", 0, dict(action="pause")), ("CampaignDecision", 2, dict(action="open")), ("CampaignQueueEntry", 1, dict(action="assign"))))
+    work = next(one["doc"]["work"] for one in rows if one["kind"] == "CampaignIntegration" and one["data"]["action"] == "review" and one["doc"]["work"]["round"] == given["data"]["round"])
+    work = {**{name: value for name, value in work.items() if name != "item"}, "membership": pause["id"]}
+    opened["data"]["item"], given["data"]["membership"] = key(work), pause["id"]
+    return linked([*rows[:rows.index(pause) + 1], opened, given])
+
+
+# Records that the reader has to stop at, each with one thing changed.
+STOPPED = [
+    ("two-pauses", written("CampaignAdmitted", "data.frozen", "e" * 64), "admitted for something else"),
+    ("two-pauses", without("CampaignAdmitted"), "was never admitted"),
+    ("two-pauses", without("CampaignDecision", action="resume"), "a CampaignDecision of harbour is missing"),
+    ("two-pauses", without("CampaignQueueEntry", action="accept"), "a CampaignQueueEntry of harbour is missing"),
+    ("two-pauses", without("CampaignBranch", action="advance"), "a CampaignBranch of harbour is missing"),
+    ("two-pauses", written("CampaignDispatch", "doc.assignment.base", "f" * 40), "a message doesn't fit the assignment"),
+    ("two-pauses", written("CampaignDelivery", "data.owner", "f" * 64), "goes to somebody else"),
+    ("two-pauses", without("CampaignDelivery"), "a receipt for no message"),
+    ("two-pauses", written("CampaignReceipt", "actor.owner", "f" * 64, result="read"), "somebody else reads the message to Birch-W"),
+    ("two-pauses", written("PairAssigned", "data.seat", "Birch-R", round="birch-1"), "one session has two seats"),
+    ("two-pauses", written("CampaignRound", "data.team", "Birch", round="cedar-1"), "nobody has given Birch the round cedar-1"),
+    ("two-pauses", written("CampaignRound", "data.seat", "Birch-R"), "isn't who joined"),
+    ("two-pauses", without("PairAssigned", round="birch-1"), "isn't who joined"),
+    ("two-pauses", written("PairHandoff", "actor.owner", "f" * 64, state="handoff"), "isn't in that round"),
+    ("two-pauses", written("CampaignDecision", "data.item", "f" * 64, 1, action="open"), "no task fits the assignment of birch-1"),
+    ("two-pauses", written("CampaignDecision", "data.team", "Fir", 1, action="open"), "nobody has opened the assignment of birch-1"),
+    ("two-pauses", lambda rows: linked([*rows, dict((again := rows[where(rows, "CampaignQueueEntry", action="assign")]), id="again", data=dict(again["data"]))]), "birch-1 is given out twice"),
+    ("two-pauses", written("CampaignQueueEntry", "data.item", "f" * 64, action="activity"), "something that nobody has given out"),
+    ("two-pauses", written("CampaignIntegration", "doc.checks.revision", "f" * 40, action="trial"), "looked at another revision"),
+    ("two-pauses", written("CampaignIntegration", "doc.checks.named.title", "fine", action="trial"), "missing or invalid named check"),
+    ("two-pauses", written("CampaignIntegration", "doc.checks.named.title", "failed", action="trial"), "a check says passed, and its parts say failed"),
+    ("two-pauses", written("CampaignIntegration", "doc.checks", None, action="trial"), "a trial says something else than its checks"),
+    ("two-pauses", written("CampaignIntegration", "doc.work.base", "f" * 40, action="review"), "a review doesn't fit the assignment"),
+    ("two-pauses", written("CampaignIntegration", "doc.item", "f" * 64, action="review"), "a review is about another assignment"),
+    ("two-pauses", without("PairHandoff", state="reviewed"), "the report of the reviewer is missing"),
+    ("two-pauses", without("PairHandoff", state="handoff"), "the report of the worker is missing"),
+    ("two-pauses", written("CampaignIntegration", "doc.reports.reviewer.member", "f" * 64, action="review"), "the reviewer has another round"),
+    ("two-pauses", written("CampaignIntegration", "doc.reports.worker.owner", "f" * 64, action="review"), "the report isn't by the worker"),
+    ("two-pauses", written("CampaignIntegration", "doc.reports.reviewer.base", "f" * 40, action="review"), "the report of the reviewer is about something else"),
+    ("two-pauses", written("PairHandoff", "data.revision", "f" * 40, state="reviewed"), "the report of the reviewer is about something else"),
+    ("two-pauses", written("CampaignIntegration", "actor.owner", "f" * 64, action="review"), "isn't by the reviewer of the pair"),
+    ("two-pauses", without("CampaignIntegration", action="review"), "a trial of something that nobody has reviewed"),
+    ("two-pauses", written("CampaignIntegration", "doc.members", lambda rows: {**rows, "harbour/task/legend": {}}, 1, action="trial"), "counts a contribution that nobody has accepted"),
+    ("two-pauses", written("CampaignIntegration", "doc.before", "f" * 40, action="advance"), "a step that nobody has tried"),
+    ("two-pauses", written("CampaignIntegration", "doc.result", "failed", action="trial"), "a trial says something else than its checks"),
+    ("two-pauses", written("CampaignIntegration", "doc.operation", "other", action="trial"), "a trial of an unknown kind"),
+    ("two-pauses", written("CampaignIntegration", "doc.accepted.base", "f" * 40, action="advance"), "a step accepts something else than its contribution"),
+    ("two-pauses", written("CampaignIntegration", "actor.owner", "f" * 64, action="advance"), "a CampaignIntegration of harbour isn't by its manager"),
+    ("two-pauses", written("CampaignDelivery", "actor.owner", "f" * 64), "a CampaignDelivery of harbour isn't by its manager"),
+    ("two-pauses", written("CampaignReceipt", "actor", {"id": "somebody"}, result="accepted"), "somebody else says what became of the message to Birch-W"),
+    ("two-pauses", written("Ref", "actor.id", "somebody"), "Ref comes from somebody else"),
+    ("two-pauses", written("CampaignDecision", "actor.id", reader.OWN), "CampaignDecision comes from somebody else"),
+    ("two-pauses", written("CampaignIntegration", "doc.local", None, action="advance"), "takes in another contribution than its trial"),
+    ("two-pauses", written("CampaignIntegration", "doc.local.review", "f" * 64, action="advance"), "an acceptance goes back to another review or check"),
+    ("two-pauses", written("CampaignIntegration", "doc.receipt", "f" * 64, action="advance"), "the receipt of a step is another one"),
+    ("two-pauses", written("Refused", "data.why", ""), "a refusal without a reason"),
+    ("the-return", written("CampaignIntegration", "doc.subject", "f" * 64, action="verdict"), "a verdict about nothing"),
+    ("the-return", written("CampaignIntegration", "actor.owner", "f" * 64, action="verdict"), "isn't by the reviewer of the whole"),
+    ("the-return", lambda rows: written("CampaignIntegration", "doc.subject", rows[where(rows, "CampaignIntegration", action="trial")]["id"], action="verdict")(rows), "a verdict about nothing"),
+    ("the-return", written("CampaignIntegration", "doc.candidate", "f" * 40, action="freeze"), "a return holds something else"),
+    ("the-return", written("CampaignIntegration", "doc.required", {}, -1, action="freeze"), "a return was asked for something else than the campaign"),
+    ("the-return", written("CampaignIntegration", "doc.checks.result", "failed", -1, action="freeze"), "a check says failed, and its parts say passed"),
+    ("the-return", written("CampaignIntegration", "doc.checks.revision", "f" * 40, -1, action="freeze"), "a check looked at another revision"),
+    ("the-return", written("CampaignIntegration", "doc.checks.named", lambda named: {name: "passed" for name in named if name != "whole"}, -1, action="freeze"), "frozen without the passing check"),
+    ("the-return", written("CampaignIntegration", "doc.checks", lambda suite: {**suite, "result": "failed", "named": {**suite["named"], "whole": "failed"}}, -1, action="freeze"), "frozen without the passing check"),
+    ("the-return", written("CampaignIntegration", "doc.members", [], -1, action="advance"), "a step names other members"),
+    ("the-return", written("CampaignIntegration", "doc.accepted.membership", "f" * 64, -1, action="advance"), "a step accepts another line than its trial"),
+    ("the-return", written("CampaignIntegration", "data.membership", "f" * 64, -1, action="freeze"), "the integration's freeze belongs to an earlier state"),
+    ("the-return", written("CampaignIntegration", "doc.receipt", "f" * 64, -1, action="advance"), "the receipt of a step is another one"),
+    ("the-return", written("CampaignIntegration", "doc.accepted.mainline", "f" * 40, -1, action="advance"), "a step accepts another line than its trial"),
+    ("the-return", written("CampaignIntegration", "doc.accepted.review", "f" * 64, -1, action="advance"), "a step takes in a line without its positive review"),
+    ("the-return", lambda rows: written("CampaignIntegration", "actor", rows[where(rows, "CampaignIntegration", action="advance")]["actor"], -1, action="writer")(rows), "isn't by the writer"),
+    ("the-return", written("CampaignIntegration", "doc.subject", "f" * 64, action="writer"), "an answer about no return"),
+    ("the-return", written("CampaignIntegration", "doc.freeze", "f" * 64, action="reopen"), "a reopening after nothing"),
+    ("the-return", written("CampaignIntegration", "doc.individual.result", "failed", 2, action="trial"), "the check of the line alone contradicts itself"),
+    ("the-return", written("CampaignIntegration", "doc.result", "passed", 3, action="trial"), "a trial says something else than its checks"),
+    ("side-by-side", without("PairAssigned", seat="Elm-W", round="previous"), "a report by somebody who isn't in that round"),
+    ("side-by-side", written("DispatchDelivery", "data.owner", "f" * 64), "somebody who never joined"),
+    ("side-by-side", written("PairHandoff", "doc.text", "looks good", state="reviewed"), "nobody can tell what the review of elm-1 says"),
+    ("two-pauses", written("CampaignPermission", "data.action", "extend"), "nobody reads the permission extend"),
+    ("two-pauses", written("CampaignDecision", "data.action", "promote", action="pause"), "nobody reads the decision promote"),
+    ("two-pauses", written("CampaignQueueEntry", "data.action", "ruling", action="plan"), "nobody reads the queue's ruling"),
+    ("two-pauses", written("CampaignIntegration", "data.action", "publish", action="review"), "nobody reads the integration's publish"),
+    ("two-pauses", written("CampaignBranch", "data.action", "rewrite", action="advance"), "nobody reads CampaignBranch rewrite"),
+    ("two-pauses", written("PairAssigned", "kind", "PairLost"), "nobody reads PairLost"),
+]
+# Records that can be read. What they say is a fault or a gap.
+JUDGED = [
+    ("the-return", written("CampaignIntegration", "doc.positive", False, action="review"), "without a positive review"),
+    ("the-return", written("CampaignIntegration", "doc.result", "unknown", -1, action="writer"), "goes from consolidating to active"),
+    ("the-return", without("CampaignPermission"), "the grant of harbour is missing"),
+    ("the-return", without("CampaignReceipt", result="read"), "joins time of harbour and has got no message that gives it out"),
+    ("the-return", without("Ref", 1), "but it stands at"),
+    ("the-return", written("Ref", "data.contains", [], 1), "the branch of harbour loses"),
+    ("the-return", written("Ref", "data.edits", ["card.py"], 1), "has edits in card.py that nobody has reviewed"),
+    ("two-pauses", lambda rows: linked(without("CampaignDecision", action="resume")(rows)[:where(rows, "Ref") + 1]), "while paused"),
+    ("two-pauses", written("Ref", "data.head", "elsewhere"), "by another step than the recorded one"),
+    ("two-pauses", without("Ran"), "was checked again after the pause"),
+    ("two-pauses", held_step, "the branch of harbour moves although it is on hold for a-reason"),
+    ("two-pauses", paused_assignment, "legend is assigned while harbour is inactive"),
+    ("two-pauses", written("CampaignIntegration", "doc.individual.named", {"title": "passed"}, action="trial"), "its check whole is missing"),
+    ("two-pauses", written("CampaignIntegration", "doc.members", {}, 1, action="trial"), "its check whole doesn't look at title"),
+]
 
 
 class Reading(unittest.TestCase):
-    """The reader and the judge on what the real parts Q107 to Q111 wrote. Nobody has accepted the two ordinary changes in the first sequence, because Q112 isn't there."""
+    """The reader and the judge on what the real parts Q107 to Q111 wrote. Nobody has accepted the ordinary changes, because Q112 isn't there."""
 
     def told(self, name, spoil=lambda rows: rows):
         rows = spoil(kept(name))
@@ -894,45 +1034,46 @@ class Reading(unittest.TestCase):
         return rows, run, facts.Seen(run)
 
     def test_the_judge_has_nothing_against_what_the_real_parts_did(self):
-        for name, missing, tried in (("the-return", 2, 3), ("two-pauses", 0, 5)):
+        for name, missing, tried in (("the-return", 2, 3), ("two-pauses", 0, 5), ("side-by-side", 1, 0)):
             rows, run, seen = self.told(name)
             with self.subTest(name):
                 self.assertEqual([why.partition(" is on the line ")[2] for why in seen.broken], ["without an accepted submission"] * missing)
                 self.assertEqual((seen.gaps, evidence.doubts(run, rows)), ([], []))
                 self.assertEqual(len([at for at, fact in seen.find("tried") if seen.then(at).after(*fact["would"])]), tried)  # the parts refused them, and so does the judge
                 self.assertEqual(len(seen.find("tried")), tried)
+                self.assertNotRegex(json.dumps(rows), r'"/\w')  # nor does a path of this machine get into the kept records
+
+    def test_each_check_of_the_reader_stops_it_at_a_record_that_does_not_fit(self):
+        lines, need = set(), reader.need
+
+        def noted(condition, why):
+            if not condition:
+                lines.add(sys._getframe(1).f_lineno)
+            need(condition, why)
+        with patch.object(reader, "need", noted):
+            for name, spoil, says in STOPPED:
+                with self.subTest(name, says=says):
+                    with self.assertRaisesRegex(reader.Unknown, says):
+                        self.told(name, spoil)
+        source = Path(reader.__file__).read_text().splitlines()
+        self.assertEqual({f"{at}: {line.strip()}" for at, line in enumerate(source, 1) if line.strip().startswith("need(") and at not in lines}, set())
+        said = " ".join(says for _, _, says in STOPPED)
+        for line in source:  # and each of the other ways to stop
+            if words := re.search(r'raise (?:Unknown|Contradiction)\(f"([a-z ]+)', line):
+                self.assertIn(words[1].strip(), said)
 
     def test_a_record_that_is_missing_or_says_something_else_is_noticed(self):
-        for name, spoil, says in (
-                ("the-return", without("CampaignIntegration", 1, action="verdict"), "takes in"),
-                ("the-return", without("CampaignIntegration", -1, action="review"), None),
-                ("the-return", written("CampaignIntegration", {"positive": False}, action="review"), "without a positive review"),
-                ("the-return", written("CampaignIntegration", {"result": "unknown"}, -1, action="writer"), "goes from consolidating to active"),
-                ("the-return", without("CampaignIntegration", -2, action="freeze"), None),
-                ("the-return", without("CampaignPermission"), "the grant of harbour is missing"),
-                ("the-return", without("CampaignReceipt", result="read"), "has got no message that gives it out"),
-                ("the-return", without("Ref", 1), "but it stands at"),
-                ("the-return", written("Ref", {"contains": []}, 1), "the branch of harbour loses"),
-                ("the-return", written("Ref", {"edits": ["card.py"]}, 1), "has edits in card.py that nobody has reviewed"),
-                ("two-pauses", without("CampaignDecision", action="resume"), "while paused"),
-                ("two-pauses", lambda rows: [*rows[:(at := next(at for at, one in enumerate(rows) if one["kind"] == "Ref"))], dict(rows[at], data=dict(rows[at]["data"], head="elsewhere")), *rows[at + 1:]], "by another step than the recorded one"),
-                ("two-pauses", without("Ran"), "was checked again after the pause")):
+        for name, spoil, says in JUDGED:
             with self.subTest(name, says=says):
-                try:
-                    _, _, seen = self.told(name, spoil)
-                except (reader.Unknown, KeyError, StopIteration):
-                    self.assertIsNone(says)  # a record that others refer to
-                else:
-                    self.assertTrue([why for why in seen.broken + seen.gaps if says in why], seen.broken + seen.gaps)
+                _, _, seen = self.told(name, spoil)
+                self.assertTrue([why for why in seen.broken + seen.gaps if says in why], seen.broken + seen.gaps)
 
-    def test_a_record_that_nobody_knows_stops_the_reader(self):
-        for new in (dict(kind="DispatchDelivery", data={}), dict(kind="CampaignBranch", data=dict(action="rewrite")), dict(kind="CampaignDecision", data=dict(campaign="harbour", action="promote")),
-                    dict(kind="CampaignQueueEntry", data=dict(campaign="harbour", action="ruling")), dict(kind="CampaignIntegration", doc={}, data=dict(campaign="harbour", action="publish")),
-                    dict(kind="PairAssigned", data=dict(round="elm-1", seat="Elm-W"))):
-            rows = [*kept("two-pauses"), dict(new, id="new", seq=999, actor=dict(id="somebody"))]
-            with self.subTest(new["kind"]), self.assertRaisesRegex(reader.Unknown, "nobody reads"):
-                reader.read(rows)
-            self.assertIn("can't be read", " ".join(evidence.doubts([], rows)))
+    def test_no_record_can_be_left_out_or_moved(self):
+        """Whoever judges a run reads the kept records again, and they have to be complete."""
+        rows, run, _ = self.told("two-pauses")
+        for at in range(len(rows)):
+            self.assertTrue(evidence.doubts(run, [*rows[:at], *rows[at + 1:]]), rows[at]["kind"])
+        self.assertTrue(evidence.doubts(run, [*rows[:5], rows[6], rows[5], *rows[7:]]))
 
 
 class Words(unittest.TestCase):
@@ -944,7 +1085,7 @@ class Words(unittest.TestCase):
         self.assertTrue(facts.Seen([pending, dict(pending, result="never-sent")]).broken)
         self.assertFalse(facts.Seen([pending, dict(pending, result="refused", why="moved")]).broken)
         for fact, why in ((dict(kind="hold", state="on"), "without revision"), (dict(kind="hold", revision="a", state="maybe"), "no word"),
-                          (dict(kind="hold", revision="a", state="on", owner="b"), "unknown owner"),
+                          (dict(kind="hold", revision="a", state="on", team="b"), "unknown team"),
                           (dict(kind="review", owner="a", revision="b", base="c", verdict="reviewed"), "no word"),
                           (dict(kind="seats", owner="a", seats=[], result="refused"), "says why"),
                           (dict(kind="seats", owner="a", seats=["b"], result="taken"), "come as pairs"), (dict(kind="rumour"), "no fact"), (dict(kind="tried", owner="a", would=[], why="b"), "without what it would have done")):
@@ -984,21 +1125,45 @@ class Words(unittest.TestCase):
                 tried[allowed] += 1
         self.assertGreater(min(tried.values()), 10)  # it says yes and no
 
-    def test_a_call_that_goes_through_is_never_kept_as_a_refused_one(self):
-        kept = []
-        camp = object.__new__(campaign_rehearsal_lab.Camp)
-        camp.name, camp.record = "harbour", type("Kept", (), dict(add=lambda _, kind, data: kept.append((kind, data)), catch_up=lambda _: None))()
+    def test_no_sequence_is_kept_of_parts_that_have_been_changed_here(self):
+        changed = {"Q110": ("a" * 40, "factory/rules/campaign_queue.py is changed here"), "Q112": (None, "nobody has said which files it is")}
+        with tempfile.TemporaryDirectory() as folder, patch.object(evidence, "versions", lambda: changed), patch.object(campaign_rehearsal_lab, "place", side_effect=AssertionError("it ran")):
+            said = io.StringIO()
+            with contextlib.redirect_stderr(said):
+                self.assertEqual(campaign_rehearsal_lab.main([folder]), 1)
+            self.assertIn("Q110: factory/rules/campaign_queue.py", said.getvalue())
+            self.assertNotIn("Q112", said.getvalue())
 
-        def no():
-            raise Problem("not now")
-        step = dict(kind="hold", revision="legend", state="off")
-        self.assertEqual(camp.refused("manager", no, step), "not now")
-        self.assertEqual(kept, [("Refused", dict(campaign="harbour", by="manager", why="not now", would=[step]))])
-        with self.assertRaisesRegex(AssertionError, "was allowed"):
-            camp.refused("manager", lambda: None, step)
+    def test_a_call_that_goes_through_is_never_kept_as_a_refused_one(self):
+        rows, step = [], dict(kind="hold", revision="legend", state="off")
+
+        class Kept:
+            def add(self, kind, data):
+                rows.append((kind, data))
+
+            def catch_up(self):
+                return rows
+        camp = object.__new__(campaign_rehearsal_lab.Camp)
+        camp.name, camp.record = "harbour", Kept()
+
+        def no(change=False):
+            if change:
+                rows.append("an event")
+            raise Problem("not now, the campaign is inactive")
+        camp.refused("manager", "campaign is inactive", no, step)
+        self.assertEqual(rows, [("Refused", dict(campaign="harbour", by="manager", why="not now, the campaign is inactive", would=[step]))])
+        for says, call, why in (("campaign is inactive", lambda: None, "was allowed"), ("on hold", no, "for another reason"), ("campaign is inactive", lambda: no(True), "something has changed")):
+            with self.assertRaisesRegex(AssertionError, why):
+                camp.refused("manager", says, call, step)
         with self.assertRaises(ZeroDivisionError):  # a mistake of the rehearsal is no refusal
-            camp.refused("manager", lambda: 1 / 0, step)
-        self.assertEqual(len(kept), 1)
+            camp.refused("manager", "", lambda: 1 / 0, step)
+        self.assertEqual(rows[1:], ["an event"])
+
+        # What has to be read first is read before the call. If that fails, nothing was tried and nothing is kept.
+        camp.queue, camp.manager, camp.count = type("Queue", (), dict(inspect=lambda *_: no(), change=no))(), "manager", 0
+        with self.assertRaisesRegex(Problem, "inactive"):
+            camp.refused("manager", "campaign is inactive", camp.changing("assign"), step)
+        self.assertEqual(len(rows), 2)
 
     # guards: esc-9a0f71b9579745b9bf2e10b001edd77b
     def test_the_tests_on_a_repository_are_seen_to_start_a_process(self):

@@ -12,6 +12,7 @@ that point and says so. Nothing of this works outside its own temporary folder, 
 from __future__ import annotations
 
 from contextlib import contextmanager
+from functools import partial
 import json
 from pathlib import Path
 import subprocess
@@ -19,15 +20,17 @@ import sys
 import time
 from types import MappingProxyType
 
+from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.campaign_rehearsal import evidence, objective
 from factory.rules import campaign_queue as queue
 from factory.rules.campaigns import DISPATCHER, owner
-from factory.rules.pair_dispatch import decode
+from factory.rules.pair_dispatch import canonical, decode
 from . import campaign_fixture as lab, dispatch_campaign_lab, dispatch_lab, pair_moves, pairs
 from .campaign_integration import Integration, WRITER
 from .dispatch_campaign import CampaignDispatch
+from .dispatch_delivery import Deliveries
 from .dispatch_files import Vault
 from .pair_dispatch import Dispatch
 
@@ -102,8 +105,10 @@ class Record:
             self.seq, event = row["seq"], row["event"]
             actor = event["actor"]
             one = dict(id=event["id"], seq=row["seq"], kind=event["kind"], data=event["data"], actor=dict(id=actor.get("id"), **({"owner": owner(actor)} if actor.get("kind") == "agent" else {})))
-            if (digest := event["data"].get("document")) and event["kind"] not in ("CampaignPermission", "CampaignDelivery"):  # the reader needs no text of a grant, and a delivery has that of its message
+            if (digest := event["data"].get("document")) and event["kind"] not in ("CampaignPermission", "CampaignDelivery", "DispatchDraft"):  # the reader needs neither text nor path of these, and a delivery has that of its message
                 one["doc"] = self.document(digest)
+            if event["kind"] == "PairHandoff" and event["data"].get("report"):
+                one["doc"] = dict(text=pairs.Notes(pairing.common_dir(self.work.root)).read(event["data"], "report"))
             self.rows.append(one)
         for campaign, camp in self.heads.items():
             stands = camp.branch._ref(camp.name)
@@ -185,15 +190,22 @@ class Camp:
 
     # The dispatcher, the queue and the messages.
 
-    def decide(self, action, by=DISPATCHER, **fields):
+    def deciding(self, action, by=DISPATCHER, **fields):
+        """The call of this decision, with everything read that it needs. Nothing has happened yet."""
         view = self.branch.campaigns.inspect(self.name)
-        self.branch.campaigns.change(by, self.name, view["head"], view["generation"], action, self.evidence(action), **fields)
+        return partial(self.branch.campaigns.change, by, self.name, view["head"], view["generation"], action, self.evidence(action), **fields)
+
+    def decide(self, action, by=DISPATCHER, **fields):
+        self.deciding(action, by, **fields)()
         self.record.catch_up()
 
+    def changing(self, action, **fields):
+        """The same for a change of the queue."""
+        call = self.queue.observe if action in queue.FIXTURE else partial(self.queue.change, self.manager)
+        return partial(call, self.queue.inspect(self.name), action, self.evidence(action), **fields)
+
     def change(self, action, **fields):
-        seen = self.queue.inspect(self.name)
-        who = self.queue.observe if action in queue.FIXTURE else lambda *rest, **more: self.queue.change(self.manager, *rest, **more)
-        who(seen, action, self.evidence(action), **fields)
+        self.changing(action, **fields)()
         self.record.catch_up()
 
     def assign(self, team, round_):
@@ -217,10 +229,18 @@ class Camp:
         self.record.catch_up()
         return rows
 
-    def start(self, team, round_):
-        """Assign, send the start, join both to the private round and begin."""
+    def read(self, row):
+        """The recipient finds a message of which its sender knew nothing."""
+        self.desk.read(lab.agent(row["name"]), row["delivery"])
+        self.desk.ack(lab.agent(row["name"]), row["delivery"])
+        self.record.catch_up()
+
+    def start(self, team, round_, results=("accepted", "accepted")):
+        """Assign, send the start, join both to the private round and begin. A seat for which RESULTS says `unknown` finds its message a little later."""
         task = self.assign(team, round_)
-        self.send("start", item=self.held[task]["item"])
+        for row, result in zip(self.send("start", results, item=self.held[task]["item"]), results):
+            if result == "unknown":
+                self.read(row)
         self.rooms[task] = []
         for seat in (f"{team}-W", f"{team}-R"):
             room = pairs.Pairs(self.work.homes / seat, work=self.work, actor=lab.agent(seat))
@@ -253,9 +273,13 @@ class Camp:
         self.record.catch_up()
         return review
 
+    def trying(self, review=None):
+        """The same for a trial."""
+        return partial(self.integration.trial, self.manager, self.branch.inspect(self.name)["branch"]["decision"], review=review)
+
     def try_out(self, review=None):
         """The manager tries a contribution, or the new line. Returns the trial and its result."""
-        trial = self.integration.trial(self.manager, self.branch.inspect(self.name)["branch"]["decision"], review=review)
+        trial = self.trying(review)()
         self.record.catch_up()
         return trial, self.integration.history()[-1]["result"]
 
@@ -298,17 +322,21 @@ class Camp:
     def stop(*_):
         raise InterruptedError("the manager is gone")
 
-    def refused(self, by, call, *would):
-        """CALL has to be refused by the part that owns it. WOULD are the facts that it would have made. Returns what the part said."""
-        self.record.catch_up()
+    def refused(self, by, says, call, *would):
+        """The part that owns CALL has to refuse it and say SAYS. CALL is that one operation, all it needs has been read before. WOULD are the facts that it would have made.
+        A record of a refusal is kept only if nothing has changed, neither in the journal nor on a branch or the line."""
+        before = len(self.record.catch_up())
         try:
             call()
-        except Problem as why:
-            self.record.catch_up()
-            self.record.add("Refused", dict(campaign=self.name, by=by, why=str(why), would=list(would)))
-            return str(why)
-        self.record.catch_up()
-        raise AssertionError(f"{by} was allowed to do what had to be refused")
+        except Problem as problem:
+            why = str(problem)
+        else:
+            raise AssertionError(f"{by} was allowed to do what had to be refused")
+        if says not in why:
+            raise AssertionError(f"{by} was refused for another reason: {why}")
+        if len(self.record.catch_up()) != before:
+            raise AssertionError(f"{by} was refused, and something has changed all the same")
+        self.record.add("Refused", dict(campaign=self.name, by=by, why=why, would=list(would)))
 
     def step(self, trial):
         """The movement of the branch that this trial would make, for a refused one."""
@@ -339,6 +367,67 @@ class Camp:
         self.record.catch_up()
 
 
+class Pair:
+    """An ordinary pair beside the campaigns. It gets its messages from the ordinary dispatcher, each approved with the invented key."""
+
+    def __init__(self, record, team):
+        self.record, self.trial, self.work, self.team, self.seats = record, record.trial, record.work, team, (f"{team}-W", f"{team}-R")
+
+    def send(self, text, results=("accepted", "accepted")):
+        """One message to both. RESULTS says what the transport answers. Whoever gets it reads it."""
+        packet, dispatch = self.trial.operator.packet, self.trial.d
+        packet.write_text(json.dumps(dict(seats=list(self.seats), message="A message for one pair.", everybody="Work in your own round.", sections=[dict(members=list(self.seats), text=text)])))
+        manifest = dispatch.review(dispatch.draft(packet, dispatch_lab.ADVISOR, self.trial.advisor), self.trial.now + 3600)
+        payload = canonical(manifest)
+        batch, desk = dispatch.release(payload, self.trial.operator.sign(payload)), Deliveries(dispatch)
+        for row, result in zip(desk.status(batch), results):
+            desk.begin(row["delivery"], row["route"])
+            desk.finish(row["delivery"], result)
+            if result == "accepted":
+                desk.read(row["delivery"], lab.agent(row["name"]))
+                desk.read(row["delivery"], lab.agent(row["name"]), acknowledge=True)
+        self.record.catch_up()
+
+    def start(self, round_):
+        self.send(f"Join the round {round_}.")
+        self.rooms = []
+        for seat, role in zip(self.seats, ("worker", "reviewer")):
+            room = pairs.Pairs(self.work.homes / seat, work=self.work, actor=lab.agent(seat))
+            room.join(seat, role, self.team, round_)
+            pair_moves.sync(room)
+            self.rooms.append(room)
+        self.base = pair_moves.line(self.work.root)
+        self.record.catch_up()
+
+    def hand(self, change, positive=True):
+        """The worker commits CHANGE and both report. The text of the second report has the verdict. Returns the revision."""
+        room, note = self.rooms[0], self.work.homes / "note"
+        for path, text in change.items():
+            (room.root / path).write_text(text)
+        pair_moves.jj(room.root, "commit", "-m", f"{self.team} for the card", snapshot=True)
+        revision = pair_moves.inspect(room.root).parent
+        for one, word, text in zip(self.rooms, ("handoff", "reviewed"), ("done", "yes" if positive else "no")):
+            note.write_text(text + "\n")
+            one.status(word, PHASE, revision=revision, base=self.base, report=note)
+        self.record.catch_up()
+        return revision
+
+    def leave(self):
+        self.send("Close your round.")
+        for room in self.rooms:
+            pair_moves.sync(room)
+            room.close()
+        self.record.catch_up()
+
+
+def land(record, revision):
+    """A stand-in for the writer puts REVISION on the line."""
+    root = record.work.root
+    pair_moves.jj(root, "new", "@-", revision, "-m", "a landing", snapshot=True)
+    pair_moves.jj(root, "new", snapshot=True)
+    record.catch_up()
+
+
 def ordinary(record, change):
     """An ordinary change on the line. The writer isn't part of this yet, so nobody has accepted it."""
     root = record.work.root
@@ -348,7 +437,7 @@ def ordinary(record, change):
     record.catch_up()
 
 
-# The two sequences.
+# The sequences of single steps.
 
 def the_return(record):
     """Two contributions, one return, a new line that breaks nothing, one that breaks the whole, and the correction."""
@@ -373,11 +462,11 @@ def the_return(record):
     candidate = next(one["candidate"] for one in camp.integration.history() if one["id"] == trial)
     opened = dict(kind="campaign", owner=camp.name, state="active", by="dispatcher", repair="time", submission=frozen, trial=candidate)
     camp.answer(frozen, "unknown")
-    camp.refused("dispatcher", lambda: camp.integration.reopen(DISPATCHER, trial), opened)
+    camp.refused("dispatcher", "need proof of refusal or non-submission", partial(camp.integration.reopen, DISPATCHER, trial), opened)
     camp.answer(frozen, "refused")
-    camp.refused(MANAGER, lambda: camp.integration.reopen(camp.manager, trial), {**opened, "by": MANAGER})
+    camp.refused(MANAGER, "only the dispatcher may reopen", partial(camp.integration.reopen, camp.manager, trial), {**opened, "by": MANAGER})
     camp.reopen(trial)
-    camp.refused(MANAGER, lambda: camp.change("assign", team="Cedar", round="cedar-2", phase=PHASE),
+    camp.refused(MANAGER, "expected one fresh correction", camp.changing("assign", team="Cedar", round="cedar-2", phase=PHASE),
                  dict(kind="task", owner=camp.name, task="legend", state="assigned", pair="Cedar", round="cedar-2", by=MANAGER))
     task = camp.start("Birch", "birch-2")
     card = (camp.rooms[task][0].root / "card.py").read_text()
@@ -399,10 +488,10 @@ def two_pauses(record):
     trial, _ = camp.try_out(camp.hand(task, objective.CAMPAIGN[task]))
     camp.advance(trial, interrupted=True)
     camp.decide("pause")
-    camp.refused(MANAGER, lambda: camp.integration.advance(camp.manager, trial), camp.step(trial))
+    camp.refused(MANAGER, "waits for authorized resume", partial(camp.integration.advance, camp.manager, trial), camp.step(trial))
     camp.again()
-    camp.refused(MANAGER, lambda: camp.integration.advance(camp.manager, trial), camp.step(trial))
-    camp.refused(MANAGER, lambda: camp.decide("resume", by=camp.manager), dict(kind="campaign", owner=camp.name, state="active", by=MANAGER))
+    camp.refused(MANAGER, "waits for authorized resume", partial(camp.integration.advance, camp.manager, trial), camp.step(trial))
+    camp.refused(MANAGER, "only the fixture dispatcher", camp.deciding("resume", by=camp.manager), dict(kind="campaign", owner=camp.name, state="active", by=MANAGER))
     camp.decide("resume")
     camp.advance(trial)
     camp.leave(task)
@@ -410,25 +499,50 @@ def two_pauses(record):
     camp.returning(task)
     camp.decide("pause")
     review = camp.hand(task, objective.CAMPAIGN[task])
-    camp.refused(MANAGER, lambda: camp.change("assign", team="Fir", round="fir-1", phase=PHASE), dict(kind="task", owner=camp.name, task="kilometres", state="assigned", pair="Fir", round="fir-1", by=MANAGER))
-    camp.refused(MANAGER, lambda: camp.try_out(review), *camp.merge(task))
+    camp.refused(MANAGER, "campaign inactive", camp.changing("assign", team="Fir", round="fir-1", phase=PHASE), dict(kind="task", owner=camp.name, task="kilometres", state="assigned", pair="Fir", round="fir-1", by=MANAGER))
+    camp.refused(MANAGER, "campaign inactive", camp.trying(review), *camp.merge(task))
     camp.decide("resume")
     camp.advance(camp.try_out(review)[0])
 
 
-STEPS = {"the-return": the_return, "two-pauses": two_pauses}
+def side_by_side(record):
+    """Two campaigns and an ordinary pair in one journal. One start arrives late at one seat, and two contributions change the same line."""
+    harbour = Camp(record, "harbour", "Q900", ("Birch", "Cedar"), ("title", "welcome"))
+    orchard = Camp(record, "orchard", "Q901", ("Fir", "Oak"), ("legend",))
+    elm = Pair(record, "Elm")
+    first, second = harbour.start("Birch", "birch-1", results=("accepted", "unknown")), harbour.start("Cedar", "cedar-1")
+    elm.start("elm-1")
+    other = orchard.start("Oak", "oak-1")
+    land(record, elm.hand(objective.ORDINARY["opening-hours"]))
+    harbour.advance(harbour.try_out(harbour.hand(first, objective.CAMPAIGN[first]))[0])
+    orchard.decide("pause")
+    elm.leave()
+    result = harbour.try_out(harbour.hand(second, objective.CAMPAIGN[second]))[1]
+    assert result == "conflict", result
+    orchard.decide("resume")
+    orchard.advance(orchard.try_out(orchard.hand(other, objective.CAMPAIGN[other]))[0])
+
+
+STEPS = {"the-return": the_return, "two-pauses": two_pauses, "side-by-side": side_by_side}
+# What the rehearsal itself said in place of a part. Nobody may take these sequences for a demonstration.
+STAND_INS = ("Q112: the rehearsal gave Q111 the writer's answers about a return", "Q112: nobody has accepted the ordinary changes on the line, they were put there",
+             "the transport of a message and whether it arrived", "every participant, the operator's key and the clock")
 
 
 def main(words):
     if len(words) != 1 or not Path(words[0]).is_dir():
         print(__doc__, file=sys.stderr)
         return 2
+    versions = evidence.versions()
+    if changed := [f"{part}: {why}" for part, (_, why) in versions.items() if why and why.endswith("is changed here")]:
+        print("Commit the parts first, or nobody can say which version ran.", *changed, sep="\n  ", file=sys.stderr)
+        return 1
     for name, steps in STEPS.items():
-        with place(("Birch", "Cedar", "Fir")) as trial:
+        with place(("Birch", "Cedar", "Elm", "Fir", "Oak")) as trial:
             record = Record(trial)
             steps(record)
             rows = record.catch_up()
-        kept = dict(steps=name, tree=evidence.tree(), versions={part: found[0] for part, found in evidence.versions().items()}, sources=rows)
+        kept = dict(steps=name, scenario=None, standIns=STAND_INS, tree=evidence.tree(), versions={part: found[0] for part, found in versions.items()}, sources=rows)
         (Path(words[0]) / f"{name}.json").write_text(json.dumps(kept, separators=(",", ":"), sort_keys=True) + "\n")
         print(f"{name}: {len(rows)} records")
     return 0

@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T13:03:17.440Z",
-  "duration_seconds": 363991,
+  "ended": "2026-12-27T13:44:20.675Z",
+  "duration_seconds": 366454,
   "stats": {
     "turns": 115,
-    "api_calls": 2157,
-    "tool_calls": 2856,
+    "api_calls": 2203,
+    "tool_calls": 2908,
     "tool_errors": 46,
     "compactions": 24,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 4570,
-      "output_tokens": 3551768,
-      "cache_read_input_tokens": 679057601,
-      "cache_creation_input_tokens": 12626992
+      "input_tokens": 4664,
+      "output_tokens": 3639610,
+      "cache_read_input_tokens": 692095358,
+      "cache_creation_input_tokens": 12827296
     }
   },
   "tools": {
-    "Bash": 2798,
+    "Bash": 2849,
     "TaskStop": 23,
-    "ToolSearch": 14,
+    "ToolSearch": 15,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -388,24 +388,24 @@
     {
       "index": 24,
       "started": "2026-12-27T12:56:31.700Z",
-      "ended": "2026-12-27T13:03:17.440Z",
+      "ended": "2026-12-27T13:44:20.675Z",
       "turns": 0,
-      "api_calls": 8,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 16,
-        "output_tokens": 8126,
-        "cache_read_input_tokens": 1137013,
-        "cache_creation_input_tokens": 149009
+        "input_tokens": 110,
+        "output_tokens": 95968,
+        "cache_read_input_tokens": 14174770,
+        "cache_creation_input_tokens": 349313
       },
-      "peak_context_tokens": 170560
+      "peak_context_tokens": 370864
     }
   ],
   "log": {
-    "sha256": "764a0ff4a6d56891541309f422c474471accc68a24eb6c91843a6fa10a5a1286",
-    "bytes": 26433410,
-    "lines": 22799,
+    "sha256": "717aabb28c949657f0e8251733386356662dab552bf9deb04f2fd94fe71a4e72",
+    "bytes": 27031121,
+    "lines": 23205,
     "gzip_bytes": null,
-    "cutId": "fcaabb4cfd1acd0399b819815dc4ced0ff42cac29c1af3c9e535426635a96796",
+    "cutId": "8caf0c3417b2b82bab9a03ec1ec05d9266aab6d86dfb7fd412d0047736dc1af3",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2170,6 +2170,14 @@
       "summary": "Name the repair of three rehearsal faults and close two test gaps",
       "body": "The three records of faults in the first edition of the campaign rehearsal name their repair, e5651aa7aec0.\n\nThe message of that commit says that taking out each rule by itself had been verified. That was too early, the run hadn't finished. It then showed two rules of the judge that no test noticed: an old start message must not count for a second round of the same task, and a task that nobody is said to have given out is a gap. Both have a test now. A third cut changed nothing, because the reader's condition was redundant, and that half of it is gone. All 69 cuts are noticed now, and the run without a cut passes.\n\nVerified with the quick series df3e0a557c714336a9ffb5daf8da6b37 (53 targets, 547 tests, 228 saved cases, 14 guards) and 3,780 damaged runs without a crash. No slower test, proof or job ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "764a0ff4a6d56891541309f422c474471accc68a24eb6c91843a6fa10a5a1286"
+    },
+    {
+      "change_id": "vprvmoxpwwstpxqrpwluwxwrkszsuzqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check what the campaign rehearsal reads, and add an ordinary pair",
+      "body": "The reader of the campaign rehearsal believed too much. la-r changed single records of the kept sequences, and the facts stayed the same: a failed part of a passed check, a review with another report behind it, an assignment during a pause, a hold of the whole campaign, a return with other checks or terms, and an answer by somebody who isn't the writer.\n\nThe reader now recomputes what it can, the result of each check from its parts and the digest of each assignment. It follows each review back to both reports of the pair, and it stops at two records that can't both be true. Nearly each check in it has a changed record in a table, and a test fails if one of the checks that compare records has none.\n\nA call is kept as refused only if the part gave the expected reason and nothing changed. Before, a call that had gone through could be kept as refused if reading the journal failed afterwards.\n\nA third sequence of single steps has two campaigns and an ordinary pair in one journal, a start that arrives late at one seat and two contributions that change the same line. The kept records name what the rehearsal itself played, above all the writer. They are no scenarios, and nothing of them counts as a demonstration.\n\nVerified with the quick series f4c2b74c9abd4b4fad18959c948abfee (53 targets, 228 saved cases, 14 guards). No slower test, proof or job ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "717aabb28c949657f0e8251733386356662dab552bf9deb04f2fd94fe71a4e72"
     }
   ],
   "logs": {
@@ -3826,6 +3834,15 @@
       "lines": 22799,
       "gzip_bytes": null,
       "cutId": "fcaabb4cfd1acd0399b819815dc4ced0ff42cac29c1af3c9e535426635a96796",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "717aabb28c949657f0e8251733386356662dab552bf9deb04f2fd94fe71a4e72": {
+      "url": null,
+      "bytes": 27031121,
+      "lines": 23205,
+      "gzip_bytes": null,
+      "cutId": "8caf0c3417b2b82bab9a03ec1ec05d9266aab6d86dfb7fd412d0047736dc1af3",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

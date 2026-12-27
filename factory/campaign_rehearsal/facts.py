@@ -21,10 +21,11 @@ FACTS = {
     "conflict": ("owner revision head", "affected"),
     "head": ("owner before result", "after adds why mainline affected contains edits step"),  # contains: what is in it, edits: what no automatic merge gives
     "step": ("id owner before after adds", ""),                      # a decision to move the branch that is recorded, and hasn't moved it yet
+    "joined": ("owner seat task", ""),                               # a seat is in a round. No record names the task of an ordinary one, so the round stands for it
     "closed": ("owner seat task", ""),                               # a seat closes its round itself, which it may at any time
     "freeze": ("owner revision base", ""),                           # what goes to the review of the whole. An older attempt is worth nothing from then on
     "tried": ("owner would why", "by"),                              # a step that was refused, and the facts that it would have made
-    "hold": ("revision state", ""),
+    "hold": ("revision state", "owner"),                             # of a revision, or with an owner of a whole campaign for this one reason
     "submit": ("id owner candidate base contains result", "why"),    # what else it would bring to the line, by Git
     "line": ("before after brings receipt", "edits"),                # edits: in what it differs from the automatic merge of the two
     "link": ("owner task receipt", ""),
@@ -91,6 +92,7 @@ class Seen:
         self.judged, self.looked = {}, {}                                         # when each verdict and each check came
         self.heads, self.on, self.private, self.superseded = {}, {}, {}, set()    # the private branches, and whose a revision is
         self.frozen, self.repairs = {}, {}                                        # the last freeze and any one authorised correction
+        self.reasons = {}                                                         # why a whole campaign is on hold
         self.tops, self.steps, self.resumed = {}, {}, {}                          # what the branch has stood at, a step still to be made, the last end of a pause
         self.given, self.assigned = {}, {}                                        # (when, session) of the last message that gave a seat a task, and when that began
         self.inside = {}                                                          # by campaign and head, the contributions in it
@@ -135,7 +137,7 @@ class Seen:
         if (fact.get("by") != "dispatcher" or head != self.heads[owner] or self.tip == base
                 or self.grants.get(EVERYTHING) == "stopped" or self.grants.get(owner) == "revoked"
                 or self.tasks.get((owner, task), {}).get("state") != "on branch"
-                or self.held.intersection(self.on[owner] | {head, self.tip, trial})
+                or self.held.intersection(self.on[owner] | {head, self.tip, trial}) or self.reasons.get(owner)
                 or submission.get("owner") != owner or submission["candidate"] != head or submission["base"] != base
                 or submission["result"] not in ("refused", "never-sent")
                 or any(row.get("landed") or row["result"] in ("accepted", "unknown")
@@ -174,6 +176,8 @@ class Seen:
             self.repairs[owner] = dict(task=task, previous=self.tasks[owner, task], head=self.heads[owner], line=self.tip, generation=self.life[owner]["generation"])
         elif was and now != was and now not in (NEXT[was] if was != "paused" else (life["before"], "abandoned")):
             self.wrong(f"{owner} goes from {was} to {now}")
+        if self.reasons.get(owner) and was != now and now in ("active", "consolidating", "closed"):  # a pause, another manager and giving up stay possible
+            self.wrong(f"{owner} is {now} while it is on hold")
         if now == "paused" != was:
             life["before"] = was
         if was == "paused" != now:
@@ -263,7 +267,8 @@ class Seen:
 
     def stopped(self, owner):
         """Why this campaign may not go on at all, or None. A pause is something else, it belongs to its life."""
-        return "everything is stopped" if self.grants.get(EVERYTHING) == "stopped" else "its grant is revoked" if self.grants.get(owner) == "revoked" else None
+        return ("everything is stopped" if self.grants.get(EVERYTHING) == "stopped" else "its grant is revoked" if self.grants.get(owner) == "revoked"
+                else f"it is on hold for {', '.join(sorted(self.reasons[owner]))}" if self.reasons.get(owner) else None)
 
     def _grant(self, fact):
         if fact["owner"] in self.life and fact["state"] == "open" and fact.get("by") not in (None, "", PERSON):
@@ -292,6 +297,8 @@ class Seen:
         state, task = self.life[owner]["state"], self.tasks.get((owner, row["about"]), {})
         if state != "active":
             return f"{owner} is {state}"
+        if self.reasons.get(owner):
+            return f"{owner} is on hold"
         if row["what"] in WORK and (task.get("state") in ("superseded", "dropped") or task.get("pair") != self.pair(seat)):
             return f"{row['about']} isn't with {self.pair(seat)}"
         if row["what"] in WORK and (repair := self.repairs.get(owner)) and (
@@ -332,6 +339,17 @@ class Seen:
             # A campaign may give a waiting pair more work, an ordinary round comes after the last one
             if others := sorted(owner for owner, seat, _ in self.unclosed if seat == row["to"] and owner != row["owner"] and not {owner, row["owner"]} & set(self.life)):
                 self.wrong(f"{row['to']} starts {row['owner']} and hasn't closed {', '.join(others)}")
+            self.unclosed.add(round_)
+
+    def _joined(self, fact):
+        """What a campaign gives out comes with its message. An ordinary round begins here if no message said so."""
+        owner, seat, task = round_ = fact["owner"], fact["seat"], fact["task"]
+        if owner in self.life:
+            if not self.told(owner, seat, task):
+                self.wrong(f"{seat} joins {task} of {owner} and has got no message that gives it out")
+        elif round_ not in self.unclosed:
+            if others := sorted(other for other, one, _ in self.unclosed if one == seat):
+                self.wrong(f"{seat} starts {owner} and hasn't closed {', '.join(others)}")
             self.unclosed.add(round_)
 
     def _closed(self, fact):
@@ -427,7 +445,8 @@ class Seen:
         self.looked[fact["owner"], fact["revision"], fact["check"]] = self.at
 
     def _hold(self, fact):
-        (self.held.add if fact["state"] == "on" else self.held.discard)(fact["revision"])
+        held = self.reasons.setdefault(fact["owner"], set()) if fact.get("owner") else self.held
+        (held.add if fact["state"] == "on" else held.discard)(fact["revision"])
 
     def unchecked(self, owner, revision, tasks):
         """Why the check of the whole says nothing good about these tasks at this revision, or None."""

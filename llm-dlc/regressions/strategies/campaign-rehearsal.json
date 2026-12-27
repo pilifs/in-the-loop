@@ -10,7 +10,7 @@
     "factory/campaign_rehearsal/reader.py",
     "factory/services/campaign_rehearsal_lab.py"
   ],
-  "blocker": "No campaign has run as a whole, so no scenario can be replayed. The records of two sequences of single steps through Q107 to Q111 are replayed. The scenarios run once Q112 is on the line, and their first real run becomes the replay.",
+  "blocker": "No campaign has run as a whole, so no scenario can be replayed. The records of three sequences of single steps through Q107 to Q111 are replayed. The scenarios run once Q112 is on the line, and their first real run becomes the replay.",
   "claims": [
     {
       "strategy": "real boundary",
@@ -112,17 +112,18 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "A record that is missing, says something else or is of an unknown kind is a fault, a gap or stops the reader.",
+      "claim": "A record that is missing, moved, says something else or is of an unknown kind is a fault, a gap or stops the reader, and each check of the reader has a record that it stops at.",
       "tests": [
+        "factory/test_campaign_rehearsal.py::Reading.test_each_check_of_the_reader_stops_it_at_a_record_that_does_not_fit",
         "factory/test_campaign_rehearsal.py::Reading.test_a_record_that_is_missing_or_says_something_else_is_noticed",
-        "factory/test_campaign_rehearsal.py::Reading.test_a_record_that_nobody_knows_stops_the_reader"
+        "factory/test_campaign_rehearsal.py::Reading.test_no_record_can_be_left_out_or_moved"
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Reading.test_the_judge_has_nothing_against_what_the_real_parts_did",
-      "reason": "Thirteen changes, one at a time. A finite list can't show that every other change is noticed."
+      "reason": "About 80 changes, one at a time, on the records of the real parts. A finite list can't show that every other change is noticed."
     },
     {
       "strategy": "deterministic test",
-      "claim": "The place for the real parts keeps a call as refused only if a part refused it, and its checks say the same as the small repository.",
+      "claim": "The place for the real parts keeps a call as refused only if the part gave the expected reason and nothing changed, and its checks say the same as the small repository.",
       "tests": [
         "factory/test_campaign_rehearsal.py::Words.test_a_call_that_goes_through_is_never_kept_as_a_refused_one",
         "factory/test_campaign_rehearsal.py::Objective.test_the_checks_for_the_real_parts_say_the_same_and_that_they_ran"

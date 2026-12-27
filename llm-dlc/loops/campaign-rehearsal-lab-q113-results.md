@@ -103,16 +103,22 @@ Three faults were on the line already.
 
 ### The real parts, step by step
 
-Q111 landed during the round, so Q107 to Q111 could be tried together on `87eb58c5fe7e`. [Two sequences](../../factory/services/campaign_rehearsal_lab.py) of single steps went through them in throwaway folders with
+Q111 landed during the round, so Q107 to Q111 could be tried together on `87eb58c5fe7e`. [Three sequences](../../factory/services/campaign_rehearsal_lab.py) of single steps went through them in throwaway folders with
 invented members, and [their records](../../factory/campaign_rehearsal/records) are kept. They are no scenarios, and nothing of them counts as a demonstration.
+**The rehearsal played the writer.** It gave Q111 the answers about each return, and it put the ordinary changes on the line, which nobody has accepted. It also played the transport of the
+messages, every participant, the operator's key and the clock.
 
 | Sequence | Records | Facts | What the judge has against it |
 | --- | --- | --- | --- |
-| A return, a new line that breaks nothing, one that breaks the whole, one reopening and the correction | 157 | 75 | Only the two ordinary changes, which no writer has accepted, because there is none yet |
-| A pause between a recorded step and the branch, and one while a contribution comes back | 101 | 42 | Nothing |
+| A return, a new line that breaks nothing, one that breaks the whole, one reopening and the correction | 165 | 84 | Only the two ordinary changes, which no writer has accepted, because there is none yet |
+| A pause between a recorded step and the branch, and one while a contribution comes back | 109 | 46 | Nothing |
+| Two campaigns and an ordinary pair in one journal, a start that arrives late at one seat, and two contributions that change the same line | 164 | 69 | Only the ordinary change, for the same reason |
 
-The parts refused eight calls, and the judge refuses the same eight: reopening before the old attempt is settled, reopening by the manager, a correction for another task, the recorded step during a pause
+The parts refused eight calls, each for the expected reason and without any change, and the judge refuses the same eight: reopening before the old attempt is settled, reopening by the manager, a correction for another task, the recorded step during a pause
 before and after a new start of the manager, the end of the pause by the manager, an assignment and a merge during a pause.
+
+la-r found that the first reader believed too much. A failed part of a passed check, a review with the wrong report behind it, an assignment during a pause without a message, a hold of the
+whole campaign, a return with other checks or terms and an answer by somebody who isn't the writer all went by. It could also have kept a call as refused that had gone through. All of that is repaired, and a test now holds a changed record for each check of the reader.
 
 ### Gaps between the parts
 
@@ -130,5 +136,4 @@ A new start after the dispatcher's reopening does go out.
 
 ### Not run in edition 2
 
-The joint rehearsal, so none of the eleven scenarios and not the comparison. It needs Q107 to Q112 on one version of the line, and Q112 isn't there. Two campaigns in one journal, an ordinary pair
-beside them, a conflict and a split delivery haven't gone through the joint place either. No slow test, no proof and no job ran.
+The joint rehearsal, so none of the eleven scenarios and not the comparison. It needs Q107 to Q112 on one version of the line, and Q112 isn't there. No slow test, no proof and no job ran.

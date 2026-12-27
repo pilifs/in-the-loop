@@ -18,8 +18,8 @@ python3 -m factory.campaign_rehearsal judge closure RUN.json
 | [facts.py](facts.py) | The words in which a run is told, what must never happen in any run, and what the comparison counts |
 | [evidence.py](evidence.py) | The parts and their revisions, and whether the facts follow from the kept records |
 | [examples.py](examples.py) | One invented good run of each scenario, to test the judge |
-| [campaign_rehearsal_lab.py](../services/campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, and two sequences of single steps through them |
-| [reader.py](reader.py) | From the records of these parts to the facts of a run. Those of [the two sequences](records) are kept to test it |
+| [campaign_rehearsal_lab.py](../services/campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, and three sequences of single steps through them |
+| [reader.py](reader.py) | From the records of these parts to the facts of a run. Those of [the three sequences](records) are kept to test it |
 
 ## What the judge says
 
@@ -46,16 +46,26 @@ python3 lib/tools/experiment.py -- python3 -B -m factory.services.campaign_rehea
 ```
 
 Its `place` holds one journal with a real private workspace for each seat, the queue, the messages with an invented key, and the private integration. `Camp` has one method for each step
-of a participant, and `Record` keeps what the parts wrote. No part records where a branch really stands in Git, that a check ran again after a pause, or that a call was refused, so the
-rehearsal adds these three. `reader.read` turns the records into facts. It never fills in what it didn't find, and it stops at a record that it doesn't know.
+of a participant, `Pair` the same for an ordinary pair, and `Record` keeps what the parts wrote. No part records where a branch really stands in Git, that a check ran again after a pause, or that a call was refused, so the
+rehearsal adds these three. It keeps a call as refused only if the part gave the expected reason and nothing changed.
 
-The two sequences are **no scenarios**. They show that Q107 to Q111 fit together so far, that the judge has nothing against what they do, and that both refuse the same steps.
+`reader.read` turns the records into facts. It believes no summary that it can work out itself: it recomputes the result of each check from its parts and the digest of each assignment,
+and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. An ordinary message is free text, so the reader
+can't say what it asked for, and it doesn't count who approved it.
+
+The three sequences are **no scenarios**. They show that Q107 to Q111 fit together so far, that the judge has nothing against what they do, and that both refuse the same steps.
+The rehearsal itself played four parts in them, and each file names these under `standIns`:
+
+- the writer's answers about a return, which it gave to Q111
+- the ordinary changes on the line, which nobody has accepted
+- the transport of each message, and whether it arrived
+- every participant, the operator's key and the clock
+
 Still missing before the rehearsal:
 
 1. **Q112**, the guard of the line and the writer's own answers. Until then a stand-in says what became of a return, and an ordinary change simply appears on the line.
    Add its files to `PARTS` in evidence.py and its records to the reader.
-2. **An ordinary pair beside the campaign**, with its rounds and messages, and a second campaign in the same journal.
-3. **The [gaps between the parts](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#gaps-between-the-parts).** They stop three of the scenarios.
+2. **The [gaps between the parts](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#gaps-between-the-parts).** They stop three of the scenarios.
 
 A contribution can be reviewed during a pause only if the queue had it in review before. Otherwise the two reports of the pair are kept, and the review follows after the pause.
 
