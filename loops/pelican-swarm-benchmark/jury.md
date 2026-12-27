@@ -37,6 +37,50 @@ condition. A question mark leaves that question open. An unrecognized answer mak
 The combined verdict is N if either answer is N, Y for YY or YX, otherwise unknown. Change
 the metric to see what that rule hides. A yes gives no evidence about writing quality.
 
+### Which pitch can you cite?
+
+You want to write **“Both models said the condition was kept.”** Haiku and Luna each gave
+pitches 11 and 508 an overall yes twice. Which pitch can you cite on the baseline (`real`)? On
+**Read again** (`duplicate`)? Can you cite the same pitch on both?
+
+For each pitch, both readings used the same masked rewrite. Calls were shuffled.
+`repeat` used another rewrite. In [jury-study/votes.csv](jury-study/votes.csv), the first
+letter scores the action and the second scores the condition. YY means the model saw
+the action and marked the condition kept. YX means it saw the action but no explicit condition.
+
+| Pitch and CSV line | Baseline (`Haiku.real` / `Luna.real`) | Read again (`Haiku.duplicate` / `Luna.duplicate`) |
+|---|---|---|
+| [11, line 12](jury-study/votes.csv#L12) | YX / YX | YY / YY |
+| [508, line 509](jury-study/votes.csv#L509) | YY / YY | YX / YX |
+
+<details>
+<summary>Check your citation</summary>
+
+**Cite 508 on the baseline and 11 on the duplicate. Neither qualifies on both.**
+Look for YY / YY. YX also earns an overall yes. Each reading gives you one citation,
+but the pitch changes. These are model reports. X cannot establish that the text lacked
+a condition. The duplicate is another judgment and cannot correct the baseline.
+
+We chose these pitches for their opposite switches. Across the full roster, count each
+pitch once. Leave out earlier Roundtable scores and panel decisions.
+Of 950 pitches, 579 got an overall yes from both models on both readings.
+
+| What changed within those 579? | Pitches |
+|---|---:|
+| Only the duplicate supports the sentence | 45 |
+| Only the baseline supports the sentence | 56 |
+| Marks change but neither reading supports the sentence | 38 |
+
+Run the [offline check](test_jury_pitches.py) from the repository root. It verifies the
+Jury file and its link to the [parent scorecard](roundtable-study/scores.csv), then checks
+the marks, citations and counts above. It cannot tell how another reader would use them.
+
+```sh
+python3 factory test run loops/pelican-swarm-benchmark/test_jury_pitches.py
+```
+
+</details>
+
 ## Follow the panel
 
 The seed shuffles the pitches into 400 groups of two or three. Each supervisor sees one case.
