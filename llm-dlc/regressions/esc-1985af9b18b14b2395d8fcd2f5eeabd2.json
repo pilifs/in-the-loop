@@ -6,7 +6,10 @@
   "component": "Campaign pilot evidence",
   "paths": [
     "factory/campaign-pilot/pilot-evidence-v1.json",
-    "factory/test_campaign_pilot.py"
+    "factory/test_campaign_pilot.py",
+    "factory/campaign_evidence/records/the-return.json",
+    "lib/tools/test_costs.py",
+    "lib/tools/test_changed_selection.py"
   ],
   "originalRun": "sec-q151",
   "detectingRun": "mat-q177 review, confirmed on develop without Q177",
@@ -37,6 +40,17 @@
         "kind": "historical",
         "evidence": "factory/campaign-pilot/README.md#the-earlier-recording"
       }
+    },
+    {
+      "selector": "lib/tools/test_changed_selection.py::CampaignInputs.test_the_pilot_follows_its_manifest_even_after_a_recording_moves_or_is_deleted",
+      "strategy": "unit",
+      "claim": "Changing or deleting the pilot recording alone selects the pilot test through the manifest.",
+      "control": "Move the reference in a disposable manifest. Only the new path selects the pilot. Unrelated namesakes stay out.",
+      "reason": "Running the pilot test directly cannot tell whether a recording-only change would select it.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/recording-inputs-results.md#selection-comparison"
+      }
     }
   ],
   "differential": {
@@ -45,8 +59,7 @@
     "failure": "On 80ac408df481 the missing or changed sequence replaced the four-stand-in result. Five of six pilot tests passed.",
     "fixed": "After changing only the recording path in the manifest, the pilot identifies four stand-ins and the missing Q112 version. All six tests pass."
   },
-  "gap": "Changed-test selection does not follow the recording path through the manifest.",
-  "owner": "Quick test selection",
-  "next": "Assess dependencies named indirectly by data files separately from this pilot correction.",
-  "settledBy": "A change to the recording alone selects the pilot test and an unrelated recording does not."
+  "next": "Keep the selection comparison with the reader if the manifest or retained recording set changes.",
+  "settledBy": "A change to the recording alone selects the pilot test and an unrelated recording does not.",
+  "confirmedBy": "llm-dlc/loops/recording-inputs-results.md#selection-comparison"
 }

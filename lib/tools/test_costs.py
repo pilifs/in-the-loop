@@ -1355,6 +1355,33 @@ def _briefing_examples(source):
             and isinstance(call.args[0].value, str)]
 
 
+# Use stems here. A complete filename in this module's literals would make
+# _names select the selector's own importers for unrelated namesakes.
+PILOT_TEST = "factory/test_campaign_pilot" + ".py"
+PILOT_MANIFEST = "factory/campaign-pilot/pilot-evidence-v1" + ".json"
+EARLIER_RECORDINGS = {
+    "factory/test_campaign_evidence" + ".py": ("the-return", "two-pauses", "side-by-side"),
+    "factory/test_campaign_evidence_review" + ".py": ("the-return",),  # trace() uses its default
+}
+
+
+def _recording_inputs(root, test):
+    """Only the pilot's partial.file and audit.earlier's retained recording and facts pairs."""
+    if test == PILOT_TEST:
+        source = root / PILOT_MANIFEST
+        inputs = {PILOT_MANIFEST: "it names"}
+        try:
+            if source.is_file() and not source.is_symlink():
+                name = json.loads(source.read_bytes())["partial"]["file"]
+                if isinstance(name, str) and name:
+                    inputs[os.path.normpath(name)] = f"it reads the recording named in {PILOT_MANIFEST} ·"
+        except (OSError, KeyError, ValueError, TypeError, RecursionError):
+            pass  # Changing or deleting the manifest still selects its reader.
+        return inputs
+    return {f"factory/campaign_evidence/records/{name}{suffix}": "it reads the retained evidence"
+            for name in EARLIER_RECORDINGS.get(test, ()) for suffix in (".json", ".facts.json")}
+
+
 def changed_selection(root, doc, changed):
     """What the change in CHANGED (repository paths) reaches: (`cargo test` arguments or None, the Python test files
     with why each). A Python test file is chosen when it changed itself, imports a changed module, also through other
@@ -1440,12 +1467,20 @@ def changed_selection(root, doc, changed):
             own = _strings(test, cache)
             samples = (_facts(cache).of(test, "briefing examples", _briefing_examples)
                        if briefing_input and rel == "factory/test_pair_briefing_provider.py" else ())
+            recordings = _recording_inputs(root, rel)
             text = "\n".join(_strings(f, cache) for f in dict.fromkeys(direct))
             lower = text.lower() if cases else ""
             # A test that reads every case names the cases' folder whole (`ROOT / "verification/projects"`), never one
             # case: it holds something of each case's code, so a case's changed Python file chooses it.
             every = cases and CASES in {s.strip().strip("/") for s in own.split("\n")}
             for c, case in named:
+                if c in recordings:
+                    why = f"{recordings[c]} {c}"
+                    break
+                # campaign_pilot.SOURCE supplies the manifest basename separately
+                # from its directory. Only the exact path above is that input.
+                if rel == PILOT_TEST and Path(c).name == Path(PILOT_MANIFEST).name and ("/" not in c or c not in text):
+                    continue
                 if case:  # a case's own file: by its path, its case's folder or its case's repository, never its name
                     if c in text or case[1] in text or case[2].lower() in lower:
                         why = f"it names {c}" if c in text else f"it names the case of {c}"

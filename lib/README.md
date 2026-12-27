@@ -2092,6 +2092,11 @@ A change reaches a Python test file in one of these ways:
 - The test file itself changed.
 - It imports a changed module, by name or by path, also through other modules, or still imports a deleted or renamed one.
 - Its code, or that of a module it imports, names the changed file.
+- The pilot manifest names its earlier recording through `partial.file`.
+  The [retained recording comparison](../llm-dlc/loops/recording-inputs-results.md)
+  lists the exact recording and facts paths that reach each verifier test.
+  Changing or deleting one selects its readers even when a newer rehearsal
+  has a file of the same name.
 - It runs a script that imports a changed module.
 
 The checks for area imports, queue and credential ownership, and workflow replays run in full with every change

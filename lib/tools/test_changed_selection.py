@@ -269,6 +269,86 @@ class DirectNames(unittest.TestCase):
             self.assertEqual(chosen(link)[1].get(link), "it changed", registered)
 
 
+class CampaignInputs(unittest.TestCase):
+    """Selection only. Keep the split manifest path and the import between verifier tests."""
+    pilot, main, review = (f"factory/test_campaign_{stem}.py" for stem in ("pilot", "evidence", "evidence_review"))
+    manifest = "factory/campaign-pilot/pilot-evidence-v1" + ".json"
+    records = "factory/campaign_evidence/records/"
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.doc = {"python": [{"file": f, "name": "T.test", "tier": "unit"} for f in (self.pilot, self.main, self.review)]}
+        folder = self.root / "factory"
+        (folder / "campaign-pilot").mkdir(parents=True)
+        (self.root / self.manifest).write_bytes((tc.ROOT / self.manifest).read_bytes())
+        (self.root / self.pilot).write_text("from factory import campaign_pilot as pilot\n")
+        (folder / "campaign_pilot.py").write_text(f"SOURCE = PACKAGE / {Path(self.manifest).name!r}\n")
+        (self.root / self.main).write_text("def trace(): pass\n")
+        (self.root / self.review).write_text("from factory.test_campaign_evidence import trace\n")
+
+    def chosen(self, *paths):
+        return tc.changed_selection(self.root, self.doc, list(paths))[1]
+
+    # guards: esc-1985af9b18b14b2395d8fcd2f5eeabd2
+    def test_the_pilot_follows_its_manifest_even_after_a_recording_moves_or_is_deleted(self):
+        file = self.root / self.manifest
+        manifest = json.loads(file.read_bytes())
+        original = manifest["partial"]["file"]
+        self.assertEqual(original, self.records + "the-return" + ".json")
+        self.assertEqual(set(self.chosen(self.manifest)), {self.pilot})
+        path = self.root / original
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("invented")
+        prior = self.chosen(original)
+        self.assertIn(self.pilot, prior)
+        self.assertIn(original, prior[self.pilot])
+        path.unlink()
+        self.assertEqual(self.chosen(original), prior)
+        new = "factory/other/" + path.name
+        manifest["partial"]["file"] = new
+        file.write_text(json.dumps(manifest))
+        self.assertEqual(set(self.chosen(new)), {self.pilot})
+        self.assertNotIn(self.pilot, self.chosen(original))
+        for namesake in (file.name, "other/" + file.name):
+            self.assertNotIn(self.pilot, self.chosen(namesake))
+        for broken in ("{", "{}", '{"partial":{"file":[]}}'):
+            file.write_text(broken)
+            self.assertEqual(set(self.chosen(self.manifest)), {self.pilot})
+            self.assertNotIn(self.pilot, self.chosen(new))
+        file.unlink()
+        self.assertEqual(set(self.chosen(self.manifest)), {self.pilot})
+
+    def test_each_retained_recording_and_its_facts_reach_only_their_readers(self):
+        from factory.campaign_evidence import audit
+        from factory.test_campaign_evidence import trace
+        with mock.patch.object(audit, "earlier", return_value=(None, [])) as earlier:
+            trace()
+        default, = earlier.call_args.args
+        self.assertEqual(set(audit.KEPT), set(audit.EXTRACTED))
+        self.assertEqual(len(audit.KEPT), 3)
+        prior = json.loads((self.root / self.manifest).read_bytes())["partial"]["file"]
+        for name in audit.KEPT:
+            for suffix in (".json", ".facts.json"):
+                path = self.records + name + suffix
+                expected = {self.main}
+                if name == default:
+                    expected.add(self.review)
+                if path == prior:
+                    expected.add(self.pilot)
+                selected = self.chosen(path)
+                self.assertEqual(set(selected), expected, path)
+                self.assertTrue(all(path in reason for reason in selected.values()))
+                for folder in ("factory/campaign_rehearsal/records/", "elsewhere/"):
+                    self.assertEqual(self.chosen(folder + name + suffix), {})
+        # The exception for a known input must not suppress another test's ordinary name match.
+        other = "factory/test_ordinary.py"
+        (self.root / other).write_text(f"DATA = {Path(path).name!r}\n")
+        self.doc["python"].append({"file": other, "name": "T.test", "tier": "unit"})
+        self.assertEqual(set(self.chosen("elsewhere/" + Path(path).name)), {other})
+        self.assertEqual(self.chosen(self.main)[self.main], "it changed")
+        self.assertIn(self.review, self.chosen(self.main))
+
+
 class KeptFacts(unittest.TestCase):
     """What parsing a file says is kept by its content, and a damaged cache costs time, never an answer."""
 

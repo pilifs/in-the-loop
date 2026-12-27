@@ -10,6 +10,13 @@
   ],
   "claims": [
     {
+      "strategy": "deterministic test",
+      "claim": "Each recording and its companion facts select the verifier tests for that exact input.",
+      "tests": ["lib/tools/test_changed_selection.py::CampaignInputs.test_each_retained_recording_and_its_facts_reach_only_their_readers"],
+      "reason": "Compare the retained names and default trace with the selected files, including unrelated directories, a normal name match and an import. This cannot establish the verifier's verdict.",
+      "alternative": "factory/test_campaign_evidence.py::Readback.test_kept_comparisons_use_the_pinned_earlier_sources_and_claims"
+    },
+    {
       "strategy": "replay",
       "claim": "One read cannot stand in for a different delivery. A wrong reference leaves valid neighbors intact.",
       "tests": [

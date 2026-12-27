@@ -6,6 +6,13 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "The pilot follows the current partial recording by full path, even when the target has been removed.",
+      "tests": ["lib/tools/test_changed_selection.py::CampaignInputs.test_the_pilot_follows_its_manifest_even_after_a_recording_moves_or_is_deleted"],
+      "reason": "Move the reference in a disposable manifest without changing the selector. The new path gains the pilot and the old path loses it. Selection cannot exercise the evidence pin.",
+      "alternative": "factory/test_campaign_pilot.py::Pilot.test_existing_sequence_is_incomplete_and_a_synthetic_pass_is_only_a_comparison"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "The incomplete sequence blocks. A complete synthetic comparison never enables a campaign.",
       "tests": ["factory/test_campaign_pilot.py::Pilot.test_existing_sequence_is_incomplete_and_a_synthetic_pass_is_only_a_comparison"],
       "reason": "The actual partial record and the invented complete set are distinct inputs. Neither is a live deployment.",

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T22:25:26.409Z",
-  "duration_seconds": 80893,
+  "ended": "2026-12-27T23:50:50.611Z",
+  "duration_seconds": 86017,
   "stats": {
-    "turns": 21,
-    "api_calls": 1797,
-    "tool_calls": 3636,
-    "tool_errors": 44,
+    "turns": 26,
+    "api_calls": 1914,
+    "tool_calls": 3879,
+    "tool_errors": 49,
     "compactions": 3,
     "peak_context_tokens": 550189,
     "usage": {
-      "input_tokens": 2005612,
-      "output_tokens": 673839,
-      "cache_read_input_tokens": 497226108,
+      "input_tokens": 2408568,
+      "output_tokens": 708600,
+      "cache_read_input_tokens": 535873605,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1772,
-    "Bash": 1696,
-    "apply_patch": 166,
+    "exec": 1884,
+    "Bash": 1819,
+    "apply_patch": 174,
     "wait": 2
   },
   "files_touched": [
@@ -107,14 +107,22 @@
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
     "~/code/in-the-loop-fac/factory/test_review_continuity.py",
     "~/code/in-the-loop-fac/factory/test_run.py",
+    "~/code/in-the-loop-fac/lib/README.md",
+    "~/code/in-the-loop-fac/lib/tools/test_changed_selection.py",
+    "~/code/in-the-loop-fac/lib/tools/test_costs.py",
     "~/code/in-the-loop-fac/llm-dlc/loops/campaign-evidence-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/campaign-rehearsal-revocation.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/pair-inbox-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/pair-mailbox-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/pair-receive-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
+    "~/code/in-the-loop-fac/llm-dlc/loops/recording-inputs-results.md",
+    "~/code/in-the-loop-fac/llm-dlc/regressions/esc-1985af9b18b14b2395d8fcd2f5eeabd2.json",
+    "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/campaign-evidence.json",
+    "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/campaign-pilot.json",
     "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/campaign-rehearsal.json",
     "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/pairs-roster-proposal.json",
+    "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/recording-inputs.json",
     "~/code/in-the-loop-fac/replays/pair-inbox/component.py",
     "~/code/in-the-loop-fac/replays/pair-inbox/made-up-retained.json",
     "~/code/in-the-loop-fac/replays/pair-mailbox/component.py",
@@ -169,24 +177,24 @@
     {
       "index": 3,
       "started": "2026-12-27T20:44:05.660Z",
-      "ended": "2026-12-27T22:25:26.409Z",
-      "turns": 0,
-      "api_calls": 227,
+      "ended": "2026-12-27T23:50:50.611Z",
+      "turns": 5,
+      "api_calls": 344,
       "usage": {
-        "input_tokens": 274339,
-        "output_tokens": 67483,
-        "cache_read_input_tokens": 38788333,
+        "input_tokens": 677295,
+        "output_tokens": 102244,
+        "cache_read_input_tokens": 77435830,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 278960
+      "peak_context_tokens": 382833
     }
   ],
   "log": {
-    "sha256": "b1a42091c46ad57fac02c3d8c020b84f20948e12dc55205934ee286bab4265fd",
-    "bytes": 16823556,
-    "lines": 14620,
+    "sha256": "62ed1aab19bec98fb17de3806859cb587db2221459e397cb3dc6b86ce06d0e0e",
+    "bytes": 17723447,
+    "lines": 15575,
     "gzip_bytes": null,
-    "cutId": "f62045a1fa17c56866e8113e0aa83527969e527275b77ea3286bee2705b31dda",
+    "cutId": "ad68da68318cb891f9441680685f5f9f159a0f77a57349cfd89e95f50c51c833",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -543,6 +551,14 @@
       "summary": "Propose a board roster and compare fixture grant renewal",
       "body": "Keep the default board, alias digest and disclosure policy untouched. Compare exact planning team names and numbered rounds with the current table in disposable stores. Keep five seat pairs without verified team keys opaque. Verify that changing editions or returning requires a fresh fixture grant and epoch.\n\nPreviewed selections in isolation. Run d4b20fae442144a1bf2a664549ef16ff passed all seven offline checks. The wider board check passed 36 tests. Twenty-two additional checks passed by exact name, six high timings and one uncertain workflow check were omitted, and all 240 saved replays agreed.",
       "log_sha256": "b1a42091c46ad57fac02c3d8c020b84f20948e12dc55205934ee286bab4265fd"
+    },
+    {
+      "change_id": "zytnkzvztwmwolkrpnlmzyzzrowtyzvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select campaign tests for the retained recording paths",
+      "body": "Follow the current pilot manifest reference even when the recording is deleted. Map the three retained recording and facts pairs to the exact verifier callers. Keep the rehearsal namesakes out and confirm the outstanding selection condition on esc-1985af9b18b14b2395d8fcd2f5eeabd2 without changing the pilot pin.\n\nCompared selections on a fixed disposable source tree. Named quick run 21bc8a513ee84b9eb6e7e57cad978791 passed 3217 checks across 307 targets with 15 skips. Another 25 quick methods, the two isolated Rust tier checks and 240 saved replays passed. The changed preview included higher timings, so those methods were excluded.",
+      "log_sha256": "62ed1aab19bec98fb17de3806859cb587db2221459e397cb3dc6b86ce06d0e0e"
     }
   ],
   "logs": {
@@ -939,6 +955,15 @@
       "lines": 14620,
       "gzip_bytes": null,
       "cutId": "f62045a1fa17c56866e8113e0aa83527969e527275b77ea3286bee2705b31dda",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "62ed1aab19bec98fb17de3806859cb587db2221459e397cb3dc6b86ce06d0e0e": {
+      "url": null,
+      "bytes": 17723447,
+      "lines": 15575,
+      "gzip_bytes": null,
+      "cutId": "ad68da68318cb891f9441680685f5f9f159a0f77a57349cfd89e95f50c51c833",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
