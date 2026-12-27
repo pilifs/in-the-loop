@@ -1122,6 +1122,39 @@ def run_offline_verification_and_controls(*, scratch_root: Path) -> dict[str, An
             )
         )
 
+        # Fault 12m: Inconclusive solver timeout/budget answer (`postSolveObservation.answer = 'unknown'`) on step #6
+        f_unk = copy.deepcopy(rev_cap_0)
+        f_unk["steps"][5]["postSolveObservation"]["answer"] = "unknown"
+        refresh_consistent_producer_metadata(f_unk, ref_gates_set)
+        negative_controls.append(
+            expect_rejection(
+                "fault-solver-answer-unknown-inconclusive",
+                rev_sched,
+                f_unk,
+                repo_root=REPO_ROOT,
+                expected_kind="structural_refusal",
+                expected_check="inconclusive-solver-unknown",
+                require_semantic_diff=False,
+            )
+        )
+
+        # Fault 12n: Duplicate redundant Tseitin clause emitted with updated counters (`duplicate-emitted-clause`)
+        f_dup_cl = copy.deepcopy(rev_cap_0)
+        first_cl = list(f_dup_cl["steps"][0]["preSolveCapture"]["demandAddedClauses"][0])
+        f_dup_cl["steps"][0]["preSolveCapture"]["demandAddedClauses"].append(first_cl)
+        refresh_consistent_producer_metadata(f_dup_cl, ref_gates_set)
+        negative_controls.append(
+            expect_rejection(
+                "fault-duplicate-redundant-clause",
+                rev_sched,
+                f_dup_cl,
+                repo_root=REPO_ROOT,
+                expected_kind="structural_refusal",
+                expected_check="duplicate-emitted-clause",
+                require_semantic_diff=False,
+            )
+        )
+
         # Faults 13-16: Isolated disposable dependency-change & missing-identity controls
         negative_controls.extend(
             run_isolated_workspace_controls(

@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:12:33Z",
-  "ended": "2026-12-27T18:04:48Z",
-  "duration_seconds": 35535,
+  "ended": "2026-12-27T18:09:54Z",
+  "duration_seconds": 35841,
   "stats": {
     "turns": 1,
-    "api_calls": 315,
-    "tool_calls": 483,
-    "tool_errors": 18,
+    "api_calls": 330,
+    "tool_calls": 508,
+    "tool_errors": 19,
     "compactions": 3,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 3307273,
-      "output_tokens": 739014,
-      "cache_read_input_tokens": 83309701,
+      "input_tokens": 3361254,
+      "output_tokens": 758524,
+      "cache_read_input_tokens": 88095693,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 202,
-    "Bash": 167,
-    "Edit": 49,
-    "Write": 28,
+    "Read": 208,
+    "Bash": 176,
+    "Edit": 53,
+    "Write": 34,
     "update_steps": 24,
     "manage_task": 13
   },
@@ -42,8 +42,14 @@
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-source-pins.txt",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-terminal-shape.txt",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-width.txt",
+    "~/.cache/in-the-loop/lc-4-q179/decide-q179-draft-results.txt",
+    "~/.cache/in-the-loop/lc-4-q179/decide-q179-inventory-scope.txt",
+    "~/.cache/in-the-loop/lc-4-q179/decide-q179-linked-pins.txt",
+    "~/.cache/in-the-loop/lc-4-q179/decide-q179-record-consistency.txt",
+    "~/.cache/in-the-loop/lc-4-q179/decide-q179-review-order.txt",
     "~/.cache/in-the-loop/reports/lc-4-q117-L-C-4.md",
     "~/.cache/in-the-loop/reports/lc-4-q143-L-C-4.md",
+    "~/.cache/in-the-loop/reports/lc-4-q179-L-C-4.md",
     "~/code/in-the-loop-lc-4/verification/experiments/deferred-queries/README.md",
     "~/code/in-the-loop-lc-4/verification/experiments/deferred-queries/capture_deferred.py",
     "~/code/in-the-loop-lc-4/verification/experiments/deferred-queries/check_deferred.py",
@@ -107,24 +113,24 @@
     {
       "index": 3,
       "started": "2026-12-27T17:38:24Z",
-      "ended": "2026-12-27T18:04:48Z",
+      "ended": "2026-12-27T18:09:54Z",
       "turns": 0,
-      "api_calls": 60,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 362909,
-        "output_tokens": 101918,
-        "cache_read_input_tokens": 11593961,
+        "input_tokens": 416890,
+        "output_tokens": 121428,
+        "cache_read_input_tokens": 16379953,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 301003
+      "peak_context_tokens": 336934
     }
   ],
   "log": {
-    "sha256": "3d0b615aad337225995f854b6177670f97ab98a12aa67be435b1d9e3895373fa",
-    "bytes": 5026051,
-    "lines": 867,
+    "sha256": "9d8e73cea6e7d6bfb52feb75cf2dd24dd0b8f1a2cd0febdb887a6340daab6030",
+    "bytes": 5121821,
+    "lines": 911,
     "gzip_bytes": null,
-    "cutId": "042ea721afa7f22c2157e9b0e778498f308081252c426a661d43029dfab3d2d3",
+    "cutId": "bfb25e15dda64378bfd9a00c69d22ba01f66ce1b47ddb6e958bceb013d786afa",
     "generation": 1,
     "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
   },
@@ -217,6 +223,14 @@
       "summary": "Validate deferred SAT solver query clauses and assumptions (Q179)",
       "body": "Add verification/experiments/deferred-queries/ (capture_deferred.py, verify_deferred.py, check_deferred.py, README.md, schedules/, captures/, and results/summary.json) to validate the production Rust deferred-encoding path from Blaster::defer and Blaster::cycled through Blaster::solve_with (give_needed, number, and renew) to the dyn Sat (Cadical) solver interface without enabling transcript mode.\n\nStage disposable baseline and ObservingSat builds outside the checkout, verify step-by-step parity against an uninstrumented Blaster::new() baseline, record pre-answer solver generations, clause additions, and signed per-call assumptions (separating solver-free FALSE returns and documenting post-solve Blaster numbering invariance), bind the pre-numbering graph to Q117 (dac7605d095e) and Q140 (bd3242dbc090), and prove two-way equivalence of the projected 65-input relation across all 2^65 part assignments via gate-wise Tseitin inventory accounting and Reduced OBDD existential projection with concrete counterexample extraction.\n\nVerified across both cycled offsets (0 direct and i64::MAX zero_origin_fallback) on reviewer lc-r-4s independent 8-query schedule (confirming additions [38, 1753, 0, 0, 0, 0, 38, 1753]) and a 9-query worker schedule, 1 bijective-renumbering positive control, and 28 negative/fault/provenance/dependency-reopening controls offline under a zero-subprocess guard, plus doc_links.py --changed, sync.py scan, test escapes, and test_costs.py run --changed --from 3c51f04e3bcb0d9f243def640e57126bfa9887fb (ITL test run a074e0096488448cacbf97148dd755f2: 13/13 targets, 235 replays matched; 20 slower Python tests and proof-tier suites omitted under quick-tests-only).",
       "log_sha256": "3d0b615aad337225995f854b6177670f97ab98a12aa67be435b1d9e3895373fa"
+    },
+    {
+      "change_id": "rxmpttlmmlosuswomwkkoumyvosrttms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tighten Q179 clause-multiset, unknown-answer, and base notes",
+      "body": "Adopt reviewer advice q179-draft-results and q179-inventory-scope in verification/experiments/deferred-queries/: separate inconclusive unknown solver observations into a structural refusal (inconclusive-solver-unknown) without claiming formula contradiction, enforce exact clause-multiset multiplicity accounting against redundant duplicate clauses, and add controls for both in check_deferred.py.\n\nClarify in README.md and capture_deferred.py that the 11 core bmc/Cargo files compare unchanged against 3452baff5660 while Q117 and Q140 reference artifacts compare unchanged against their landed commits dac7605d095e and bd3242dbc090, and that runtime solver signatures and compiled ELF digests are producer-observed attestations. Verified across all 35 offline cases, doc_links.py --changed, sync.py scan, test escapes, and test_costs.py run --changed --from 3c51f04e3bcb0d9f243def640e57126bfa9887fb (ITL test run b9e425596bde485298e342042637eedc: 13/13 targets, 235 replays matched).",
+      "log_sha256": "9d8e73cea6e7d6bfb52feb75cf2dd24dd0b8f1a2cd0febdb887a6340daab6030"
     }
   ],
   "logs": {
@@ -316,6 +330,15 @@
       "lines": 867,
       "gzip_bytes": null,
       "cutId": "042ea721afa7f22c2157e9b0e778498f308081252c426a661d43029dfab3d2d3",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "9d8e73cea6e7d6bfb52feb75cf2dd24dd0b8f1a2cd0febdb887a6340daab6030": {
+      "url": null,
+      "bytes": 5121821,
+      "lines": 911,
+      "gzip_bytes": null,
+      "cutId": "bfb25e15dda64378bfd9a00c69d22ba01f66ce1b47ddb6e958bceb013d786afa",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1
     }

@@ -32,7 +32,7 @@
     }
   },
   "provenance": {
-    "workspaceBaseRevision": "3c51f04e3bcb0d9f243def640e57126bfa9887fb",
+    "workspaceBaseRevision": "533ad66cba7004e933f98024f61ac3738e5b9c34",
     "trialRevisionReconciliation": {
       "commonTrialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
       "coreCycleAndSatFilesIdenticalToTrialRevision": true,
@@ -146,7 +146,7 @@
     },
     "captureChanges": {
       "producerScriptPath": "verification/experiments/deferred-queries/capture_deferred.py",
-      "producerScriptSha256": "bd4858939e5d60064822c3ff1c67891bc8aff7d46123839a9614b72fd89b788b",
+      "producerScriptSha256": "979d8df8bb4c5ffc1d4a72e00a66c494491380eadb27754d08c847388e195a6c",
       "probeBundleSha256": "2895cd7ce3bb0e89152b69c39b8c73210474f12d300d79e31fe3a334a40e81a6",
       "disposableVariantArtifacts": {
         "unmodifiedBaseline": {
@@ -217,7 +217,7 @@
         "Host kernel / CPU ABI (`x86_64-unknown-linux-gnu`) and ambient C++/linker environment flags are not pinned in `Cargo.lock` (compiled binary SHA-256s for both disposable variants are recorded above in `disposableVariantArtifacts` for this host build)."
       ],
       "offlineProjectedRelationVerification": [
-        "Zero unpinned build or host tool inputs: `verify_deferred.py` reads the saved JSON capture and pinned Q117/Q140 reference graph using only the Python standard library."
+        "Zero unpinned build or host tool inputs for formula/pin verification (`verify_deferred.py` reads the saved JSON capture and pinned Q117/Q140 reference files using only the Python standard library); note that `linkedSolver.runtimeSignature`/`statementRecord` and `disposableVariantArtifacts.*.compiledBinarySha256` are producer-observed attestations recorded during `--generate`, not rebuilt native ELF binaries verified offline."
       ]
     },
     "reopeningTriggers": [

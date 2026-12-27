@@ -1472,7 +1472,7 @@ def capture_for_schedule_request(
                     "Host kernel / CPU ABI (`x86_64-unknown-linux-gnu`) and ambient C++/linker environment flags are not pinned in `Cargo.lock` (compiled binary SHA-256s for both disposable variants are recorded above in `disposableVariantArtifacts` for this host build).",
                 ],
                 "offlineProjectedRelationVerification": [
-                    "Zero unpinned build or host tool inputs: `verify_deferred.py` reads the saved JSON capture and pinned Q117/Q140 reference graph using only the Python standard library.",
+                    "Zero unpinned build or host tool inputs for formula/pin verification (`verify_deferred.py` reads the saved JSON capture and pinned Q117/Q140 reference files using only the Python standard library); note that `linkedSolver.runtimeSignature`/`statementRecord` and `disposableVariantArtifacts.*.compiledBinarySha256` are producer-observed attestations recorded during `--generate`, not rebuilt native ELF binaries verified offline.",
                 ],
             },
             "reopeningTriggers": [

@@ -652,12 +652,12 @@ def canonical_clause(lits: list[int]) -> tuple[int, ...] | None:
     return tuple(sorted(s, key=lambda x: (abs(x), x < 0)))
 
 
-def expected_tseitin_clauses_for_gate(
+def expected_tseitin_clause_list_for_gate(
     gate: tuple[str, ...],
     out_svar: int,
     map_lit,
-) -> set[tuple[int, ...]]:
-    """Canonical Tseitin CNF clauses emitted by `Blaster::{and,xor,ite}_clauses` under `map_lit`."""
+) -> list[tuple[int, ...]]:
+    """Ordered list of canonical non-tautological Tseitin CNF clauses emitted for `gate` (preserving multiplicities)."""
     op = gate[0]
     o = out_svar
     if op == "and":
@@ -671,12 +671,21 @@ def expected_tseitin_clauses_for_gate(
         raw = [[-c, -a, o], [-c, a, -o], [c, -b, o], [c, b, -o]]
     else:
         raise ValueError(f"unsupported gate op {op!r}")
-    out: set[tuple[int, ...]] = set()
+    out: list[tuple[int, ...]] = []
     for cl in raw:
         norm = canonical_clause(cl)
         if norm is not None:
-            out.add(norm)
+            out.append(norm)
     return out
+
+
+def expected_tseitin_clauses_for_gate(
+    gate: tuple[str, ...],
+    out_svar: int,
+    map_lit,
+) -> set[tuple[int, ...]]:
+    """Canonical Tseitin CNF clause set emitted by `Blaster::{and,xor,ite}_clauses` under `map_lit`."""
+    return set(expected_tseitin_clause_list_for_gate(gate, out_svar, map_lit))
 
 
 class ReferenceGraphModel:
@@ -2034,7 +2043,7 @@ def verify_capture(
                 semantic_difference=sem_diff,
             )
 
-        accounted_clauses: set[tuple[int, ...]] = set()
+        accounted_multiset: dict[tuple[int, ...], int] = {}
         if (1,) not in clause_multiset:
             raise DiagnosticRejection(
                 "semantic_mismatch" if sem_diff else "structural_refusal",
@@ -2042,7 +2051,7 @@ def verify_capture(
                 f"step {idx} generation {gen} is missing constant-true unit clause [1]",
                 semantic_difference=sem_diff,
             )
-        accounted_clauses.add((1,))
+        accounted_multiset[(1,)] = 1
 
         def map_lit_strict(glit: int) -> int | None:
             gv = abs(glit)
@@ -2064,9 +2073,13 @@ def verify_capture(
                 else:
                     incomplete_held_gates.append(gv)
                 continue
-            exp_cl = expected_tseitin_clauses_for_gate(g_def, sv, lambda gl: map_lit_strict(gl) or 0)
-            if all(cl in clause_multiset for cl in exp_cl):
-                accounted_clauses.update(exp_cl)
+            exp_cl_list = expected_tseitin_clause_list_for_gate(g_def, sv, lambda gl: map_lit_strict(gl) or 0)
+            exp_counts: dict[tuple[int, ...], int] = {}
+            for cl in exp_cl_list:
+                exp_counts[cl] = exp_counts.get(cl, 0) + 1
+            if all(clause_multiset.get(cl, 0) >= cnt for cl, cnt in exp_counts.items()):
+                for cl, cnt in exp_counts.items():
+                    accounted_multiset[cl] = accounted_multiset.get(cl, 0) + cnt
             elif gv in needed_gates:
                 missing_gate_defs.append(gv)
             else:
@@ -2089,7 +2102,7 @@ def verify_capture(
                 semantic_difference=sem_diff,
             )
 
-        extra_unaccounted = [list(cl) for cl in sorted(clause_multiset) if cl not in accounted_clauses]
+        extra_unaccounted = [list(cl) for cl in sorted(clause_multiset) if cl not in accounted_multiset]
         if extra_unaccounted:
             raise DiagnosticRejection(
                 "semantic_mismatch" if sem_diff else "structural_refusal",
@@ -2097,6 +2110,19 @@ def verify_capture(
                 f"step {idx} active clause set contains {len(extra_unaccounted)} unaccounted persistent restriction clause(s): {extra_unaccounted[:4]}",
                 semantic_difference=sem_diff,
                 details={"extraClauses": extra_unaccounted},
+            )
+
+        duplicate_clauses = [
+            {"clause": list(cl), "observedCount": clause_multiset[cl], "expectedCount": accounted_multiset[cl]}
+            for cl in sorted(clause_multiset)
+            if clause_multiset[cl] > accounted_multiset.get(cl, 0)
+        ]
+        if duplicate_clauses:
+            raise DiagnosticRejection(
+                "structural_refusal",
+                "duplicate-emitted-clause",
+                f"step {idx} active clause multiset contains {len(duplicate_clauses)} duplicate redundant clause(s): {duplicate_clauses[:4]}",
+                details={"duplicateClauses": duplicate_clauses},
             )
 
         # Verify irrelevant gates stayed absent from `var_map` and `emitted_gates_in_gen`:
@@ -2148,12 +2174,26 @@ def verify_capture(
                 f"step {idx} postSolveObservation counters/generation inconsistent with active generation {current_gen}",
             )
 
+        actual_ans = obs.get("answer")
+        if actual_ans == "unknown":
+            raise DiagnosticRejection(
+                "structural_refusal",
+                "inconclusive-solver-unknown",
+                f"step {idx} recorded inconclusive solver answer 'unknown' (timeout or budget stop; diagnostic requires decisive 'sat'/'unsat' observation, no solver contradiction claimed)",
+            )
+        if actual_ans not in ("sat", "unsat"):
+            raise DiagnosticRejection(
+                "structural_refusal",
+                "step-schema",
+                f"step {idx} invalid postSolveObservation.answer {actual_ans!r} (expected 'sat', 'unsat', or 'unknown')",
+            )
+
         expected_ans = "sat" if robdd_res["refSatisfiable"] else "unsat"
-        if obs.get("answer") != expected_ans:
+        if actual_ans != expected_ans:
             raise DiagnosticRejection(
                 "semantic_mismatch",
                 "solver-answer-contradicts-formula",
-                f"step {idx} recorded solver answer {obs.get('answer')!r} contradicts true formula satisfiability {expected_ans!r}",
+                f"step {idx} recorded solver answer {actual_ans!r} contradicts true formula satisfiability {expected_ans!r}",
             )
 
         if expected_ans == "sat":

@@ -29,12 +29,15 @@ inputs even when:
 | **Q143** ([`evidence-recheck/README.md`](../evidence-recheck/README.md)) | `c8b196d17f4f` | Offline invalidation analyzer | Evaluates which source, crate, embedded-model, or tool edits reopen Q114 and Q118 slices without silently inferring missing pins. |
 | **Q179** (this folder) | Candidate on `3c51f04e3bcb` | Live deferred `Sat`-interface capture + `2^65` two-way projected verifier | Captures actual `Sat::add_clause`, `Sat::solve`, and `Sat::fresh` calls *before* `Cadical` answers—with `transcript == None` and `has_room_for(3) == true`—and proves two-way equivalence of the projected solver formula across all `2^65` part-bit assignments for every query step. |
 
-## Base Reconciliation (`3452baff5660` -> `3c51f04e3bcb`)
+## Base Reconciliation (`3452baff5660`, `dac7605d095e`, `bd3242dbc090` -> `3c51f04e3bcb`)
 
 All 11 core `bmc`/`Cargo` files (`lib/Cargo.toml`, `lib/Cargo.lock`,
 `lib/src/bmc/{mod,bits,sat,cycles,sums,linear,transcript}.rs`, and
-`lib/src/bmc/bits/{cycles,bounds}.rs`) and the landed Q117/Q140 reference artifacts are
-byte-for-byte unchanged from `3452baff566016cbe55e4701094d2ba9606e7d02`. Across the wider
+`lib/src/bmc/bits/{cycles,bounds}.rs`) are byte-for-byte unchanged from common trial revision
+`3452baff566016cbe55e4701094d2ba9606e7d02`, while the reviewed Q117
+(`dac7605d095e8c0533a45c3fe3109e348a4ee3af`) and Q140 (`bd3242dbc0909adbdff1d3e9b07095a70b960f11`,
+referencing Q114 `3a400fa58ec8bd3dba675951aa698dbf6d37660c`) artifacts—which landed after
+`3452baff5660`—are byte-for-byte unchanged from their respective landed commits. Across the wider
 monolithic `jvmcontract` crate (`lib/src` Git tree `86ca96e0274392395b0df8aadd5217d01710b8a5`),
 unrelated modules landed between `3452baff5660` and `3c51f04e3bcb` (`230` total Rust + embedded
 `include_bytes!` / `include_str!` / `model!` crate inputs). Every capture pins **both** all 11 core
@@ -71,12 +74,13 @@ file SHA-256 / Git-blob digests and the full 230-file `crateCompilationUnit.mani
      literals independently of the producer's emitted list.
    - Proves **both directions** of the projected relation across all `2^65` assignments to
      `(c : 62b, p : 2b, r : 1b)` at every solver call by combining:
-     - **Gate-wise Tseitin & inventory accounting**: Checks `1 -> 1`, strict injectivity and
+     - **Gate-wise Tseitin & multiset inventory accounting**: Checks `1 -> 1`, strict injectivity and
        within-generation persistence of the variable map $\mu$, preservation of 64-bit
        sign/zero-extended part aliases (`c[61..63]`, `p[2..63] = -1`, `r[1..63] = -1`,
-       `word[0] == r[0]`), exact canonical Tseitin clauses for every needed and previously held gate
-       in the active generation, zero unaccounted extra clauses, zero irrelevant unrequested gates,
-       and exact per-call signed assumptions with zero stale carryover.
+       `word[0] == r[0]`), exact canonical Tseitin clause **multiplicities** for `[1]` plus every
+       needed and previously held gate in the active generation (rejecting both unaccounted extra
+       clauses and redundant duplicate clauses), zero irrelevant unrequested gates, and exact
+       per-call signed assumptions with zero stale carryover.
      - **Exact 65-input ROBDD existential projection & counterexample extraction**: Compiles both
        the pre-numbering query $G \wedge Q_k$ and the raw active solver CNF
        $\exists \xi.\; (\mathcal{C}_{\text{active}} \wedge A_k)$ into a shared Reduced OBDD (binding
@@ -129,8 +133,12 @@ file SHA-256 / Git-blob digests and the full 230-file `crateCompilationUnit.mani
     host linker (`ld`/`cc`), dynamically linked system shared libraries/headers (`libstdc++.so`,
     `libgcc_s.so`, `libm.so`, `libc.so` / `glibc`), and host kernel/CPU ABI (`x86_64-unknown-linux-gnu`)
     are outside `Cargo.lock`.
-  - *Offline projected-relation check (`--check`)*: Zero unpinned build or host tool inputs (pure
-    Python standard library over committed JSON artifacts).
+  - *Offline projected-relation check (`--check`)*: Zero unpinned build or host tool inputs for
+    formula, multiset-inventory, and source/manifest pin verification (pure Python standard library
+    over committed JSON artifacts). Note that `linkedSolver.runtimeSignature` / `statementRecord`
+    and `disposableVariantArtifacts.*.compiledBinarySha256` are **producer-observed attestations**
+    recorded during `--generate`—the offline reader checks their schema and consistency with
+    `lib/Cargo.lock`, but does not rebuild or disassemble native ELF binaries offline.
 - **Changes that reopen saved evidence**:
   - Direct: edits to `lib/src/bmc/{mod,bits,sat,cycles,sums,linear,transcript}.rs` or
     `lib/src/bmc/bits/{cycles,bounds}.rs`.
@@ -166,19 +174,21 @@ file SHA-256 / Git-blob digests and the full 230-file `crateCompilationUnit.mani
 - **1 positive renumbering control**: `pos-valid-consistent-bijective-renumbering` (non-identity
   bijections on solver vars `2..N` in generations 1 & 2; accepted with
   `matchesNativeLifoNumbering == false` and `irrelevantGatesStayedAbsent == true`).
-- **28 negative / fault / dependency-reopening controls** (all keeping producer-controlled counts
+- **30 negative / fault / dependency-reopening controls** (all keeping producer-controlled counts
   and `producerSummary` consistent where formula/mapping behavior is tested): stale assumption
   carryover, flipped assumption sign (witnesses in both directions), missing newly-demanded sign-bit
   gate `797` on expand (concrete positive witness falsely admitted), missing intermediate carry gate
   `796` on expand (concrete counterexample via existential ROBDD), missing `sumFits65` gate `802` on
   step 2 (semantically masked on step 2 by `-677` because all 4 overflowing sums `2^63..2^63+3` have
   `word[3] = 0`, caught immediately via gate-wise inventory refusal), extra persistent restriction
-  clause, fresh solver inheriting prior generation clauses (structural refusal), fresh solver
-  omitting gate `802` re-emission in generation 2 step 8 under `+677` (concrete overflowing
-  counterexample `unwrappedExactZ = 2^63 + 1`), colliding variable mapping on distinct inputs,
-  solver-free `FALSE` misclassified as solver call, post-answer capture phase, inconsistent producer
-  metadata, pre-numbering graph diff (`word[3]`), `postSolveObservation.solverGeneration` drift on
-  solver-free `#4` and renewed `#7`, recorded `schedule.request` object mismatch, duplicate
+  clause, duplicate redundant Tseitin clause (caught by exact multiset accounting), inconclusive
+  `'unknown'` solver answer (refused structurally without claiming formula contradiction), fresh
+  solver inheriting prior generation clauses (structural refusal), fresh solver omitting gate `802`
+  re-emission in generation 2 step 8 under `+677` (concrete overflowing counterexample
+  `unwrappedExactZ = 2^63 + 1`), colliding variable mapping on distinct inputs, solver-free `FALSE`
+  misclassified as solver call, post-answer capture phase, inconsistent producer metadata,
+  pre-numbering graph diff (`word[3]`), `postSolveObservation.solverGeneration` drift on solver-free
+  `#4` and renewed `#7`, recorded `schedule.request` object mismatch, duplicate
   `newlyMappedVariables` entry, missing `signedSolverAssumptions` on an empty-after-filter query,
   swapped query order, wrong generation without renewal, zeroed `cadical` `Cargo.lock` checksum,
   tampered `Cargo.toml` profile, tampered Q140 `results.json` pin, tampered disposable `bits.rs`
@@ -187,8 +197,8 @@ file SHA-256 / Git-blob digests and the full 230-file `crateCompilationUnit.mani
 
 ## Reproduction & Custom Scratch Schedule Commands
 
-Run the 100% offline verification and 33-case control suite (zero subprocesses; ~55 ms per capture
-ROBDD check, ~11–17 seconds total including isolated 230-file workspace-pin staging):
+Run the 100% offline verification and 35-case control suite (zero subprocesses; ~55 ms per capture
+ROBDD check, ~10–13 seconds total including isolated 230-file workspace-pin staging):
 
 ```sh
 python3 -B verification/experiments/deferred-queries/check_deferred.py --check
