@@ -449,3 +449,69 @@ class Recovery(CommitFixture):
         self.assertFalse(writer.perform(request["id"], None, lease, attempt=capture.opaque(), receipt=capture.opaque(),
                                         occurred=capture.now()))
         self.assertEqual(prefix.head, self.book.recover().head)
+
+    def branches(self, stale):
+        side = self.plain({"side": b"one\n"})
+        main = self.plain({"main": b"two\n"})
+        self.assertEqual(self.book.admit(main["attempt"])[0]["state"], "accepted")
+        if stale:
+            self.assertEqual(self.book.admit(side["attempt"])[0]["state"], "stale")
+        snapshot = self.shop.snapshot({"side": b"one\n"}, parents=[main["candidate"], side["candidate"]])
+        merge = self.book.prepare(snapshot, "alpha")
+        return side, main, merge
+
+    # guards: esc-b18a6d3e22f34aa59e2ebd1bac89d118
+    @cost("tool")
+    def test_merge_uses_one_eligibility_rule_for_an_open_or_stale_parent(self):
+        side, main, merge = self.branches(stale=False)
+        self.assertEqual(self.book.admit(merge["attempt"])[0]["state"], "accepted")
+        # The ordinary request can get its own, different answer after the merge.
+        self.assertEqual(self.book.admit(side["attempt"])[0]["state"], "stale")
+        view = self.book.recover().view
+        self.assertEqual(view.events[view.git[side["attempt"]]]["data"]["outcome"], "refused")
+        self.assertEqual(set(view.bindings), {r["candidate"] for r in (main, merge, side)})
+        self.assertEqual(view.required(side["candidate"])["outcome"], "satisfied")
+        self.assertEqual(view.required(merge["candidate"])["outcome"], "accepted")
+
+    # guards: esc-b18a6d3e22f34aa59e2ebd1bac89d118
+    @cost("tool")
+    def test_a_stale_parent_blocks_the_merge_before_its_refusal_reaches_itl(self):
+        side, main, merge = self.branches(stale=True)
+        self.assertTrue(self.git.record.answer_to(side["attempt"]))
+        self.assertEqual(self.book.admit(merge["attempt"])[0]["state"], "blocked")
+        self.assertEqual(self.git.ref(LINE), main["candidate"])
+        self.assertEqual(set(self.book.recover().view.bindings), {main["candidate"]})
+
+    def interrupted_policy(self, when):
+        snapshot = self.shop.snapshot({"early": b"old\n"})
+        with self.interrupt(when), self.assertRaises(InterruptedError):
+            self.book.prepare(snapshot, "alpha")
+        old = self.owner.db.execute("SELECT * FROM attempts").fetchone()
+        self.state = replace(self.state, policy=replace(self.state.policy, edition=capture.opaque()))
+        fresh = self.plain({"later": b"new\n"})
+        self.assertEqual(self.book.admit(fresh["attempt"])[0]["state"], "accepted")
+        view = self.book.recover().view
+        self.assertEqual(set(view.bindings), {fresh["candidate"]})
+        return snapshot, old, fresh
+
+    # guards: esc-db1e2ae9ccf64844a807480e3c18eae0
+    @cost("tool")
+    def test_policy_change_separates_unsent_work_from_a_lost_writer_reply(self):
+        snapshot, old, fresh = self.interrupted_policy("after-binding")
+        with self.assertRaises(WriterError):
+            self.git.saved_attempt(old["id"])
+        new = self.book.prepare(snapshot, "alpha")
+        self.assertNotEqual(new["attempt"], old["id"])
+        self.assertEqual(self.git.ref(LINE), fresh["candidate"])
+
+    # guards: esc-db1e2ae9ccf64844a807480e3c18eae0
+    @cost("tool")
+    def test_policy_change_can_replay_a_recorded_request_but_cannot_authorize_it(self):
+        snapshot, old, fresh = self.interrupted_policy("after-request")
+        self.assertEqual(self.book.prepare(snapshot, "alpha"), self.git.saved_attempt(old["id"]))
+        self.assertEqual(self.book.admit(old["id"])[0]["state"], "stale")
+        self.state = replace(self.state, policy=replace(self.state.policy, edition=capture.opaque()))
+        self.assertEqual(self.book.request(fresh["attempt"]), fresh)
+        self.assertEqual(self.book.prepare(self.book.details(fresh["candidate"])["origin"]["snapshot"], "alpha"),
+                         fresh)
+        self.assertEqual(set(self.book.recover().view.bindings), {fresh["candidate"]})

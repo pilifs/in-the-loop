@@ -93,3 +93,27 @@ performance on real histories. The [bounded journal limits](session-events.md#ba
 apply. Verify private storage durability, the reader's handling of retained occurrences, the
 real maker mapping, all releases and recovery before considering any activation. The current
 writer remains responsible for every live commit.
+
+## Recovery checks
+
+Review caught two failures in the first rehearsal handoff, `a4523b7022c9`, before it reached the
+writer line at `036075e72624`. Both failures were reproduced with invented inputs in disposable checkouts.
+
+- Git could accept a merge with an ordinary side request, but recovery required a private
+  request for every side parent. A request already rejected by Git could also slip through
+  admission before ITL saw its refusal. Both cases stopped replay at the same missing parent.
+- An interruption just before or after recording a request left no local acknowledgment.
+  A policy change then stopped recovery of a newer landing. Even a previously accepted
+  request could no longer be returned by its original ID.
+
+The [recovery tests](test_session_commits.py) varied the status of the same side branch and
+moved the policy on both sides of the durable writer step. Run `e4082e3a68e1415d89d32836e4822813`
+failed all four checks on the original implementation. All four passed in
+`b81e2ff25aec46f6b0897f1aa4d806f0` after the repair.
+
+Admission now checks Git for a refusal before choosing a member and saves the chosen
+preparation in its receipt. An ordinary side request can receive a later refusal in its own
+right. Its membership through the merge has a separate attempt identity tied to that receipt.
+Only one accepted association results. A durable writer request is verified with historical
+evidence. A superseded policy stops an unsent intent without creating a writer request or a
+refusal. A new delivery can capture the same snapshot under the current policy.

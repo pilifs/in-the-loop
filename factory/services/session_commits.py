@@ -10,7 +10,7 @@ import sys
 
 import artifacts
 import checkpoint
-from factory.base.refs import JOURNAL, LINE, WriterError, encoded, full_sha, key
+from factory.base.refs import JOURNAL, LINE, PREFIX, WriterError, encoded, full_sha, key
 from factory.landing import commit_origin, writer_checks, writer_commit
 from factory.older import sync
 from factory.services import session_events as events
@@ -82,6 +82,25 @@ class Commits:
         self.owner.record(event)
         return attempt
 
+    def _in_git(self, row):
+        """Consult the request pin even when the SQLite acknowledgment was lost."""
+        attempt = row["id"]
+        return (row["recorded"] or self.git.ref(PREFIX + "attempts/" + key(attempt))
+                or self.git.retired_attempt(attempt))
+
+    def _obsolete(self, row):
+        if row["outcome"] == "superseded":
+            return True
+        if self._in_git(row):
+            return False
+        detail = self.details(row["revision"])
+        if detail["policy"] == writer_checks.Evidence(self.git, self.services).policy(row["revision"]):
+            return False
+        # Never register a superseded intent. There was no refusal or landing to project.
+        with self.db:
+            self.db.execute("UPDATE attempts SET outcome='superseded' WHERE id=?", (row["id"],))
+        return True
+
     def _freeze(self, captures, producer, carry):
         # An old activity may be retained only by an explicit, exact preparation.
         roots = {r.session: r.seal.cut for r in captures if r.role == "main"}
@@ -142,6 +161,8 @@ class Commits:
             submission = "commit/" + key([snapshot, own, message])
             saved = self.db.execute("SELECT * FROM attempts WHERE json_extract(intent,'$.submission')=? "
                                     "ORDER BY rowid DESC LIMIT 1", (submission,)).fetchone()
+            if saved and self._obsolete(saved):
+                saved = None
             if saved and saved["outcome"] != "refused" and not self.git.record.answer_to(saved["id"]):
                 require(json.loads(saved["intent"])["private"] == private and
                         self.details(saved["revision"])["maker"] == producer, "different preparation owner")
@@ -182,12 +203,20 @@ class Commits:
             _isolated(self.owner, self.git)
             flushed = self.owner.flush()
             row = self.db.execute("SELECT * FROM attempts WHERE id=?", (attempt,)).fetchone()
-            require(row, "unknown preparation")
+            require(row and row["outcome"] != "superseded", "unknown or superseded preparation")
             detail, intent = self.details(row["revision"]), json.loads(row["intent"])
-            self.check(detail, row, flushed.view if flushed else None)
-            if row["recorded"]:
+            historical = bool(self._in_git(row))
+            self.check(detail, row, flushed.view if flushed else None, historical=historical)
+            if historical:
                 request = self.git.saved_attempt(attempt)
-                require(key(request) == row["recorded"], "wrong writer request")
+                require(request["attempt"] == attempt and request["candidate"] == detail["revision"]
+                        and request["parents"] == detail["parents"] and request["producer"] == detail["maker"]
+                        and request["policy"] == detail["policy"] and request["submission"] == intent["submission"]
+                        and request["before"] == intent["expected"] and row["recorded"] in (None, key(request)),
+                        "wrong writer request")
+                if not row["recorded"]:
+                    with self.db:
+                        self.db.execute("UPDATE attempts SET recorded=? WHERE id=?", (key(request), attempt))
                 if intent["private"]:
                     with contextlib.suppress(Exception):
                         self.owner.retry_originals()
@@ -275,6 +304,19 @@ class Commits:
                 return receipt, self.warnings
             return receipt, []
 
+    def _member(self, revision, *, attempt=None):
+        """Prefer a private pin, then a pending ordinary request. Git can be ahead of the outbox."""
+        rows = self.db.execute("SELECT * FROM attempts WHERE revision=? AND recorded IS NOT NULL "
+                               "AND outcome IS NOT 'refused' AND (? IS NULL OR id=?) "
+                               "ORDER BY json_extract(intent,'$.private') DESC, rowid DESC",
+                               (revision, attempt, attempt))
+        for row in rows:
+            if self.git.record.answer_to(row["id"]):
+                continue
+            require(key(self.git.saved_attempt(row["id"])) == row["recorded"], "wrong writer request")
+            return row
+        raise events.Gap("missing eligible merge preparation")
+
     def submit_prepared(self, revision, *, replaces=None):
         """Explicitly request this exact revision against the current line. Never re-use a refused attempt."""
         with self.owner.lock:
@@ -296,8 +338,9 @@ class Commits:
             _isolated(self.owner, self.git)
             self.git.settle_before_retry()
             self.owner.flush()
-            for row in list(self.db.execute("SELECT id FROM attempts WHERE recorded IS NULL")):
-                self.request(row["id"])
+            for row in list(self.db.execute("SELECT * FROM attempts WHERE recorded IS NULL AND outcome IS NULL")):
+                if not self._obsolete(row):
+                    self.request(row["id"])
             view = self.owner.journal.read().view
             answers = {}
             for row in self.db.execute("SELECT * FROM attempts WHERE outcome IS NULL ORDER BY rowid"):
@@ -321,22 +364,29 @@ class Commits:
                         and self.git.ancestor(row["revision"], receipt["after"]), "wrong writer outcome")
                 proof = dict(landing=receipt["descriptor"], line=receipt["after"])
                 answers[row["id"]] = (row, dict(proof, outcome=receipt["state"]))
-                # A merge can make a whole private range reachable. A parent has no
-                # individual landing receipt. The merge proves membership, never authorship.
+                # The receipt pins the exact member chosen before Git moved. Never
+                # reselect from today's set of attempts or claim a separate landing.
                 for member in checkpoint.outgoing_commits(self.services, receipt["candidate"], [receipt["before"]]):
                     if member == row["revision"] or member in view.bindings:
                         continue
-                    parent = self.db.execute(
-                        "SELECT * FROM attempts WHERE revision=? AND recorded IS NOT NULL "
-                        "AND outcome IS NULL AND json_extract(intent,'$.private')=1 ORDER BY rowid", (member,)
-                    ).fetchone()
-                    require(parent, "missing private merge member")
-                    answers.setdefault(parent["id"], (parent, dict(proof, outcome="satisfied")))
+                    chosen = receipt["evidence"]["sessionMembers"].get(member)
+                    parent = self.db.execute("SELECT * FROM attempts WHERE revision=? AND id=?",
+                                             (member, chosen)).fetchone()
+                    require(parent and key(self.git.saved_attempt(chosen)) == parent["recorded"],
+                            "missing pinned merge member")
+                    # An ordinary side request has its own eventual answer, possibly
+                    # stale. Scope membership to the merge so both facts can survive.
+                    alias = chosen if json.loads(parent["intent"])["private"] else key([receipt["descriptor"], chosen])[:32]
+                    answers[alias] = (parent, dict(proof, outcome="satisfied"))
             with self.db:
                 for attempt, (row, facts) in answers.items():
                     rev = row["revision"]
                     if facts["outcome"] != "refused":
                         self.check(self.details(rev), row, view, historical=True)
+                    if attempt != row["id"]:
+                        source = view.events[row["event"]]
+                        self.owner.record(events.event("CutBindingPrepared", opaque(), occurred=source["occurred"],
+                                                       actor=source["actor"], **dict(source["data"], attempt=attempt)))
                     event = events.event("CutGitObserved", opaque(), occurred=now(), actor={"kind": "unknown"},
                                          repo=self.owner.repo, attempt=attempt, revision=rev, **facts)
                     self.owner.record(event)
@@ -385,7 +435,8 @@ class Evidence(writer_checks.Evidence):
 
     def evaluate(self, request, satisfied):
         self.attempt = request["attempt"]
-        return super().evaluate(request, satisfied)
+        self.members = {}
+        return dict(super().evaluate(request, satisfied), sessionMembers=self.members)
 
     def manifest(self, revision, session):
         # A bounded, in-memory projection for the legacy trailer validator. No pages or file adoption.
@@ -398,10 +449,9 @@ class Evidence(writer_checks.Evidence):
         rows = {}
         for revision in commits:
             detail = self.book.details(revision)
-            row = owner.db.execute("SELECT * FROM attempts WHERE revision=? AND recorded IS NOT NULL "
-                                   "AND outcome IS NOT 'refused' AND (? OR id=?) ORDER BY rowid DESC",
-                                   (revision, revision != new, self.attempt)).fetchone()
-            require(row and key(self.authority.saved_attempt(row["id"])) == row["recorded"], "missing writer request")
+            row = self.book._member(revision, attempt=self.attempt if revision == new else None)
+            if revision != new:
+                self.members[revision] = row["id"]
             self.book.check(detail, row, view, custody=False)
             for pin in detail["pins"] + detail["retained"]:
                 seal = owner.lookup(pin["cut"])

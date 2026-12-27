@@ -54,7 +54,11 @@
       "tests": [
         "factory/test_session_commits.py::Recovery.test_both_sides_of_preparation_leave_no_false_landing",
         "factory/test_session_commits.py::Recovery.test_recover_a_merge_and_all_parents_after_the_producer_is_gone",
-        "factory/test_session_commits.py::Recovery.test_refused_retried_and_satisfied_are_not_three_landings"
+        "factory/test_session_commits.py::Recovery.test_refused_retried_and_satisfied_are_not_three_landings",
+        "factory/test_session_commits.py::Recovery.test_merge_uses_one_eligibility_rule_for_an_open_or_stale_parent",
+        "factory/test_session_commits.py::Recovery.test_a_stale_parent_blocks_the_merge_before_its_refusal_reaches_itl",
+        "factory/test_session_commits.py::Recovery.test_policy_change_separates_unsent_work_from_a_lost_writer_reply",
+        "factory/test_session_commits.py::Recovery.test_policy_change_can_replay_a_recorded_request_but_cannot_authorize_it"
       ],
       "reason": "A simulated receipt would assume the atomic Git decision and the answers seen by a second reader.",
       "shrink": "Use two synthetic parents and resume the same interrupted association at successive boundaries.",
