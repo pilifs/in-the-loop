@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from ..areas import ROOT, Said, load, tool
-from ..run import CHANGE, NO, START, WRONG, Answer, Refused, command
+from ..run import CHANGE, LINES, NO, START, WRONG, Answer, Refused, command
 
 RUNNER = "lib/tools/test_costs.py"
 
@@ -255,8 +255,23 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
 
 def account(text: str) -> dict:
     """The runner's own account of a run, which it prints as data."""
-    line = next((row for row in reversed(text.splitlines()) if row.startswith("ITL test evidence ")), None)
-    return json.loads(line.partition("evidence ")[2]) if line else {}
+    rows = text.splitlines()
+    line = next((row for row in reversed(rows) if row.startswith("ITL test evidence ")), None)
+    try:
+        data = json.loads(line.partition("evidence ")[2]) if line else {}
+    except (ValueError, RecursionError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    if "selectedForRemeasurement" in data:
+        # A failed fixture can print a nested run's output before the outer run finishes.
+        started = next((row.removeprefix("ITL test run ") for row in rows if row.startswith("ITL test run ")), None)
+        draw = data["selectedForRemeasurement"]
+        if (not data.get("run") or started is not None and started != data["run"]
+                or not isinstance(draw, list)
+                or not all(isinstance(name, str) and name.isprintable() and ".py::" in name for name in draw)):
+            del data["selectedForRemeasurement"]
+    return data
 
 
 def guard_selection(records, reported):
@@ -335,19 +350,39 @@ def quick_stop(run: Said) -> list[str]:
     return []
 
 
-def said(run: Said, seconds: float, *, failures_first=False) -> list[str]:
+def show_draw(lines, data):
+    """Keep a draw in the short answer even when a long failure list would push it out. A rerun can draw differently."""
+    draw = data.get("selectedForRemeasurement")
+    if draw is not None:
+        detail = "Selected for remeasurement  " + (", ".join(draw) or "none")
+        lines.insert(min(len(lines), LINES - 1) if draw else len(lines), detail)
+    return lines
+
+
+def diagnostic(run: Said) -> Said:
+    """Keep console announcements and partial evidence out of a missing report's diagnostics."""
+    text = "\n".join(row for row in run.text.splitlines()
+                     if not row.lstrip().startswith(("usually left out, now measured again:", "ITL test evidence ", "Selected for remeasurement ")))
+    return Said(run.code, text, run.log)
+
+
+def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> list[str]:
     rows, data = run.text.strip().splitlines(), account(run.text)
+    unfinished = f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)"
     if not data:
-        return quick_stop(run) or [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
-    total = rows[-1].partition(" tier: ")[2] or rows[-1]
-    messages = [row for row in rows if not row.startswith("ITL test evidence ")]
-    lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)", *(row for row in messages if " tests that take over " in row)]
+        return quick_stop(run) or [unfinished, *diagnostic(run).end()]
+    total = rows[-1].removeprefix("default tier: ") if rows[-1].startswith("default tier: ") else ""
+    messages = diagnostic(run).text.splitlines()
+    lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)" if total else unfinished]
+    if total and "incomplete" in rows[-1]:
+        lines.append(f"  {rows[-1]}")
+    lines.extend(row for row in messages if " tests that take over " in row)
     if saved := data.get("replaySummary"):
         counts = saved["counts"]
         detail = ", ".join(f"{n} {name}" for name, n in sorted(counts.items()))
         state = "" if saved["complete"] else " · incomplete"
         lines.append(f"saved cases  {detail or 'no evidence'}{state} · history {saved['history']}")
-    suites = data["suites"]
+    suites = data.get("suites", [])
     if failures_first:
         suites = sorted(suites, key=lambda s: s["state"] != "failed/incomplete")
     for suite in suites:
@@ -358,7 +393,8 @@ def said(run: Said, seconds: float, *, failures_first=False) -> list[str]:
         if first.get("log"):
             lines.append(f"    log: ~/.local/state/in-the-loop/test-runs/{data['run']}/{first['log']}")
     differs = [row for row in messages if " differ" in row and "for a known reason" not in row]
-    return [*lines, *(f"  {row[:300]}" for row in differs[:5]), *([] if "incomplete" not in rows[-1] else [f"  {rows[-1]}"])]
+    lines.extend(f"  {row[:300]}" for row in differs[:5])
+    return show_draw(lines, data) if with_draw else lines
 
 
 @command("test run", START, replaces=["test_costs.py run --changed"])
@@ -368,13 +404,15 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False):
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
     longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out.
     Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
+    Selections for remeasurement describe this run's draw. They do not show whether a case ran or passed.
     See lib/README.md for recovery."""
     if files and (from_ or slow):
         raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
     began = time.monotonic()
     which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
     done = tool(RUNNER, "run", *which, slow=True)
-    return Answer(said(done, time.monotonic() - began), {"exit": done.code, "log": str(done.log), **account(done.text)}, code=NO if done.code else 0)
+    return Answer(said(done, time.monotonic() - began, failures_first=True),
+                  {"exit": done.code, "log": str(done.log), **account(done.text)}, code=NO if done.code else 0)
 
 
 def can_hold_tests(file: str) -> bool:

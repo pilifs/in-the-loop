@@ -1,0 +1,43 @@
+{
+  "id": "quick-draw",
+  "behavior": "Show the quick selector's draw in both Factory answers",
+  "paths": [
+    "lib/tools/test_costs.py",
+    "lib/tools/run_evidence.py",
+    "factory/commands/tests.py",
+    "factory/commands/changes.py"
+  ],
+  "blocker": "Earlier summaries omitted the draw. Replaying a finished attempt would assume why a case was selected and miss the boundary between a preview and execution. The tests supply invented timings, decisions and worker results to the selector and compact evidence writer.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The invocation reports its own exact selectors, independently of what the preview selected and what the worker ran.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_the_invocation_draw_survives_a_different_preview_and_a_skip",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_selection_survives_an_unstarted_target_but_proves_no_pass"
+      ],
+      "reason": "Reverse two draws with identical totals. Check the selected worker targets and both answers while the existing execution reader counts zero attempts that ran. A receipt with one pass cannot distinguish these cases.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_inclusion_by_edit_an_empty_selection_and_named_files_draw_nothing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preserve the identity of equal method names across files and retain failures, retries, incomplete runs and guard notices in crowded answers.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_the_same_method_in_two_files_stays_distinct_beside_a_failure_or_retry",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_crowded_incomplete_results_keep_the_warnings_and_the_only_draw"
+      ],
+      "reason": "Vary the result of a third file with both selections fixed. Compare the evidence reader with and without the optional field. One captured result cannot show that both verdicts and truncation preserve the selection.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_the_invocation_draw_survives_a_different_preview_and_a_skip"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Report an empty draw only when established. Exclude ordinary edits, named-file inclusions and misleading output.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_inclusion_by_edit_an_empty_selection_and_named_files_draw_nothing",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_missing_and_legacy_reports_cannot_turn_console_text_into_a_draw"
+      ],
+      "reason": "Count random calls, then alter only the optional field and console text. An absent field and an explicit empty list can have the same test counts.",
+      "alternative": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out"
+    }
+  ]
+}

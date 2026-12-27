@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T14:45:37.553Z",
-  "duration_seconds": 53298,
+  "ended": "2026-12-27T15:12:35.433Z",
+  "duration_seconds": 54916,
   "stats": {
-    "turns": 15,
-    "api_calls": 690,
-    "tool_calls": 1217,
-    "tool_errors": 16,
+    "turns": 17,
+    "api_calls": 756,
+    "tool_calls": 1342,
+    "tool_errors": 18,
     "compactions": 1,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 1081650,
-      "output_tokens": 237764,
-      "cache_read_input_tokens": 175871662,
+      "input_tokens": 1154669,
+      "output_tokens": 268044,
+      "cache_read_input_tokens": 190610593,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 675,
-    "Bash": 485,
-    "apply_patch": 57
+    "exec": 739,
+    "Bash": 538,
+    "apply_patch": 65
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
@@ -44,11 +44,13 @@
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
     "~/code/in-the-loop-eff/lib/tools/quick_tests.py",
+    "~/code/in-the-loop-eff/lib/tools/run_evidence.py",
     "~/code/in-the-loop-eff/lib/tools/test_costs.py",
     "~/code/in-the-loop-eff/lib/tools/test_escapes.py",
     "~/code/in-the-loop-eff/lib/tools/test_failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/test_feedback.py",
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/test_quick_draw.py",
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
@@ -57,6 +59,7 @@
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-draw.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-history.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-parents.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/workspace-recovery.json",
@@ -81,24 +84,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:21:28.599Z",
-      "ended": "2026-12-27T14:45:37.553Z",
-      "turns": 2,
-      "api_calls": 200,
+      "ended": "2026-12-27T15:12:35.433Z",
+      "turns": 4,
+      "api_calls": 266,
       "usage": {
-        "input_tokens": 186837,
-        "output_tokens": 52077,
-        "cache_read_input_tokens": 24266547,
+        "input_tokens": 259856,
+        "output_tokens": 82357,
+        "cache_read_input_tokens": 39005478,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 187661
+      "peak_context_tokens": 260900
     }
   ],
   "log": {
-    "sha256": "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a",
-    "bytes": 6006229,
-    "lines": 5567,
+    "sha256": "0b9a9ef17e991a0df807797b82dd833340ba37a6556ab3f3e1bd4f61c98dd280",
+    "bytes": 6593740,
+    "lines": 6151,
     "gzip_bytes": null,
-    "cutId": "c2ccc818161ffc491e765c1527f168dc52b8d14292186ada75d4ba6e55f0fbc0",
+    "cutId": "960033a3544a2dfef79ace05e7b3778b5dca69f78f97305b68fa1f634c1b93ac",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -295,6 +298,14 @@
       "summary": "Stop quick tests when a parent cannot settle a slow edit",
       "body": "Keep a method excluded when any parent matches it. Require a successful listing to establish absence after a failed read. Stop before launch when unavailable, undecodable or invalid parent source leaves a slow edit undecided. Both Factory commands name the affected file and comparison without exposing source.\n\nLaunch-trapped fixtures reproduced the old expansion and covered both parent orders, series, new methods and files, current errors, unrestricted previews and sampling. Quick run d83fdf9fdd014f4e9990a5e42f75cfcd passed 263 targets with 231 matching saved cases. The preview and run left out 2,262 slower selections. Register lint and 216 guide checks passed.",
       "log_sha256": "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a"
+    },
+    {
+      "change_id": "uvvowokmlmxuxvwxouxturtyvltsuvww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show the quick run's actual remeasurement choices in Factory",
+      "body": "Carry the existing selector result into the compact execution summary and both Factory answers. Keep exact file and method names visible alongside warnings, distinguish an empty draw from a missing report and leave execution claims with the attempt evidence.\n\nIsolated workers and invented evidence showed different preview and execution draws at equal totals. Eight before-and-after comparisons kept the selection, random calls, verdicts and exit codes. Quick series 66ed725e8d9144478f55930e2382075b passed 263 targets and 232 saved cases with 2,297 slower selections omitted. Register lint and 218 guide checks passed.",
+      "log_sha256": "0b9a9ef17e991a0df807797b82dd833340ba37a6556ab3f3e1bd4f61c98dd280"
     }
   ],
   "logs": {
@@ -466,6 +477,15 @@
       "lines": 5567,
       "gzip_bytes": null,
       "cutId": "c2ccc818161ffc491e765c1527f168dc52b8d14292186ada75d4ba6e55f0fbc0",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "0b9a9ef17e991a0df807797b82dd833340ba37a6556ab3f3e1bd4f61c98dd280": {
+      "url": null,
+      "bytes": 6593740,
+      "lines": 6151,
+      "gzip_bytes": null,
+      "cutId": "960033a3544a2dfef79ace05e7b3778b5dca69f78f97305b68fa1f634c1b93ac",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
