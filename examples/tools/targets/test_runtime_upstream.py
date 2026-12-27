@@ -731,6 +731,95 @@ class SliceRouteTest(UpstreamCase):
         self.assertTrue(original.origin.startswith("an extracted source slice of"), original.origin)
         self.assertEqual(prepared.source["target"]["loadedFrom"], "slice/after.jar")
 
+    def mirrors(self, name, origin="https://github.com/example/gate.git", depth=None):
+        """A folder of local mirrors, NAME, that holds gate.git: a bare copy of the stand-in whose origin is ORIGIN."""
+        store = self.dir / name
+        store.mkdir()
+        git(self.dir, "clone", "-q", "--bare", *(["--depth", str(depth)] if depth else []), self.upstream.as_uri(), str(store / "gate.git"))
+        git(store / "gate.git", "config", "remote.origin.url", origin)
+        return store
+
+    @cost("tool")
+    def test_a_job_without_network_takes_the_pinned_commit_from_the_projects_local_mirror_and_says_so(self):
+        self.assertIn("git version", subprocess.run(["git", "--version"], capture_output=True, text=True).stdout)
+        net = runtime.prepare(self.plan_of([self.entry()]), "after", self.work / "net")
+        self.assertEqual(net.stage, "artifacts-ready", net.diagnostic)
+        self.assertEqual((net.source["checkout"]["fetchedFrom"], "mirror" in net.source["checkout"]),
+                         ("https://github.com/example/gate", False), "without the variable the record is as it was")
+        store = self.mirrors("mirrors")
+        # A job's work folder is inside an export whose `.git` names a folder that the step can't see.
+        (self.work / ".git").write_text("gitdir: /nowhere/worktrees/export\n")
+        with mock.patch.dict(os.environ, {runtime_upstream.MIRRORS: str(store)}), \
+                mock.patch.object(runtime_upstream, "REMOTE", side_effect=AssertionError("fetched from the network")):
+            held = runtime.prepare(self.plan_of([self.entry()]), "after", self.work / "held")
+        self.assertEqual(held.stage, "artifacts-ready", held.diagnostic)
+        checkout = held.source["checkout"]
+        # The record says where the bytes came from, and whose they are.
+        self.assertEqual((checkout["fetchedFrom"], checkout["mirror"]),
+                         ("local-mirror:gate.git", {"name": "gate.git", "folder": str((store / "gate.git").resolve()),
+                                                    "origin": "https://github.com/example/gate.git", "of": "https://github.com/example/gate"}))
+        # And they are the same bytes: the commit, its tree, its checked parent, each compiled file and the class.
+        self.assertEqual([checkout[k] for k in ("commit", "tree", "parents", "parentChecked", "depth")],
+                         [net.source["checkout"][k] for k in ("commit", "tree", "parents", "parentChecked", "depth")])
+        self.assertEqual(held.source["slice"]["compiled"], net.source["slice"]["compiled"])
+        self.assertEqual(runtime.runtime_jar.read_class(self.work / "held/slice/after.jar", "fixture/Gate"),
+                         runtime.runtime_jar.read_class(self.work / "net/slice/after.jar", "fixture/Gate"))
+        self.assertEqual(held.classpath, net.classpath)
+        # Its own words don't say github.com gave the commit, and a preparation from the repository says what it said.
+        self.assertIn("fetched from the local mirror gate.git of https://github.com/example/gate, compiled alone", held.source["provenance"])
+        self.assertIn("fetched from github.com, compiled alone", net.source["provenance"])
+        # What a receipt keeps of the revision names the mirror, and only then. The claim is the same claim.
+        plan = self.plan_of([self.entry()])
+        kept = runtime._scope(plan, {"after": (self.work / "held", held, None)})["revisions"]["after"]
+        self.assertEqual(kept["checkout"], {"fetchedFrom": "local-mirror:gate.git", "mirror": checkout["mirror"]})
+        self.assertNotIn("checkout", runtime._scope(plan, {"after": (self.work / "net", net, None)})["revisions"]["after"])
+        from targets import workflow_ingest
+        claim = lambda prepared: workflow_ingest.claim_record(plan, self.folder / "target.json", {"after": (self.entry(), prepared, self.commits["after"])}, (), None)
+        self.assertEqual(claim(held), claim(net))
+        # A plan that allows no acquisition can take the commit from the mirror too, and without one it is refused as before.
+        with mock.patch.dict(os.environ, {runtime_upstream.MIRRORS: str(store)}), \
+                mock.patch.object(runtime_upstream, "REMOTE", side_effect=AssertionError("fetched from the network")):
+            quiet = runtime.prepare(self.plan_of([self.entry()], network=False), "after", self.work / "quiet")
+        self.assertEqual((quiet.stage, quiet.source["checkout"]["fetchedFrom"]), ("artifacts-ready", "local-mirror:gate.git"), quiet.diagnostic)
+        refused = runtime.prepare(self.plan_of([self.entry()], network=False), "after", self.work / "refused")
+        self.assertEqual(refused.failedStage, "acquire", refused.diagnostic)
+        self.assertIn("allows no acquisition", refused.diagnostic)
+        # A constructed mutant says the same of its base's commit, in its own words and in those about its base.
+        with mock.patch.dict(os.environ, {runtime_upstream.MIRRORS: str(store)}), \
+                mock.patch.object(runtime_upstream, "REMOTE", side_effect=AssertionError("fetched from the network")):
+            mutant = runtime.prepare(self.plan_of([self.mutant_entry()]), "mutant", self.work / "mutant-held")
+        self.assertEqual(mutant.stage, "artifacts-ready", mutant.diagnostic)
+        said = json.dumps([mutant.source["provenance"], mutant.source["mutant"]["base"]["provenance"]])
+        self.assertEqual((said.count("the local mirror gate.git of https://github.com/example/gate"), "from github.com" in said), (2, False), said)
+        self.assertEqual(runtime.runtime_jar.read_class(self.work / "mutant-held/slice/mutant.jar", "fixture/Gate"),
+                         runtime.runtime_jar.read_class(Path(base.manifest()["dir"]) / "mutant.jar", "fixture/Gate"))
+
+    @cost("tool")
+    def test_a_mirror_that_is_missing_is_another_projects_or_lacks_the_commit_stops_the_task_and_nothing_else_is_asked(self):
+        self.assertIn("git version", subprocess.run(["git", "--version"], capture_output=True, text=True).stdout)
+        whole, shallow, other, empty = (self.mirrors("whole"), self.mirrors("shallow", depth=1),
+                                        self.mirrors("other", origin="https://github.com/elsewhere/gate.git"), self.dir / "empty")
+        empty.mkdir()
+        outside = self.dir / "linked"
+        outside.mkdir()
+        (outside / "gate.git").symlink_to(whole / "gate.git")
+        lost = self.entry(commit="f" * 40)
+        del lost["parent"]
+        for case, folder, entry, says in (
+                ("no mirror of the project", empty, self.entry(), "there is no local mirror gate.git of https://github.com/example/gate"),
+                ("a mirror of another project", other, self.entry(), "is a mirror of https://github.com/elsewhere/gate.git, not of https://github.com/example/gate"),
+                ("the commit is not there", whole, lost, f"does not have commit {'f' * 40} of https://github.com/example/gate"),
+                ("the recorded parent is not there", shallow, self.entry(), f"does not have commit {self.commits['before']} of"),
+                ("a name that leads out of the folder", outside, self.entry(), "there is no local mirror gate.git"),
+                ("not an absolute folder", Path("whole"), self.entry(), "not an absolute path of a folder")):
+            with self.subTest(case=case), mock.patch.dict(os.environ, {runtime_upstream.MIRRORS: str(folder)}):
+                refused = runtime.prepare(self.plan_of([entry]), "after", self.work / case.replace(" ", "-"))
+                self.assertEqual(refused.failedStage, "acquire", refused.diagnostic)
+                self.assertIn(says, refused.diagnostic)
+                self.assertIn("nothing is fetched from the network", refused.blocker["next"])
+                self.assertEqual(self.remotes, [], "something else was asked for the commit")
+                self.assertFalse((self.work / case.replace(" ", "-") / "checkout/.git/FETCH_HEAD").exists(), "something was fetched")
+
     @cost("tool")
     def test_a_file_the_commit_lacks_offline_or_a_stray_class_is_refused(self):
         missing = runtime.prepare(self.plan_of([self.entry(files=("gate/src/main/java/fixture/Nope.java",))]), "after",

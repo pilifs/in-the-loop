@@ -337,6 +337,22 @@
       "log_sha256": "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f"
     },
     {
+      "change_id": "pozvxuompxlysxnyluxuvwtvszpnxpmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take a pinned commit from a local mirror in a job without network",
+      "body": "VF-055, round prf-4, the user's decision of 2026-12-27 on the rows of the recheck of older proofs that download: a pinned commit comes from a local mirror, and a job with declared inputs still has no network. With TARGETS_GIT_MIRRORS set, runtime_upstream.checkout takes a github.com repository's commit from the bare repository NAME.git in that folder and from nowhere else. The mirror's own origin must be the repository that target.json names, and it must hold the commit and its recorded parent. A missing mirror, another project's mirror or a missing commit is an acquire blocker with the reason, never a fallback. The record says fetchedFrom local-mirror:NAME.git and names the folder, its origin and the project. Without the variable nothing changes, the record included.\n\nagain.py: 19 rows listed under mirrors in inputs.json name a second readiness (5161bcdbb9e4, the folder of mirrors, no digest) and set the variable. Every other row's job is unchanged to the byte, and REVISION ROWS can be given more than once, so a row released earlier keeps its revision and its job. Row 105 stays under fetch: its commits are in a mirror, but its preparation is a Maven build that downloads. The four rows that need a sources JAR stay there too.\n\nChecked without the checker: again.py ready over all 108 rows in the job's kind of sandbox gives 95 ready (84 as before and 11 mirror rows, whose 68 tasks are prepared to the claim and the bytes of their stored answers) and 13 not, each for the reason the tables name (8 rows wait for twelve commits of six projects). Dry runs against the queue accept a job with two readinesses and leave released rows as they are. Quick tests ran clean (run 2e7ccf6c34b44a7b86d05814e227e09a, 276 files, 215 replays agree); the two new tests of the mirror take about 3 s each and ran by name. No job ran, no resolution, no slow or proof-tier test. What is missing and from where: llm-dlc/loops/recheck-mirrors-results.md.",
+      "log_sha256": "31f384b8213f1d67ff5a04dd682f8a95e0d5294f4b7c1ad94a0d1b616c0716d5"
+    },
+    {
+      "change_id": "qoyqwvklllomlrpvwxynpnuxoxpqoqsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the mirror in the receipt and report, and let an offline plan use it",
+      "body": "VF-055, round prf-4, from pr-r's review of 184c04101cde. A preparation that took its commit from a local mirror still said github.com in its provenance, and nothing that stays on the line named the mirror: a receipt's scope dropped the checkout, and a recheck job keeps only its report. Now the prepared record's provenance names the mirror (also what a mutant says of its base), a receipt's records/verifier.json keeps fetchedFrom and mirror under scope.revisions.REVISION.checkout, the recheck's report keeps them per task under mirrors, beside the comparison, and the two rows of example 307 declare their preparation records as outputs. Each only for a commit from a mirror: every other record is unchanged, and so are the claim and its key.\n\nA plan that allows no acquisition was refused before the mirror was looked at. With TARGETS_GIT_MIRRORS set it can now take the commit there; without it the refusal stands. The two checks of a mirror for a commit and its parent keep a log each. The results page no longer says that lib does not differ: lib/tests/costs.json does, so the first mirror job builds the checker again from the same sources.\n\nChecked: the tool's 22 tests; the two tests of the mirror by name, which now also compare the claim record, the receipt's scope, an offline plan and a mutant; the 19 mirror rows again in the job's kind of sandbox (11 ready with the claim and bytes of their stored answers, 8 stop at a missing commit or mirror); quick tests clean (run 18c640ecc3ce413183a95e7e8baa8933, 277 files). No job ran, no slow or proof-tier test.",
+      "log_sha256": "cac2ca3d8d1818ad690dd7560440e081548ead9790ea9caab0cfce7bee95cacd"
+    },
+    {
       "change_id": "wluowoxuwvmllmlorrptsruzkktooukt",
       "commit_id": null,
       "immutable": false,
@@ -466,282 +482,300 @@
     }
   ],
   "logs": {
-    "9300f267e8cde1cdcc7f447376916b9626d277f2eb7dd5904c28f23324460853": {
-      "url": null,
-      "bytes": 908629,
-      "lines": 800,
+    "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127": {
+      "bytes": 8335705,
+      "lines": 8822,
       "gzip_bytes": null,
-      "cutId": "289d29ff9993427615762b997fa7828b2c8e51b6cd880e38a606f191fff231c5",
+      "url": null,
+      "cutId": "4b4f3c5265b30af023ffc7f2cf284b43e8366c481c36e816c25d771be8299870",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "029f84bc8f58c999854daa98f205464071496b6ead7e15bcf33ba9c4f2b846c2": {
+      "bytes": 9201297,
+      "lines": 9853,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0e0960d1e4dd336d6a14f16be56c1689c79c864cf1d413422a26969a138d6d40",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "09f5ef80cc5901b9055c0f0da6438692c7b9879a72e64a9bf363a86a4e737563": {
+      "bytes": 7124015,
+      "lines": 7513,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a8e61d5cbdf8ac94f145cae7a43671855af9f1a96c21ffae27f379e47955419c",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
     "1b879a2c50911168f9afd63769c940633168d387df8263951abcaccf673f43ad": {
-      "url": null,
       "bytes": 932049,
       "lines": 828,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "1a6fb81bdeb2c0489ba32c1618211085ef55f584556ca48e7eb6d115dc448b93",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
-    "82ea97cb3d8fa3ebe4fc45f8999bab9f8bbebbcc8731d94280186449ba769eea": {
-      "url": null,
-      "bytes": 1059865,
-      "lines": 953,
-      "gzip_bytes": null,
-      "cutId": "c3722251410d570680e2797a789d4a39e7944648aa151f1ec4a5d68829a73485",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
     "27288f3ac4ce202883afa4f8bfa409c9f06a912e50027d0d635b3fb36cb302c6": {
-      "url": null,
       "bytes": 1133369,
       "lines": 1043,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "dd45a48ef62bbd59828a0f4efa7ca229d3e07593caae541677077ebdae1aa4d8",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
     "31eef9b508f7aeea0bfe40f4c6f8cd7649c35c73263e73c1751736559359e8a6": {
-      "url": null,
       "bytes": 2327564,
       "lines": 2114,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "8df19b6f4daf9dfcbd52a4d057d200987217403257509b0dc8f7b91d1347bb39",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
-    "e55e87afc11787c008178ccec240d0bfac5d81dae9a8e23fe20daf678f92bee0": {
-      "url": null,
-      "bytes": 2479200,
-      "lines": 2250,
+    "31f384b8213f1d67ff5a04dd682f8a95e0d5294f4b7c1ad94a0d1b616c0716d5": {
+      "bytes": 9165485,
+      "lines": 9809,
       "gzip_bytes": null,
-      "cutId": "800a7e5e36a5f15f2560e2778ec5e61d410a6a2d9db6d1b04a19848a0c34d1a7",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "dcf44bf7b237cc763b99b756bebf0b9b35a9de887a2cdcdc500ba25d8201e5e9": {
       "url": null,
-      "bytes": 2714349,
-      "lines": 2476,
-      "gzip_bytes": null,
-      "cutId": "51ec3e32c8dbde660cb90aba3bfe3ab154552f94598ee08cdcf9160c1ddb7e36",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "d7da2767ed2f47c52aba08ad158590977fae5c1a83cf0dac120030f28bdc43d7": {
-      "url": null,
-      "bytes": 2781059,
-      "lines": 2549,
-      "gzip_bytes": null,
-      "cutId": "2e4c2a182523960f266e6dc30e9344962f021c66f02d0545dbae67316f7367fb",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "6562c12b0750db08488ebd3a0540298102e20efc6c8ea6647f46d0a305929def": {
-      "url": null,
-      "bytes": 2933962,
-      "lines": 2702,
-      "gzip_bytes": null,
-      "cutId": "1ccefc16af7905e4981f3b6f717bc9c96763300d1a29601d9683132f290d580f",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "4e807472b32e51c6ddc7ff8816db066eeeb3f63837970d330db6417bd531f10f": {
-      "url": null,
-      "bytes": 3105688,
-      "lines": 2839,
-      "gzip_bytes": null,
-      "cutId": "d9a5e717a8774a10673506e2d05396ee84ccdf362fdfe0bfbff069a4e6f5ca3d",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "412a9acd9bfc9bccfde21f5fad625fe7033698bd25cfddc05b7f4c33fd044fe1": {
-      "url": null,
-      "bytes": 6821964,
-      "lines": 7054,
-      "gzip_bytes": null,
-      "cutId": "ec63617132756a79a5760f701fec56657e67ff70df19dc3b2d84c1fa9489041d",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "446ab789789e4ee1775ee4726397d2bc78685dbf26d0896dbcca70bd94fd4020": {
-      "url": null,
-      "bytes": 6831938,
-      "lines": 7070,
-      "gzip_bytes": null,
-      "cutId": "576def26e3323b1d4a49cebb7cde3fe1c554320624cafc9aa084f9e6676762a2",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "09f5ef80cc5901b9055c0f0da6438692c7b9879a72e64a9bf363a86a4e737563": {
-      "url": null,
-      "bytes": 7124015,
-      "lines": 7513,
-      "gzip_bytes": null,
-      "cutId": "a8e61d5cbdf8ac94f145cae7a43671855af9f1a96c21ffae27f379e47955419c",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "4817466e24cf2581b9bbec0125d1c91fa7894cdc484a0007e061f246e06e081e": {
-      "url": null,
-      "bytes": 7133281,
-      "lines": 7531,
-      "gzip_bytes": null,
-      "cutId": "137b09f5af4856e40e3c1ab49854afe2cf3951d9d2f18ad13996ec22e9d593b2",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "a6b94bc5e0f0a5ec7fae17e1edd208e23f809dbb57b45ba80c0cf036147b6e3d": {
-      "url": null,
-      "bytes": 7145182,
-      "lines": 7557,
-      "gzip_bytes": null,
-      "cutId": "1257907f101f6029a4207733faf5df27853f69ae48061387230802158db69bf7",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "027c795fec2eebfbf48fc2ef72f946be6b207edcdaf63dc5523fa60c2afff127": {
-      "url": null,
-      "bytes": 8335705,
-      "lines": 8822,
-      "gzip_bytes": null,
-      "cutId": "4b4f3c5265b30af023ffc7f2cf284b43e8366c481c36e816c25d771be8299870",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e": {
-      "url": null,
-      "bytes": 8353641,
-      "lines": 8852,
-      "gzip_bytes": null,
-      "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "41c3d2aef4421309bc60b71d707f2a4d89b34a86bba7380e0154c60399e3bc84": {
-      "url": null,
-      "bytes": 8387374,
-      "lines": 8896,
-      "gzip_bytes": null,
-      "cutId": "23f059a35f61f2b867f1eb7827888a7d1d4c742c809189fe61ccf4fa9af8dc88",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "8e24cfe7691299ffc230139be012c79d428ecf500cd97eefb524a2e0e120af8a": {
-      "url": null,
-      "bytes": 8470247,
-      "lines": 9000,
-      "gzip_bytes": null,
-      "cutId": "369eb4a747948d143fd26d3d48622987dc07dc4aee6519f414387f06c2753a84",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f": {
-      "url": null,
-      "bytes": 8492137,
-      "lines": 9035,
-      "gzip_bytes": null,
-      "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "aa940a6003836627c5dcae85f1522d36666f3ef53c7865f2e375f18f25deb5d2": {
-      "url": null,
-      "bytes": 8630170,
-      "lines": 9223,
-      "gzip_bytes": null,
-      "cutId": "2a9a1602ea2127f13eb29eb78cce73c1eeeb763a65ca093137453ada6fd758e8",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "448bd336de96b9c45f4d3c923871b305f4a3a355382b19910753870e1b9165d0": {
-      "url": null,
-      "bytes": 8659410,
-      "lines": 9258,
-      "gzip_bytes": null,
-      "cutId": "906a369a7f6aa52a923c5c919bb9d0a01c315dc3220b28df7bd8c4b20f28ddc5",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "6d6874a41fa08ef7c207cda1dc9a3a5d1a1102de60bfcec6df46f290ba4e47dd": {
-      "url": null,
-      "bytes": 8690185,
-      "lines": 9289,
-      "gzip_bytes": null,
-      "cutId": "c108b54cc4ae24f339d5bd8b4fe084265114fc4ada85d69734d951625c68bff6",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "c59dffe377545b80b023ea72035b5c15b2090c9e0124ddaf2acd4af85d4e3804": {
-      "url": null,
-      "bytes": 9102042,
-      "lines": 9726,
-      "gzip_bytes": null,
-      "cutId": "b8cd3eba2e4b7382cedc2ee747ead4b51594fb53ba0ff30326a6bc4db9634381",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "e16b7390fdce11fcecae2bf65695ef6c5e18c9d64f182530efbf001631f94727": {
-      "url": null,
-      "bytes": 9113583,
-      "lines": 9744,
-      "gzip_bytes": null,
-      "cutId": "aebf24abf89f4e3eef7976286ffb266f7d2ecc6b63eceba4bd58fe886288e16a",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "029f84bc8f58c999854daa98f205464071496b6ead7e15bcf33ba9c4f2b846c2": {
-      "url": null,
-      "bytes": 9201297,
-      "lines": 9853,
-      "gzip_bytes": null,
-      "cutId": "0e0960d1e4dd336d6a14f16be56c1689c79c864cf1d413422a26969a138d6d40",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "e9523d0a5d6e5e9376300c2b2a225eeab1f273af90467267a2b176c4209e495c": {
-      "url": null,
-      "bytes": 9324093,
-      "lines": 9975,
-      "gzip_bytes": null,
-      "cutId": "0495c2e9589040bf0b5c20ccbf59eed0334116bac65f9430318e1be6e8bf1cb2",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "809cd083039904b60dca89318780242ec4141cb3e8ee9772229d6986edad42c3": {
-      "url": null,
-      "bytes": 9403126,
-      "lines": 10083,
-      "gzip_bytes": null,
-      "cutId": "ec55207a13ebcb2fd7e38c5d4545932feeeff3764c43d6f8428015a76bd507a8",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "fb1858ec2fc3b4ccc3db4b6e07fcbd7ac87a92df98e89ba4e8df2602ce2b0e98": {
-      "url": null,
-      "bytes": 9522764,
-      "lines": 10227,
-      "gzip_bytes": null,
-      "cutId": "fb700600d35c1e36ab3570a0160f599d930aadf0010092ba7fa75c83966efcf8",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "4712caccacb1fdeaa2a5210d01058c447dc9b0bcfc048199ed7f7f945cffce16": {
-      "url": null,
-      "bytes": 9523606,
-      "lines": 10230,
-      "gzip_bytes": null,
-      "cutId": "df0f5c4b6bca53c68111525d2d44e2f80d03adb456719bd3c0c445f6a90b8fab",
+      "cutId": "31f46b9d18557cbb6025875dad4d4b6bdaae9fed1c36b743cf5548f9b81225d3",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
     "36d54f25590ea9a99245a01b2c94ac89bacd786635d88ea9a92d77c84b3ff58e": {
-      "url": null,
       "bytes": 9634941,
       "lines": 10379,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "ac9ea7f8661ef8b50c4a73b51f1d5e8e872b24effdaa88b2996cba08d85e08e8",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "412a9acd9bfc9bccfde21f5fad625fe7033698bd25cfddc05b7f4c33fd044fe1": {
+      "bytes": 6821964,
+      "lines": 7054,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ec63617132756a79a5760f701fec56657e67ff70df19dc3b2d84c1fa9489041d",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "41c3d2aef4421309bc60b71d707f2a4d89b34a86bba7380e0154c60399e3bc84": {
+      "bytes": 8387374,
+      "lines": 8896,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "23f059a35f61f2b867f1eb7827888a7d1d4c742c809189fe61ccf4fa9af8dc88",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "446ab789789e4ee1775ee4726397d2bc78685dbf26d0896dbcca70bd94fd4020": {
+      "bytes": 6831938,
+      "lines": 7070,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "576def26e3323b1d4a49cebb7cde3fe1c554320624cafc9aa084f9e6676762a2",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "448bd336de96b9c45f4d3c923871b305f4a3a355382b19910753870e1b9165d0": {
+      "bytes": 8659410,
+      "lines": 9258,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "906a369a7f6aa52a923c5c919bb9d0a01c315dc3220b28df7bd8c4b20f28ddc5",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "4712caccacb1fdeaa2a5210d01058c447dc9b0bcfc048199ed7f7f945cffce16": {
+      "bytes": 9523606,
+      "lines": 10230,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "df0f5c4b6bca53c68111525d2d44e2f80d03adb456719bd3c0c445f6a90b8fab",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "4817466e24cf2581b9bbec0125d1c91fa7894cdc484a0007e061f246e06e081e": {
+      "bytes": 7133281,
+      "lines": 7531,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "137b09f5af4856e40e3c1ab49854afe2cf3951d9d2f18ad13996ec22e9d593b2",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "4e807472b32e51c6ddc7ff8816db066eeeb3f63837970d330db6417bd531f10f": {
+      "bytes": 3105688,
+      "lines": 2839,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d9a5e717a8774a10673506e2d05396ee84ccdf362fdfe0bfbff069a4e6f5ca3d",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "6562c12b0750db08488ebd3a0540298102e20efc6c8ea6647f46d0a305929def": {
+      "bytes": 2933962,
+      "lines": 2702,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1ccefc16af7905e4981f3b6f717bc9c96763300d1a29601d9683132f290d580f",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "6d6874a41fa08ef7c207cda1dc9a3a5d1a1102de60bfcec6df46f290ba4e47dd": {
+      "bytes": 8690185,
+      "lines": 9289,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c108b54cc4ae24f339d5bd8b4fe084265114fc4ada85d69734d951625c68bff6",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "6e8715885e2a00f296abfc5888162419e7c9bf624e5642c7b32cbbe7b15ab01e": {
+      "bytes": 8353641,
+      "lines": 8852,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "809cd083039904b60dca89318780242ec4141cb3e8ee9772229d6986edad42c3": {
+      "bytes": 9403126,
+      "lines": 10083,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ec55207a13ebcb2fd7e38c5d4545932feeeff3764c43d6f8428015a76bd507a8",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "82ea97cb3d8fa3ebe4fc45f8999bab9f8bbebbcc8731d94280186449ba769eea": {
+      "bytes": 1059865,
+      "lines": 953,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c3722251410d570680e2797a789d4a39e7944648aa151f1ec4a5d68829a73485",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "8e24cfe7691299ffc230139be012c79d428ecf500cd97eefb524a2e0e120af8a": {
+      "bytes": 8470247,
+      "lines": 9000,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "369eb4a747948d143fd26d3d48622987dc07dc4aee6519f414387f06c2753a84",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "9300f267e8cde1cdcc7f447376916b9626d277f2eb7dd5904c28f23324460853": {
+      "bytes": 908629,
+      "lines": 800,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "289d29ff9993427615762b997fa7828b2c8e51b6cd880e38a606f191fff231c5",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "930aeeee82067d2a2a357c9737df520d54e9413f289c19e1bca8d2391119844f": {
+      "bytes": 8492137,
+      "lines": 9035,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "62de35f59b0045e0c63f561a3f75188f0d32f1398ea69646000a322c015f5f56",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "a6b94bc5e0f0a5ec7fae17e1edd208e23f809dbb57b45ba80c0cf036147b6e3d": {
+      "bytes": 7145182,
+      "lines": 7557,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1257907f101f6029a4207733faf5df27853f69ae48061387230802158db69bf7",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "aa940a6003836627c5dcae85f1522d36666f3ef53c7865f2e375f18f25deb5d2": {
+      "bytes": 8630170,
+      "lines": 9223,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2a9a1602ea2127f13eb29eb78cce73c1eeeb763a65ca093137453ada6fd758e8",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "c59dffe377545b80b023ea72035b5c15b2090c9e0124ddaf2acd4af85d4e3804": {
+      "bytes": 9102042,
+      "lines": 9726,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b8cd3eba2e4b7382cedc2ee747ead4b51594fb53ba0ff30326a6bc4db9634381",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "cac2ca3d8d1818ad690dd7560440e081548ead9790ea9caab0cfce7bee95cacd": {
+      "bytes": 9351117,
+      "lines": 10004,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "349dc5840f9c0d0073e65ad1c0854dcacd2bd54f32bce3006a676067a17bfc1b",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "d7da2767ed2f47c52aba08ad158590977fae5c1a83cf0dac120030f28bdc43d7": {
+      "bytes": 2781059,
+      "lines": 2549,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2e4c2a182523960f266e6dc30e9344962f021c66f02d0545dbae67316f7367fb",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "dcf44bf7b237cc763b99b756bebf0b9b35a9de887a2cdcdc500ba25d8201e5e9": {
+      "bytes": 2714349,
+      "lines": 2476,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "51ec3e32c8dbde660cb90aba3bfe3ab154552f94598ee08cdcf9160c1ddb7e36",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "e16b7390fdce11fcecae2bf65695ef6c5e18c9d64f182530efbf001631f94727": {
+      "bytes": 9113583,
+      "lines": 9744,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aebf24abf89f4e3eef7976286ffb266f7d2ecc6b63eceba4bd58fe886288e16a",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "e55e87afc11787c008178ccec240d0bfac5d81dae9a8e23fe20daf678f92bee0": {
+      "bytes": 2479200,
+      "lines": 2250,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "800a7e5e36a5f15f2560e2778ec5e61d410a6a2d9db6d1b04a19848a0c34d1a7",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "e9523d0a5d6e5e9376300c2b2a225eeab1f273af90467267a2b176c4209e495c": {
+      "bytes": 9324093,
+      "lines": 9975,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0495c2e9589040bf0b5c20ccbf59eed0334116bac65f9430318e1be6e8bf1cb2",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "fb1858ec2fc3b4ccc3db4b6e07fcbd7ac87a92df98e89ba4e8df2602ce2b0e98": {
+      "bytes": 9522764,
+      "lines": 10227,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fb700600d35c1e36ab3570a0160f599d930aadf0010092ba7fa75c83966efcf8",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

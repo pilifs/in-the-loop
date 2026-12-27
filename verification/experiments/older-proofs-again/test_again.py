@@ -249,12 +249,17 @@ class Compare(unittest.TestCase):
                 self.assertEqual((root / "results/changed").exists(), bool(changed))  # whole receipts only for a changed task
 
     def test_a_task_is_asked_with_the_solver_its_stored_answer_came_from(self):
+        held = {"fetchedFrom": "local-mirror:project.git", "mirror": {"name": "project.git", "folder": "/m/project.git", "origin": "https://github.com/example/project.git",
+                                                                      "of": "https://github.com/example/project"}}
+
         def emit(task, date, solver, status="established"):
             folder = root / "examples/123-sample/receipts" / task / date
             (folder / "records").mkdir(parents=True)
             (folder / "result.json").write_text(json.dumps(receipt(status, at=date)))
             environment = {"LANG": "C.UTF-8", **({again.SOLVER: solver} if solver else {})}
-            (folder / "records/verifier.json").write_text(json.dumps({"record": {"identities": {"environment": environment},
+            # In December the commit of task a's revision `fix` comes from a local mirror, and its record of the checker says so.
+            scope = {"revisions": {"parent": {"commit": "p"}, "fix": {"commit": "f", **({"checkout": held} if (task, date[:7]) == ("a", "2026-12") else {})}}}
+            (folder / "records/verifier.json").write_text(json.dumps({"record": {"identities": {"environment": environment, "scope": scope},
                                                                                   "observations": [{"search": {"native": {"paths": 1}}}]}}))
 
         def run(answer=lambda task, solver: solver, exits=(0, 0)):
@@ -287,6 +292,8 @@ class Compare(unittest.TestCase):
             self.assertEqual([report["tasks"][t]["solver"] for t in "abc"],
                              [{"before": "bitwuzla-finite", "after": "bitwuzla-finite"}, {"before": None, "after": None}, {"before": "bitwuzla-finite", "after": "bitwuzla-finite"}])
             self.assertIn("no Bitwuzla at /made/up", warned)
+            # A commit that a local mirror gave is named in the report, beside the comparison and not in it.
+            self.assertEqual((report["tasks"]["a"]["mirrors"], report["tasks"]["a"]["same"], "mirrors" in report["tasks"]["b"]), ({"fix": held}, True, False))
             # The same verdict from another solver is not the stored answer again, in either direction. Its receipt is kept whole.
             code, report, _ = run(lambda task, solver: None if task == "a" else "bitwuzla-finite")
             self.assertEqual((code, report["changed"]), (1, ["a", "b"]))
@@ -350,11 +357,36 @@ class Compare(unittest.TestCase):
             # The job the queue writes for the row: the template's words, then the row's own.
             job = again.job_of(again.pinned({**document, "template": {**document["template"], "steps": [{"run": "x {row} {{y}} {batch}"}]}}, REVISION, ["197"]), "197")
             self.assertEqual((job["steps"], job["needs"], job["requires"]), ([{"run": "x 197 {y} b"}], says["needs"], ["java"]))
+        # A row whose preparation takes a pinned commit from a local mirror names the mirrors as a second readiness and the
+        # variable that points the example tools there. No other row's job changes by a byte: its work was released before.
+        held = {**made_up, "fetch": {}, "mirrors": {"operation": {"reads": ["~/mirrors"]}, "variables": {"TARGETS_GIT_MIRRORS": "~/mirrors"},
+                                                    "rows": {"b": {"313": "https://github.com/example/project"}, "c": {"197": "another batch"}}}}
+        with patch.object(again, "inputs", lambda: held), patch.object(again, "inputs_key", lambda operation: ("m" if operation["reads"] == ["~/mirrors"] else "k") * 64):
+            self.assertEqual(again.declared("b", "197"), says)
+            self.assertEqual(again.declared("b", "313"), {"needs": [{"readiness": "k" * 64}, {"readiness": "m" * 64}], "environment": {"network": "none", "variables": {
+                "JAVA_HOME": str(Path.home() / "jdk"), "TARGETS_GIT_MIRRORS": str(Path.home() / "mirrors")}}})
+            # Rows released at an earlier revision keep it, so their jobs are the same work and are not written again.
+            later = "b" * 40
+            mixed = {r["row"]: r for r in again.pinned(document, REVISION, {"197": REVISION, "313": later})["rows"]}
+            self.assertEqual(mixed["197"], part["197"])
+            self.assertEqual((mixed["313"]["override"]["source"], len(mixed["313"]["override"]["needs"]), mixed["314"]), ({"revision": later}, 2, {"row": "314", "vars": {}}))
+            with self.assertRaises(SystemExit):
+                again.pinned(document, REVISION, {"197": REVISION, "313": "develop"})
+            # On the command line: REVISION ROWS more than once, and no row with two revisions.
+            asked = []
+            with patch.object(again, "manifest", lambda *arguments: asked.append(arguments) or {}), patch("builtins.print"):
+                self.assertEqual(again.main(["manifest", "then", REVISION, "197,312", later, "313"]), 0)
+                with self.assertRaises(SystemExit):
+                    again.main(["manifest", "then", REVISION, "197,312", later, "312"])
+            self.assertEqual(asked, [("then", REVISION, {"197": REVISION, "312": REVISION, "313": later})])
 
     def test_the_request_the_queue_reads_is_the_operation_the_jobs_name_and_every_listed_row_is_one(self):
         said = again.inputs()
-        request = again.ROOT / "verification/readiness" / f"{again.inputs_key(said['operation'])}.json"
-        self.assertEqual(json.loads(request.read_text()), said["operation"])
+        for part in (said, said["mirrors"]):
+            request = again.ROOT / "verification/readiness" / f"{again.inputs_key(part['operation'])}.json"
+            self.assertEqual(json.loads(request.read_text()), part["operation"])
+        # The first operation is the one that the jobs released before the mirrors name: its key must never move.
+        self.assertEqual(again.inputs_key(said["operation"]), "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57")
         files = {"older-example-proofs": "batch.json", again.BESIDE: "beside.json", "older-layout-answers": "older-layout.json",
                  again.OUTSIDE: "outside.json", again.STATEMENTS: "statements.json"}
         self.assertLessEqual(set(said["fetch"]), set(files))
@@ -363,6 +395,15 @@ class Compare(unittest.TestCase):
             self.assertEqual(written["batch"], batch)
             self.assertLessEqual(set(rows), {r["row"] for r in written["rows"]}, batch)
             self.assertTrue(all(why.strip() for why in rows.values()))
+        # A row that takes its commits from a mirror is a row of its batch, is not also listed as one that can't run, and
+        # names the project its example's target.json names: the mirror must be that project's.
+        for batch, rows in said["mirrors"]["rows"].items():
+            written = {r["row"]: r for r in json.loads((again.HERE / files[batch]).read_text())["rows"]}
+            self.assertLessEqual(set(rows), set(written), batch)
+            self.assertFalse(set(rows) & set(said["fetch"].get(batch) or {}), batch)
+            for row, project in rows.items():
+                target = json.loads((again.ROOT / "examples" / written[row]["vars"]["example"] / "target.json").read_text())
+                self.assertEqual(project, target["history"]["repository"], row)
 
     def test_a_job_of_its_own_is_asked_again_without_its_condition_in_place_of_the_queued_one(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -439,6 +480,19 @@ class Compare(unittest.TestCase):
                 put("examples/123-sample/target.json", {**sample, "preparation": {"route": "source-slice"}})
                 with patch.object(again, "declared", lambda batch, name: says):
                     slice_, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
+                # With the mirrors as a second readiness, the job also keeps the preparation records of its tasks' revisions.
+                two = {**says, "needs": [*says["needs"], {"readiness": "m" * 64}]}
+                with patch.object(again, "declared", lambda batch, name: two), \
+                        patch.object(again, "prepared", lambda example, steps: [f"{example}/{len(steps)}/prepared.json"]):
+                    kept, = again.beside("2026-12-23T00:00:00+00:00", REVISION, ["123-1"])["rows"]
+                self.assertEqual(kept["override"]["outputs"], [*row["override"].get("outputs", []), f"123-sample/{len(slice_['override']['steps'])}/prepared.json"])
+                self.assertEqual(kept["override"]["steps"], slice_["override"]["steps"])
+                # Which records those are: the two revisions of each named task's pair, where the script prepares them.
+                put("examples/123-sample/target.json", {"tasks": [{"id": "a", "pair": "fix"}, {"id": "b"}],
+                                                        "history": {"pairs": [{"name": "fix", "before": "parent", "after": "fixed"}]}})
+                self.assertEqual(again.prepared("123-sample", [{"run": "python3 examples/123-sample/proofs/prove.py a --timeout 9 --work w/x"},
+                                                               {"run": "python3 examples/123-sample/proofs/prove.py b --work w/x"}, {"run": "true"}]),
+                                 ["w/x/a/prepare/parent/prepared.json", "w/x/a/prepare/fixed/prepared.json"])
         fresh = f"verification/.work-123/{again.BESIDE}"
         self.assertEqual(row["override"], {"steps": [{"name": "a", "run": f"python3 p/prove.py a --work {fresh}"}], "outputs": [f"{fresh}/a/o.json"],
                                            "requires": ["java"], "resources": {"memory": "4G"}})
@@ -801,6 +855,15 @@ class Compare(unittest.TestCase):
             bare = ask('"$JVMCONTRACT" prove', needs=[])
             self.assertEqual(bare["ready"], False)
             self.assertIn("declares no inputs", bare["why"][0])
+            # A second readiness the job names is bound as well, read-only, and one that inputs.json doesn't know is no input.
+            (kept / "mirrors").mkdir()
+            second = {"base": {"path": "/usr/share/base-files"}, "reads": [str(kept / "mirrors")]}
+            sees = f'test -d {kept}/mirrors && ! touch {kept}/mirrors/x 2>/dev/null && "$JVMCONTRACT" prove'
+            with (patch.object(again, "ROOT", root), patch.object(again, "inputs", lambda: {"operation": operation, "variables": {}, "fetch": {}, "mirrors": {"operation": second}}),
+                  patch.object(again, "inputs_key", lambda o: ("m" if o is second else "k") * 64)):
+                two = [{"readiness": "k" * 64}, {"readiness": "m" * 64}]
+                self.assertEqual([again.probe({**needs, "needs": n, "steps": [{"name": "s", "run": sees}]}, None, "e")["ready"]
+                                  for n in (two, two[:1], two[1:], [*two, {"readiness": "x" * 64}])], [True, False, False, False])
             # Nothing a step wrote stays in the checkout.
             self.assertEqual(sorted(p.name for p in root.iterdir()), ["examples"])
             self.assertEqual([p.name for p in (root / "examples/e/receipts/t1").iterdir()], ["20261101T000000Z-old"])

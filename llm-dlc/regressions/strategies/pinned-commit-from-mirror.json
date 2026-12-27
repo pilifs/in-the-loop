@@ -1,0 +1,45 @@
+{
+  "id": "pinned-commit-from-mirror",
+  "behavior": "Does a job without network take an example's pinned commit from the project's local mirror, say so in its record, and stop when the mirror can't give exactly that commit?",
+  "paths": [
+    "examples/tools/targets/runtime_upstream.py",
+    "examples/tools/targets/runtime.py",
+    "verification/experiments/older-proofs-again/again.py",
+    "verification/experiments/older-proofs-again/inputs.json"
+  ],
+  "blocker": "No replay: no job has taken a commit from a mirror yet, so there is no recorded run to save. The first portion of mirror rows gives one. Until then the claim rests on the tests below and on `again.py ready`, which ran each of the 19 rows in the job's kind of sandbox against the real mirrors and held the prepared bytes against the stored answers.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "With TARGETS_GIT_MIRRORS set, a slice's commit comes from the mirror and nothing else is asked, also for a plan that allows no acquisition and for a constructed mutant's base. The preparation record names the mirror, its origin and the project, and says so in its provenance. What a receipt keeps of the revision names it too. The commit, tree, checked parent, compiled files, class and the claim record are those of the same slice fetched the usual way. Without the variable every record is as it was, and an offline plan is refused as before.",
+      "tests": [
+        "examples/tools/targets/test_runtime_upstream.py::SliceRouteTest.test_a_job_without_network_takes_the_pinned_commit_from_the_projects_local_mirror_and_says_so"
+      ],
+      "reason": "Only real git shows that a commit can be fetched by its ID from a bare repository on disk, from a work folder whose own `.git` leads nowhere, as in a job. The repository and the mirror are made up, with two commits.",
+      "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_row_is_ready_only_if_its_step_reaches_the_checker_on_what_its_job_declares",
+      "shrink": "One stand-in repository of two commits and one bare copy of it, so that the two preparations differ only in where the commit came from."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "No mirror, a mirror of another project, a missing commit, a missing recorded parent, a name that leads out of the folder and a folder that is no absolute path each stop the task at `acquire` with the reason. Nothing is fetched in their place.",
+      "tests": [
+        "examples/tools/targets/test_runtime_upstream.py::SliceRouteTest.test_a_mirror_that_is_missing_is_another_projects_or_lacks_the_commit_stops_the_task_and_nothing_else_is_asked"
+      ],
+      "reason": "Each case is one fact changed against the working mirror, on real git, with the stand-in for github.com counting whether it was asked.",
+      "alternative": "examples/tools/targets/test_runtime_upstream.py::SliceRouteTest.test_a_job_without_network_takes_the_pinned_commit_from_the_projects_local_mirror_and_says_so",
+      "shrink": "The working mirror of two commits, and five more made from it with one fact changed in each: a shallow copy, another origin, an empty folder, a link out of the folder, a relative path."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A row listed under `mirrors` names the second readiness and the variable, every other row's job is unchanged, a row keeps the revision it is named with, both requests in verification/readiness are the operations the jobs name, the first operation's key has not moved, and each mirror row names the project of its example's target.json. A row beside the route that names the mirrors keeps the preparation records of its tasks' revisions as outputs, and the recheck's report names a mirror that gave a commit, beside the comparison.",
+      "tests": [
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_released_row_declares_what_it_reads_and_a_row_that_must_fetch_stays_as_it_was_written",
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_the_request_the_queue_reads_is_the_operation_the_jobs_name_and_every_listed_row_is_one",
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_task_is_asked_with_the_solver_its_stored_answer_came_from",
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_job_runs_again_only_for_the_answers_that_still_rest_on_it"
+      ],
+      "reason": "The batch is plain data made from the table, and the expected job is written out by hand. That the runner hands two readinesses to one job is not in it: no such job has run.",
+      "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_row_is_ready_only_if_its_step_reaches_the_checker_on_what_its_job_declares"
+    }
+  ]
+}

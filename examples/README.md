@@ -1167,6 +1167,29 @@ For two directories of regular source files, import their bytes and executable m
 python3 examples/tools/targets/local_pair.py before/ after/ "$TARGETS_LOCAL_GIT_ROOT" review
 ```
 
+### A pinned commit from a local mirror
+
+A job with declared inputs has no network, and three routes fetch a pinned commit from github.com: a source slice,
+an upstream build and a constructed mutant on the published route. Such a job sets `TARGETS_GIT_MIRRORS` to an
+absolute folder of bare repositories. The commit is then taken from `NAME.git` in that folder, where `NAME` is the
+last part of the repository's address, and from nowhere else.
+
+- The mirror counts as the project's only if its own `remote.origin.url` is the repository that `target.json` names.
+- It must hold the pinned commit, and the recorded parent where the entry has one. The checkout is still checked
+  against the commit's ID, which is the hash of its content.
+- A missing folder or mirror, a mirror of another project or a missing commit is an `acquire` blocker that names
+  what is missing. Nothing falls back to the network or to another mirror while the variable is set.
+- The preparation record (`prepared.json`) says where the bytes came from: `checkout.fetchedFrom` is
+  `local-mirror:NAME.git`, `checkout.mirror` names the folder, its origin and the project (`of`), and `provenance`
+  names the mirror where it would say github.com.
+- A receipt keeps the same two fields: `records/verifier.json` has them under `scope.revisions.REVISION.checkout`.
+  The claim and its key don't change with where a commit came from.
+- Without the variable every record is as before, and a plan that allows no acquisition is refused as before. With
+  it, such a plan can take the commit from the mirror.
+
+A build captured for later use ([`upstream_artifact.py`](tools/targets/upstream_artifact.py)) still wants a checkout
+fetched from the repository itself, so a build from a mirror is not taken as a capture.
+
 ## Add an example
 
 Take the next free number; constructed and real-world examples share the sequence. Numbers 280–329 are reserved for

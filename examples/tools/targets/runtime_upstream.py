@@ -67,6 +67,9 @@ AUXILIARY = re.compile(r"-(sources|javadoc|tests|test-sources|test-javadoc)\.jar
 WRAPPER_DIST = re.compile(r"^https://repo\.maven\.apache\.org/maven2/org/apache/maven/apache-maven/"
                           r"([0-9][A-Za-z0-9_.-]*)/apache-maven-\1-bin\.zip$")
 REMOTE = None  # tests only: a callable from a repository URL to a local repository to fetch from instead
+# What a job without network sets: the folder of local mirrors (bare repositories NAME.git) that a github.com repository's
+# pinned commit is then taken from. While it is set nothing is fetched from the network, whatever a mirror lacks.
+MIRRORS = "TARGETS_GIT_MIRRORS"
 
 
 def repository_allowed(name):
@@ -166,21 +169,79 @@ def _git():
     return str(Path(found).resolve())
 
 
+def offline(repository):
+    """Whether a pinned commit of `repository` can be had without the network: a named local Git source, or any
+    github.com repository while a folder of local mirrors is set (`mirror` then says whether it holds the commit)."""
+    return bool(LOCAL_GIT.fullmatch(repository) or os.environ.get(MIRRORS))
+
+
+def _project(url):
+    """A repository's address as two spellings of one project compare: without a trailing slash or `.git`."""
+    return url.strip().rstrip("/").removesuffix(".git")
+
+
+def mirror(steps, url, commits, env):
+    """With TARGETS_GIT_MIRRORS set, the local mirror that `url`'s commits are taken from: {name, folder, origin}.
+    None without the variable. The mirror is the bare repository NAME.git in that folder, NAME being the last part of
+    `url`. It counts as this project's only if its own origin is `url`, and it must hold every one of `commits`.
+    Anything else is a blocker that says what is missing. Nothing falls back to the network or to another mirror:
+    a commit's ID is the hash of its content, so the mirror can only give the pinned bytes or none."""
+    root = os.environ.get(MIRRORS)
+    if not root:
+        return None
+    needs = f"the exact commit of {url} in a local mirror"
+    again = (f"fill the mirror through a setup job and run the task again; nothing is fetched from the network while "
+             f"{MIRRORS} is set")
+
+    def refuse(why):
+        raise Blocked("acquire", f"{why} ({MIRRORS}={root})", needs=needs, next=again)
+
+    if not REPOSITORY.fullmatch(_project(url)):
+        refuse(f"{url} is not an https repository on github.com, and only such a one has a local mirror")
+    if not Path(root).is_absolute() or not Path(root).is_dir():
+        refuse("the folder of local mirrors is not an absolute path of a folder")
+    store, name = Path(root).resolve(), _project(url).rsplit("/", 1)[1] + ".git"
+    folder = (store / name).resolve()
+    if folder.parent != store or not (folder / "config").is_file():
+        refuse(f"there is no local mirror {name} of {url}")
+    git, env = [_git(), "-c", "core.hooksPath=/dev/null"], {**env, "GIT_NO_LAZY_FETCH": "1"}
+    # --git-dir: git must not look for a repository around the work folder. In a job that is an export whose `.git`
+    # names a folder the step can't see, and git stops there.
+    code, out = steps.run("git-mirror-origin", git + ["--git-dir", folder, "config", "--get", "remote.origin.url"],
+                          steps.workdir, env, GIT_TIMEOUT)
+    origin = out.strip()
+    if code != 0 or _project(origin) != _project(url):
+        refuse(f"the local mirror {name} is a mirror of {origin or 'no recorded origin'}, not of {url}")
+    for step, commit in zip(("git-mirror-has", "git-mirror-has-parent"), commits):  # a log each
+        code, _ = steps.run(step, git + ["--git-dir", folder, "cat-file", "-e", f"{commit}^{{commit}}"],
+                            steps.workdir, env, GIT_TIMEOUT)
+        if code != 0:
+            refuse(f"the local mirror {name} does not have commit {commit} of {url}")
+    return {"name": name, "folder": str(folder), "origin": origin}
+
+
 def checkout(steps, recipe, dest, home, found):
     """The exact commit fetched into the new directory `dest`, with no tags, hooks, submodules or user
     configuration. `found` is filled as it goes (commit, tree, fetchedFrom, depth, git, then parents and
-    parentChecked), so a refusal still says what was checked out."""
+    parentChecked), so a refusal still says what was checked out. With TARGETS_GIT_MIRRORS set the commit comes from
+    the project's local mirror (`mirror`), `fetchedFrom` is `local-mirror:NAME.git` and `mirror` names the folder, its
+    origin and the project."""
     url, commit, parent = recipe["repository"], recipe["commit"], recipe["parent"]
     source, protocols = url, ["-c", "protocol.allow=never", "-c", "protocol.https.allow=always"]
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+           "GIT_TERMINAL_PROMPT": "0", **BASE_ENV}
     local = local_repository(url)
+    held = None if local else mirror(steps, url, [commit, *([parent] if parent else [])], env)
+    if held:  # a mirror that holds only part of its objects must say so, and not go and ask its origin for the rest
+        env["GIT_NO_LAZY_FETCH"] = "1"
     if local:
         source, protocols = local.as_uri(), ["-c", "protocol.allow=never", "-c", "protocol.file.allow=always"]
+    elif held:  # a job without network: the pinned commit from the project's local mirror, and from nowhere else
+        source, protocols = Path(held["folder"]).as_uri(), ["-c", "protocol.allow=never", "-c", "protocol.file.allow=always"]
     elif REMOTE is not None:  # tests: a local repository stands in for github.com
         source, protocols = str(REMOTE(url)), ["-c", "protocol.allow=never", "-c", "protocol.file.allow=always"]
     git = [_git(), "-c", "core.hooksPath=/dev/null", "-c", "transfer.fsckObjects=true", "-c", "core.autocrlf=false",
            "-c", "advice.detachedHead=false", "-c", "init.defaultBranch=checkout", *protocols]
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
-           "GIT_TERMINAL_PROMPT": "0", **BASE_ENV}
     needs = f"the exact commit in {url}"
     steps.must("git-init", git + ["init", "-q", dest], steps.workdir, env, GIT_TIMEOUT, "acquire", needs,
                "check that git works; nothing was fetched")
@@ -198,8 +259,11 @@ def checkout(steps, recipe, dest, home, found):
     head = ask("git-head", "rev-parse", "HEAD")
     if head != commit:
         raise Blocked("acquire", f"the checkout is at {head}, not {commit}", needs=needs, next="read logs/git-fetch.log")
-    found.update(commit=head, tree=ask("git-tree", "rev-parse", "HEAD^{tree}"), fetchedFrom=url, depth=depth,
-                 git=ask("git-version", "--version"))
+    # Where the bytes came from, as it was: a mirror is named as one, with the project it is a mirror of. The commit
+    # and tree are what holds them to the project's history, whoever handed them over.
+    found.update(commit=head, tree=ask("git-tree", "rev-parse", "HEAD^{tree}"),
+                 fetchedFrom=f"local-mirror:{held['name']}" if held else url,
+                 **({"mirror": {**held, "of": url}} if held else {}), depth=depth, git=ask("git-version", "--version"))
     if parent:
         parents = ask("git-parents", "rev-list", "--parents", "-n", "1", "HEAD").split()[1:]
         found["parents"] = parents

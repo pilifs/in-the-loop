@@ -1,0 +1,33 @@
+{
+ "schema": "itl-readiness-operation/v1",
+ "title": "Read the local git mirrors that the pinned commits of the older examples are taken from",
+ "consumer": "older-proofs-again",
+ "describes": {
+  "project": "in-the-loop",
+  "finding": "VF-055",
+  "task": "local git mirrors for the recheck of older proofs",
+  "platform": "linux-x86_64"
+ },
+ "level": "readable",
+ "base": {
+  "path": "/usr/share/base-files",
+  "why": "Nothing is fetched and nothing is built here. A job of the recheck whose preparation needs a pinned commit of a project takes it from the project's bare mirror in this folder (TARGETS_GIT_MIRRORS; examples/tools/targets/runtime_upstream.py, `mirror`). The folder is read as it is, with no digest: a mirror grows when it is fetched, and what pins the bytes is the commit's ID, which the checkout checks, and the tree it records. A mirror that is missing, belongs to another project or lacks the commit stops the task."
+ },
+ "repositories": [],
+ "reads": [
+  "~/.cache/in-the-loop/git-mirrors"
+ ],
+ "task": {
+  "steps": [
+   {
+    "name": "Confirm the folder of local git mirrors",
+    "run": "set -eu\ntest -d \"$HOME/.cache/in-the-loop/git-mirrors\""
+   }
+  ]
+ },
+ "resources": {
+  "cpus": 1,
+  "memory": "512M",
+  "duration": "2m"
+ }
+}

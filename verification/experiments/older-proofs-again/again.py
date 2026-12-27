@@ -28,6 +28,8 @@ the user releases the recheck in portions, and a job with a revision waits for n
 `manifest` or `beside` that is not named stays as it was queued. A row of `layout`, `outside` or `statements` that is not
 named is left out, since those batches were never queued. Name every row released so far each time, so that the committed batch says what the
 queue has. Leaving a row out later takes nothing back: its job with the revision stays the row's.
+REVISION ROWS may be given more than once (REV1 197,312 REV2 310,311): each row then has the revision named before it.
+A row released on an earlier revision keeps it that way, so its job is the same work and is not written again.
 
 `run` exits 1 if the build failed, a task gave no verdict, the source claim, revisions, engine, solver setting,
 verdict or obligations changed, or a decided task left no statistics of the checker. The report records the build
@@ -70,9 +72,14 @@ stopped before the checker was asked (2026-12-26, esc-9bf6183f0053486bad3b53e1a9
 revision also names what it reads: inputs.json holds a readiness operation (JDK 21 and 25, Bitwuzla, two folders of
 JARs), whose request is verification/readiness/KEY.json, and the job needs it, has no network, as every job with a
 readiness, and sets JAVA_HOME. A row beside the route also gets a first step that lays its pinned JARs from the cache by
-name, and its scripts take them with --jars and check their hashes as before. 24 rows can't run that way, because
-their preparation downloads (a pinned commit from github.com, or a sources JAR): inputs.json lists them under `fetch`
-with the reason, and their jobs stay as they were written, which means they stop as the first three did.
+name, and its scripts take them with --jars and check their hashes as before.
+
+A row whose preparation fetches a pinned commit names a second readiness, the folder of local git mirrors, and sets
+TARGETS_GIT_MIRRORS, with which the example tools take the commit from the project's mirror and from nowhere else
+(`mirrors` in inputs.json; the user's decision of 2026-12-27; examples/README.md, "A pinned commit from a local
+mirror"). Such a row is ready once its mirror holds its commits, which `ready` says. Five rows can't run on declared
+inputs at all: inputs.json lists them under `fetch` with the reason (a sources JAR from Maven Central, or a Maven build
+of the project), and their jobs stay as they were written, which means they stop as the first three did.
 
 `ready` runs each named row's own steps in the sandbox that the runner gives a job with a readiness (jobs/sandbox.py),
 on this checkout with its writes thrown away, with a stand-in at $JVMCONTRACT that notes each call and exits 97. A row is
@@ -218,6 +225,19 @@ def solvers(attempt: Path) -> list[str | None]:
         return list(dict.fromkeys(((r.get("identities") or {}).get("environment") or {}).get(SOLVER) or None for r in records))
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return []
+
+
+def taken(attempt: Path) -> dict[str, dict]:
+    """The revisions of an attempt whose commit a local mirror gave, as its record of the checker keeps them
+    (scope.revisions.REVISION.checkout: `fetchedFrom` and `mirror`, which names the project). Empty when every
+    commit came from its repository."""
+    try:
+        said = json.loads((attempt / "records/verifier.json").read_text())
+        records = [said["record"]] if "record" in said else said["records"]
+        return {name: revision["checkout"] for r in records
+                for name, revision in (((r.get("identities") or {}).get("scope") or {}).get("revisions") or {}).items() if revision.get("checkout")}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
 
 
 def environment(solver: str | None) -> dict[str, str]:
@@ -440,6 +460,10 @@ def run(number: str, tasks: list[str], seconds: str | None, kept: dict[str, Path
             rows[task]["same"] = False  # the same verdict from another solver is another answer than the stored one
         # After the comparison, which they are no part of: the counts differ from run to run.
         rows[task]["statistics"] = now and statistics(attempt)
+        # Where a revision's bytes came from, when a local mirror gave its commit: a job's work folder is thrown away, so
+        # the report keeps it on the line. No part of the comparison, and no key at all for a commit from its repository.
+        if now and (held := taken(attempt)):
+            rows[task]["mirrors"] = held
         if not rows[task]["same"]:
             rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
             for attempt in new:
@@ -655,20 +679,30 @@ def declared(batch: str, row: str) -> dict:
     said = inputs()
     if row in (said["fetch"].get(batch) or {}) and not LISTED:
         return {}
+    # A row whose preparation takes a pinned commit names a second readiness, the folder of local git mirrors, and the
+    # variable that makes the example tools take the commit there and nowhere else (examples/tools/targets/
+    # runtime_upstream.py, `mirror`). Every other row's job stays, to the byte, what it was before there were such rows.
+    held = said.get("mirrors") or {}
+    more = [held] if row in ((held.get("rows") or {}).get(batch) or {}) else []
     # Whole values, as the runner hands them down: a path of the home is written out. PATH stays the runner's own:
     # it is where a script finds the job's checker, and where `javac` is the JDK that the operation reads at `current`.
-    variables = {k: str(Path(v).expanduser()) for k, v in said["variables"].items()}
-    return {"needs": [{"readiness": inputs_key(said["operation"])}], "environment": {"network": "none", "variables": variables}}
+    variables = {k: str(Path(v).expanduser()) for part in (said, *more) for k, v in part["variables"].items()}
+    return {"needs": [{"readiness": inputs_key(part["operation"])} for part in (said, *more)], "environment": {"network": "none", "variables": variables}}
 
 
-def pinned(document: dict, revision: str | None, rows: list[str] | None, queued: bool = True) -> dict:
+def pinned(document: dict, revision: str | None, rows: list[str] | dict[str, str] | None, queued: bool = True) -> dict:
     """The batch with REVISION as the source of ROWS, or of every row. A job can't have a revision and the condition
     `afterBriefs`, so a row with the revision loses the condition. A row of another portion stays as it was QUEUED, or
-    is left out of a batch that never was. A row with the revision also declares its inputs (`declared`)."""
+    is left out of a batch that never was. A row with the revision also declares its inputs (`declared`).
+
+    ROWS may give each row its own revision ({row: revision}): a row released earlier keeps the revision its job has,
+    so the job is the same work and is not written again when later rows need a later revision."""
     if not revision:
         return document
-    if not re.fullmatch("[0-9a-f]{40}", revision):
-        raise SystemExit(f"{revision}: a revision is the 40 characters of a commit, as `git rev-parse` gives them")
+    at = rows if isinstance(rows, dict) else {row: revision for row in rows or []}
+    for one in {revision, *at.values()}:
+        if not re.fullmatch("[0-9a-f]{40}", one):
+            raise SystemExit(f"{one}: a revision is the 40 characters of a commit, as `git rev-parse` gives them")
     known = [r["row"] for r in document["rows"]]
     if unknown := sorted(set(rows or []) - set(known)):
         raise SystemExit(f"no such row in {document['batch']}: {', '.join(unknown)}")
@@ -683,7 +717,7 @@ def pinned(document: dict, revision: str | None, rows: list[str] | None, queued:
         if row["row"] in rows:
             # A row's override is taken as it is written, so the row's name is filled in here.
             links = {k: [v.replace("{row}", row["row"]) for v in values] for k, values in without.items()}
-            out.append({**row, "override": {**row.get("override", {}), "links": links, "source": {"revision": revision},
+            out.append({**row, "override": {**row.get("override", {}), "links": links, "source": {"revision": at[row["row"]]},
                                             **declared(document["batch"], row["row"])}})
         elif queued:
             out.append(row)
@@ -766,8 +800,26 @@ def beside(created: str, revision: str | None = None, portion: list[str] | None 
             folder = f"verification/.work-{row['row'][:3]}/{BESIDE}/jars"
             first = {"name": "the pinned JARs, from the cache", "run": f"python3 {where}/again.py {JARS} {row['row'][:3]} {folder}", "cwd": "."}
             row = {**row, "override": {**said, "steps": [first, *({**step, "run": f"{step['run']} --jars {folder}"} for step in said["steps"])]}}
+        elif len(said.get("needs") or []) > 1:
+            # A row that takes commits from a local mirror: its script prepares each revision of the task's pair through
+            # the route, and the preparation record says where the commit came from. The job keeps those records.
+            row = {**row, "override": {**said, "outputs": [*said.get("outputs", []), *prepared(row["vars"]["example"], said["steps"])]}}
         out.append(row)
     return {**document, "rows": out}
+
+
+def prepared(example: str, steps: list[dict]) -> list[str]:
+    """The preparation records that a script beside the route writes for the tasks its steps name
+    (`prove.py TASK ... --work FOLDER`): FOLDER/TASK/prepare/REVISION/prepared.json for both revisions of the task's pair."""
+    target = json.loads((ROOT / "examples" / example / "target.json").read_text())
+    pairs = {p["name"]: p for p in target["history"].get("pairs") or []}
+    out = []
+    for step in steps:
+        found = re.search(r"prove\.py (\S+) .*--work (\S+)", step["run"])
+        task = found and next((t for t in target["tasks"] if t["id"] == found[1]), None)
+        pair = task and pairs.get(task.get("pair"))
+        out += [f"{found[2]}/{found[1]}/prepare/{pair[side]}/prepared.json" for side in ("before", "after")] if pair else []
+    return out
 
 
 def jars(number: str, to: Path) -> int:
@@ -968,8 +1020,9 @@ def probe(job: dict, tasks: dict[str, dict | None] | None, example: str, seconds
     sys.path.insert(0, str(HERE.parents[2] / "jobs"))
     import sandbox
     said = inputs()
-    operation = said["operation"]
-    if [n.get("readiness") for n in job.get("needs") or []] != [inputs_key(operation)]:
+    known = {inputs_key(part["operation"]): part["operation"] for part in (said, *([said["mirrors"]] if said.get("mirrors") else []))}
+    named = [n.get("readiness") for n in job.get("needs") or []]
+    if named[:1] != [inputs_key(said["operation"])] or len(set(named)) != len(named) or not set(named) <= set(known):
         return {"ready": False, "why": [f"its job declares no inputs, so its step gets an empty home and stops as portion 0 did. {INPUTS} lists the row under "
                                         f"`fetch` with the reason; `ready ... --listed` tries it on the declared inputs all the same"]}
     if not sandbox.overlays()["can"]:
@@ -981,8 +1034,9 @@ def probe(job: dict, tasks: dict[str, dict | None] | None, example: str, seconds
         stand_in, calls = out / "jvmcontract", out / "calls"
         stand_in.write_text(STAND_IN)
         stand_in.chmod(0o755)
-        reads = [str(Path(r["path"] if isinstance(r, dict) else r).expanduser()) for r in operation.get("reads") or []]
-        box, _ = sandbox.alone(scratch / "box", [out], [str(Path(operation["base"]["path"]).expanduser()), *reads],
+        # Read-only, as the runner binds them for each readiness the job names: the operation's base and what it reads.
+        reads = [str(Path(r["path"] if isinstance(r, dict) else r).expanduser()) for key in named for r in [known[key]["base"], *(known[key].get("reads") or [])]]
+        box, _ = sandbox.alone(scratch / "box", [out], list(dict.fromkeys(reads)),
                                discarded={ROOT: scratch / "over"}, network_isolated=True)
         if not box:
             return {"ready": None, "why": ["bubblewrap (bwrap) is not installed: the job's sandbox can't be made here"]}
@@ -1115,9 +1169,18 @@ def main(argv: list[str]) -> int:
         return run_selectors(argv[1], argv[2] if len(argv) == 3 else None)
     if argv[:1] == [EXPERIMENTS] and len(argv) == 2:
         return run_experiments(argv[1])
-    if argv[:1] in (["manifest"], ["beside"], ["layout"], ["outside"], ["statements"]) and len(argv) in (2, 3, 4):
+    if argv[:1] in (["manifest"], ["beside"], ["layout"], ["outside"], ["statements"]) and (len(argv) in (2, 3, 4) or len(argv) % 2 == 0):
         batch = {"manifest": manifest, "beside": beside, "layout": layout, "outside": outside, "statements": statements}[argv[0]]
-        print(json.dumps(batch(*argv[1:3], *([argv[3].split(",")] if len(argv) == 4 else [])), indent=1))
+        if len(argv) <= 4:
+            print(json.dumps(batch(*argv[1:3], *([argv[3].split(",")] if len(argv) == 4 else [])), indent=1))
+            return 0
+        # REVISION ROWS more than once: each row with the revision named before it.
+        at = {}
+        for revision, rows in zip(argv[2::2], argv[3::2]):
+            if twice := sorted(set(rows.split(",")) & set(at)):
+                raise SystemExit(f"named with two revisions: {', '.join(twice)}")
+            at.update({row: revision for row in rows.split(",")})
+        print(json.dumps(batch(argv[1], argv[2], at), indent=1))
         return 0
     if argv[:1] == ["ready"] and len(argv) in (4, 5) and argv[1] in ("manifest", "beside", "layout", "outside", "statements") and argv[4:] in ([], ["--listed"]):
         batch = {"manifest": manifest, "beside": beside, "layout": layout, "outside": outside, "statements": statements}[argv[1]]
