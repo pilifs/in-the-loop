@@ -492,6 +492,7 @@ class TheCheck(unittest.TestCase):
             self.assertIn(self.root / "new.md", changed)
             self.assertEqual(len(broken(page, self.root, changed)), 2)
 
+    # guards: esc-5812ef2b75ed4632a7e1fe37b8d842ff
     def test_a_changed_page_of_a_run_answers_for_its_new_links_under_any_name(self):
         loops, line = "llm-dlc/loops/", {}
         before = {"verification/findings.md": "### VF-12: A title", loops + "older.md": "[dead](old.md)", loops + "answers.md": "[dead](old.md)\n",
