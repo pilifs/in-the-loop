@@ -2593,6 +2593,55 @@ class Catalog(unittest.TestCase):
             cli.show(result)
         self.assertIn("z record · no valid choice", output.getvalue())
         self.assertIn("a · missing", output.getvalue())
+        self.assertNotIn("choice_view", output.getvalue())
+
+        # A present participant can supply a preview without a whole choice.
+        # The ordinary action label is a separate measurement on the same row.
+        h = Ledger()
+        for case in ("legacy", "title", "prefix", "title-prefix", "unavailable", "complete", "absent"):
+            for arm in ("z", "a"):
+                if case == "absent" and arm == "a":
+                    continue
+                facts = dict(user=case, phase=arm, step="stop")
+                if case != "legacy":
+                    facts["choice_view"] = "complete" if case == "absent" else case
+                if case != "unavailable":
+                    facts["choice"] = "stop" if case in ("complete", "absent") else "hidden fragment"
+                gaps = {"choice": "record unavailable"} if case == "unavailable" else {}
+                h.add(case + arm, "vote", "sheet", facts=facts, gaps=gaps)
+        self.put("projects/one/fixtures/data.jsonl", h.export())
+        self.manifest.write_text(self.config.replace(self.h.revision, h.revision))
+        spec = dict(PAIRS, question=dict(PAIRS["question"], measure="choice"),
+                    measures=["choice", "step"], examples=[])
+        self.put("projects/one/questions/review.json", encode(spec))
+
+        def rendered(*args):
+            report = self.ask(*args)
+            before = encode(report)
+            with redirect_stdout(StringIO()) as out:
+                cli.show(report)
+            self.assertEqual(encode(report), before)
+            self.assertNotIn("hidden fragment", out.getvalue())
+            return out.getvalue()
+
+        ask = ("ask", "one/review")
+        hint = 'choice_view="complete"'
+        self.assertEqual(rendered(*ask, "--save", "original").count(hint), 1)
+        for case in ("legacy", "title", "prefix", "title-prefix", "unavailable"):
+            text = rendered(*ask, "--case", case)
+            self.assertEqual(text.count(hint), 1)
+            self.assertIn("dedicated field such as step", text)
+        for case in ("complete", "absent"):
+            self.assertNotIn(hint, rendered(*ask, "--case", case))
+        self.assertNotIn(hint, rendered(*ask, "--measure", "step", "--save", "labels"))
+        verify = ("questions", "verify", "original", "--case")
+        self.assertEqual(rendered(*verify, "prefix").count(hint), 1)
+        self.assertNotIn(hint, rendered(*verify, "absent"))
+        self.assertNotIn(hint, rendered("questions", "verify", "labels", "--case", "prefix"))
+        compare = ("questions", "compare", "original", "labels", "--case")
+        self.assertEqual(rendered(*compare[:-1]).count(hint), 1)
+        self.assertEqual(rendered(*compare, "legacy").count(hint), 1)
+        self.assertNotIn(hint, rendered(*compare, "absent"))
 
     def test_precedence_and_order_change_identity_without_changing_evidence(self):
         cmd = ("ask", "one/review")

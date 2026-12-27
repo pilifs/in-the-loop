@@ -991,6 +991,9 @@ def show_verified_case(report):
             print(" ", pair["left"], "vs", pair["right"], "·", pair["state"])
 
     comparisons(reading)
+    if (settings["operation"] == "patterns" and settings["question"]["measure"] == "choice"
+            and any(p["state"] == "unresolved" and _paired_gap(reading["case"], p) for p in reading["pairs"])):
+        print(_CHOICE_HINT)
     if "default" in reading:
         default = reading["default"]
         print("Default measure of the saved question ·", default["measure"], "· same inventory")
@@ -1242,6 +1245,37 @@ def show_crossed(report):
     print("Use --json for all memberships and pins. Source truth and interpretation unchecked.")
 
 
+_CHOICE_HINT = (
+    'ITL reserves choice for whole choices. Matching previews cannot establish agreement.\n'
+    'For ordinary labels, compare a dedicated field such as step. For whole choices, '
+    'obtain the original from a producer that recorded choice_view="complete".'
+)
+
+
+def _paired_gap(slots, pair):
+    """Distinguish a missing measured value from a missing or duplicate participant."""
+    left, right = slots[pair["left"]], slots[pair["right"]]
+    return len(left) == len(right) == 1 and ("gap" in left[0] or "gap" in right[0])
+
+
+def _choice_gap(measure, pairs, cases, side=None):
+    """Use only the measured gaps available in this reading or comparison."""
+    if measure != "choice":
+        return False
+    for pair in pairs:
+        if side:
+            pair = pair[side]
+        if pair is None:
+            continue
+        for key in pair["unresolved_ids"]:
+            slots = cases.get(key)
+            if slots and side:
+                slots = slots[side]
+            if slots and _paired_gap(slots, pair):
+                return True
+    return False
+
+
 def show_patterns(report):
     delta = report["comparison"]
     print("Measures", " → ".join(delta["measures"]))
@@ -1288,13 +1322,19 @@ def show_patterns(report):
                            ("gained", "Newly resolved"), ("lost", "Newly unresolved")):
             members(label, pair[key])
     if "case" in report:
-        show_case(report, report["case"])
+        case = report["case"]
+        show_case(report, case)
+        cases = {case["id"]: case}
     else:
+        cases = delta["details"]
         label = "Cases with different readings or membership"
         if "eligibility" in delta:
             label = "Cases with different readings, eligibility fields or membership"
-        members(label, list(delta["details"]))
+        members(label, list(cases))
         print("Use --case ID for both readings, including unchanged cases.")
+    if any(_choice_gap(measure, delta["pairs"], cases, side)
+           for side, measure in zip(("before", "after"), delta["measures"])):
+        print(_CHOICE_HINT)
     print("Use --json for all memberships. Source truth and interpretation unchecked.")
 
 
@@ -2240,6 +2280,10 @@ def show(report, *, root=None, replayed=False):
                         ids = pair[field]
                         suffix = f" (showing 8 of {len(ids)})" if len(ids) > 8 else ""
                         print(" ", label, ", ".join(ids[:8]) + suffix)
+            focus = report.get("focus")
+            cases = r["cases"] if focus is None else {focus: r["cases"][focus]}
+            if _choice_gap(r["measure"], r["pairs"], cases):
+                print(_CHOICE_HINT)
             if "citation" in report:
                 key = report["citation"]["case"]
                 if "selection" in r:

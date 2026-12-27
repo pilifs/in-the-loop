@@ -1979,9 +1979,18 @@ or [model an origin in Python](../python/support.md#what-if-a-whole-source-disap
 
 For a patterns comparison, use `--case ID` to see observation IDs for each arm. Omit the roster to report only observed cases. An explicit ordered roster can retain wholly absent cases.
 A duplicate, missing measurement or missing partner leaves a pair unresolved.
-The `choice` measure compares whole choices. Only `choice_view = "complete"` qualifies.
-A title-only display, prefix, unknown legacy preview or missing response keeps its reason in the affected slot.
-For a comparison of titles, supply a dedicated title field in the projection.
+ITL reserves `choice` for whole choices. Two identical previews can come
+from different responses. A title, prefix, missing marker or unavailable
+response leaves the comparison unresolved even if the displayed text matches.
+For the original choice, obtain the full source from a producer that retained
+it and recorded `choice_view = "complete"`. Never add that marker based on
+matching labels.
+
+For an ordinary label such as `stop`, use a dedicated field such as `step`
+in the projection and include it in `measures`. Try `--measure step` on that
+question. This checks agreement on the label. For titles, use a dedicated
+title field. A missing participant still needs a reading.
+
 An observed answer of “unknown” still counts. The same case may be resolved for another pair.
 Keep the domain's roster check independent of the reader.
 The default measure is the first allowed measure, overridden in order by `[defaults]` in the manifest,
