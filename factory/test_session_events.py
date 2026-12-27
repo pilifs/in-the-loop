@@ -318,6 +318,7 @@ class SessionEvents(unittest.TestCase):
                 self.assertFalse(list(again.view.effects()))
                 self.assertEqual(restored.append(withdrawn, delayed, done).digest(), closed.digest())
 
+    # guards: esc-20f1971f19e84b7ebae078540c62b4ed
     @cost("tool")
     @unittest.skipUnless(os.environ.get("ITL") or shutil.which("itl"), "needs itl work")
     def test_a_racing_seal_is_fenced_and_only_the_declared_fields_enter_itl(self):
@@ -328,10 +329,15 @@ class SessionEvents(unittest.TestCase):
             root = work._directory.parent
             journal_dir, = (root / "state/itl/repositories").iterdir()
             copy = root / "restored"
-            dest = copy / "state/itl/repositories" / journal_dir.name
-            dest.mkdir(parents=True)
+            # ITL checks every level. mkdir(parents=True) leaves intermediate modes to the shell.
+            dest = root
+            for part in (copy.name, "state", "itl", "repositories", journal_dir.name):
+                dest = dest / part
+                dest.mkdir(mode=0o700)
             for file in ("home", "ends", "events"):
-                shutil.copyfile(journal_dir / file, dest / file)
+                with (journal_dir / file).open("rb") as source, open(
+                        dest / file, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as output:
+                    shutil.copyfileobj(source, output)
             barrier = threading.Barrier(2, timeout=4)
             apply = work.apply
 

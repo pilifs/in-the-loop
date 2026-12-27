@@ -118,6 +118,17 @@ fixture preserves the logical answer and creates fresh ITL recording metadata an
 It is not a replacement for the original audit journal. Larger histories need a separately
 reviewed checkpoint strategy. Append a boundary and predecessor reference, never the old log.
 
+### Fixture recovery
+
+The first handoff `a338b7d2deb0` was outside the line at `e9aa9fbb9ffe` when review
+found that restoration depended on the shell's file creation mask. The test passed under
+`0077` and failed under `0022` in runs `4ca727349ad74747a76a9b8e108960e0` and
+`45d339e1120f4eec8aa6850007f6e785`. ITL requires owner-only state. The fixture now creates
+each new directory with mode `0700` and each new file with mode `0600`. Preserve this
+boundary at creation, including intermediate directories, for any future restore procedure.
+
+## Compatibility
+
 The landing comparison still loads only `landings.toml` and `dark-run.toml`. Its form,
 rules and live count are independent of session form 1 and its sequence. Legacy
 `SessionCaptured`, `CaptureLinked`, `LogsNeeded` and `LogsArchived` remain in their current

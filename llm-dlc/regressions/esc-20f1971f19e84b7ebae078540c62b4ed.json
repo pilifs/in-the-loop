@@ -1,0 +1,35 @@
+{
+  "id": "esc-20f1971f19e84b7ebae078540c62b4ed",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session journal recovery fixture",
+  "paths": ["factory/test_session_events.py"],
+  "strategy": "session-cuts",
+  "originalRun": "axe-q100",
+  "detectingRun": "4ca727349ad74747a76a9b8e108960e0",
+  "head": "a338b7d2deb00ff8cb4dd09a25b23a0c773039a1",
+  "submitted": "a338b7d2deb00ff8cb4dd09a25b23a0c773039a1",
+  "firstFailure": "a338b7d2deb00ff8cb4dd09a25b23a0c773039a1",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-events.md#fixture-recovery",
+  "symptom": "ITL refused the copied test prefix as non-private under the ordinary 0022 creation mask.",
+  "evidence": "factory/session-events.md#fixture-recovery",
+  "invariant": "A test restore must preserve the journal's owner-only boundary independent of the caller's creation mask.",
+  "cause": "New directories and copied files inherited default permissions.",
+  "miss": "missing scenario",
+  "whyMissed": "The first handoff check ran under a restrictive 0077 mask.",
+  "lesson": "Give every new fixture directory and file a private mode at creation.",
+  "guards": [
+    {
+      "selector": "factory/test_session_events.py::SessionEvents.test_a_racing_seal_is_fenced_and_only_the_declared_fields_enter_itl",
+      "claim": "ITL can reopen an index-free prefix created under a standard shell mask.",
+      "control": "The copied prefix retains the original sequence, head and events while the live fixture advances.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-events.md#fixture-recovery"
+      }
+    }
+  ],
+  "next": "Retain the owner-only restore fixture when changing the backup example."
+}
