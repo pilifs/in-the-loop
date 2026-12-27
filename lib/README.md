@@ -1620,8 +1620,9 @@ every warm verdict is the cold one. It is heavy, so it runs as a pipeline job.
 
 Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It runs the quick tests that the change
 reaches and [replays recorded runs](#replays). Add `--from REV` to include a series or `--dry-run` to inspect
-[which tests the change selects](#how-changed-tests-are-selected). The slower tests run only
-[when the user says so](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+[which tests the change selects](#how-changed-tests-are-selected). For [one Python test file](#which-tier-to-run),
+use `python3 factory test run FILE`. It runs only quick tests and no replays, so the commit check is still due.
+[The user decides when to run the slower suite](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays) on the integrated line.
 Check that the tests you need actually ran. An empty selection can exit zero.
 
 If the change touches a file of a [recorded defect](../llm-dlc/regressions/README.md), the test file of its guard or the record itself,
@@ -2009,8 +2010,15 @@ and test any shared code separately.
 ### Which tier to run
 
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
-  - **While iterating and before a commit**, run the quick tests that your change reaches: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
-  - **The slower tests** run on the integrated line [when the user says so](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), not before each landing.
+  - **While iterating**, use `python3 factory test run FILE` for the quick tests in a Python test file.
+    Running the file directly can start its slower tests. The file selector omits those tests and runs no replays.
+    For a Rust target use `cargo test --test NAME` and for an example's files use `examples/tools/validate_example.py`.
+  - **Before a commit**, run `python3 lib/tools/test_costs.py run --changed` for the affected quick tests and
+    [replays](#replays), even after a file check. Add `--from REV` for the finished series, where `REV` is its base.
+  - **At handoff**, report which tests were left out. Landing does not trigger `--slow`.
+    [The user decides when to run it on the integrated line](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+    The [shared procedure](../CLAUDE.md#tests) allows one slower test by name, once, if it checks the very thing that changed.
+    If assigned **quick tests only**, skip even that test.
   - **At promotion** the gate requires a passing run covering the selected tree. See
     [when a run is due](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
     A checkpoint, completed example or merge incurs no such requirement.
