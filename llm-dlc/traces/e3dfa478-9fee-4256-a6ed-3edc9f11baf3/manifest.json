@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-27T00:56:48Z",
-  "duration_seconds": 195221,
+  "ended": "2026-12-27T06:14:51Z",
+  "duration_seconds": 214304,
   "stats": {
     "turns": 30,
-    "api_calls": 941,
-    "tool_calls": 1449,
-    "tool_errors": 47,
+    "api_calls": 973,
+    "tool_calls": 1493,
+    "tool_errors": 48,
     "compactions": 7,
     "peak_context_tokens": 510923,
     "usage": {
-      "input_tokens": 9588038,
-      "output_tokens": 1111505,
-      "cache_read_input_tokens": 249972083,
+      "input_tokens": 10123437,
+      "output_tokens": 1133302,
+      "cache_read_input_tokens": 264484584,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 740,
-    "Read": 445,
+    "Bash": 765,
+    "Read": 452,
+    "update_steps": 91,
     "Edit": 84,
-    "update_steps": 84,
-    "manage_task": 51,
-    "Write": 39,
+    "manage_task": 54,
+    "Write": 41,
     "schedule": 6
   },
   "files_touched": [
@@ -45,6 +45,7 @@
     "lib/tools/cost_tier.py",
     "~/.cache/in-the-loop/ax-r-review-tmp/probe_axe3.py",
     "~/.cache/in-the-loop/ax-r-review-tmp/probe_c3.py",
+    "~/.cache/in-the-loop/ax-r-review-tmp/probe_q86.py",
     "~/.cache/in-the-loop/ax-r-review-tmp/verify_final.py",
     "~/.cache/in-the-loop/reports/axe-1-ax-r.md",
     "~/.cache/in-the-loop/reports/axe-2-ax-r-ack.txt",
@@ -55,6 +56,7 @@
     "~/.cache/in-the-loop/reports/axe-closeout-review-2026-12-24.md",
     "~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/ax-r-list-verdict-2026-12-25.txt",
     "~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/u33-known-review-2026-12-25.md",
+    "~/.cache/in-the-loop/reports/axe-q86-ax-r.md",
     "~/.cache/in-the-loop/reports/tests-1-ax-r-ack.txt",
     "~/.cache/in-the-loop/reports/tests-1-ax-r.md",
     "~/.cache/in-the-loop/reports/tests-2-ax-r-ack.txt",
@@ -218,24 +220,24 @@
     {
       "index": 7,
       "started": "2026-12-26T01:31:05Z",
-      "ended": "2026-12-27T00:56:48Z",
+      "ended": "2026-12-27T06:14:51Z",
       "turns": 3,
-      "api_calls": 105,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 2504901,
-        "output_tokens": 168128,
-        "cache_read_input_tokens": 26575222,
+        "input_tokens": 3040300,
+        "output_tokens": 189925,
+        "cache_read_input_tokens": 41087723,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 440524
+      "peak_context_tokens": 498254
     }
   ],
   "log": {
-    "sha256": "4e13b4075903a7dfdeff44b10e19a56bc3e76a967e9ad31d37b5062b2d1949ba",
-    "bytes": 9030262,
-    "lines": 2647,
+    "sha256": "dbb1073df148e735aa2c98c1bb2941e4606165a55d436907094929c072cef1ac",
+    "bytes": 9224979,
+    "lines": 2733,
     "gzip_bytes": null,
-    "cutId": "2c962442599ac0873559ab2db577637cee0792e5a233c8b37c3236e28c9be77f",
+    "cutId": "db0b49ed4bc47494470257f41b830194c9a7518c65a80a4f4f6a7a31ec2c1431",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -704,6 +706,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "4e13b4075903a7dfdeff44b10e19a56bc3e76a967e9ad31d37b5062b2d1949ba"
+    },
+    {
+      "change_id": "nnuukqwnqswvrmtqnzxsqrrlwlwtxnxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release portion M2 of the older proofs",
+      "body": "VF-055, at the user's word: rows 319,326,335,336,346 of older-example-proofs with local mirrors, on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dbb1073df148e735aa2c98c1bb2941e4606165a55d436907094929c072cef1ac"
     }
   ],
   "logs": {
@@ -1064,6 +1074,15 @@
       "lines": 2647,
       "gzip_bytes": null,
       "cutId": "2c962442599ac0873559ab2db577637cee0792e5a233c8b37c3236e28c9be77f",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "dbb1073df148e735aa2c98c1bb2941e4606165a55d436907094929c072cef1ac": {
+      "url": null,
+      "bytes": 9224979,
+      "lines": 2733,
+      "gzip_bytes": null,
+      "cutId": "db0b49ed4bc47494470257f41b830194c9a7518c65a80a4f4f6a7a31ec2c1431",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }
