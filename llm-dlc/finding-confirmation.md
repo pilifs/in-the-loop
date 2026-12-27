@@ -286,3 +286,12 @@ python3 llm-dlc/tools/review_candidates.py record NEW_FOLDER_OUTSIDE_THE_CHECKOU
 ```
 
 `record` changes the line. It can be repeated after an interruption, and it refuses a request whose evidence has changed.
+
+An existing confirmation stays current when the only difference is how the
+reader interprets an unchanged fix. If `conclusion` was absent, the earlier
+reader returned `other` where the current reader recognizes the answer in
+`outcome`. The check reconstructs the earlier reading, including any reason
+inherited from a previous review, and verifies the complete saved evidence.
+The claim, its answers and all supporting files must still match. A change
+to any of them or any other change in interpretation needs a new confirmation.
+New proposals always use the current reading.

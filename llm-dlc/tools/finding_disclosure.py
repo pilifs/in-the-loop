@@ -136,7 +136,9 @@ def _confirmation(root, case, claims, request, repo):
             continue
         if claim_id not in claims or doc["review"] != "reviewed" or not doc["public"] or doc.get("withdrawn"):
             continue
-        if fc.inputs_for(root, row, doc) == binding:
+        cache = {}
+        current_binding = fc.inputs_for(root, row, doc, cache=cache)
+        if fc.matches_recorded(root, row, current_binding, last, cache=cache):
             valid[claim_id] = (last["revision"], binding["files"])
     return valid
 

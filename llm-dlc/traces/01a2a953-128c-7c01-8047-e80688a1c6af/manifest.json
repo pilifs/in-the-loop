@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T07:20:57.353Z",
-  "duration_seconds": 218822,
+  "ended": "2026-12-27T07:32:54.942Z",
+  "duration_seconds": 219540,
   "stats": {
-    "turns": 35,
-    "api_calls": 2003,
-    "tool_calls": 4171,
-    "tool_errors": 71,
+    "turns": 36,
+    "api_calls": 2042,
+    "tool_calls": 4263,
+    "tool_errors": 72,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4400286,
-      "output_tokens": 729805,
-      "cache_read_input_tokens": 576313879,
+      "input_tokens": 4442599,
+      "output_tokens": 748120,
+      "cache_read_input_tokens": 593851228,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2011,
-    "exec": 1960,
-    "apply_patch": 195,
+    "Bash": 2062,
+    "exec": 1998,
+    "apply_patch": 198,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -69,6 +69,7 @@
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/finding-confirmation.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
@@ -87,6 +88,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/finding_confirmation.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/finding_disclosure.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/metrics.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/pi_transcript.py",
@@ -163,24 +165,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T07:20:57.353Z",
-      "turns": 11,
-      "api_calls": 376,
+      "ended": "2026-12-27T07:32:54.942Z",
+      "turns": 12,
+      "api_calls": 415,
       "usage": {
-        "input_tokens": 1373675,
-        "output_tokens": 98559,
-        "cache_read_input_tokens": 98311961,
+        "input_tokens": 1415988,
+        "output_tokens": 116874,
+        "cache_read_input_tokens": 115849310,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 431758
+      "peak_context_tokens": 473807
     }
   ],
   "log": {
-    "sha256": "76c45d43808f202264780a4712952acfe341e3393c5679c8ca42eb0821ce7323",
-    "bytes": 29752102,
-    "lines": 16640,
+    "sha256": "dc3579c5b7bbf5c54f51b16b52fdc1e7f4ecf0e5ae4a25f49c91c0efebd87337",
+    "bytes": 30331738,
+    "lines": 17001,
     "gzip_bytes": null,
-    "cutId": "d3b823d08b8d25874992d62527aa1a678aeca2772c8488476d9554143ec6f7aa",
+    "cutId": "03c365c03b5c4b823569aebc46329367919a3b6bba72d9b19b20f04f72b4d385",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -769,6 +771,14 @@
       "summary": "Read reassessment outcomes in the confirmation check",
       "body": "The change reader and the confirmation check read the same recorded side answer. A present conclusion takes precedence, including an explicit null. Only an absent conclusion allows a recognized outcome to supply the answer.",
       "log_sha256": "76c45d43808f202264780a4712952acfe341e3393c5679c8ca42eb0821ce7323"
+    },
+    {
+      "change_id": "lpyurvknpmpokywxmtpzroppzqlzwxvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a reviewed confirmation when only the answer reader changed",
+      "body": "For a fix with no conclusion, reconstruct how the earlier reader classified the same evidence, including the reason inherited from an earlier review. Only an earlier reading of other can qualify. The complete reconstructed record must match the saved confirmation.\n\nUse this comparison for existing confirmations in the review list and disclosure check. New submissions still require the current reading. Invented claims cover changes to the claim, answer, observation, receipt and interpretation.",
+      "log_sha256": "dc3579c5b7bbf5c54f51b16b52fdc1e7f4ecf0e5ae4a25f49c91c0efebd87337"
     }
   ],
   "logs": {
@@ -1363,6 +1373,15 @@
       "lines": 16640,
       "gzip_bytes": null,
       "cutId": "d3b823d08b8d25874992d62527aa1a678aeca2772c8488476d9554143ec6f7aa",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "dc3579c5b7bbf5c54f51b16b52fdc1e7f4ecf0e5ae4a25f49c91c0efebd87337": {
+      "url": null,
+      "bytes": 30331738,
+      "lines": 17001,
+      "gzip_bytes": null,
+      "cutId": "03c365c03b5c4b823569aebc46329367919a3b6bba72d9b19b20f04f72b4d385",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

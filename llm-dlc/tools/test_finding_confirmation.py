@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 
 import finding_confirmation as fc
 import finding_decisions as decisions
+import finding_disclosure as disclosure
 import finding_reports as reports
 import finding_workflow as workflow
 import review_candidates as rc
@@ -96,6 +97,83 @@ class Investigation(sample.Checkout):
         _, data = decisions.prepare(self.root, proposals)
         (self.root / rc.DECISIONS).write_text(rc.encoded(self.root, data))
         return data
+
+    def prior_confirmation(self, *, earlier=False, reading="other", word="matched"):
+        case = Path(sample.CASE)
+        if earlier:
+            case /= "assessments/again"
+            (self.root / case).mkdir(parents=True)
+            (self.root / case / "comparison.json").write_text(json.dumps(dict(submittedAt="2026-12-06")))
+        claim = dict(sample.REGRESSED, sides={
+            side: dict(outcome=word, observed=row["observation"], receipt=("../../" if earlier else "") + sample.RECEIPT)
+            for side, row in sample.REGRESSED["sides"].items()})
+        (self.root / case / "review.json").write_text(json.dumps(sample.review(claim)))
+        current = fc.polarity
+        with patch.object(fc, "polarity", lambda c: reading if "outcome" in c["sides"]["fix"] else current(c)):
+            request, data = decisions.prepare(self.root, [proposal(self.a)])
+            (self.root / rc.DECISIONS).write_text(rc.encoded(self.root, data))
+            self.assertFalse(self.one("q6")["needsReview"])
+        return case, request
+
+    def check_confirmation(self, case, valid):
+        review = json.loads((self.root / case / "review.json").read_bytes())
+        claims = {c["id"]: c for c in review["claims"]}
+        self.assertEqual(self.one("q6")["needsReview"], not valid)
+        self.assertEqual(set(disclosure._confirmation(self.root, case, claims, None, None)), {"q6"} if valid else set())
+
+    def test_only_the_reader_changed_for_a_recorded_confirmation(self):
+        case, request = self.prior_confirmation(earlier=True)
+        prior = request["edits"][0]["binding"]
+        self.assertEqual((prior["polarity"], prior["triggerReview"]), ("other", sample.CASE + "/review.json"))
+        self.check_confirmation(case, True)
+        row = self.one("q6")
+        self.assertEqual((row["polarity"], row["triggerReview"]), ("matched-defect", str(case / "review.json")))
+        self.assertEqual(fc.assessment(row)["status"], "internal")
+        self.assertEqual(rc.decisions(self.root)[self.a]["assessments"][-1]["binding"], prior)
+        # New submissions must still use the current reading.
+        with self.assertRaisesRegex(ValueError, "evidence changed"):
+            decisions.apply(self.root, request, {})
+        fresh, _ = decisions.prepare(self.root, [proposal(self.a)])
+        self.assertEqual(fresh["edits"][0]["binding"]["polarity"], "matched-defect")
+
+    def test_a_prior_confirmation_still_checks_every_input(self):
+        case, _ = self.prior_confirmation(word="unexpected difference")
+        self.check_confirmation(case, True)
+        path = self.root / case / "review.json"
+        original = path.read_bytes()
+        for field in ("statement", "answer", "observation"):
+            review = json.loads(original)
+            claim = review["claims"][0]
+            if field == "statement":
+                claim["statement"] = "A different claim."
+            elif field == "answer":
+                claim["sides"]["fix"]["outcome"] = "refuted"
+            else:
+                claim["sides"]["fix"]["observed"] = {"return": "another value"}
+            path.write_text(json.dumps(review))
+            with self.subTest(field=field):
+                self.check_confirmation(case, False)
+        path.write_bytes(original)
+        self.receipt.write_text("changed evidence")
+        self.check_confirmation(case, False)
+
+    def test_other_changes_of_reading_still_need_confirmation(self):
+        case, _ = self.prior_confirmation(reading="contradicted")
+        self.check_confirmation(case, False)
+
+    def test_a_recorded_other_must_be_explained_by_an_absent_conclusion(self):
+        # Both readers would have seen this explicit conclusion.
+        with patch.object(fc, "polarity", return_value="other"):
+            self.save(proposal(self.a))
+        self.check_confirmation(Path(sample.CASE), False)
+
+    def test_a_changed_inherited_reason_cannot_be_ignored(self):
+        case, _ = self.prior_confirmation(earlier=True)
+        path = self.root / sample.CASE / "review.json"
+        prior = json.loads(path.read_bytes())
+        prior["claims"][0]["sides"]["fix"]["conclusion"] = "unexpected difference"
+        path.write_text(json.dumps(prior))
+        self.check_confirmation(case, False)
 
     def test_viewer_vectors_identify_the_trigger_not_the_defect(self):
         for example in json.loads((HERE / "triggers.json").read_text()):
