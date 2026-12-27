@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T22:25:22.002Z",
-  "duration_seconds": 77720,
+  "ended": "2026-12-27T23:06:07.202Z",
+  "duration_seconds": 80165,
   "stats": {
     "turns": 19,
-    "api_calls": 1407,
-    "tool_calls": 2675,
-    "tool_errors": 42,
+    "api_calls": 1524,
+    "tool_calls": 2937,
+    "tool_errors": 46,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2474683,
-      "output_tokens": 429024,
-      "cache_read_input_tokens": 381423893,
+      "input_tokens": 2558574,
+      "output_tokens": 471728,
+      "cache_read_input_tokens": 423192886,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1386,
-    "Bash": 1173,
-    "apply_patch": 115,
+    "exec": 1503,
+    "Bash": 1304,
+    "apply_patch": 129,
     "wait": 1
   },
   "files_touched": [
@@ -44,8 +44,10 @@
     "~/code/in-the-loop-tec/factory/campaign-dispatch.md",
     "~/code/in-the-loop-tec/factory/campaigns.md",
     "~/code/in-the-loop-tec/factory/commands/dispatch.py",
+    "~/code/in-the-loop-tec/factory/dispatch-impact.md",
     "~/code/in-the-loop-tec/factory/dispatch-load.md",
     "~/code/in-the-loop-tec/factory/dispatch-mailbox.md",
+    "~/code/in-the-loop-tec/factory/dispatch_bundle.py",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
@@ -55,11 +57,15 @@
     "~/code/in-the-loop-tec/factory/services/campaign_preview.py",
     "~/code/in-the-loop-tec/factory/services/campaign_retention.py",
     "~/code/in-the-loop-tec/factory/services/campaign_workspaces.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_blanket.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_blanket_audit.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_delivery.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_impact.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_line.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_recipient.py",
     "~/code/in-the-loop-tec/factory/test_campaign_preview.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_groups.py",
+    "~/code/in-the-loop-tec/factory/test_dispatch_impact.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_load.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_mailbox.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_recipient.py",
@@ -81,6 +87,7 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-62b5e82c00ec4a54b047d4e7f217c508.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-7b5c32e10f4042b4874653c60c2f47ca.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-7d4c2145d7544072a51c5199a724fa2e.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-81e94bda96f8443eba1b6f18ae4b08a0.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-926768f0bb184940b8b1e2370eb49389.json",
@@ -89,6 +96,7 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-f71c5fe4c9084360aa58d3034e194013.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-preview.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-retention.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-impact.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-load.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-mailbox.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
@@ -135,24 +143,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T22:25:22.002Z",
+      "ended": "2026-12-27T23:06:07.202Z",
       "turns": 1,
-      "api_calls": 370,
+      "api_calls": 487,
       "usage": {
-        "input_tokens": 303077,
-        "output_tokens": 88304,
-        "cache_read_input_tokens": 73988735,
+        "input_tokens": 386968,
+        "output_tokens": 131008,
+        "cache_read_input_tokens": 115757728,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307057
+      "peak_context_tokens": 390104
     }
   ],
   "log": {
-    "sha256": "fe7f52143b13c364ad7b27247165a305f086d483d8b711b037a64ceea892cd0b",
-    "bytes": 12732887,
-    "lines": 11379,
+    "sha256": "182a160adf4fbe9b2b70c10ff4a8f8ad6d3c080c877aaa0d76da6773eba80bd3",
+    "bytes": 13574429,
+    "lines": 12381,
     "gzip_bytes": null,
-    "cutId": "339f5700df25da276543eb938612be2796519530d76040bb28eafa8b5d642b8c",
+    "cutId": "e59803147a6b35566a171b2c7820c6cc67d8a22ec7a339e48d94e0e39dbc5102",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -429,6 +437,30 @@
       "summary": "Link the landing observation regression to its repair",
       "body": "Record the implementation c287b28d7718d4b402d741e0543fd7d3f1e63cdf while preserving the failed first handoff. Quick series cd238f5962aa4738916efc5563f9a417 passed 291 targets and 240 saved replays. The whole suites containing slower tests, the page reference guard and the prior activation bundle guard stayed out.",
       "log_sha256": "fe7f52143b13c364ad7b27247165a305f086d483d8b711b037a64ceea892cd0b"
+    },
+    {
+      "change_id": "ttkqyrokovuwlmwynqztnkzvmrkykonk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which deliveries a blanket replacement would interrupt",
+      "body": "Keep the pending total and show the approved recipient, section, condition, command state and consequence. The private impact view pages through verified IDs without exposing message text. Recheck it at confirmation and pin the final observation to the grant write.\n\nExercised mixed deliveries, missing proof, an acknowledgment during signing and a last-moment read in throwaway journals. Two windows in the Q201 trial reconciled twenty IDs after restart. Quick run bedf94b0278e40758c6f97aa469c370f passed 299 targets and 240 saved replays. Excluded slower tests and the three suites that would run them automatically.",
+      "log_sha256": "59890497d3b76bda085b536f1d5f8752bebf6cb1ec8551e05dcf221539effae8"
+    },
+    {
+      "change_id": "qkrsswyyrpvwxnrlqymkpsxoykxomzov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read stopped windows without requiring delivery permission",
+      "body": "The delivery roster correctly rejects stopped dispatch and stale workspace bindings. The private history view needs to explain those facts. Compare the recorded assignment, ownership and workspace directly while preserving the distinction between a confirmed close and a missing assignment.\n\nA disposable two-pair replacement excluded the seat with a changed home. The operator could still inspect the window after a stop, with delivery refused. The new regression failed on the first handoff. Quick run d72621b7445a4f5083a3a1ca1010e6b7 passed 299 targets and all 240 replays. Slower tests and automatic suites containing them stayed out.",
+      "log_sha256": "53d980ea465247342d584816d36855352f140367efc59861b25b00bf60b54997"
+    },
+    {
+      "change_id": "qmlsywovotktukyvrrxvuoptvnxwnvxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the historical recipient check to its verified correction",
+      "body": "Retain the first handoff and name the revision that stopped applying the delivery roster to the impact view. Quick series cd200a8ce6a1487494f7d647b6af1506 passed 299 targets and 240 saved replays. Slower tests stayed out, including the three suites with automatic high cases.",
+      "log_sha256": "182a160adf4fbe9b2b70c10ff4a8f8ad6d3c080c877aaa0d76da6773eba80bd3"
     }
   ],
   "logs": {
@@ -708,6 +740,33 @@
       "lines": 11379,
       "gzip_bytes": null,
       "cutId": "339f5700df25da276543eb938612be2796519530d76040bb28eafa8b5d642b8c",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "59890497d3b76bda085b536f1d5f8752bebf6cb1ec8551e05dcf221539effae8": {
+      "url": null,
+      "bytes": 13355555,
+      "lines": 12046,
+      "gzip_bytes": null,
+      "cutId": "30cb500e3012e62a4a94fe247509d836b4ffe1cf5cc03cb36a3b459440f3bcf1",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "53d980ea465247342d584816d36855352f140367efc59861b25b00bf60b54997": {
+      "url": null,
+      "bytes": 13534501,
+      "lines": 12303,
+      "gzip_bytes": null,
+      "cutId": "a8911d18c7e17340f15b0050dc541d5ba90268ffa702d3538cb29175f3f36ef8",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "182a160adf4fbe9b2b70c10ff4a8f8ad6d3c080c877aaa0d76da6773eba80bd3": {
+      "url": null,
+      "bytes": 13574429,
+      "lines": 12381,
+      "gzip_bytes": null,
+      "cutId": "e59803147a6b35566a171b2c7820c6cc67d8a22ec7a339e48d94e0e39dbc5102",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

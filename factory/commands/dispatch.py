@@ -136,8 +136,18 @@ def release(desk, actor, selection):
 
 @command("dispatch show")
 @participant
-def show(desk, actor, group):
-    """Show a group, work list L1, today, blanket or a previous window B1."""
+def show(desk, actor, group, *, impact=False, page=1):
+    """Show a group, work list L1, today, blanket or a previous window B1.
+
+    For a private summary and individual deliveries without their text use
+    show B1 --impact. Use --page N for another page of the same window.
+    """
+    if impact:
+        from ..services import dispatch_impact
+        lines, incomplete = dispatch_impact.report(desk, actor, group, page)
+        return Answer(lines, lines, whole=True, code=LATER if incomplete else 0)
+    if page != 1:
+        raise Refused("Use --page with --impact.")
     from ..services.dispatch_groups import frozen, listing
     from ..rules.pair_dispatch import landed
     if group == "blanket" or group.startswith("B"):

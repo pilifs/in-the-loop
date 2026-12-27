@@ -111,7 +111,7 @@ def retire(d, ref):
             pass  # The journal revocation already took effect.
 
 
-def opening(d, grant, book, waiting, previous=None):
+def opening(d, grant, book, waiting, previous=None, *, impact=None):
     limit = grant["limits"]
     hold = "WAIT for your signed release" if grant["hold"] else "normal develop procedure"
     additive = grant.get("format") == policy.ADDITIVE
@@ -141,18 +141,10 @@ def opening(d, grant, book, waiting, previous=None):
                       "Leave the affected work waiting. No implied answers. Resume interactive review at the end.",
                       "To restore it earlier use dispatch resume " + grant["number"]])
     if previous:
-        from .dispatch_blanket_audit import state
-        from .dispatch_blanket_limits import approvals
+        from . import dispatch_impact
         from .dispatch_decisions import previous as questions
         lines.extend(questions(d, grant["number"]))
-        old = verify(d, previous, historical=True)
-        _, why = state(d, old, previous)
-        count = 0
-        for batch, message in approvals(d, previous):
-            if d.work.value(slot(message["draft"]))[0] == batch and message["expires"] > d.clock():
-                count += sum(r["command"]["state"] == "pending" for r in d.work.ask(
-                    *({"show": s["delivery"]} for s in message["recipients"]))["answers"])
-        lines.append(f"Replacing {old['number']} ({why}) ends {count} pending deliveries, including landing waits.")
+        lines.extend((impact or dispatch_impact.inspect(d, previous)).lines(opening=True))
     if book:
         from . import dispatch_ready as ready
         choices, remaining = [], 0
@@ -203,7 +195,7 @@ def targets(d, requested):
 
 
 def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=(), collect=False, fixed=False):
-    from . import dispatch_approval as terminal, dispatch_groups as groups
+    from . import dispatch_approval as terminal, dispatch_groups as groups, dispatch_impact
     terminal.foreground()
     require(d.programs and type(hours) is int and 1 <= hours <= 24, "open a blanket window for 1 to 24 hours")
     limits = policy.LIMITS if limits is None else limits
@@ -257,7 +249,9 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
             grant.update(format=policy.ADDITIVE, additions=additions)
         if collect:
             grant["collectDecisions"] = True
-        terminal.display("\n".join(opening(d, grant, book, waiting, previous)))
+        impact = dispatch_impact.inspect(d, previous) if previous else None
+        terminal.display("\n".join(opening(d, grant, book, waiting, previous, impact=impact)))
+        require(not impact or not impact.gaps, "Incomplete replacement evidence. Review again before signing.")
         ref = permission.signed(d, grant)
         if additions:
             _context(d, grant)
@@ -272,7 +266,20 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
                    itl.put(LAST, ref, d.work.value(LAST)[1])]
         if group:
             checks.append(itl.put(keep(group), ref, 0))
-        d.work.apply(*checks)
+        if impact:
+            # Do not carry a pre-signature delivery state across an acknowledgment
+            # or let one slip between the final observation and the replacement.
+            current = dispatch_impact.inspect(d, previous)
+            changed = "Replacement evidence changed. Review the window again before replacing it."
+            require(current == impact and start <= d.clock() < grant["until"], changed)
+            try:
+                d.work.apply(*checks, expect=current.head)
+            except itl.Refused as error:
+                if error.reason == "headMoved":
+                    raise Problem(changed) from None
+                raise
+        else:
+            d.work.apply(*checks)
     retire(d, previous)
     terminal.display(f"{name} open until {utc(grant['until'])}. Keep one landing wait running.")
 
