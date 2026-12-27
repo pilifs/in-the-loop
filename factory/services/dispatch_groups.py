@@ -91,11 +91,14 @@ def submit(d, actor, file, *, single=False, fallback=None):
     require(isinstance(data, dict) and {"messages", "windows"} <= data.keys() <= {"messages", "windows", "yours"},
             "expected messages, windows and optionally yours")
     packets, windows = data["messages"], data["windows"]
-    require(isinstance(windows, dict) and isinstance(packets, list) and 1 <= len(packets) <= MAX_MESSAGES)
-    require(not single or len(packets) == 1, "submit one message with --single")
+    require(isinstance(windows, dict) and isinstance(packets, list) and len(packets) <= MAX_MESSAGES)
+    require(not single or len(packets) <= 1, "submit one message with --single")
     required_fields(packets)
     require(isinstance(data.get("yours", []), list))
     manual = [rules.prose(text) for text in data.get("yours", [])]
+    require(packets or manual, "give a message or a direct item")
+    if not packets:
+        single = True  # Nothing to dispatch. Do not replace an earlier refresh.
     author = d.work.value(pairing.session(actor))[0]
     require(author, "the sender must hold the actions seat")
     roles, snapshot = roster(d.work, [author])
@@ -267,7 +270,17 @@ def describe(d, doc, *, personal=None):
     return lines
 
 
-def listing(d, number):
+def needs_start_fields(doc):
+    from factory.rules import blanket as policy
+    for i, part in enumerate(doc["packet"]["sections"]):
+        req = doc["group"]["requests"][i] if "requests" in doc["group"] else {}
+        if (len(part["members"]) == 2 and req.get("category") not in ("answer", "close")
+                and (req.get("category") not in policy.WORK or not req.get("round"))):
+            return True
+    return False
+
+
+def listing(d, number, *, drafting=False):
     from .dispatch_approval import executable
     from . import dispatch_blanket as blanket
     from factory.rules.blanket import APPROVAL
@@ -296,6 +309,12 @@ def listing(d, number):
             lines.append("Already approved" if state not in ("withdrawn", "cancelled") else state)
     if group["yours"]:
         lines.extend(["Yours · outside the numbered messages", *(quoted(t) for t in group["yours"])])
+    if drafting:
+        missing = [label(doc) for doc in docs if needs_start_fields(doc)]
+        if missing:
+            lines.append(", ".join(missing) + " · no structured start · later work from these rounds cannot be traced")
+        if group["yours"]:
+            lines.append("Direct items · " + ", ".join(f"{number}-direct-{i}" for i in range(1, len(group["yours"])+1)))
     if pending:
         try:
             group_guard(d, group)

@@ -70,15 +70,14 @@ def directory(d):
     return (home() / ".cache/in-the-loop/reports").resolve()
 
 
-def freeze(d, actor, path):
-    origin, who, snap = permission.origin(d)
-    require(actor == who, "only the enrolled actions session may freeze a list")
+def proposal(d, path, *, preview=False):
+    """Preview can collect independent problems but never stores pages or makes a list."""
     path = Path(path).absolute()
     doc = decode(read_file(path))
     require(isinstance(doc, dict) and set(doc) == {"entries"} and isinstance(doc["entries"], list)
             and 1 <= len(doc["entries"]) <= 100, "expected 1 to 100 work entries")
     choices, teams, entries, omitted = catalog(d), {}, {}, set()
-    checks = guards(snap)
+    checks, issues = [], {}
     for row in doc["entries"]:
         require(isinstance(row, dict) and set(row) == {"queue", "title", "pages", "pairs"},
                 "give queue, title, pages and pairs for each entry")
@@ -90,35 +89,47 @@ def freeze(d, actor, path):
         any_pair = row["pairs"] == "any"
         names = []
         for name in sorted(choices) if any_pair else rules.names(row["pairs"]):
-            require(name in choices, f"no eligible pair named {name}")
             if name not in teams:
                 try:
+                    require(name in choices, f"no eligible pair named {name}")
                     seats, state = pair(d, choices[name])
                     require(seats["worker"]["team"] == name, "team changed during selection")
-                except Problem:
-                    if not any_pair:
+                except Problem as exc:
+                    if not any_pair and not preview:
                         raise
+                    if preview and not any_pair:
+                        issues.setdefault(queue, []).append(f"{name} · {exc}")
                     omitted.add(name)
                     continue
                 teams[name] = seats
                 checks.extend(guards(state))
             names.append(name)
-        require(names, "no eligible pairs")
+        require(names or preview, "no eligible pairs")
         require(isinstance(row["pages"], list) and 1 <= len(row["pages"]) <= 32, "name the work pages")
         pages = []
         for spelling in row["pages"]:
             rules.prose(spelling, 1024)
             require("\n" not in spelling and spelling.endswith((".md", ".txt")), "name a Markdown or text page")
-            page = snapshot(d, spelling, path.parent, directory(d))
+            page = snapshot(d, spelling, path.parent, directory(d), save=not preview)
+            if preview and not page["digest"]:
+                issues.setdefault(queue, []).append(f"cannot freeze {spelling} · {page.get('reason')}")
+                continue
             require(page["digest"], f"cannot freeze {spelling} · {page.get('reason')}")
             rules.prose(page["path"], 2048)
             pages.append(dict(path=page["path"], digest=page["digest"]))
         entries[queue] = dict(title=title, pages=pages, pairs=names)
+    return dict(teams=teams, entries=entries, omitted=sorted(omitted)), checks, issues
+
+
+def freeze(d, actor, path):
+    origin, who, snap = permission.origin(d)
+    require(actor == who, "only the enrolled actions session may freeze a list")
+    proposed, checks, _ = proposal(d, path)
     _, generation = d.work.value(COUNT)
     number = f"L{generation+1}"
-    book = dict(number=number, scope=d.scope, origin=origin, teams=teams, entries=entries, omitted=sorted(omitted))
+    book = dict(number=number, scope=d.scope, origin=origin, **proposed)
     ref = d.vault.save(canonical(book))
-    d.work.apply(*checks, itl.put(COUNT, generation+1, generation), itl.put(list_key(number), ref, 0))
+    d.work.apply(*guards(snap), *checks, itl.put(COUNT, generation+1, generation), itl.put(list_key(number), ref, 0))
     return number
 
 

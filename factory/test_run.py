@@ -31,7 +31,8 @@ PAIR_COMMANDS = ("pairs", "pairs desk", "pairs updates", "pairs join", "pairs le
                  "pairs status", "pairs sync", "pairs close", "pairs briefing")
 DISPATCH_COMMANDS = ("dispatch", "dispatch list", "dispatch send", "dispatch group", "dispatch show", "dispatch overview", "dispatch draft", "dispatch withdraw", "dispatch status", "dispatch inbox", "dispatch wait",
                      "dispatch read", "dispatch ack", "dispatch relay", "dispatch relayed", "dispatch example", "dispatch demo")
-DISPATCH_COMMANDS += ("dispatch release", "dispatch holds")
+DISPATCH_COMMANDS += ("dispatch release", "dispatch holds", "dispatch ready", "dispatch window")
+DISPATCH_COMMANDS += ("dispatch decisions", "dispatch park", "dispatch resume")
 
 
 class MadeUp(unittest.TestCase):

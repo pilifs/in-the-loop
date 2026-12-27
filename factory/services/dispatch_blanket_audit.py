@@ -104,6 +104,16 @@ def holds(desk, *, grant=None):
     return result
 
 
+def held_rounds(desk, grant, ref):
+    if not grant.get("hold"):
+        return {}
+    result = {}
+    for row in holds(desk, grant=ref):
+        team, number = row["team"], row["round"]
+        result[team + "/" + number] = f"{team}/{number} · only Filip can lift with dispatch lift {row['window']} {team} {number}"
+    return result
+
+
 def lift(desk, name, team, number):
     from . import dispatch_approval as terminal
     terminal.foreground()
@@ -201,6 +211,10 @@ def updates(d, actor, *, pairs=None):
         lines.append(status + " · check dispatch show blanket")
         changes.append(itl.put(marker, current, version))
     if running:
+        from .dispatch_decisions import notifications
+        extra, writes = notifications(d, grant, ref)
+        lines.extend(extra)
+        changes.extend(writes)
         if pairs is not None:
             from .dispatch_close import window_pairs
             pairs.extend(window_pairs(grant))
@@ -238,7 +252,11 @@ def questions(d, grant):
             row = sources.latest(d, d.work.show(assignment))
             event = row["event"]
             if event["data"]["state"] in ("waiting", "blocked"):
-                text = sources.report(d, row).decode().expandtabs()
+                try:
+                    text = sources.report(d, row).decode().expandtabs()
+                except (Problem, KeyError, OSError, ValueError):
+                    yield f"{name} · {event['id']} · {event['data']['state']} · no report text"
+                    continue
                 safe = "".join(c if c.isprintable() or c == "\n" else " " for c in text)
                 yield f"{name} · {event['id']}\n" + quoted(safe)
         except (Problem, KeyError, OSError, ValueError):
@@ -258,6 +276,55 @@ def excerpt(d, part, page):
     return quoted("".join(c if c.isprintable() else " " for c in text)[:240])
 
 
+def accounting(d, grant, ref, *, events=False):
+    """Count the decision once per message, then the individual command outcomes."""
+    from collections import Counter
+    from . import dispatch_history as history
+    decisions = list(limits.approvals(d, ref))
+    rounds, sources_used, results = Counter(), Counter(), Counter()
+    queries, targets, ledger = [], [], []
+    for batch, message in decisions:
+        code = groups.label(message)
+        if events:
+            ledger.append(f"{code} · signed {permission.utc(message['blanket']['at'])} · batch {batch}")
+        for part in message["group"]["checked"]["sections"]:
+            if part["category"] in policy.WORK:
+                rounds[part["team"]] += 1
+            sources_used[part["source"]] += 1
+        for seat in message["recipients"]:
+            targets.append((seat, message))
+            queries.extend([{"show": seat["delivery"]}, {"value": history.offered(seat["delivery"])}])
+    rows = limits.snapshot(d.work, queries)
+    for seat, message in targets:
+        row, start = next(rows), next(rows)["value"]
+        command = row["command"]
+        state = command["state"]
+        require(row["event"]["id"] == seat["delivery"] and row["event"]["data"]["manifest"] == key(message),
+                "inconsistent delivery evidence")
+        results[state] += 1
+        if state == "pending":
+            _, section = line.section_for(message, seat["name"])
+            if section.get("after"):
+                results["conditional"] += 1
+        if events:
+            at = " · attempt " + permission.utc(start) if start is not None else ""
+            receipt = " · receipt " + command["answer"] if command.get("answer") else ""
+            ledger.append(f"{groups.label(message)} · {seat['name']} · {seat['delivery']} · {state}{at}{receipt}")
+    cap = grant["limits"]
+    attempts = results["unknown"] + results["attempting"]
+    delivered = sum(results[k] for k in ("read", "completed", "offered", "accepted"))
+    lines = [f"Signed {len(decisions)}/{cap['messages']} messages · {sum(rounds.values())} starts "
+             f"(cap {cap['rounds']} per pair) · {sum(sources_used.values())} sections (cap {cap['perSource']} per source)",
+             f"Recipients {len(targets)} · offered or collected {delivered} · acknowledged {results['completed']} "
+             f"· uncertain {attempts} · not offered {results['pending']} ({results['conditional']} conditional) "
+             f"· withdrawn {results['withdrawn']}"]
+    if events:
+        lines.extend(f"Starts · {team} {n}/{cap['rounds']}" for team, n in sorted(rounds.items()))
+        lines.extend(f"Sections · {source} {n}/{cap['perSource']}" for source, n in sorted(sources_used.items()))
+        lines.extend(ledger)
+    return lines
+
+
 def report(desk, actor, name="blanket"):
     from .dispatch_close import COMPLETE, half_closed, window_pairs
     d = desk.d
@@ -267,7 +334,8 @@ def report(desk, actor, name="blanket"):
         return ["No blanket window recorded."]
     grant = window.verify(d, ref, historical=True)
     running, status = state(d, grant, ref)
-    waiting, log = [], []
+    waiting = ["Held for Filip · " + text for text in held_rounds(desk, grant, ref).values()]
+    log = []
     readers = {ref: archive(desk, grant)}
     total = d.work.value(groups.COUNTER)[0] or 0
     kept = limits.snapshot(d.work, [{"value": window.keep(n)} for n in range(1, total+1)])
@@ -349,6 +417,13 @@ def report(desk, actor, name="blanket"):
                 for page in part["pages"]:
                     log.append(excerpt(d, part, page))
     remaining = [text for _, text, _ in half_closed(d, window_pairs(grant))] if running else []
-    return [f"Blanket {grant['number']} · {status}", "Waiting for you", *(waiting or ["None."]),
-            *remaining, "Decisions and delivery", *(log or ["None."]),
-            "Waiting reports", *(list(questions(d, grant)) or ["None."])]
+    from . import dispatch_ready as ready, dispatch_decisions as decisions
+    entries = accounting(d, grant, ref, events=True)
+    return [f"Blanket {grant['number']} · {status}", *decisions.mode(d, grant, ref, running),
+            *entries[:2], "Waiting for you", *(waiting or ["None."]),
+            "Waiting reports", *(list(questions(d, grant)) or ["None."]), *remaining,
+            *ready.permissions(d, after=grant["until"]),
+            "An independent list keeps its own deadline. A grant never extends this window.",
+            "A signature counts even if no offer follows. A prior offer may be read or acknowledged later.",
+            "Writer-line integration, develop and publication are separate. This report cannot prove publication.",
+            "Decisions and delivery", *(log or ["None."]), "Receipt ledger", *entries[2:]]

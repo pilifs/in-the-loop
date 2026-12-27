@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 from factory.base.problem import Problem
-from factory.rules.pair_dispatch import PACKET, digest
+from factory.rules.pair_dispatch import PACKET, digest, require
 from .dispatch_terminal import quoted
 from .dispatch_files import read_file
 
@@ -19,7 +19,7 @@ def locations(packet):
         yield section["text"], section["members"]
 
 
-def snapshot(d, spelling, folder, root):
+def snapshot(d, spelling, folder, root, *, save=True):
     """A filename can be an output requested of the reader, not an input."""
     page = dict(path=spelling, digest=None, members=[])
     try:
@@ -31,7 +31,8 @@ def snapshot(d, spelling, folder, root):
         else:
             raw = read_file(path)
             raw.decode("utf-8")
-            page.update(path=str(path), digest=d.vault.save(raw))
+            require(raw, "empty page")
+            page.update(path=str(path), digest=d.vault.save(raw) if save else digest(raw))
     except FileNotFoundError:
         page["reason"] = "not there yet" if path.is_absolute() and spelling.startswith(("/", "~/")) else "not in the reports folder"
     except (OSError, RuntimeError, UnicodeDecodeError, Problem):

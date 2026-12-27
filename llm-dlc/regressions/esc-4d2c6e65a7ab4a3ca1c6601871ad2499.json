@@ -1,0 +1,45 @@
+{
+  "id": "esc-4d2c6e65a7ab4a3ca1c6601871ad2499",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs decision review",
+  "paths": [
+    "factory/services/dispatch_window.py",
+    "factory/services/dispatch_blanket_audit.py"
+  ],
+  "head": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "firstFailure": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "submitted": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 first handoff review",
+  "symptom": "An integration held for the user appeared as an ordinary pending landing. The report listed nothing waiting for the person.",
+  "expected": "Name the held round in its own section in both views, including after expiry.",
+  "invariant": "A hold is neither a parked question nor a change ready to land.",
+  "cause": "The view used ancestry without consulting the recorded hold, and only the detailed log checked it.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier two-pair rehearsal did not check this boundary.",
+  "lesson": "Retain an unlifted hold through expiration and compare both views.",
+  "next": "Keep this case with the dispatcher window checks.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-held-integration",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftReview.test_held_landing_is_separate_from_an_ordinary_wait_even_after_expiry",
+      "strategy": "unit",
+      "claim": "The user's integration hold stays separate from ordinary pending landings after expiry.",
+      "control": "Keep the review and landing pending while an existing hold covers the same team and round. Check both summaries and omit any remaining capacity.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-held-integration"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-held-integration",
+    "failure": "An integration held for the user appeared as an ordinary pending landing. The report listed nothing waiting for the person.",
+    "fixed": "Name the held round in its own section in both views, including after expiry."
+  },
+  "fix": "134d0afd6342c39c48dd54e8fe45c20e010b2877"
+}

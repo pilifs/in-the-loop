@@ -1,0 +1,44 @@
+{
+  "id": "esc-2ddbaf767e9949a18af2a25bda31e6a5",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs decision review",
+  "paths": [
+    "factory/services/dispatch_groups.py"
+  ],
+  "head": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "firstFailure": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "submitted": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 first handoff review",
+  "symptom": "The advisor could not record a direct item without adding a message for delivery.",
+  "expected": "A group with direct items alone requires no recipient or delivery and leaves existing selections alone.",
+  "invariant": "A group with direct items alone requires no recipient or delivery and leaves existing selections alone.",
+  "cause": "The group parser required at least one numbered message.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier two-pair rehearsal did not check this boundary.",
+  "lesson": "Check a group with only a direct question and a genuinely empty control.",
+  "next": "Keep this case with the dispatcher window checks.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-direct-item-alone",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftReview.test_a_direct_question_alone_makes_no_draft_or_refresh",
+      "strategy": "unit",
+      "claim": "A direct-only question creates no recipient, numbered draft or replacement of a pending group.",
+      "control": "Inspect all journal writes for a group with one direct item. Reject an entirely empty control.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-direct-item-alone"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-direct-item-alone",
+    "failure": "The advisor could not record a direct item without adding a message for delivery.",
+    "fixed": "A group with direct items alone requires no recipient or delivery and leaves existing selections alone."
+  },
+  "fix": "134d0afd6342c39c48dd54e8fe45c20e010b2877"
+}

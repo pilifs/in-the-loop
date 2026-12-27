@@ -64,9 +64,47 @@ ATTRIBUTED = re.compile(
     r"accepted|granted) by (?:the )?(?:user|owner|operator|filip)\b")
 
 
+def normalized(text):
+    return unicodedata.normalize("NFKC", text).casefold().replace("/home/filip/", "~/")
+
+
+def source_location(text):
+    """Explain an existing refusal, never omit text from the check or return an excerpt."""
+    text = normalized(text)
+    if match := DIRECT.search(text):
+        return f"line {text.count(chr(10), 0, match.start())+1} · direct command"
+    words = " ".join(re.sub(r"[\W_]+", " ", text).split())
+    for pattern, reason in ((PROTECTED, "protected material"), (ATTRIBUTED, "claimed decision"),
+                            (RESERVED, "restricted wording")):
+        match = pattern.search(words)
+        if not match:
+            continue
+        # A normalized phrase may straddle punctuation or two lines.
+        token = words.count(" ", 0, match.start())
+        for number, line in enumerate(text.split("\n"), 1):
+            token -= len(re.findall(r"[^\W_]+", line))
+            if token < 0:
+                if pattern is RESERVED and line.strip() == "no slow tests were started.":
+                    reason = "test disposition in prose · no verified test field"
+                elif pattern is RESERVED:
+                    phrase = match.group()
+                    if "slow" in phrase:
+                        reason = "restricted test instruction or ambiguous test wording"
+                    elif "install" in phrase:
+                        reason = "restricted installation"
+                    elif "grant" in phrase or "permission" in phrase:
+                        reason = "restricted permission"
+                    elif "hold" in phrase or "review" in phrase:
+                        reason = "restricted change to hold or review"
+                    elif "push" in phrase or "publish" in phrase or "land" in phrase:
+                        reason = "restricted integration or publication"
+                return f"line {number} · {reason}"
+    return "location unknown"
+
+
 def check_text(text, *, source=False):
     """Tripwires only. They cannot establish that free text follows from evidence."""
-    text = unicodedata.normalize("NFKC", text).casefold().replace("/home/filip/", "~/")
+    text = normalized(text)
     require(not DIRECT.search(text), "use the direct channel for this command")
     words = " ".join(re.sub(r"[\W_]+", " ", text).split())
     require(not PROTECTED.search(words), "protected file or instructions")

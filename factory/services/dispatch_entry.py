@@ -24,8 +24,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] in ("open", "close", "approve", "stop", "restart", "cancel", "continue", "lift"):
         from .dispatch_approval import operator
         return operator(sys.argv[1:])
-    if not sys.argv[1:] or sys.argv[1] not in ("list", "send", "group", "release", "holds", "show", "draft", "withdraw", "overview", "status", "inbox", "wait",
+    if not sys.argv[1:] or sys.argv[1] not in ("ready", "window", "park", "decisions", "resume", "list", "send", "group", "release", "holds", "show", "draft", "withdraw", "overview", "status", "inbox", "wait",
                                                "read", "ack", "relay", "relayed"):
-        print("Use open, close, list, send, group, release, show, holds, lift, draft, withdraw, overview, approve, wait, relay, relayed, inbox, read, ack, status, cancel, continue, stop or restart.", file=sys.stderr)
+        print("Use ready, window, park, decisions, resume, open, close, list, send, group, release, show, holds, lift, draft, withdraw, overview, approve, wait, relay, relayed, inbox, read, ack, status, cancel, continue, stop or restart.", file=sys.stderr)
         return 1
     return run.run(["dispatch", *sys.argv[1:]])

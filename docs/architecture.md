@@ -40,6 +40,13 @@ authorized start. Checking a reference only when drafting could send obsolete
 work when a delayed landing fixes its own defect. A landing hold belongs to
 the particular blanket start and survives the window that created it.
 
+The [timing of interactive review](../factory/pairs.md#defer-interactive-decisions-for-one-window)
+belongs to one signed window. The advisor may describe a question without
+deciding it. Only the report or frozen selection identifies the affected
+work. A history of notes can survive the window, but the preference to
+wait cannot. Letting a note count as an answer could silently create
+permission while the person is away.
+
 An unsigned assignment may outlast a pair's current round. A later personal
 approval can name the same recipients in their new round. It must bind the
 current assignments and recheck them before recording the decision. Otherwise
