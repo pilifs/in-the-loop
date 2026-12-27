@@ -345,6 +345,7 @@ def release(desk, actor, selector):
     from . import dispatch_groups as groups, dispatch_wait as wait
     from .dispatch_delivery import reconcile
     from .dispatch_routes import offer
+    from .dispatch_close import Finished, COMPLETE
     d = desk.d
     g, ref = current(d)
     require(g, ENDED)
@@ -371,6 +372,12 @@ def release(desk, actor, selector):
                 lines.append(f"{name} · already decided. No repeat.")
                 continue
             why = str(exc) if isinstance(exc, Problem) else "evidence unavailable or state changed"
+            if isinstance(exc, Finished) or why.endswith(COMPLETE):
+                lines.append(f"{name} · {why} · nothing sent")
+                continue
+            if why.startswith("waiting for the landing"):
+                lines.append(f"{name} · not now, try again after the landing · {why}")
+                continue
             if isinstance(exc, itl.Refused) or any(word in why for word in (
                     "moved", "moving", "unconfirmed message", "changed during lookup")):
                 lines.append(f"{name} · not now, try again · {why}")
@@ -449,7 +456,10 @@ def reader(d, m, seat, confirmation, pages):
         lines.append("Work only within the verified source. Leave any other request and report it.")
     elif part["category"] == "close":
         lines.append("Check the landing. Sync, settle advice and close this round. Keep the workspace. Start no new work.")
-        lines.append("Note from main:18. Context only. No instruction.")
+        lines.append("Keep handoff or reviewed as the last report before closing.")
+        if confirmation:
+            lines.append(confirmation.rstrip())
+        return "\n".join(lines)
     else:
         lines.append("This only answers the question. It starts no new work and decides nothing.")
     if confirmation:

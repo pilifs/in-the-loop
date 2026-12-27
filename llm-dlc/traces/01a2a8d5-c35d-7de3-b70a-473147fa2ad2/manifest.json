@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T00:56:35.906Z",
-  "duration_seconds": 185574,
+  "ended": "2026-12-27T06:27:58.965Z",
+  "duration_seconds": 205457,
   "stats": {
-    "turns": 33,
-    "api_calls": 2813,
-    "tool_calls": 5027,
-    "tool_errors": 81,
-    "compactions": 7,
+    "turns": 34,
+    "api_calls": 3138,
+    "tool_calls": 5592,
+    "tool_errors": 92,
+    "compactions": 8,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4613626,
-      "output_tokens": 1153346,
-      "cache_read_input_tokens": 772325114,
+      "input_tokens": 5237539,
+      "output_tokens": 1294882,
+      "cache_read_input_tokens": 901966277,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2764,
-    "Bash": 2198,
-    "apply_patch": 54,
+    "exec": 3088,
+    "Bash": 2425,
+    "apply_patch": 68,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -49,9 +49,13 @@
     "factory/services/dispatch_blanket.py",
     "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_clients.py",
+    "factory/services/dispatch_close.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_entry.py",
     "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_history.py",
+    "factory/services/dispatch_line.py",
     "factory/services/dispatch_permission.py",
     "factory/services/dispatch_prompt.py",
     "factory/services/dispatch_recipient.py",
@@ -172,24 +176,38 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T00:56:35.906Z",
-      "turns": 2,
-      "api_calls": 239,
+      "ended": "2026-12-27T06:23:15.101Z",
+      "turns": 3,
+      "api_calls": 527,
       "usage": {
-        "input_tokens": 286396,
-        "output_tokens": 72668,
-        "cache_read_input_tokens": 45804057,
+        "input_tokens": 828373,
+        "output_tokens": 205084,
+        "cache_read_input_tokens": 173042221,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 289410
+      "peak_context_tokens": 548455
+    },
+    {
+      "index": 8,
+      "started": "2026-12-27T06:23:15.142Z",
+      "ended": "2026-12-27T06:27:58.965Z",
+      "turns": 0,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 81936,
+        "output_tokens": 9120,
+        "cache_read_input_tokens": 2402999,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 86900
     }
   ],
   "log": {
-    "sha256": "ada0c72c34faaa4a95639404bbbef7b335abd5cced3b5f6cf59194be92d8ba29",
-    "bytes": 29029981,
-    "lines": 22610,
+    "sha256": "cafb79345bc8f563879fa53c7995e784e16c70d07a7ad5669d6c42f1967a5444",
+    "bytes": 31848392,
+    "lines": 25306,
     "gzip_bytes": null,
-    "cutId": "58b6d04f77b6e152fe14719df56b6754987ba13053487e242377a6f7489ecb2e",
+    "cutId": "db8937b9219c47a2dd5a1fad529e226c4f9208a94a04835258cafd8456971d48",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1018,6 +1036,126 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "ada0c72c34faaa4a95639404bbbef7b335abd5cced3b5f6cf59194be92d8ba29"
+    },
+    {
+      "change_id": "mkxswtplntpkruowlmrkrovlvxlousxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Deliver a reviewed Pairs close only to members still open",
+      "body": "Match both original owners, assignment IDs, final handoff and review through the approval and first delivery. A later report invalidates the close. Retain earlier reads and the existing signed audience, serialize structured closes across the approval routes and exclude obsolete close offers from idle stops.\n\nQuick run 6c4d28be678143a48e05bfd5defb4dcb passed 2,508 checks with 218 replays and 19 regression checks. Historical checks failed for both recipient orders, stale offers and idle misses. Disposable trials covered competing approvals, delayed offers, a changed owner and a fresh round.",
+      "log_sha256": "e96ae329d39805a0f5f73428783176b08d4dc079cc2c7bdf042cd3f753d57ed2"
+    },
+    {
+      "change_id": "rkqwvulzumlszkpnmskwmxyrulrzqqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the remaining Pairs member and keep personal closes usable",
+      "body": "Share one transition notice between concurrent waits and active grants. Show the old round, remaining member and evidence state. Keep personal approvals independent of automatic review checks, reserve each affected seat, and let the sender withdraw an untouched obsolete close. Link the three historical checks to their repair.\n\nQuick run 4f4129d28e3d42028c186bdf0e2f0036 passed 2,509 checks and 218 replays. Two disposable cycles exercised delayed review, reader restart, scheduled and blanket closes and a separate authorized start. The standing list, blanket and both together covered both close orders and one superseded report.",
+      "log_sha256": "827ca0064337fead5e62a9a855e36d941e93b108ae42fe583cb3e19f5acf0d76"
+    },
+    {
+      "change_id": "kvyrtsoxpoqozslqzouvopynmqxoskmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release a Pairs attempt refused before the client starts",
+      "body": "Give back the reserved attempt when a local check fails before returning the notice or invoking the queue client. A timeout, an actual unknown result or a lost reply still cannot be retried. Protect any concurrent read with the command state and reservation generation.\n\nThe four historical local refusals failed on 47b13563627e and passed after the change. Disposable journals on both routes observed no client call or false stop. Quick run 5d87f6627c384761b6d7ca7d2babac20 passed 2,497 checks and 218 replays.",
+      "log_sha256": "4249f875becded4250c6b03ce9933d04440080a294d15ccc50ed4cc832e2207a"
+    },
+    {
+      "change_id": "tyvrkwktplmkstqpqpympnrsyzkutxsx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Honor earlier close approvals across a dispatcher upgrade",
+      "body": "Check delivery history for the exact assignment before its first shared reservation. This covers a previously offered or pending close from an older signed group. Document final report retention, recovery after a superseded report and separate numbered messages for unrelated teams.\n\nThe historical check reproduced a duplicate on ed1171b724a9. A disposable upgrade used a jet-10 archive, repeated the close under the list and observed one queue call. Quick run d86462dfda744662bd7546e10ce003e1 passed 2,479 checks and 218 replays. Documentation and inventory lint passed.",
+      "log_sha256": "6ba08c567519f20ae1520407015a84a3d14db2ff4c76a84e4126989f71deab22"
+    },
+    {
+      "change_id": "suotqzwkrzqoqsxrrptwuuprollynzyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the upgrade regression to the shared close check",
+      "body": "Record the revision that recognizes an earlier structured approval. The historical test failed before the correction and passed in d86462dfda744662bd7546e10ce003e1. The record-only quick run 124209ce403140ab8e82adb6f3463be2 passed 28 checks and 218 replays.",
+      "log_sha256": "d376d7209a245d6a8dda36a607ead1106ed7d13af243090b8c968fc59edb620a"
+    },
+    {
+      "change_id": "mvkkxozlsrkvutppwwwzqtzkpmnzvvzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wake the advisor for a lasting partial close or stalled delivery",
+      "body": "Require the matching closure of the original partner before notifying the advisor. Give the second member two minutes to finish. Expose a changed scheduled close once with the exact command for taking back untouched work.\n\nQuick run fa336438a83340eeadcb69110b4f4692 passed 2,482 checks and 218 replays. The isolated wait stayed quiet through staggered joins and quick closes. It gave one warning after either member repeated a report on both approval paths.",
+      "log_sha256": "26eb7ab997260680e33a398e6aa07bcd49f5ab2d29fbbb0faefd57df4224df4b"
+    },
+    {
+      "change_id": "vqytrxqxssoposxnpyklktunrzvtkxqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record an existing close attempt after a partner finishes",
+      "body": "A relay result could be rejected by a second offer check when the recipient had just closed. The same happened to a queue result after both members closed. Limit the recording ticket to the existing attempt. Preserve the slot, sender and destination checks and reject a new delivery or read through that ticket.\n\nHistorical guards for esc-95ace21013604637bee65fa41224eb5a and esc-8f64ad074c9c42baa37b07a4d9c5ddd9 failed on the first handoff. All eight disposable cases and 2,482 quick checks with 218 replays passed in the corrected exercises and run d9a13f1ff0e74ac3b820f79f182e6e79.",
+      "log_sha256": "dd8b4ad07dcb2e5e72e4750c7910627558710e09d09fd6abb7c56d2db717d8fb"
+    },
+    {
+      "change_id": "qzvpmnptryvtuqlquqsqzpukvsvowrwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the two late Pairs outcome checks to their repair",
+      "body": "Identify e341eba2a567ee00e778ae6cfc565a25fc80c0f1 as the correction for the recorded relay and queue results. The checks passed in d9a13f1ff0e74ac3b820f79f182e6e79. The record-only quick run a7a4a3e3207d4c57b4a3369d0419b0ea passed 28 checks and 218 replays.",
+      "log_sha256": "539288c3e749476788fdf948f2e2aea95193e9093116f2af76fe0c5826944751"
+    },
+    {
+      "change_id": "xkmwsnylssytllzxpkkoyywyyqpznwww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep personal choices and renewed list closes available",
+      "body": "Skip completed sections in a personal close. Allow the operator to displace an unoffered automatic close only with atomic checks of every command. Preserve the earlier rule for a known unread notice when the operator signs a new standing list. Record each partial-close reason once and suppress routine moves.\n\nFour guards first failed on 914835eb18c5. The corrected draft passed 2,483 quick checks, 218 replays and 18 linked checks in eb6f6bdb9e97429984176a8a2be73175. Disposable chat and terminal cases, last-moment offers, list renewal and moving an active seat all passed.",
+      "log_sha256": "d5f06dba8c648f5558ac2e6d4a887141513e63851ee26579eed260d21db19404"
+    },
+    {
+      "change_id": "qlqzwkpnqrwvzzsuvvxwzvsnpmrpnpux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Connect the close and wait regressions to the corrected revision",
+      "body": "Record 519fb76e77c68bf0ebd2b1882d146178c52dea50 as the repair. The four historical checks passed in eb6f6bdb9e97429984176a8a2be73175. The record-only run 22346ca906c54409b656408986ee2f8d passed 28 checks and 218 replays.",
+      "log_sha256": "2747db52721abd26f6ec3c98dc2c0d6b2a821224c1c207666c31f85fba49f0ce"
+    },
+    {
+      "change_id": "ypklxyxkwsuvoqrrtzvqzzksupznsmwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope close retries to their original pair after withdrawal",
+      "body": "Use only this pair's receipt states for a fresh request after withdrawal. An actual takeover of a pending automatic selection still checks every earlier delivery through the write. Remember the first partial-close notice to avoid waking the advisor about its own response.\n\nBoth controls failed on 591d78e00749. The corrected exercises covered three approval paths and both waits. Quick run bc906b09944b4c5e8befd3e53fde2dec passed 2,480 checks and 218 replays.",
+      "log_sha256": "88fa48dbfcf921622a57aab8111f48022a33a91a0852d2a2e60a863ad953f109"
+    },
+    {
+      "change_id": "mypuwruqzlxuvrlovyvtqlrqkxvsovnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the separate close and quiet wait checks to their repair",
+      "body": "Record 9938904ff899e1a82ae9c9cfff334513148b2af7 for the withdrawn section and one-time advisor response. Their historical checks passed in bc906b09944b4c5e8befd3e53fde2dec. Run 320dd463286a4b748f1d99f0c8dede3f passed 28 checks and 218 replays for the two records.",
+      "log_sha256": "278549fe6b22783660d5995e3a062e866395e88d2729cfa4debfe2ba3be7d44f"
+    },
+    {
+      "change_id": "mwooonpzkozxqrplvtorurklzrskqqlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep approved close sections independent during delivery",
+      "body": "Approval checks the whole numbered message. After issuance each section can reach its own recipients without depending on a different pair's assignment, review, withdrawal or replacement. Scope reservation guards and stalled-delivery guidance to the same original section.\n\nThree historical controls failed on f8591d6f878f. They passed on the corrected draft alongside five isolated exercises. Quick run 0ceeef40a2104136b15e10b14b3b3c17 passed 2,476 checks, 218 replays and 29 linked checks.",
+      "log_sha256": "90a4ff4fda047aaaa1eae445bd340b6c60ca6486c3bd3c52a5244ca2e53fc408"
+    },
+    {
+      "change_id": "sznzwxlvlysoylsvqnwutzlnskzulyvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check unavailable closes before signing a group",
+      "body": "Report a finished or occupied number before a personal signature. Whole-group approval can proceed for the remaining messages. Explicit selections and post-signature changes still refuse the entire selection. A fresh authorized close can follow a known unread offer only when the earlier message is no longer readable. Preserve the earlier receipt check in the atomic write.\n\nReproduced both failures at f8591d6f878f. Tested chat and terminal selections, a change after signing and four paths across expiry in disposable journals. The quick command passed 2,446 checks, 218 replays and 32 linked guards. Lint and links passed. No slow tests ran.",
+      "log_sha256": "9e1de81958d799ca487245044c7cd4e884826dd2c662e7abb9792cbc23da5ba0"
+    },
+    {
+      "change_id": "nkmrxyvlqkpslywzslxvvpltvtpqwtyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the group selection and unread expiry checks to their repair",
+      "body": "Both checks failed against the fourth handoff and passed with f2ae1d6d95a8. Record its full revision. The metadata change passed 28 quick checks, replays, lint and guide checks. The full series selects both linked tests.",
+      "log_sha256": "cafb79345bc8f563879fa53c7995e784e16c70d07a7ad5669d6c42f1967a5444"
     }
   ],
   "logs": {
@@ -1873,6 +2011,141 @@
       "lines": 22610,
       "gzip_bytes": null,
       "cutId": "58b6d04f77b6e152fe14719df56b6754987ba13053487e242377a6f7489ecb2e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "e96ae329d39805a0f5f73428783176b08d4dc079cc2c7bdf042cd3f753d57ed2": {
+      "url": null,
+      "bytes": 29730863,
+      "lines": 23106,
+      "gzip_bytes": null,
+      "cutId": "178ae695f8ba0a628118fd91e79243e5cdabd3cf0b359d6918245deaec911ffc",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "827ca0064337fead5e62a9a855e36d941e93b108ae42fe583cb3e19f5acf0d76": {
+      "url": null,
+      "bytes": 29921110,
+      "lines": 23341,
+      "gzip_bytes": null,
+      "cutId": "4a69363a93c0a90c23b626d370743cd9556563f0cefbb440de3190f9a94d812f",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "4249f875becded4250c6b03ce9933d04440080a294d15ccc50ed4cc832e2207a": {
+      "url": null,
+      "bytes": 30091500,
+      "lines": 23517,
+      "gzip_bytes": null,
+      "cutId": "8d8232794812689c5fbcc725f043c6f31df5c202990d86c40461c48fb364d44d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "6ba08c567519f20ae1520407015a84a3d14db2ff4c76a84e4126989f71deab22": {
+      "url": null,
+      "bytes": 30211257,
+      "lines": 23666,
+      "gzip_bytes": null,
+      "cutId": "cf1c4a31313dda8bcfe36612ad6e4bf8a641e7de3d41d05b6c4dc6d9cfb3529b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d376d7209a245d6a8dda36a607ead1106ed7d13af243090b8c968fc59edb620a": {
+      "url": null,
+      "bytes": 30242082,
+      "lines": 23708,
+      "gzip_bytes": null,
+      "cutId": "be46b6e9236c43ff8d2952801d9f09f459c311f703502486be07118853ed8169",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "26eb7ab997260680e33a398e6aa07bcd49f5ab2d29fbbb0faefd57df4224df4b": {
+      "url": null,
+      "bytes": 30397493,
+      "lines": 23885,
+      "gzip_bytes": null,
+      "cutId": "5556e38f5b4477461e1ab77243d703ad203c465a5e3324e407277882dd0272fe",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "dd8b4ad07dcb2e5e72e4750c7910627558710e09d09fd6abb7c56d2db717d8fb": {
+      "url": null,
+      "bytes": 30572839,
+      "lines": 24106,
+      "gzip_bytes": null,
+      "cutId": "839e51a4d6a14fab385661ca0a4be834999f1500b586cb2bd96e41ca85e32f97",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "539288c3e749476788fdf948f2e2aea95193e9093116f2af76fe0c5826944751": {
+      "url": null,
+      "bytes": 30598079,
+      "lines": 24152,
+      "gzip_bytes": null,
+      "cutId": "490fd3fc562c9ee3712fa6a06cde1594dd86b4f7259d2abfe5e6deb94acb74ab",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d5f06dba8c648f5558ac2e6d4a887141513e63851ee26579eed260d21db19404": {
+      "url": null,
+      "bytes": 30856058,
+      "lines": 24489,
+      "gzip_bytes": null,
+      "cutId": "5838775f453d576db7064c396f50a47cdcc6f288afc897ef9087ae7bb7031494",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "2747db52721abd26f6ec3c98dc2c0d6b2a821224c1c207666c31f85fba49f0ce": {
+      "url": null,
+      "bytes": 30875990,
+      "lines": 24522,
+      "gzip_bytes": null,
+      "cutId": "be7d0dab578edeab87c3a3acd172dcbd8e92025de5cd29dbe2a121b069c12abc",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "88fa48dbfcf921622a57aab8111f48022a33a91a0852d2a2e60a863ad953f109": {
+      "url": null,
+      "bytes": 30994734,
+      "lines": 24700,
+      "gzip_bytes": null,
+      "cutId": "b85c20b809c3d1239fd1b8b793bd7a3f4019e9a1dd545e7cf79ab7a0bc9c834c",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "278549fe6b22783660d5995e3a062e866395e88d2729cfa4debfe2ba3be7d44f": {
+      "url": null,
+      "bytes": 31014877,
+      "lines": 24738,
+      "gzip_bytes": null,
+      "cutId": "b148a0dd0fb0bab3e3c382a2d095adb58b380ef9ae2357f0e0406ea8bf9cf589",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "90a4ff4fda047aaaa1eae445bd340b6c60ca6486c3bd3c52a5244ca2e53fc408": {
+      "url": null,
+      "bytes": 31216868,
+      "lines": 25005,
+      "gzip_bytes": null,
+      "cutId": "4fd927eb78cc859c55f4db25867a0751a928e3d8ecff8c44cfc1d2a9e3ad81df",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "9e1de81958d799ca487245044c7cd4e884826dd2c662e7abb9792cbc23da5ba0": {
+      "url": null,
+      "bytes": 31806009,
+      "lines": 25265,
+      "gzip_bytes": null,
+      "cutId": "4e9310498325364c165c92f89e149b9d0d1867c84a04ea454f6b2e1585012261",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "cafb79345bc8f563879fa53c7995e784e16c70d07a7ad5669d6c42f1967a5444": {
+      "url": null,
+      "bytes": 31848392,
+      "lines": 25306,
+      "gzip_bytes": null,
+      "cutId": "db8937b9219c47a2dd5a1fad529e226c4f9208a94a04835258cafd8456971d48",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

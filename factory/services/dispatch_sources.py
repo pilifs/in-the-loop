@@ -206,20 +206,19 @@ def evidence(d, req, info, seats, grant, ref, save):
         info["authorizedBy"] = origin(d, req, raw, grant, ref, head)
         require(tip(d) == head, "writer line moved during the source check")
         pages.append((value, raw))
-    elif cat in ("review", "close"):
+    elif cat == "review":
         members, review = reviewed(d, value)
         data = review["event"]["data"]
         info.update(review=review["event"]["id"], revision=data["revision"])
-        if cat == "review":
-            if grant and review["seq"] > grant["seq"]:
-                info["authorizedBy"] = started(d, members, ref)
-            pages.append(("Review " + value["reviewer"], report(d, review)))
-        else:
-            require({s["assignment"] for s in seats} == {m["event"]["id"] for m in members.values()},
-                    "different close assignments")
-            require(any(d.work.value(pairing.active(s["name"]))[0] == s["assignment"] for s in seats),
-                    "the round is already closed")
-            line.check(d, [data["revision"]])
+        if grant and review["seq"] > grant["seq"]:
+            info["authorizedBy"] = started(d, members, ref)
+        pages.append(("Review " + value["reviewer"], report(d, review)))
+    elif cat == "close":
+        from . import dispatch_close as closing
+        state = closing.inspect(d, seats, batch=info.get("issued"), landed=not save)
+        if not state.remaining:
+            raise closing.Finished(state.describe())
+        info.update(review=state.review, revision=state.revision)
     elif cat == "answer":
         question = d.work.show(value["question"])
         require(question and question["event"]["kind"] == "PairHandoff"
@@ -300,6 +299,9 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
                     policy.context(d.vault.read(page["digest"]).decode())
         seats = [s for s in doc["recipients"] if s["name"] in section["members"]]
         info = policy.describe(req, seats)
+        if info["category"] == "close":
+            require(not any(set(p["members"]).intersection(section["members"]) for p in group["pages"]),
+                    "a close carries no attachments")
         files = [path for path, names in targets if set(names).intersection(section["members"])]
         if files:
             info["targets"] = files

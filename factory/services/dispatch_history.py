@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from engine.python import itl_work as itl
 from factory.base import pairing
+from factory.base.refs import key
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, decode, require
 from factory.rules.standing import LIMITS, idle_seconds, stop_reason
@@ -53,6 +54,7 @@ def stamps(work, member):
 
 def observations(d, current, *, today=False):
     """Read one view of the command states. Never interpret an ordinary approval as standing."""
+    from .dispatch_close import replaced, retired
     if not d.work.value(SERIAL)[1]:
         return []
     now = d.clock()
@@ -79,6 +81,7 @@ def observations(d, current, *, today=False):
         info = m["standing"]
         req = info["request"]
         live = current == info["grant"]
+        superseded = replaced(d.work, m, batch)
         selected = next(replies)["value"] == batch
         msg = dict(batch=batch, at=info["at"], request=req, members=[], live=live, selected=selected,
                    problem="", lapsed=False, late=False, offered=False, confirmed=True, sent=None, expires=m["expires"])
@@ -102,10 +105,14 @@ def observations(d, current, *, today=False):
                     last[name] = newest["event"]["id"]
                 assignment = last[name]
             detail = {"completed": "acknowledged", "offered": "needs paste", "pending": "not sent yet"}.get(state, state)
+            obsolete = False
             if state in ("withdrawn", "completed"):
                 pass
             elif not selected:
                 detail = "cancelled"
+            elif name in superseded and pending:
+                detail = "close replaced"
+                waiting = False
             elif live and (state == "unknown" or
                            state == "attempting" and when is not None and now - when >= 600):
                 detail = "unknown"
@@ -113,6 +120,10 @@ def observations(d, current, *, today=False):
             elif live and waiting and changed:
                 detail = "recipient changed"
                 msg["problem"] = f"{name} · recipient changed"
+            elif req["kind"] == "close" and state not in ("read", "unknown") and retired(d.work, m, seat):
+                detail = "already closed"
+                obsolete = True
+                waiting = False
             elif live and waiting and state != "read" and assignment != seat["assignment"]:
                 detail = "pair has other work"
                 msg["lapsed"] = True
@@ -120,7 +131,7 @@ def observations(d, current, *, today=False):
                 detail = "permission ended · " + detail
             elif now >= m["expires"]:
                 detail = "expired · " + detail
-            if live and selected and state in ("accepted", "read", "completed") and when is not None:
+            if live and selected and not obsolete and state in ("accepted", "read", "completed") and when is not None:
                 msg["offered"] = True
                 msg["confirmed"] &= state == "completed"
                 if state != "completed" and now - when >= LIMITS["idle"]:
@@ -138,7 +149,7 @@ def observations(d, current, *, today=False):
             for member in msg["members"]:
                 if member["state"] not in ("read", "completed", "withdrawn"):
                     member["outstanding"] = False
-                    if member["detail"] not in ("unknown", "recipient changed"):
+                    if member["detail"] not in ("unknown", "recipient changed", "already closed"):
                         member["detail"] = "pair has other work"
         if not today or max(msg["at"], msg["sent"] or 0) > now - DAY:
             result.append(msg)
@@ -199,6 +210,7 @@ def mark(d, ticket, result):
 
 def today(d, actor):
     from . import dispatch_list as lists, dispatch_permission as permission
+    from .dispatch_close import half_closed
     if actor.get("kind") != "person":
         name = permission.advisor(d)
         seat = pairing.member(d.work, name)
@@ -212,6 +224,7 @@ def today(d, actor):
             grant, book = lists.verify(d, ref)
             lists.active(d, ref, grant)
             lines.append(f"{book['number']} · until {permission.utc(grant['until'])}")
+            lines.extend(text for _, text, _ in half_closed(d, book["teams"].values()))
         except Problem as exc:
             lines.append("Inactive · " + str(exc))
         if why := problem(d, ref, rows):
@@ -263,7 +276,7 @@ def relay_reminders(d, rows):
     return lines, changes
 
 
-def updates(d, actor):
+def updates(d, actor, *, pairs=None):
     """Read first. A wait advances its cursor after preparing the offers, immediately before returning."""
     from . import dispatch_list as lists
     ref, _ = d.work.value(GRANT)
@@ -289,6 +302,8 @@ def updates(d, actor):
         return [f"Standing sends stopped · {why} · check dispatch show today"], False, [
             *checks, itl.put(notice, True, 0)]
     cursor, gen = d.work.value(lists.CURSOR)
+    if pairs is not None:
+        pairs.extend(book["teams"].values())
     allowed = {s["name"]: s["owner"] for team in book["teams"].values() for s in team.values()}
     lines, changes = relay_reminders(d, rows)
     last = cursor
@@ -305,6 +320,19 @@ def updates(d, actor):
         name = member["data"]["seat"]
         if (row["event"]["actor"] == member["actor"] and name in allowed
                 and pairing.session(member["actor"]) == "pairs/session/" + allowed[name]):
+            if data["state"] == "closed" and pairs is not None:
+                # A single close gets a grace period from the common wait.
+                # Report completion only on the second original member's close.
+                team, number = member["data"]["team"], member["data"]["round"]
+                pair = book["teams"].get(team, {})
+                other = next((s for s in pair.values() if s["name"] != name), None)
+                if other:
+                    partner_id = key(["assignment", other["name"], team, number])
+                    partner = d.work.show(key(["closed", partner_id]))
+                    if (partner and partner["seq"] < row["seq"] and partner["event"]["inputs"] == [partner_id]
+                            and pairing.session(partner["event"]["actor"]) == "pairs/session/" + other["owner"]):
+                        lines.append(f"{team}/{number} · both closed · check availability for the next start")
+                    continue
             lines.append(f"{name} · {member['data']['round']} · {data['state']} " + data.get("revision", "")[:12])
     for row in d.work.events(kind="PairAdvice", recipient=grant["origin"]["assignment"], after=cursor):
         if row["seq"] > horizon:

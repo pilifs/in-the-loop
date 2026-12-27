@@ -184,7 +184,7 @@ def milestones(d, grant, ref):
         yield row["event"]["id"], "A Pairs note for the actions advisor is held until the next Pairs stop."
 
 
-def updates(d, actor):
+def updates(d, actor, *, pairs=None):
     ref = d.work.value(window.LAST)[0]
     if not ref:
         return [], None, []
@@ -201,6 +201,9 @@ def updates(d, actor):
         lines.append(status + " · check dispatch show blanket")
         changes.append(itl.put(marker, current, version))
     if running:
+        if pairs is not None:
+            from .dispatch_close import window_pairs
+            pairs.extend(window_pairs(grant))
         notices = {limits.lock(ref, ["notice", token]): line for token, line in milestones(d, grant, ref)}
         seen = limits.snapshot(d.work, [{"value": k} for k in notices])
         for name, row in zip(notices, seen, strict=True):
@@ -256,13 +259,14 @@ def excerpt(d, part, page):
 
 
 def report(desk, actor, name="blanket"):
+    from .dispatch_close import COMPLETE, half_closed, window_pairs
     d = desk.d
     access(d, actor)
     ref = d.work.value(window.LAST if name == "blanket" else window.window(name))[0]
     if not ref:
         return ["No blanket window recorded."]
     grant = window.verify(d, ref, historical=True)
-    _, status = state(d, grant, ref)
+    running, status = state(d, grant, ref)
     waiting, log = [], []
     readers = {ref: archive(desk, grant)}
     total = d.work.value(groups.COUNTER)[0] or 0
@@ -294,6 +298,13 @@ def report(desk, actor, name="blanket"):
                                    + quoted(doc["packet"]["message"]))
                     continue
                 why = window.review_reason(d, doc)
+                if why and why.endswith(COMPLETE):
+                    if own:
+                        log.append(f"{code} · {targets} · {COMPLETE} · no notice needed")
+                    continue
+                if why and why.startswith("waiting for the landing") and running and own:
+                    log.append(f"{code} · {targets} · {why} · retry release after landing")
+                    continue
                 note, available = groups.personal_status(d, doc)
                 action = f" · /dispatch-approve {code}" if available else ""
                 waiting.append(f"{code} · {targets} · {why or 'not released'} · {permission.utc(until)}\n"
@@ -337,5 +348,7 @@ def report(desk, actor, name="blanket"):
                     log.append(landing(reader.d, m, selected, part))
                 for page in part["pages"]:
                     log.append(excerpt(d, part, page))
+    remaining = [text for _, text, _ in half_closed(d, window_pairs(grant))] if running else []
     return [f"Blanket {grant['number']} · {status}", "Waiting for you", *(waiting or ["None."]),
-            "Decisions and delivery", *(log or ["None."]), "Waiting reports", *(list(questions(d, grant)) or ["None."])]
+            *remaining, "Decisions and delivery", *(log or ["None."]),
+            "Waiting reports", *(list(questions(d, grant)) or ["None."])]

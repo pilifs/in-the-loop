@@ -1,0 +1,44 @@
+{
+  "id": "esc-bbaef2a2b5d746d3b03eb2b4d8b8da90",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Pairs final offer check",
+  "head": "47b13563627e15463951d4e84f744f4c946afa72",
+  "firstFailure": "47b13563627e15463951d4e84f744f4c946afa72",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 reviewer reservation exercise",
+  "paths": [
+    "factory/services/dispatch_routes.py",
+    "factory/services/dispatch_delivery.py"
+  ],
+  "symptom": "An independent close during the last lookup stopped other deliveries as unknown although the client was never invoked.",
+  "expected": "Only a client call that may have begun can leave a delivery outcome uncertain.",
+  "invariant": "A local validation refusal before invoking the client cannot consume an offer.",
+  "cause": "The last ticket check and client submission shared the same broad exception handler.",
+  "miss": "missing scenario",
+  "whyMissed": "A client failure and a refusal before its launch had no separate exercise.",
+  "lesson": "Change the seat between reservation, validation and transport and count actual client invocations.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#last-check-before-the-client-starts",
+  "next": "Keep the preflight control alongside genuine unknown delivery.",
+  "strategy": "dispatch-close",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingAttempt.test_final_lookup_cannot_count_as_an_unknown_client_result",
+      "strategy": "unit",
+      "claim": "A failed last validation releases an unexposed reservation without recording a failed client result.",
+      "control": "A timeout from the queue client itself is unknown. It cannot return to pending.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#last-check-before-the-client-starts"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#last-check-before-the-client-starts",
+    "failure": "Both preflight positions on the queue and paste routes failed the unexposed reservation check.",
+    "fixed": "Each refusal returns to pending, the queue is never invoked, and a real client timeout still records unknown."
+  },
+  "fix": "ed1171b724a9e070ec3d93b74f32541a32112df2"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "esc-881a24ab715949e39b88ccf5cc564936",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs close coordination",
+  "paths": [
+    "factory/services/dispatch_groups.py"
+  ],
+  "head": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "firstFailure": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "submitted": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 fourth review pass",
+  "symptom": "An obsolete close prevented approval of two independent messages under the same group number.",
+  "expected": "Whole-group approval skips and names unavailable closes before signing. Explicit selection still refuses them.",
+  "invariant": "One obsolete numbered message cannot require a new signature over its neighbors.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#approving-the-whole-group",
+  "cause": "Only issuance checked whether a close was already finished or offered.",
+  "miss": "missing scenario",
+  "whyMissed": "The group test released independent messages under a blanket only.",
+  "lesson": "Run both approval paths against a group containing an obsolete close.",
+  "next": "Keep the decision and delivery checks together.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingSelection.test_all_skips_an_unavailable_close_before_signing_but_explicit_numbers_refuse",
+      "strategy": "unit",
+      "claim": "An unavailable close is omitted from a whole-group signature and named when chosen explicitly.",
+      "control": "Finish the first pair, then use an earlier offer instead. Check the exact signed subset, explanation and absence of writes for both.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#approving-the-whole-group"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#approving-the-whole-group",
+    "failure": "The signed selection included the finished or previously offered close and prevented approval of the other messages.",
+    "fixed": "Only the other messages remain in the selection and the omitted number has a reason."
+  },
+  "fix": "f2ae1d6d95a8471bb63256f7fbfb2fb461ab449d"
+}

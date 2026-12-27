@@ -1,0 +1,44 @@
+{
+  "id": "esc-f2c1b37a7e0642e19986d97c4cb0e478",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs close coordination",
+  "paths": [
+    "factory/services/dispatch_close.py"
+  ],
+  "head": "591d78e00749bf634f4505ae0097c5c53edb0b4c",
+  "firstFailure": "591d78e00749bf634f4505ae0097c5c53edb0b4c",
+  "submitted": "591d78e00749bf634f4505ae0097c5c53edb0b4c",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 third review pass",
+  "symptom": "A prior completion for another pair prevented retrying a withdrawn section.",
+  "expected": "A fresh close for an entirely withdrawn pair is still possible.",
+  "invariant": "Check a pair\u2019s own receipts on retry and the full selection for a takeover.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-withdrawn-pair-beside-a-completed-pair",
+  "cause": "The earlier check considered every recipient even after explicit withdrawal.",
+  "miss": "missing scenario",
+  "whyMissed": "A single close did not cover the transition across distinct sections.",
+  "lesson": "Compare a withdrawn section with a pending one beside the same completed pair.",
+  "next": "Keep the transition check alongside the close receipt tests.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_withdrawn_close_is_independent_of_a_different_completed_section",
+      "strategy": "unit",
+      "claim": "A completed neighbor does not block a new request for a withdrawn section.",
+      "control": "Hold the completed recipient constant and change the other section from withdrawn to pending. Only takeover of a live automatic decision needs both sets of command guards.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#follow-up-controls"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#follow-up-controls",
+    "failure": "A completed seat in another section blocked the new close.",
+    "fixed": "Only this pair\u2019s prior receipts matter after withdrawal. A live automatic takeover still pins the whole earlier message."
+  },
+  "fix": "9938904ff899e1a82ae9c9cfff334513148b2af7"
+}

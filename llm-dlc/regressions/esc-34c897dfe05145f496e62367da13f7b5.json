@@ -1,0 +1,44 @@
+{
+  "id": "esc-34c897dfe05145f496e62367da13f7b5",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Pairs close accounting",
+  "head": "47b13563627e15463951d4e84f744f4c946afa72",
+  "firstFailure": "47b13563627e15463951d4e84f744f4c946afa72",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 reviewer disposable close exercise",
+  "paths": [
+    "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_history.py"
+  ],
+  "symptom": "Three already closed workers did not read their obsolete close notices. Both automatic paths counted three idle misses and stopped unrelated work.",
+  "expected": "Only actual unconfirmed deliveries count toward the idle stop.",
+  "invariant": "Closing the intended round fulfills a close even if no receipt arrived.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#crossed-offers",
+  "cause": "Idle accounting treated a closed recipient as available for the very close that it already performed.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier tests used a start or an acknowledged close when a member changed assignments.",
+  "lesson": "Close independently before reading a notice, then advance beyond the idle threshold.",
+  "next": "Check the obsolete offer alongside read and uncertain states.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Closing.test_closed_seats_do_not_add_misses_but_unconfirmed_reads_still_count",
+      "strategy": "unit",
+      "claim": "Three obsolete offers do not cause an idle stop.",
+      "control": "Unacknowledged reads still reach the three-miss threshold.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#crossed-offers"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#crossed-offers",
+    "failure": "The old accounting reported three-misses with the recipient already closed.",
+    "fixed": "The same synthetic clock no longer stops the grant after the requested closes."
+  },
+  "fix": "abea2f93272ed90e516f2c48d8a1ad9597393179"
+}

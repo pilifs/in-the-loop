@@ -7,6 +7,7 @@ from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import decode, require
 from factory.rules.standing import idle_seconds
 from . import dispatch_history as history
+from . import dispatch_close as closing
 from .pair_dispatch import slot
 
 
@@ -45,8 +46,7 @@ def mark(d, ticket, result):
     changes = []
     if ticket.state == "pending" and result in ("attempting", "read"):
         marker = history.offered(ticket.delivery)
-        if not d.work.value(marker)[0]:
-            changes.append(itl.put(marker, int(d.clock()), 0))
+        changes.append(itl.put(marker, int(d.clock()), d.work.value(marker)[1]))
     if result == "unknown":
         stop = lock(ref, ["pair", ticket.seat["team"]])
         if not d.work.value(stop)[0]:
@@ -73,13 +73,16 @@ def inspect(d, g, ref, *, latch=False):
     outstanding, attempts = {}, []
     for batch, m in decisions:
         selected = next(rows)["value"] == batch
+        superseded = closing.replaced(d.work, m, batch)
         first, late, confirmed = None, False, True
         for seat in m["recipients"]:
             row, when = next(rows), next(rows)["value"]
             state = row["command"]["state"]
             if state == "unknown" or state == "attempting" and when is not None and now - when >= 600:
                 blocked[seat["team"]] = "unknown"
-            if not selected or state == "withdrawn":
+            if not selected or state == "withdrawn" or state == "pending" and seat["name"] in superseded:
+                continue
+            if state not in ("read", "completed", "unknown") and closing.retired(d.work, m, seat):
                 continue
             if state != "completed" and m["expires"] > now:
                 outstanding[seat["name"]] = batch
@@ -125,6 +128,10 @@ def earlier_offer(d, ref, seat):
             continue
         m = decode(d.vault.read(decision["data"]["manifest"]))
         if m["expires"] > d.clock() and m["scope"] == d.scope and d.work.value(slot(m["draft"])) == (batch, 2):
+            old = next((s for s in m["recipients"] if s["delivery"] == row["event"].get("id")), None)
+            if (old and row["command"]["state"] in ("accepted", "offered", "attempting")
+                    and closing.retired(d.work, m, old)):
+                continue
             return True
     return False
 

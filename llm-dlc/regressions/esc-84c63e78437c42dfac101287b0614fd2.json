@@ -1,0 +1,44 @@
+{
+  "id": "esc-84c63e78437c42dfac101287b0614fd2",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs close coordination",
+  "paths": [
+    "factory/services/dispatch_close.py"
+  ],
+  "head": "591d78e00749bf634f4505ae0097c5c53edb0b4c",
+  "firstFailure": "591d78e00749bf634f4505ae0097c5c53edb0b4c",
+  "submitted": "591d78e00749bf634f4505ae0097c5c53edb0b4c",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 third review pass",
+  "symptom": "The advisor woke a second time after sending a close in response to the first notice.",
+  "expected": "Recording a close the advisor just sent does not wake the same advisor again.",
+  "invariant": "A notice to the advisor must give it a new action.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-close-following-the-advisor-notice",
+  "cause": "The reason marker did not say whether any notice had already been claimed for the open seat.",
+  "miss": "missing scenario",
+  "whyMissed": "An intervening change had been tested without the advisor answering the first notice.",
+  "lesson": "Issue a close after the first notice and rearm the wait.",
+  "next": "Keep the transition check alongside the close receipt tests.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingPersonal.test_recording_the_advisors_own_close_does_not_wake_it_again",
+      "strategy": "unit",
+      "claim": "Recording a close in response to an advisor notice does not consume a second turn.",
+      "control": "The same recorded state must still be visible once to an advisor with no earlier notice for this member.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#follow-up-controls"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#follow-up-controls",
+    "failure": "After the advisor answered the wait its own new recording woke it again.",
+    "fixed": "The same member\u2019s recorded change is silent unless it is the first notice."
+  },
+  "fix": "9938904ff899e1a82ae9c9cfff334513148b2af7"
+}

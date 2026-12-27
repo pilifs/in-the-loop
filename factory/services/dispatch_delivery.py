@@ -16,6 +16,7 @@ from . import dispatch_line as line, dispatch_history as history, dispatch_stand
 from factory.rules.pair_dispatch import landed
 from factory.rules import blanket as blanket_rules
 from . import dispatch_blanket as blanket, dispatch_blanket_limits as window_limits
+from . import dispatch_close as closing
 from .pair_dispatch import CONTROL, event, guards, recipient_moving, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
@@ -83,6 +84,7 @@ class Ticket:
     checks: tuple = ()
     revisions: tuple = ()
     answer: str | None = None
+    receipt_only: bool = False
 
     @property
     def delivery(self):
@@ -128,7 +130,7 @@ class Deliveries:
         verify_selection(proposal, manifest)
         return manifest
 
-    def ticket(self, delivery, actor=None):
+    def ticket(self, delivery, actor=None, *, recording=False):
         """Check the actual caller and selected command, never the destination given in a notice."""
         row = self.work.show(identity(delivery))
         require(row and row["event"]["kind"] == "DispatchDelivery", "unknown delivery")
@@ -147,12 +149,20 @@ class Deliveries:
         else:
             entries, snapshot = roster(self.work, [seat["name"]])
             current, _, caller = entries[0]
+            if actor == caller and current["owner"] == seat["owner"] and closing.retired(self.work, m, seat):
+                raise Problem("This round is already closed. Nothing to do.")
             if "standing" in m and actor == caller and current["owner"] == seat["owner"]:
                 require(current["assignment"] == seat["assignment"], standing.LAPSED)
             still_current(current, seat)
         require(actor is None or actor == caller, "only the intended session may collect this message")
         require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
         self.d.expiry(m["expires"])
+        if (recording and actor is None and command["state"] == "attempting"
+                and seat["route"] in ("queue", "relay")
+                and any(seat in people for people, _, _ in closing.sections(m, member=seat["name"]))):
+            # A client may already have seen the notice. Pin its outcome to
+            # this attempt even if the pair has since finished independently.
+            return Ticket(batch, m, seat, caller, snapshot, "attempting", receipt_only=True)
         checks = []
         pending = command["state"] in AWAITING_DELIVERY
         if "chat" in m and pending:
@@ -169,6 +179,8 @@ class Deliveries:
                 line.check(self.d, revisions)
         if "blanket" in m and pending and (command["state"] == "pending" or actor is None):
             checks = blanket.gate(self.d, m, batch, seat)
+        if command["state"] not in ("read", "completed") and (pending or actor is not None):
+            checks.extend(closing.gate(self.d, m, batch, seat["name"]))
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
             require(self.d.clock() < m["chat"]["until"], "chat permission expired")
@@ -185,6 +197,8 @@ class Deliveries:
 
     def transition(self, ticket, result, actor, *, destination=None):
         ident = ticket.delivery
+        require(not ticket.receipt_only or result in ("accepted", "unknown"),
+                "a transport receipt cannot offer or collect a message")
         receipt = key(["receipt", ident, result])
         state = "completed" if result == "acknowledged" else result
         changes = [*guards(ticket.snapshot), *ticket.checks, itl.check(name=slot(ticket.document["draft"]), generation=2),
@@ -235,7 +249,12 @@ class Deliveries:
         result = self.transition(ticket, "attempting", SERVICE, destination=destination)
         if result["repeated"]:
             return None  # A reply was lost. Do not interpret a replay as permission.
-        current = self.ticket(delivery)
+        try:
+            current = self.ticket(delivery)
+        except (Problem, itl.WorkError, OSError):
+            # The reservation is ours and no adapter has received the notice.
+            self.not_started(delivery, destination=destination)
+            raise
         if current.state != "attempting" or current.batch != ticket.batch:
             return None
         return Notice(ticket.seat["name"], route, delivery)
@@ -250,7 +269,7 @@ class Deliveries:
 
     @reconcile
     def finish(self, delivery, outcome, *, relay=None):
-        ticket = self.ticket(delivery)
+        ticket = self.ticket(delivery, recording=True)
         require(outcome in ("accepted", "offered", "unknown"), "no such transport outcome")
         if ticket.seat["route"] == "relay":
             self.check_relay(ticket, relay)
@@ -258,6 +277,14 @@ class Deliveries:
             return  # The recipient was faster than the sending process.
         require(ticket.state == "attempting", "this delivery has no open attempt")
         self.transition(ticket, outcome, relay or SERVICE)
+
+    def not_started(self, delivery, *, destination=None):
+        """A local refusal or failed exec can release an unexposed attempt. Never undo a read."""
+        name = "dispatch/attempt/" + delivery
+        value, generation = self.work.value(name)
+        require(value == (key(destination) if destination else True), "expected the original reserved attempt")
+        self.work.apply(itl.put(name, None, generation),
+                        itl.answer(delivery, "pending", states=["attempting"]))
 
     def queue(self, delivery, send):
         """A synchronous client result is at most acceptance. Even a raised exception consumes the attempt."""
@@ -267,13 +294,7 @@ class Deliveries:
         try:
             accepted = send(notice) is True
         except NotStarted:
-            # Only a failed exec can give the reservation back. An exit code,
-            # timeout, lost reply or failure recording this transition cannot.
-            name = "dispatch/attempt/" + delivery
-            value, generation = self.work.value(name)
-            require(value is True, "expected a reserved queue attempt")
-            self.work.apply(itl.put(name, None, generation),
-                            itl.answer(delivery, "pending", states=["attempting"]))
+            self.not_started(delivery)
             return
         except Exception:  # A faulty adapter consumes this attempt, never the next recipient.
             accepted = False
@@ -405,6 +426,7 @@ class Deliveries:
         if "standing" in m and availability == "open":
             reason, busy = standing.blocked(self.d, m, batch)
         blocked = blanket.status(self.d, m, batch) if "blanket" in m and availability == "open" else {}
+        closes = closing.availability(self.d, m, batch) if availability == "open" else {}
         conditions = {}
         sender_changed = False
         if any(landed(s) for s in m["sections"]) and availability == "open":
@@ -431,8 +453,10 @@ class Deliveries:
             index, section = line.section_for(m, seat["name"])
             required = landed(section)
             valid = availability
-            if required and state == "withdrawn":
+            if state == "withdrawn":
                 valid = last = "withdrawn"
+            elif seat["name"] in closes and state not in ("read", "completed"):
+                valid = closes[seat["name"]]
             elif valid == "open" and state in AWAITING_DELIVERY:
                 if seat["name"] in blocked:
                     valid = blocked[seat["name"]]

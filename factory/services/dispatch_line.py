@@ -137,7 +137,8 @@ def withdraw(desk, batch, index, actor):
     require(not draft or draft == manifest["draft"], "wrong numbered message")
     require(type(index) is int and 1 <= index <= len(manifest["sections"]), "no such section")
     section = manifest["sections"][index - 1]
-    require(landed(section), "only a section with a landing condition can be taken back")
+    close = "blanket" in manifest and manifest["group"]["checked"]["sections"][index-1]["category"] == "close"
+    require(landed(section) or close, "only a section with a landing condition can be taken back")
     snapshot = sender(desk.d, manifest, actor)
     require(desk.work.value(slot(manifest["draft"])) == (batch, 2), "message no longer selected")
     changes = [*guards(snapshot), itl.check(name=slot(manifest["draft"]), generation=2)]

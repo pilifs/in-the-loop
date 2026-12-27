@@ -7,6 +7,7 @@ from engine.python import itl_work as itl
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import decode, prose, require
+from .dispatch_clients import NotStarted
 from .dispatch_files import read_file
 
 
@@ -51,18 +52,28 @@ def offer(desk, batch, submit=None, *, advisor=None):
                     lines.append(f"{row['name']} · Codex unavailable, still waiting")
                     continue
                 def send(notice):
-                    ticket = desk.ticket(notice.delivery)
-                    require(ticket.state == "attempting", "notice is no longer pending")
+                    try:
+                        ticket = desk.ticket(notice.delivery)
+                        require(ticket.state == "attempting", "notice is no longer pending")
+                        argv = queue_argv(ticket.caller, notice) if submit is not None else None
+                    except (Problem, itl.WorkError, OSError) as exc:
+                        # Nothing below this point has run. Never classify a
+                        # client error or a lost reply as a local refusal.
+                        raise NotStarted() from exc
                     if submit is None:
                         return desk.d.programs.queue(desk.d, ticket.caller, notice)
-                    return submit(queue_argv(ticket.caller, notice))
+                    return submit(argv)
                 desk.queue(delivery, send)
             elif row["route"] == "paste":
                 if (ticket.revisions or "standing" in ticket.document) and advisor is None:
                     continue  # Only the author's background wait displays a delayed paste.
                 notice = desk.begin(delivery, "paste")
                 if notice:
-                    check(desk, desk.ticket(delivery))
+                    try:
+                        check(desk, desk.ticket(delivery))
+                    except (Problem, itl.WorkError, OSError):
+                        desk.not_started(delivery)
+                        raise
                     desk.finish(delivery, "offered")
                     lines.append(f"Paste for {notice.name} · {notice.line}")
         except Problem as exc:
@@ -127,7 +138,7 @@ def relay_offers(desk, actor, batch):
 
 def relayed(desk, actor, delivery, outcome):
     """An address reused after /clear cannot prove even client acceptance for the old session."""
-    ticket = desk.ticket(delivery)
+    ticket = desk.ticket(delivery, recording=True)
     require(ticket.seat["route"] == "relay", "not a Claude relay")
     desk.check_relay(ticket, actor)
     if outcome == "accepted" and ticket.state == "attempting":

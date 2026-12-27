@@ -1,0 +1,45 @@
+{
+  "id": "esc-99a739fa144048c9bd6148bf2a6f8128",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Pairs partial closes",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_wait.py"
+  ],
+  "head": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "firstFailure": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "submitted": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 second handoff review",
+  "symptom": "A routine workspace sync woke the advisor twice during one partial closure.",
+  "expected": "A temporary move creates no new close notice. A return to a previously reported reason is silent.",
+  "invariant": "A temporary move creates no new close notice. A return to a previously reported reason is silent.",
+  "cause": "The last message alone was saved and the moving state was treated as a new reason.",
+  "miss": "missing scenario",
+  "whyMissed": "Two real competing actions had not been combined in that order in the quick controls.",
+  "lesson": "Move a seat while its status is unchanged and revisit the first reason after a different one.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#moving-an-open-seat",
+  "next": "Keep the paired controls with the automatic and personal close checks.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingPersonal.test_sync_and_a_return_to_the_same_reason_cannot_repeat_a_close_wake",
+      "strategy": "unit",
+      "claim": "A workspace move cannot generate a new partial close and a repeated reason must stay silent.",
+      "control": "Keep the same member, introduce another reason and return to the first. A moving workspace is an independent control.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#moving-an-open-seat"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#moving-an-open-seat",
+    "failure": "The first reason was reported again after a different status.",
+    "fixed": "A routine move is ignored and each material reason is reported only once."
+  },
+  "fix": "519fb76e77c68bf0ebd2b1882d146178c52dea50"
+}

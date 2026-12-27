@@ -1,0 +1,294 @@
+{
+  "id": "dispatch-close",
+  "behavior": "Which original seats can receive a close as a pair finishes independently?",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_sources.py",
+    "factory/services/dispatch_history.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/dispatch_routes.py",
+    "factory/services/dispatch_clients.py",
+    "factory/services/pair_dispatch.py",
+    "factory/test_dispatch_standing.py",
+    "factory/test_dispatch_blanket.py"
+  ],
+  "blocker": "A successful receipt cannot show which recipient must never get a notice, an idle clock with no receipt, or the losing action. Deterministic checks change a single journal fact. Disposable journals exercise the real transactions.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A first offer can only reach a still open original member.",
+      "reason": "Close the worker and reviewer in both orders. Inspect the ticket for the unaffected partner separately from the refused one.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_a_later_status_or_even_a_repeated_review_supersedes_the_signed_pair"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A report after approval or a different phase, base or revision invalidates a close.",
+      "reason": "Alter the latest non-closed report and the event sequence independently. A completed receipt cannot preserve the superseded case.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_a_later_status_or_even_a_repeated_review_supersedes_the_signed_pair"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_close_checks_the_origin_and_guards_the_partner_through_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close needs the actual owner and protects the partner and evidence through the receipt.",
+      "reason": "Change bindings and close inputs one at a time. Inspect the transaction guards independent of the eventual outcome.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_close_checks_the_origin_and_guards_the_partner_through_delivery"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_one_reservation_covers_both_seats_even_if_one_is_closed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A shared reservation is stable across one-sided closure.",
+      "reason": "Compare keys and substitute a pending, offered, unknown and completed attempt. No successful receipt can demonstrate the refused second selection.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_one_reservation_covers_both_seats_even_if_one_is_closed"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_only_an_untouched_close_for_an_actually_closed_seat_is_retired"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The exact close of the original seat retires an untouched close only.",
+      "reason": "Vary the seat and category for the same closed assignment.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_only_an_untouched_close_for_an_actually_closed_seat_is_retired"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_an_earlier_close_does_not_block_the_next_assignment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A lapsed close cannot block the next assignment or window.",
+      "reason": "The prior offer is still within its own deadline. Vary its state and compare with an unrelated start using the same identity.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_an_earlier_close_does_not_block_the_next_assignment"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_closed_seats_do_not_add_misses_but_unconfirmed_reads_still_count"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An independent close removes obsolete idle misses without erasing unacknowledged reads.",
+      "reason": "Compare the same three offers before and after the independent close and after changing their outcome to read.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_closed_seats_do_not_add_misses_but_unconfirmed_reads_still_count"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_personal_close_keeps_the_same_recipients_without_requiring_a_positive_review"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A personal approval can settle work without a final review but cannot wake an already closed seat.",
+      "reason": "Change the same structured draft from blanket to ordinary approval after superseding the worker handoff.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_personal_close_keeps_the_same_recipients_without_requiring_a_positive_review"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_pending_personal_close_and_both_automatic_paths_share_a_seat_reservation"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A personal single-seat close competes with both forms of automatically authorized close.",
+      "reason": "Inspect the common compare-and-set key before the write. The rehearsal races all three actual operations.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_pending_personal_close_and_both_automatic_paths_share_a_seat_reservation"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_the_wait_shares_one_transition_across_grants_and_rechecks_the_landing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Overlapping grants report a partial close once and the landing is a separate transition.",
+      "reason": "Replay the same active seat with an unchanged cursor, change only writer ancestry and check two partial grants separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_the_wait_shares_one_transition_across_grants_and_rechecks_the_landing"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_a_landing_hold_prevents_automatic_close_until_released"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An active blanket landing hold prevents automatic close until a separate release.",
+      "reason": "Keep review and handoff fixed while the independently verified hold state changes.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_a_landing_hold_prevents_automatic_close_until_released"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingAttempt.test_final_lookup_cannot_count_as_an_unknown_client_result"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a notice known to be unexposed can return to pending.",
+      "reason": "Interrupt both validations after claim, before queue or paste, and then raise a client timeout. Inspect the attempted call and rollback separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingAttempt.test_final_lookup_cannot_count_as_an_unknown_client_result"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingUpgrade.test_existing_blanket_close_without_a_reservation_excludes_a_second_notice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close recorded before shared reservations cannot result in a second notice after an upgrade.",
+      "reason": "Use an older decision with no reservation and a completed receipt. The same recipients on an earlier unrelated start do not consume the close.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingUpgrade.test_existing_blanket_close_without_a_reservation_excludes_a_second_notice"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingWait.test_a_staggered_join_is_not_a_close_even_after_the_grace_period"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A lone member who has joined the next round is not a one-sided close.",
+      "reason": "Present a newer assignment without the partner's matching closure, even after the grace period. No progress message can be claimed.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingWait.test_a_staggered_join_is_not_a_close_even_after_the_grace_period"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingWait.test_a_stalled_close_warns_once_and_only_suggests_withdrawing_untouched_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed close has one durable warning and the withdrawal hint respects every receipt.",
+      "reason": "Inspect the notice transaction and repeat with a saved marker. Change only the partner's outcome to cover a partial delivery and a workspace move.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingWait.test_a_stalled_close_warns_once_and_only_suggests_withdrawing_untouched_work"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingReceipt.test_relays_record_an_existing_attempt_after_independent_closure"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A relay outcome can be recorded after the original seat closes.",
+      "reason": "The direct caller and relay address still need verification. Compare a known destination, a renamed destination and a different sender.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingReceipt.test_relays_record_an_existing_attempt_after_independent_closure"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingReceipt.test_a_blanket_close_result_cannot_be_used_as_a_new_offer_or_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A blanket close can record an existing queue outcome after both closures without granting delivery.",
+      "reason": "Compare receipt-only transitions against normal offer and read checks on the same command.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingReceipt.test_a_blanket_close_result_cannot_be_used_as_a_new_offer_or_read"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_finish_the_second_pair_after_the_first_has_closed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An entirely finished section cannot block a personal approval for a different open pair.",
+      "reason": "Compare the same two sections under personal and automatic authority and remove the only active recipient.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_finish_the_second_pair_after_the_first_has_closed"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_displace_only_an_untouched_automatic_close"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A personal close can take over an untouched automatic request only under atomic command guards.",
+      "reason": "Compare pending, attempted, offered, read, unknown, completed and personal decisions. Inspect the exact command state precondition.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_displace_only_an_untouched_automatic_close"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_sync_and_a_return_to_the_same_reason_cannot_repeat_a_close_wake"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A workspace move cannot generate a new partial close and a repeated reason must stay silent.",
+      "reason": "Keep the same member, introduce another reason and return to the first. A moving workspace is an independent control.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_sync_and_a_return_to_the_same_reason_cannot_repeat_a_close_wake"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_only_a_fresh_standing_signature_can_schedule_a_known_unread_close"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A separate standing signature permits a known unread close from a replaced list only.",
+      "reason": "Hold command states constant across list, personal and blanket approvals. An unknown or attempted outcome and a real read still block replacement.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_only_a_fresh_standing_signature_can_schedule_a_known_unread_close"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_replaced_close_is_refused_at_the_last_gate"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A different shared seat reservation invalidates the old delivery before offer.",
+      "reason": "Keep the pair reservation and change only one of the two per-seat claims.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_replaced_close_is_refused_at_the_last_gate"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_standing_idle_accounting_omits_three_independently_finished_closes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Three independently fulfilled standing closes do not cause the idle stop.",
+      "reason": "Keep ownership, acceptance, initial deadline and idle periods fixed. Remove the actual closure events and the stop must return.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_standing_idle_accounting_omits_three_independently_finished_closes"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_withdrawn_close_is_independent_of_a_different_completed_section"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A completed neighbor does not block a new request for a withdrawn section.",
+      "reason": "Hold the completed recipient constant and change the other section from withdrawn to pending. Only takeover of a live automatic decision needs both sets of command guards.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_a_withdrawn_close_is_independent_of_a_different_completed_section"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_recording_the_advisors_own_close_does_not_wake_it_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recording a close in response to an advisor notice does not consume a second turn.",
+      "reason": "The same recorded state must still be visible once to an advisor with no earlier notice for this member.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_recording_the_advisors_own_close_does_not_wake_it_again"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingShared.test_an_issued_close_rechecks_only_the_pair_that_will_collect"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A single invalid close prevents group approval. After approval a different pair can move on without invalidating this recipient\u2019s delivery.",
+      "reason": "Use an invalid first pair and a valid second one. Check the full reservation and a later collection by each seat separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingShared.test_an_issued_close_rechecks_only_the_pair_that_will_collect"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingShared.test_replacing_an_untouched_close_cannot_replace_its_neighbor"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Replacing one untouched section cannot retire another pair\u2019s approval.",
+      "reason": "Complete a neighboring section before taking over the untouched one. Check the exact commands guarded at the write and the surviving availability.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingShared.test_replacing_an_untouched_close_cannot_replace_its_neighbor"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingShared.test_warning_names_only_the_obsolete_section"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The wait names only the section that has lost its close evidence.",
+      "reason": "A second pair loses evidence with an unrelated pair still pending. Check the exact withdrawal index and the command checks for the notice.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingShared.test_warning_names_only_the_obsolete_section"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingSelection.test_all_skips_an_unavailable_close_before_signing_but_explicit_numbers_refuse"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unavailable close is omitted from a whole-group signature and named when chosen explicitly.",
+      "reason": "Finish the first pair, then use an earlier offer instead. Check the exact signed subset, explanation and absence of writes for both.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingSelection.test_all_skips_an_unavailable_close_before_signing_but_explicit_numbers_refuse"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingSelection.test_an_unread_close_can_be_requested_again_only_at_actual_message_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an unread offer can be replaced at its message deadline.",
+      "reason": "End its grant early. Check the final second and the deadline for an accepted and an offered notice, with read, completed, pending transport and unknown controls.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingSelection.test_an_unread_close_can_be_requested_again_only_at_actual_message_expiry"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
+    }
+  ]
+}

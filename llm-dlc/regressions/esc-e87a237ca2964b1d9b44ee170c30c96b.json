@@ -1,0 +1,45 @@
+{
+  "id": "esc-e87a237ca2964b1d9b44ee170c30c96b",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "pre-existing",
+  "component": "Pairs cross-route close",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_blanket.py"
+  ],
+  "head": "ed1171b724a9e070ec3d93b74f32541a32112df2",
+  "firstFailure": "ed1171b724a9e070ec3d93b74f32541a32112df2",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 disposable archive compatibility exercise",
+  "symptom": "A standing close made a second queue call after an earlier blanket close to the same assignment was acknowledged.",
+  "expected": "A structured close through either route reserves the same assignment even across an upgrade.",
+  "invariant": "The addition of a shared reservation cannot erase an earlier delivery.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#existing-approvals-during-an-upgrade",
+  "cause": "The older blanket approval has no standing reservation. An absent reservation alone did not establish the absence of a delivery.",
+  "miss": "missing scenario",
+  "whyMissed": "The three-way race started each route from the updated dispatcher.",
+  "lesson": "Issue the first structured close with the previous archive, then attempt a second close after upgrading.",
+  "next": "Retain the previous-archive exercise with the cross-route check.",
+  "strategy": "dispatch-close",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingUpgrade.test_existing_blanket_close_without_a_reservation_excludes_a_second_notice",
+      "strategy": "unit",
+      "claim": "An older close still reserves the assignment across an upgrade.",
+      "control": "An unrelated earlier start is outside this reservation.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#existing-approvals-during-an-upgrade"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#existing-approvals-during-an-upgrade",
+    "failure": "The second close acquired a reservation despite the earlier completed command.",
+    "fixed": "A matching older structured close is recognized even without an explicit reservation. The unrelated start still allows the first close."
+  },
+  "fix": "c027e22ca73a78b75814eec001c50f0892a9df39"
+}
