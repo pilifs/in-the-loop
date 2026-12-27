@@ -3744,15 +3744,14 @@ def misplaced_requests(job):
     """Why a job would run at a commit without its requests: the files here don't fit (readiness.misplaced), or the commit
     that the job names lacks one."""
     wrong = [why for key in requests_here(job) if (why := readiness.misplaced(ROOT / readiness.FOLDER / f"{key}.json"))]
-    named, keys = job_revision(job), requests_of(job)
+    named, keys, commit = job_revision(job), requests_of(job), None
     if not named or not keys:
         return wrong
-    try:
+    with suppress(RuntimeError):      # Git doesn't know such a commit
         commit = resolve(named)
-    except RuntimeError:
-        return [*wrong, f"the job names {named!r}, which is not a commit of this repository, and its requests would be read there"]
-    return [*wrong, *(f"commit {commit} lacks the request {readiness.FOLDER}/{key}.json, which would be read there. "
-                      "Name a commit that has it, or none" for key in keys if not request_operation(key, [commit], here=False))]
+    lacks = f"commit {commit} lacks" if commit else f"{named!r} is not a commit of this repository, so it lacks"
+    return [*wrong, *(f"{lacks} the request {readiness.FOLDER}/{key}.json, which would be read there. Name a commit that has it, or none"
+                      for key in keys if not (commit and request_operation(key, [commit], here=False)))]
 
 
 def lost_requests(job, old, path):

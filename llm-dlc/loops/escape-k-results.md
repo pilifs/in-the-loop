@@ -335,7 +335,7 @@ Round spy-14, 27 December, on `7336d9fb0dd1`. `submit` and `resubmit` looked for
 |---|---|---|
 | The request, also in other words | The job is written, and `resolve` writes its resolution job | The same |
 | Nothing, another operation or a damaged file | The job was written, and `resolve` wrote no resolution job for it. A resolution job that was submitted again failed at its first step | Refused with the commit and the request's name. Nothing is written |
-| Nothing, because Git doesn't know the commit | The job was written, and the queue called it invalid | Refused with the name that the job gave. Nothing is written |
+| Nothing, because Git doesn't know the commit | The job was written, and the queue called it invalid | Refused in the same way, and the refusal says that there is no such commit |
 
 It was the same with `--revision`, for a job from a file, for a row of a manifest, and for a row or a resolution job that keeps its
 commit when it is submitted again. A job without a request can still name any commit.

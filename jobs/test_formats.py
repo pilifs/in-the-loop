@@ -381,15 +381,15 @@ class Submission(unittest.TestCase):
         before = files()
         for how, named, *preview in (("options", "empty"), ("options", "another"), ("options", "damaged"), ("options", "empty", True),
                                      ("options", "unknown"), ("file", "empty"), ("manifest", "empty")):
-            why = f"commit {commits[named]} lacks the request {name}," if named in commits else "names 'unknown', which is not a commit of this repository"
+            why = f"{f'commit {commits[named]}' if named in commits else 'is not a commit of this repository, so it'} lacks the request {name},"
             with self.subTest(how=how, named=named, preview=preview), self.assertRaisesRegex(SystemExit, why):
                 submit(how, named, *preview)
             self.assertEqual(files(), before)
         submit("options", "right")
         job, = (json.loads(path.read_text()) for path in pipeline.layout.jobs(self.root).values())
         self.assertEqual(job["source"], {"revision": "right"})
-        (self.root / name).write_text("{")      # the job's own commit would carry this one, and `resolve` refuses it
-        with self.assertRaisesRegex(SystemExit, f"{name} holds no operation"):
+        (self.root / name).write_text(held["c" * 40, name])      # the job's own commit would carry this one, and `resolve` refuses it
+        with self.assertRaisesRegex(SystemExit, f"{name} holds another operation"):
             submit("options", "right")
 
     # guards: esc-f307f6c4425d433093a700c1067986b3

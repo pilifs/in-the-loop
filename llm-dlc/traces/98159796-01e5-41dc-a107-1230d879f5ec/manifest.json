@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T05:34:40.708Z",
-  "duration_seconds": 464097,
+  "ended": "2026-12-27T05:37:05.439Z",
+  "duration_seconds": 464242,
   "stats": {
     "turns": 133,
-    "api_calls": 3925,
-    "tool_calls": 6043,
+    "api_calls": 3931,
+    "tool_calls": 6050,
     "tool_errors": 79,
     "compactions": 52,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8108,
-      "output_tokens": 8605307,
-      "cache_read_input_tokens": 1320905088,
-      "cache_creation_input_tokens": 26125985
+      "input_tokens": 8120,
+      "output_tokens": 8616988,
+      "cache_read_input_tokens": 1323215761,
+      "cache_creation_input_tokens": 26144558
     }
   },
   "tools": {
-    "Bash": 5868,
+    "Bash": 5875,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 25,
@@ -822,24 +822,24 @@
     {
       "index": 52,
       "started": "2026-12-27T03:29:47.464Z",
-      "ended": "2026-12-27T05:34:40.708Z",
+      "ended": "2026-12-27T05:37:05.439Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 110788,
-        "cache_read_input_tokens": 10327607,
-        "cache_creation_input_tokens": 354238
+        "input_tokens": 98,
+        "output_tokens": 122469,
+        "cache_read_input_tokens": 12638280,
+        "cache_creation_input_tokens": 372811
       },
-      "peak_context_tokens": 375789
+      "peak_context_tokens": 394362
     }
   ],
   "log": {
-    "sha256": "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8",
-    "bytes": 55835450,
-    "lines": 46737,
+    "sha256": "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4",
+    "bytes": 55892568,
+    "lines": 46794,
     "gzip_bytes": null,
-    "cutId": "48547602c4170a17b19d717374a63870a0b82a589105d76cc712f7b43a8484cf",
+    "cutId": "4a4ad07e97e8fd9bfd77ffe139f8bf30ec01c988761c9cd73dbd87bf14fe1e89",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3398,6 +3398,14 @@
       "summary": "Refuse a job if the commit that it names lacks its setup request",
       "body": "A job can name the commit that it runs at. resolve reads the job's setup requests there, but submit and resubmit looked only in the current checkout. They accepted a job whose commit lacked the request, and nobody then wrote a resolution job for it.\n\nBoth commands now also look at the named commit. That covers a row of a manifest, a job from a file, and a row or a resolution job that keeps its commit when it is submitted again. If a request is missing there, or something else has its name, they name the commit and the request and write nothing. This also holds if the request was answered for another job, because that depends on the machine and the day.\n\nThree new tests fail on the code before and pass now. All 32 planted faults were noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8"
+    },
+    {
+      "change_id": "wkxlsqwwztypvvpvzlsqmpyonxtttyuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the request too if Git doesn't know the commit of its job",
+      "body": "submit and resubmit refused such a job only with the commit. The refusal now also names the request that would be read there, as for a commit that lacks it, and says how to go on.\n\nThe test of submit now puts another operation beside a right commit. That is the case that resolve refuses. A damaged file is written again. In 96 made-up combinations exactly the 60 that went wrong before are refused, and 32 planted faults are noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4"
     }
   ],
   "logs": {
@@ -5414,6 +5422,15 @@
       "lines": 46737,
       "gzip_bytes": null,
       "cutId": "48547602c4170a17b19d717374a63870a0b82a589105d76cc712f7b43a8484cf",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4": {
+      "url": null,
+      "bytes": 55892568,
+      "lines": 46794,
+      "gzip_bytes": null,
+      "cutId": "4a4ad07e97e8fd9bfd77ffe139f8bf30ec01c988761c9cd73dbd87bf14fe1e89",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
