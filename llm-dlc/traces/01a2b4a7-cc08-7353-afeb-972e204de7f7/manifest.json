@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:15.606Z",
-  "ended": "2026-12-27T21:55:48.304Z",
-  "duration_seconds": 79113,
+  "ended": "2026-12-27T22:31:26.594Z",
+  "duration_seconds": 81251,
   "stats": {
-    "turns": 19,
-    "api_calls": 882,
-    "tool_calls": 1570,
-    "tool_errors": 14,
+    "turns": 22,
+    "api_calls": 940,
+    "tool_calls": 1674,
+    "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 549543,
     "usage": {
-      "input_tokens": 2266930,
-      "output_tokens": 335288,
-      "cache_read_input_tokens": 264875187,
+      "input_tokens": 2313572,
+      "output_tokens": 357706,
+      "cache_read_input_tokens": 293527182,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 863,
-    "Bash": 707
+    "exec": 918,
+    "Bash": 756
   },
   "files_touched": [],
   "context_windows": [
@@ -51,24 +51,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:04:59.078Z",
-      "ended": "2026-12-27T21:55:48.304Z",
-      "turns": 6,
-      "api_calls": 466,
+      "ended": "2026-12-27T22:31:26.594Z",
+      "turns": 9,
+      "api_calls": 524,
       "usage": {
-        "input_tokens": 1009995,
-        "output_tokens": 167893,
-        "cache_read_input_tokens": 128196635,
+        "input_tokens": 1056637,
+        "output_tokens": 190311,
+        "cache_read_input_tokens": 156848630,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 470570
+      "peak_context_tokens": 518584
     }
   ],
   "log": {
-    "sha256": "4db67b0f5ac933e249a3ed0b1a4d4592fd34ac6178c6c198e4f73c987776a1ed",
-    "bytes": 9312330,
-    "lines": 7018,
+    "sha256": "1b67d078102257475fd645c47d970b44f9459ef5dc08604db2e38b4420755bd0",
+    "bytes": 9769967,
+    "lines": 7496,
     "gzip_bytes": null,
-    "cutId": "4e27ff86f498df393186efe1feaa34cc4c71d59853d999bd9289bf271aa3963c",
+    "cutId": "cf6ae9f9b0283087fc9e286a9a66b21a3564e7f6dad1b70177cfd6de25128958",
     "generation": 1,
     "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7"
   },
@@ -233,6 +233,14 @@
       "summary": "Run three journal codec checks without the C bridge",
       "body": "Move the raw multiline, single-decode and signed-zero cases to a Rust test target that requires only journal. Enable serde_json raw values for development use so the checks no longer rely on workspace feature unification. Keep the adapter transfer test in the bridge and preserve all four names and assertions.\n\nAll three passed with defaults off and journal alone. The minimal build succeeded and normal dependency features matched the original graphs. The locked workspace passed 466 tests and three doctests. The built bridge fingerprint matched the new source digest. The Python selection passed 554 cases plus 17 named quick methods, with five skips and 515 slower cases omitted. All 239 replays agreed.",
       "log_sha256": "4db67b0f5ac933e249a3ed0b1a4d4592fd34ac6178c6c198e4f73c987776a1ed"
+    },
+    {
+      "change_id": "yynrrltmrlzvsrkkvwnwvuvsywupnstn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show what zero-hit searches can rule out",
+      "body": "Use two invented inventories and a separately registered population to distinguish missing colour readings from absent records and duplicate copies. Compare single versions with matched pairs, then open a hidden positive control.\n\nPreserve both dated judgments about a pinned counter reading. A corrected prediction and a more tolerant checker produce the same verdict for different reasons. The reviewing agent recorded its answers before opening the key and made no decision errors.\n\nThe offline exercise, link checks, 298 selected quick cases, 20 individually selected quick cases and 240 saved replays passed. The final selection omitted 303 slower cases and skipped two by tier. No live findings, human study or proof work were involved.",
+      "log_sha256": "1b67d078102257475fd645c47d970b44f9459ef5dc08604db2e38b4420755bd0"
     }
   ],
   "logs": {
@@ -413,6 +421,15 @@
       "lines": 7018,
       "gzip_bytes": null,
       "cutId": "4e27ff86f498df393186efe1feaa34cc4c71d59853d999bd9289bf271aa3963c",
+      "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7",
+      "generation": 1
+    },
+    "1b67d078102257475fd645c47d970b44f9459ef5dc08604db2e38b4420755bd0": {
+      "url": null,
+      "bytes": 9769967,
+      "lines": 7496,
+      "gzip_bytes": null,
+      "cutId": "cf6ae9f9b0283087fc9e286a9a66b21a3564e7f6dad1b70177cfd6de25128958",
       "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7",
       "generation": 1
     }
