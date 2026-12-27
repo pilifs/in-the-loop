@@ -81,10 +81,12 @@ reason. It grants no progress. A corrected report can follow.
 - While paused or held, preserve evidence. Resume through the ordinary authorized
   path and read the latest grant and assignment before advancing. Expiry, a
   changed input, a new tenure and unresolved holds block stale progress.
-- One unknown result never proves withdrawal. Each reader must actually close.
-  Each unread command must have a confirmed withdrawal. Only then can the
+- One unknown result never proves withdrawal. Everyone who read **or joined**
+  must actually close. Each unread command also needs a confirmed withdrawal.
+  A member who joined without reading must satisfy both conditions. Only then can the
   adapter record withdrawal of an unfinished attempt. The current authorized
-  manager still reconciles the exact reservation separately. An external
+  manager reconciles the reservation separately. That step checks again for
+  a member who joined after the observation. An external
   settlement alone does not establish that work stopped.
 - A newer final handoff invalidates the older close message. Members can still
   close independently. After a global stop the same accepted revision may
@@ -97,5 +99,7 @@ reason. It grants no progress. A corrected report can follow.
   outside this adapter.
 - The isolated evidence fixture remains available for components used alone.
   No synthetic local acceptance is eligible on this connected path.
+- CAM-03 in a workshop without an intake gate can still admit a late join to
+  an obsolete round after reassignment. The receipt adapter does not own joins.
 
 [Recorded observations and remaining checks](../llm-dlc/loops/campaign-receipts-results.md)

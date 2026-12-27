@@ -66,23 +66,26 @@ def transitions(batch, members):
                 add("activity", "in-review")
     # Only a final confirmed withdrawal of BOTH unread commands retires
     # the delivery. A single withdrawal can still be followed by a retry.
-    if len(status) == 2 and set(status.values()) == {"withdrawn"}:
+    if len(status) == 2 and set(status.values()) == {"withdrawn"} and not any(m.get("member") for m in members):
         add("withdrawn")
     return events
 
 
 def cessation(members, closed):
-    """Each reader must have closed its own round. Each non-reader must have a confirmed withdrawal."""
+    """Reading or joining requires a close. An unread command also requires a withdrawal."""
     require(len(members) == 2 and len({m["owner"] for m in members}) == 2, "need both members")
     proofs = []
     for member in members:
-        if member["read"] and member["owner"] in closed:
+        if member["read"] or member.get("member"):
+            if member["owner"] not in closed:
+                return []
             proofs.append(position(closed[member["owner"]]))
-        elif member["delivery"] == "withdrawn":
+        if not member["read"]:
+            if member["delivery"] != "withdrawn":
+                return []
             row = next(e for e in reversed(member["events"]) if e["kind"] == "delivery")
+            require(row["state"] == "withdrawn", "missing withdrawal receipt")
             proofs.append(position(row))
-        else:
-            return []
     return sorted(proofs, key=lambda p: p["seq"])
 
 

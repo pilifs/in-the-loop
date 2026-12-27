@@ -171,11 +171,16 @@ class CampaignQueue:
         require(view["head"] == data["membership"] and seen["head"] == head, "stale selection")
         require(view["eligible"], "campaign inactive")
         cut = view["snapshot"]
-        if action in ("delivery", "activity", "withdrawn", "assign", "finish"):
-            from .campaign_receipts import connected, require_closed
+        if action in ("delivery", "activity", "withdrawn", "assign", "finish", "reconcile"):
+            from .campaign_receipts import connected, require_closed, require_stopped
             if connected(self.work, campaign):
-                require(action in ("assign", "finish"), "use the recorded campaign receipts")
-                require_closed(self.work, view, state, fields.get("team"))
+                require(action in ("assign", "finish", "reconcile"), "use the recorded campaign receipts")
+                if action == "reconcile":
+                    current = state["tasks"].get(fields.get("task"))
+                    require(current and current["held"], "no current reservation")
+                    require_stopped(self.work, view, current["held"]["work"])
+                else:
+                    require_closed(self.work, view, state, fields.get("team"), queue.inspect(state, view)["summary"]["next"])
         if action in ("review", "branch", "accept", "adopt", "line"):
             require(not self.work.value(PREFIX + campaign + "/integration")[0],
                     "use the tested campaign head for evidence")

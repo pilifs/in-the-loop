@@ -62,3 +62,23 @@ admission before drawing an end-to-end conclusion. A failed combined check
 with positive child reviews still needs a separate authorized message path.
 No new grant, authority to correct or operational activation follows from
 this work.
+
+## Withdrawal after an early join
+
+At `280d198f5fdd6ab8ca74ff866152ba41a6603b08`, the reviewer joined both
+members before either read the start. The worker reported work. After both
+unread commands were withdrawn the queue let another team take the task while
+both original members were still in their round. The same problem occurred
+when one reader had closed but the other member had joined without reading.
+
+The new guard failed in `6dd0ce0a195b49b8ac9360ccc2235fab`. It passed
+in `bd9db4f2454a42ea8f42cff6f50d0ad3`. In the repaired workshop
+neither two open rounds nor one allowed reconciliation. When both closed,
+the manager could settle the attempt. On a different task an unread member
+joined after the withdrawal observation. Reconciliation refused until that
+member closed too. The fresh assignment then recorded attempt 2.
+
+There is a separate CAM-03 gap. In a workshop without an intake gate, a
+reserved pair can join an obsolete round after the task has already gone to
+another pair. This happened before Q146. The adapter cannot prevent that join.
+The membership and intake owners need to check late joins in the joint run.

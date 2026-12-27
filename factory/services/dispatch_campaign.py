@@ -211,7 +211,7 @@ class CampaignDispatch(Permissions):
             team = work["team"]
             if proof is self.receipts:
                 from .campaign_receipts import require_closed
-                require_closed(self.work, view, queue, team)
+                require_closed(self.work, view, queue, team, work["task"])
                 if not self.work.value(PREFIX + "start/" + item)[0]:
                     require(queue["tasks"][work["task"]]["held"]["status"] == "assigned",
                             "start before any delivery observation")

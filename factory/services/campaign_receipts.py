@@ -75,10 +75,22 @@ def closures(work, ticket, pair):
     return closed
 
 
-def require_closed(work, view, queue, team=None):
+def require_stopped(work, view, ticket):
+    """A member could have joined after the withdrawal observation but before settlement."""
+    pair = dispatch.recipients(view, ticket["team"])
+    joined = _rounds(work, ticket, pair)
+    if joined:
+        closed = closures(work, ticket, pair)
+        require(all(m["owner"] in closed for m in pair if m["seat"] in joined),
+                "close every joined member before reconciling the attempt")
+
+
+def require_closed(work, view, queue, team=None, task=None):
     """A replacement cannot erase the requirement to close a prior round."""
     for _, attempt in dispatch.attempts(queue):
         ticket = attempt["work"]
+        if attempt["status"] == "retired" and (team is None or ticket["team"] == team or ticket["task"] == task):
+            require_stopped(work, view, ticket)
         if (team is not None and ticket["team"] != team) or attempt["status"] not in ("on-branch", "superseded"):
             continue
         pair = dispatch.recipients(view, ticket["team"])
@@ -188,15 +200,21 @@ class CampaignReceipts:
         applied = [e for e in q["history"] if e.get("item") == item and e.get("observed")]
         closed = closures(self.work, ticket, pair)
         stops = rules.cessation(members, closed)
-        if stops and attempt["status"] not in ("on-branch", "superseded"):
+        withdrawn = applied and applied[-1]["action"] == "withdrawn"
+        if (stops or withdrawn) and attempt["status"] not in ("on-branch", "superseded"):
             # A stop can arrive after a change of input or manager. Preserve
             # the committed prefix but never manufacture activity on the way out.
             count = sum(e["action"] != "withdrawn" for e in applied)
-            steps = steps[:count] + [dict(action="withdrawn", status=None, sources=[rules.position(start), *stops])]
+            # A later join cannot rewrite an already recorded stop. The
+            # settlement checks such a join again on its own current cut.
+            sources = applied[-1]["observed"] if withdrawn else [rules.position(start), *stops]
+            steps = steps[:count] + [dict(action="withdrawn", status=None, sources=sources)]
         pending = rules.pending(attempt["work"], attempt["version"], steps, q["history"])
         result = dict(start=start, item=item, assignment=ticket, grant=doc["grant"], taskVersion=attempt["version"],
                       members=members, steps=steps, pending=pending, applied=applied,
                       closed=closed, status=attempt["status"], snapshot=view["snapshot"])
+        if withdrawn and not stops:
+            result["blocked"] = "joined after withdrawal, close the open round first"
         require(self.work.ask({"status": {}})["head"] == view["snapshot"], "journal changed while reading receipts")
         return result, view, q
 

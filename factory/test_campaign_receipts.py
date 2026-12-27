@@ -129,6 +129,27 @@ class Progress(unittest.TestCase):
         closed[reviewer["owner"]] = event(14, "closed", "round")
         self.assertEqual([e["seq"] for e in rules.cessation([worker, reviewer], closed)], [10, 14])
 
+    # guards: esc-f7566f1ec36f42dd98020edcde826d86
+    def test_an_unread_member_who_joined_must_also_close(self):
+        worker = dict(member("worker", event(2, "pending"), event(7, "withdrawn")),
+                      member=None, delivery="withdrawn", read=False)
+        peer = dict(member("reviewer", event(3, "pending"), event(8, "withdrawn")),
+                    member=None, delivery="withdrawn", read=False)
+        pair = [worker, peer]
+        self.assertEqual(len(rules.cessation(pair, {})), 2)
+        peer.update(member=key("joined"))
+        peer["events"].append(dict(event(5, "joined", "round"), rejected="before-read"))
+        with self.subTest("both unread"):
+            self.assertFalse(rules.cessation(pair, {}))
+        with self.subTest("no second path"):
+            self.assertNotIn("withdrawn", [e["action"] for e in rules.transitions(self.start, pair)])
+        worker.update(read=True, member=key("worker-round"), delivery="read")
+        closed = {worker["owner"]: event(9, "closed", "round")}
+        with self.subTest("one closed reader"):
+            self.assertFalse(rules.cessation(pair, closed))
+        closed[peer["owner"]] = event(10, "closed", "round")
+        self.assertEqual([e["seq"] for e in rules.cessation(pair, closed)], [8, 9, 10])
+
 
 @cost("tool")
 @unittest.skipUnless(shutil.which("itl") and shutil.which("jj"), "requires the disposable workshop")
