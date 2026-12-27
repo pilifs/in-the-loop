@@ -1,0 +1,64 @@
+# CAM-04 · campaign queue rehearsal · 27 December 2026
+
+The [queue](../../factory/campaign-queue.md) ran under one invented parent
+in the disposable CAM-01 repository. The ownership journal, atomic updates
+and recovery reads used ITL Work. The commission, participants, human
+rulings, delivery facts and both history providers were stand-ins.
+No live authority, branch integration, job, dispatcher or canonical admission
+was involved.
+
+## Three pairs and one parent
+
+At `dc4960f47164f62de7ad425aec787645cf809a68`, one manager recorded 41 queue
+entries for Q801. The journal had one campaign admission and zero ordinary
+delivery commands. The first three required outcomes were layout, chart
+and legend. The manager discovered swatch while layout needed a decision.
+
+| Observation | Active / allocated | Reserved for tasks | Working | Review | On branch | Open |
+|---|---:|---:|---:|---:|---:|---:|
+| Ash blocked on the layout check | 0 / 3 | 1 | 0 | 0 | 0 | 4 |
+| Birch delivery uncertain after retry | 0 / 3 | 2 | 0 | 0 | 0 | 4 |
+| Birch working on swatch | 1 / 3 | 2 | 1 | 0 | 0 | 4 |
+| Swatch reviewed | 1 / 3 | 2 | 0 | 1 | 0 | 4 |
+| Swatch accepted | 0 / 3 | 1 | 0 | 0 | 1 | 3 |
+| Cedar working on chart | 1 / 3 | 2 | 1 | 0 | 1 | 3 |
+| Only legend missing | 0 / 3 | 0 | 0 | 0 | 3 | 1 |
+| Ready for consolidation | 0 / 3 | 0 | 0 | 0 | 4 | 0 |
+
+Reopening the queue and repeating Birch's selection returned its original
+decision ID and one attempt. Two inspections preserved the journal head.
+The layout question stayed pending. No receipt from delivery alone released
+the pair.
+
+A review alone and the digest of a swatch receipt under a second campaign,
+Q802, both left chart waiting. The current private history had to include
+the exact reviewed result. Only after acceptance did Cedar receive chart.
+Its recorded prerequisite matched the digest of Birch's result.
+
+An invented ruling retained the layout check. With all three planned tasks
+accepted and no pair working, the missing fourth task still prevented
+consolidation. Planning, reviewing and accepting legend enabled one finish
+decision. CAM-01 moved to consolidation, with all three pairs still allocated.
+The context removed its temporary repository and journal.
+
+## Reshaping and recovery
+
+A second disposable exercise split one required outcome across an API
+and its documentation. Two teams used round 7 concurrently with disjoint
+paths. Both local receipts were present. The original check was still
+outstanding. A separate assembly observation with both receipts, the
+original criteria, review and check references enabled consolidation.
+
+The [focused checks](../../factory/test_campaign_queue.py) also covered
+a lost reply after recording, two simultaneous selections, changes of
+manager and input, an unresolved delivery, cancellation and inspection
+after all teams were released. The [saved example](../../replays/campaign-queue/made-up-pending.json)
+checks the selection and refusals at intermediate steps. See
+[the strategy](../regressions/strategies/campaign-queue.json) for the
+separate journal and rule checks.
+
+Reconstruction reopened clients over the same journal. There was no
+machine restart. The fixture models inclusion as an observed set of
+receipt digests or canonical revisions. It does not prove ancestry.
+The delivery and integration owners must replace the stand-ins and
+rehearse the complete workflow before considering real use.
