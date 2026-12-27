@@ -12,30 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T04:27:51.452Z",
-  "duration_seconds": 119517,
+  "ended": "2026-12-27T04:29:39.494Z",
+  "duration_seconds": 119625,
   "stats": {
     "turns": 43,
-    "api_calls": 1461,
-    "tool_calls": 1462,
+    "api_calls": 1474,
+    "tool_calls": 1476,
     "tool_errors": 16,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3034,
-      "output_tokens": 1540077,
-      "cache_read_input_tokens": 452837027,
-      "cache_creation_input_tokens": 3757254
+      "input_tokens": 3064,
+      "output_tokens": 1550337,
+      "cache_read_input_tokens": 455911504,
+      "cache_creation_input_tokens": 3896112
     }
   },
   "tools": {
-    "Bash": 1413,
+    "Bash": 1424,
     "Read": 24,
     "Write": 13,
-    "SendMessage": 9,
+    "SendMessage": 11,
+    "ToolSearch": 2,
     "Edit": 1,
-    "ListAgents": 1,
-    "ToolSearch": 1
+    "ListAgents": 1
   },
   "files_touched": [
     "llm-dlc/loops/escape-j-results.md",
@@ -153,24 +153,38 @@
     {
       "index": 7,
       "started": "2026-12-27T00:08:27.064Z",
-      "ended": "2026-12-27T04:27:51.452Z",
+      "ended": "2026-12-27T04:28:21.621Z",
       "turns": 10,
-      "api_calls": 229,
+      "api_calls": 232,
       "usage": {
-        "input_tokens": 506,
-        "output_tokens": 233731,
-        "cache_read_input_tokens": 84198936,
-        "cache_creation_input_tokens": 538078
+        "input_tokens": 514,
+        "output_tokens": 237026,
+        "cache_read_input_tokens": 85886685,
+        "cache_creation_input_tokens": 541819
       },
-      "peak_context_tokens": 561474
+      "peak_context_tokens": 565215
+    },
+    {
+      "index": 8,
+      "started": "2026-12-27T04:28:23.228Z",
+      "ended": "2026-12-27T04:29:39.494Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 6965,
+        "cache_read_input_tokens": 1386728,
+        "cache_creation_input_tokens": 135117
+      },
+      "peak_context_tokens": 157927
     }
   ],
   "log": {
-    "sha256": "9c345c459291f4e149ec987cdf53b1ad5bedc3647b42195aedf50e5fa1a9feaf",
-    "bytes": 10038436,
-    "lines": 10938,
+    "sha256": "2d5784f5cdea1eb05fc28ed0aeb011036aa0d0432230f61b9951e08bc813e3ea",
+    "bytes": 10109725,
+    "lines": 11069,
     "gzip_bytes": null,
-    "cutId": "2a926f00dc043487d9d5c95d0945647b661e1bb9a1401eb09bc749f6726a1c51",
+    "cutId": "eb2bbe0b838c5bc4c053fe05a767bf57c731cc2f833e217fa2777194ef5ba254",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -559,6 +573,14 @@
       "summary": "older-experiment-statements 373 · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-230500-older-experiment-sta-373-fc200d7d: passed: 1 passed step(s) in 2.2s, peak 132.4 MiB (estimated 5m00s, 2.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
       "log_sha256": "9c345c459291f4e149ec987cdf53b1ad5bedc3647b42195aedf50e5fa1a9feaf"
+    },
+    {
+      "change_id": "sktvnuxruktqqpsrvxrwwtwmsutxpozn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 8b of the older proofs on 93f934a892f7 (verification pending)",
+      "body": "VF-055: rows 362,365,366,370,371,308 of older-experiment-statements run on 93f934a892f7a7c933c1d4b31ab5bb720fed867f, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261225-230500-older-experiment-sta-308-a1d68fff 20261225-230500-older-experiment-sta-362-30789c1a 20261225-230500-older-experiment-sta-365-4ae817d3 20261225-230500-older-experiment-sta-366-227422aa 20261225-230500-older-experiment-sta-370-ca526b91 20261225-230500-older-experiment-sta-371-2517cf54\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2d5784f5cdea1eb05fc28ed0aeb011036aa0d0432230f61b9951e08bc813e3ea"
     }
   ],
   "logs": {
@@ -928,6 +950,15 @@
       "lines": 10938,
       "gzip_bytes": null,
       "cutId": "2a926f00dc043487d9d5c95d0945647b661e1bb9a1401eb09bc749f6726a1c51",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "2d5784f5cdea1eb05fc28ed0aeb011036aa0d0432230f61b9951e08bc813e3ea": {
+      "url": null,
+      "bytes": 10109725,
+      "lines": 11069,
+      "gzip_bytes": null,
+      "cutId": "eb2bbe0b838c5bc4c053fe05a767bf57c731cc2f833e217fa2777194ef5ba254",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
