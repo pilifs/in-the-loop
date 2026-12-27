@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T22:23:46.120Z",
-  "duration_seconds": 77624,
+  "ended": "2026-12-27T22:25:22.002Z",
+  "duration_seconds": 77720,
   "stats": {
     "turns": 19,
-    "api_calls": 1397,
-    "tool_calls": 2652,
+    "api_calls": 1407,
+    "tool_calls": 2675,
     "tool_errors": 42,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2471266,
-      "output_tokens": 427645,
-      "cache_read_input_tokens": 378372909,
+      "input_tokens": 2474683,
+      "output_tokens": 429024,
+      "cache_read_input_tokens": 381423893,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1376,
-    "Bash": 1161,
-    "apply_patch": 114,
+    "exec": 1386,
+    "Bash": 1173,
+    "apply_patch": 115,
     "wait": 1
   },
   "files_touched": [
@@ -135,24 +135,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T22:23:46.120Z",
+      "ended": "2026-12-27T22:25:22.002Z",
       "turns": 1,
-      "api_calls": 360,
+      "api_calls": 370,
       "usage": {
-        "input_tokens": 299660,
-        "output_tokens": 86925,
-        "cache_read_input_tokens": 70937751,
+        "input_tokens": 303077,
+        "output_tokens": 88304,
+        "cache_read_input_tokens": 73988735,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 303766
+      "peak_context_tokens": 307057
     }
   ],
   "log": {
-    "sha256": "7c0caa77be9111ca28d4599dfcb550a16b87efe14415f2282cfc87f22ec675a9",
-    "bytes": 12680193,
-    "lines": 11290,
+    "sha256": "fe7f52143b13c364ad7b27247165a305f086d483d8b711b037a64ceea892cd0b",
+    "bytes": 12732887,
+    "lines": 11379,
     "gzip_bytes": null,
-    "cutId": "2eac25d72762c8e4db829af22a70a28814124b5d5bcec6c8e6653c795528912f",
+    "cutId": "339f5700df25da276543eb938612be2796519530d76040bb28eafa8b5d642b8c",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -421,6 +421,14 @@
       "summary": "Keep pending landings visible when Git cannot verify the line",
       "body": "Limit strict diagnostics to the delivery check. A failed advisory tip or ancestry probe keeps status, audit history and landing waits usable. Update the Git stand-ins to accept the additional option without changing their assertions.\n\nThe new regression failed on the first submitted revision. An isolated bundle retained both recipients and requested another wait during an injected timeout, refused a read without a receipt and recovered on the next command. The quick run 44e08f778b0a4612817c80f8eff9aa8a passed 293 targets and 240 saved replays. The slower suites and page reference guard stayed out.",
       "log_sha256": "7c0caa77be9111ca28d4599dfcb550a16b87efe14415f2282cfc87f22ec675a9"
+    },
+    {
+      "change_id": "ukkxwlxxpyxvssvkoslslpvumomulpnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the landing observation regression to its repair",
+      "body": "Record the implementation c287b28d7718d4b402d741e0543fd7d3f1e63cdf while preserving the failed first handoff. Quick series cd238f5962aa4738916efc5563f9a417 passed 291 targets and 240 saved replays. The whole suites containing slower tests, the page reference guard and the prior activation bundle guard stayed out.",
+      "log_sha256": "fe7f52143b13c364ad7b27247165a305f086d483d8b711b037a64ceea892cd0b"
     }
   ],
   "logs": {
@@ -691,6 +699,15 @@
       "lines": 11290,
       "gzip_bytes": null,
       "cutId": "2eac25d72762c8e4db829af22a70a28814124b5d5bcec6c8e6653c795528912f",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "fe7f52143b13c364ad7b27247165a305f086d483d8b711b037a64ceea892cd0b": {
+      "url": null,
+      "bytes": 12732887,
+      "lines": 11379,
+      "gzip_bytes": null,
+      "cutId": "339f5700df25da276543eb938612be2796519530d76040bb28eafa8b5d642b8c",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
