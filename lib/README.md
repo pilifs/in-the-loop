@@ -396,6 +396,18 @@ observation leaves the replay incomplete. The running binary's digest in the cac
 also separates earlier checkers. See [VF-216](../verification/findings.md#vf-216-the-java-checker-verified-five-claims-that-a-jvm-contradicts)
 and the [regression cases](../verification/java-shortcuts/README.md).
 
+The [class copies in a comparison](../verification/findings.md#vf-217-the-java-checker-reports-differences-in-unchanged-methods)
+can themselves cause a difference. A member reference into the previous build must use
+that build's parameter, result and field types. A copied abstract or enum result without
+a field or accessor comparison is refused. For an `Object` or other result compared by
+`Objects.equals`, replay needs the actual runtime types. Two non-null references support
+a difference only for Strings, primitive wrappers, BigInteger and BigDecimal. Other
+objects can carry a separate class copy, even inside a JDK container. A JVM running
+the same generated comparison would see those copies too. This restriction can leave
+a genuine change without a witness. A result versus null or an exception remains
+observable, including a linkage error thrown by the program itself. An independent
+change to an input field or array can still be reported without relying on the result.
+
 A shared static helper must be a pure function. Both transitive call graphs must pass
 the checks for floating operations, recursion, class initialization and exceptions.
 A redirected call may skip the first initialization of a class, its superclass or a

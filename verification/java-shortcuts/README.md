@@ -110,3 +110,27 @@ Primitive arrays still generate a comparison. The [class-file test](../../lib/sr
 also checks the unchanged pair and an object with an array field.
 The separate [paired check](../../lib/src/pairing.rs) still accepts `String[]` inputs.
 The queue did not run the correction.
+
+### Differences caused by class copies
+
+The [VF-217 regression](../../lib/tests/conformance.rs) supplies a candidate at
+zero through a stand-in for JBMC. It builds two versions of the same small Java
+program, then compares the first build both with itself and with the second.
+On `29a581df1acb` all six comparisons reported violations, even the three
+identical pairs. An abstract class and an enum exposed a broken generated call.
+The `Object` result exposed the difference between two copies of one class.
+
+With the correction, all six end without a verdict and name the type. The same
+test covers an enum in a record, a parameter and an interface, lists and an
+Optional containing an application object, and a StringBuilder. An independent
+write to an array or an input field still counts even if the result cannot be
+compared. A null result versus an object, different Strings and numbers,
+and an error thrown by the program still give reproduced differences. The error
+message itself names a class in the previous build, so filtering on that text
+would also lose a real difference.
+
+The [unit tests](../../lib/src/equivalence.rs) check the descriptors in the
+comparison and its probe, including parameters, setup calls, constructors,
+fields and interface methods. They also cover missing runtime information and
+containers. These tests check how a candidate is judged. No new solver result
+is claimed for the queued programs.

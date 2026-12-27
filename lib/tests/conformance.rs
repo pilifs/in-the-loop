@@ -1192,6 +1192,123 @@ fn refuted_by_jbmc(class: &str, descriptor: &str, input: i32) -> Answer {
     }
 }
 
+/// VF-217. Offer the same candidate at zero to each ordinary comparison. The stand-in
+/// supplies only the input. The real harness and replay must decide whether it counts.
+// guards: esc-7387364fea714c36ab2fdde645235316 esc-1254b4d2cc234c5aaf8dff080747d1be
+#[test]
+fn a_copied_class_cannot_supply_a_regression_witness() {
+    jvmcontract::tool_tier!();
+    if !has("javac") { return; }
+    let jbmc = fake_jbmc("copied-results");
+    let dir = jbmc.parent().unwrap();
+    write_answer(dir, &refuted_by_jbmc("EquivalenceHarness", "(I)V", 0));
+    let build = |version: &str, changed: bool| {
+        let classes = dir.join(version);
+        std::fs::create_dir_all(&classes).unwrap();
+        let code = r#"package q;
+abstract class Shape {}
+enum Color { RED, BLUE }
+record Palette(Color color) {}
+interface Tint { Color color(); }
+final class Box { int v; Box(int v) { this.v = v; } }
+final class Net extends Shape {
+    final int c;
+    Net(int c) { this.c = c; }
+    public boolean equals(Object x) { return x instanceof Net && ((Net)x).c == c; }
+    public int hashCode() { return c; }
+}
+public class M {
+    static final boolean NEW = CHANGED;
+    public static Shape shape(int x) { return new Net(NEW ? x+1 : x); }
+    public static Color color(int x) { return NEW ? Color.BLUE : Color.RED; }
+    public static Object opaque(int x) { return new Net(NEW ? x+1 : x); }
+    public static Palette palette(int x) { return new Palette(color(x)); }
+    public static Tint tint(int x) { return null; }
+    public static int useColor(Color c) { return 0; }
+    public static StringBuilder builder(int x) { return new StringBuilder(); }
+    public static Object optional(int x) { return java.util.Optional.of(new Net(x)); }
+    public static Object many(int x) { return java.util.List.of(new Net(x)); }
+    public static Object touch(Box b) { if (NEW) b.v += 7; return new Net(0); }
+    public static Integer boxed(int x) { return Integer.valueOf(String.format("%d", NEW ? x+1 : x)); }
+    public static Object erased(int x) { return new Net(Integer.parseInt(String.format("%d", NEW ? x+1 : x))); }
+    public static Object write(int[] a) {
+        if (NEW && a.length > 0) a[0] = 7;
+        return new Net(0);
+    }
+    public static java.util.List<Net> list(int x) {
+        return java.util.Collections.singletonList(new Net(NEW ? x+1 : x));
+    }
+    public static Object text(int x) { return NEW ? "after" : "before"; }
+    public static Object number(int x) { return Integer.valueOf(NEW ? 1 : 0); }
+    public static Object nullable(int x) { return NEW ? new Net(x) : null; }
+    public static Object failure(int x) {
+        if (!NEW) throw new NoSuchMethodError("before.q.M.opaque");
+        return new Net(x);
+    }
+}
+"#.replace("CHANGED", if changed { "true" } else { "false" });
+        let source = classes.join("M.java");
+        std::fs::write(&source, code).unwrap();
+        assert!(Command::new("javac").args(["-g", "-parameters", "-proc:none", "-d"]).arg(&classes).arg(&source).status().unwrap().success());
+        classes
+    };
+    let old = build("old", false);
+    let new = build("new", true);
+    let compare = |name: &str, after: &Path| {
+        let mut o = jvmcontract::equivalence::Options::new(&old, after, &format!("q.M#{name}"));
+        o.engine = Engine::Jbmc;
+        o.jbmc = jbmc.display().to_string();
+        o.work = Some(dir.join(format!("work-{name}-{}", if after == old { "same" } else { "edited" })));
+        jvmcontract::equivalence::run(&o).unwrap()
+    };
+    let mut bad = Vec::new();
+    for after in [&old, &new] {
+        for (name, class) in [("shape", "q.Shape"), ("color", "q.Color"), ("opaque", "q.Net")] {
+            let r = compare(name, after);
+            if r.verdict != U || !r.problem.as_deref().is_some_and(|s| s.contains(class)) ||
+                r.counterexample.is_some() || r.replay.is_some_and(|v| v.reproduced) {
+                bad.push((name, after == &old, r.verdict, r.problem));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "wrong comparison outcomes (method, unchanged, verdict, problem): {bad:?}");
+    for name in ["palette", "tint", "list", "useColor"] {
+        let r = compare(name, &new);
+        assert_eq!(r.verdict, U, "{name}: {}", r.output);
+        let reason = r.problem.as_deref().unwrap_or_default();
+        let why = match name { "list" => "separate class copies", "useColor" => "Color", _ => "color" };
+        assert!(reason.contains(why) && r.counterexample.is_none(), "{name}: {reason}");
+    }
+    for name in ["builder", "optional", "many", "erased"] {
+        let r = compare(name, &old);
+        assert_eq!(r.verdict, U, "{name}: {}", r.output);
+        assert!(r.counterexample.is_none() && r.replay.is_some_and(|v| !v.reproduced));
+    }
+    for name in ["text", "number", "nullable", "failure", "boxed", "touch"] {
+        let r = compare(name, &new);
+        assert_eq!(r.verdict, X, "{name}: {}", r.output);
+        assert!(r.replay.is_some_and(|v| v.reproduced), "{}", r.output);
+        if name == "failure" {
+            assert!(r.counterexample.unwrap().before.contains("NoSuchMethodError"));
+        } else if name == "touch" {
+            let differs = r.counterexample.unwrap().differs;
+            assert!(differs.iter().any(|d| d == "field:b.v") && !differs.iter().any(|d| d == "result"), "{differs:?}");
+        }
+    }
+    // A difference in a separate observation survives the refusal of Object.equals.
+    let mut answer = refuted_by_jbmc("EquivalenceHarness", "([I)V", 0);
+    let mut data: serde_json::Value = serde_json::from_str(&answer.json).unwrap();
+    data[2]["result"][0]["trace"] = serde_json::json!([
+        {"stepType":"assignment", "lhs":"a.length", "value":{"name":"integer", "data":"1", "binary":"00000000000000000000000000000001", "width":32}},
+        {"stepType":"input", "inputID":"arg0a", "values":[{"name":"pointer", "data":"a", "type":"struct java::array[int] *"}]}
+    ]);
+    answer.json = data.to_string();
+    write_answer(dir, &answer);
+    let r = compare("write", &new);
+    assert_eq!(r.verdict, X, "{}", r.output);
+    assert_eq!(r.counterexample.unwrap().differs, ["array:a"], "{}", r.output);
+}
+
 #[test]
 fn integrated_method_reference_witnesses_apply_argument_and_result_conversions() {
     jvmcontract::tool_tier!();

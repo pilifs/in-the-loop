@@ -607,11 +607,26 @@ fn replay_untimed(cp: &ClassPath, class_internal: &str, method: &str, descriptor
 /// left are keyed by flat parameter slot.
 #[allow(clippy::too_many_arguments)]
 pub fn replay_in(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, class_internal: &str, method: &str, descriptor: &str, signature: &MethodDescriptor, arguments: &[Argument]) -> Replayed {
-    crate::phases::timed(crate::phases::Step::Replay, || replay_in_untimed(cp, layout, prefix, class_internal, method, descriptor, signature, arguments))
+    replay_with_reference(cp, layout, prefix, class_internal, method, descriptor, signature, arguments).0
+}
+
+/// Equality of two non-null references may depend on class identity. Preserve the
+/// actual class for the comparison without trying to recover it from rendered text.
+pub(crate) enum ReferenceOutcome {
+    Unknown,
+    NullOrThrew,
+    Instance(String),
 }
 
 #[allow(clippy::too_many_arguments)]
-fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, class_internal: &str, method: &str, descriptor: &str, signature: &MethodDescriptor, arguments: &[Argument]) -> Replayed {
+pub(crate) fn replay_with_reference(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, class_internal: &str, method: &str, descriptor: &str, signature: &MethodDescriptor, arguments: &[Argument]) -> (Replayed, ReferenceOutcome) {
+    let mut reference = ReferenceOutcome::Unknown;
+    let replay = crate::phases::timed(crate::phases::Step::Replay, || replay_in_untimed(cp, layout, prefix, class_internal, method, descriptor, signature, arguments, &mut reference));
+    (replay, reference)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, class_internal: &str, method: &str, descriptor: &str, signature: &MethodDescriptor, arguments: &[Argument], reference: &mut ReferenceOutcome) -> Replayed {
     let mut m = Machine::new(cp);
     m.monitor = false;
     let _ = m.begin_case();
@@ -829,6 +844,11 @@ fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, clas
         _ => None,
     };
     let result_fields_of = if prefix.is_some() { &layout.result_fields.1 } else { &layout.result_fields.0 };
+    *reference = match &outcome {
+        Ok(Some(Value::Ref(r))) => ReferenceOutcome::Instance(m.class_of(*r)),
+        Ok(Some(Value::Null)) | Err(Fault::Throw(_)) => ReferenceOutcome::NullOrThrew,
+        _ => ReferenceOutcome::Unknown,
+    };
     let result_value = match &outcome {
         Ok(Some(v)) => Some(*v),
         _ => None,
